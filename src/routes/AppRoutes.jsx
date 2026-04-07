@@ -12,6 +12,8 @@ import FormBuilder from '@/pages/Admin/FormBuilder/FormBuilder';
 import AssessmentShell from '@/pages/Assessment/AssessmentShell';
 import ScoringDashboard from '@/pages/Admin/ScoringDashboard/ScoringDashboard';
 import QCDashboard from '@/pages/Admin/QCDashboard/QCDashboard';
+import ReportViewer from '@/pages/Reports/ReportViewer';
+import ReportList from '@/pages/Reports/ReportList';
 
 export default function AppRoutes() {
   return (
@@ -40,6 +42,8 @@ export default function AppRoutes() {
           <Route path="/admin/forms" element={<FormBuilder />} />
           <Route path="/admin/scoring" element={<ScoringDashboard />} />
           <Route path="/admin/qc" element={<QCDashboard />} />
+          <Route path="/reports" element={<ReportList />} />
+          <Route path="/reports/:sessionId/:audience" element={<ReportViewer />} />
         </Route>
 
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
