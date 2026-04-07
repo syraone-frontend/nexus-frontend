@@ -14,6 +14,7 @@ import ScoringDashboard from '@/pages/Admin/ScoringDashboard/ScoringDashboard';
 import QCDashboard from '@/pages/Admin/QCDashboard/QCDashboard';
 import ReportViewer from '@/pages/Reports/ReportViewer';
 import ReportList from '@/pages/Reports/ReportList';
+import ContextForm from '@/pages/Admin/ContextForm/ContextForm';
 
 export default function AppRoutes() {
   return (
@@ -42,6 +43,7 @@ export default function AppRoutes() {
           <Route path="/admin/forms" element={<FormBuilder />} />
           <Route path="/admin/scoring" element={<ScoringDashboard />} />
           <Route path="/admin/qc" element={<QCDashboard />} />
+          <Route path="/admin/context-form" element={<ContextForm />} />
           <Route path="/reports" element={<ReportList />} />
           <Route path="/reports/:sessionId/:audience" element={<ReportViewer />} />
         </Route>

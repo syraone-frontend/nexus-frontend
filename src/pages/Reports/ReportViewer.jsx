@@ -32,6 +32,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { ValidityBadge, OutputStateBadge, RQBadge } from '@/components/common/GovernanceChips';
 import DimensionCard from '@/components/common/DimensionCard';
 import Disclaimer from '@/components/common/Disclaimer';
+import { Badge } from '@/components/ui/badge';
 
 // ── Utilities ────────────────────────────────────────────────────────────────
 
@@ -327,6 +328,131 @@ function LayerEGovernance({ layerE }) {
   );
 }
 
+/** Domain 6 — contextual performance indices */
+function LayerDomain6({ domain6Data }) {
+  if (!domain6Data || !domain6Data.scores) return null;
+
+  const { run, scores, cai_band } = domain6Data;
+
+  const cai = scores.find((s) => s.index_code === 'CAI');
+  const dii = scores.find((s) => s.index_code === 'DII');
+  const secondary = scores.filter(
+    (s) => s.index_code !== 'CAI' && s.index_code !== 'DII'
+  );
+
+  const INDEX_LABELS = {
+    AFI: 'Ambiguity Fit Index',
+    ECFI: 'Execution-Context Fit Index',
+    SII: 'Stakeholder-Influence Index',
+    DDI: 'Decision Discipline Index',
+    PDRI: 'Pressure Distortion Risk Index',
+    ECSI: 'Ethical Constraint Stability Index',
+  };
+
+  const confidenceColor =
+    run?.confidence === 'High'
+      ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300'
+      : run?.confidence === 'Moderate'
+      ? 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300'
+      : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400';
+
+  return (
+    <div className="space-y-6">
+      {/* Confidence badge */}
+      <div className="flex items-center gap-3">
+        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${confidenceColor}`}>
+          {run?.confidence ?? 'Unknown'} Confidence
+        </span>
+        <span className="font-mono text-[11px] text-muted-foreground">
+          v{run?.formula_version ?? '1.0.0'}
+        </span>
+      </div>
+
+      {/* Primary indices: CAI and DII */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {cai && (
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+                CAI - Contextual Alignment Index
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-baseline gap-3">
+                <span className="text-4xl font-extrabold tabular-nums text-foreground">
+                  {cai.score_value != null ? cai.score_value.toFixed(1) : '--'}
+                </span>
+                <span className="text-sm text-muted-foreground">/100</span>
+              </div>
+              {cai_band && (
+                <p className="mt-1 text-sm text-muted-foreground">{cai_band}</p>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
+        {dii && (
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+                DII - Decision Influence Index
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-baseline gap-3">
+                <span className="text-4xl font-extrabold tabular-nums text-foreground">
+                  {dii.score_value != null ? dii.score_value.toFixed(4) : '--'}
+                </span>
+              </div>
+              {dii.governance_state !== 'VISIBLE' && (
+                <p className="mt-1 text-xs text-amber-600">{dii.governance_state}</p>
+              )}
+            </CardContent>
+          </Card>
+        )}
+      </div>
+
+      {/* Secondary indices grid */}
+      {secondary.length > 0 && (
+        <>
+          <div className="flex items-center gap-3">
+            <h2 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+              Secondary Indices
+            </h2>
+            <div className="h-px flex-1 bg-border" />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {secondary.map((idx) => (
+              <Card key={idx.index_code}>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-xs font-medium">
+                    <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+                      {idx.index_code}
+                    </span>
+                    {' '}
+                    <span className="text-foreground">
+                      {INDEX_LABELS[idx.index_code] ?? idx.index_code}
+                    </span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <span className="text-2xl font-bold tabular-nums text-foreground">
+                    {idx.score_value != null ? idx.score_value.toFixed(4) : '--'}
+                  </span>
+                  {idx.governance_state !== 'VISIBLE' && (
+                    <p className="mt-1 text-xs text-amber-600">{idx.governance_state}</p>
+                  )}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 // ── Main ReportViewer page ────────────────────────────────────────────────────
 
 export default function ReportViewer() {
@@ -337,12 +463,14 @@ export default function ReportViewer() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showRawScore, setShowRawScore] = useState(false);
+  const [domain6Data, setDomain6Data] = useState(null);
 
   // Derive which layers are present
   const hasB = Boolean(report?.layer_b?.dimensions?.length);
   const hasC = Boolean(report?.layer_c?.domain_summaries?.length);
   const hasD = Boolean(report?.layer_d?.facet_details?.length);
   const hasE = Boolean(report?.layer_e);
+  const hasD6 = Boolean(domain6Data?.scores?.length);
 
   // Default tab
   const defaultTab = 'profile';
@@ -354,6 +482,7 @@ export default function ReportViewer() {
     setLoading(true);
     setError('');
     setReport(null);
+    setDomain6Data(null);
 
     api
       .get(`/reports/session/${sessionId}/audience/${audience}`)
@@ -371,6 +500,16 @@ export default function ReportViewer() {
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
+      });
+
+    // Attempt to load Domain 6 scores (may not exist)
+    api
+      .get(`/domain6/${sessionId}/scores`)
+      .then((res) => {
+        if (!cancelled) setDomain6Data(res.data);
+      })
+      .catch(() => {
+        // Domain 6 not computed yet -- that is fine
       });
 
     return () => {
@@ -483,6 +622,7 @@ export default function ReportViewer() {
           {hasB && <TabsTrigger value="profile">Profile</TabsTrigger>}
           {hasC && <TabsTrigger value="context">Context</TabsTrigger>}
           {hasD && <TabsTrigger value="detail">Drill-Down</TabsTrigger>}
+          {hasD6 && <TabsTrigger value="domain6">Domain 6</TabsTrigger>}
           {hasE && <TabsTrigger value="governance">Governance</TabsTrigger>}
         </TabsList>
 
@@ -501,6 +641,12 @@ export default function ReportViewer() {
         {hasD && (
           <TabsContent value="detail">
             <LayerDFacets layerD={report.layer_d} />
+          </TabsContent>
+        )}
+
+        {hasD6 && (
+          <TabsContent value="domain6">
+            <LayerDomain6 domain6Data={domain6Data} />
           </TabsContent>
         )}
 
