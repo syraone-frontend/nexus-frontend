@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Login from '@/pages/Login/Login';
 import Dashboard from '@/pages/Dashboard/Dashboard';
+import CandidateDashboard from '@/pages/Dashboard/CandidateDashboard';
 import Unauthorized from '@/pages/Unauthorized/Unauthorized';
 import NotFound from '@/pages/NotFound/NotFound';
 import AppLayout from '@/components/layout/AppLayout';
@@ -8,6 +9,7 @@ import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import ItemBankUpload from '@/pages/Admin/ItemBankUpload/ItemBankUpload';
 import ItemExplorer from '@/pages/Admin/ItemExplorer/ItemExplorer';
 import FormBuilder from '@/pages/Admin/FormBuilder/FormBuilder';
+import AssessmentShell from '@/pages/Assessment/AssessmentShell';
 
 export default function AppRoutes() {
   return (
@@ -16,6 +18,13 @@ export default function AppRoutes() {
         <Route path="/login" element={<Login />} />
         <Route path="/unauthorized" element={<Unauthorized />} />
 
+        {/* Assessment route — full-screen, no sidebar */}
+        <Route path="/assessment/:sessionId" element={
+          <ProtectedRoute>
+            <AssessmentShell />
+          </ProtectedRoute>
+        } />
+
         {/* Protected routes with layout */}
         <Route element={
           <ProtectedRoute>
@@ -23,6 +32,7 @@ export default function AppRoutes() {
           </ProtectedRoute>
         }>
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/assessments" element={<CandidateDashboard />} />
           <Route path="/admin/item-banks" element={<ItemBankUpload />} />
           <Route path="/admin/item-explorer" element={<ItemExplorer />} />
           <Route path="/admin/forms" element={<FormBuilder />} />

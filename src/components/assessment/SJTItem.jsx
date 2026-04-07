@@ -1,0 +1,45 @@
+import { Card, CardContent } from '@/components/ui/card';
+
+const OPTION_KEYS = ['A', 'B', 'C', 'D', 'E'];
+const OPTION_FIELDS = ['option_a', 'option_b', 'option_c', 'option_d', 'option_e'];
+
+export default function SJTItem({ item, value, onChange }) {
+  const options = OPTION_KEYS
+    .map((key, i) => ({ key, text: item[OPTION_FIELDS[i]] }))
+    .filter((opt) => opt.text);
+
+  return (
+    <Card>
+      <CardContent className="pt-6">
+        <div className="bg-muted/50 rounded-lg p-4 mb-6 border border-border">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">Scenario</p>
+          <p className="text-sm leading-relaxed">{item.item_text}</p>
+        </div>
+        <p className="text-sm font-medium text-muted-foreground mb-3">What would you most likely do?</p>
+        <div className="space-y-2">
+          {options.map((opt) => {
+            const isSelected = value?.selected === opt.key;
+            return (
+              <button
+                key={opt.key}
+                type="button"
+                onClick={() => onChange({ selected: opt.key })}
+                className={`w-full flex items-start gap-3 rounded-lg border-2 px-4 py-3 text-left text-sm transition-all cursor-pointer
+                  ${isSelected
+                    ? 'border-primary bg-primary/10 text-primary'
+                    : 'border-border hover:border-primary/40 hover:bg-muted text-foreground'
+                  }`}
+              >
+                <span className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold mt-0.5
+                  ${isSelected ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
+                  {opt.key}
+                </span>
+                <span className="leading-relaxed">{opt.text}</span>
+              </button>
+            );
+          })}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

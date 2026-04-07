@@ -1,0 +1,87 @@
+import { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+
+const CONSENT_TEXT = {
+  selection: {
+    title: 'Consent for Selection Assessment',
+    body: `You are about to complete an assessment as part of a selection process. This assessment measures various psychological attributes relevant to the role you have applied for.
+
+Your responses will be used to evaluate your suitability for the position. The results will be shared with the hiring team and stored securely in accordance with applicable data protection regulations.
+
+The assessment includes different types of questions. There are no right or wrong answers for personality-based items; please answer honestly. For cognitive items, select the best answer.
+
+You may pause the assessment at any time and resume later. Your progress will be saved automatically.
+
+By proceeding, you consent to:
+- Your responses being collected and processed for selection purposes
+- Your results being shared with authorized assessors and hiring managers
+- Your data being stored securely for the duration required by policy`,
+  },
+  development: {
+    title: 'Consent for Development Assessment',
+    body: `You are about to complete a development assessment designed to support your professional growth. This assessment measures various competencies and personal attributes.
+
+Your results will be used to create a personalized development plan. The detailed results are shared only with you and your designated coach or development facilitator.
+
+The assessment includes different types of questions. There are no right or wrong answers for personality-based items; please respond as honestly as possible to get the most accurate development insights.
+
+You may pause the assessment at any time and resume later.
+
+By proceeding, you consent to:
+- Your responses being collected for development purposes
+- Your results being used to generate development recommendations
+- Your data being stored securely in accordance with data protection regulations`,
+  },
+  default: {
+    title: 'Assessment Consent',
+    body: `You are about to begin an assessment. Your responses will be collected and processed in accordance with applicable data protection regulations.
+
+Please answer all questions honestly. You may pause the assessment at any time and resume later.
+
+By proceeding, you consent to your responses being collected and processed for the stated purpose.`,
+  },
+};
+
+export default function ConsentScreen({ useCase, onConsent, isSubmitting }) {
+  const [accepted, setAccepted] = useState(false);
+  const consent = CONSENT_TEXT[useCase] || CONSENT_TEXT.default;
+
+  return (
+    <div className="max-w-2xl mx-auto py-8">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-xl">{consent.title}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="prose prose-sm max-w-none">
+            {consent.body.split('\n\n').map((paragraph, i) => (
+              <p key={i} className="text-sm leading-relaxed text-muted-foreground mb-3 whitespace-pre-line">
+                {paragraph}
+              </p>
+            ))}
+          </div>
+          <label className="flex items-start gap-3 mt-6 p-3 rounded-lg border border-border hover:bg-muted/50 cursor-pointer transition-colors">
+            <input
+              type="checkbox"
+              checked={accepted}
+              onChange={(e) => setAccepted(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-gray-300 accent-primary"
+            />
+            <span className="text-sm font-medium">
+              I have read and understand the above information, and I consent to proceed with the assessment.
+            </span>
+          </label>
+        </CardContent>
+        <CardFooter className="justify-end gap-3">
+          <Button
+            disabled={!accepted || isSubmitting}
+            onClick={() => onConsent(true)}
+          >
+            {isSubmitting ? 'Processing...' : 'I Consent — Begin Assessment'}
+          </Button>
+        </CardFooter>
+      </Card>
+    </div>
+  );
+}
