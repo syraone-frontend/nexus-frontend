@@ -5,6 +5,9 @@ import Unauthorized from '@/pages/Unauthorized/Unauthorized';
 import NotFound from '@/pages/NotFound/NotFound';
 import AppLayout from '@/components/layout/AppLayout';
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
+import ItemBankUpload from '@/pages/Admin/ItemBankUpload/ItemBankUpload';
+import ItemExplorer from '@/pages/Admin/ItemExplorer/ItemExplorer';
+import FormBuilder from '@/pages/Admin/FormBuilder/FormBuilder';
 
 export default function AppRoutes() {
   return (
@@ -20,7 +23,9 @@ export default function AppRoutes() {
           </ProtectedRoute>
         }>
           <Route path="/dashboard" element={<Dashboard />} />
-          {/* More routes will be added in later phases */}
+          <Route path="/admin/item-banks" element={<ItemBankUpload />} />
+          <Route path="/admin/item-explorer" element={<ItemExplorer />} />
+          <Route path="/admin/forms" element={<FormBuilder />} />
         </Route>
 
         <Route path="/" element={<Navigate to="/dashboard" replace />} />

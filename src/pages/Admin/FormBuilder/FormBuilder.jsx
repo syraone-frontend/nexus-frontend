@@ -1,0 +1,251 @@
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import api from '@/services/api';
+
+const ALL_DOMAINS = [
+  { id: 'D1', label: 'D1 - Cognitive', enabled: true },
+  { id: 'D2', label: 'D2 - Personality', enabled: true },
+  { id: 'D3', label: 'D3 - Interview', enabled: false, note: 'Phase 2' },
+  { id: 'D4', label: 'D4 - Situational', enabled: true },
+  { id: 'D5', label: 'D5 - Assessment Centre', enabled: false, note: 'Phase 2' },
+];
+
+const JOB_LEVELS = [
+  { value: 'all_levels', label: 'All Levels' },
+  { value: 'professional_plus', label: 'Professional+' },
+  { value: 'manager_plus', label: 'Manager+' },
+  { value: 'senior_plus', label: 'Senior+' },
+];
+
+export default function FormBuilder() {
+  const [banks, setBanks] = useState([]);
+  const [selectedBank, setSelectedBank] = useState('');
+  const [formName, setFormName] = useState('');
+  const [targetDomains, setTargetDomains] = useState([]);
+  const [jobLevel, setJobLevel] = useState('all_levels');
+  const [assembling, setAssembling] = useState(false);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    api.get('/item-banks').then(({ data }) => setBanks(data));
+  }, []);
+
+  const toggleDomain = (domainId) => {
+    setTargetDomains((prev) =>
+      prev.includes(domainId)
+        ? prev.filter((d) => d !== domainId)
+        : [...prev, domainId]
+    );
+  };
+
+  const handleAssemble = async (e) => {
+    e.preventDefault();
+    if (!selectedBank || !formName || targetDomains.length === 0) return;
+
+    setAssembling(true);
+    setError(null);
+    setResult(null);
+
+    try {
+      const { data } = await api.post('/forms', {
+        name: formName,
+        bank_id: Number(selectedBank),
+        target_domains: targetDomains,
+        target_job_level: jobLevel,
+      });
+      setResult(data);
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Form assembly failed');
+    } finally {
+      setAssembling(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold">Form Builder</h1>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Assemble New Form</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleAssemble} className="space-y-5">
+            <div className="space-y-2">
+              <Label htmlFor="formName">Form Name</Label>
+              <Input
+                id="formName"
+                value={formName}
+                onChange={(e) => setFormName(e.target.value)}
+                placeholder="e.g., Senior Manager Assessment Q2 2026"
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label>Item Bank</Label>
+              <Select value={selectedBank} onValueChange={setSelectedBank}>
+                <SelectTrigger className="w-full max-w-md">
+                  <SelectValue placeholder="Select an item bank" />
+                </SelectTrigger>
+                <SelectContent>
+                  {banks.map((bank) => (
+                    <SelectItem key={bank.id} value={String(bank.id)}>
+                      {bank.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Target Domains</Label>
+              <div className="flex flex-wrap gap-3">
+                {ALL_DOMAINS.map((d) => (
+                  <label
+                    key={d.id}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-md border text-sm ${
+                      d.enabled
+                        ? 'cursor-pointer hover:bg-gray-50'
+                        : 'opacity-50 cursor-not-allowed bg-gray-50'
+                    } ${
+                      targetDomains.includes(d.id)
+                        ? 'border-blue-500 bg-blue-50'
+                        : 'border-gray-200'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={targetDomains.includes(d.id)}
+                      disabled={!d.enabled}
+                      onChange={() => d.enabled && toggleDomain(d.id)}
+                      className="rounded"
+                    />
+                    <span>{d.label}</span>
+                    {d.note && (
+                      <Badge variant="outline" className="text-xs ml-1">
+                        {d.note}
+                      </Badge>
+                    )}
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Job Level</Label>
+              <Select value={jobLevel} onValueChange={setJobLevel}>
+                <SelectTrigger className="w-full max-w-md">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {JOB_LEVELS.map((level) => (
+                    <SelectItem key={level.value} value={level.value}>
+                      {level.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <Button
+              type="submit"
+              disabled={
+                assembling ||
+                !selectedBank ||
+                !formName ||
+                targetDomains.length === 0
+              }
+            >
+              {assembling ? 'Assembling...' : 'Assemble Form'}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+
+      {error && (
+        <Card className="border-red-200 bg-red-50">
+          <CardContent className="pt-6">
+            <p className="text-red-600 font-medium">
+              Error: {typeof error === 'string' ? error : JSON.stringify(error)}
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
+      {result && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-green-700">
+              Form Assembled Successfully
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <p className="text-sm text-gray-500">Form ID</p>
+                <p className="font-mono font-medium">{result.id}</p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-500">Name</p>
+                <p className="font-medium">{result.name}</p>
+              </div>
+              {result.counterbalance_condition != null && (
+                <div>
+                  <p className="text-sm text-gray-500">
+                    Counterbalance Condition
+                  </p>
+                  <Badge>{result.counterbalance_condition}</Badge>
+                </div>
+              )}
+              {result.item_count != null && (
+                <div>
+                  <p className="text-sm text-gray-500">Item Count</p>
+                  <p className="text-xl font-bold">{result.item_count}</p>
+                </div>
+              )}
+            </div>
+
+            {result.module_order && (
+              <div>
+                <p className="text-sm text-gray-500 mb-2">Module Order</p>
+                <div className="flex gap-2 flex-wrap">
+                  {result.module_order.map((mod, i) => (
+                    <Badge key={i} variant="secondary">
+                      {i + 1}. {mod}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {result.domains && (
+              <div>
+                <p className="text-sm text-gray-500 mb-2">Domains</p>
+                <div className="flex gap-2">
+                  {result.domains.map((d) => (
+                    <Badge key={d} variant="outline">
+                      {d}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

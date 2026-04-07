@@ -6,6 +6,7 @@ const NAV_ITEMS = {
   admin: [
     { label: 'Dashboard', path: '/dashboard' },
     { label: 'Item Banks', path: '/admin/item-banks' },
+    { label: 'Item Explorer', path: '/admin/item-explorer' },
     { label: 'Forms', path: '/admin/forms' },
     { label: 'Sessions', path: '/admin/sessions' },
     { label: 'Blueprints', path: '/admin/blueprints' },
