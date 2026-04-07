@@ -18,6 +18,7 @@ import ContextForm from '@/pages/Admin/ContextForm/ContextForm';
 import BlueprintList from '@/pages/Admin/BlueprintList/BlueprintList';
 import BlueprintEditor from '@/pages/Admin/BlueprintEditor/BlueprintEditor';
 import RoleFitSection from '@/pages/Reports/RoleFitSection';
+import AnalyticsDashboard from '@/pages/Analytics/AnalyticsDashboard';
 
 export default function AppRoutes() {
   return (
@@ -52,6 +53,7 @@ export default function AppRoutes() {
           <Route path="/admin/blueprints/:id" element={<BlueprintEditor />} />
           <Route path="/reports" element={<ReportList />} />
           <Route path="/reports/:sessionId/:audience" element={<ReportViewer />} />
+          <Route path="/admin/analytics" element={<AnalyticsDashboard />} />
           <Route path="/role-fit/:sessionId/:blueprintId" element={<RoleFitSection />} />
         </Route>
 
