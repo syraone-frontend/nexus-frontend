@@ -15,6 +15,9 @@ import QCDashboard from '@/pages/Admin/QCDashboard/QCDashboard';
 import ReportViewer from '@/pages/Reports/ReportViewer';
 import ReportList from '@/pages/Reports/ReportList';
 import ContextForm from '@/pages/Admin/ContextForm/ContextForm';
+import BlueprintList from '@/pages/Admin/BlueprintList/BlueprintList';
+import BlueprintEditor from '@/pages/Admin/BlueprintEditor/BlueprintEditor';
+import RoleFitSection from '@/pages/Reports/RoleFitSection';
 
 export default function AppRoutes() {
   return (
@@ -44,8 +47,12 @@ export default function AppRoutes() {
           <Route path="/admin/scoring" element={<ScoringDashboard />} />
           <Route path="/admin/qc" element={<QCDashboard />} />
           <Route path="/admin/context-form" element={<ContextForm />} />
+          <Route path="/admin/blueprints" element={<BlueprintList />} />
+          <Route path="/admin/blueprints/new" element={<BlueprintEditor />} />
+          <Route path="/admin/blueprints/:id" element={<BlueprintEditor />} />
           <Route path="/reports" element={<ReportList />} />
           <Route path="/reports/:sessionId/:audience" element={<ReportViewer />} />
+          <Route path="/role-fit/:sessionId/:blueprintId" element={<RoleFitSection />} />
         </Route>
 
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
