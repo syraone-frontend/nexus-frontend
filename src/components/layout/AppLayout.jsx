@@ -11,6 +11,7 @@ const NAV_ITEMS = {
     { label: 'Sessions', path: '/admin/sessions' },
     { label: 'Blueprints', path: '/admin/blueprints' },
     { label: 'Scoring', path: '/admin/scoring' },
+    { label: 'QC Review', path: '/admin/qc' },
     { label: 'Analytics', path: '/admin/analytics' },
   ],
   candidate: [

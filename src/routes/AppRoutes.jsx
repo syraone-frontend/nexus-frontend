@@ -11,6 +11,7 @@ import ItemExplorer from '@/pages/Admin/ItemExplorer/ItemExplorer';
 import FormBuilder from '@/pages/Admin/FormBuilder/FormBuilder';
 import AssessmentShell from '@/pages/Assessment/AssessmentShell';
 import ScoringDashboard from '@/pages/Admin/ScoringDashboard/ScoringDashboard';
+import QCDashboard from '@/pages/Admin/QCDashboard/QCDashboard';
 
 export default function AppRoutes() {
   return (
@@ -38,6 +39,7 @@ export default function AppRoutes() {
           <Route path="/admin/item-explorer" element={<ItemExplorer />} />
           <Route path="/admin/forms" element={<FormBuilder />} />
           <Route path="/admin/scoring" element={<ScoringDashboard />} />
+          <Route path="/admin/qc" element={<QCDashboard />} />
         </Route>
 
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
