@@ -10,6 +10,7 @@ const NAV_ITEMS = {
     { label: 'Forms', path: '/admin/forms' },
     { label: 'Sessions', path: '/admin/sessions' },
     { label: 'Blueprints', path: '/admin/blueprints' },
+    { label: 'Scoring', path: '/admin/scoring' },
     { label: 'Analytics', path: '/admin/analytics' },
   ],
   candidate: [
