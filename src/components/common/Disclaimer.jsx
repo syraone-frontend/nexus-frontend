@@ -1,25 +1,19 @@
 /**
  * Disclaimer.jsx
- * Renders the report disclaimer list in a subtle, always-visible footer style.
- * Must always appear at the bottom of any report view.
+ * Renders the report disclaimer list. Dark mode optimized.
  */
 
-/**
- * Props:
- *   items {string[]} — array of disclaimer text strings
- */
 export default function Disclaimer({ items = [] }) {
   if (!items || items.length === 0) return null;
 
   return (
     <footer
-      className="mt-10 border-t border-slate-200 pt-6 pb-4"
+      className="mt-10 border-t border-white/[0.06] pt-6 pb-4"
       aria-label="Report disclaimers"
     >
       <div className="flex items-start gap-3">
-        {/* Lock icon — signals protected/legal content */}
         <svg
-          className="mt-0.5 size-3.5 shrink-0 text-slate-300"
+          className="mt-0.5 size-3.5 shrink-0 text-white/20"
           viewBox="0 0 16 16"
           fill="currentColor"
           aria-hidden="true"
@@ -32,14 +26,14 @@ export default function Disclaimer({ items = [] }) {
         </svg>
 
         <div className="flex-1 space-y-1.5">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-300">
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-white/20">
             Disclaimers
           </p>
           <ul className="space-y-1.5 list-none">
             {items.map((item, idx) => (
               <li
                 key={idx}
-                className="text-[11px] leading-relaxed text-slate-400"
+                className="text-[11px] leading-relaxed text-white/30"
               >
                 {item}
               </li>

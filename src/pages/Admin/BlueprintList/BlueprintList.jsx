@@ -20,31 +20,31 @@ import {
 } from '@/components/ui/table';
 
 const STATUS_COLORS = {
-  draft: 'bg-slate-100 text-slate-700',
-  under_review: 'bg-blue-100 text-blue-800',
-  approved: 'bg-emerald-100 text-emerald-800',
-  validated: 'bg-green-100 text-green-800',
-  deprecated: 'bg-orange-100 text-orange-800',
-  archived: 'bg-gray-100 text-gray-500',
+  draft: 'bg-white/[0.06] text-white/50',
+  under_review: 'bg-sky-400/10 text-sky-400',
+  approved: 'bg-emerald-400/10 text-emerald-400',
+  validated: 'bg-emerald-400/10 text-emerald-400',
+  deprecated: 'bg-orange-400/10 text-orange-400',
+  archived: 'bg-white/[0.04] text-white/30',
 };
 
 const BQ_COLORS = {
-  blocked: 'bg-red-100 text-red-700',
-  exploratory: 'bg-yellow-100 text-yellow-800',
-  operational: 'bg-green-100 text-green-800',
+  blocked: 'bg-rose-400/10 text-rose-400',
+  exploratory: 'bg-amber-400/10 text-amber-400',
+  operational: 'bg-emerald-400/10 text-emerald-400',
 };
 
 function StatusBadge({ status }) {
   const label = status.replace('_', ' ');
   return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${STATUS_COLORS[status] || 'bg-gray-100 text-gray-800'}`}>
+    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${STATUS_COLORS[status] || 'bg-white/[0.06] text-white/50'}`}>
       {label}
     </span>
   );
 }
 
 function BQBadge({ score }) {
-  if (score == null) return <span className="text-xs text-gray-400">--</span>;
+  if (score == null) return <span className="text-xs text-white/20">--</span>;
   const gate = score < 0.70 ? 'blocked' : score < 0.85 ? 'exploratory' : 'operational';
   return (
     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${BQ_COLORS[gate]}`}>
@@ -92,23 +92,23 @@ export default function BlueprintList() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Role Blueprints</h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <h1 className="text-2xl font-bold text-white">Role Blueprints</h1>
+          <p className="mt-1 text-sm text-white/40">
             Manage role blueprints, quality scores, and lifecycle status.
           </p>
         </div>
-        <Button onClick={() => navigate('/admin/blueprints/new')}>
+        <Button onClick={() => navigate('/admin/blueprints/new')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400">
           + New Blueprint
         </Button>
       </div>
 
       {/* Filters */}
       <div className="flex items-center gap-3">
-        <label className="text-sm font-medium text-gray-700">Status:</label>
+        <label className="text-sm font-medium text-white/50">Status:</label>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm shadow-sm focus:border-gray-500 focus:outline-none"
+          className="rounded-md border border-white/[0.08] bg-white/[0.04] px-3 py-1.5 text-sm text-white shadow-sm focus:border-cyan-400/50 focus:outline-none"
         >
           <option value="">All</option>
           <option value="draft">Draft</option>
@@ -121,37 +121,37 @@ export default function BlueprintList() {
       </div>
 
       {error && (
-        <Card>
-          <CardContent className="py-4 text-sm text-red-600">{error}</CardContent>
+        <Card className="bg-rose-400/10 border-rose-400/20">
+          <CardContent className="py-4 text-sm text-rose-400">{error}</CardContent>
         </Card>
       )}
 
-      <Card>
+      <Card className="bg-white/[0.03] border-white/[0.06]">
         <CardContent className="p-0">
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead>Role Title</TableHead>
-                <TableHead>Code</TableHead>
-                <TableHead>Job Family</TableHead>
-                <TableHead>Level</TableHead>
-                <TableHead>Version</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>BQ Score</TableHead>
-                <TableHead>Dimensions</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+              <TableRow className="border-white/[0.06] hover:bg-white/[0.02]">
+                <TableHead className="text-white/50">Role Title</TableHead>
+                <TableHead className="text-white/50">Code</TableHead>
+                <TableHead className="text-white/50">Job Family</TableHead>
+                <TableHead className="text-white/50">Level</TableHead>
+                <TableHead className="text-white/50">Version</TableHead>
+                <TableHead className="text-white/50">Status</TableHead>
+                <TableHead className="text-white/50">BQ Score</TableHead>
+                <TableHead className="text-white/50">Dimensions</TableHead>
+                <TableHead className="text-right text-white/50">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="py-8 text-center text-sm text-gray-400">
+                  <TableCell colSpan={9} className="py-8 text-center text-sm text-white/30">
                     Loading...
                   </TableCell>
                 </TableRow>
               ) : blueprints.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="py-8 text-center text-sm text-gray-400">
+                  <TableCell colSpan={9} className="py-8 text-center text-sm text-white/30">
                     No blueprints found. Create one to get started.
                   </TableCell>
                 </TableRow>
@@ -159,17 +159,17 @@ export default function BlueprintList() {
                 blueprints.map((bp) => (
                   <TableRow
                     key={bp.id}
-                    className="cursor-pointer hover:bg-gray-50"
+                    className="cursor-pointer hover:bg-purple-500/10 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:scale-[1.01] border-white/[0.06] transition-all duration-200"
                     onClick={() => navigate(`/admin/blueprints/${bp.id}`)}
                   >
-                    <TableCell className="font-medium">{bp.role_title}</TableCell>
-                    <TableCell className="font-mono text-xs text-gray-500">{bp.blueprint_code}</TableCell>
-                    <TableCell>{bp.job_family}</TableCell>
-                    <TableCell>{bp.role_level}</TableCell>
-                    <TableCell className="font-mono text-xs">{bp.blueprint_version}</TableCell>
+                    <TableCell className="font-medium text-white">{bp.role_title}</TableCell>
+                    <TableCell className="font-mono text-xs text-white/40">{bp.blueprint_code}</TableCell>
+                    <TableCell className="text-white/60">{bp.job_family}</TableCell>
+                    <TableCell className="text-white/60">{bp.role_level}</TableCell>
+                    <TableCell className="font-mono text-xs text-white/50">{bp.blueprint_version}</TableCell>
                     <TableCell><StatusBadge status={bp.approval_status} /></TableCell>
                     <TableCell><BQBadge score={bp.blueprint_quality_score} /></TableCell>
-                    <TableCell className="text-center">{bp.dimensions?.length || 0}</TableCell>
+                    <TableCell className="text-center text-white/60">{bp.dimensions?.length || 0}</TableCell>
                     <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                       <div className="flex justify-end gap-1">
                         {bp.approval_status === 'draft' && (
@@ -177,6 +177,7 @@ export default function BlueprintList() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleAction(bp.id, 'submit-review')}
+                            className="border-white/[0.1] text-white/50 hover:text-white hover:bg-white/[0.05]"
                           >
                             Submit
                           </Button>
@@ -186,6 +187,7 @@ export default function BlueprintList() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleAction(bp.id, 'approve')}
+                            className="border-white/[0.1] text-white/50 hover:text-white hover:bg-white/[0.05]"
                           >
                             Approve
                           </Button>
@@ -195,6 +197,7 @@ export default function BlueprintList() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleAction(bp.id, 'validate')}
+                            className="border-white/[0.1] text-white/50 hover:text-white hover:bg-white/[0.05]"
                           >
                             Validate
                           </Button>
@@ -203,7 +206,7 @@ export default function BlueprintList() {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="text-orange-600"
+                            className="text-orange-400 border-orange-400/20 hover:bg-orange-400/10"
                             onClick={() => handleAction(bp.id, 'deprecate')}
                           >
                             Deprecate

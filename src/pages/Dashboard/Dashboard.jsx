@@ -146,10 +146,10 @@ export default function Dashboard() {
         {stats.map((stat, index) => (
           <div
             key={stat.label}
-            className="animate-fade-in group relative overflow-hidden bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:bg-white/[0.05] hover:border-white/[0.12] transition-all duration-500 cursor-default"
+            className="animate-fade-in group relative overflow-hidden bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:bg-purple-500/10 hover:border-purple-400/20 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:scale-[1.01] hover:-translate-y-0.5 transition-all duration-300 cursor-default"
             style={{ animationDelay: `${(index + 1) * 100}ms` }}
           >
-            <div className="absolute inset-0 bg-gradient-to-br from-cyan-400/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-400/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             <div className="relative z-10">
               <p className="text-[10px] text-white/40 uppercase tracking-[0.2em] font-medium">{stat.label}</p>
               <p className={`text-3xl font-bold mt-2 text-transparent bg-clip-text bg-gradient-to-r ${stat.gradient}`} style={{ fontFamily: 'var(--font-mono)' }}>
@@ -272,7 +272,7 @@ export default function Dashboard() {
               <a
                 key={action.label}
                 href={action.path}
-                className="group/action flex items-center justify-between p-3 rounded-xl border border-white/[0.04] bg-white/[0.02] hover:bg-white/[0.06] hover:border-cyan-400/20 transition-all duration-300"
+                className="group/action flex items-center justify-between p-3 rounded-xl border border-white/[0.04] bg-white/[0.02] hover:bg-purple-500/10 hover:border-purple-400/20 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:scale-[1.01] hover:-translate-y-0.5 transition-all duration-300"
               >
                 <div>
                   <p className="text-sm font-medium text-white/70 group-hover/action:text-cyan-400 transition-colors">{action.label}</p>

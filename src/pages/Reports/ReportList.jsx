@@ -67,13 +67,13 @@ function AudienceCheckbox({ option, checked, onChange }) {
     <label
       className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
         checked
-          ? 'border-slate-400 bg-slate-50'
-          : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50/50'
+          ? 'border-cyan-400/40 bg-cyan-400/10'
+          : 'border-white/[0.08] hover:border-purple-400/20 hover:bg-purple-500/10 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:-translate-y-0.5'
       }`}
     >
       <input
         type="checkbox"
-        className="mt-0.5 size-4 accent-slate-800"
+        className="mt-0.5 size-4 accent-cyan-400"
         checked={checked}
         onChange={(e) => onChange(option.id, e.target.checked)}
       />
@@ -100,14 +100,14 @@ function ReportRow({ report, onView }) {
 
   return (
     <TableRow
-      className="cursor-pointer transition-colors hover:bg-muted/40"
+      className="cursor-pointer transition-all duration-200 hover:bg-purple-500/10 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:scale-[1.01]"
       onClick={() => onView(report)}
     >
       <TableCell className="pl-5">
         <span className="font-mono text-xs text-muted-foreground">{report.id}</span>
       </TableCell>
       <TableCell>
-        <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium capitalize text-slate-700">
+        <span className="inline-flex items-center rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-0.5 text-xs font-medium capitalize text-white/60">
           {report.audience_type ?? '—'}
         </span>
       </TableCell>
@@ -319,12 +319,12 @@ export default function ReportList() {
 
               {/* Feedback messages */}
               {generateSuccess && (
-                <div className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700">
+                <div className="rounded-md border border-emerald-400/20 bg-emerald-400/10 px-3 py-2.5 text-sm text-emerald-400">
                   {generateSuccess}
                 </div>
               )}
               {generateError && (
-                <div className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700">
+                <div className="rounded-md border border-rose-400/20 bg-rose-400/10 px-3 py-2.5 text-sm text-rose-400">
                   {generateError}
                 </div>
               )}
@@ -363,7 +363,7 @@ export default function ReportList() {
               </div>
 
               {listError && (
-                <div className="mt-4 rounded-md border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700">
+                <div className="mt-4 rounded-md border border-rose-400/20 bg-rose-400/10 px-3 py-2.5 text-sm text-rose-400">
                   {listError}
                 </div>
               )}
@@ -418,7 +418,7 @@ export default function ReportList() {
                 <CardContent>
                   <div className="flex flex-col items-center gap-2 py-10 text-center">
                     <svg
-                      className="size-8 text-slate-200"
+                      className="size-8 text-white/20"
                       viewBox="0 0 24 24"
                       fill="currentColor"
                       aria-hidden="true"

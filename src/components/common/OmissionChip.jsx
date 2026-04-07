@@ -1,20 +1,14 @@
 /**
  * OmissionChip.jsx
  * Displays an omission code + explanatory text in a muted info box.
- * Used in DimensionCard when output_state prevents score display.
+ * Dark mode optimized.
  */
 
-/**
- * Props:
- *   code {string}  — omission code, e.g. "OM-BLOCKED", "OM-HIDDEN"
- *   text {string}  — human-readable explanation
- */
 export default function OmissionChip({ code, text }) {
   return (
-    <div className="flex items-start gap-2.5 rounded-md border border-slate-200 bg-slate-50 px-3 py-2.5">
-      {/* Icon: info circle */}
+    <div className="flex items-start gap-2.5 rounded-md border border-white/[0.08] bg-white/[0.03] px-3 py-2.5">
       <svg
-        className="mt-0.5 size-3.5 shrink-0 text-slate-400"
+        className="mt-0.5 size-3.5 shrink-0 text-white/30"
         viewBox="0 0 16 16"
         fill="currentColor"
         aria-hidden="true"
@@ -28,15 +22,15 @@ export default function OmissionChip({ code, text }) {
 
       <div className="flex min-w-0 flex-col gap-0.5">
         {code && (
-          <span className="font-mono text-[10px] font-semibold tracking-widest text-slate-400 uppercase">
+          <span className="font-mono text-[10px] font-semibold tracking-widest text-white/30 uppercase">
             {code}
           </span>
         )}
         {text && (
-          <span className="text-xs leading-snug text-slate-500">{text}</span>
+          <span className="text-xs leading-snug text-white/40">{text}</span>
         )}
         {!code && !text && (
-          <span className="text-xs text-slate-400 italic">
+          <span className="text-xs text-white/30 italic">
             Score not available for this dimension.
           </span>
         )}

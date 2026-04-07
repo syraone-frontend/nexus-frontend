@@ -230,10 +230,10 @@ function LayerEGovernance({ layerE }) {
 
   const flagColor =
     qc_flag_count === 0
-      ? 'text-emerald-600'
+      ? 'text-emerald-400'
       : qc_flag_count <= 2
-      ? 'text-amber-600'
-      : 'text-rose-600';
+      ? 'text-amber-400'
+      : 'text-rose-400';
 
   return (
     <div className="space-y-5">
@@ -544,8 +544,8 @@ export default function ReportViewer() {
   if (error) {
     return (
       <div className="max-w-xl space-y-4">
-        <div className="rounded-lg border border-rose-200 bg-rose-50 p-4">
-          <p className="text-sm font-medium text-rose-700">{error}</p>
+        <div className="rounded-lg border border-rose-400/20 bg-rose-400/10 p-4">
+          <p className="text-sm font-medium text-rose-400">{error}</p>
         </div>
         <Button variant="outline" onClick={() => navigate('/reports')}>
           ← Back to Reports
@@ -583,7 +583,7 @@ export default function ReportViewer() {
 
       {/* Audience chip */}
       <div className="flex items-center gap-3">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.04] px-3 py-1 text-xs font-medium text-white/60">
           <svg className="size-3" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
             <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12.735 14c.618 0 1.093-.561.872-1.139a6.002 6.002 0 0 0-11.215 0c-.22.578.254 1.139.872 1.139h9.47Z" />
           </svg>
@@ -600,7 +600,7 @@ export default function ReportViewer() {
           <button
             onClick={() => setShowRawScore((p) => !p)}
             className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-              showRawScore ? 'bg-slate-800' : 'bg-slate-200'
+              showRawScore ? 'bg-cyan-400' : 'bg-white/[0.1]'
             }`}
             role="switch"
             aria-checked={showRawScore}

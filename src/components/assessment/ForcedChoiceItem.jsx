@@ -18,11 +18,11 @@ export default function ForcedChoiceItem({ item, value, onChange }) {
                 onClick={() => onChange({ selected: choice })}
                 className={`rounded-xl border-2 p-5 text-left transition-all cursor-pointer
                   ${isSelected
-                    ? 'border-primary bg-primary/10 ring-1 ring-primary/30'
-                    : 'border-border hover:border-primary/40 hover:bg-muted'
+                    ? 'border-cyan-400/40 bg-cyan-400/10 ring-1 ring-cyan-400/20 shadow-[0_0_10px_rgba(34,211,238,0.1)]'
+                    : 'border-white/[0.08] hover:border-cyan-400/30 hover:bg-white/[0.04]'
                   }`}
               >
-                <span className={`inline-block text-xs font-bold uppercase mb-2 px-2 py-0.5 rounded ${isSelected ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
+                <span className={`inline-block text-xs font-bold uppercase mb-2 px-2 py-0.5 rounded ${isSelected ? 'bg-cyan-400 text-black' : 'bg-white/[0.06] text-white/40'}`}>
                   Option {choice}
                 </span>
                 <p className="text-sm leading-relaxed">{text}</p>

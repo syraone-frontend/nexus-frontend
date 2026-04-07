@@ -124,7 +124,7 @@ function DarkTooltip({ active, payload, label }) {
 function GlassCard({ children, className = '', delay = 0 }) {
   return (
     <div
-      className={`animate-fade-in bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:bg-white/[0.05] hover:border-white/[0.12] transition-all duration-500 ${className}`}
+      className={`animate-fade-in bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:bg-purple-500/10 hover:border-purple-400/20 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:scale-[1.01] hover:-translate-y-0.5 transition-all duration-300 ${className}`}
       style={{ animationDelay: `${delay}ms` }}
     >
       {children}
@@ -140,10 +140,10 @@ function SectionTitle({ children }) {
 function StatMini({ label, value, suffix = '', gradient = 'from-cyan-400 to-emerald-400', delay = 0 }) {
   return (
     <div
-      className="animate-fade-in group relative overflow-hidden bg-white/[0.03] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.05] hover:border-white/[0.12] transition-all duration-500"
+      className="animate-fade-in group relative overflow-hidden bg-white/[0.03] border border-white/[0.06] rounded-2xl p-5 hover:bg-purple-500/10 hover:border-purple-400/20 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:scale-[1.01] hover:-translate-y-0.5 transition-all duration-300"
       style={{ animationDelay: `${delay}ms` }}
     >
-      <div className="absolute inset-0 bg-gradient-to-br from-cyan-400/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+      <div className="absolute inset-0 bg-gradient-to-br from-purple-400/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
       <div className="relative z-10">
         <p className="text-[10px] text-white/40 uppercase tracking-[0.2em] font-medium">{label}</p>
         <p className={`text-3xl font-bold mt-2 text-transparent bg-clip-text bg-gradient-to-r ${gradient}`}>
@@ -425,7 +425,7 @@ export default function AnalyticsDashboard() {
                   </thead>
                   <tbody>
                     {filteredItems.map(item => (
-                      <tr key={item.item_code} className={`border-b border-white/[0.04] transition-colors ${item.dif_flagged ? 'bg-amber-400/5' : 'hover:bg-white/[0.03]'}`}>
+                      <tr key={item.item_code} className={`border-b border-white/[0.04] transition-colors ${item.dif_flagged ? 'bg-amber-400/5' : 'hover:bg-purple-500/10'}`}>
                         <td className="px-4 py-2.5 text-white/70" style={{ fontFamily: 'var(--font-mono)' }}>{item.item_code}</td>
                         <td className="px-4 py-2.5 text-white/50">{item.domain_id}</td>
                         <td className="px-4 py-2.5 text-white/50">{item.dimension_id}</td>
@@ -495,7 +495,7 @@ export default function AnalyticsDashboard() {
                       const meanPct = dim.mean != null && dim.max != null && dim.max > 0 ? (dim.mean / dim.max) * 100 : 50;
                       const domColor = DOMAIN_COLORS[dim.domain_id] || COLORS.cyan;
                       return (
-                        <tr key={`${dim.dimension_id}-${dim.domain_id}`} className="border-b border-white/[0.04] hover:bg-white/[0.03] transition-colors">
+                        <tr key={`${dim.dimension_id}-${dim.domain_id}`} className="border-b border-white/[0.04] hover:bg-purple-500/10 transition-colors">
                           <td className="px-4 py-2.5 text-white/70" style={{ fontFamily: 'var(--font-mono)' }}>{dim.dimension_id}</td>
                           <td className="px-4 py-2.5 text-white/50">{dim.domain_id}</td>
                           <td className="px-4 py-2.5 text-right text-white/50" style={{ fontFamily: 'var(--font-mono)' }}>{dim.n}</td>

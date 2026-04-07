@@ -40,7 +40,6 @@ export default function QCDashboard() {
     }
   }
 
-  // Build a flat array of dimension rows from output_states + dimension_rq_levels
   function buildDimensionRows(gov) {
     if (!gov) return [];
     const allDims = new Set([
@@ -59,73 +58,68 @@ export default function QCDashboard() {
   return (
     <div className="space-y-8 max-w-5xl">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">QC Review</h1>
-        <p className="text-sm text-gray-500 mt-1">
+        <h1 className="text-2xl font-bold text-white">QC Review</h1>
+        <p className="text-sm text-white/40 mt-1">
           Inspect governance state, QC flags, and dimension output resolution for a scoring session.
         </p>
       </div>
 
-      {/* ── Session ID input ── */}
-      <Card>
+      <Card className="bg-white/[0.03] border-white/[0.06]">
         <CardHeader>
-          <CardTitle>Load Governance</CardTitle>
+          <CardTitle className="text-white">Load Governance</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-end gap-3">
             <div className="flex-1 max-w-md space-y-1.5">
-              <Label htmlFor="gov-session-id">Session ID</Label>
+              <Label htmlFor="gov-session-id" className="text-white/50">Session ID</Label>
               <Input
                 id="gov-session-id"
                 placeholder="Enter session UUID..."
                 value={sessionId}
                 onChange={(e) => setSessionId(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleLoad()}
+                className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/20"
               />
             </div>
             <Button
               onClick={handleLoad}
               disabled={loading || !sessionId.trim()}
+              className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
             >
               {loading ? 'Loading...' : 'Load Governance'}
             </Button>
           </div>
 
           {error && (
-            <div className="mt-4 rounded-md bg-red-50 border border-red-200 p-3 text-sm text-red-700">
+            <div className="mt-4 rounded-md bg-rose-400/10 border border-rose-400/20 p-3 text-sm text-rose-400">
               {error}
             </div>
           )}
         </CardContent>
       </Card>
 
-      {/* ── Results ── */}
       {governance && (
         <div className="space-y-6">
-
-          {/* ── Summary row ── */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-            {/* Validity state */}
-            <Card>
+            <Card className="bg-white/[0.03] border-white/[0.06]">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-gray-500 uppercase tracking-wide">
+                <CardTitle className="text-sm font-medium text-white/40 uppercase tracking-wide">
                   Session Validity
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="flex items-center gap-3">
                   <ValidityBadge state={governance.validity_state} />
-                  <span className="text-sm text-gray-500 font-mono">
+                  <span className="text-sm text-white/40 font-mono">
                     {governance.validity_state}
                   </span>
                 </div>
               </CardContent>
             </Card>
 
-            {/* QC flag count */}
-            <Card>
+            <Card className="bg-white/[0.03] border-white/[0.06]">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-gray-500 uppercase tracking-wide">
+                <CardTitle className="text-sm font-medium text-white/40 uppercase tracking-wide">
                   QC Flag Count
                 </CardTitle>
               </CardHeader>
@@ -134,15 +128,15 @@ export default function QCDashboard() {
                   <span
                     className={`text-4xl font-extrabold ${
                       governance.qc_flag_count === 0
-                        ? 'text-green-600'
+                        ? 'text-emerald-400'
                         : governance.qc_flag_count <= 2
-                        ? 'text-yellow-600'
-                        : 'text-red-600'
+                        ? 'text-amber-400'
+                        : 'text-rose-400'
                     }`}
                   >
                     {governance.qc_flag_count ?? 0}
                   </span>
-                  <span className="text-sm text-gray-500">
+                  <span className="text-sm text-white/40">
                     {governance.qc_flag_count === 1 ? 'flag' : 'flags'} detected
                   </span>
                 </div>
@@ -150,19 +144,18 @@ export default function QCDashboard() {
             </Card>
           </div>
 
-          {/* ── Dimension governance table ── */}
-          <Card>
+          <Card className="bg-white/[0.03] border-white/[0.06]">
             <CardHeader>
-              <CardTitle>Dimension Governance</CardTitle>
+              <CardTitle className="text-white">Dimension Governance</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               <div className="rounded-b-lg overflow-auto">
                 <Table>
                   <TableHeader>
-                    <TableRow className="bg-gray-50">
-                      <TableHead className="pl-6">Dimension ID</TableHead>
-                      <TableHead>RQ Level</TableHead>
-                      <TableHead>Output State</TableHead>
+                    <TableRow className="bg-white/[0.02] border-white/[0.06]">
+                      <TableHead className="pl-6 text-white/50">Dimension ID</TableHead>
+                      <TableHead className="text-white/50">RQ Level</TableHead>
+                      <TableHead className="text-white/50">Output State</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -170,15 +163,15 @@ export default function QCDashboard() {
                       rows.map(({ dimId, rqLevel, outputState }) => (
                         <TableRow
                           key={dimId}
-                          className={
+                          className={`border-white/[0.06] transition-colors ${
                             outputState === 'BLOCKED'
-                              ? 'bg-red-50/40'
+                              ? 'bg-rose-400/5'
                               : outputState === 'VISIBLE_WITH_CAUTION' || outputState === 'DOWNGRADED'
-                              ? 'bg-yellow-50/40'
-                              : ''
-                          }
+                              ? 'bg-amber-400/5'
+                              : 'hover:bg-purple-500/10'
+                          }`}
                         >
-                          <TableCell className="pl-6 font-mono text-sm font-medium text-gray-800">
+                          <TableCell className="pl-6 font-mono text-sm font-medium text-white/70">
                             {dimId}
                           </TableCell>
                           <TableCell>
@@ -191,7 +184,7 @@ export default function QCDashboard() {
                       ))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={3} className="text-center py-8 text-gray-500">
+                        <TableCell colSpan={3} className="text-center py-8 text-white/40">
                           No dimension data available.
                         </TableCell>
                       </TableRow>

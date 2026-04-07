@@ -1,7 +1,6 @@
 /**
  * ContextForm.jsx
  * 17-field context form for Domain 6 analysis.
- * Creates a Context via POST /contexts.
  */
 
 import { useState } from 'react';
@@ -42,12 +41,12 @@ function ScaleInput({ field, value, onChange }) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <Label className="text-xs font-medium">{field.label}</Label>
-        <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold tabular-nums text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+        <Label className="text-xs font-medium text-white/60">{field.label}</Label>
+        <span className="rounded bg-white/[0.06] px-2 py-0.5 font-mono text-xs font-bold tabular-nums text-cyan-400">
           {value}
         </span>
       </div>
-      <p className="text-[11px] text-muted-foreground">{field.desc}</p>
+      <p className="text-[11px] text-white/30">{field.desc}</p>
       <input
         type="range"
         min={1}
@@ -55,9 +54,9 @@ function ScaleInput({ field, value, onChange }) {
         step={1}
         value={value}
         onChange={(e) => onChange(field.key, parseInt(e.target.value, 10))}
-        className="w-full accent-slate-700 dark:accent-slate-400"
+        className="w-full accent-cyan-400"
       />
-      <div className="flex justify-between text-[10px] text-muted-foreground">
+      <div className="flex justify-between text-[10px] text-white/20">
         <span>1 Low</span>
         <span>3 Mid</span>
         <span>5 High</span>
@@ -120,56 +119,57 @@ export default function ContextForm() {
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight">Context Form</h1>
-        <p className="text-sm text-muted-foreground">
+        <h1 className="text-2xl font-bold tracking-tight text-white">Context Form</h1>
+        <p className="text-sm text-white/40">
           Define the role context for Domain 6 (Contextual Performance) analysis.
         </p>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700 dark:border-rose-800 dark:bg-rose-950 dark:text-rose-300">
+        <div className="rounded-lg border border-rose-400/20 bg-rose-400/10 p-3 text-sm text-rose-400">
           {error}
         </div>
       )}
       {success && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+        <div className="rounded-lg border border-emerald-400/20 bg-emerald-400/10 p-3 text-sm text-emerald-400">
           {success}
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Identity section */}
-        <Card>
+        <Card className="bg-white/[0.03] border-white/[0.06]">
           <CardHeader className="pb-4">
-            <CardTitle className="text-sm">Role Identity</CardTitle>
+            <CardTitle className="text-sm text-white">Role Identity</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="context_name">Context Name</Label>
+              <Label htmlFor="context_name" className="text-white/50">Context Name</Label>
               <Input
                 id="context_name"
                 placeholder="e.g. Senior Product Manager - Platform"
                 value={form.context_name}
                 onChange={(e) => handleChange('context_name', e.target.value)}
                 required
+                className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/20"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="session_id">Session ID (optional)</Label>
+              <Label htmlFor="session_id" className="text-white/50">Session ID (optional)</Label>
               <Input
                 id="session_id"
                 placeholder="UUID of assessment session"
                 value={form.session_id}
                 onChange={(e) => handleChange('session_id', e.target.value)}
+                className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/20"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="job_family">Job Family</Label>
+              <Label htmlFor="job_family" className="text-white/50">Job Family</Label>
               <select
                 id="job_family"
                 value={form.job_family}
                 onChange={(e) => handleChange('job_family', e.target.value)}
-                className="flex h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="flex h-8 w-full rounded-lg border border-white/[0.08] bg-white/[0.04] px-2.5 text-sm text-white transition-colors focus-visible:border-cyan-400/50 focus-visible:outline-none"
               >
                 {JOB_FAMILIES.map((jf) => (
                   <option key={jf} value={jf}>{jf}</option>
@@ -177,12 +177,12 @@ export default function ContextForm() {
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="job_level">Job Level</Label>
+              <Label htmlFor="job_level" className="text-white/50">Job Level</Label>
               <select
                 id="job_level"
                 value={form.job_level}
                 onChange={(e) => handleChange('job_level', e.target.value)}
-                className="flex h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="flex h-8 w-full rounded-lg border border-white/[0.08] bg-white/[0.04] px-2.5 text-sm text-white transition-colors focus-visible:border-cyan-400/50 focus-visible:outline-none"
               >
                 {JOB_LEVELS.map((jl) => (
                   <option key={jl} value={jl}>{jl}</option>
@@ -190,7 +190,7 @@ export default function ContextForm() {
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="leadership_scope">Leadership Scope (0-4)</Label>
+              <Label htmlFor="leadership_scope" className="text-white/50">Leadership Scope (0-4)</Label>
               <Input
                 id="leadership_scope"
                 type="number"
@@ -198,15 +198,15 @@ export default function ContextForm() {
                 max={4}
                 value={form.leadership_scope}
                 onChange={(e) => handleChange('leadership_scope', parseInt(e.target.value, 10) || 0)}
+                className="bg-white/[0.04] border-white/[0.08] text-white"
               />
             </div>
           </CardContent>
         </Card>
 
-        {/* Context scales section */}
-        <Card>
+        <Card className="bg-white/[0.03] border-white/[0.06]">
           <CardHeader className="pb-4">
-            <CardTitle className="text-sm">Context Dimensions (1-5 Scale)</CardTitle>
+            <CardTitle className="text-sm text-white">Context Dimensions (1-5 Scale)</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {SCALE_FIELDS.map((field) => (
@@ -220,10 +220,9 @@ export default function ContextForm() {
           </CardContent>
         </Card>
 
-        {/* Notes section */}
-        <Card>
+        <Card className="bg-white/[0.03] border-white/[0.06]">
           <CardHeader className="pb-4">
-            <CardTitle className="text-sm">Success Profile Notes</CardTitle>
+            <CardTitle className="text-sm text-white">Success Profile Notes</CardTitle>
           </CardHeader>
           <CardContent>
             <textarea
@@ -231,16 +230,16 @@ export default function ContextForm() {
               onChange={(e) => handleChange('success_profile_notes', e.target.value)}
               placeholder="Optional notes about what success looks like in this role..."
               rows={4}
-              className="w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="w-full rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 py-2 text-sm text-white transition-colors focus-visible:border-cyan-400/50 focus-visible:outline-none placeholder:text-white/20"
             />
           </CardContent>
         </Card>
 
         <div className="flex items-center gap-3">
-          <Button type="submit" disabled={loading || !form.context_name}>
+          <Button type="submit" disabled={loading || !form.context_name} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400">
             {loading ? 'Creating...' : 'Create Context'}
           </Button>
-          <Button type="button" variant="outline" onClick={() => navigate('/dashboard')}>
+          <Button type="button" variant="outline" onClick={() => navigate('/dashboard')} className="border-white/[0.1] text-white/50 hover:text-white hover:bg-white/[0.05]">
             Cancel
           </Button>
         </div>

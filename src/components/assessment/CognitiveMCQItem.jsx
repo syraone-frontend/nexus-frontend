@@ -22,12 +22,12 @@ export default function CognitiveMCQItem({ item, value, onChange }) {
                 onClick={() => onChange({ selected: opt.key })}
                 className={`w-full flex items-center gap-3 rounded-lg border-2 px-4 py-3 text-left text-sm transition-all cursor-pointer
                   ${isSelected
-                    ? 'border-primary bg-primary/10 text-primary'
-                    : 'border-border hover:border-primary/40 hover:bg-muted text-foreground'
+                    ? 'border-cyan-400/40 bg-cyan-400/10 text-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.1)]'
+                    : 'border-white/[0.08] hover:border-cyan-400/30 hover:bg-white/[0.04] text-white/80'
                   }`}
               >
                 <span className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold
-                  ${isSelected ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
+                  ${isSelected ? 'bg-cyan-400 text-black' : 'bg-white/[0.06] text-white/40'}`}>
                   {opt.key}
                 </span>
                 <span className="leading-relaxed">{opt.text}</span>

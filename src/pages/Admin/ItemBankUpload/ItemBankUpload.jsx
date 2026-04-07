@@ -49,27 +49,28 @@ export default function ItemBankUpload() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Upload Item Bank</h1>
+      <h1 className="text-2xl font-bold text-white">Upload Item Bank</h1>
 
-      <Card>
+      <Card className="bg-white/[0.03] border-white/[0.06]">
         <CardHeader>
-          <CardTitle>Upload CSV</CardTitle>
+          <CardTitle className="text-white">Upload CSV</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleUpload} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="bankName">Bank Name</Label>
+              <Label htmlFor="bankName" className="text-white/50">Bank Name</Label>
               <Input
                 id="bankName"
                 value={bankName}
                 onChange={(e) => setBankName(e.target.value)}
                 placeholder="e.g., Nexus Master Bank v1.0"
                 required
+                className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/20"
               />
             </div>
 
             <div className="space-y-2">
-              <Label>CSV File</Label>
+              <Label className="text-white/50">CSV File</Label>
               <div
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -77,24 +78,24 @@ export default function ItemBankUpload() {
                 }}
                 onDragLeave={() => setDragOver(false)}
                 onDrop={handleDrop}
-                className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
+                className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-all duration-200 ${
                   dragOver
-                    ? 'border-blue-500 bg-blue-50'
-                    : 'border-gray-300 hover:border-gray-400'
+                    ? 'border-cyan-400/50 bg-cyan-400/5'
+                    : 'border-white/[0.1] hover:border-white/[0.2]'
                 }`}
                 onClick={() => document.getElementById('fileInput').click()}
               >
                 {file ? (
-                  <p className="text-sm text-gray-700">
-                    Selected: <span className="font-medium">{file.name}</span>{' '}
+                  <p className="text-sm text-white/70">
+                    Selected: <span className="font-medium text-cyan-400">{file.name}</span>{' '}
                     ({(file.size / 1024).toFixed(1)} KB)
                   </p>
                 ) : (
                   <div>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-white/40">
                       Drag & drop a CSV file here, or click to browse
                     </p>
-                    <p className="text-xs text-gray-400 mt-1">
+                    <p className="text-xs text-white/20 mt-1">
                       Only .csv files are accepted
                     </p>
                   </div>
@@ -109,7 +110,7 @@ export default function ItemBankUpload() {
               </div>
             </div>
 
-            <Button type="submit" disabled={uploading || !file || !bankName}>
+            <Button type="submit" disabled={uploading || !file || !bankName} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400">
               {uploading ? 'Uploading...' : 'Upload Bank'}
             </Button>
           </form>
@@ -117,9 +118,9 @@ export default function ItemBankUpload() {
       </Card>
 
       {error && (
-        <Card className="border-red-200 bg-red-50">
+        <Card className="border-rose-400/20 bg-rose-400/10">
           <CardContent className="pt-6">
-            <p className="text-red-600 font-medium">
+            <p className="text-rose-400 font-medium">
               Error: {typeof error === 'string' ? error : JSON.stringify(error)}
             </p>
           </CardContent>
@@ -128,32 +129,32 @@ export default function ItemBankUpload() {
 
       {result && (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card>
+          <Card className="bg-white/[0.03] border-white/[0.06] hover:border-white/[0.1] transition-all duration-200">
             <CardContent className="pt-6">
-              <p className="text-sm text-gray-500">Total Items</p>
-              <p className="text-2xl font-bold">{result.total_items}</p>
+              <p className="text-sm text-white/40">Total Items</p>
+              <p className="text-2xl font-bold text-white">{result.total_items}</p>
             </CardContent>
           </Card>
-          <Card>
+          <Card className="bg-white/[0.03] border-white/[0.06] hover:border-white/[0.1] transition-all duration-200">
             <CardContent className="pt-6">
-              <p className="text-sm text-gray-500">Valid Items</p>
-              <p className="text-2xl font-bold text-green-600">
+              <p className="text-sm text-white/40">Valid Items</p>
+              <p className="text-2xl font-bold text-emerald-400">
                 {result.valid_items}
               </p>
             </CardContent>
           </Card>
-          <Card>
+          <Card className="bg-white/[0.03] border-white/[0.06] hover:border-white/[0.1] transition-all duration-200">
             <CardContent className="pt-6">
-              <p className="text-sm text-gray-500">Rejected</p>
-              <p className="text-2xl font-bold text-red-600">
+              <p className="text-sm text-white/40">Rejected</p>
+              <p className="text-2xl font-bold text-rose-400">
                 {result.rejected_items}
               </p>
             </CardContent>
           </Card>
-          <Card>
+          <Card className="bg-white/[0.03] border-white/[0.06] hover:border-white/[0.1] transition-all duration-200">
             <CardContent className="pt-6">
-              <p className="text-sm text-gray-500">DIF Flagged</p>
-              <p className="text-2xl font-bold text-amber-600">
+              <p className="text-sm text-white/40">DIF Flagged</p>
+              <p className="text-2xl font-bold text-amber-400">
                 {result.dif_flagged_items}
               </p>
             </CardContent>
@@ -162,12 +163,12 @@ export default function ItemBankUpload() {
       )}
 
       {result?.errors?.length > 0 && (
-        <Card>
+        <Card className="bg-white/[0.03] border-white/[0.06]">
           <CardHeader>
-            <CardTitle className="text-red-600">Errors</CardTitle>
+            <CardTitle className="text-rose-400">Errors</CardTitle>
           </CardHeader>
           <CardContent>
-            <ul className="space-y-1 text-sm text-red-600">
+            <ul className="space-y-1 text-sm text-rose-400">
               {result.errors.map((err, i) => (
                 <li key={i}>{err}</li>
               ))}
@@ -177,14 +178,14 @@ export default function ItemBankUpload() {
       )}
 
       {result?.warnings?.length > 0 && (
-        <Card>
+        <Card className="bg-white/[0.03] border-white/[0.06]">
           <CardHeader>
-            <CardTitle className="text-amber-600">
+            <CardTitle className="text-amber-400">
               Warnings (DIF Items)
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <ul className="space-y-1 text-sm text-amber-600">
+            <ul className="space-y-1 text-sm text-amber-400">
               {result.warnings.map((w, i) => (
                 <li key={i}>{w}</li>
               ))}

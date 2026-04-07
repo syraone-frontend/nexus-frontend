@@ -112,18 +112,18 @@ export default function ItemExplorer() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Item Explorer</h1>
+      <h1 className="text-2xl font-bold text-white">Item Explorer</h1>
 
       {/* Bank selector */}
-      <Card>
+      <Card className="bg-white/[0.03] border-white/[0.06]">
         <CardContent className="pt-6">
           <div className="flex flex-wrap gap-4 items-end">
             <div className="w-64">
-              <label className="text-sm font-medium mb-1 block">
+              <label className="text-sm font-medium mb-1 block text-white/50">
                 Item Bank
               </label>
               <Select value={selectedBank} onValueChange={setSelectedBank}>
-                <SelectTrigger>
+                <SelectTrigger className="bg-white/[0.04] border-white/[0.08]">
                   <SelectValue placeholder="Select a bank" />
                 </SelectTrigger>
                 <SelectContent>
@@ -137,9 +137,9 @@ export default function ItemExplorer() {
             </div>
 
             <div className="w-36">
-              <label className="text-sm font-medium mb-1 block">Domain</label>
+              <label className="text-sm font-medium mb-1 block text-white/50">Domain</label>
               <Select value={domain} onValueChange={setDomain}>
-                <SelectTrigger>
+                <SelectTrigger className="bg-white/[0.04] border-white/[0.08]">
                   <SelectValue placeholder="All" />
                 </SelectTrigger>
                 <SelectContent>
@@ -153,11 +153,11 @@ export default function ItemExplorer() {
             </div>
 
             <div className="w-36">
-              <label className="text-sm font-medium mb-1 block">
+              <label className="text-sm font-medium mb-1 block text-white/50">
                 Bank State
               </label>
               <Select value={bankState} onValueChange={setBankState}>
-                <SelectTrigger>
+                <SelectTrigger className="bg-white/[0.04] border-white/[0.08]">
                   <SelectValue placeholder="All" />
                 </SelectTrigger>
                 <SelectContent>
@@ -171,11 +171,11 @@ export default function ItemExplorer() {
             </div>
 
             <div className="w-36">
-              <label className="text-sm font-medium mb-1 block">
+              <label className="text-sm font-medium mb-1 block text-white/50">
                 Use Status
               </label>
               <Select value={useStatus} onValueChange={setUseStatus}>
-                <SelectTrigger>
+                <SelectTrigger className="bg-white/[0.04] border-white/[0.08]">
                   <SelectValue placeholder="All" />
                 </SelectTrigger>
                 <SelectContent>
@@ -188,7 +188,7 @@ export default function ItemExplorer() {
               </Select>
             </div>
 
-            <Button variant="outline" size="sm" onClick={clearFilters}>
+            <Button variant="outline" size="sm" onClick={clearFilters} className="border-white/[0.1] text-white/50 hover:text-white hover:bg-white/[0.05]">
               Clear Filters
             </Button>
           </div>
@@ -197,52 +197,52 @@ export default function ItemExplorer() {
 
       {/* Items table */}
       {selectedBank && (
-        <Card>
+        <Card className="bg-white/[0.03] border-white/[0.06]">
           <CardHeader>
-            <CardTitle>
+            <CardTitle className="text-white">
               Items {items.length > 0 && `(${items.length} loaded)`}
             </CardTitle>
           </CardHeader>
           <CardContent>
             {loading && items.length === 0 ? (
-              <p className="text-sm text-gray-500 py-4">Loading items...</p>
+              <p className="text-sm text-white/40 py-4">Loading items...</p>
             ) : items.length === 0 ? (
-              <p className="text-sm text-gray-500 py-4">
+              <p className="text-sm text-white/40 py-4">
                 No items found. Try adjusting your filters.
               </p>
             ) : (
               <>
-                <div className="rounded-md border">
+                <div className="rounded-md border border-white/[0.06]">
                   <Table>
                     <TableHeader>
-                      <TableRow>
-                        <TableHead className="w-32">Code</TableHead>
-                        <TableHead className="w-16">Domain</TableHead>
-                        <TableHead>Dimension</TableHead>
-                        <TableHead>Method</TableHead>
-                        <TableHead className="min-w-[200px]">
+                      <TableRow className="border-white/[0.06] hover:bg-white/[0.02]">
+                        <TableHead className="w-32 text-white/50">Code</TableHead>
+                        <TableHead className="w-16 text-white/50">Domain</TableHead>
+                        <TableHead className="text-white/50">Dimension</TableHead>
+                        <TableHead className="text-white/50">Method</TableHead>
+                        <TableHead className="min-w-[200px] text-white/50">
                           Item Text
                         </TableHead>
-                        <TableHead className="w-16">Rev</TableHead>
-                        <TableHead className="w-28">State</TableHead>
-                        <TableHead className="w-28">Review</TableHead>
+                        <TableHead className="w-16 text-white/50">Rev</TableHead>
+                        <TableHead className="w-28 text-white/50">State</TableHead>
+                        <TableHead className="w-28 text-white/50">Review</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {items.map((item, idx) => (
-                        <TableRow key={item.id || idx}>
-                          <TableCell className="font-mono text-xs">
+                        <TableRow key={item.id || idx} className="border-white/[0.06] hover:bg-purple-500/10 transition-colors">
+                          <TableCell className="font-mono text-xs text-white/70">
                             {item.item_code}
                           </TableCell>
-                          <TableCell>{item.domain}</TableCell>
-                          <TableCell className="text-sm">
+                          <TableCell className="text-white/70">{item.domain}</TableCell>
+                          <TableCell className="text-sm text-white/70">
                             {item.dimension}
                           </TableCell>
-                          <TableCell className="text-sm">
+                          <TableCell className="text-sm text-white/70">
                             {item.method}
                           </TableCell>
                           <TableCell
-                            className="text-sm max-w-xs truncate"
+                            className="text-sm max-w-xs truncate text-white/60"
                             title={item.item_text}
                           >
                             {item.item_text?.length > 80
@@ -263,7 +263,7 @@ export default function ItemExplorer() {
                             {item.review_status === 'DIF' ? (
                               <Badge variant="destructive">DIF</Badge>
                             ) : (
-                              <span className="text-sm text-gray-500">
+                              <span className="text-sm text-white/30">
                                 {item.review_status || '-'}
                               </span>
                             )}
@@ -280,6 +280,7 @@ export default function ItemExplorer() {
                       variant="outline"
                       onClick={() => fetchItems(true)}
                       disabled={loading}
+                      className="border-white/[0.1] text-white/50 hover:text-white hover:bg-white/[0.05]"
                     >
                       {loading ? 'Loading...' : 'Load More'}
                     </Button>

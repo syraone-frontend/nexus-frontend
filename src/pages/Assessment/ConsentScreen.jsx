@@ -48,27 +48,27 @@ export default function ConsentScreen({ useCase, onConsent, isSubmitting }) {
   const consent = CONSENT_TEXT[useCase] || CONSENT_TEXT.default;
 
   return (
-    <div className="max-w-2xl mx-auto py-8">
-      <Card>
+    <div className="max-w-2xl mx-auto py-8 px-4">
+      <Card className="bg-white/[0.03] border-white/[0.06]">
         <CardHeader>
-          <CardTitle className="text-xl">{consent.title}</CardTitle>
+          <CardTitle className="text-xl text-white">{consent.title}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="prose prose-sm max-w-none">
             {consent.body.split('\n\n').map((paragraph, i) => (
-              <p key={i} className="text-sm leading-relaxed text-muted-foreground mb-3 whitespace-pre-line">
+              <p key={i} className="text-sm leading-relaxed text-white/50 mb-3 whitespace-pre-line">
                 {paragraph}
               </p>
             ))}
           </div>
-          <label className="flex items-start gap-3 mt-6 p-3 rounded-lg border border-border hover:bg-muted/50 cursor-pointer transition-colors">
+          <label className="flex items-start gap-3 mt-6 p-3 rounded-lg border border-white/[0.08] hover:bg-purple-500/10 hover:border-purple-400/20 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:-translate-y-0.5 cursor-pointer transition-all duration-300">
             <input
               type="checkbox"
               checked={accepted}
               onChange={(e) => setAccepted(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-gray-300 accent-primary"
+              className="mt-0.5 h-4 w-4 rounded accent-cyan-400"
             />
-            <span className="text-sm font-medium">
+            <span className="text-sm font-medium text-white/80">
               I have read and understand the above information, and I consent to proceed with the assessment.
             </span>
           </label>
@@ -77,8 +77,9 @@ export default function ConsentScreen({ useCase, onConsent, isSubmitting }) {
           <Button
             disabled={!accepted || isSubmitting}
             onClick={() => onConsent(true)}
+            className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
           >
-            {isSubmitting ? 'Processing...' : 'I Consent — Begin Assessment'}
+            {isSubmitting ? 'Processing...' : 'I Consent \u2014 Begin Assessment'}
           </Button>
         </CardFooter>
       </Card>

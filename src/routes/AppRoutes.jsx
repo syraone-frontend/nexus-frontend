@@ -19,6 +19,8 @@ import BlueprintList from '@/pages/Admin/BlueprintList/BlueprintList';
 import BlueprintEditor from '@/pages/Admin/BlueprintEditor/BlueprintEditor';
 import RoleFitSection from '@/pages/Reports/RoleFitSection';
 import AnalyticsDashboard from '@/pages/Analytics/AnalyticsDashboard';
+import Sessions from '@/pages/Admin/Sessions/Sessions';
+import Governance from '@/pages/Admin/Governance/Governance';
 
 export default function AppRoutes() {
   return (
@@ -45,6 +47,8 @@ export default function AppRoutes() {
           <Route path="/admin/item-banks" element={<ItemBankUpload />} />
           <Route path="/admin/item-explorer" element={<ItemExplorer />} />
           <Route path="/admin/forms" element={<FormBuilder />} />
+          <Route path="/admin/sessions" element={<Sessions />} />
+          <Route path="/admin/governance" element={<Governance />} />
           <Route path="/admin/scoring" element={<ScoringDashboard />} />
           <Route path="/admin/qc" element={<QCDashboard />} />
           <Route path="/admin/context-form" element={<ContextForm />} />

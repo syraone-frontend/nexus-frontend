@@ -150,8 +150,8 @@ export default function RoleFitSection({ data: externalData }) {
   if (error) {
     return (
       <div className="max-w-xl space-y-4">
-        <div className="rounded-lg border border-rose-200 bg-rose-50 p-4">
-          <p className="text-sm font-medium text-rose-700">{error}</p>
+        <div className="rounded-lg border border-rose-400/20 bg-rose-400/10 p-4">
+          <p className="text-sm font-medium text-rose-400">{error}</p>
         </div>
         {isStandalone && (
           <Button variant="outline" onClick={() => navigate('/reports')}>

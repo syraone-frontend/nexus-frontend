@@ -11,33 +11,26 @@ export default function AssessmentShell() {
   const { sessionId } = useParams();
   const navigate = useNavigate();
 
-  // Session state
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Consent state
   const [consentGiven, setConsentGiven] = useState(false);
   const [consentSubmitting, setConsentSubmitting] = useState(false);
 
-  // Module/item state
   const [currentItems, setCurrentItems] = useState([]);
   const [moduleInfo, setModuleInfo] = useState(null);
   const [currentItemIndex, setCurrentItemIndex] = useState(0);
   const [responses, setResponses] = useState({});
   const [isCompleted, setIsCompleted] = useState(false);
 
-  // Timing
   const itemStartTime = useRef(Date.now());
 
-  // Submission state
   const [submitting, setSubmitting] = useState(false);
   const [pausing, setPausing] = useState(false);
 
-  // Progress state
   const [progress, setProgress] = useState(null);
 
-  // Load session and check consent
   useEffect(() => {
     async function loadSession() {
       try {
@@ -63,12 +56,10 @@ export default function AssessmentShell() {
     loadSession();
   }, [sessionId]);
 
-  // Load current module when consent is given
   const loadModule = useCallback(async () => {
     if (!consentGiven || isCompleted) return;
     try {
       setLoading(true);
-      // Resume if paused
       if (session?.status === 'paused') {
         await api.put(`/sessions/${sessionId}/resume`);
       }
@@ -77,7 +68,6 @@ export default function AssessmentShell() {
       const data = resp.data;
 
       if (data.completed) {
-        // All modules done — complete the session
         await api.post(`/sessions/${sessionId}/complete`);
         setIsCompleted(true);
       } else {
@@ -92,7 +82,6 @@ export default function AssessmentShell() {
         itemStartTime.current = Date.now();
       }
 
-      // Refresh progress
       const progressResp = await api.get(`/sessions/${sessionId}/progress`);
       setProgress(progressResp.data);
     } catch (err) {
@@ -108,7 +97,6 @@ export default function AssessmentShell() {
     }
   }, [consentGiven]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Handle consent submission
   const handleConsent = async (given) => {
     try {
       setConsentSubmitting(true);
@@ -124,7 +112,6 @@ export default function AssessmentShell() {
     }
   };
 
-  // Handle response change
   const handleResponseChange = (responseValue) => {
     const currentItem = currentItems[currentItemIndex];
     if (!currentItem) return;
@@ -140,7 +127,6 @@ export default function AssessmentShell() {
     }));
   };
 
-  // Navigate to next item
   const goToNextItem = () => {
     if (currentItemIndex < currentItems.length - 1) {
       setCurrentItemIndex((prev) => prev + 1);
@@ -148,7 +134,6 @@ export default function AssessmentShell() {
     }
   };
 
-  // Navigate to previous item
   const goToPrevItem = () => {
     if (currentItemIndex > 0) {
       setCurrentItemIndex((prev) => prev - 1);
@@ -156,15 +141,12 @@ export default function AssessmentShell() {
     }
   };
 
-  // Check if all items in module are answered
   const allAnswered = currentItems.length > 0 && currentItems.every((item) => responses[item.item_id]);
 
-  // Submit module responses and advance
   const handleSubmitModule = async () => {
     try {
       setSubmitting(true);
 
-      // Format responses for API
       const formattedResponses = currentItems.map((item, idx) => ({
         item_id: item.item_id,
         response_value: responses[item.item_id]?.value || null,
@@ -172,15 +154,12 @@ export default function AssessmentShell() {
         sequence_position: idx + 1,
       }));
 
-      // Submit responses
       await api.post(`/sessions/${sessionId}/responses`, {
         responses: formattedResponses,
       });
 
-      // Advance to next module
       await api.post(`/sessions/${sessionId}/advance-module`);
 
-      // Load next module
       await loadModule();
     } catch (err) {
       setError(err.response?.data?.detail || 'Failed to submit responses');
@@ -189,7 +168,6 @@ export default function AssessmentShell() {
     }
   };
 
-  // Pause assessment
   const handlePause = async () => {
     try {
       setPausing(true);
@@ -206,10 +184,10 @@ export default function AssessmentShell() {
 
   if (loading && !session) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-[#09090b]">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary mx-auto mb-4" />
-          <p className="text-sm text-muted-foreground">Loading assessment...</p>
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-cyan-400 mx-auto mb-4" />
+          <p className="text-sm text-white/40">Loading assessment...</p>
         </div>
       </div>
     );
@@ -217,10 +195,10 @@ export default function AssessmentShell() {
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-[#09090b]">
         <div className="max-w-md text-center space-y-4">
-          <p className="text-destructive font-medium">{error}</p>
-          <Button variant="outline" onClick={() => navigate('/dashboard')}>
+          <p className="text-rose-400 font-medium">{error}</p>
+          <Button variant="outline" onClick={() => navigate('/dashboard')} className="border-white/[0.1] text-white/50 hover:text-white hover:bg-white/[0.05]">
             Return to Dashboard
           </Button>
         </div>
@@ -230,7 +208,7 @@ export default function AssessmentShell() {
 
   if (isCompleted) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-[#09090b]">
         <CompletionScreen useCase={session?.use_case} />
       </div>
     );
@@ -238,7 +216,7 @@ export default function AssessmentShell() {
 
   if (!consentGiven) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-[#09090b]">
         <ConsentScreen
           useCase={session?.use_case || 'selection'}
           onConsent={handleConsent}
@@ -250,10 +228,10 @@ export default function AssessmentShell() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-[#09090b]">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary mx-auto mb-4" />
-          <p className="text-sm text-muted-foreground">Loading next section...</p>
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-cyan-400 mx-auto mb-4" />
+          <p className="text-sm text-white/40">Loading next section...</p>
         </div>
       </div>
     );
@@ -265,11 +243,11 @@ export default function AssessmentShell() {
   const answeredCount = Object.keys(responses).length;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-[#09090b]">
       {/* Top bar */}
-      <header className="sticky top-0 z-10 bg-white border-b px-4 py-3 flex items-center justify-between">
+      <header className="sticky top-0 z-10 bg-[#09090b]/80 backdrop-blur-xl border-b border-white/[0.06] px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <h1 className="text-sm font-semibold text-gray-800">Nexus Assessment</h1>
+          <h1 className="text-sm font-semibold text-white">Nexus Assessment</h1>
           {moduleInfo && (
             <Badge variant="secondary">
               Module {moduleInfo.index} of {moduleInfo.total}
@@ -277,23 +255,23 @@ export default function AssessmentShell() {
           )}
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={handlePause} disabled={pausing}>
+          <Button variant="outline" size="sm" onClick={handlePause} disabled={pausing} className="border-white/[0.1] text-white/50 hover:text-white hover:bg-white/[0.05]">
             {pausing ? 'Pausing...' : 'Pause & Exit'}
           </Button>
         </div>
       </header>
 
       {/* Progress bar */}
-      <div className="bg-white border-b px-4 py-2">
-        <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
+      <div className="bg-[#09090b] border-b border-white/[0.06] px-4 py-2">
+        <div className="flex items-center justify-between text-xs text-white/40 mb-1">
           <span>
             {moduleInfo?.name} — Item {currentItemIndex + 1} of {currentItems.length}
           </span>
           <span>{answeredCount} of {currentItems.length} answered</span>
         </div>
-        <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
+        <div className="w-full h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
           <div
-            className="h-full bg-primary rounded-full transition-all duration-300"
+            className="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 rounded-full transition-all duration-300"
             style={{ width: `${currentItems.length > 0 ? (answeredCount / currentItems.length) * 100 : 0}%` }}
           />
         </div>
@@ -302,7 +280,7 @@ export default function AssessmentShell() {
       {/* Item content */}
       <div className="max-w-2xl mx-auto px-4 py-8">
         {currentItem && (
-          <div className="mb-4 text-xs text-muted-foreground">
+          <div className="mb-4 text-xs text-white/30">
             Question {currentItemIndex + 1} of {currentItems.length}
             {currentItem.item_code && (
               <span className="ml-2 font-mono opacity-50">{currentItem.item_code}</span>
@@ -324,6 +302,7 @@ export default function AssessmentShell() {
             variant="outline"
             onClick={goToPrevItem}
             disabled={currentItemIndex === 0}
+            className="border-white/[0.1] text-white/50 hover:text-white hover:bg-white/[0.05]"
           >
             Previous
           </Button>
@@ -333,6 +312,7 @@ export default function AssessmentShell() {
               <Button
                 onClick={handleSubmitModule}
                 disabled={submitting}
+                className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
               >
                 {submitting ? 'Submitting...' : 'Next Section'}
               </Button>
@@ -340,6 +320,7 @@ export default function AssessmentShell() {
               <Button
                 onClick={goToNextItem}
                 disabled={!currentResponse || isLastItem}
+                className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
               >
                 Next
               </Button>
@@ -359,10 +340,10 @@ export default function AssessmentShell() {
               }}
               className={`w-2.5 h-2.5 rounded-full transition-all cursor-pointer
                 ${idx === currentItemIndex
-                  ? 'bg-primary scale-125'
+                  ? 'bg-cyan-400 scale-125 shadow-[0_0_6px_rgba(34,211,238,0.6)]'
                   : responses[item.item_id]
-                    ? 'bg-primary/40'
-                    : 'bg-muted-foreground/20'
+                    ? 'bg-cyan-400/40'
+                    : 'bg-white/[0.1]'
                 }`}
               title={`Item ${idx + 1}${responses[item.item_id] ? ' (answered)' : ''}`}
             />
