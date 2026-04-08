@@ -73,8 +73,8 @@ export default function AssessmentShell() {
       } else {
         setCurrentItems(data.items || []);
         setModuleInfo({
-          name: data.module?.module_code || data.module?.name || 'Module',
-          index: data.module?.sequence_position ?? 0,
+          name: typeof data.module === 'string' ? data.module : (data.module?.module_code || data.module?.name || 'Module'),
+          index: data.module_index ?? (data.module?.sequence_position ?? 0),
           total: data.total_modules ?? 0,
         });
         setCurrentItemIndex(0);
@@ -250,7 +250,7 @@ export default function AssessmentShell() {
           <h1 className="text-sm font-semibold text-white">Nexus Assessment</h1>
           {moduleInfo && (
             <Badge variant="secondary">
-              Module {moduleInfo.index} of {moduleInfo.total}
+              Module {moduleInfo.index + 1} of {moduleInfo.total}
             </Badge>
           )}
         </div>
