@@ -147,22 +147,7 @@ export default function Dashboard() {
     if (!isAdmin) { setLoading(false); return; }
 
     async function loadData() {
-      // Try new comprehensive endpoint first
-      try {
-        const { data } = await api.get('/analytics/dashboard-summary');
-        if (data.overview) setOverview(data.overview);
-        if (data.item_banks) setItemBank(data.item_banks);
-        if (data.sessions) setAllSessions(data.sessions);
-        if (data.dimension_distributions) setDimDistributions(data.dimension_distributions);
-        if (data.item_stats) setItemStats(data.item_stats);
-        if (data.blueprints) setBlueprints(data.blueprints);
-        setSystemHealth(data.system_health || 'ok');
-        setLoading(false);
-        return;
-      } catch {
-        // Fallback to individual API calls
-      }
-
+      // Load all data from individual endpoints in parallel
       const promises = [
         api.get('/analytics/overview').then(r => setOverview(r.data)).catch(() => {}),
         api.get('/item-banks').then(r => setItemBank(r.data)).catch(() => {}),
@@ -170,7 +155,6 @@ export default function Dashboard() {
         api.get('/analytics/dimensions/distributions').then(r => setDimDistributions(r.data)).catch(() => {}),
         api.get('/analytics/items/stats').then(r => setItemStats(r.data)).catch(() => {}),
         api.get('/blueprints').then(r => setBlueprints(r.data)).catch(() => {}),
-        // Health endpoint is at root, not under /api/v1
         fetch('http://localhost:8000/health').then(r => {
           setSystemHealth(r.ok ? 'ok' : 'error');
         }).catch(() => setSystemHealth('error')),
