@@ -151,8 +151,13 @@ export default function BlueprintList() {
                 </TableRow>
               ) : blueprints.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="py-8 text-center text-sm text-white/30">
-                    No blueprints found. Create one to get started.
+                  <TableCell colSpan={9} className="py-16">
+                    <div className="flex flex-col items-center justify-center text-center">
+                      <div className="w-16 h-16 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mb-4">
+                        <span className="text-2xl text-white/20">&#9651;</span>
+                      </div>
+                      <p className="text-sm text-white/40 max-w-md">No role blueprints created yet. Click 'New Blueprint' to get started.</p>
+                    </div>
                   </TableCell>
                 </TableRow>
               ) : (

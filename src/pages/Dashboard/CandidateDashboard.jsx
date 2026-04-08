@@ -78,11 +78,12 @@ export default function CandidateDashboard() {
       </div>
 
       {sessions.length === 0 ? (
-        <Card>
-          <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground">No assessments assigned yet.</p>
-          </CardContent>
-        </Card>
+        <div className="flex flex-col items-center justify-center py-20 text-center">
+          <div className="w-16 h-16 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mb-4">
+            <span className="text-2xl text-white/20">&#9672;</span>
+          </div>
+          <p className="text-sm text-white/40 max-w-md">No assessments assigned yet. Contact your administrator to get started.</p>
+        </div>
       ) : (
         <div className="grid gap-4">
           {sessions.map((session) => {

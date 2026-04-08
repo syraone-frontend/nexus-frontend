@@ -213,6 +213,16 @@ export default function ScoringDashboard() {
         </CardContent>
       </Card>
 
+      {/* Empty state when no data loaded */}
+      {!scoresData && !scoresError && !runResult && !triggerError && (
+        <div className="flex flex-col items-center justify-center py-20 text-center">
+          <div className="w-16 h-16 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mb-4">
+            <span className="text-2xl text-white/20">&#9678;</span>
+          </div>
+          <p className="text-sm text-white/40 max-w-md">Enter a session ID above to trigger scoring or view existing scores.</p>
+        </div>
+      )}
+
       {/* Score Results */}
       {scoresData && (
         <div className="space-y-4">

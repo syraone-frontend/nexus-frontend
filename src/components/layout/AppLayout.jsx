@@ -13,32 +13,42 @@ const NAV_ITEMS = {
     { label: 'Scoring', path: '/admin/scoring', icon: '\u25CE' },
     { label: 'QC Review', path: '/admin/qc', icon: '\u2298' },
     { label: 'Context', path: '/admin/context-form', icon: '\u25D1' },
+    { label: 'Domain 6', path: '/admin/domain6', icon: '\u25C9' },
+    { label: 'Role-Fit', path: '/admin/role-fit', icon: '\u25C8' },
     { label: 'Reports', path: '/reports', icon: '\u25A4' },
     { label: 'Analytics', path: '/admin/analytics', icon: '\u25EB' },
+    { label: 'Users', path: '/admin/users', icon: '\u25C7' },
+    { label: 'Settings', path: '/settings', icon: '\u2699' },
+    { label: 'Profile', path: '/profile', icon: '\u25D1' },
   ],
   candidate: [
     { label: 'Dashboard', path: '/dashboard', icon: '\u2B21' },
     { label: 'Assessments', path: '/assessments', icon: '\u25C8' },
     { label: 'Reports', path: '/reports', icon: '\u25A4' },
+    { label: 'Profile', path: '/profile', icon: '\u25D1' },
   ],
   assessor: [
     { label: 'Dashboard', path: '/dashboard', icon: '\u2B21' },
     { label: 'Sessions', path: '/admin/sessions', icon: '\u25C8' },
     { label: 'Reports', path: '/reports', icon: '\u25A4' },
+    { label: 'Profile', path: '/profile', icon: '\u25D1' },
   ],
   manager: [
     { label: 'Dashboard', path: '/dashboard', icon: '\u2B21' },
     { label: 'Reports', path: '/reports', icon: '\u25A4' },
     { label: 'Blueprints', path: '/admin/blueprints', icon: '\u25B3' },
+    { label: 'Profile', path: '/profile', icon: '\u25D1' },
   ],
   governance: [
     { label: 'Dashboard', path: '/dashboard', icon: '\u2B21' },
     { label: 'Blueprints', path: '/admin/blueprints', icon: '\u25B3' },
     { label: 'Governance', path: '/admin/governance', icon: '\u2298' },
+    { label: 'Profile', path: '/profile', icon: '\u25D1' },
   ],
   analytics: [
     { label: 'Dashboard', path: '/dashboard', icon: '\u2B21' },
     { label: 'Analytics', path: '/admin/analytics', icon: '\u25EB' },
+    { label: 'Profile', path: '/profile', icon: '\u25D1' },
   ],
 };
 

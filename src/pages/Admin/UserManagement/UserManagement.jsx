@@ -1,0 +1,234 @@
+import { useState, useEffect } from 'react';
+import api from '@/services/api';
+import { useAuth } from '@/hooks/useAuth';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+
+const ROLES = [
+  { value: 'admin', label: 'Admin', description: 'Full platform access. Manages users, item banks, forms, scoring, reports, and governance.' },
+  { value: 'candidate', label: 'Candidate', description: 'Takes assessments and views own reports.' },
+  { value: 'assessor', label: 'Assessor', description: 'Administers sessions, reviews scores and QC flags.' },
+  { value: 'manager', label: 'Manager', description: 'Views reports and manages role blueprints for their team.' },
+  { value: 'governance', label: 'Governance', description: 'Reviews blueprints, governance rules, and QC policies.' },
+  { value: 'analytics', label: 'Analytics', description: 'Access to analytics dashboards and aggregate data.' },
+];
+
+const ROLE_BADGE_COLORS = {
+  admin: 'bg-cyan-400/10 text-cyan-400 border-cyan-400/20',
+  candidate: 'bg-emerald-400/10 text-emerald-400 border-emerald-400/20',
+  assessor: 'bg-violet-400/10 text-violet-400 border-violet-400/20',
+  manager: 'bg-amber-400/10 text-amber-400 border-amber-400/20',
+  governance: 'bg-sky-400/10 text-sky-400 border-sky-400/20',
+  analytics: 'bg-rose-400/10 text-rose-400 border-rose-400/20',
+};
+
+export default function UserManagement() {
+  const { user: currentUser } = useAuth();
+  const [formData, setFormData] = useState({
+    email: '',
+    full_name: '',
+    password: '',
+    role: 'candidate',
+  });
+  const [registering, setRegistering] = useState(false);
+  const [regError, setRegError] = useState('');
+  const [regSuccess, setRegSuccess] = useState('');
+
+  const handleChange = (field, value) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleRegister = async (e) => {
+    e.preventDefault();
+    if (!formData.email || !formData.full_name || !formData.password) return;
+    setRegistering(true);
+    setRegError('');
+    setRegSuccess('');
+    try {
+      const res = await api.post('/auth/register', {
+        email: formData.email,
+        full_name: formData.full_name,
+        password: formData.password,
+        role: formData.role,
+      });
+      setRegSuccess(`User "${res.data.full_name || formData.full_name}" registered successfully as ${formData.role}.`);
+      setFormData({ email: '', full_name: '', password: '', role: 'candidate' });
+    } catch (err) {
+      setRegError(err.response?.data?.detail || 'Registration failed');
+    } finally {
+      setRegistering(false);
+    }
+  };
+
+  return (
+    <div className="space-y-8 max-w-4xl">
+      {/* Header with ambient glow */}
+      <div className="relative">
+        <div className="absolute -top-10 -left-10 w-40 h-40 bg-cyan-400/10 rounded-full blur-3xl pointer-events-none" />
+        <h1 className="text-2xl font-bold text-white relative">User Management</h1>
+        <p className="text-sm text-white/40 mt-1 relative">Manage platform users and register new accounts.</p>
+      </div>
+
+      {/* Current User Info */}
+      <Card className="bg-white/[0.03] border-white/[0.06] overflow-hidden">
+        <CardHeader className="border-b border-white/[0.06]">
+          <CardTitle className="text-white flex items-center gap-2">
+            <span className="text-white/30">&#9671;</span>
+            Current User
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="pt-6">
+          {currentUser ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div>
+                <p className="text-xs text-white/30 uppercase tracking-wider mb-1">Full Name</p>
+                <p className="text-sm font-medium text-white">{currentUser.full_name}</p>
+              </div>
+              <div>
+                <p className="text-xs text-white/30 uppercase tracking-wider mb-1">Email</p>
+                <p className="text-sm text-white/70">{currentUser.email}</p>
+              </div>
+              <div>
+                <p className="text-xs text-white/30 uppercase tracking-wider mb-1">Role</p>
+                <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[currentUser.role] || 'bg-white/[0.06] text-white/50'}`}>
+                  {currentUser.role}
+                </span>
+              </div>
+              <div>
+                <p className="text-xs text-white/30 uppercase tracking-wider mb-1">Status</p>
+                <span className="inline-flex items-center gap-1.5 text-sm text-emerald-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]" />
+                  Active
+                </span>
+              </div>
+            </div>
+          ) : (
+            <p className="text-sm text-white/40">Loading user info...</p>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Register New User */}
+      <Card className="bg-white/[0.03] border-white/[0.06]">
+        <CardHeader className="border-b border-white/[0.06]">
+          <CardTitle className="text-white flex items-center gap-2">
+            <span className="text-white/30">+</span>
+            Register New User
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="pt-6">
+          <form onSubmit={handleRegister} className="space-y-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="space-y-1.5">
+                <Label htmlFor="reg-name" className="text-white/50">Full Name</Label>
+                <Input
+                  id="reg-name"
+                  value={formData.full_name}
+                  onChange={(e) => handleChange('full_name', e.target.value)}
+                  placeholder="e.g., Jane Smith"
+                  required
+                  className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/20"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="reg-email" className="text-white/50">Email</Label>
+                <Input
+                  id="reg-email"
+                  type="email"
+                  value={formData.email}
+                  onChange={(e) => handleChange('email', e.target.value)}
+                  placeholder="jane@example.com"
+                  required
+                  className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/20"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="reg-password" className="text-white/50">Password</Label>
+                <Input
+                  id="reg-password"
+                  type="password"
+                  value={formData.password}
+                  onChange={(e) => handleChange('password', e.target.value)}
+                  placeholder="Minimum 8 characters"
+                  required
+                  className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/20"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-white/50">Role</Label>
+                <Select value={formData.role} onValueChange={(v) => handleChange('role', v)}>
+                  <SelectTrigger className="bg-white/[0.04] border-white/[0.08]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {ROLES.map((r) => (
+                      <SelectItem key={r.value} value={r.value}>
+                        {r.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <Button
+              type="submit"
+              disabled={registering || !formData.email || !formData.full_name || !formData.password}
+              className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
+            >
+              {registering ? 'Registering...' : 'Register User'}
+            </Button>
+
+            {regSuccess && (
+              <div className="rounded-md bg-emerald-400/10 border border-emerald-400/20 p-3 text-sm text-emerald-400">
+                {regSuccess}
+              </div>
+            )}
+            {regError && (
+              <div className="rounded-md bg-rose-400/10 border border-rose-400/20 p-3 text-sm text-rose-400">
+                {regError}
+              </div>
+            )}
+          </form>
+        </CardContent>
+      </Card>
+
+      {/* Role Descriptions */}
+      <Card className="bg-white/[0.03] border-white/[0.06]">
+        <CardHeader className="border-b border-white/[0.06]">
+          <CardTitle className="text-white flex items-center gap-2">
+            <span className="text-white/30">&#9678;</span>
+            Role Reference
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="pt-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {ROLES.map((role) => (
+              <div
+                key={role.value}
+                className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 hover:bg-white/[0.04] hover:border-white/[0.1] transition-all duration-200"
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[role.value]}`}>
+                    {role.label}
+                  </span>
+                </div>
+                <p className="text-xs text-white/40 leading-relaxed">{role.description}</p>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

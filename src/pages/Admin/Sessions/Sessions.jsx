@@ -114,8 +114,13 @@ export default function Sessions() {
               </TableRow>
             ) : sessions.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="text-center py-12 text-white/30">
-                  No sessions found
+                <TableCell colSpan={7} className="py-16">
+                  <div className="flex flex-col items-center justify-center text-center">
+                    <div className="w-16 h-16 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mb-4">
+                      <span className="text-2xl text-white/20">&#9678;</span>
+                    </div>
+                    <p className="text-sm text-white/40 max-w-md">No assessment sessions yet. Sessions appear here when candidates begin assessments.</p>
+                  </div>
                 </TableCell>
               </TableRow>
             ) : (

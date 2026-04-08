@@ -21,6 +21,11 @@ import RoleFitSection from '@/pages/Reports/RoleFitSection';
 import AnalyticsDashboard from '@/pages/Analytics/AnalyticsDashboard';
 import Sessions from '@/pages/Admin/Sessions/Sessions';
 import Governance from '@/pages/Admin/Governance/Governance';
+import DomainSixCompute from '@/pages/Admin/DomainSixCompute/DomainSixCompute';
+import RoleFitCompute from '@/pages/Admin/RoleFitCompute/RoleFitCompute';
+import UserManagement from '@/pages/Admin/UserManagement/UserManagement';
+import Settings from '@/pages/Settings/Settings';
+import Profile from '@/pages/Profile/Profile';
 
 export default function AppRoutes() {
   return (
@@ -58,6 +63,11 @@ export default function AppRoutes() {
           <Route path="/reports" element={<ReportList />} />
           <Route path="/reports/:sessionId/:audience" element={<ReportViewer />} />
           <Route path="/admin/analytics" element={<AnalyticsDashboard />} />
+          <Route path="/admin/domain6" element={<DomainSixCompute />} />
+          <Route path="/admin/role-fit" element={<RoleFitCompute />} />
+          <Route path="/admin/users" element={<UserManagement />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="/profile" element={<Profile />} />
           <Route path="/role-fit/:sessionId/:blueprintId" element={<RoleFitSection />} />
         </Route>
 
