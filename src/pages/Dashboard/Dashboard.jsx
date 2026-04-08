@@ -198,8 +198,11 @@ export default function Dashboard() {
   const [overview, setOverview] = useState(null);
 
   useEffect(() => {
-    api.get('/analytics/overview').then(r => setOverview(r.data)).catch(() => {});
-  }, []);
+    // Only fetch analytics for admin/analytics roles
+    if (user?.role === 'admin' || user?.role === 'analytics') {
+      api.get('/analytics/overview').then(r => setOverview(r.data)).catch(() => {});
+    }
+  }, [user?.role]);
 
   const sessions = overview?.sessions;
   const qc = overview?.qc;

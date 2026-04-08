@@ -22,10 +22,11 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401 || error.response?.status === 403) {
+    if (error.response?.status === 401) {
       localStorage.removeItem('nexus_token');
       window.location.href = '/login';
     }
+    // 403 = forbidden (wrong role) — don't logout, just reject
     return Promise.reject(error);
   }
 );
