@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Login from '@/pages/Login/Login';
-import Dashboard from '@/pages/Dashboard/Dashboard';
+import DashboardRouter from '@/pages/Dashboard/DashboardRouter';
 import CandidateDashboard from '@/pages/Dashboard/CandidateDashboard';
 import Unauthorized from '@/pages/Unauthorized/Unauthorized';
 import NotFound from '@/pages/NotFound/NotFound';
@@ -42,7 +42,7 @@ export default function AppRoutes() {
             <AppLayout />
           </ProtectedRoute>
         }>
-          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/dashboard" element={<DashboardRouter />} />
           <Route path="/assessments" element={<CandidateDashboard />} />
           <Route path="/admin/item-banks" element={<ItemBankUpload />} />
           <Route path="/admin/item-explorer" element={<ItemExplorer />} />
