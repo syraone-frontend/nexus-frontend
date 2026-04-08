@@ -120,32 +120,28 @@ function DarkTooltip({ active, payload, label }) {
   );
 }
 
-/* ── Glass Card ── */
-function GlassCard({ children, className = '', delay = 0 }) {
+/* ── Section Header with Accent Line ── */
+function SectionHeader({ children, color = 'cyan-400' }) {
   return (
-    <div
-      className={`animate-fade-in bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:bg-purple-500/10 hover:border-purple-400/20 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:scale-[1.01] hover:-translate-y-0.5 transition-all duration-300 ${className}`}
-      style={{ animationDelay: `${delay}ms` }}
-    >
-      {children}
+    <div className="flex items-center gap-3 mb-4">
+      <div className={`w-1 h-5 rounded-full bg-gradient-to-b from-${color} to-${color}/0`} />
+      <h3 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium">{children}</h3>
+      <div className="flex-1 h-px bg-gradient-to-r from-white/[0.06] to-transparent" />
     </div>
   );
 }
 
-function SectionTitle({ children }) {
-  return <h3 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium mb-4">{children}</h3>;
-}
-
-/* ── Stat Mini Card ── */
-function StatMini({ label, value, suffix = '', gradient = 'from-cyan-400 to-emerald-400', delay = 0 }) {
+/* ── Stat Mini Card (Premium) ── */
+function StatMini({ label, value, suffix = '', gradient = 'from-cyan-400 to-emerald-400', delay = 0, accentColor = '#22d3ee' }) {
   return (
     <div
-      className="animate-fade-in group relative overflow-hidden bg-white/[0.03] border border-white/[0.06] rounded-2xl p-5 hover:bg-purple-500/10 hover:border-purple-400/20 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:scale-[1.01] hover:-translate-y-0.5 transition-all duration-300"
+      className="glass-card stat-card-accent p-5 group cursor-default hover-float animate-fade-in"
       style={{ animationDelay: `${delay}ms` }}
     >
-      <div className="absolute inset-0 bg-gradient-to-br from-purple-400/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+      <div className="absolute left-0 top-0 bottom-0 w-[3px] rounded-r-full"
+           style={{background: `linear-gradient(180deg, ${accentColor}, transparent)`}} />
       <div className="relative z-10">
-        <p className="text-[10px] text-white/40 uppercase tracking-[0.2em] font-medium">{label}</p>
+        <p className="text-[10px] text-white/30 uppercase tracking-[0.2em] font-medium">{label}</p>
         <p className={`text-3xl font-bold mt-2 text-transparent bg-clip-text bg-gradient-to-r ${gradient}`}>
           {typeof value === 'number' ? <AnimatedCounter target={value} suffix={suffix} /> : <span style={{ fontFamily: 'var(--font-mono)' }}>{value}{suffix}</span>}
         </p>
@@ -216,14 +212,21 @@ export default function AnalyticsDashboard() {
 
   return (
     <div className="space-y-6">
-      {/* ── Header ── */}
-      <div className="animate-fade-in" style={{ animationDelay: '0ms' }}>
-        <h1 className="text-2xl font-bold text-white">
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">ANALYTICS</span>
-          <span className="text-white/30 mx-2">—</span>
-          <span className="text-white/60 font-normal text-lg">Neural Assessment Intelligence</span>
-        </h1>
-        <p className="text-sm text-white/30 mt-1">Platform-wide psychometric monitoring</p>
+      {/* ── Hero Header with Ambient Glow ── */}
+      <div className="relative animate-fade-in" style={{ animationDelay: '0ms' }}>
+        {/* Background ambient glow */}
+        <div className="absolute -top-20 -left-20 w-64 h-64 bg-cyan-500/[0.07] rounded-full blur-[100px] pointer-events-none" />
+        <div className="absolute -top-10 right-20 w-48 h-48 bg-violet-500/[0.05] rounded-full blur-[80px] pointer-events-none" />
+
+        <div className="relative">
+          <p className="text-[10px] text-white/30 uppercase tracking-[0.3em] mb-2">Intelligence Center</p>
+          <h1 className="text-2xl font-bold text-white">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-emerald-400 to-cyan-400">ANALYTICS</span>
+            <span className="text-white/30 mx-2">—</span>
+            <span className="text-white/60 font-normal text-lg">Neural Assessment Intelligence</span>
+          </h1>
+          <p className="text-sm text-white/25 mt-2">Platform-wide psychometric monitoring</p>
+        </div>
       </div>
 
       {error && (
@@ -245,18 +248,18 @@ export default function AnalyticsDashboard() {
         <TabsContent value="overview" className="space-y-6">
           {/* Stats row */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-            <StatMini label="Sessions" value={sessions?.total_sessions ?? 24} gradient="from-cyan-400 to-cyan-300" delay={100} />
-            <StatMini label="Items" value={543} gradient="from-emerald-400 to-emerald-300" delay={200} />
-            <StatMini label="QC Flags" value={qc?.total_flags ?? 3} gradient="from-amber-400 to-amber-300" delay={300} />
-            <StatMini label="Completion" value={sessions ? ((sessions.avg_completion_ratio ?? 0) * 100).toFixed(1) : '87.5'} suffix="%" gradient="from-violet-400 to-violet-300" delay={400} />
-            <StatMini label="Dimensions" value={18} gradient="from-sky-400 to-sky-300" delay={500} />
+            <StatMini label="Sessions" value={sessions?.total_sessions ?? 24} gradient="from-cyan-400 to-cyan-300" delay={100} accentColor={COLORS.cyan} />
+            <StatMini label="Items" value={543} gradient="from-emerald-400 to-emerald-300" delay={200} accentColor={COLORS.emerald} />
+            <StatMini label="QC Flags" value={qc?.total_flags ?? 3} gradient="from-amber-400 to-amber-300" delay={300} accentColor={COLORS.amber} />
+            <StatMini label="Completion" value={sessions ? ((sessions.avg_completion_ratio ?? 0) * 100).toFixed(1) : '87.5'} suffix="%" gradient="from-violet-400 to-violet-300" delay={400} accentColor={COLORS.violet} />
+            <StatMini label="Dimensions" value={18} gradient="from-sky-400 to-sky-300" delay={500} accentColor={COLORS.sky} />
           </div>
 
           {/* Charts row */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {/* Session Trend */}
-            <GlassCard className="lg:col-span-2" delay={600}>
-              <SectionTitle>Session Trend</SectionTitle>
+            <div className="glass-card chart-container p-6 lg:col-span-2 animate-fade-in hover-float" style={{ animationDelay: '600ms' }}>
+              <SectionHeader color="cyan-400">Session Trend</SectionHeader>
               <ResponsiveContainer width="100%" height={220}>
                 <AreaChart data={mockSessionTrend}>
                   <defs>
@@ -271,11 +274,11 @@ export default function AnalyticsDashboard() {
                   <Area type="monotone" dataKey="sessions" stroke={COLORS.cyan} strokeWidth={2} fill="url(#areaGrad)" />
                 </AreaChart>
               </ResponsiveContainer>
-            </GlassCard>
+            </div>
 
             {/* Confidence Donut */}
-            <GlassCard delay={700}>
-              <SectionTitle>Confidence Distribution</SectionTitle>
+            <div className="glass-card chart-container p-6 animate-fade-in hover-float" style={{ animationDelay: '700ms' }}>
+              <SectionHeader color="emerald-400">Confidence Distribution</SectionHeader>
               <div className="flex flex-col items-center">
                 <div className="relative w-44 h-44">
                   <ResponsiveContainer width="100%" height="100%">
@@ -292,25 +295,25 @@ export default function AnalyticsDashboard() {
                     </PieChart>
                   </ResponsiveContainer>
                   <div className="absolute inset-0 flex items-center justify-center flex-col">
-                    <span className="text-2xl font-bold text-white" style={{ fontFamily: 'var(--font-mono)' }}>65%</span>
+                    <span className="text-2xl font-bold text-white font-mono">65%</span>
                     <span className="text-[10px] text-white/30 uppercase tracking-widest">High</span>
                   </div>
                 </div>
                 <div className="flex gap-4 mt-4">
                   {mockConfidenceData.map(d => (
                     <div key={d.name} className="flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full" style={{ backgroundColor: d.color }} />
+                      <span className="w-2 h-2 rounded-full animate-glow-pulse" style={{ backgroundColor: d.color, color: d.color }} />
                       <span className="text-[10px] text-white/40">{d.name}</span>
                     </div>
                   ))}
                 </div>
               </div>
-            </GlassCard>
+            </div>
           </div>
 
           {/* Domain Health Radar */}
-          <GlassCard delay={800}>
-            <SectionTitle>Domain Health Radar</SectionTitle>
+          <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '800ms' }}>
+            <SectionHeader color="violet-400">Domain Health Radar</SectionHeader>
             <div className="flex justify-center">
               <ResponsiveContainer width="100%" height={320}>
                 <RadarChart data={mockRadarData} cx="50%" cy="50%" outerRadius="75%">
@@ -322,15 +325,15 @@ export default function AnalyticsDashboard() {
                 </RadarChart>
               </ResponsiveContainer>
             </div>
-          </GlassCard>
+          </div>
         </TabsContent>
 
         {/* ═══════════════ ITEMS TAB ═══════════════ */}
         <TabsContent value="items" className="space-y-6">
           {/* Method & Bank State Pies */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <GlassCard delay={100}>
-              <SectionTitle>Method Distribution</SectionTitle>
+            <div className="glass-card chart-container p-6 animate-fade-in hover-float" style={{ animationDelay: '100ms' }}>
+              <SectionHeader color="cyan-400">Method Distribution</SectionHeader>
               <div className="flex items-center gap-6">
                 <div className="w-44 h-44 flex-shrink-0">
                   <ResponsiveContainer width="100%" height="100%">
@@ -345,17 +348,17 @@ export default function AnalyticsDashboard() {
                 <div className="space-y-2">
                   {mockMethodDist.map(d => (
                     <div key={d.name} className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: d.color }} />
+                      <span className="w-2.5 h-2.5 rounded-full animate-glow-pulse" style={{ backgroundColor: d.color, color: d.color }} />
                       <span className="text-xs text-white/50">{d.name}</span>
-                      <span className="text-xs font-bold text-white/70" style={{ fontFamily: 'var(--font-mono)' }}>{d.value}</span>
+                      <span className="text-xs font-bold text-white/70 font-mono">{d.value}</span>
                     </div>
                   ))}
                 </div>
               </div>
-            </GlassCard>
+            </div>
 
-            <GlassCard delay={200}>
-              <SectionTitle>Bank State</SectionTitle>
+            <div className="glass-card chart-container p-6 animate-fade-in hover-float" style={{ animationDelay: '200ms' }}>
+              <SectionHeader color="emerald-400">Bank State</SectionHeader>
               <div className="flex items-center gap-6">
                 <div className="w-44 h-44 flex-shrink-0">
                   <ResponsiveContainer width="100%" height="100%">
@@ -370,20 +373,20 @@ export default function AnalyticsDashboard() {
                 <div className="space-y-2">
                   {mockBankState.map(d => (
                     <div key={d.name} className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: d.color }} />
+                      <span className="w-2.5 h-2.5 rounded-full animate-glow-pulse" style={{ backgroundColor: d.color, color: d.color }} />
                       <span className="text-xs text-white/50">{d.name}</span>
-                      <span className="text-xs font-bold text-white/70" style={{ fontFamily: 'var(--font-mono)' }}>{d.value}</span>
+                      <span className="text-xs font-bold text-white/70 font-mono">{d.value}</span>
                     </div>
                   ))}
                 </div>
               </div>
-            </GlassCard>
+            </div>
           </div>
 
           {/* Item Health Table */}
-          <GlassCard delay={300}>
+          <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '300ms' }}>
             <div className="flex items-center justify-between mb-4">
-              <SectionTitle>Item Health</SectionTitle>
+              <SectionHeader color="amber-400">Item Health</SectionHeader>
               <input
                 type="text"
                 placeholder="Search items..."
@@ -417,7 +420,7 @@ export default function AnalyticsDashboard() {
                           onClick={() => toggleSort(col.key)}
                           className="px-4 py-3 text-left text-[10px] text-white/40 uppercase tracking-wider cursor-pointer hover:text-white/60 transition-colors"
                         >
-                          {col.label} {itemSort.key === col.key ? (itemSort.dir === 'asc' ? '↑' : '↓') : ''}
+                          {col.label} {itemSort.key === col.key ? (itemSort.dir === 'asc' ? '\u2191' : '\u2193') : ''}
                         </th>
                       ))}
                       <th className="px-4 py-3 text-left text-[10px] text-white/40 uppercase tracking-wider">Status</th>
@@ -425,14 +428,14 @@ export default function AnalyticsDashboard() {
                   </thead>
                   <tbody>
                     {filteredItems.map(item => (
-                      <tr key={item.item_code} className={`border-b border-white/[0.04] transition-colors ${item.dif_flagged ? 'bg-amber-400/5' : 'hover:bg-purple-500/10'}`}>
-                        <td className="px-4 py-2.5 text-white/70" style={{ fontFamily: 'var(--font-mono)' }}>{item.item_code}</td>
+                      <tr key={item.item_code} className={`border-b border-white/[0.04] transition-colors ${item.dif_flagged ? 'bg-amber-400/5' : 'hover:bg-white/[0.03]'}`}>
+                        <td className="px-4 py-2.5 text-white/70 font-mono">{item.item_code}</td>
                         <td className="px-4 py-2.5 text-white/50">{item.domain_id}</td>
                         <td className="px-4 py-2.5 text-white/50">{item.dimension_id}</td>
                         <td className="px-4 py-2.5 text-white/50">{item.method_family}</td>
-                        <td className="px-4 py-2.5 text-white/50 text-right" style={{ fontFamily: 'var(--font-mono)' }}>{item.response_count}</td>
-                        <td className="px-4 py-2.5 text-white/50 text-right" style={{ fontFamily: 'var(--font-mono)' }}>{item.mean_score ?? '-'}</td>
-                        <td className="px-4 py-2.5 text-white/50 text-right" style={{ fontFamily: 'var(--font-mono)' }}>{item.score_sd ?? '-'}</td>
+                        <td className="px-4 py-2.5 text-white/50 text-right font-mono">{item.response_count}</td>
+                        <td className="px-4 py-2.5 text-white/50 text-right font-mono">{item.mean_score ?? '-'}</td>
+                        <td className="px-4 py-2.5 text-white/50 text-right font-mono">{item.score_sd ?? '-'}</td>
                         <td className="px-4 py-2.5">
                           {item.dif_flagged ? (
                             <Badge variant="destructive">DIF</Badge>
@@ -446,14 +449,14 @@ export default function AnalyticsDashboard() {
                 </table>
               </div>
             )}
-          </GlassCard>
+          </div>
         </TabsContent>
 
         {/* ═══════════════ DIMENSIONS TAB ═══════════════ */}
         <TabsContent value="dimensions" className="space-y-6">
           {/* Score Distribution Bar Chart */}
-          <GlassCard delay={100}>
-            <SectionTitle>Score Distribution by Dimension</SectionTitle>
+          <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '100ms' }}>
+            <SectionHeader color="violet-400">Score Distribution by Dimension</SectionHeader>
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={mockDimensionScores} layout="vertical" margin={{ left: 20 }}>
                 <XAxis type="number" domain={[0, 100]} tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
@@ -464,11 +467,11 @@ export default function AnalyticsDashboard() {
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
-          </GlassCard>
+          </div>
 
           {/* Dimension Table */}
-          <GlassCard delay={200}>
-            <SectionTitle>Dimension Detail</SectionTitle>
+          <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '200ms' }}>
+            <SectionHeader color="cyan-400">Dimension Detail</SectionHeader>
             {dimensions === null ? (
               <button onClick={loadDimensions} className="text-sm text-cyan-400/60 hover:text-cyan-400 transition-colors">
                 Click to load real dimension data...
@@ -495,17 +498,19 @@ export default function AnalyticsDashboard() {
                       const meanPct = dim.mean != null && dim.max != null && dim.max > 0 ? (dim.mean / dim.max) * 100 : 50;
                       const domColor = DOMAIN_COLORS[dim.domain_id] || COLORS.cyan;
                       return (
-                        <tr key={`${dim.dimension_id}-${dim.domain_id}`} className="border-b border-white/[0.04] hover:bg-purple-500/10 transition-colors">
-                          <td className="px-4 py-2.5 text-white/70" style={{ fontFamily: 'var(--font-mono)' }}>{dim.dimension_id}</td>
+                        <tr key={`${dim.dimension_id}-${dim.domain_id}`} className="border-b border-white/[0.04] hover:bg-white/[0.03] transition-colors">
+                          <td className="px-4 py-2.5 text-white/70 font-mono">{dim.dimension_id}</td>
                           <td className="px-4 py-2.5 text-white/50">{dim.domain_id}</td>
-                          <td className="px-4 py-2.5 text-right text-white/50" style={{ fontFamily: 'var(--font-mono)' }}>{dim.n}</td>
-                          <td className="px-4 py-2.5 text-right text-white/50" style={{ fontFamily: 'var(--font-mono)' }}>{dim.mean ?? '-'}</td>
-                          <td className="px-4 py-2.5 text-right text-white/50" style={{ fontFamily: 'var(--font-mono)' }}>{dim.sd ?? '-'}</td>
-                          <td className="px-4 py-2.5 text-right text-white/50" style={{ fontFamily: 'var(--font-mono)' }}>{dim.min ?? '-'}</td>
-                          <td className="px-4 py-2.5 text-right text-white/50" style={{ fontFamily: 'var(--font-mono)' }}>{dim.max ?? '-'}</td>
+                          <td className="px-4 py-2.5 text-right text-white/50 font-mono">{dim.n}</td>
+                          <td className="px-4 py-2.5 text-right text-white/50 font-mono">{dim.mean ?? '-'}</td>
+                          <td className="px-4 py-2.5 text-right text-white/50 font-mono">{dim.sd ?? '-'}</td>
+                          <td className="px-4 py-2.5 text-right text-white/50 font-mono">{dim.min ?? '-'}</td>
+                          <td className="px-4 py-2.5 text-right text-white/50 font-mono">{dim.max ?? '-'}</td>
                           <td className="px-4 py-2.5">
-                            <div className="h-2 bg-white/[0.06] rounded-full overflow-hidden w-24">
-                              <div className="h-full rounded-full" style={{ width: `${Math.min(meanPct, 100)}%`, backgroundColor: domColor }} />
+                            <div className="h-2 bg-white/[0.04] rounded-full overflow-hidden w-24">
+                              <div className="h-full rounded-full relative overflow-hidden" style={{ width: `${Math.min(meanPct, 100)}%`, backgroundColor: domColor }}>
+                                <div className="absolute inset-0 animate-shimmer" />
+                              </div>
                             </div>
                           </td>
                         </tr>
@@ -515,32 +520,34 @@ export default function AnalyticsDashboard() {
                 </table>
               </div>
             )}
-          </GlassCard>
+          </div>
         </TabsContent>
 
         {/* ═══════════════ SESSIONS TAB ═══════════════ */}
         <TabsContent value="sessions" className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <StatMini label="Total Sessions" value={sessions?.total_sessions ?? 24} gradient="from-cyan-400 to-cyan-300" delay={100} />
-            <StatMini label="Avg Completion" value={sessions ? ((sessions.avg_completion_ratio ?? 0) * 100).toFixed(1) : '87.5'} suffix="%" gradient="from-emerald-400 to-emerald-300" delay={200} />
-            <StatMini label="Use Cases" value={sessions ? Object.keys(sessions.by_use_case || {}).length : 3} gradient="from-violet-400 to-violet-300" delay={300} />
+            <StatMini label="Total Sessions" value={sessions?.total_sessions ?? 24} gradient="from-cyan-400 to-cyan-300" delay={100} accentColor={COLORS.cyan} />
+            <StatMini label="Avg Completion" value={sessions ? ((sessions.avg_completion_ratio ?? 0) * 100).toFixed(1) : '87.5'} suffix="%" gradient="from-emerald-400 to-emerald-300" delay={200} accentColor={COLORS.emerald} />
+            <StatMini label="Use Cases" value={sessions ? Object.keys(sessions.by_use_case || {}).length : 3} gradient="from-violet-400 to-violet-300" delay={300} accentColor={COLORS.violet} />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <GlassCard delay={400}>
-              <SectionTitle>By Status</SectionTitle>
+            <div className="glass-card p-6 animate-fade-in hover-float" style={{ animationDelay: '400ms' }}>
+              <SectionHeader color="cyan-400">By Status</SectionHeader>
               {sessions && Object.keys(sessions.by_status || {}).length > 0 ? (
                 <div className="space-y-3">
                   {Object.entries(sessions.by_status).map(([status, count]) => {
                     const maxVal = Math.max(...Object.values(sessions.by_status), 1);
                     return (
-                      <div key={status}>
+                      <div key={status} className="group">
                         <div className="flex justify-between mb-1">
-                          <span className="text-sm text-white/60">{status}</span>
-                          <span className="text-sm font-bold text-white/80" style={{ fontFamily: 'var(--font-mono)' }}>{count}</span>
+                          <span className="text-sm text-white/50 group-hover:text-white/70 transition-colors">{status}</span>
+                          <span className="text-sm font-bold text-white/80 font-mono">{count}</span>
                         </div>
-                        <div className="h-2 bg-white/[0.06] rounded-full overflow-hidden">
-                          <div className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400" style={{ width: `${(count / maxVal) * 100}%` }} />
+                        <div className="h-2.5 bg-white/[0.04] rounded-full overflow-hidden">
+                          <div className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 relative overflow-hidden" style={{ width: `${(count / maxVal) * 100}%` }}>
+                            <div className="absolute inset-0 animate-shimmer" />
+                          </div>
                         </div>
                       </div>
                     );
@@ -549,22 +556,24 @@ export default function AnalyticsDashboard() {
               ) : (
                 <p className="text-sm text-white/30">No sessions yet.</p>
               )}
-            </GlassCard>
+            </div>
 
-            <GlassCard delay={500}>
-              <SectionTitle>By Use Case</SectionTitle>
+            <div className="glass-card p-6 animate-fade-in hover-float" style={{ animationDelay: '500ms' }}>
+              <SectionHeader color="violet-400">By Use Case</SectionHeader>
               {sessions && Object.keys(sessions.by_use_case || {}).length > 0 ? (
                 <div className="space-y-3">
                   {Object.entries(sessions.by_use_case).map(([uc, count]) => {
                     const maxVal = Math.max(...Object.values(sessions.by_use_case), 1);
                     return (
-                      <div key={uc}>
+                      <div key={uc} className="group">
                         <div className="flex justify-between mb-1">
-                          <span className="text-sm text-white/60">{uc}</span>
-                          <span className="text-sm font-bold text-white/80" style={{ fontFamily: 'var(--font-mono)' }}>{count}</span>
+                          <span className="text-sm text-white/50 group-hover:text-white/70 transition-colors">{uc}</span>
+                          <span className="text-sm font-bold text-white/80 font-mono">{count}</span>
                         </div>
-                        <div className="h-2 bg-white/[0.06] rounded-full overflow-hidden">
-                          <div className="h-full rounded-full bg-gradient-to-r from-violet-400 to-amber-400" style={{ width: `${(count / maxVal) * 100}%` }} />
+                        <div className="h-2.5 bg-white/[0.04] rounded-full overflow-hidden">
+                          <div className="h-full rounded-full bg-gradient-to-r from-violet-400 to-amber-400 relative overflow-hidden" style={{ width: `${(count / maxVal) * 100}%` }}>
+                            <div className="absolute inset-0 animate-shimmer" />
+                          </div>
                         </div>
                       </div>
                     );
@@ -573,12 +582,12 @@ export default function AnalyticsDashboard() {
               ) : (
                 <p className="text-sm text-white/30">No sessions yet.</p>
               )}
-            </GlassCard>
+            </div>
           </div>
 
           {/* Session Trend Chart */}
-          <GlassCard delay={600}>
-            <SectionTitle>Session Trend (7-Day)</SectionTitle>
+          <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '600ms' }}>
+            <SectionHeader color="emerald-400">Session Trend (7-Day)</SectionHeader>
             <ResponsiveContainer width="100%" height={200}>
               <AreaChart data={mockSessionTrend}>
                 <defs>
@@ -593,17 +602,17 @@ export default function AnalyticsDashboard() {
                 <Area type="monotone" dataKey="sessions" stroke={COLORS.emerald} strokeWidth={2} fill="url(#sessGrad2)" />
               </AreaChart>
             </ResponsiveContainer>
-          </GlassCard>
+          </div>
         </TabsContent>
 
         {/* ═══════════════ QC TAB ═══════════════ */}
         <TabsContent value="qc" className="space-y-6">
-          <StatMini label="Total QC Flags" value={qc?.total_flags ?? 15} gradient="from-rose-400 to-amber-400" delay={100} />
+          <StatMini label="Total QC Flags" value={qc?.total_flags ?? 15} gradient="from-rose-400 to-amber-400" delay={100} accentColor={COLORS.rose} />
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* By Type */}
-            <GlassCard delay={200}>
-              <SectionTitle>Flag Type Distribution</SectionTitle>
+            <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '200ms' }}>
+              <SectionHeader color="amber-400">Flag Type Distribution</SectionHeader>
               {qc && Object.keys(qc.by_type || {}).length > 0 ? (
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={Object.entries(qc.by_type).map(([type, count]) => ({ type, count }))} layout="vertical" margin={{ left: 10 }}>
@@ -625,11 +634,11 @@ export default function AnalyticsDashboard() {
                   </BarChart>
                 </ResponsiveContainer>
               )}
-            </GlassCard>
+            </div>
 
             {/* By Severity */}
-            <GlassCard delay={300}>
-              <SectionTitle>Severity Distribution</SectionTitle>
+            <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '300ms' }}>
+              <SectionHeader color="rose-400">Severity Distribution</SectionHeader>
               {qc && Object.keys(qc.by_severity || {}).length > 0 ? (
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={Object.entries(qc.by_severity).map(([severity, count]) => ({ severity, count }))} layout="vertical" margin={{ left: 10 }}>
@@ -651,36 +660,38 @@ export default function AnalyticsDashboard() {
                   </BarChart>
                 </ResponsiveContainer>
               )}
-            </GlassCard>
+            </div>
           </div>
 
           {/* QC Health Score */}
-          <GlassCard delay={400}>
-            <SectionTitle>QC Health Score</SectionTitle>
+          <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '400ms' }}>
+            <SectionHeader color="emerald-400">QC Health Score</SectionHeader>
             <div className="flex items-center gap-6">
-              <span className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400" style={{ fontFamily: 'var(--font-mono)' }}>
+              <span className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 font-mono">
                 <AnimatedCounter target={qcHealthScore} />
               </span>
               <span className="text-white/30 text-xl">/</span>
-              <span className="text-xl text-white/20" style={{ fontFamily: 'var(--font-mono)' }}>100</span>
+              <span className="text-xl text-white/20 font-mono">100</span>
               <div className="flex-1 ml-4">
-                <div className="h-4 bg-white/[0.06] rounded-full overflow-hidden">
+                <div className="h-4 bg-white/[0.04] rounded-full overflow-hidden">
                   <div
-                    className="h-full rounded-full transition-all duration-1000"
+                    className="h-full rounded-full transition-all duration-1000 relative overflow-hidden"
                     style={{
                       width: `${qcHealthScore}%`,
                       background: qcHealthScore >= 80 ? `linear-gradient(90deg, ${COLORS.emerald}, ${COLORS.cyan})` :
                                   qcHealthScore >= 50 ? `linear-gradient(90deg, ${COLORS.amber}, ${COLORS.emerald})` :
                                   `linear-gradient(90deg, ${COLORS.rose}, ${COLORS.amber})`,
                     }}
-                  />
+                  >
+                    <div className="absolute inset-0 animate-shimmer" />
+                  </div>
                 </div>
               </div>
               <Badge className={`text-xs ${qcHealthScore >= 80 ? 'bg-emerald-400/10 text-emerald-400 border-emerald-400/20' : qcHealthScore >= 50 ? 'bg-amber-400/10 text-amber-400 border-amber-400/20' : 'bg-rose-400/10 text-rose-400 border-rose-400/20'}`}>
                 {qcHealthScore >= 80 ? 'GOOD' : qcHealthScore >= 50 ? 'MODERATE' : 'POOR'}
               </Badge>
             </div>
-          </GlassCard>
+          </div>
         </TabsContent>
       </Tabs>
     </div>

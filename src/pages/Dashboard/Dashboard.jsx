@@ -130,6 +130,22 @@ const mockFunnel = [
   { stage: 'Reported', pct: 55, color: '#fb923c' },
 ];
 
+/* ── Stat card accent colors ── */
+const STAT_ACCENTS = [
+  { color1: '#22d3ee', color2: '#06b6d4' },   // cyan
+  { color1: '#34d399', color2: '#10b981' },   // emerald
+  { color1: '#fbbf24', color2: '#f59e0b' },   // amber
+  { color1: '#a78bfa', color2: '#8b5cf6' },   // violet
+];
+
+/* ── Stat icons (simple SVG) ── */
+const StatIcons = [
+  <svg key="sessions" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="5" width="14" height="12" rx="2"/><path d="M7 3v4M13 3v4M3 9h14"/></svg>,
+  <svg key="bank" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 17V8l6-5 6 5v9"/><rect x="8" y="11" width="4" height="6"/></svg>,
+  <svg key="flags" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 3v14M4 3l10 4-10 4"/></svg>,
+  <svg key="rate" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/></svg>,
+];
+
 /* ── Animated Counter ── */
 function AnimatedCounter({ target, duration = 1000, prefix = '', suffix = '' }) {
   const [count, setCount] = useState(0);
@@ -166,6 +182,17 @@ function DarkTooltip({ active, payload, label }) {
   );
 }
 
+/* ── Section Header ── */
+function SectionHeader({ children, color = 'cyan-400' }) {
+  return (
+    <div className="flex items-center gap-3 mb-4">
+      <div className={`w-1 h-5 rounded-full bg-gradient-to-b from-${color} to-${color}/0`} />
+      <h2 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium">{children}</h2>
+      <div className="flex-1 h-px bg-gradient-to-r from-white/[0.06] to-transparent" />
+    </div>
+  );
+}
+
 export default function Dashboard() {
   const { user } = useAuth();
   const [overview, setOverview] = useState(null);
@@ -182,75 +209,89 @@ export default function Dashboard() {
       label: 'Total Sessions',
       value: sessions?.total_sessions ?? 24,
       subtitle: '+12% from last week',
-      gradient: 'from-cyan-400 to-cyan-300',
+      icon: StatIcons[0],
     },
     {
       label: 'Item Bank',
       value: 543,
       subtitle: 'Bank v1.0 active',
-      gradient: 'from-emerald-400 to-emerald-300',
+      icon: StatIcons[1],
     },
     {
       label: 'QC Flags',
       value: qc?.total_flags ?? 3,
       subtitle: '2 fewer than last week',
-      gradient: 'from-amber-400 to-amber-300',
+      icon: StatIcons[2],
     },
     {
       label: 'Completion Rate',
       value: sessions ? `${((sessions.avg_completion_ratio ?? 0) * 100).toFixed(1)}%` : '87.5%',
       subtitle: 'Across all sessions',
-      gradient: 'from-violet-400 to-violet-300',
       isPercent: true,
+      icon: StatIcons[3],
     },
   ];
 
   return (
     <div className="space-y-6">
-      {/* ── Header ── */}
-      <div className="animate-fade-in flex items-center justify-between" style={{ animationDelay: '0ms' }}>
-        <div>
-          <h1 className="text-2xl font-semibold text-white">
-            Welcome back,{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">
-              {user?.full_name}
-            </span>
-          </h1>
-          <p className="text-sm text-white/30 mt-1">Nexus Assessment Command Center</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-400/10 border border-emerald-400/20 text-emerald-400 text-xs font-medium">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse-glow" />
-            Live
-          </span>
-          <span className="text-xs text-white/20 px-3 py-1.5 rounded-full border border-white/[0.06]" style={{ fontFamily: 'var(--font-mono)' }}>v0.1.0</span>
+      {/* ── Hero Header with Ambient Glow ── */}
+      <div className="relative mb-8 animate-fade-in" style={{ animationDelay: '0ms' }}>
+        {/* Background ambient glow */}
+        <div className="absolute -top-20 -left-20 w-64 h-64 bg-cyan-500/[0.07] rounded-full blur-[100px] pointer-events-none" />
+        <div className="absolute -top-10 right-20 w-48 h-48 bg-emerald-500/[0.05] rounded-full blur-[80px] pointer-events-none" />
+
+        <div className="relative flex items-end justify-between">
+          <div>
+            <p className="text-[10px] text-white/30 uppercase tracking-[0.3em] mb-2">Command Center</p>
+            <h1 className="text-3xl font-semibold text-white tracking-tight">
+              Welcome back, <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-emerald-400 to-cyan-400">{user?.full_name}</span>
+            </h1>
+            <p className="text-sm text-white/25 mt-2">Nexus Assessment Platform — Neural Intelligence Dashboard</p>
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-400/10 border border-emerald-400/20">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-glow-pulse" style={{color: '#34d399'}} />
+              <span className="text-[11px] text-emerald-400 font-medium">All Systems Operational</span>
+            </div>
+            <span className="text-[10px] text-white/20 font-mono">v0.1.0</span>
+          </div>
         </div>
       </div>
 
-      {/* ── Stat Cards ── */}
+      {/* ── Stat Cards with Left Accent ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((stat, index) => (
-          <div
-            key={stat.label}
-            className="animate-fade-in group relative overflow-hidden bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:bg-purple-500/10 hover:border-purple-400/20 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:scale-[1.01] hover:-translate-y-0.5 transition-all duration-300 cursor-default"
-            style={{ animationDelay: `${(index + 1) * 100}ms` }}
-          >
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-400/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <div className="relative z-10">
-              <p className="text-[10px] text-white/40 uppercase tracking-[0.2em] font-medium">{stat.label}</p>
-              <p className={`text-3xl font-bold mt-2 text-transparent bg-clip-text bg-gradient-to-r ${stat.gradient}`} style={{ fontFamily: 'var(--font-mono)' }}>
-                {stat.isPercent ? stat.value : <AnimatedCounter target={typeof stat.value === 'number' ? stat.value : 0} />}
-              </p>
-              <p className="text-xs text-white/30 mt-1">{stat.subtitle}</p>
+        {stats.map((stat, i) => {
+          const accent = STAT_ACCENTS[i];
+          return (
+            <div
+              key={stat.label}
+              className="glass-card stat-card-accent p-6 group cursor-default hover-float animate-fade-in"
+              style={{ animationDelay: `${(i + 1) * 80}ms` }}
+            >
+              <div className="absolute left-0 top-0 bottom-0 w-[3px] rounded-r-full"
+                   style={{background: `linear-gradient(180deg, ${accent.color1}, transparent)`}} />
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="text-[10px] text-white/30 uppercase tracking-[0.2em] font-medium">{stat.label}</p>
+                  <p className="text-4xl font-bold mt-3 text-transparent bg-clip-text bg-gradient-to-r"
+                     style={{backgroundImage: `linear-gradient(135deg, ${accent.color1}, ${accent.color2})`}}>
+                    {stat.isPercent ? <span style={{ fontFamily: 'var(--font-mono)' }}>{stat.value}</span> : <AnimatedCounter target={typeof stat.value === 'number' ? stat.value : 0} />}
+                  </p>
+                  <p className="text-[11px] text-white/20 mt-2">{stat.subtitle}</p>
+                </div>
+                <div className="w-10 h-10 rounded-xl bg-white/[0.03] flex items-center justify-center text-white/20 group-hover:text-white/40 transition-colors">
+                  {stat.icon}
+                </div>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* ── Session Activity Chart ── */}
-      <div className="animate-fade-in bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:border-white/[0.12] hover:bg-white/[0.05] transition-all duration-500" style={{ animationDelay: '500ms' }}>
-        <h2 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium mb-4">Session Activity</h2>
-        <ResponsiveContainer width="100%" height={200}>
+      <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '400ms' }}>
+        <SectionHeader color="cyan-400">Session Activity</SectionHeader>
+        <ResponsiveContainer width="100%" height={220}>
           <AreaChart data={mockSessionData}>
             <defs>
               <linearGradient id="colorSessions" x1="0" y1="0" x2="0" y2="1">
@@ -269,20 +310,22 @@ export default function Dashboard() {
       {/* ── Domain Scores + Confidence Distribution ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Domain Scores */}
-        <div className="animate-fade-in bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:border-white/[0.12] hover:bg-white/[0.05] transition-all duration-500" style={{ animationDelay: '600ms' }}>
-          <h2 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium mb-5">Domain Performance</h2>
-          <div className="space-y-4">
+        <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '500ms' }}>
+          <SectionHeader color="emerald-400">Domain Performance</SectionHeader>
+          <div className="space-y-5">
             {mockDomainData.map((d) => (
-              <div key={d.domain}>
+              <div key={d.domain} className="group">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-sm text-white/60">{d.domain}</span>
-                  <span className="text-sm font-bold" style={{ color: d.color, fontFamily: 'var(--font-mono)' }}>{d.score}%</span>
+                  <span className="text-xs text-white/50 group-hover:text-white/70 transition-colors">{d.domain}</span>
+                  <span className="text-xs font-mono text-white/30 group-hover:text-white/60 transition-colors">{d.score}%</span>
                 </div>
-                <div className="h-2 bg-white/[0.06] rounded-full overflow-hidden">
+                <div className="h-2.5 rounded-full bg-white/[0.04] overflow-hidden">
                   <div
-                    className="h-full rounded-full transition-all duration-1000 ease-out"
-                    style={{ width: `${d.score}%`, background: `linear-gradient(90deg, ${d.color}, ${d.color}88)` }}
-                  />
+                    className="h-full rounded-full transition-all duration-1000 ease-out relative overflow-hidden"
+                    style={{width: `${d.score}%`, background: `linear-gradient(90deg, ${d.color}80, ${d.color})`}}
+                  >
+                    <div className="absolute inset-0 animate-shimmer" />
+                  </div>
                 </div>
               </div>
             ))}
@@ -290,8 +333,8 @@ export default function Dashboard() {
         </div>
 
         {/* Confidence Distribution Donut */}
-        <div className="animate-fade-in bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:border-white/[0.12] hover:bg-white/[0.05] transition-all duration-500" style={{ animationDelay: '700ms' }}>
-          <h2 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium mb-4">Confidence Distribution</h2>
+        <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '600ms' }}>
+          <SectionHeader color="violet-400">Confidence Distribution</SectionHeader>
           <div className="flex items-center gap-6">
             <div className="w-40 h-40 flex-shrink-0">
               <ResponsiveContainer width="100%" height="100%">
@@ -315,9 +358,9 @@ export default function Dashboard() {
             <div className="space-y-2 flex-1">
               {mockConfidenceData.map((d) => (
                 <div key={d.name} className="flex items-center gap-3">
-                  <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: d.color }} />
+                  <span className="w-2.5 h-2.5 rounded-full flex-shrink-0 animate-glow-pulse" style={{ backgroundColor: d.color, color: d.color }} />
                   <span className="text-xs text-white/50 flex-1">{d.name}</span>
-                  <span className="text-sm font-bold text-white/80" style={{ fontFamily: 'var(--font-mono)' }}>{d.value}%</span>
+                  <span className="text-sm font-bold text-white/80 font-mono">{d.value}%</span>
                 </div>
               ))}
             </div>
@@ -328,16 +371,16 @@ export default function Dashboard() {
       {/* ── QC Health + Quick Actions ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* QC Health */}
-        <div className="animate-fade-in bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:border-white/[0.12] hover:bg-white/[0.05] transition-all duration-500" style={{ animationDelay: '800ms' }}>
-          <h2 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium mb-5">QC Health</h2>
+        <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '700ms' }}>
+          <SectionHeader color="amber-400">QC Health</SectionHeader>
           <div className="space-y-3">
             {mockQCHealth.map((item) => (
               <div key={item.type} className="flex items-center justify-between py-2 border-b border-white/[0.04] last:border-0">
                 <div className="flex items-center gap-3">
-                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: item.color }} />
+                  <span className="w-2 h-2 rounded-full animate-glow-pulse" style={{ backgroundColor: item.color, color: item.color }} />
                   <span className="text-sm text-white/60">{item.type}</span>
                 </div>
-                <span className="text-sm font-bold" style={{ color: item.color, fontFamily: 'var(--font-mono)' }}>
+                <span className="text-sm font-bold font-mono" style={{ color: item.color }}>
                   {item.count}
                 </span>
               </div>
@@ -346,8 +389,8 @@ export default function Dashboard() {
         </div>
 
         {/* Quick Actions */}
-        <div className="animate-fade-in bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:border-white/[0.12] hover:bg-white/[0.05] transition-all duration-500" style={{ animationDelay: '900ms' }}>
-          <h2 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium mb-5">Quick Actions</h2>
+        <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '800ms' }}>
+          <SectionHeader color="cyan-400">Quick Actions</SectionHeader>
           <div className="space-y-2">
             {[
               { label: 'Upload Item Bank', desc: 'Import CSV assessment items', path: '/admin/item-banks' },
@@ -358,7 +401,7 @@ export default function Dashboard() {
               <a
                 key={action.label}
                 href={action.path}
-                className="group/action flex items-center justify-between p-3 rounded-xl border border-white/[0.04] bg-white/[0.02] hover:bg-purple-500/10 hover:border-purple-400/20 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:scale-[1.01] hover:-translate-y-0.5 transition-all duration-300"
+                className="group/action flex items-center justify-between p-3 rounded-xl border border-white/[0.04] bg-white/[0.02] hover:bg-white/[0.06] hover:border-white/[0.12] hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)] transition-all duration-300"
               >
                 <div>
                   <p className="text-sm font-medium text-white/70 group-hover/action:text-cyan-400 transition-colors">{action.label}</p>
@@ -372,49 +415,45 @@ export default function Dashboard() {
       </div>
 
       {/* ── Recent Activity ── */}
-      <div className="animate-fade-in bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:border-white/[0.12] hover:bg-white/[0.05] transition-all duration-500" style={{ animationDelay: '1000ms' }}>
-        <h2 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium mb-5">Recent Activity</h2>
+      <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '900ms' }}>
+        <SectionHeader color="emerald-400">Recent Activity</SectionHeader>
         <div className="space-y-0">
           {mockActivity.map((item, i) => (
             <div key={i} className="flex items-center gap-4 py-3 border-b border-white/[0.04] last:border-0">
               <span className="relative flex-shrink-0">
-                <span className="w-2.5 h-2.5 rounded-full block" style={{ backgroundColor: item.color }} />
-                <span className="absolute inset-0 w-2.5 h-2.5 rounded-full animate-ping" style={{ backgroundColor: item.color, opacity: 0.3 }} />
+                <span className="w-2.5 h-2.5 rounded-full block animate-glow-pulse" style={{ backgroundColor: item.color, color: item.color }} />
               </span>
               <div className="flex-1 min-w-0">
                 <p className="text-sm text-white/70 truncate">{item.text}</p>
                 <p className="text-xs text-white/30">{item.detail}</p>
               </div>
-              <span className="text-xs text-white/20 flex-shrink-0" style={{ fontFamily: 'var(--font-mono)' }}>{item.time}</span>
+              <span className="text-xs text-white/20 flex-shrink-0 font-mono">{item.time}</span>
             </div>
           ))}
         </div>
       </div>
 
-      {/* ── Scoring Pipeline Health ── */}
-      <div className="animate-fade-in bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:border-white/[0.12] hover:bg-white/[0.05] transition-all duration-500" style={{ animationDelay: '1100ms' }}>
-        <h2 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium mb-6">Scoring Pipeline Health</h2>
-        <div className="flex items-center justify-between overflow-x-auto gap-0">
+      {/* ── Scoring Pipeline with Track ── */}
+      <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '1000ms' }}>
+        <div className="flex items-center gap-3 mb-6">
+          <div className="w-1 h-5 rounded-full bg-gradient-to-b from-emerald-400 to-emerald-400/0" />
+          <h2 className="text-xs text-white/40 uppercase tracking-[0.2em]">Scoring Pipeline</h2>
+          <div className="flex-1 h-px bg-gradient-to-r from-white/[0.06] to-transparent" />
+          <span className="text-[10px] text-emerald-400 font-mono">9/9 ACTIVE</span>
+        </div>
+
+        <div className="flex items-center justify-between relative">
+          {/* Connection track */}
+          <div className="absolute top-1/2 left-4 right-4 h-px bg-gradient-to-r from-cyan-400/20 via-emerald-400/20 to-cyan-400/20" />
+
           {pipelineStages.map((stage, i) => (
-            <div key={stage.name} className="flex items-center flex-shrink-0">
-              <div className="flex flex-col items-center gap-2">
-                <span className={`relative w-4 h-4 rounded-full flex-shrink-0 ${
-                  stage.status === 'active' ? 'bg-emerald-400' : stage.status === 'partial' ? 'bg-amber-400' : 'bg-white/20'
-                }`}>
-                  <span className={`absolute inset-0 w-4 h-4 rounded-full animate-pulse ${
-                    stage.status === 'active' ? 'bg-emerald-400/40' : stage.status === 'partial' ? 'bg-amber-400/40' : 'bg-transparent'
-                  }`} />
-                </span>
-                <span className="text-[10px] text-white/50 text-center whitespace-nowrap">{stage.name}</span>
-                <span className="text-xs" style={{ fontFamily: 'var(--font-mono)' }}>
-                  {stage.status === 'active' ? <span className="text-emerald-400">&#10003;</span> : stage.status === 'partial' ? <span className="text-amber-400">~</span> : <span className="text-white/20">&#x2022;</span>}
-                </span>
-              </div>
-              {i < pipelineStages.length - 1 && (
-                <div className={`w-8 lg:w-14 h-px mx-1 flex-shrink-0 ${
-                  stage.status === 'active' ? 'bg-emerald-400/40' : 'bg-white/10'
-                }`} />
-              )}
+            <div key={i} className="relative flex flex-col items-center gap-2 z-10">
+              <div className={`w-3 h-3 rounded-full ${
+                stage.status === 'active'
+                  ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]'
+                  : 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.5)]'
+              }`} />
+              <span className="text-[9px] text-white/30 whitespace-nowrap">{stage.name}</span>
             </div>
           ))}
         </div>
@@ -422,8 +461,8 @@ export default function Dashboard() {
 
       {/* ── Assessment Bank Overview ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="animate-fade-in bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:border-white/[0.12] hover:bg-white/[0.05] transition-all duration-500" style={{ animationDelay: '1200ms' }}>
-          <h2 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium mb-4">Item Method Distribution</h2>
+        <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '1100ms' }}>
+          <SectionHeader color="cyan-400">Item Method Distribution</SectionHeader>
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={mockItemMethods} layout="vertical" margin={{ left: 20 }}>
               <defs>
@@ -440,8 +479,8 @@ export default function Dashboard() {
           </ResponsiveContainer>
         </div>
 
-        <div className="animate-fade-in bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:border-white/[0.12] hover:bg-white/[0.05] transition-all duration-500" style={{ animationDelay: '1300ms' }}>
-          <h2 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium mb-4">Bank Governance State</h2>
+        <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '1200ms' }}>
+          <SectionHeader color="violet-400">Bank Governance State</SectionHeader>
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={mockGovernanceState} layout="vertical" margin={{ left: 20 }}>
               <defs>
@@ -461,13 +500,13 @@ export default function Dashboard() {
 
       {/* ── Role-Fit Summary ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="animate-fade-in bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:border-white/[0.12] hover:bg-white/[0.05] transition-all duration-500" style={{ animationDelay: '1400ms' }}>
-          <h2 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium mb-5">Active Blueprints</h2>
+        <div className="glass-card p-6 animate-fade-in hover-float" style={{ animationDelay: '1300ms' }}>
+          <SectionHeader color="emerald-400">Active Blueprints</SectionHeader>
           <div className="space-y-3">
             {mockBlueprints.map((bp) => (
               <div key={bp.status} className="flex items-center justify-between py-2 border-b border-white/[0.04] last:border-0">
                 <div className="flex items-center gap-3">
-                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: bp.color }} />
+                  <span className="w-2 h-2 rounded-full animate-glow-pulse" style={{ backgroundColor: bp.color, color: bp.color }} />
                   <span className="text-sm text-white/60">{bp.status}</span>
                 </div>
                 <span className="text-sm font-bold font-mono" style={{ color: bp.color }}>{bp.count}</span>
@@ -484,8 +523,8 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="animate-fade-in bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:border-white/[0.12] hover:bg-white/[0.05] transition-all duration-500" style={{ animationDelay: '1500ms' }}>
-          <h2 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium mb-5">Recent Fit Scores</h2>
+        <div className="glass-card p-6 animate-fade-in hover-float" style={{ animationDelay: '1400ms' }}>
+          <SectionHeader color="cyan-400">Recent Fit Scores</SectionHeader>
           <div className="space-y-3">
             {mockFitScores.map((fit) => (
               <div key={fit.role} className="flex items-center justify-between py-2 border-b border-white/[0.04] last:border-0">
@@ -503,72 +542,69 @@ export default function Dashboard() {
       </div>
 
       {/* ── System Health Grid ── */}
-      <div className="animate-fade-in" style={{ animationDelay: '1600ms' }}>
-        <h2 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium mb-4">System Health</h2>
+      <div className="animate-fade-in" style={{ animationDelay: '1500ms' }}>
+        <SectionHeader color="emerald-400">System Health</SectionHeader>
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
           {mockSystemHealth.map((sys) => (
-            <div key={sys.name} className="bg-white/[0.03] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.05] hover:border-white/[0.12] transition-all duration-300">
-              <div className="flex items-center gap-3 mb-2">
-                <span className="relative flex-shrink-0">
-                  <span className="w-2.5 h-2.5 rounded-full block" style={{ backgroundColor: sys.color }} />
-                  <span className="absolute inset-0 w-2.5 h-2.5 rounded-full animate-pulse" style={{ backgroundColor: sys.color, opacity: 0.4 }} />
-                </span>
-                <span className="text-xs text-white/40 uppercase tracking-wider">{sys.name}</span>
+            <div key={sys.name} className="glass-card p-4 flex items-center gap-3">
+              <div className="w-2.5 h-2.5 rounded-full animate-glow-pulse"
+                   style={{color: sys.color, backgroundColor: sys.color}} />
+              <div className="flex-1">
+                <p className="text-xs font-medium text-white/60">{sys.name}</p>
+                <p className="text-[10px] text-white/30">{sys.note || sys.status}</p>
               </div>
-              <p className="text-sm font-bold font-mono" style={{ color: sys.color }}>{sys.status}</p>
-              {sys.note && <p className="text-[10px] text-white/30 mt-1">{sys.note}</p>}
+              <span className="text-[10px] font-mono text-white/20">{sys.status}</span>
             </div>
           ))}
         </div>
       </div>
 
       {/* ── Dimension Heatmap ── */}
-      <div className="animate-fade-in bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:border-white/[0.12] hover:bg-white/[0.05] transition-all duration-500" style={{ animationDelay: '1700ms' }}>
-        <h2 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium mb-5">Dimension Heatmap — V1 (18 Dimensions)</h2>
+      <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '1600ms' }}>
+        <SectionHeader color="cyan-400">Dimension Heatmap — V1 (18 Dimensions)</SectionHeader>
         {['D1 — Character', 'D2 — Thinking', 'D4 — Emotional'].map((domain) => (
           <div key={domain} className="mb-5 last:mb-0">
             <p className="text-xs text-white/50 mb-2">{domain}</p>
             <div className="grid grid-cols-6 gap-2">
-              {mockDimensions.filter(d => d.domain === domain).map((dim) => {
-                const intensity = (dim.score - 3.0) / 2.0;
-                const r = Math.round(34 + (34 - 34) * intensity);
-                const g = Math.round(100 + (211 - 100) * intensity);
-                const b = Math.round(80 + (238 - 80) * intensity);
-                return (
-                  <div
-                    key={dim.id}
-                    className="rounded-xl p-3 text-center border border-white/[0.04] hover:scale-105 transition-transform duration-200 cursor-default"
-                    style={{ backgroundColor: `rgba(${r}, ${g}, ${b}, ${0.15 + intensity * 0.35})` }}
-                  >
-                    <p className="text-[10px] text-white/60 mb-1">{dim.id}</p>
-                    <p className="text-xs font-bold font-mono" style={{ color: `rgb(${r}, ${g}, ${b})` }}>{dim.score.toFixed(1)}</p>
-                    <p className="text-[9px] text-white/30 mt-0.5 truncate">{dim.label}</p>
-                  </div>
-                );
-              })}
+              {mockDimensions.filter(d => d.domain === domain).map((dim) => (
+                <div
+                  key={dim.id}
+                  className="group relative rounded-lg p-3 border border-white/[0.04] hover:border-white/[0.15] transition-all duration-300 cursor-default"
+                  style={{background: `rgba(34, 211, 238, ${(dim.score - 3) / 5 * 0.3})`}}
+                >
+                  <p className="text-[10px] text-white/40 group-hover:text-white/60 transition-colors">{dim.label}</p>
+                  <p className="text-lg font-mono font-bold text-white/80 group-hover:text-white transition-colors mt-0.5">{dim.score}</p>
+
+                  {/* Hover glow */}
+                  <div className="absolute inset-0 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
+                       style={{boxShadow: `inset 0 0 20px rgba(34, 211, 238, ${(dim.score - 3) / 5 * 0.15})`}} />
+                </div>
+              ))}
             </div>
           </div>
         ))}
       </div>
 
       {/* ── Assessment Completion Funnel ── */}
-      <div className="animate-fade-in bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:border-white/[0.12] hover:bg-white/[0.05] transition-all duration-500" style={{ animationDelay: '1800ms' }}>
-        <h2 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium mb-5">Assessment Completion Funnel</h2>
+      <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '1700ms' }}>
+        <SectionHeader color="violet-400">Assessment Completion Funnel</SectionHeader>
         <div className="space-y-3">
           {mockFunnel.map((step, i) => (
             <div key={step.stage} className="flex items-center gap-4">
-              <span className="text-xs text-white/50 w-20 text-right flex-shrink-0">{step.stage}</span>
-              <div className="flex-1 h-7 bg-white/[0.04] rounded-full overflow-hidden relative">
+              <span className="text-xs text-white/40 w-20 text-right">{step.stage}</span>
+              <div className="flex-1 h-3 rounded-full bg-white/[0.03] overflow-hidden">
                 <div
-                  className="h-full rounded-full transition-all duration-1000 ease-out"
+                  className="h-full rounded-full relative overflow-hidden transition-all duration-1000"
                   style={{
                     width: `${step.pct}%`,
-                    background: `linear-gradient(90deg, ${step.color}cc, ${step.color}66)`,
+                    background: `linear-gradient(90deg, ${step.color}60, ${step.color})`,
                     transitionDelay: `${i * 150}ms`,
                   }}
-                />
+                >
+                  <div className="absolute inset-0 animate-shimmer" />
+                </div>
               </div>
-              <span className="text-sm font-bold font-mono flex-shrink-0 w-12 text-right" style={{ color: step.color }}>{step.pct}%</span>
+              <span className="text-xs font-mono text-white/40 w-10">{step.pct}%</span>
             </div>
           ))}
         </div>
