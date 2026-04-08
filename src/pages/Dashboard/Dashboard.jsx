@@ -393,7 +393,7 @@ export default function Dashboard() {
           return (
             <div
               key={stat.label}
-              className="bg-[#111827] border border-white/[0.08] rounded-lg p-6 group cursor-default hover-float animate-fade-in relative"
+              className="bg-[#111827] border border-white/[0.08] rounded-lg p-6 group cursor-default animate-fade-in relative hover:border-[#d4a853]/20 hover:bg-[#111827]/80"
               style={{ animationDelay: `${(i + 1) * 80}ms` }}
             >
               <div className="absolute left-0 top-0 bottom-0 w-[3px] rounded-r-full"
