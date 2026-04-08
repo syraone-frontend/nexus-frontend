@@ -12,12 +12,12 @@ import { Badge } from '@/components/ui/badge';
  */
 export function ConfidenceBadge({ band }) {
   const styles = {
-    HIGH:         'bg-emerald-400/10 text-emerald-400 border-emerald-400/20',
-    MODERATE:     'bg-amber-400/10 text-amber-400 border-amber-400/20',
-    LOW:          'bg-orange-400/10 text-orange-400 border-orange-400/20',
-    UNACCEPTABLE: 'bg-rose-400/10 text-rose-400 border-rose-400/20',
+    HIGH:         'bg-emerald-400/10 text-emerald-400 border-white/[0.1]',
+    MODERATE:     'bg-amber-400/10 text-amber-400 border-white/[0.1]',
+    LOW:          'bg-orange-400/10 text-orange-400 border-white/[0.1]',
+    UNACCEPTABLE: 'bg-rose-400/10 text-rose-400 border-white/[0.1]',
   };
-  const cls = styles[band] ?? 'bg-white/[0.06] text-white/50 border-white/[0.08]';
+  const cls = styles[band] ?? 'bg-white/[0.06] text-white/50 border-white/[0.1]';
   return (
     <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${cls}`}>
       {band ?? '\u2014'}
@@ -31,13 +31,13 @@ export function ConfidenceBadge({ band }) {
  */
 export function RQBadge({ level }) {
   const styles = {
-    'RQ-0': 'bg-emerald-400/10 text-emerald-400 border-emerald-400/20',
-    'RQ-1': 'bg-sky-400/10 text-sky-400 border-sky-400/20',
-    'RQ-2': 'bg-amber-400/10 text-amber-400 border-amber-400/20',
-    'RQ-3': 'bg-orange-400/10 text-orange-400 border-orange-400/20',
-    'RQ-4': 'bg-rose-400/10 text-rose-400 border-rose-400/20',
+    'RQ-0': 'bg-emerald-400/10 text-emerald-400 border-white/[0.1]',
+    'RQ-1': 'bg-[#d4a853]/10 text-[#d4a853] border-white/[0.1]',
+    'RQ-2': 'bg-amber-400/10 text-amber-400 border-white/[0.1]',
+    'RQ-3': 'bg-orange-400/10 text-orange-400 border-white/[0.1]',
+    'RQ-4': 'bg-rose-400/10 text-rose-400 border-white/[0.1]',
   };
-  const cls = styles[level] ?? 'bg-white/[0.06] text-white/50 border-white/[0.08]';
+  const cls = styles[level] ?? 'bg-white/[0.06] text-white/50 border-white/[0.1]';
   return (
     <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold font-mono ${cls}`}>
       {level ?? '\u2014'}
@@ -51,12 +51,12 @@ export function RQBadge({ level }) {
  */
 export function MVBadge({ flag }) {
   const styles = {
-    MV_CLEAN:      'bg-emerald-400/10 text-emerald-400 border-emerald-400/20',
-    MV_CAUTION:    'bg-amber-400/10 text-amber-400 border-amber-400/20',
-    MV_HIGH:       'bg-orange-400/10 text-orange-400 border-orange-400/20',
-    MV_UNRESOLVED: 'bg-rose-400/10 text-rose-400 border-rose-400/20',
+    MV_CLEAN:      'bg-emerald-400/10 text-emerald-400 border-white/[0.1]',
+    MV_CAUTION:    'bg-amber-400/10 text-amber-400 border-white/[0.1]',
+    MV_HIGH:       'bg-orange-400/10 text-orange-400 border-white/[0.1]',
+    MV_UNRESOLVED: 'bg-rose-400/10 text-rose-400 border-white/[0.1]',
   };
-  const cls = styles[flag] ?? 'bg-white/[0.06] text-white/50 border-white/[0.08]';
+  const cls = styles[flag] ?? 'bg-white/[0.06] text-white/50 border-white/[0.1]';
   const label = flag ? flag.replace('MV_', '') : '\u2014';
   return (
     <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${cls}`}>
@@ -72,12 +72,12 @@ export function MVBadge({ flag }) {
  */
 export function OutputStateBadge({ state }) {
   const styles = {
-    VISIBLE:              'bg-emerald-400/10 text-emerald-400 border-emerald-400/20',
-    VISIBLE_WITH_CAUTION: 'bg-amber-400/10 text-amber-400 border-amber-400/20',
-    DOWNGRADED:           'bg-orange-400/10 text-orange-400 border-orange-400/20',
-    HIDDEN:               'bg-white/[0.04] text-white/40 border-white/[0.08]',
-    BLOCKED:              'bg-rose-400/10 text-rose-400 border-rose-400/20',
-    NOT_GENERATED:        'bg-white/[0.04] text-white/30 border-white/[0.08]',
+    VISIBLE:              'bg-emerald-400/10 text-emerald-400 border-white/[0.1]',
+    VISIBLE_WITH_CAUTION: 'bg-amber-400/10 text-amber-400 border-white/[0.1]',
+    DOWNGRADED:           'bg-orange-400/10 text-orange-400 border-white/[0.1]',
+    HIDDEN:               'bg-white/[0.04] text-white/40 border-white/[0.1]',
+    BLOCKED:              'bg-rose-400/10 text-rose-400 border-white/[0.1]',
+    NOT_GENERATED:        'bg-white/[0.04] text-white/30 border-white/[0.1]',
   };
   const labels = {
     VISIBLE:              'Visible',
@@ -87,7 +87,7 @@ export function OutputStateBadge({ state }) {
     BLOCKED:              'Blocked',
     NOT_GENERATED:        'Not Generated',
   };
-  const cls = styles[state] ?? 'bg-white/[0.06] text-white/50 border-white/[0.08]';
+  const cls = styles[state] ?? 'bg-white/[0.06] text-white/50 border-white/[0.1]';
   return (
     <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${cls}`}>
       {labels[state] ?? state ?? '\u2014'}
@@ -102,11 +102,11 @@ export function OutputStateBadge({ state }) {
  */
 export function ValidityBadge({ state }) {
   const styles = {
-    VALID:                    'bg-emerald-400/10 text-emerald-400 border-emerald-400/20',
-    PASS_WITH_LIMITS:         'bg-amber-400/10 text-amber-400 border-amber-400/20',
-    VALID_BUT_UNINTERPRETABLE:'bg-orange-400/10 text-orange-400 border-orange-400/20',
-    INCOMPLETE:               'bg-white/[0.04] text-white/40 border-white/[0.08]',
-    INVALID:                  'bg-rose-400/10 text-rose-400 border-rose-400/20',
+    VALID:                    'bg-emerald-400/10 text-emerald-400 border-white/[0.1]',
+    PASS_WITH_LIMITS:         'bg-amber-400/10 text-amber-400 border-white/[0.1]',
+    VALID_BUT_UNINTERPRETABLE:'bg-orange-400/10 text-orange-400 border-white/[0.1]',
+    INCOMPLETE:               'bg-white/[0.04] text-white/40 border-white/[0.1]',
+    INVALID:                  'bg-rose-400/10 text-rose-400 border-white/[0.1]',
   };
   const labels = {
     VALID:                    'Valid',
@@ -115,7 +115,7 @@ export function ValidityBadge({ state }) {
     INCOMPLETE:               'Incomplete',
     INVALID:                  'Invalid',
   };
-  const cls = styles[state] ?? 'bg-white/[0.06] text-white/50 border-white/[0.08]';
+  const cls = styles[state] ?? 'bg-white/[0.06] text-white/50 border-white/[0.1]';
   return (
     <span className={`inline-flex items-center rounded-full border px-3 py-1 text-sm font-bold ${cls}`}>
       {labels[state] ?? state ?? '\u2014'}

@@ -101,7 +101,8 @@ function LayerBProfile({ layerB, showRawScore }) {
         <section key={domain}>
           {/* Domain heading */}
           <div className="mb-4 flex items-center gap-3">
-            <h2 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            <div className="w-[3px] h-5 rounded-full bg-gradient-to-b from-[#d4a853] to-transparent" />
+            <h2 className="text-xs font-semibold uppercase tracking-widest text-[#d4a853]">
               {domain}
             </h2>
             <div className="h-px flex-1 bg-border" />
@@ -140,7 +141,7 @@ function LayerCSummaries({ layerC }) {
       {summaries.map((s, idx) => (
         <Card key={s.domain_label ?? idx}>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold">
+            <CardTitle className="text-sm font-semibold text-[#d4a853]">
               {s.domain_label ?? `Domain ${idx + 1}`}
             </CardTitle>
           </CardHeader>
@@ -171,12 +172,12 @@ function LayerDFacets({ layerD }) {
     <div className="space-y-6">
       {facets.map((group, gIdx) => (
         <Card key={group.dimension_id ?? gIdx}>
-          <CardHeader className="border-b pb-3">
+          <CardHeader className="border-b pb-3 border-l-[3px] border-l-[#d4a853]">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-[11px] font-semibold tracking-widest text-muted-foreground uppercase">
+              <span className="font-mono text-[11px] font-semibold tracking-widest text-[#d4a853] uppercase">
                 {group.dimension_id}
               </span>
-              <CardTitle className="text-sm">
+              <CardTitle className="text-sm text-[#d4a853]">
                 {group.dimension_name ?? group.name}
               </CardTitle>
             </div>
@@ -233,7 +234,7 @@ function LayerEGovernance({ layerE }) {
     qc_flag_count === 0
       ? 'text-emerald-400'
       : qc_flag_count <= 2
-      ? 'text-amber-400'
+      ? 'text-[#d4a853]'
       : 'text-rose-400';
 
   return (
@@ -242,7 +243,7 @@ function LayerEGovernance({ layerE }) {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+            <CardTitle className="text-xs font-medium uppercase tracking-widest text-[#d4a853] letter-spacing-[0.2em]">
               QC Flags
             </CardTitle>
           </CardHeader>
@@ -261,7 +262,7 @@ function LayerEGovernance({ layerE }) {
         {Object.keys(versions).length > 0 && (
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+              <CardTitle className="text-xs font-medium uppercase tracking-widest text-[#d4a853] letter-spacing-[0.2em]">
                 Engine Versions
               </CardTitle>
             </CardHeader>
@@ -283,7 +284,7 @@ function LayerEGovernance({ layerE }) {
       {stateRows.length > 0 && (
         <Card>
           <CardHeader className="border-b pb-3">
-            <CardTitle className="text-sm">Dimension Output States</CardTitle>
+            <CardTitle className="text-sm text-[#d4a853]">Dimension Output States</CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
@@ -374,7 +375,7 @@ function LayerDomain6({ domain6Data }) {
         {cai && (
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+              <CardTitle className="text-xs font-medium uppercase tracking-widest text-[#d4a853]">
                 CAI - Contextual Alignment Index
               </CardTitle>
             </CardHeader>
@@ -395,7 +396,7 @@ function LayerDomain6({ domain6Data }) {
         {dii && (
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+              <CardTitle className="text-xs font-medium uppercase tracking-widest text-[#d4a853]">
                 DII - Decision Influence Index
               </CardTitle>
             </CardHeader>
@@ -417,7 +418,7 @@ function LayerDomain6({ domain6Data }) {
       {secondary.length > 0 && (
         <>
           <div className="flex items-center gap-3">
-            <h2 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            <h2 className="text-xs font-semibold uppercase tracking-widest text-[#d4a853]">
               Secondary Indices
             </h2>
             <div className="h-px flex-1 bg-border" />
@@ -583,7 +584,7 @@ export default function ReportViewer() {
           <button
             onClick={() => setShowRawScore((p) => !p)}
             className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-              showRawScore ? 'bg-cyan-400' : 'bg-white/[0.1]'
+              showRawScore ? 'bg-[#d4a853]' : 'bg-white/[0.1]'
             }`}
             role="switch"
             aria-checked={showRawScore}

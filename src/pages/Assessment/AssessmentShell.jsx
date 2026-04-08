@@ -186,7 +186,7 @@ export default function AssessmentShell() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#09090b]">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-cyan-400 mx-auto mb-4" />
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#d4a853] mx-auto mb-4" />
           <p className="text-sm text-white/40">Loading assessment...</p>
         </div>
       </div>
@@ -230,7 +230,7 @@ export default function AssessmentShell() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#09090b]">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-cyan-400 mx-auto mb-4" />
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#d4a853] mx-auto mb-4" />
           <p className="text-sm text-white/40">Loading next section...</p>
         </div>
       </div>
@@ -264,14 +264,14 @@ export default function AssessmentShell() {
       {/* Progress bar */}
       <div className="bg-[#09090b] border-b border-white/[0.06] px-4 py-2">
         <div className="flex items-center justify-between text-xs text-white/40 mb-1">
-          <span>
-            {moduleInfo?.name} — Item {currentItemIndex + 1} of {currentItems.length}
+          <span className="uppercase tracking-widest text-[#d4a853] font-medium">
+            {moduleInfo?.name}
           </span>
-          <span>{answeredCount} of {currentItems.length} answered</span>
+          <span><span className="text-[#d4a853]">{currentItemIndex + 1}</span> <span className="text-slate-500">/ {currentItems.length}</span> — {answeredCount} of {currentItems.length} answered</span>
         </div>
         <div className="w-full h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 rounded-full transition-all duration-300"
+            className="h-full bg-gradient-to-r from-[#d4a853] to-[#b8942e] rounded-full transition-all duration-300"
             style={{ width: `${currentItems.length > 0 ? (answeredCount / currentItems.length) * 100 : 0}%` }}
           />
         </div>
@@ -302,7 +302,7 @@ export default function AssessmentShell() {
             variant="outline"
             onClick={goToPrevItem}
             disabled={currentItemIndex === 0}
-            className="border-white/[0.1] text-white/50 hover:text-white hover:bg-white/[0.05]"
+            className="border-[#d4a853]/30 text-[#d4a853] hover:text-white hover:bg-[#d4a853]/10"
           >
             Previous
           </Button>
@@ -312,7 +312,7 @@ export default function AssessmentShell() {
               <Button
                 onClick={handleSubmitModule}
                 disabled={submitting}
-                className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
+                className="bg-[#d4a853] text-[#0a0f1a] hover:bg-[#b8942e] font-semibold"
               >
                 {submitting ? 'Submitting...' : 'Next Section'}
               </Button>
@@ -320,7 +320,7 @@ export default function AssessmentShell() {
               <Button
                 onClick={goToNextItem}
                 disabled={!currentResponse || isLastItem}
-                className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
+                className="bg-[#d4a853] text-[#0a0f1a] hover:bg-[#b8942e] font-semibold"
               >
                 Next
               </Button>
@@ -340,9 +340,9 @@ export default function AssessmentShell() {
               }}
               className={`w-2.5 h-2.5 rounded-full transition-all cursor-pointer
                 ${idx === currentItemIndex
-                  ? 'bg-cyan-400 scale-125 shadow-[0_0_6px_rgba(34,211,238,0.6)]'
+                  ? 'bg-[#d4a853] scale-125 shadow-[0_0_6px_rgba(212,168,83,0.6)]'
                   : responses[item.item_id]
-                    ? 'bg-cyan-400/40'
+                    ? 'bg-[#d4a853]/40'
                     : 'bg-white/[0.1]'
                 }`}
               title={`Item ${idx + 1}${responses[item.item_id] ? ' (answered)' : ''}`}
