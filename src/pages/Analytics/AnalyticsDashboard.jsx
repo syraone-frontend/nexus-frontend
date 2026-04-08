@@ -125,7 +125,7 @@ function SectionHeader({ children, color = 'cyan-400' }) {
   return (
     <div className="flex items-center gap-3 mb-4">
       <div className={`w-1 h-5 rounded-full bg-gradient-to-b from-${color} to-${color}/0`} />
-      <h3 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium">{children}</h3>
+      <h3 className="text-sm text-white/40 uppercase tracking-[0.2em] font-medium">{children}</h3>
       <div className="flex-1 h-px bg-gradient-to-r from-white/[0.06] to-transparent" />
     </div>
   );
@@ -141,7 +141,7 @@ function StatMini({ label, value, suffix = '', gradient = 'from-cyan-400 to-emer
       <div className="absolute left-0 top-0 bottom-0 w-[3px] rounded-r-full"
            style={{background: `linear-gradient(180deg, ${accentColor}, transparent)`}} />
       <div className="relative z-10">
-        <p className="text-[10px] text-white/30 uppercase tracking-[0.2em] font-medium">{label}</p>
+        <p className="text-xs text-white/30 uppercase tracking-[0.2em] font-medium">{label}</p>
         <p className={`text-3xl font-bold mt-2 text-transparent bg-clip-text bg-gradient-to-r ${gradient}`}>
           {typeof value === 'number' ? <AnimatedCounter target={value} suffix={suffix} /> : <span style={{ fontFamily: 'var(--font-mono)' }}>{value}{suffix}</span>}
         </p>
@@ -219,7 +219,7 @@ export default function AnalyticsDashboard() {
         <div className="absolute -top-10 right-20 w-48 h-48 bg-violet-500/[0.05] rounded-full blur-[80px] pointer-events-none" />
 
         <div className="relative">
-          <p className="text-[10px] text-white/30 uppercase tracking-[0.3em] mb-2">Intelligence Center</p>
+          <p className="text-xs text-white/30 uppercase tracking-[0.3em] mb-2">Intelligence Center</p>
           <h1 className="text-2xl font-bold text-white">
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-emerald-400 to-cyan-400">ANALYTICS</span>
             <span className="text-white/30 mx-2">—</span>
@@ -296,14 +296,14 @@ export default function AnalyticsDashboard() {
                   </ResponsiveContainer>
                   <div className="absolute inset-0 flex items-center justify-center flex-col">
                     <span className="text-2xl font-bold text-white font-mono">65%</span>
-                    <span className="text-[10px] text-white/30 uppercase tracking-widest">High</span>
+                    <span className="text-xs text-white/30 uppercase tracking-widest">High</span>
                   </div>
                 </div>
                 <div className="flex gap-4 mt-4">
                   {mockConfidenceData.map(d => (
                     <div key={d.name} className="flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full animate-glow-pulse" style={{ backgroundColor: d.color, color: d.color }} />
-                      <span className="text-[10px] text-white/40">{d.name}</span>
+                      <span className="text-xs text-white/40">{d.name}</span>
                     </div>
                   ))}
                 </div>
@@ -418,12 +418,12 @@ export default function AnalyticsDashboard() {
                         <th
                           key={col.key}
                           onClick={() => toggleSort(col.key)}
-                          className="px-4 py-3 text-left text-[10px] text-white/40 uppercase tracking-wider cursor-pointer hover:text-white/60 transition-colors"
+                          className="px-4 py-3 text-left text-xs text-white/40 uppercase tracking-wider cursor-pointer hover:text-white/60 transition-colors"
                         >
                           {col.label} {itemSort.key === col.key ? (itemSort.dir === 'asc' ? '\u2191' : '\u2193') : ''}
                         </th>
                       ))}
-                      <th className="px-4 py-3 text-left text-[10px] text-white/40 uppercase tracking-wider">Status</th>
+                      <th className="px-4 py-3 text-left text-xs text-white/40 uppercase tracking-wider">Status</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -483,14 +483,14 @@ export default function AnalyticsDashboard() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-white/[0.02] border-b border-white/[0.06]">
-                      <th className="px-4 py-3 text-left text-[10px] text-white/40 uppercase tracking-wider">Dimension</th>
-                      <th className="px-4 py-3 text-left text-[10px] text-white/40 uppercase tracking-wider">Domain</th>
-                      <th className="px-4 py-3 text-right text-[10px] text-white/40 uppercase tracking-wider">N</th>
-                      <th className="px-4 py-3 text-right text-[10px] text-white/40 uppercase tracking-wider">Mean</th>
-                      <th className="px-4 py-3 text-right text-[10px] text-white/40 uppercase tracking-wider">SD</th>
-                      <th className="px-4 py-3 text-right text-[10px] text-white/40 uppercase tracking-wider">Min</th>
-                      <th className="px-4 py-3 text-right text-[10px] text-white/40 uppercase tracking-wider">Max</th>
-                      <th className="px-4 py-3 text-left text-[10px] text-white/40 uppercase tracking-wider w-32">Visual</th>
+                      <th className="px-4 py-3 text-left text-xs text-white/40 uppercase tracking-wider">Dimension</th>
+                      <th className="px-4 py-3 text-left text-xs text-white/40 uppercase tracking-wider">Domain</th>
+                      <th className="px-4 py-3 text-right text-xs text-white/40 uppercase tracking-wider">N</th>
+                      <th className="px-4 py-3 text-right text-xs text-white/40 uppercase tracking-wider">Mean</th>
+                      <th className="px-4 py-3 text-right text-xs text-white/40 uppercase tracking-wider">SD</th>
+                      <th className="px-4 py-3 text-right text-xs text-white/40 uppercase tracking-wider">Min</th>
+                      <th className="px-4 py-3 text-right text-xs text-white/40 uppercase tracking-wider">Max</th>
+                      <th className="px-4 py-3 text-left text-xs text-white/40 uppercase tracking-wider w-32">Visual</th>
                     </tr>
                   </thead>
                   <tbody>

@@ -187,7 +187,7 @@ function SectionHeader({ children, color = 'cyan-400' }) {
   return (
     <div className="flex items-center gap-3 mb-4">
       <div className={`w-1 h-5 rounded-full bg-gradient-to-b from-${color} to-${color}/0`} />
-      <h2 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium">{children}</h2>
+      <h2 className="text-sm text-white/40 uppercase tracking-[0.2em] font-medium">{children}</h2>
       <div className="flex-1 h-px bg-gradient-to-r from-white/[0.06] to-transparent" />
     </div>
   );
@@ -242,7 +242,7 @@ export default function Dashboard() {
 
         <div className="relative flex items-end justify-between">
           <div>
-            <p className="text-[10px] text-white/30 uppercase tracking-[0.3em] mb-2">Command Center</p>
+            <p className="text-xs text-white/30 uppercase tracking-[0.3em] mb-2">Command Center</p>
             <h1 className="text-3xl font-semibold text-white tracking-tight">
               Welcome back, <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-emerald-400 to-cyan-400">{user?.full_name}</span>
             </h1>
@@ -251,9 +251,9 @@ export default function Dashboard() {
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-400/10 border border-emerald-400/20">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-glow-pulse" style={{color: '#34d399'}} />
-              <span className="text-[11px] text-emerald-400 font-medium">All Systems Operational</span>
+              <span className="text-sm text-emerald-400 font-medium">All Systems Operational</span>
             </div>
-            <span className="text-[10px] text-white/20 font-mono">v0.1.0</span>
+            <span className="text-xs text-white/20 font-mono">v0.1.0</span>
           </div>
         </div>
       </div>
@@ -272,12 +272,12 @@ export default function Dashboard() {
                    style={{background: `linear-gradient(180deg, ${accent.color1}, transparent)`}} />
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-[10px] text-white/30 uppercase tracking-[0.2em] font-medium">{stat.label}</p>
+                  <p className="text-xs text-white/30 uppercase tracking-[0.2em] font-medium">{stat.label}</p>
                   <p className="text-4xl font-bold mt-3 text-transparent bg-clip-text bg-gradient-to-r"
                      style={{backgroundImage: `linear-gradient(135deg, ${accent.color1}, ${accent.color2})`}}>
                     {stat.isPercent ? <span style={{ fontFamily: 'var(--font-mono)' }}>{stat.value}</span> : <AnimatedCounter target={typeof stat.value === 'number' ? stat.value : 0} />}
                   </p>
-                  <p className="text-[11px] text-white/20 mt-2">{stat.subtitle}</p>
+                  <p className="text-sm text-white/20 mt-2">{stat.subtitle}</p>
                 </div>
                 <div className="w-10 h-10 rounded-xl bg-white/[0.03] flex items-center justify-center text-white/20 group-hover:text-white/40 transition-colors">
                   {stat.icon}
@@ -437,9 +437,9 @@ export default function Dashboard() {
       <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '1000ms' }}>
         <div className="flex items-center gap-3 mb-6">
           <div className="w-1 h-5 rounded-full bg-gradient-to-b from-emerald-400 to-emerald-400/0" />
-          <h2 className="text-xs text-white/40 uppercase tracking-[0.2em]">Scoring Pipeline</h2>
+          <h2 className="text-sm text-white/40 uppercase tracking-[0.2em]">Scoring Pipeline</h2>
           <div className="flex-1 h-px bg-gradient-to-r from-white/[0.06] to-transparent" />
-          <span className="text-[10px] text-emerald-400 font-mono">9/9 ACTIVE</span>
+          <span className="text-xs text-emerald-400 font-mono">9/9 ACTIVE</span>
         </div>
 
         <div className="flex items-center justify-between relative">
@@ -453,7 +453,7 @@ export default function Dashboard() {
                   ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]'
                   : 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.5)]'
               }`} />
-              <span className="text-[9px] text-white/30 whitespace-nowrap">{stage.name}</span>
+              <span className="text-xs text-white/30 whitespace-nowrap">{stage.name}</span>
             </div>
           ))}
         </div>
@@ -514,7 +514,7 @@ export default function Dashboard() {
             ))}
             <div className="pt-2 border-t border-white/[0.06]">
               <div className="flex items-center justify-between">
-                <span className="text-xs text-white/40">Total Blueprints</span>
+                <span className="text-sm text-white/40">Total Blueprints</span>
                 <span className="text-lg font-bold font-mono text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">
                   {mockBlueprints.reduce((a, b) => a + b.count, 0)}
                 </span>
@@ -531,7 +531,7 @@ export default function Dashboard() {
                 <span className="text-sm text-white/60">{fit.role}</span>
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-bold font-mono" style={{ color: fit.color }}>{fit.score}%</span>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full border" style={{ color: fit.color, borderColor: `${fit.color}33`, backgroundColor: `${fit.color}11` }}>
+                  <span className="text-xs px-2 py-0.5 rounded-full border" style={{ color: fit.color, borderColor: `${fit.color}33`, backgroundColor: `${fit.color}11` }}>
                     {fit.label}
                   </span>
                 </div>
@@ -550,10 +550,10 @@ export default function Dashboard() {
               <div className="w-2.5 h-2.5 rounded-full animate-glow-pulse"
                    style={{color: sys.color, backgroundColor: sys.color}} />
               <div className="flex-1">
-                <p className="text-xs font-medium text-white/60">{sys.name}</p>
-                <p className="text-[10px] text-white/30">{sys.note || sys.status}</p>
+                <p className="text-sm font-medium text-white/60">{sys.name}</p>
+                <p className="text-xs text-white/30">{sys.note || sys.status}</p>
               </div>
-              <span className="text-[10px] font-mono text-white/20">{sys.status}</span>
+              <span className="text-xs font-mono text-white/20">{sys.status}</span>
             </div>
           ))}
         </div>
@@ -572,7 +572,7 @@ export default function Dashboard() {
                   className="group relative rounded-lg p-3 border border-white/[0.04] hover:border-white/[0.15] transition-all duration-300 cursor-default"
                   style={{background: `rgba(34, 211, 238, ${(dim.score - 3) / 5 * 0.3})`}}
                 >
-                  <p className="text-[10px] text-white/40 group-hover:text-white/60 transition-colors">{dim.label}</p>
+                  <p className="text-xs text-white/40 group-hover:text-white/60 transition-colors">{dim.label}</p>
                   <p className="text-lg font-mono font-bold text-white/80 group-hover:text-white transition-colors mt-0.5">{dim.score}</p>
 
                   {/* Hover glow */}

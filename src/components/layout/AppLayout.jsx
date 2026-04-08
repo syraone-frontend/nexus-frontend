@@ -50,7 +50,7 @@ export default function AppLayout() {
   return (
     <div className="min-h-screen flex bg-[#09090b]">
       {/* Sidebar */}
-      <aside className="w-64 flex flex-col border-r border-white/[0.06] bg-[#09090b]/80 backdrop-blur-xl">
+      <aside className="w-64 flex-shrink-0 border-r border-white/[0.06] bg-[#09090b]/80 backdrop-blur-xl">
         {/* Logo */}
         <div className="p-5 border-b border-white/[0.06]">
           <div className="flex items-center gap-3">
@@ -59,7 +59,7 @@ export default function AppLayout() {
             </div>
             <div>
               <h1 className="text-sm font-semibold text-white tracking-wide">NEXUS</h1>
-              <p className="text-[10px] text-white/40 uppercase tracking-widest capitalize">{user?.role} portal</p>
+              <p className="text-xs text-white/40 uppercase tracking-widest capitalize">{user?.role} portal</p>
             </div>
           </div>
         </div>
@@ -98,7 +98,7 @@ export default function AppLayout() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-medium text-white/80 truncate">{user?.full_name}</p>
-              <p className="text-[10px] text-white/30 truncate">{user?.email}</p>
+              <p className="text-xs text-white/30 truncate">{user?.email}</p>
             </div>
           </div>
           <Button
