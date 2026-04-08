@@ -96,8 +96,12 @@ function findDimensionForNarrative(block, dimensions) {
 // ── Score Bar component ──────────────────────────────────────────────────────
 
 function ScoreBar({ dimension, isTopSalience }) {
+  const stdScore = dimension.standardized_score;
+  const rawScore = dimension.raw_score;
   const color = bandColor(dimension.score_band);
-  const width = bandWidthPercent(dimension.score_band);
+  // Use actual standardized score (0-100) if available, fallback to band approximation
+  const width = stdScore != null ? Math.max(2, Math.min(100, stdScore)) : bandWidthPercent(dimension.score_band);
+  const displayScore = stdScore != null ? Math.round(stdScore) : null;
 
   return (
     <div className="group flex items-center gap-4 py-3 px-4 rounded-lg transition-colors hover:bg-white/[0.02]">
@@ -111,9 +115,17 @@ function ScoreBar({ dimension, isTopSalience }) {
         <span className="text-sm font-medium text-white truncate">{dimension.name}</span>
       </div>
 
+      {/* Score number */}
+      <span className="w-10 text-right font-mono text-lg font-bold" style={{ color }}>
+        {displayScore ?? '--'}
+      </span>
+
       {/* Bar */}
       <div className="flex-1 flex items-center gap-3">
-        <div className="flex-1 h-2.5 rounded-full overflow-hidden" style={{ backgroundColor: 'rgba(255,255,255,0.06)' }}>
+        <div className="flex-1 h-3 rounded-full overflow-hidden relative" style={{ backgroundColor: 'rgba(255,255,255,0.06)' }}>
+          {/* Threshold markers at 35 and 65 */}
+          <div className="absolute top-0 bottom-0 w-px bg-white/10" style={{ left: '35%' }} />
+          <div className="absolute top-0 bottom-0 w-px bg-white/10" style={{ left: '65%' }} />
           <div
             className="h-full rounded-full transition-all duration-700 ease-out"
             style={{ width: `${width}%`, backgroundColor: color }}
@@ -121,10 +133,7 @@ function ScoreBar({ dimension, isTopSalience }) {
         </div>
 
         {/* Score band label */}
-        <span
-          className="text-xs font-semibold w-20 text-right"
-          style={{ color }}
-        >
+        <span className="text-xs font-semibold w-20 text-right" style={{ color }}>
           {dimension.score_band ?? '--'}
         </span>
       </div>
