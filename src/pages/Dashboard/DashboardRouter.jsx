@@ -1,6 +1,6 @@
 import { useAuth } from '@/hooks/useAuth';
 import Dashboard from './Dashboard';
-import CandidateDashboard from './CandidateDashboard';
+import CandidateDashboardHome from './CandidateDashboardHome';
 import AssessorDashboard from './AssessorDashboard';
 import ManagerDashboard from './ManagerDashboard';
 import GovernanceDashboard from './GovernanceDashboard';
@@ -8,7 +8,7 @@ import AnalyticsDashboardMini from './AnalyticsDashboardMini';
 
 const ROLE_DASHBOARDS = {
   admin: Dashboard,
-  candidate: CandidateDashboard,
+  candidate: CandidateDashboardHome,
   assessor: AssessorDashboard,
   manager: ManagerDashboard,
   governance: GovernanceDashboard,
@@ -17,6 +17,6 @@ const ROLE_DASHBOARDS = {
 
 export default function DashboardRouter() {
   const { user } = useAuth();
-  const DashboardComponent = ROLE_DASHBOARDS[user?.role] || CandidateDashboard;
+  const DashboardComponent = ROLE_DASHBOARDS[user?.role] || CandidateDashboardHome;
   return <DashboardComponent />;
 }
