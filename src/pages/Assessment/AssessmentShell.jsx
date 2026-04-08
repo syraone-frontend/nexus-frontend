@@ -68,7 +68,7 @@ export default function AssessmentShell() {
       const data = resp.data;
 
       if (data.completed) {
-        await api.post(`/sessions/${sessionId}/complete`);
+        await api.put(`/sessions/${sessionId}/complete`);
         setIsCompleted(true);
       } else {
         setCurrentItems(data.items || []);
