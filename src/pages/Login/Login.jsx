@@ -22,26 +22,25 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#09090b] relative overflow-hidden">
-      {/* Background effects */}
+    <div className="min-h-screen flex items-center justify-center bg-[#0a0f1a] relative overflow-hidden">
+      {/* Background glow — warm gold backlight */}
       <div className="absolute inset-0">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-[128px]" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-violet-500/10 rounded-full blur-[128px]" />
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-[#d4a853]/8 rounded-full blur-[160px]" />
+        <div className="absolute bottom-1/4 left-1/2 -translate-x-1/2 w-[300px] h-[300px] bg-[#d4a853]/5 rounded-full blur-[120px]" />
       </div>
 
       {/* Login card */}
       <div className="relative z-10 w-full max-w-sm mx-4">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-400 to-emerald-400 items-center justify-center text-black font-bold text-xl mb-4 shadow-[0_0_30px_rgba(34,211,238,0.3)]">
-            N
-          </div>
-          <h1 className="text-xl font-semibold text-white tracking-wide">NEXUS</h1>
-          <p className="text-xs text-white/30 mt-1 uppercase tracking-[0.2em]">Assessment Platform</p>
+          <h1 className="text-4xl font-[800] text-[#d4a853] tracking-[6px]">NEXUS</h1>
+          <p className="text-xs text-slate-400 mt-2 uppercase tracking-[2px]">Enterprise Assessment Platform</p>
+          {/* Gold divider */}
+          <div className="mt-4 mx-auto w-16 h-px bg-[#d4a853]/40" />
         </div>
 
         {/* Form */}
-        <div className="bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 backdrop-blur-xl shadow-2xl shadow-black/20">
+        <div className="bg-[#111827] border border-white/[0.10] rounded-lg p-6 shadow-2xl shadow-black/30">
           <form onSubmit={handleSubmit} className="space-y-5">
             {error && (
               <div className="p-3 text-xs text-rose-400 bg-rose-400/10 rounded-lg border border-rose-400/20">
@@ -49,7 +48,7 @@ export default function Login() {
               </div>
             )}
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-xs text-white/50 uppercase tracking-wider">Email</Label>
+              <Label htmlFor="email" className="text-xs text-slate-400 uppercase tracking-wider">Email</Label>
               <Input
                 id="email"
                 type="email"
@@ -57,11 +56,11 @@ export default function Login() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@nexus.com"
                 required
-                className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/20 focus:border-cyan-400/50 focus:ring-cyan-400/20 h-11"
+                className="bg-[#0f172a] border-white/[0.10] text-white placeholder:text-white/20 focus:border-[#d4a853] focus:ring-[#d4a853]/20 h-11"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-xs text-white/50 uppercase tracking-wider">Password</Label>
+              <Label htmlFor="password" className="text-xs text-slate-400 uppercase tracking-wider">Password</Label>
               <Input
                 id="password"
                 type="password"
@@ -69,12 +68,12 @@ export default function Login() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter password"
                 required
-                className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/20 focus:border-cyan-400/50 focus:ring-cyan-400/20 h-11"
+                className="bg-[#0f172a] border-white/[0.10] text-white placeholder:text-white/20 focus:border-[#d4a853] focus:ring-[#d4a853]/20 h-11"
               />
             </div>
             <Button
               type="submit"
-              className="w-full h-11 bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-black font-semibold shadow-[0_0_20px_rgba(34,211,238,0.3)] hover:shadow-[0_0_30px_rgba(34,211,238,0.5)] transition-all duration-300"
+              className="w-full h-11 bg-[#d4a853] hover:bg-[#e0b85e] text-[#0a0f1a] font-bold transition-all duration-300"
               disabled={isLoading}
             >
               {isLoading ? 'Authenticating...' : 'Sign In'}
@@ -82,7 +81,7 @@ export default function Login() {
           </form>
         </div>
 
-        <p className="text-center text-[10px] text-white/20 mt-6">
+        <p className="text-center text-[10px] text-slate-500 mt-6">
           Governed Assessment Platform v0.1.0
         </p>
       </div>
