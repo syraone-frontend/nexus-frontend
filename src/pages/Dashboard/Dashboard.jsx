@@ -111,7 +111,10 @@ function groupSessionsByDay(sessions) {
     d.setDate(d.getDate() - i);
     const dayLabel = days[d.getDay()];
     const dateStr = d.toISOString().split('T')[0];
-    const count = sessions.filter(s => (s.created_at || '').startsWith(dateStr)).length;
+    const count = sessions.filter(s => {
+      const sessionDate = s.started_at || s.completed_at || s.last_activity || '';
+      return sessionDate.startsWith(dateStr);
+    }).length;
     result.push({ day: dayLabel, sessions: count });
   }
   return result;
@@ -339,12 +342,12 @@ export default function Dashboard() {
     if (!allSessions || !Array.isArray(allSessions) || allSessions.length === 0) return null;
     const statusColors = { completed: '#d4a853', started: '#b8942e', scored: '#917520', created: '#6b5614' };
     return [...allSessions]
-      .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))
+      .sort((a, b) => new Date(b.last_activity || b.started_at || b.completed_at || 0) - new Date(a.last_activity || a.started_at || a.completed_at || 0))
       .slice(0, 5)
       .map(s => ({
-        text: `Session ${s.session_id ? '#' + String(s.session_id).slice(0, 8) : ''} — ${s.status || 'unknown'}`,
-        detail: s.use_case || s.candidate_id || '',
-        time: timeAgo(s.created_at),
+        text: `Session #${String(s.id).slice(0, 8)} — ${s.status || 'unknown'}`,
+        detail: s.use_case || '',
+        time: timeAgo(s.last_activity || s.started_at || s.completed_at),
         color: statusColors[(s.status || '').toLowerCase()] || '#d4a853',
       }));
   })();
