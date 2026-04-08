@@ -1,47 +1,141 @@
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import api from '@/services/api';
 import { Button } from '@/components/ui/button';
 
-export default function CompletionScreen({ useCase }) {
+export default function CompletionScreen({ sessionId, useCase }) {
   const navigate = useNavigate();
+  const [reportReady, setReportReady] = useState(false);
+  const [reportId, setReportId] = useState(null);
+  const [checking, setChecking] = useState(true);
+
+  useEffect(() => {
+    if (!sessionId) { setChecking(false); return; }
+
+    // Poll for report availability (scoring may take a moment)
+    let attempts = 0;
+    const maxAttempts = 10;
+
+    async function checkReport() {
+      try {
+        const resp = await api.get(`/reports/session/${sessionId}`);
+        const reports = resp.data || [];
+        const candidateReport = reports.find(r => r.audience_type === 'candidate');
+        if (candidateReport) {
+          setReportId(candidateReport.id);
+          setReportReady(true);
+          setChecking(false);
+          return;
+        }
+      } catch {}
+
+      attempts++;
+      if (attempts < maxAttempts) {
+        setTimeout(checkReport, 2000); // retry every 2s
+      } else {
+        setChecking(false);
+      }
+    }
+
+    // Wait 2s for scoring to complete, then start checking
+    setTimeout(checkReport, 2000);
+  }, [sessionId]);
+
+  async function handleDownloadPdf() {
+    if (!reportId) return;
+    try {
+      const resp = await api.get(`/reports/${reportId}/pdf`, { responseType: 'blob' });
+      const url = window.URL.createObjectURL(new Blob([resp.data]));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `nexus-report-${new Date().toISOString().slice(0, 10)}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch {
+      alert('PDF download failed. Please try again from the Reports page.');
+    }
+  }
 
   return (
     <div className="max-w-lg mx-auto py-16 text-center px-4">
-      <Card className="bg-white/[0.03] border-white/[0.06]">
-        <CardHeader>
-          <div className="mx-auto w-16 h-16 rounded-full bg-emerald-400/10 flex items-center justify-center mb-4">
-            <svg className="w-8 h-8 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+      <div className="bg-[#111827] border border-white/[0.08] rounded-lg p-8 space-y-6">
+        {/* Success icon */}
+        <div className="mx-auto w-16 h-16 rounded-full bg-emerald-400/10 flex items-center justify-center">
+          <svg className="w-8 h-8 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+
+        <h2 className="text-xl font-bold text-white">Assessment Complete</h2>
+
+        <p className="text-sm text-slate-400">
+          Thank you for completing the assessment. Your responses have been submitted and scored successfully.
+        </p>
+
+        {/* Report status */}
+        {checking && (
+          <div className="flex items-center justify-center gap-3 py-4">
+            <svg className="w-5 h-5 text-[#d4a853] animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" d="M12 3v3m0 12v3M3 12h3m12 0h3" />
             </svg>
+            <p className="text-sm text-[#d4a853]">Generating your personalized report...</p>
           </div>
-          <CardTitle className="text-xl text-white">Assessment Complete</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm text-white/50">
-            Thank you for completing the assessment. Your responses have been submitted successfully.
-          </p>
-          {useCase === 'selection' && (
-            <p className="text-sm text-white/50">
-              The hiring team will review your results and follow up with next steps. You will be notified once your report is ready.
+        )}
+
+        {reportReady && (
+          <div className="space-y-4 py-2">
+            <div className="flex items-center justify-center gap-2 text-emerald-400">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <p className="text-sm font-medium">Your report is ready!</p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <Button
+                onClick={() => navigate(`/reports/${sessionId}/candidate`)}
+                className="bg-[#d4a853] text-[#0a0f1a] hover:bg-[#b8942e] font-semibold"
+              >
+                <svg className="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                View Report
+              </Button>
+
+              <Button
+                onClick={handleDownloadPdf}
+                variant="outline"
+                className="border-[#d4a853]/30 text-[#d4a853] hover:bg-[#d4a853]/10"
+              >
+                <svg className="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                Download PDF
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {!checking && !reportReady && (
+          <div className="py-2">
+            <p className="text-sm text-slate-400">
+              Your report is being processed. You can view it from your Reports page once it's available.
             </p>
-          )}
-          {useCase === 'development' && (
-            <p className="text-sm text-white/50">
-              Your personalized development report will be generated shortly. You can view it from your dashboard once it is available.
-            </p>
-          )}
-          {useCase !== 'selection' && useCase !== 'development' && (
-            <p className="text-sm text-white/50">
-              Your results are being processed. You will be notified when your report is ready.
-            </p>
-          )}
-        </CardContent>
-        <CardFooter className="justify-center">
-          <Button onClick={() => navigate('/dashboard')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400">
+          </div>
+        )}
+
+        <div className="pt-2">
+          <Button
+            onClick={() => navigate('/dashboard')}
+            variant="outline"
+            className="border-white/[0.1] text-slate-400 hover:text-white"
+          >
             Return to Dashboard
           </Button>
-        </CardFooter>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }

@@ -209,7 +209,7 @@ export default function AssessmentShell() {
   if (isCompleted) {
     return (
       <div className="min-h-screen bg-[#09090b]">
-        <CompletionScreen useCase={session?.use_case} />
+        <CompletionScreen sessionId={sessionId} useCase={session?.use_case} />
       </div>
     );
   }
