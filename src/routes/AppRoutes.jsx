@@ -20,6 +20,7 @@ import BlueprintEditor from '@/pages/Admin/BlueprintEditor/BlueprintEditor';
 import RoleFitSection from '@/pages/Reports/RoleFitSection';
 import AnalyticsDashboard from '@/pages/Analytics/AnalyticsDashboard';
 import Sessions from '@/pages/Admin/Sessions/Sessions';
+import AssessmentManagement from '@/pages/Admin/AssessmentManagement/AssessmentManagement';
 import Governance from '@/pages/Admin/Governance/Governance';
 import DomainSixCompute from '@/pages/Admin/DomainSixCompute/DomainSixCompute';
 import RoleFitCompute from '@/pages/Admin/RoleFitCompute/RoleFitCompute';
@@ -53,6 +54,7 @@ export default function AppRoutes() {
           <Route path="/admin/item-explorer" element={<ItemExplorer />} />
           <Route path="/admin/forms" element={<FormBuilder />} />
           <Route path="/admin/sessions" element={<Sessions />} />
+          <Route path="/admin/assessments" element={<AssessmentManagement />} />
           <Route path="/admin/governance" element={<Governance />} />
           <Route path="/admin/scoring" element={<ScoringDashboard />} />
           <Route path="/admin/qc" element={<QCDashboard />} />

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 const NAV_ITEMS = {
   admin: [
     { label: 'Dashboard', path: '/dashboard', icon: '\u2B21' },
+    { label: 'Assessments', path: '/admin/assessments', icon: '\u25A3' },
     { label: 'Item Banks', path: '/admin/item-banks', icon: '\u25C8' },
     { label: 'Item Explorer', path: '/admin/item-explorer', icon: '\u25C7' },
     { label: 'Forms', path: '/admin/forms', icon: '\u25A3' },
