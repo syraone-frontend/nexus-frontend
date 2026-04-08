@@ -620,13 +620,16 @@ function DrillDownTab({ layerD }) {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {(group.facets ?? []).map((f, fIdx) => (
+                  {(Array.isArray(group.facets)
+                    ? group.facets
+                    : Object.entries(group.facets || {}).map(([id, score]) => ({ facet_id: id, raw_score: score }))
+                  ).map((f, fIdx) => (
                     <TableRow key={f.facet_id ?? fIdx} className="border-white/[0.04]">
                       <TableCell className="pl-5 font-mono text-xs font-medium text-white">
                         {f.facet_id ?? f.name ?? `Facet ${fIdx + 1}`}
                       </TableCell>
                       <TableCell className="text-xs tabular-nums text-white">
-                        {f.raw_score != null ? f.raw_score.toFixed(2) : '--'}
+                        {f.raw_score != null ? Number(f.raw_score).toFixed(2) : '--'}
                       </TableCell>
                       <TableCell>
                         <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${bandBgClass(f.score_band)}`}>
