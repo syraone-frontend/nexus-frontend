@@ -21,68 +21,14 @@ const COLORS = {
 
 const DOMAIN_COLORS = { D1: '#22d3ee', D2: '#34d399', D4: '#a78bfa' };
 
-/* ── Mock Data ── */
-const mockSessionTrend = [
-  { day: 'Mon', sessions: 4 },
-  { day: 'Tue', sessions: 7 },
-  { day: 'Wed', sessions: 5 },
-  { day: 'Thu', sessions: 12 },
-  { day: 'Fri', sessions: 9 },
-  { day: 'Sat', sessions: 3 },
-  { day: 'Sun', sessions: 6 },
-];
+const CONFIDENCE_COLORS = {
+  HIGH: COLORS.emerald,
+  MODERATE: COLORS.amber,
+  LOW: '#fb923c',
+  UNACCEPTABLE: COLORS.rose,
+};
 
-const mockConfidenceData = [
-  { name: 'HIGH', value: 65, color: COLORS.emerald },
-  { name: 'MODERATE', value: 25, color: COLORS.amber },
-  { name: 'LOW', value: 8, color: '#fb923c' },
-  { name: 'UNACCEPTABLE', value: 2, color: COLORS.rose },
-];
-
-const mockRadarData = [
-  { dimension: 'Integrity', score: 78, fullMark: 100 },
-  { dimension: 'Resilience', score: 85, fullMark: 100 },
-  { dimension: 'Critical Think', score: 62, fullMark: 100 },
-  { dimension: 'Empathy', score: 91, fullMark: 100 },
-  { dimension: 'Adaptability', score: 70, fullMark: 100 },
-  { dimension: 'Creativity', score: 55, fullMark: 100 },
-];
-
-const mockMethodDist = [
-  { name: 'Likert', value: 220, color: COLORS.cyan },
-  { name: 'Forced Choice', value: 150, color: COLORS.emerald },
-  { name: 'SJT', value: 95, color: COLORS.violet },
-  { name: 'Open-Ended', value: 78, color: COLORS.amber },
-];
-
-const mockBankState = [
-  { name: 'Active', value: 480, color: COLORS.emerald },
-  { name: 'Draft', value: 40, color: COLORS.amber },
-  { name: 'Retired', value: 23, color: COLORS.rose },
-];
-
-const mockDimensionScores = [
-  { name: 'Integrity', domain: 'D1', score: 78, n: 24, color: COLORS.cyan },
-  { name: 'Resilience', domain: 'D1', score: 85, n: 22, color: COLORS.cyan },
-  { name: 'Critical Thinking', domain: 'D2', score: 62, n: 20, color: COLORS.emerald },
-  { name: 'Problem Solving', domain: 'D2', score: 70, n: 18, color: COLORS.emerald },
-  { name: 'Empathy', domain: 'D4', score: 91, n: 24, color: COLORS.violet },
-  { name: 'Self-Regulation', domain: 'D4', score: 68, n: 21, color: COLORS.violet },
-];
-
-const mockQCByType = [
-  { type: 'Straightlining', count: 3, color: COLORS.amber },
-  { type: 'Latency', count: 5, color: COLORS.rose },
-  { type: 'Missingness', count: 1, color: COLORS.emerald },
-  { type: 'Fatigue', count: 4, color: '#fb923c' },
-  { type: 'Inconsistency', count: 2, color: COLORS.cyan },
-];
-
-const mockQCBySeverity = [
-  { severity: 'Critical', count: 2, color: COLORS.rose },
-  { severity: 'Warning', count: 6, color: COLORS.amber },
-  { severity: 'Info', count: 7, color: COLORS.cyan },
-];
+const PIE_COLORS = [COLORS.cyan, COLORS.emerald, COLORS.violet, COLORS.amber, COLORS.rose, COLORS.sky];
 
 /* ── Animated Counter ── */
 function AnimatedCounter({ target, duration = 1000, prefix = '', suffix = '' }) {
@@ -150,6 +96,22 @@ function StatMini({ label, value, suffix = '', gradient = 'from-cyan-400 to-emer
   );
 }
 
+/* ── Helper: group sessions by day ── */
+function groupSessionsByDay(sessions) {
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const now = new Date();
+  const result = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    const dayLabel = days[d.getDay()];
+    const dateStr = d.toISOString().split('T')[0];
+    const count = sessions.filter(s => (s.created_at || '').startsWith(dateStr)).length;
+    result.push({ day: dayLabel, sessions: count });
+  }
+  return result;
+}
+
 /* ══════════════════════════════════════════ */
 /* ── Main Component ── */
 /* ══════════════════════════════════════════ */
@@ -157,6 +119,8 @@ export default function AnalyticsDashboard() {
   const [overview, setOverview] = useState(null);
   const [itemStats, setItemStats] = useState(null);
   const [dimensions, setDimensions] = useState(null);
+  const [allSessions, setAllSessions] = useState(null);
+  const [sessionMetrics, setSessionMetrics] = useState(null);
   const [error, setError] = useState('');
   const [itemSearch, setItemSearch] = useState('');
   const [itemSort, setItemSort] = useState({ key: 'item_code', dir: 'asc' });
@@ -179,6 +143,12 @@ export default function AnalyticsDashboard() {
     api.get('/analytics/dimensions/distributions').then(r => setDimensions(r.data)).catch(err => {
       setError(err.response?.data?.detail || err.message || 'Failed to load dimension data');
     });
+  }
+
+  function loadSessions() {
+    if (allSessions) return;
+    api.get('/sessions/admin/all').then(r => setAllSessions(r.data)).catch(() => {});
+    api.get('/analytics/sessions/metrics').then(r => setSessionMetrics(r.data)).catch(() => {});
   }
 
   const sessions = overview?.sessions;
@@ -207,14 +177,83 @@ export default function AnalyticsDashboard() {
   }
 
   /* QC health score */
-  const totalFlags = qc?.total_flags ?? 15;
+  const totalFlags = qc?.total_flags ?? 0;
   const qcHealthScore = Math.max(0, Math.min(100, 100 - totalFlags * 2));
+
+  /* Confidence data from overview */
+  const confidenceData = (() => {
+    const entries = Object.entries(confidence);
+    if (entries.length === 0) return null;
+    const total = entries.reduce((s, [, v]) => s + v, 0);
+    if (total === 0) return null;
+    return entries.map(([name, value]) => ({
+      name,
+      value: Math.round((value / total) * 100),
+      color: CONFIDENCE_COLORS[name] || COLORS.violet,
+    }));
+  })();
+
+  /* Radar data from dimensions */
+  const radarData = (() => {
+    if (!dimensions || !Array.isArray(dimensions) || dimensions.length === 0) return null;
+    return dimensions.slice(0, 8).map(dim => ({
+      dimension: dim.dimension_id || 'Unknown',
+      score: dim.mean != null ? Math.round((dim.mean / 5) * 100) : 0,
+      fullMark: 100,
+    }));
+  })();
+
+  /* Session trend from allSessions */
+  const sessionTrendData = allSessions && Array.isArray(allSessions) && allSessions.length > 0
+    ? groupSessionsByDay(allSessions)
+    : null;
+
+  /* Item method distribution from itemStats */
+  const methodDistData = (() => {
+    if (!itemStats || !Array.isArray(itemStats) || itemStats.length === 0) return null;
+    const methodMap = {};
+    itemStats.forEach(item => {
+      const method = item.method_family || 'Unknown';
+      methodMap[method] = (methodMap[method] || 0) + 1;
+    });
+    return Object.entries(methodMap).map(([name, value], i) => ({
+      name,
+      value,
+      color: PIE_COLORS[i % PIE_COLORS.length],
+    }));
+  })();
+
+  /* Bank state from itemStats */
+  const bankStateData = (() => {
+    if (!itemStats || !Array.isArray(itemStats) || itemStats.length === 0) return null;
+    const stateMap = {};
+    itemStats.forEach(item => {
+      const state = item.bank_state || 'Unknown';
+      stateMap[state] = (stateMap[state] || 0) + 1;
+    });
+    return Object.entries(stateMap).map(([name, value], i) => ({
+      name,
+      value,
+      color: PIE_COLORS[i % PIE_COLORS.length],
+    }));
+  })();
+
+  /* Dimension score data */
+  const dimensionScoreData = (() => {
+    if (!dimensions || !Array.isArray(dimensions) || dimensions.length === 0) return null;
+    return dimensions.map(dim => ({
+      name: dim.dimension_id || 'Unknown',
+      domain: dim.domain_id,
+      score: dim.mean != null ? Math.round((dim.mean / 5) * 100) : 0,
+      n: dim.n || 0,
+      color: DOMAIN_COLORS[dim.domain_id] || COLORS.cyan,
+    }));
+  })();
 
   return (
     <div className="space-y-6">
       {/* ── Hero Header with Ambient Glow ── */}
       <div className="relative animate-fade-in" style={{ animationDelay: '0ms' }}>
-        {/* Background ambient glow */}
         <div className="absolute -top-20 -left-20 w-64 h-64 bg-cyan-500/[0.07] rounded-full blur-[100px] pointer-events-none" />
         <div className="absolute -top-10 right-20 w-48 h-48 bg-violet-500/[0.05] rounded-full blur-[80px] pointer-events-none" />
 
@@ -240,7 +279,7 @@ export default function AnalyticsDashboard() {
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="items" onClick={loadItemStats}>Items</TabsTrigger>
           <TabsTrigger value="dimensions" onClick={loadDimensions}>Dimensions</TabsTrigger>
-          <TabsTrigger value="sessions">Sessions</TabsTrigger>
+          <TabsTrigger value="sessions" onClick={loadSessions}>Sessions</TabsTrigger>
           <TabsTrigger value="qc">QC</TabsTrigger>
         </TabsList>
 
@@ -248,11 +287,11 @@ export default function AnalyticsDashboard() {
         <TabsContent value="overview" className="space-y-6">
           {/* Stats row */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-            <StatMini label="Sessions" value={sessions?.total_sessions ?? 24} gradient="from-cyan-400 to-cyan-300" delay={100} accentColor={COLORS.cyan} />
-            <StatMini label="Items" value={543} gradient="from-emerald-400 to-emerald-300" delay={200} accentColor={COLORS.emerald} />
-            <StatMini label="QC Flags" value={qc?.total_flags ?? 3} gradient="from-amber-400 to-amber-300" delay={300} accentColor={COLORS.amber} />
-            <StatMini label="Completion" value={sessions ? ((sessions.avg_completion_ratio ?? 0) * 100).toFixed(1) : '87.5'} suffix="%" gradient="from-violet-400 to-violet-300" delay={400} accentColor={COLORS.violet} />
-            <StatMini label="Dimensions" value={18} gradient="from-sky-400 to-sky-300" delay={500} accentColor={COLORS.sky} />
+            <StatMini label="Sessions" value={sessions?.total_sessions ?? 0} gradient="from-cyan-400 to-cyan-300" delay={100} accentColor={COLORS.cyan} />
+            <StatMini label="Items" value={itemStats ? itemStats.length : 0} gradient="from-emerald-400 to-emerald-300" delay={200} accentColor={COLORS.emerald} />
+            <StatMini label="QC Flags" value={qc?.total_flags ?? 0} gradient="from-amber-400 to-amber-300" delay={300} accentColor={COLORS.amber} />
+            <StatMini label="Completion" value={sessions ? ((sessions.avg_completion_ratio ?? 0) * 100).toFixed(1) : '0'} suffix="%" gradient="from-violet-400 to-violet-300" delay={400} accentColor={COLORS.violet} />
+            <StatMini label="Dimensions" value={dimensions ? dimensions.length : 18} gradient="from-sky-400 to-sky-300" delay={500} accentColor={COLORS.sky} />
           </div>
 
           {/* Charts row */}
@@ -260,71 +299,85 @@ export default function AnalyticsDashboard() {
             {/* Session Trend */}
             <div className="glass-card chart-container p-6 lg:col-span-2 animate-fade-in hover-float" style={{ animationDelay: '600ms' }}>
               <SectionHeader color="cyan-400">Session Trend</SectionHeader>
-              <ResponsiveContainer width="100%" height={220}>
-                <AreaChart data={mockSessionTrend}>
-                  <defs>
-                    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={COLORS.cyan} stopOpacity={0.3} />
-                      <stop offset="100%" stopColor={COLORS.cyan} stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <XAxis dataKey="day" tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <Tooltip content={<DarkTooltip />} />
-                  <Area type="monotone" dataKey="sessions" stroke={COLORS.cyan} strokeWidth={2} fill="url(#areaGrad)" />
-                </AreaChart>
-              </ResponsiveContainer>
+              {sessionTrendData ? (
+                <ResponsiveContainer width="100%" height={220}>
+                  <AreaChart data={sessionTrendData}>
+                    <defs>
+                      <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor={COLORS.cyan} stopOpacity={0.3} />
+                        <stop offset="100%" stopColor={COLORS.cyan} stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <XAxis dataKey="day" tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                    <Tooltip content={<DarkTooltip />} />
+                    <Area type="monotone" dataKey="sessions" stroke={COLORS.cyan} strokeWidth={2} fill="url(#areaGrad)" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              ) : (
+                <p className="text-sm text-white/30 py-16 text-center">No session data available</p>
+              )}
             </div>
 
             {/* Confidence Donut */}
             <div className="glass-card chart-container p-6 animate-fade-in hover-float" style={{ animationDelay: '700ms' }}>
               <SectionHeader color="emerald-400">Confidence Distribution</SectionHeader>
-              <div className="flex flex-col items-center">
-                <div className="relative w-44 h-44">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={mockConfidenceData}
-                        cx="50%" cy="50%"
-                        innerRadius={48} outerRadius={70}
-                        paddingAngle={3} dataKey="value" stroke="none"
-                      >
-                        {mockConfidenceData.map((e, i) => <Cell key={i} fill={e.color} />)}
-                      </Pie>
-                      <Tooltip content={<DarkTooltip />} />
-                    </PieChart>
-                  </ResponsiveContainer>
-                  <div className="absolute inset-0 flex items-center justify-center flex-col">
-                    <span className="text-2xl font-bold text-white font-mono">65%</span>
-                    <span className="text-xs text-white/30 uppercase tracking-widest">High</span>
+              {confidenceData ? (
+                <div className="flex flex-col items-center">
+                  <div className="relative w-44 h-44">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={confidenceData}
+                          cx="50%" cy="50%"
+                          innerRadius={48} outerRadius={70}
+                          paddingAngle={3} dataKey="value" stroke="none"
+                        >
+                          {confidenceData.map((e, i) => <Cell key={i} fill={e.color} />)}
+                        </Pie>
+                        <Tooltip content={<DarkTooltip />} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                    <div className="absolute inset-0 flex items-center justify-center flex-col">
+                      <span className="text-2xl font-bold text-white font-mono">
+                        {confidenceData.find(d => d.name === 'HIGH')?.value || 0}%
+                      </span>
+                      <span className="text-xs text-white/30 uppercase tracking-widest">High</span>
+                    </div>
+                  </div>
+                  <div className="flex gap-4 mt-4">
+                    {confidenceData.map(d => (
+                      <div key={d.name} className="flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full animate-glow-pulse" style={{ backgroundColor: d.color, color: d.color }} />
+                        <span className="text-xs text-white/40">{d.name}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
-                <div className="flex gap-4 mt-4">
-                  {mockConfidenceData.map(d => (
-                    <div key={d.name} className="flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full animate-glow-pulse" style={{ backgroundColor: d.color, color: d.color }} />
-                      <span className="text-xs text-white/40">{d.name}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              ) : (
+                <p className="text-sm text-white/30 py-16 text-center">No confidence data available</p>
+              )}
             </div>
           </div>
 
           {/* Domain Health Radar */}
           <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '800ms' }}>
             <SectionHeader color="violet-400">Domain Health Radar</SectionHeader>
-            <div className="flex justify-center">
-              <ResponsiveContainer width="100%" height={320}>
-                <RadarChart data={mockRadarData} cx="50%" cy="50%" outerRadius="75%">
-                  <PolarGrid stroke="rgba(255,255,255,0.06)" />
-                  <PolarAngleAxis dataKey="dimension" tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 11 }} />
-                  <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fill: 'rgba(255,255,255,0.2)', fontSize: 10 }} axisLine={false} />
-                  <Radar name="Score" dataKey="score" stroke={COLORS.cyan} fill={COLORS.cyan} fillOpacity={0.15} strokeWidth={2} />
-                  <Tooltip content={<DarkTooltip />} />
-                </RadarChart>
-              </ResponsiveContainer>
-            </div>
+            {radarData ? (
+              <div className="flex justify-center">
+                <ResponsiveContainer width="100%" height={320}>
+                  <RadarChart data={radarData} cx="50%" cy="50%" outerRadius="75%">
+                    <PolarGrid stroke="rgba(255,255,255,0.06)" />
+                    <PolarAngleAxis dataKey="dimension" tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 11 }} />
+                    <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fill: 'rgba(255,255,255,0.2)', fontSize: 10 }} axisLine={false} />
+                    <Radar name="Score" dataKey="score" stroke={COLORS.cyan} fill={COLORS.cyan} fillOpacity={0.15} strokeWidth={2} />
+                    <Tooltip content={<DarkTooltip />} />
+                  </RadarChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <p className="text-sm text-white/30 py-16 text-center">No dimension data available. Click the Dimensions tab to load data.</p>
+            )}
           </div>
         </TabsContent>
 
@@ -334,52 +387,60 @@ export default function AnalyticsDashboard() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="glass-card chart-container p-6 animate-fade-in hover-float" style={{ animationDelay: '100ms' }}>
               <SectionHeader color="cyan-400">Method Distribution</SectionHeader>
-              <div className="flex items-center gap-6">
-                <div className="w-44 h-44 flex-shrink-0">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie data={mockMethodDist} cx="50%" cy="50%" innerRadius={40} outerRadius={65} paddingAngle={3} dataKey="value" stroke="none">
-                        {mockMethodDist.map((e, i) => <Cell key={i} fill={e.color} />)}
-                      </Pie>
-                      <Tooltip content={<DarkTooltip />} />
-                    </PieChart>
-                  </ResponsiveContainer>
+              {methodDistData ? (
+                <div className="flex items-center gap-6">
+                  <div className="w-44 h-44 flex-shrink-0">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie data={methodDistData} cx="50%" cy="50%" innerRadius={40} outerRadius={65} paddingAngle={3} dataKey="value" stroke="none">
+                          {methodDistData.map((e, i) => <Cell key={i} fill={e.color} />)}
+                        </Pie>
+                        <Tooltip content={<DarkTooltip />} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <div className="space-y-2">
+                    {methodDistData.map(d => (
+                      <div key={d.name} className="flex items-center gap-2">
+                        <span className="w-2.5 h-2.5 rounded-full animate-glow-pulse" style={{ backgroundColor: d.color, color: d.color }} />
+                        <span className="text-xs text-white/50">{d.name}</span>
+                        <span className="text-xs font-bold text-white/70 font-mono">{d.value}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  {mockMethodDist.map(d => (
-                    <div key={d.name} className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full animate-glow-pulse" style={{ backgroundColor: d.color, color: d.color }} />
-                      <span className="text-xs text-white/50">{d.name}</span>
-                      <span className="text-xs font-bold text-white/70 font-mono">{d.value}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              ) : (
+                <p className="text-sm text-white/30 py-16 text-center">No item data available</p>
+              )}
             </div>
 
             <div className="glass-card chart-container p-6 animate-fade-in hover-float" style={{ animationDelay: '200ms' }}>
               <SectionHeader color="emerald-400">Bank State</SectionHeader>
-              <div className="flex items-center gap-6">
-                <div className="w-44 h-44 flex-shrink-0">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie data={mockBankState} cx="50%" cy="50%" innerRadius={40} outerRadius={65} paddingAngle={3} dataKey="value" stroke="none">
-                        {mockBankState.map((e, i) => <Cell key={i} fill={e.color} />)}
-                      </Pie>
-                      <Tooltip content={<DarkTooltip />} />
-                    </PieChart>
-                  </ResponsiveContainer>
+              {bankStateData ? (
+                <div className="flex items-center gap-6">
+                  <div className="w-44 h-44 flex-shrink-0">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie data={bankStateData} cx="50%" cy="50%" innerRadius={40} outerRadius={65} paddingAngle={3} dataKey="value" stroke="none">
+                          {bankStateData.map((e, i) => <Cell key={i} fill={e.color} />)}
+                        </Pie>
+                        <Tooltip content={<DarkTooltip />} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <div className="space-y-2">
+                    {bankStateData.map(d => (
+                      <div key={d.name} className="flex items-center gap-2">
+                        <span className="w-2.5 h-2.5 rounded-full animate-glow-pulse" style={{ backgroundColor: d.color, color: d.color }} />
+                        <span className="text-xs text-white/50">{d.name}</span>
+                        <span className="text-xs font-bold text-white/70 font-mono">{d.value}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  {mockBankState.map(d => (
-                    <div key={d.name} className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full animate-glow-pulse" style={{ backgroundColor: d.color, color: d.color }} />
-                      <span className="text-xs text-white/50">{d.name}</span>
-                      <span className="text-xs font-bold text-white/70 font-mono">{d.value}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              ) : (
+                <p className="text-sm text-white/30 py-16 text-center">No item data available</p>
+              )}
             </div>
           </div>
 
@@ -457,16 +518,20 @@ export default function AnalyticsDashboard() {
           {/* Score Distribution Bar Chart */}
           <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '100ms' }}>
             <SectionHeader color="violet-400">Score Distribution by Dimension</SectionHeader>
-            <ResponsiveContainer width="100%" height={280}>
-              <BarChart data={mockDimensionScores} layout="vertical" margin={{ left: 20 }}>
-                <XAxis type="number" domain={[0, 100]} tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis type="category" dataKey="name" tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 11 }} axisLine={false} tickLine={false} width={120} />
-                <Tooltip content={<DarkTooltip />} />
-                <Bar dataKey="score" radius={[0, 6, 6, 0]} barSize={20}>
-                  {mockDimensionScores.map((e, i) => <Cell key={i} fill={e.color} fillOpacity={0.8} />)}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
+            {dimensionScoreData ? (
+              <ResponsiveContainer width="100%" height={280}>
+                <BarChart data={dimensionScoreData} layout="vertical" margin={{ left: 20 }}>
+                  <XAxis type="number" domain={[0, 100]} tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <YAxis type="category" dataKey="name" tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 11 }} axisLine={false} tickLine={false} width={120} />
+                  <Tooltip content={<DarkTooltip />} />
+                  <Bar dataKey="score" radius={[0, 6, 6, 0]} barSize={20}>
+                    {dimensionScoreData.map((e, i) => <Cell key={i} fill={e.color} fillOpacity={0.8} />)}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <p className="text-sm text-white/30 py-16 text-center">No dimension data available</p>
+            )}
           </div>
 
           {/* Dimension Table */}
@@ -526,9 +591,9 @@ export default function AnalyticsDashboard() {
         {/* ═══════════════ SESSIONS TAB ═══════════════ */}
         <TabsContent value="sessions" className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <StatMini label="Total Sessions" value={sessions?.total_sessions ?? 24} gradient="from-cyan-400 to-cyan-300" delay={100} accentColor={COLORS.cyan} />
-            <StatMini label="Avg Completion" value={sessions ? ((sessions.avg_completion_ratio ?? 0) * 100).toFixed(1) : '87.5'} suffix="%" gradient="from-emerald-400 to-emerald-300" delay={200} accentColor={COLORS.emerald} />
-            <StatMini label="Use Cases" value={sessions ? Object.keys(sessions.by_use_case || {}).length : 3} gradient="from-violet-400 to-violet-300" delay={300} accentColor={COLORS.violet} />
+            <StatMini label="Total Sessions" value={sessions?.total_sessions ?? 0} gradient="from-cyan-400 to-cyan-300" delay={100} accentColor={COLORS.cyan} />
+            <StatMini label="Avg Completion" value={sessions ? ((sessions.avg_completion_ratio ?? 0) * 100).toFixed(1) : '0'} suffix="%" gradient="from-emerald-400 to-emerald-300" delay={200} accentColor={COLORS.emerald} />
+            <StatMini label="Use Cases" value={sessions ? Object.keys(sessions.by_use_case || {}).length : 0} gradient="from-violet-400 to-violet-300" delay={300} accentColor={COLORS.violet} />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -588,26 +653,30 @@ export default function AnalyticsDashboard() {
           {/* Session Trend Chart */}
           <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '600ms' }}>
             <SectionHeader color="emerald-400">Session Trend (7-Day)</SectionHeader>
-            <ResponsiveContainer width="100%" height={200}>
-              <AreaChart data={mockSessionTrend}>
-                <defs>
-                  <linearGradient id="sessGrad2" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={COLORS.emerald} stopOpacity={0.3} />
-                    <stop offset="100%" stopColor={COLORS.emerald} stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <XAxis dataKey="day" tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip content={<DarkTooltip />} />
-                <Area type="monotone" dataKey="sessions" stroke={COLORS.emerald} strokeWidth={2} fill="url(#sessGrad2)" />
-              </AreaChart>
-            </ResponsiveContainer>
+            {sessionTrendData ? (
+              <ResponsiveContainer width="100%" height={200}>
+                <AreaChart data={sessionTrendData}>
+                  <defs>
+                    <linearGradient id="sessGrad2" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={COLORS.emerald} stopOpacity={0.3} />
+                      <stop offset="100%" stopColor={COLORS.emerald} stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <XAxis dataKey="day" tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <Tooltip content={<DarkTooltip />} />
+                  <Area type="monotone" dataKey="sessions" stroke={COLORS.emerald} strokeWidth={2} fill="url(#sessGrad2)" />
+                </AreaChart>
+              </ResponsiveContainer>
+            ) : (
+              <p className="text-sm text-white/30 py-8 text-center">No session data available. Session data loads when this tab is opened.</p>
+            )}
           </div>
         </TabsContent>
 
         {/* ═══════════════ QC TAB ═══════════════ */}
         <TabsContent value="qc" className="space-y-6">
-          <StatMini label="Total QC Flags" value={qc?.total_flags ?? 15} gradient="from-rose-400 to-amber-400" delay={100} accentColor={COLORS.rose} />
+          <StatMini label="Total QC Flags" value={qc?.total_flags ?? 0} gradient="from-rose-400 to-amber-400" delay={100} accentColor={COLORS.rose} />
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* By Type */}
@@ -623,16 +692,7 @@ export default function AnalyticsDashboard() {
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <ResponsiveContainer width="100%" height={220}>
-                  <BarChart data={mockQCByType} layout="vertical" margin={{ left: 10 }}>
-                    <XAxis type="number" tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                    <YAxis type="category" dataKey="type" tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 11 }} axisLine={false} tickLine={false} width={110} />
-                    <Tooltip content={<DarkTooltip />} />
-                    <Bar dataKey="count" radius={[0, 6, 6, 0]} barSize={18}>
-                      {mockQCByType.map((e, i) => <Cell key={i} fill={e.color} fillOpacity={0.8} />)}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
+                <p className="text-sm text-white/30 py-16 text-center">No QC flags recorded</p>
               )}
             </div>
 
@@ -649,16 +709,7 @@ export default function AnalyticsDashboard() {
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <ResponsiveContainer width="100%" height={220}>
-                  <BarChart data={mockQCBySeverity} layout="vertical" margin={{ left: 10 }}>
-                    <XAxis type="number" tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                    <YAxis type="category" dataKey="severity" tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 11 }} axisLine={false} tickLine={false} width={80} />
-                    <Tooltip content={<DarkTooltip />} />
-                    <Bar dataKey="count" radius={[0, 6, 6, 0]} barSize={18}>
-                      {mockQCBySeverity.map((e, i) => <Cell key={i} fill={e.color} fillOpacity={0.8} />)}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
+                <p className="text-sm text-white/30 py-16 text-center">No QC flags recorded</p>
               )}
             </div>
           </div>

@@ -1,8 +1,24 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
+import api from '@/services/api';
 
 export default function ManagerDashboard() {
   const { user } = useAuth();
+  const [systemHealth, setSystemHealth] = useState(null);
+  const [blueprintCount, setBlueprintCount] = useState(null);
+
+  useEffect(() => {
+    // Check system health (at root, not under /api/v1)
+    fetch('http://localhost:8000/health')
+      .then(r => setSystemHealth(r.ok ? 'ok' : 'error'))
+      .catch(() => setSystemHealth('error'));
+
+    // Try to load blueprints (managers may have access)
+    api.get('/blueprints').then(r => {
+      if (Array.isArray(r.data)) setBlueprintCount(r.data.length);
+    }).catch(() => {});
+  }, []);
 
   return (
     <div className="space-y-8">
@@ -17,7 +33,7 @@ export default function ManagerDashboard() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="glass-card p-6">
           <p className="text-xs text-white/40 uppercase tracking-widest mb-2">Your Role</p>
           <p className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-400 capitalize">{user?.role}</p>
@@ -25,12 +41,22 @@ export default function ManagerDashboard() {
         </div>
         <div className="glass-card p-6">
           <div className="flex items-center gap-2 mb-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-glow-pulse" style={{color: '#34d399'}} />
+            <span className={`w-2 h-2 rounded-full animate-glow-pulse ${systemHealth === 'ok' ? 'bg-emerald-400' : systemHealth === 'error' ? 'bg-rose-400' : 'bg-amber-400'}`}
+                  style={{color: systemHealth === 'ok' ? '#34d399' : systemHealth === 'error' ? '#fb7185' : '#fbbf24'}} />
             <p className="text-xs text-white/40 uppercase tracking-widest">Platform Status</p>
           </div>
-          <p className="text-2xl font-bold text-emerald-400">Operational</p>
+          <p className={`text-2xl font-bold ${systemHealth === 'ok' ? 'text-emerald-400' : systemHealth === 'error' ? 'text-rose-400' : 'text-amber-400'}`}>
+            {systemHealth === 'ok' ? 'Operational' : systemHealth === 'error' ? 'Issue Detected' : 'Checking...'}
+          </p>
           <p className="text-xs text-white/30 mt-2">Nexus v0.1.0</p>
         </div>
+        {blueprintCount !== null && (
+          <div className="glass-card p-6">
+            <p className="text-xs text-white/40 uppercase tracking-widest mb-2">Blueprints</p>
+            <p className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-400 font-mono">{blueprintCount}</p>
+            <p className="text-xs text-white/30 mt-2">Total role blueprints</p>
+          </div>
+        )}
       </div>
 
       <div>

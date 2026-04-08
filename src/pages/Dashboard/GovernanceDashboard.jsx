@@ -1,6 +1,9 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
+import api from '@/services/api';
 
+/* ── Static governance configuration ── */
 const V1_RULES = [
   { rule: 'P1 — Absolute Block', detail: 'Derailment Risk Index permanently blocked', status: 'active', color: '#fb7185' },
   { rule: 'P2 — Validity Gate', detail: 'INVALID/INCOMPLETE sessions suppress all outputs', status: 'active', color: '#34d399' },
@@ -22,6 +25,25 @@ const NON_NEGOTIABLES = [
 
 export default function GovernanceDashboard() {
   const { user } = useAuth();
+  const [systemHealth, setSystemHealth] = useState(null);
+  const [pendingReviewCount, setPendingReviewCount] = useState(null);
+
+  useEffect(() => {
+    // Check system health (at root, not under /api/v1)
+    fetch('http://localhost:8000/health')
+      .then(r => setSystemHealth(r.ok ? 'ok' : 'error'))
+      .catch(() => setSystemHealth('error'));
+
+    // Load blueprints pending review
+    api.get('/blueprints').then(r => {
+      if (Array.isArray(r.data)) {
+        const pending = r.data.filter(bp =>
+          (bp.status || '').toLowerCase() === 'under_review'
+        ).length;
+        setPendingReviewCount(pending);
+      }
+    }).catch(() => {});
+  }, []);
 
   return (
     <div className="space-y-8">
@@ -36,11 +58,11 @@ export default function GovernanceDashboard() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="glass-card p-6">
           <p className="text-xs text-white/40 uppercase tracking-widest mb-2">Governance Rules</p>
           <p className="text-3xl font-bold font-mono text-rose-400">7</p>
-          <p className="text-xs text-white/30 mt-2">P1–P7 active</p>
+          <p className="text-xs text-white/30 mt-2">P1-P7 active</p>
         </div>
         <div className="glass-card p-6">
           <p className="text-xs text-white/40 uppercase tracking-widest mb-2">Non-Negotiables</p>
@@ -48,12 +70,22 @@ export default function GovernanceDashboard() {
           <p className="text-xs text-white/30 mt-2">PRD mandates enforced</p>
         </div>
         <div className="glass-card p-6">
+          <p className="text-xs text-white/40 uppercase tracking-widest mb-2">Pending Review</p>
+          <p className="text-3xl font-bold font-mono text-violet-400">
+            {pendingReviewCount !== null ? pendingReviewCount : '-'}
+          </p>
+          <p className="text-xs text-white/30 mt-2">Blueprints awaiting sign-off</p>
+        </div>
+        <div className="glass-card p-6">
           <div className="flex items-center gap-2 mb-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-glow-pulse" style={{color: '#34d399'}} />
+            <span className={`w-2 h-2 rounded-full animate-glow-pulse ${systemHealth === 'ok' ? 'bg-emerald-400' : systemHealth === 'error' ? 'bg-rose-400' : 'bg-amber-400'}`}
+                  style={{color: systemHealth === 'ok' ? '#34d399' : systemHealth === 'error' ? '#fb7185' : '#fbbf24'}} />
             <p className="text-xs text-white/40 uppercase tracking-widest">Compliance</p>
           </div>
-          <p className="text-3xl font-bold text-emerald-400">100%</p>
-          <p className="text-xs text-white/30 mt-2">All systems governed</p>
+          <p className={`text-3xl font-bold ${systemHealth === 'ok' ? 'text-emerald-400' : systemHealth === 'error' ? 'text-rose-400' : 'text-amber-400'}`}>
+            {systemHealth === 'ok' ? '100%' : systemHealth === 'error' ? 'CHECK' : '...'}
+          </p>
+          <p className="text-xs text-white/30 mt-2">{systemHealth === 'ok' ? 'All systems governed' : systemHealth === 'error' ? 'System issue detected' : 'Checking systems...'}</p>
         </div>
       </div>
 
@@ -61,8 +93,17 @@ export default function GovernanceDashboard() {
         <h2 className="text-sm text-white/40 uppercase tracking-widest mb-4">Quick Actions</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <Link to="/admin/blueprints" className="glass-card p-5 group hover-float">
-            <p className="text-sm font-medium text-white/70 group-hover:text-rose-400 transition-colors">Review Blueprints</p>
-            <p className="text-xs text-white/30 mt-1">Approve or reject role blueprints awaiting governance sign-off</p>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-white/70 group-hover:text-rose-400 transition-colors">Review Blueprints</p>
+                <p className="text-xs text-white/30 mt-1">Approve or reject role blueprints awaiting governance sign-off</p>
+              </div>
+              {pendingReviewCount !== null && pendingReviewCount > 0 && (
+                <span className="text-xs font-bold font-mono px-2 py-1 rounded-full bg-violet-400/10 text-violet-400 border border-violet-400/20">
+                  {pendingReviewCount}
+                </span>
+              )}
+            </div>
           </Link>
           <Link to="/admin/governance" className="glass-card p-5 group hover-float">
             <p className="text-sm font-medium text-white/70 group-hover:text-rose-400 transition-colors">Governance Overview</p>
@@ -72,7 +113,7 @@ export default function GovernanceDashboard() {
       </div>
 
       <div className="glass-card p-6">
-        <h2 className="text-sm text-white/40 uppercase tracking-widest mb-4">P1–P7 Rule Status</h2>
+        <h2 className="text-sm text-white/40 uppercase tracking-widest mb-4">P1-P7 Rule Status</h2>
         <div className="space-y-3">
           {V1_RULES.map((r, i) => (
             <div key={i} className="flex items-center gap-4 p-3 rounded-lg bg-white/[0.02] hover:bg-white/[0.04] transition-colors">
@@ -92,7 +133,7 @@ export default function GovernanceDashboard() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           {NON_NEGOTIABLES.map((rule, i) => (
             <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-white/[0.02]">
-              <span className="text-rose-400 mt-0.5">✦</span>
+              <span className="text-rose-400 mt-0.5">&#10022;</span>
               <p className="text-sm text-white/60">{rule}</p>
             </div>
           ))}
