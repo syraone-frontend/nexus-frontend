@@ -215,7 +215,7 @@ export default function AnalyticsDashboard() {
   const qcHealthScore = Math.max(0, Math.min(100, 100 - totalFlags * 2));
 
   return (
-    <div className="space-y-6 max-w-7xl">
+    <div className="space-y-6">
       {/* ── Header ── */}
       <div className="animate-fade-in" style={{ animationDelay: '0ms' }}>
         <h1 className="text-2xl font-bold text-white">

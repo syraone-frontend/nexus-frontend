@@ -3,7 +3,7 @@ import { useAuth } from '@/hooks/useAuth';
 import api from '@/services/api';
 import {
   AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell,
+  PieChart, Pie, Cell, BarChart, Bar,
 } from 'recharts';
 
 /* ── Mock Data ── */
@@ -42,6 +42,92 @@ const mockActivity = [
   { text: 'Report generated', detail: 'admin', time: '5 min ago', color: '#22d3ee' },
   { text: 'Bank uploaded — 543 items', detail: 'v1.0', time: '1 hour ago', color: '#a78bfa' },
   { text: 'QC flag resolved', detail: 'latency', time: '3 hours ago', color: '#fbbf24' },
+];
+
+/* ── Pipeline Stages ── */
+const pipelineStages = [
+  { name: 'Response', status: 'active' },
+  { name: 'Item Scoring', status: 'active' },
+  { name: 'Aggregation', status: 'active' },
+  { name: 'Standardization', status: 'active' },
+  { name: 'QC', status: 'active' },
+  { name: 'Governance', status: 'active' },
+  { name: 'Domain 6', status: 'partial' },
+  { name: 'Role-Fit', status: 'active' },
+  { name: 'Reporting', status: 'active' },
+];
+
+/* ── Item Method Distribution ── */
+const mockItemMethods = [
+  { method: 'Contextual', count: 200 },
+  { method: 'Likert', count: 187 },
+  { method: 'Cognitive', count: 90 },
+  { method: 'Forced Choice', count: 54 },
+  { method: 'SJT', count: 12 },
+];
+
+/* ── Bank Governance State ── */
+const mockGovernanceState = [
+  { state: 'Production', count: 380 },
+  { state: 'Pilot', count: 120 },
+  { state: 'Research', count: 43 },
+];
+
+/* ── Role-Fit Data ── */
+const mockBlueprints = [
+  { status: 'Approved', count: 5, color: '#34d399' },
+  { status: 'Validated', count: 3, color: '#22d3ee' },
+  { status: 'Under Review', count: 4, color: '#fbbf24' },
+  { status: 'Draft', count: 7, color: '#fb923c' },
+];
+
+const mockFitScores = [
+  { role: 'Engineering Lead', score: 87, label: 'Strong Fit', color: '#34d399' },
+  { role: 'Product Manager', score: 72, label: 'Conditional Fit', color: '#fbbf24' },
+  { role: 'Data Scientist', score: 91, label: 'Strong Fit', color: '#34d399' },
+  { role: 'UX Researcher', score: 64, label: 'Conditional Fit', color: '#fbbf24' },
+  { role: 'QA Analyst', score: 55, label: 'Weak Fit', color: '#fb923c' },
+];
+
+/* ── System Health ── */
+const mockSystemHealth = [
+  { name: 'Database', status: 'Connected', color: '#34d399', note: '' },
+  { name: 'Audit System', status: 'Active', color: '#34d399', note: 'SEV-1 Protected' },
+  { name: 'Auth Service', status: 'Operational', color: '#34d399', note: '' },
+  { name: 'Scoring Engine', status: 'Ready', color: '#34d399', note: '' },
+  { name: 'Governance', status: 'V1 Active', color: '#22d3ee', note: '' },
+  { name: 'API Version', status: '0.1.0', color: '#a78bfa', note: '' },
+];
+
+/* ── Dimension Heatmap Data ── */
+const mockDimensions = [
+  { id: 'D1.1', label: 'Integrity', score: 4.2, domain: 'D1 — Character' },
+  { id: 'D1.2', label: 'Accountability', score: 3.8, domain: 'D1 — Character' },
+  { id: 'D1.3', label: 'Resilience', score: 4.5, domain: 'D1 — Character' },
+  { id: 'D1.4', label: 'Humility', score: 3.6, domain: 'D1 — Character' },
+  { id: 'D1.5', label: 'Courage', score: 4.0, domain: 'D1 — Character' },
+  { id: 'D1.6', label: 'Discipline', score: 3.9, domain: 'D1 — Character' },
+  { id: 'D2.1', label: 'Analytical', score: 4.3, domain: 'D2 — Thinking' },
+  { id: 'D2.2', label: 'Strategic', score: 3.7, domain: 'D2 — Thinking' },
+  { id: 'D2.3', label: 'Creative', score: 4.1, domain: 'D2 — Thinking' },
+  { id: 'D2.4', label: 'Systems', score: 3.5, domain: 'D2 — Thinking' },
+  { id: 'D2.5', label: 'Critical', score: 4.4, domain: 'D2 — Thinking' },
+  { id: 'D2.6', label: 'Adaptive', score: 3.9, domain: 'D2 — Thinking' },
+  { id: 'D4.1', label: 'Self-Awareness', score: 4.6, domain: 'D4 — Emotional' },
+  { id: 'D4.2', label: 'Empathy', score: 4.2, domain: 'D4 — Emotional' },
+  { id: 'D4.3', label: 'Regulation', score: 3.8, domain: 'D4 — Emotional' },
+  { id: 'D4.4', label: 'Social Skill', score: 4.0, domain: 'D4 — Emotional' },
+  { id: 'D4.5', label: 'Motivation', score: 4.3, domain: 'D4 — Emotional' },
+  { id: 'D4.6', label: 'Composure', score: 3.7, domain: 'D4 — Emotional' },
+];
+
+/* ── Funnel Data ── */
+const mockFunnel = [
+  { stage: 'Created', pct: 100, color: '#22d3ee' },
+  { stage: 'Started', pct: 85, color: '#34d399' },
+  { stage: 'Completed', pct: 72, color: '#a78bfa' },
+  { stage: 'Scored', pct: 68, color: '#fbbf24' },
+  { stage: 'Reported', pct: 55, color: '#fb923c' },
 ];
 
 /* ── Animated Counter ── */
@@ -120,7 +206,7 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className="space-y-6 max-w-7xl">
+    <div className="space-y-6">
       {/* ── Header ── */}
       <div className="animate-fade-in flex items-center justify-between" style={{ animationDelay: '0ms' }}>
         <div>
@@ -300,6 +386,189 @@ export default function Dashboard() {
                 <p className="text-xs text-white/30">{item.detail}</p>
               </div>
               <span className="text-xs text-white/20 flex-shrink-0" style={{ fontFamily: 'var(--font-mono)' }}>{item.time}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ── Scoring Pipeline Health ── */}
+      <div className="animate-fade-in bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:border-white/[0.12] hover:bg-white/[0.05] transition-all duration-500" style={{ animationDelay: '1100ms' }}>
+        <h2 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium mb-6">Scoring Pipeline Health</h2>
+        <div className="flex items-center justify-between overflow-x-auto gap-0">
+          {pipelineStages.map((stage, i) => (
+            <div key={stage.name} className="flex items-center flex-shrink-0">
+              <div className="flex flex-col items-center gap-2">
+                <span className={`relative w-4 h-4 rounded-full flex-shrink-0 ${
+                  stage.status === 'active' ? 'bg-emerald-400' : stage.status === 'partial' ? 'bg-amber-400' : 'bg-white/20'
+                }`}>
+                  <span className={`absolute inset-0 w-4 h-4 rounded-full animate-pulse ${
+                    stage.status === 'active' ? 'bg-emerald-400/40' : stage.status === 'partial' ? 'bg-amber-400/40' : 'bg-transparent'
+                  }`} />
+                </span>
+                <span className="text-[10px] text-white/50 text-center whitespace-nowrap">{stage.name}</span>
+                <span className="text-xs" style={{ fontFamily: 'var(--font-mono)' }}>
+                  {stage.status === 'active' ? <span className="text-emerald-400">&#10003;</span> : stage.status === 'partial' ? <span className="text-amber-400">~</span> : <span className="text-white/20">&#x2022;</span>}
+                </span>
+              </div>
+              {i < pipelineStages.length - 1 && (
+                <div className={`w-8 lg:w-14 h-px mx-1 flex-shrink-0 ${
+                  stage.status === 'active' ? 'bg-emerald-400/40' : 'bg-white/10'
+                }`} />
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ── Assessment Bank Overview ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="animate-fade-in bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:border-white/[0.12] hover:bg-white/[0.05] transition-all duration-500" style={{ animationDelay: '1200ms' }}>
+          <h2 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium mb-4">Item Method Distribution</h2>
+          <ResponsiveContainer width="100%" height={200}>
+            <BarChart data={mockItemMethods} layout="vertical" margin={{ left: 20 }}>
+              <defs>
+                <linearGradient id="barGradientCyan" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#22d3ee" stopOpacity={0.8} />
+                  <stop offset="100%" stopColor="#34d399" stopOpacity={0.9} />
+                </linearGradient>
+              </defs>
+              <XAxis type="number" tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <YAxis dataKey="method" type="category" tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 11 }} axisLine={false} tickLine={false} width={90} />
+              <Tooltip content={<DarkTooltip />} />
+              <Bar dataKey="count" fill="url(#barGradientCyan)" radius={[0, 6, 6, 0]} barSize={18} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+
+        <div className="animate-fade-in bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:border-white/[0.12] hover:bg-white/[0.05] transition-all duration-500" style={{ animationDelay: '1300ms' }}>
+          <h2 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium mb-4">Bank Governance State</h2>
+          <ResponsiveContainer width="100%" height={200}>
+            <BarChart data={mockGovernanceState} layout="vertical" margin={{ left: 20 }}>
+              <defs>
+                <linearGradient id="barGradientViolet" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#a78bfa" stopOpacity={0.8} />
+                  <stop offset="100%" stopColor="#34d399" stopOpacity={0.9} />
+                </linearGradient>
+              </defs>
+              <XAxis type="number" tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <YAxis dataKey="state" type="category" tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 11 }} axisLine={false} tickLine={false} width={90} />
+              <Tooltip content={<DarkTooltip />} />
+              <Bar dataKey="count" fill="url(#barGradientViolet)" radius={[0, 6, 6, 0]} barSize={18} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* ── Role-Fit Summary ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="animate-fade-in bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:border-white/[0.12] hover:bg-white/[0.05] transition-all duration-500" style={{ animationDelay: '1400ms' }}>
+          <h2 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium mb-5">Active Blueprints</h2>
+          <div className="space-y-3">
+            {mockBlueprints.map((bp) => (
+              <div key={bp.status} className="flex items-center justify-between py-2 border-b border-white/[0.04] last:border-0">
+                <div className="flex items-center gap-3">
+                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: bp.color }} />
+                  <span className="text-sm text-white/60">{bp.status}</span>
+                </div>
+                <span className="text-sm font-bold font-mono" style={{ color: bp.color }}>{bp.count}</span>
+              </div>
+            ))}
+            <div className="pt-2 border-t border-white/[0.06]">
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-white/40">Total Blueprints</span>
+                <span className="text-lg font-bold font-mono text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">
+                  {mockBlueprints.reduce((a, b) => a + b.count, 0)}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="animate-fade-in bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:border-white/[0.12] hover:bg-white/[0.05] transition-all duration-500" style={{ animationDelay: '1500ms' }}>
+          <h2 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium mb-5">Recent Fit Scores</h2>
+          <div className="space-y-3">
+            {mockFitScores.map((fit) => (
+              <div key={fit.role} className="flex items-center justify-between py-2 border-b border-white/[0.04] last:border-0">
+                <span className="text-sm text-white/60">{fit.role}</span>
+                <div className="flex items-center gap-3">
+                  <span className="text-sm font-bold font-mono" style={{ color: fit.color }}>{fit.score}%</span>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full border" style={{ color: fit.color, borderColor: `${fit.color}33`, backgroundColor: `${fit.color}11` }}>
+                    {fit.label}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* ── System Health Grid ── */}
+      <div className="animate-fade-in" style={{ animationDelay: '1600ms' }}>
+        <h2 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium mb-4">System Health</h2>
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+          {mockSystemHealth.map((sys) => (
+            <div key={sys.name} className="bg-white/[0.03] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.05] hover:border-white/[0.12] transition-all duration-300">
+              <div className="flex items-center gap-3 mb-2">
+                <span className="relative flex-shrink-0">
+                  <span className="w-2.5 h-2.5 rounded-full block" style={{ backgroundColor: sys.color }} />
+                  <span className="absolute inset-0 w-2.5 h-2.5 rounded-full animate-pulse" style={{ backgroundColor: sys.color, opacity: 0.4 }} />
+                </span>
+                <span className="text-xs text-white/40 uppercase tracking-wider">{sys.name}</span>
+              </div>
+              <p className="text-sm font-bold font-mono" style={{ color: sys.color }}>{sys.status}</p>
+              {sys.note && <p className="text-[10px] text-white/30 mt-1">{sys.note}</p>}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ── Dimension Heatmap ── */}
+      <div className="animate-fade-in bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:border-white/[0.12] hover:bg-white/[0.05] transition-all duration-500" style={{ animationDelay: '1700ms' }}>
+        <h2 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium mb-5">Dimension Heatmap — V1 (18 Dimensions)</h2>
+        {['D1 — Character', 'D2 — Thinking', 'D4 — Emotional'].map((domain) => (
+          <div key={domain} className="mb-5 last:mb-0">
+            <p className="text-xs text-white/50 mb-2">{domain}</p>
+            <div className="grid grid-cols-6 gap-2">
+              {mockDimensions.filter(d => d.domain === domain).map((dim) => {
+                const intensity = (dim.score - 3.0) / 2.0;
+                const r = Math.round(34 + (34 - 34) * intensity);
+                const g = Math.round(100 + (211 - 100) * intensity);
+                const b = Math.round(80 + (238 - 80) * intensity);
+                return (
+                  <div
+                    key={dim.id}
+                    className="rounded-xl p-3 text-center border border-white/[0.04] hover:scale-105 transition-transform duration-200 cursor-default"
+                    style={{ backgroundColor: `rgba(${r}, ${g}, ${b}, ${0.15 + intensity * 0.35})` }}
+                  >
+                    <p className="text-[10px] text-white/60 mb-1">{dim.id}</p>
+                    <p className="text-xs font-bold font-mono" style={{ color: `rgb(${r}, ${g}, ${b})` }}>{dim.score.toFixed(1)}</p>
+                    <p className="text-[9px] text-white/30 mt-0.5 truncate">{dim.label}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* ── Assessment Completion Funnel ── */}
+      <div className="animate-fade-in bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:border-white/[0.12] hover:bg-white/[0.05] transition-all duration-500" style={{ animationDelay: '1800ms' }}>
+        <h2 className="text-xs text-white/40 uppercase tracking-[0.2em] font-medium mb-5">Assessment Completion Funnel</h2>
+        <div className="space-y-3">
+          {mockFunnel.map((step, i) => (
+            <div key={step.stage} className="flex items-center gap-4">
+              <span className="text-xs text-white/50 w-20 text-right flex-shrink-0">{step.stage}</span>
+              <div className="flex-1 h-7 bg-white/[0.04] rounded-full overflow-hidden relative">
+                <div
+                  className="h-full rounded-full transition-all duration-1000 ease-out"
+                  style={{
+                    width: `${step.pct}%`,
+                    background: `linear-gradient(90deg, ${step.color}cc, ${step.color}66)`,
+                    transitionDelay: `${i * 150}ms`,
+                  }}
+                />
+              </div>
+              <span className="text-sm font-bold font-mono flex-shrink-0 w-12 text-right" style={{ color: step.color }}>{step.pct}%</span>
             </div>
           ))}
         </div>
