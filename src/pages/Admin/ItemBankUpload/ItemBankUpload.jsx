@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import api from '@/services/api';
+import PageHeader from '@/components/common/PageHeader';
 
 export default function ItemBankUpload() {
   const [file, setFile] = useState(null);
@@ -49,7 +50,7 @@ export default function ItemBankUpload() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-white">Upload Item Bank</h1>
+      <PageHeader title="Upload Item Bank" subtitle="Import CSV item banks for assessment form assembly." glowColor="cyan" />
 
       <Card className="bg-white/[0.03] border-white/[0.06]">
         <CardHeader>
@@ -118,13 +119,15 @@ export default function ItemBankUpload() {
       </Card>
 
       {error && (
-        <Card className="border-rose-400/20 bg-rose-400/10">
-          <CardContent className="pt-6">
-            <p className="text-rose-400 font-medium">
-              Error: {typeof error === 'string' ? error : JSON.stringify(error)}
-            </p>
-          </CardContent>
-        </Card>
+        <div className="p-3 rounded-lg bg-rose-400/10 border border-rose-400/20 text-sm text-rose-400">
+          Error: {typeof error === 'string' ? error : JSON.stringify(error)}
+        </div>
+      )}
+
+      {result && (
+        <div className="p-3 rounded-lg bg-emerald-400/10 border border-emerald-400/20 text-sm text-emerald-400 animate-fade-in">
+          Item bank uploaded successfully — {result.valid_items} valid items imported.
+        </div>
       )}
 
       {result && (

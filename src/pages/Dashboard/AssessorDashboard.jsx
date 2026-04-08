@@ -2,14 +2,18 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import api from '@/services/api';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
 
 export default function AssessorDashboard() {
   const { user } = useAuth();
   const [sessions, setSessions] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api.get('/sessions/admin/all').then(r => setSessions(r.data)).catch(() => {});
+    api.get('/sessions/admin/all').then(r => setSessions(r.data)).catch(() => {}).finally(() => setLoading(false));
   }, []);
+
+  if (loading) return <LoadingSpinner text="Loading assessor dashboard..." />;
 
   const completed = sessions.filter(s => s.status === 'completed');
   const inProgress = sessions.filter(s => s.status === 'in_progress');

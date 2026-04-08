@@ -4,6 +4,9 @@ import api from '@/services/api';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import PageHeader from '@/components/common/PageHeader';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
+import EmptyState from '@/components/common/EmptyState';
 
 const STATUS_STYLES = {
   not_started: { label: 'Not Started', variant: 'secondary' },
@@ -53,18 +56,16 @@ export default function CandidateDashboard() {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-16">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-      </div>
-    );
+    return <LoadingSpinner text="Loading your assessments..." />;
   }
 
   if (error) {
     return (
-      <div className="text-center py-16">
-        <p className="text-destructive mb-4">{error}</p>
-        <Button variant="outline" onClick={() => window.location.reload()}>
+      <div className="space-y-4 text-center py-16">
+        <div className="p-3 rounded-lg bg-rose-400/10 border border-rose-400/20 text-sm text-rose-400 max-w-md mx-auto">
+          {error}
+        </div>
+        <Button variant="outline" onClick={() => window.location.reload()} className="border-white/[0.1] text-white/50 hover:text-white hover:bg-white/[0.05]">
           Retry
         </Button>
       </div>
@@ -73,17 +74,29 @@ export default function CandidateDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">My Assessments</h1>
-      </div>
+      <PageHeader title="My Assessments" subtitle="Track your assessment progress and view results." glowColor="emerald" />
+
+      {/* Available Assessments placeholder */}
+      {sessions.length === 0 && (
+        <Card className="bg-white/[0.03] border-white/[0.06]">
+          <CardHeader className="border-b border-white/[0.06]">
+            <CardTitle className="text-white text-base">Available Assessments</CardTitle>
+          </CardHeader>
+          <CardContent className="py-8">
+            <div className="flex flex-col items-center text-center">
+              <div className="w-12 h-12 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mb-3">
+                <span className="text-xl text-white/20">{"\u25C8"}</span>
+              </div>
+              <p className="text-sm text-white/40 max-w-md">
+                Assessments will appear here when assigned by your administrator.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {sessions.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mb-4">
-            <span className="text-2xl text-white/20">&#9672;</span>
-          </div>
-          <p className="text-sm text-white/40 max-w-md">No assessments assigned yet. Contact your administrator to get started.</p>
-        </div>
+        <EmptyState icon="\u25C8" title="No assessments yet" description="No assessments assigned yet. Contact your administrator to get started." />
       ) : (
         <div className="grid gap-4">
           {sessions.map((session) => {

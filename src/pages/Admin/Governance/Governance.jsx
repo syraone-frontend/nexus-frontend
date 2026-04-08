@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import PageHeader from '@/components/common/PageHeader';
 
 const LINKS = [
   {
@@ -30,12 +31,7 @@ const LINKS = [
 export default function Governance() {
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-xl font-semibold text-white">Governance Overview</h1>
-        <p className="text-sm text-white/40 mt-1">
-          Platform governance tools, quality controls, and compliance information.
-        </p>
-      </div>
+      <PageHeader title="Governance Overview" subtitle="Platform governance tools, quality controls, and compliance information." glowColor="rose" />
 
       {/* Quick links */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

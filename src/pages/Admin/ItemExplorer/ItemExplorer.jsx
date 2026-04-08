@@ -18,6 +18,9 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import api from '@/services/api';
+import PageHeader from '@/components/common/PageHeader';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
+import EmptyState from '@/components/common/EmptyState';
 
 const DOMAINS = ['D1', 'D2', 'D3', 'D4', 'D5'];
 const BANK_STATES = ['production', 'pilot', 'research'];
@@ -112,7 +115,7 @@ export default function ItemExplorer() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-white">Item Explorer</h1>
+      <PageHeader title="Item Explorer" subtitle="Browse and filter assessment items across all banks." glowColor="cyan" />
 
       {/* Bank selector */}
       <Card className="bg-white/[0.03] border-white/[0.06]">
@@ -197,12 +200,11 @@ export default function ItemExplorer() {
 
       {/* Empty state when no bank selected */}
       {!selectedBank && (
-        <div className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mb-4">
-            <span className="text-2xl text-white/20">&#9671;</span>
-          </div>
-          <p className="text-sm text-white/40 max-w-md">Select an item bank above to explore items.</p>
-        </div>
+        <EmptyState
+          icon="\u25C7"
+          title="No bank selected"
+          description="Select an item bank above to explore items."
+        />
       )}
 
       {/* Items table */}
@@ -215,11 +217,9 @@ export default function ItemExplorer() {
           </CardHeader>
           <CardContent>
             {loading && items.length === 0 ? (
-              <p className="text-sm text-white/40 py-4">Loading items...</p>
+              <LoadingSpinner text="Loading items..." />
             ) : items.length === 0 ? (
-              <p className="text-sm text-white/40 py-4">
-                No items found. Try adjusting your filters.
-              </p>
+              <EmptyState icon="\u2205" title="No items found" description="Try adjusting your filters." />
             ) : (
               <>
                 <div className="rounded-md border border-white/[0.06]">

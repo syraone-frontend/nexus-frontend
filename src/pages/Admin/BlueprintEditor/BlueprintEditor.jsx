@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import PageHeader from '@/components/common/PageHeader';
 
 const JOB_FAMILIES = [
   'Strategy', 'Operations', 'Sales', 'Product', 'Engineering',
@@ -199,14 +200,11 @@ export default function BlueprintEditor() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-white">
-          {isEditing ? 'Edit Blueprint' : 'New Role Blueprint'}
-        </h1>
-        <p className="mt-1 text-sm text-white/40">
-          Step {step + 1} of {STEPS.length}: {STEPS[step]}
-        </p>
-      </div>
+      <PageHeader
+        title={isEditing ? 'Edit Blueprint' : 'New Role Blueprint'}
+        subtitle={`Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`}
+        glowColor="violet"
+      />
 
       {/* Step indicator */}
       <div className="flex items-center gap-1">

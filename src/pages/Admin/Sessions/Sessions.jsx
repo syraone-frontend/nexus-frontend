@@ -10,14 +10,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-
-const STATUS_COLORS = {
-  not_started: 'bg-white/10 text-white/50',
-  in_progress: 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30',
-  paused: 'bg-amber-500/20 text-amber-300 border border-amber-500/30',
-  completed: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30',
-  abandoned: 'bg-rose-500/20 text-rose-300 border border-rose-500/30',
-};
+import PageHeader from '@/components/common/PageHeader';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
+import EmptyState from '@/components/common/EmptyState';
+import StatusBadge from '@/components/common/StatusBadge';
 
 function truncateId(id) {
   return id ? id.slice(0, 8) + '...' : '—';
@@ -39,6 +35,7 @@ export default function Sessions() {
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [scoreSuccess, setScoreSuccess] = useState('');
 
   useEffect(() => {
     loadSessions();
@@ -58,23 +55,19 @@ export default function Sessions() {
   }
 
   async function triggerScoring(sessionId) {
+    setScoreSuccess('');
     try {
-      await api.post(`/scoring/sessions/${sessionId}/score`);
-      alert('Scoring triggered successfully');
+      const res = await api.post(`/scoring/sessions/${sessionId}/score`);
+      setScoreSuccess(`Scoring triggered for session ${sessionId.slice(0, 8)}... — Run ID: ${(res.data?.id || res.data?.run_id || 'N/A').toString().slice(0, 8)}`);
     } catch (err) {
-      alert(err.response?.data?.detail || 'Scoring failed');
+      setError(err.response?.data?.detail || 'Scoring failed');
     }
   }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-semibold text-white">Assessment Sessions</h1>
-          <p className="text-sm text-white/40 mt-1">
-            All sessions across the platform ({sessions.length} total)
-          </p>
-        </div>
+        <PageHeader title="Assessment Sessions" subtitle={`All sessions across the platform (${sessions.length} total)`} glowColor="violet" />
         <Button
           variant="outline"
           size="sm"
@@ -86,8 +79,13 @@ export default function Sessions() {
         </Button>
       </div>
 
+      {scoreSuccess && (
+        <div className="p-3 rounded-lg bg-emerald-400/10 border border-emerald-400/20 text-sm text-emerald-400 animate-fade-in">
+          {scoreSuccess}
+        </div>
+      )}
       {error && (
-        <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+        <div className="p-3 rounded-lg bg-rose-400/10 border border-rose-400/20 text-sm text-rose-400">
           {error}
         </div>
       )}
@@ -108,19 +106,14 @@ export default function Sessions() {
           <TableBody>
             {loading && sessions.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="text-center py-12 text-white/30">
-                  Loading sessions...
+                <TableCell colSpan={7}>
+                  <LoadingSpinner text="Loading sessions..." />
                 </TableCell>
               </TableRow>
             ) : sessions.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="py-16">
-                  <div className="flex flex-col items-center justify-center text-center">
-                    <div className="w-16 h-16 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mb-4">
-                      <span className="text-2xl text-white/20">&#9678;</span>
-                    </div>
-                    <p className="text-sm text-white/40 max-w-md">No assessment sessions yet. Sessions appear here when candidates begin assessments.</p>
-                  </div>
+                <TableCell colSpan={7}>
+                  <EmptyState icon="\u25CE" title="No sessions yet" description="Sessions appear here when candidates begin assessments." />
                 </TableCell>
               </TableRow>
             ) : (
@@ -133,11 +126,7 @@ export default function Sessions() {
                     {s.use_case}
                   </TableCell>
                   <TableCell>
-                    <span
-                      className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[s.status] || STATUS_COLORS.not_started}`}
-                    >
-                      {s.status}
-                    </span>
+                    <StatusBadge status={s.status} />
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">

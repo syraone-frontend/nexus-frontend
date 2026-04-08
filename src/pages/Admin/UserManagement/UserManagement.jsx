@@ -13,6 +13,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import PageHeader from '@/components/common/PageHeader';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
+import EmptyState from '@/components/common/EmptyState';
 
 const ROLES = [
   { value: 'admin', label: 'Admin', description: 'Full platform access. Manages users, item banks, forms, scoring, reports, and governance.' },
@@ -44,6 +55,36 @@ export default function UserManagement() {
   const [regError, setRegError] = useState('');
   const [regSuccess, setRegSuccess] = useState('');
 
+  // User list
+  const [users, setUsers] = useState([]);
+  const [usersLoading, setUsersLoading] = useState(true);
+
+  useEffect(() => {
+    loadUsers();
+  }, []);
+
+  async function loadUsers() {
+    setUsersLoading(true);
+    try {
+      const res = await api.get('/auth/users');
+      setUsers(Array.isArray(res.data) ? res.data : []);
+    } catch {
+      // Endpoint may not exist yet — silently handle
+      setUsers([]);
+    } finally {
+      setUsersLoading(false);
+    }
+  }
+
+  const formatDate = (dateStr) => {
+    if (!dateStr) return '--';
+    return new Date(dateStr).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  };
+
   const handleChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
@@ -63,6 +104,7 @@ export default function UserManagement() {
       });
       setRegSuccess(`User "${res.data.full_name || formData.full_name}" registered successfully as ${formData.role}.`);
       setFormData({ email: '', full_name: '', password: '', role: 'candidate' });
+      loadUsers();
     } catch (err) {
       setRegError(err.response?.data?.detail || 'Registration failed');
     } finally {
@@ -72,12 +114,7 @@ export default function UserManagement() {
 
   return (
     <div className="space-y-8 max-w-4xl">
-      {/* Header with ambient glow */}
-      <div className="relative">
-        <div className="absolute -top-10 -left-10 w-40 h-40 bg-cyan-400/10 rounded-full blur-3xl pointer-events-none" />
-        <h1 className="text-2xl font-bold text-white relative">User Management</h1>
-        <p className="text-sm text-white/40 mt-1 relative">Manage platform users and register new accounts.</p>
-      </div>
+      <PageHeader title="User Management" subtitle="Manage platform users and register new accounts." glowColor="cyan" />
 
       {/* Current User Info */}
       <Card className="bg-white/[0.03] border-white/[0.06] overflow-hidden">
@@ -200,6 +237,57 @@ export default function UserManagement() {
               </div>
             )}
           </form>
+        </CardContent>
+      </Card>
+
+      {/* User List */}
+      <Card className="bg-white/[0.03] border-white/[0.06]">
+        <CardHeader className="border-b border-white/[0.06]">
+          <CardTitle className="text-white flex items-center gap-2">
+            <span className="text-white/30">&#9671;</span>
+            All Users
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          {usersLoading ? (
+            <LoadingSpinner text="Loading users..." />
+          ) : users.length === 0 ? (
+            <EmptyState icon="\u25C7" title="No users found" description="Register users above or the user list endpoint may not be available yet." />
+          ) : (
+            <div className="overflow-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow className="border-white/[0.06] hover:bg-transparent">
+                    <TableHead className="text-white/50 pl-6">Name</TableHead>
+                    <TableHead className="text-white/50">Email</TableHead>
+                    <TableHead className="text-white/50">Role</TableHead>
+                    <TableHead className="text-white/50">Status</TableHead>
+                    <TableHead className="text-white/50">Joined</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {users.map((u) => (
+                    <TableRow key={u.id || u.email} className="border-white/[0.06] hover:bg-white/[0.02]">
+                      <TableCell className="pl-6 font-medium text-white">{u.full_name}</TableCell>
+                      <TableCell className="text-sm text-white/60">{u.email}</TableCell>
+                      <TableCell>
+                        <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[u.role] || 'bg-white/[0.06] text-white/50'}`}>
+                          {u.role}
+                        </span>
+                      </TableCell>
+                      <TableCell>
+                        <span className="inline-flex items-center gap-1.5 text-sm text-emerald-400">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]" />
+                          Active
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-xs text-white/40">{formatDate(u.created_at)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
         </CardContent>
       </Card>
 

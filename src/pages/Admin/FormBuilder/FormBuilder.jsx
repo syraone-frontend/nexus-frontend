@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import api from '@/services/api';
+import PageHeader from '@/components/common/PageHeader';
 
 const ALL_DOMAINS = [
   { id: 'D1', label: 'D1 - Cognitive', enabled: true },
@@ -75,7 +76,7 @@ export default function FormBuilder() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-white">Form Builder</h1>
+      <PageHeader title="Form Builder" subtitle="Assemble assessment forms from item banks." glowColor="emerald" />
 
       <Card className="bg-white/[0.03] border-white/[0.06]">
         <CardHeader>
@@ -178,20 +179,22 @@ export default function FormBuilder() {
       </Card>
 
       {error && (
-        <Card className="border-rose-400/20 bg-rose-400/10">
-          <CardContent className="pt-6">
-            <p className="text-rose-400 font-medium">
-              Error: {typeof error === 'string' ? error : JSON.stringify(error)}
-            </p>
-          </CardContent>
-        </Card>
+        <div className="p-3 rounded-lg bg-rose-400/10 border border-rose-400/20 text-sm text-rose-400">
+          Error: {typeof error === 'string' ? error : JSON.stringify(error)}
+        </div>
+      )}
+
+      {result && (
+        <div className="p-3 rounded-lg bg-emerald-400/10 border border-emerald-400/20 text-sm text-emerald-400 animate-fade-in">
+          Form assembled successfully — ID: {result.id}, {result.item_count || 0} items included.
+        </div>
       )}
 
       {result && (
         <Card className="bg-white/[0.03] border-white/[0.06]">
           <CardHeader>
             <CardTitle className="text-emerald-400">
-              Form Assembled Successfully
+              Form Details
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">

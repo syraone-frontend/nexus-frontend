@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import api from '@/services/api';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
+import PageHeader from '@/components/common/PageHeader';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
 import {
   AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell,
@@ -253,20 +255,7 @@ export default function AnalyticsDashboard() {
   return (
     <div className="space-y-6">
       {/* ── Hero Header with Ambient Glow ── */}
-      <div className="relative animate-fade-in" style={{ animationDelay: '0ms' }}>
-        <div className="absolute -top-20 -left-20 w-64 h-64 bg-cyan-500/[0.07] rounded-full blur-[100px] pointer-events-none" />
-        <div className="absolute -top-10 right-20 w-48 h-48 bg-violet-500/[0.05] rounded-full blur-[80px] pointer-events-none" />
-
-        <div className="relative">
-          <p className="text-xs text-white/30 uppercase tracking-[0.3em] mb-2">Intelligence Center</p>
-          <h1 className="text-2xl font-bold text-white">
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-emerald-400 to-cyan-400">ANALYTICS</span>
-            <span className="text-white/30 mx-2">—</span>
-            <span className="text-white/60 font-normal text-lg">Neural Assessment Intelligence</span>
-          </h1>
-          <p className="text-sm text-white/25 mt-2">Platform-wide psychometric monitoring</p>
-        </div>
-      </div>
+      <PageHeader title="Analytics" subtitle="Platform-wide psychometric monitoring and intelligence." glowColor="cyan" />
 
       {error && (
         <div className="rounded-xl bg-rose-400/10 border border-rose-400/20 p-3 text-sm text-rose-400">

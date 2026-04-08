@@ -15,6 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
 
 // ── Fit band color mapping ──────────────────────────────────────────────────
 
@@ -125,25 +126,7 @@ export default function RoleFitSection({ data: externalData }) {
 
   // ── Loading state ──
   if (loading) {
-    return (
-      <div className="flex min-h-[30vh] flex-col items-center justify-center gap-3 text-muted-foreground">
-        <svg
-          className="size-6 animate-spin"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2}
-          aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M12 3v3m0 12v3M3 12h3m12 0h3m-2.636-6.364-2.121 2.121M8.757 15.243l-2.121 2.121m0-12.728 2.121 2.121m8.486 8.486 2.121 2.121"
-          />
-        </svg>
-        <span className="text-sm">Loading role-fit results...</span>
-      </div>
-    );
+    return <LoadingSpinner text="Loading role-fit results..." />;
   }
 
   // ── Error state ──

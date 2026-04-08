@@ -15,6 +15,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import PageHeader from '@/components/common/PageHeader';
+import EmptyState from '@/components/common/EmptyState';
 
 const DOMAIN_LABELS = {
   D1: 'Personality Architecture',
@@ -111,10 +113,7 @@ export default function ScoringDashboard() {
 
   return (
     <div className="space-y-8 max-w-6xl">
-      <div>
-        <h1 className="text-2xl font-bold text-white">Scoring Dashboard</h1>
-        <p className="text-sm text-white/40 mt-1">Admin diagnostic tool for scoring runs and score inspection</p>
-      </div>
+      <PageHeader title="Scoring Dashboard" subtitle="Admin diagnostic tool for scoring runs and score inspection." glowColor="emerald" />
 
       {/* Section 1: Trigger Scoring */}
       <Card className="bg-white/[0.03] border-white/[0.06]">
@@ -142,6 +141,12 @@ export default function ScoringDashboard() {
           {triggerError && (
             <div className="rounded-md bg-rose-400/10 border border-rose-400/20 p-3 text-sm text-rose-400">
               {triggerError}
+            </div>
+          )}
+
+          {runResult && (
+            <div className="p-3 rounded-lg bg-emerald-400/10 border border-emerald-400/20 text-sm text-emerald-400 animate-fade-in mb-4">
+              Scoring run completed — Run ID: {runResult.id || runResult.run_id}
             </div>
           )}
 
@@ -215,12 +220,7 @@ export default function ScoringDashboard() {
 
       {/* Empty state when no data loaded */}
       {!scoresData && !scoresError && !runResult && !triggerError && (
-        <div className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mb-4">
-            <span className="text-2xl text-white/20">&#9678;</span>
-          </div>
-          <p className="text-sm text-white/40 max-w-md">Enter a session ID above to trigger scoring or view existing scores.</p>
-        </div>
+        <EmptyState icon="\u25CE" title="No data loaded" description="Enter a session ID above to trigger scoring or view existing scores." />
       )}
 
       {/* Score Results */}

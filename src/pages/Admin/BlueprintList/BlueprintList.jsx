@@ -18,6 +18,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import PageHeader from '@/components/common/PageHeader';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
+import EmptyState from '@/components/common/EmptyState';
+import StatusBadgeShared from '@/components/common/StatusBadge';
 
 const STATUS_COLORS = {
   draft: 'bg-white/[0.06] text-white/50',
@@ -91,12 +95,7 @@ export default function BlueprintList() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-white">Role Blueprints</h1>
-          <p className="mt-1 text-sm text-white/40">
-            Manage role blueprints, quality scores, and lifecycle status.
-          </p>
-        </div>
+        <PageHeader title="Role Blueprints" subtitle="Manage role blueprints, quality scores, and lifecycle status." glowColor="violet" />
         <Button onClick={() => navigate('/admin/blueprints/new')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400">
           + New Blueprint
         </Button>
@@ -145,19 +144,14 @@ export default function BlueprintList() {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="py-8 text-center text-sm text-white/30">
-                    Loading...
+                  <TableCell colSpan={9}>
+                    <LoadingSpinner text="Loading blueprints..." />
                   </TableCell>
                 </TableRow>
               ) : blueprints.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="py-16">
-                    <div className="flex flex-col items-center justify-center text-center">
-                      <div className="w-16 h-16 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mb-4">
-                        <span className="text-2xl text-white/20">&#9651;</span>
-                      </div>
-                      <p className="text-sm text-white/40 max-w-md">No role blueprints created yet. Click 'New Blueprint' to get started.</p>
-                    </div>
+                  <TableCell colSpan={9}>
+                    <EmptyState icon="\u25B3" title="No blueprints yet" description="Click 'New Blueprint' to get started." />
                   </TableCell>
                 </TableRow>
               ) : (

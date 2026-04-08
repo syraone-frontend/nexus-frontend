@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import PageHeader from '@/components/common/PageHeader';
 
 const ACTIVE_DOMAINS = [
   { id: 'D1', label: 'Cognitive Architecture', status: 'active' },
@@ -50,12 +51,7 @@ export default function Settings() {
 
   return (
     <div className="space-y-8 max-w-4xl">
-      {/* Header with ambient glow */}
-      <div className="relative">
-        <div className="absolute -top-10 -left-10 w-40 h-40 bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
-        <h1 className="text-2xl font-bold text-white relative">Platform Settings</h1>
-        <p className="text-sm text-white/40 mt-1 relative">Platform configuration, health status, and documentation links.</p>
-      </div>
+      <PageHeader title="Platform Settings" subtitle="Platform configuration, health status, and documentation links." glowColor="amber" />
 
       {/* Platform Health */}
       <Card className="bg-white/[0.03] border-white/[0.06]">

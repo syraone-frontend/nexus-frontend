@@ -5,6 +5,7 @@ import {
   AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, BarChart, Bar,
 } from 'recharts';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
 
 /* ── Pipeline Stages (static configuration) ── */
 const pipelineStages = [
@@ -145,20 +146,40 @@ export default function Dashboard() {
   useEffect(() => {
     if (!isAdmin) { setLoading(false); return; }
 
-    const promises = [
-      api.get('/analytics/overview').then(r => setOverview(r.data)).catch(() => {}),
-      api.get('/item-banks').then(r => setItemBank(r.data)).catch(() => {}),
-      api.get('/sessions/admin/all').then(r => setAllSessions(r.data)).catch(() => {}),
-      api.get('/analytics/dimensions/distributions').then(r => setDimDistributions(r.data)).catch(() => {}),
-      api.get('/analytics/items/stats').then(r => setItemStats(r.data)).catch(() => {}),
-      api.get('/blueprints').then(r => setBlueprints(r.data)).catch(() => {}),
-      // Health endpoint is at root, not under /api/v1
-      fetch('http://localhost:8000/health').then(r => {
-        setSystemHealth(r.ok ? 'ok' : 'error');
-      }).catch(() => setSystemHealth('error')),
-    ];
+    async function loadData() {
+      // Try new comprehensive endpoint first
+      try {
+        const { data } = await api.get('/analytics/dashboard-summary');
+        if (data.overview) setOverview(data.overview);
+        if (data.item_banks) setItemBank(data.item_banks);
+        if (data.sessions) setAllSessions(data.sessions);
+        if (data.dimension_distributions) setDimDistributions(data.dimension_distributions);
+        if (data.item_stats) setItemStats(data.item_stats);
+        if (data.blueprints) setBlueprints(data.blueprints);
+        setSystemHealth(data.system_health || 'ok');
+        setLoading(false);
+        return;
+      } catch {
+        // Fallback to individual API calls
+      }
 
-    Promise.allSettled(promises).finally(() => setLoading(false));
+      const promises = [
+        api.get('/analytics/overview').then(r => setOverview(r.data)).catch(() => {}),
+        api.get('/item-banks').then(r => setItemBank(r.data)).catch(() => {}),
+        api.get('/sessions/admin/all').then(r => setAllSessions(r.data)).catch(() => {}),
+        api.get('/analytics/dimensions/distributions').then(r => setDimDistributions(r.data)).catch(() => {}),
+        api.get('/analytics/items/stats').then(r => setItemStats(r.data)).catch(() => {}),
+        api.get('/blueprints').then(r => setBlueprints(r.data)).catch(() => {}),
+        // Health endpoint is at root, not under /api/v1
+        fetch('http://localhost:8000/health').then(r => {
+          setSystemHealth(r.ok ? 'ok' : 'error');
+        }).catch(() => setSystemHealth('error')),
+      ];
+
+      Promise.allSettled(promises).finally(() => setLoading(false));
+    }
+
+    loadData();
   }, [isAdmin]);
 
   const sessions = overview?.sessions;
@@ -379,12 +400,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {loading && (
-        <div className="text-center py-8">
-          <div className="inline-block w-6 h-6 border-2 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin" />
-          <p className="text-sm text-white/30 mt-2">Loading dashboard data...</p>
-        </div>
-      )}
+      {loading && <LoadingSpinner text="Loading dashboard data..." />}
 
       {/* ── Stat Cards with Left Accent ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

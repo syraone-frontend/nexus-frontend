@@ -6,6 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import PageHeader from '@/components/common/PageHeader';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
 
 const ROLE_BADGE_COLORS = {
   admin: 'bg-cyan-400/10 text-cyan-400 border-cyan-400/20',
@@ -30,11 +32,7 @@ export default function Profile() {
   };
 
   if (!user) {
-    return (
-      <div className="flex items-center justify-center py-16">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cyan-400" />
-      </div>
-    );
+    return <LoadingSpinner text="Loading profile..." />;
   }
 
   const initials = user.full_name
@@ -45,12 +43,7 @@ export default function Profile() {
 
   return (
     <div className="space-y-8 max-w-3xl">
-      {/* Header with ambient glow */}
-      <div className="relative">
-        <div className="absolute -top-10 -left-10 w-40 h-40 bg-violet-400/10 rounded-full blur-3xl pointer-events-none" />
-        <h1 className="text-2xl font-bold text-white relative">Profile</h1>
-        <p className="text-sm text-white/40 mt-1 relative">Your account details and preferences.</p>
-      </div>
+      <PageHeader title="Profile" subtitle="Your account details and preferences." glowColor="violet" />
 
       {/* Profile Card */}
       <Card className="bg-white/[0.03] border-white/[0.06] overflow-hidden">

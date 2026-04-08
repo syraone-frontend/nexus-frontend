@@ -34,6 +34,7 @@ import {
 } from '@/components/ui/tabs';
 
 import { ValidityBadge } from '@/components/common/GovernanceChips';
+import PageHeader from '@/components/common/PageHeader';
 
 // ── Constants ────────────────────────────────────────────────────────────────
 
@@ -235,12 +236,7 @@ export default function ReportList() {
   return (
     <div className="max-w-5xl space-y-8">
       {/* ── Page heading ── */}
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Reports</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Generate and review assessment reports for any scoring session.
-        </p>
-      </div>
+      <PageHeader title="Reports" subtitle="Generate and review assessment reports for any scoring session." glowColor="violet" />
 
       {/* ── Tabs: Generate vs Load ── */}
       <Tabs defaultValue="generate">

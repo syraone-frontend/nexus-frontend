@@ -17,6 +17,8 @@ import {
   RQBadge,
   OutputStateBadge,
 } from '@/components/common/GovernanceChips';
+import PageHeader from '@/components/common/PageHeader';
+import EmptyState from '@/components/common/EmptyState';
 
 export default function QCDashboard() {
   const [sessionId, setSessionId] = useState('');
@@ -57,12 +59,7 @@ export default function QCDashboard() {
 
   return (
     <div className="space-y-8 max-w-5xl">
-      <div>
-        <h1 className="text-2xl font-bold text-white">QC Review</h1>
-        <p className="text-sm text-white/40 mt-1">
-          Inspect governance state, QC flags, and dimension output resolution for a scoring session.
-        </p>
-      </div>
+      <PageHeader title="QC Review" subtitle="Inspect governance state, QC flags, and dimension output resolution for a scoring session." glowColor="amber" />
 
       <Card className="bg-white/[0.03] border-white/[0.06]">
         <CardHeader>
@@ -100,12 +97,7 @@ export default function QCDashboard() {
 
       {/* Empty state when no data loaded */}
       {!governance && !error && (
-        <div className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mb-4">
-            <span className="text-2xl text-white/20">&#8856;</span>
-          </div>
-          <p className="text-sm text-white/40 max-w-md">Enter a session ID to review quality control flags and governance state.</p>
-        </div>
+        <EmptyState icon="\u2298" title="No session loaded" description="Enter a session ID to review quality control flags and governance state." />
       )}
 
       {governance && (

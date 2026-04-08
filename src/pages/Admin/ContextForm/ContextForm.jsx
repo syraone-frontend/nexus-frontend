@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import PageHeader from '@/components/common/PageHeader';
 
 const JOB_FAMILIES = [
   'Strategy', 'Operations', 'Sales', 'Product', 'Engineering',
@@ -118,12 +119,7 @@ export default function ContextForm() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-white">Context Form</h1>
-        <p className="text-sm text-white/40">
-          Define the role context for Domain 6 (Contextual Performance) analysis.
-        </p>
-      </div>
+      <PageHeader title="Context Form" subtitle="Define the role context for Domain 6 (Contextual Performance) analysis." glowColor="emerald" />
 
       {error && (
         <div className="rounded-lg border border-rose-400/20 bg-rose-400/10 p-3 text-sm text-rose-400">

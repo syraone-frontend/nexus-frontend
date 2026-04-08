@@ -12,6 +12,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import PageHeader from '@/components/common/PageHeader';
+import EmptyState from '@/components/common/EmptyState';
 
 const FIT_BAND_COLORS = {
   EXCELLENT: 'bg-emerald-400/10 text-emerald-400 border-emerald-400/20',
@@ -96,14 +98,7 @@ export default function RoleFitCompute() {
 
   return (
     <div className="space-y-8 max-w-5xl">
-      {/* Header with ambient glow */}
-      <div className="relative">
-        <div className="absolute -top-10 -left-10 w-40 h-40 bg-cyan-400/10 rounded-full blur-3xl pointer-events-none" />
-        <h1 className="text-2xl font-bold text-white relative">Role-Fit Compute</h1>
-        <p className="text-sm text-white/40 mt-1 relative">
-          Match a candidate's assessment scores against a role blueprint to compute fit scores.
-        </p>
-      </div>
+      <PageHeader title="Role-Fit Compute" subtitle="Match a candidate's assessment scores against a role blueprint to compute fit scores." glowColor="cyan" />
 
       {/* Input Card */}
       <Card className="bg-white/[0.03] border-white/[0.06]">
@@ -260,14 +255,7 @@ export default function RoleFitCompute() {
 
       {/* Empty state */}
       {!result && !error && (
-        <div className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mb-4">
-            <span className="text-2xl text-white/20">&#9672;</span>
-          </div>
-          <p className="text-sm text-white/40 max-w-md">
-            Select a scored session and a validated role blueprint above, then click Compute to generate the role-fit analysis.
-          </p>
-        </div>
+        <EmptyState icon="\u25C8" title="No results yet" description="Select a scored session and a validated role blueprint above, then click Compute to generate the role-fit analysis." />
       )}
     </div>
   );
