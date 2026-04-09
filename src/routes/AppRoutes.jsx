@@ -25,6 +25,7 @@ import Governance from '@/pages/Admin/Governance/Governance';
 import DomainSixCompute from '@/pages/Admin/DomainSixCompute/DomainSixCompute';
 import RoleFitCompute from '@/pages/Admin/RoleFitCompute/RoleFitCompute';
 import UserManagement from '@/pages/Admin/UserManagement/UserManagement';
+import AssessmentAgent from '@/pages/Admin/AssessmentAgent/AssessmentAgent';
 import Settings from '@/pages/Settings/Settings';
 import Profile from '@/pages/Profile/Profile';
 
@@ -55,6 +56,7 @@ export default function AppRoutes() {
           <Route path="/admin/forms" element={<FormBuilder />} />
           <Route path="/admin/sessions" element={<Sessions />} />
           <Route path="/admin/assessments" element={<AssessmentManagement />} />
+          <Route path="/admin/assessment-agent" element={<AssessmentAgent />} />
           <Route path="/admin/governance" element={<Governance />} />
           <Route path="/admin/scoring" element={<ScoringDashboard />} />
           <Route path="/admin/qc" element={<QCDashboard />} />
