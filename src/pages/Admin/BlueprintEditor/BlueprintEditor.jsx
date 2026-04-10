@@ -111,11 +111,11 @@ export default function BlueprintEditor() {
           context_flags: bp.context_flags || INITIAL_FORM.context_flags,
           dimensions: dims,
         });
-      } catch (err) {
+      } catch {
         setError('Failed to load blueprint');
       }
     })();
-  }, [id]);
+  }, [id, isEditing]);
 
   const set = (key, val) => setForm((prev) => ({ ...prev, [key]: val }));
 

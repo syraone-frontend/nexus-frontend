@@ -58,7 +58,10 @@ const StatIcons = [
 function AnimatedCounter({ target, duration = 1000, prefix = '', suffix = '' }) {
   const [count, setCount] = useState(0);
   useEffect(() => {
-    if (target === 0) { setCount(0); return; }
+    if (target === 0) {
+      const id = requestAnimationFrame(() => setCount(0));
+      return () => cancelAnimationFrame(id);
+    }
     const increment = target / (duration / 16);
     let current = 0;
     const timer = setInterval(() => {
@@ -147,7 +150,10 @@ export default function Dashboard() {
   const isAdmin = user?.role === 'admin' || user?.role === 'analytics';
 
   useEffect(() => {
-    if (!isAdmin) { setLoading(false); return; }
+    if (!isAdmin) {
+      const id = requestAnimationFrame(() => setLoading(false));
+      return () => cancelAnimationFrame(id);
+    }
 
     async function loadData() {
       // Load all data from individual endpoints in parallel
@@ -323,7 +329,6 @@ export default function Dashboard() {
       if (st === 'completed' || st === 'scored') statusCounts.completed = (statusCounts.completed || 0);
     });
     // Count cumulatively
-    const created = total;
     const started = allSessions.filter(s => ['started', 'completed', 'scored'].includes((s.status || '').toLowerCase())).length;
     const completed = allSessions.filter(s => ['completed', 'scored'].includes((s.status || '').toLowerCase())).length;
     const scored = allSessions.filter(s => (s.status || '').toLowerCase() === 'scored').length;

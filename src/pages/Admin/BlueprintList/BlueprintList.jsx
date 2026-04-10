@@ -81,6 +81,7 @@ export default function BlueprintList() {
 
   useEffect(() => {
     fetchBlueprints();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter]);
 
   const handleAction = async (id, action) => {

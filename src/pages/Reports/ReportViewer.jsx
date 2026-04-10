@@ -1,463 +1,798 @@
 /**
  * ReportViewer.jsx
- * Premium assessment report viewer — "McKinsey meets Apple Health"
+ * Nexus Assessment Report — NCOSH light editorial
  *
  * Route: /reports/:sessionId/:audience
  * API:   GET /reports/session/{sessionId}/audience/{audience}
  * PDF:   GET /reports/{reportId}/pdf
  *
- * Candidate view renders:
- *   1. Report Header (NEXUS wordmark, title, badges, PDF download)
- *   2. Profile Summary (pull-quote from summary narrative)
- *   3. Your Strengths (strength narrative cards)
- *   4. Growth Opportunities (growth_theme narrative cards)
- *   5. Score Visualization (horizontal bars grouped by domain)
- *   6. Cautions (caution narrative cards)
- *   7. What This Means (humanizing guidance)
- *   8. Disclaimers
- *   9. Audit Footer
- *
- * Admin view adds tabbed panels for Drill-Down, Governance, Domain 6.
+ * Self-contained: all visual styling lives in ./report-theme.css,
+ * scoped to a .nexus-report wrapper. No shadcn components used —
+ * keeps the light theme fully isolated from the global dark app.
  */
 
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '@/services/api';
-
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { useAuth } from '@/hooks/useAuth';
 
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { ValidityBadge, OutputStateBadge, RQBadge } from '@/components/common/GovernanceChips';
+import './report-theme.css';
 
-// ── Color constants ──────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════
+// UTILITIES
+// ══════════════════════════════════════════════════════════════════
 
-const GOLD = '#d4a853';
-const EMERALD = '#34d399';
-const AMBER = '#fbbf24';
-const ROSE = '#fb7185';
-const BG_DARK = '#0a0f1a';
-const CARD_BG = '#111827';
-
-// ── Utilities ────────────────────────────────────────────────────────────────
-
-function groupBy(arr, keyFn) {
-  const map = new Map();
-  for (const item of arr) {
-    const k = keyFn(item) ?? 'Other';
-    if (!map.has(k)) map.set(k, []);
-    map.get(k).push(item);
-  }
-  return map;
+function scoreBand(score) {
+  if (score == null) return 'unknown';
+  if (score >= 65) return 'high';
+  if (score >= 40) return 'moderate';
+  return 'low';
 }
 
-function bandColor(band) {
+function bandCSSVar(score) {
+  const band = scoreBand(score);
+  if (band === 'high')     return { c: 'var(--nr-high)',     bg: 'var(--nr-high-bg)',     label: 'Strong' };
+  if (band === 'moderate') return { c: 'var(--nr-moderate)', bg: 'var(--nr-moderate-bg)', label: 'Moderate' };
+  if (band === 'low')      return { c: 'var(--nr-low)',      bg: 'var(--nr-low-bg)',      label: 'Developing' };
+  return { c: 'var(--nr-fg-mute2)', bg: 'var(--nr-bg-sunken)', label: '—' };
+}
+
+function bandChipClass(band) {
   const b = (band ?? '').toUpperCase();
-  if (b === 'HIGH') return EMERALD;
-  if (b === 'MODERATE') return AMBER;
-  return ROSE;
+  if (b === 'HIGH')     return 'nr-chip nr-chip-high nr-chip-dot';
+  if (b === 'MODERATE') return 'nr-chip nr-chip-mod nr-chip-dot';
+  return 'nr-chip nr-chip-low nr-chip-dot';
 }
 
-function bandBgClass(band) {
-  const b = (band ?? '').toUpperCase();
-  if (b === 'HIGH') return 'bg-emerald-400/15 text-emerald-400 border-emerald-400/30';
-  if (b === 'MODERATE') return 'bg-amber-400/15 text-amber-400 border-amber-400/30';
-  return 'bg-rose-400/15 text-rose-400 border-rose-400/30';
+function formatDate(iso) {
+  if (!iso) return '';
+  try {
+    return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  } catch { return iso; }
 }
 
-function bandWidthPercent(band) {
-  const b = (band ?? '').toUpperCase();
-  if (b === 'HIGH') return 90;
-  if (b === 'MODERATE') return 55;
-  if (b === 'LOW') return 25;
-  return 10;
+function formatValidity(state) {
+  if (!state) return 'UNKNOWN';
+  return state.replace(/_/g, ' ');
 }
 
-/** Find dimension name from layer_b by matching source_scores in a narrative block */
-function findDimensionForNarrative(block, dimensions) {
-  if (!block.source_scores || !dimensions) return null;
-  const dimIds = Object.keys(block.source_scores);
-  if (dimIds.length === 0) return null;
-  const dim = dimensions.find((d) => dimIds.includes(d.dimension_id));
-  return dim ?? null;
+// ══════════════════════════════════════════════════════════════════
+// ANIMATED COUNTER
+// ══════════════════════════════════════════════════════════════════
+
+function Counter({ value, duration = 900, decimals = 0 }) {
+  const [cur, setCur] = useState(0);
+  useEffect(() => {
+    if (value == null) return;
+    const start = performance.now();
+    const from = 0;
+    const to = Number(value);
+    function tick(now) {
+      const p = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setCur(from + (to - from) * eased);
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }, [value, duration]);
+  return <>{cur.toFixed(decimals)}</>;
 }
 
-// ── Score Bar component ──────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════
+// TOP BAR
+// ══════════════════════════════════════════════════════════════════
 
-function ScoreBar({ dimension, isTopSalience }) {
-  const stdScore = dimension.standardized_score;
-  const rawScore = dimension.raw_score;
-  const color = bandColor(dimension.score_band);
-  // Use actual standardized score (0-100) if available, fallback to band approximation
-  const width = stdScore != null ? Math.max(2, Math.min(100, stdScore)) : bandWidthPercent(dimension.score_band);
-  const displayScore = stdScore != null ? Math.round(stdScore) : null;
+function TopBar({ audience, onAudienceChange, onBack, onDownloadPdf, isAdmin, sessionId }) {
+  const AUDIENCES = isAdmin
+    ? [
+        { id: 'admin', label: 'Admin' },
+        { id: 'candidate', label: 'Candidate' },
+        { id: 'assessor', label: 'Assessor' },
+        { id: 'hiring_manager', label: 'Hiring Mgr' },
+      ]
+    : [{ id: audience, label: audience }];
 
   return (
-    <div className="group flex items-center gap-4 py-3 px-4 rounded-lg transition-colors hover:bg-white/[0.02]">
-      {/* Dimension name */}
-      <div className="w-44 shrink-0 flex items-center gap-2">
-        {isTopSalience && (
-          <svg className="size-3.5 shrink-0" viewBox="0 0 20 20" fill={GOLD} aria-label="Top salience">
-            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-          </svg>
-        )}
-        <span className="text-sm font-medium text-white truncate">{dimension.name}</span>
-      </div>
-
-      {/* Score number */}
-      <span className="w-10 text-right font-mono text-lg font-bold" style={{ color }}>
-        {displayScore ?? '--'}
-      </span>
-
-      {/* Bar */}
-      <div className="flex-1 flex items-center gap-3">
-        <div className="flex-1 h-3 rounded-full overflow-hidden relative" style={{ backgroundColor: 'rgba(255,255,255,0.06)' }}>
-          {/* Threshold markers at 35 and 65 */}
-          <div className="absolute top-0 bottom-0 w-px bg-white/10" style={{ left: '35%' }} />
-          <div className="absolute top-0 bottom-0 w-px bg-white/10" style={{ left: '65%' }} />
-          <div
-            className="h-full rounded-full transition-all duration-700 ease-out"
-            style={{ width: `${width}%`, backgroundColor: color }}
-          />
+    <header className="nr-topbar">
+      <div className="nr-topbar-brand">
+        <button className="nr-btn nr-btn-ghost" onClick={onBack} style={{ padding: '8px 12px' }}>
+          ← All Reports
+        </button>
+        <div className="nr-divider-v" />
+        <div className="nr-topbar-mark">N</div>
+        <div>
+          <div className="nr-topbar-title">Nexus Assessment</div>
+          <div className="nr-topbar-sub">Intelligence Report · {sessionId?.slice(0, 8)}</div>
         </div>
-
-        {/* Score band label */}
-        <span className="text-xs font-semibold w-20 text-right" style={{ color }}>
-          {dimension.score_band ?? '--'}
-        </span>
       </div>
 
-      {/* Confidence chip */}
-      <span
-        className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${bandBgClass(dimension.confidence_band)}`}
-      >
-        {dimension.confidence_band ?? '--'}
-      </span>
-    </div>
-  );
-}
-
-// ── Section: Report Header ───────────────────────────────────────────────────
-
-function ReportHeader({ layerA, reportId, onDownloadPdf }) {
-  if (!layerA) return null;
-
-  const validityColor = (() => {
-    const s = (layerA.validity_state ?? '').toUpperCase();
-    if (s === 'VALID') return EMERALD;
-    if (s.includes('LIMIT') || s.includes('PASS')) return AMBER;
-    return ROSE;
-  })();
-
-  return (
-    <header className="relative overflow-hidden rounded-2xl border border-white/[0.06] p-8 md:p-10" style={{ backgroundColor: CARD_BG }}>
-      {/* Subtle gold gradient overlay */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#d4a853]/[0.04] via-transparent to-transparent" />
-
-      <div className="relative flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-        <div className="space-y-4">
-          {/* NEXUS wordmark */}
-          <span
-            className="text-xs font-bold uppercase tracking-[0.35em]"
-            style={{ color: GOLD }}
-          >
-            NEXUS
-          </span>
-
-          {/* Title */}
-          <h1 className="text-2xl md:text-3xl font-bold leading-tight text-white">
-            {layerA.title ?? 'Assessment Report'}
-          </h1>
-
-          {/* Purpose */}
-          {layerA.purpose && (
-            <p className="max-w-lg text-sm leading-relaxed text-slate-400">
-              {layerA.purpose}
-            </p>
-          )}
-
-          {/* Badges row */}
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            {/* Use case pill */}
-            <span
-              className="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold border"
-              style={{ borderColor: `${GOLD}40`, color: GOLD, backgroundColor: `${GOLD}15` }}
-            >
-              {layerA.purpose ?? 'Assessment'}
-            </span>
-
-            {/* Validity badge */}
-            <span
-              className="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold border"
-              style={{ borderColor: `${validityColor}40`, color: validityColor, backgroundColor: `${validityColor}15` }}
-            >
-              {layerA.validity_state ?? 'Unknown'}
-            </span>
-
-            {/* Date */}
-            <span className="text-xs text-slate-500 font-mono">
-              {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
-            </span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+        {AUDIENCES.length > 1 && (
+          <div className="nr-segment">
+            {AUDIENCES.map((a) => (
+              <button
+                key={a.id}
+                className={`nr-segment-btn ${a.id === audience ? 'is-active' : ''}`}
+                onClick={() => onAudienceChange(a.id)}
+              >
+                {a.label}
+              </button>
+            ))}
           </div>
-        </div>
-
-        {/* PDF Download button */}
-        {reportId && (
-          <Button
-            onClick={onDownloadPdf}
-            className="shrink-0 gap-2 rounded-lg border-none px-5 py-2.5 text-sm font-semibold text-black transition-all hover:brightness-110"
-            style={{ backgroundColor: GOLD }}
-          >
-            <svg className="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-              <path d="M10.75 2.75a.75.75 0 0 0-1.5 0v8.614L6.295 8.235a.75.75 0 1 0-1.09 1.03l4.25 4.5a.75.75 0 0 0 1.09 0l4.25-4.5a.75.75 0 0 0-1.09-1.03l-2.955 3.129V2.75Z" />
-              <path d="M3.5 12.75a.75.75 0 0 0-1.5 0v2.5A2.75 2.75 0 0 0 4.75 18h10.5A2.75 2.75 0 0 0 18 15.25v-2.5a.75.75 0 0 0-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5Z" />
-            </svg>
-            Download PDF
-          </Button>
         )}
+        <button className="nr-btn nr-btn-primary" onClick={onDownloadPdf}>
+          <DownloadIcon /> Download PDF
+        </button>
       </div>
     </header>
   );
 }
 
-// ── Section: Profile Summary ─────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════
+// HERO
+// ══════════════════════════════════════════════════════════════════
 
-function ProfileSummary({ narrativeBlocks }) {
-  const summary = (narrativeBlocks ?? []).find((b) => b.type === 'summary');
-  const text = summary?.text ?? 'Your assessment results are presented below.';
+function ScoreRing({ value }) {
+  const size = 220;
+  const stroke = 12;
+  const r = (size - stroke * 2) / 2;
+  const c = 2 * Math.PI * r;
+  const clamped = Math.max(0, Math.min(100, value || 0));
+  const offset = c - (clamped / 100) * c;
 
   return (
-    <section className="my-10">
-      <div
-        className="rounded-xl p-6 md:p-8 border-l-4"
-        style={{
-          backgroundColor: `${CARD_BG}`,
-          borderLeftColor: '#3b82f6',
-          borderTop: '1px solid rgba(255,255,255,0.04)',
-          borderRight: '1px solid rgba(255,255,255,0.04)',
-          borderBottom: '1px solid rgba(255,255,255,0.04)',
-        }}
-      >
-        <p className="text-lg md:text-xl leading-relaxed text-slate-200 font-light italic">
-          &ldquo;{text}&rdquo;
-        </p>
+    <div className="nr-ring">
+      <svg viewBox={`0 0 ${size} ${size}`}>
+        <defs>
+          <linearGradient id="nrRingGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#5DE0D1" />
+            <stop offset="100%" stopColor="#2DB4A5" />
+          </linearGradient>
+        </defs>
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke="rgba(183, 198, 215, 0.25)"
+          strokeWidth={stroke}
+        />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke="url(#nrRingGrad)"
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={offset}
+          style={{
+            transition: 'stroke-dashoffset 1.2s cubic-bezier(0.16, 1, 0.3, 1)',
+            filter: 'drop-shadow(0 0 6px rgba(77, 212, 197, 0.4))',
+          }}
+        />
+      </svg>
+      <div className="nr-ring-inner">
+        <div>
+          <div className="nr-ring-num">
+            <Counter value={Math.round(clamped)} />
+          </div>
+          <div className="nr-ring-unit">/ 100</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Hero({ layerA, report, compositeScore, counts, user }) {
+  return (
+    <section className="nr-hero nr-fade">
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 56, alignItems: 'center' }}>
+        <div>
+          <div className="nr-eyebrow">
+            {layerA?.purpose || 'Assessment Report'} · {formatValidity(layerA?.validity_state)}
+          </div>
+          <h1 className="nr-display nr-display-xl" style={{ marginTop: 18, lineHeight: 0.95 }}>
+            {layerA?.title ? layerA.title.split('—')[0].trim() : 'Nexus Assessment'}
+            <br />
+            <span className="nr-gradient-text">
+              {layerA?.title?.includes('—') ? layerA.title.split('—')[1].trim() : 'Intelligence Report'}
+            </span>
+          </h1>
+
+          <div style={{ display: 'flex', gap: 24, marginTop: 28, flexWrap: 'wrap' }}>
+            <KV label="Subject" value={user?.full_name || 'Anonymous Subject'} />
+            <KV label="Generated" value={formatDate(report?.generated_at)} />
+            <KV label="Session" value={report?.session_id?.slice(0, 8) + '…'} mono />
+            <KV label="Scoring" value={layerA?.scoring_version || '1.0.0'} mono />
+            <KV label="Policy" value={layerA?.reporting_policy_version || 'rp_v1.0'} mono />
+          </div>
+
+          <div style={{
+            marginTop: 32,
+            display: 'flex',
+            gap: 14,
+            flexWrap: 'wrap',
+          }}>
+            <MiniStat num={counts.strong} label="strong" color="var(--nr-high)" />
+            <MiniStat num={counts.moderate} label="moderate" color="var(--nr-moderate)" />
+            <MiniStat num={counts.low} label="developing" color="var(--nr-low)" />
+            <MiniStat num={counts.total} label="total dims" color="var(--nr-primary-dark)" />
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
+          <div className="nr-label">Composite Index</div>
+          <ScoreRing value={compositeScore} />
+          <div className="nr-label" style={{ textAlign: 'center', color: 'var(--nr-fg-muted)' }}>
+            Weighted · {counts.total} dims
+          </div>
+        </div>
       </div>
     </section>
   );
 }
 
-// ── Section: Strengths ───────────────────────────────────────────────────────
+function KV({ label, value, mono }) {
+  return (
+    <div
+      style={{
+        background: 'var(--nr-bg)',
+        borderRadius: 'var(--nr-radius-sm)',
+        boxShadow: 'var(--nr-pressed-sm)',
+        padding: '10px 14px',
+      }}
+    >
+      <div className="nr-label">{label}</div>
+      <div
+        style={{
+          fontSize: 13.5,
+          fontWeight: 600,
+          marginTop: 4,
+          color: 'var(--nr-fg)',
+          fontFamily: mono ? 'var(--nr-font-mono)' : 'var(--nr-font-body)',
+          letterSpacing: mono ? '0.02em' : '-0.005em',
+        }}
+      >
+        {value || '—'}
+      </div>
+    </div>
+  );
+}
+
+function MiniStat({ num, label, color }) {
+  return (
+    <div
+      style={{
+        background: 'var(--nr-bg)',
+        borderRadius: 'var(--nr-radius)',
+        boxShadow: 'var(--nr-raised-sm)',
+        padding: '14px 22px',
+        minWidth: 96,
+      }}
+    >
+      <div
+        style={{
+          fontFamily: 'var(--nr-font-display)',
+          fontSize: 28,
+          fontWeight: 700,
+          color,
+          lineHeight: 1,
+          letterSpacing: '-0.025em',
+          fontFeatureSettings: '"tnum" 1',
+        }}
+      >
+        {num}
+      </div>
+      <div className="nr-label" style={{ marginTop: 6 }}>{label}</div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════
+// NAV RAIL
+// ══════════════════════════════════════════════════════════════════
+
+function NavRail({ sections, activeId, onJump }) {
+  return (
+    <nav className="nr-rail">
+      {sections.map((s) => (
+        <button
+          key={s.id}
+          className={`nr-rail-item ${activeId === s.id ? 'is-active' : ''}`}
+          onClick={() => onJump(s.id)}
+        >
+          {s.label}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════
+// EXECUTIVE SUMMARY
+// ══════════════════════════════════════════════════════════════════
+
+function ExecutiveSummary({ summary, clusterInsight }) {
+  if (!summary && !clusterInsight) return null;
+  return (
+    <section id="sec-summary" className="nr-section nr-fade nr-delay-1">
+      <div className="nr-section-head">
+        <div>
+          <div className="nr-eyebrow">Section 01</div>
+          <h2 className="nr-section-title" style={{ marginTop: 8 }}>Executive Summary</h2>
+          <p className="nr-section-sub">
+            A composite narrative of your profile, assembled from the highest-salience dimensions
+            and contextualized by the assessment policy engine.
+          </p>
+        </div>
+      </div>
+
+      {clusterInsight && (
+        <p className="nr-lede" style={{ marginBottom: 24 }}>
+          {clusterInsight}
+        </p>
+      )}
+
+      {summary && (
+        <div className="nr-card" style={{ padding: '32px 36px' }}>
+          <div className="nr-label" style={{ marginBottom: 14 }}>Profile Narrative</div>
+          <p className="nr-body-lg" style={{ color: 'var(--nr-fg)' }}>
+            {summary.text}
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════
+// DIMENSION GRID (the centerpiece)
+// ══════════════════════════════════════════════════════════════════
+
+function DimensionGrid({ dimensions, salienceScores, selectedId, onSelect }) {
+  // Group by domain
+  const byDomain = useMemo(() => {
+    const groups = new Map();
+    dimensions.forEach((d) => {
+      const k = d.domain_id || 'OTHER';
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(d);
+    });
+    return groups;
+  }, [dimensions]);
+
+  return (
+    <section id="sec-dimensions" className="nr-section nr-fade nr-delay-2">
+      <div className="nr-section-head">
+        <div>
+          <div className="nr-eyebrow">Section 02</div>
+          <h2 className="nr-section-title" style={{ marginTop: 8 }}>Dimension Profile</h2>
+          <p className="nr-section-sub">
+            {dimensions.length} measured dimensions across {byDomain.size} domains.
+            Click any dimension to open its drilldown below.
+          </p>
+        </div>
+        <Legend />
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+        {Array.from(byDomain.entries()).map(([domainId, dims]) => {
+          const domainLabel = dims[0]?.domain_label || domainId;
+          const avg = dims.reduce((s, d) => s + (d.standardized_score || 0), 0) / dims.length;
+          return (
+            <div key={domainId}>
+              <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 12 }}>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 16 }}>
+                  <div className="nr-label" style={{ color: 'var(--nr-primary)' }}>{domainId}</div>
+                  <h3 className="nr-display nr-display-sm">{domainLabel}</h3>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
+                  <span className="nr-label">Domain Average</span>
+                  <span className="nr-mono" style={{ fontSize: 18, fontWeight: 600, color: 'var(--nr-fg)' }}>
+                    {Math.round(avg)}
+                  </span>
+                </div>
+              </div>
+              <div className="nr-grid-6">
+                {dims.map((d) => (
+                  <DimensionCell
+                    key={d.dimension_id}
+                    d={d}
+                    salience={salienceScores?.[d.dimension_id]}
+                    selected={selectedId === d.dimension_id}
+                    onSelect={onSelect}
+                  />
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function DimensionCell({ d, salience, selected, onSelect }) {
+  const score = d.standardized_score ?? 0;
+  const band = bandCSSVar(score);
+  const isCaution = d.output_state === 'VISIBLE_WITH_CAUTION' || d.caution;
+  const isDowngraded = d.output_state === 'DOWNGRADED' || d.downgraded;
+  const isHidden = d.output_state === 'HIDDEN';
+
+  if (isHidden) {
+    return (
+      <div className="nr-cell" style={{ '--cell-c': 'var(--nr-fg-mute2)', opacity: 0.5, cursor: 'default' }}>
+        <div className="nr-cell-head">
+          <span className="nr-cell-id">{d.dimension_id}</span>
+        </div>
+        <div className="nr-cell-name" style={{ color: 'var(--nr-fg-muted)' }}>{d.name}</div>
+        <div className="nr-cell-foot">
+          <span className="nr-label">Hidden</span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <button
+      className={`nr-cell ${selected ? 'is-selected' : ''} ${isCaution ? 'is-cautioned' : ''}`}
+      style={{ '--cell-c': band.c, '--cell-bg': band.bg }}
+      onClick={() => onSelect(d.dimension_id)}
+    >
+      <div className="nr-cell-head">
+        <span className="nr-cell-id">{d.dimension_id}</span>
+        {salience && salience <= 5 && (
+          <span className="nr-cell-salience">{salience}</span>
+        )}
+      </div>
+      <div className="nr-cell-name">{d.name}</div>
+      <div className="nr-cell-foot">
+        <span className="nr-cell-score">
+          {isDowngraded ? '—' : Math.round(score)}
+        </span>
+        <span className="nr-label" style={{ color: band.c }}>{band.label}</span>
+      </div>
+      <div className="nr-cell-bar">
+        <div
+          className="nr-cell-bar-fill"
+          style={{ width: isDowngraded ? '30%' : `${Math.min(100, Math.max(0, score))}%` }}
+        />
+      </div>
+    </button>
+  );
+}
+
+function Legend() {
+  return (
+    <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
+      <span className="nr-chip nr-chip-high nr-chip-dot">Strong 65+</span>
+      <span className="nr-chip nr-chip-mod nr-chip-dot">Moderate 40–64</span>
+      <span className="nr-chip nr-chip-low nr-chip-dot">Developing &lt; 40</span>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════
+// DIMENSION DRILLDOWN
+// ══════════════════════════════════════════════════════════════════
+
+function DimensionDrilldown({ dimension, narrative, isAdmin, facetDetail }) {
+  if (!dimension) return null;
+
+  const score = dimension.standardized_score ?? 0;
+  const band = bandCSSVar(score);
+
+  return (
+    <div id="sec-drill" className="nr-drill" style={{ '--drill-c': band.c }}>
+      <div className="nr-drill-head">
+        <div>
+          <div className="nr-label" style={{ color: band.c }}>{dimension.dimension_id} · {dimension.domain_label}</div>
+          <h3 className="nr-display nr-display-md" style={{ marginTop: 6 }}>
+            {dimension.name}
+          </h3>
+          <p className="nr-body" style={{ marginTop: 8, maxWidth: 640 }}>
+            {dimension.description || 'A psychometric dimension from the Nexus scoring model.'}
+          </p>
+          <div className="nr-drill-meta">
+            <span className={bandChipClass(dimension.confidence_band)}>
+              Conf · {dimension.confidence_band || 'UNKNOWN'}
+            </span>
+            <span className="nr-chip">RQ · {dimension.rq_level || 'RQ-0'}</span>
+            <span className="nr-chip">MV · {dimension.mv_flag || 'MV_CLEAN'}</span>
+            {dimension.output_state && (
+              <span className="nr-chip nr-chip-brand">{dimension.output_state}</span>
+            )}
+          </div>
+        </div>
+        <div style={{ textAlign: 'right' }}>
+          <div className="nr-display" style={{ fontSize: 78, lineHeight: 0.9, color: band.c }}>
+            <Counter value={Math.round(score)} />
+          </div>
+          <div className="nr-label" style={{ marginTop: 4 }}>{band.label} · / 100</div>
+        </div>
+      </div>
+
+      <div className="nr-drill-grid">
+        <div className="nr-drill-kpi">
+          <div className="nr-drill-kpi-val">{dimension.score_band || '—'}</div>
+          <div className="nr-drill-kpi-lbl">Score Band</div>
+        </div>
+        <div className="nr-drill-kpi">
+          <div className="nr-drill-kpi-val">{dimension.item_count ?? '—'}</div>
+          <div className="nr-drill-kpi-lbl">Items Observed</div>
+        </div>
+        <div className="nr-drill-kpi">
+          <div className="nr-drill-kpi-val">
+            {dimension.standard_error != null ? dimension.standard_error.toFixed(2) : '—'}
+          </div>
+          <div className="nr-drill-kpi-lbl">Standard Error</div>
+        </div>
+        <div className="nr-drill-kpi">
+          <div className="nr-drill-kpi-val">
+            {isAdmin && dimension.raw_score != null ? dimension.raw_score.toFixed(2) : '—'}
+          </div>
+          <div className="nr-drill-kpi-lbl">Raw Score</div>
+        </div>
+      </div>
+
+      {narrative ? (
+        <blockquote className="nr-drill-narr">
+          “{narrative.text}”
+        </blockquote>
+      ) : (
+        <p className="nr-body">
+          This dimension falls in the <strong style={{ color: band.c }}>{band.label.toLowerCase()}</strong> range
+          with {dimension.confidence_band?.toLowerCase() || 'moderate'} confidence.
+          {dimension.explanation && ' ' + dimension.explanation}
+        </p>
+      )}
+
+      {isAdmin && facetDetail?.facets && Object.keys(facetDetail.facets).length > 0 && (
+        <div style={{ marginTop: 24 }}>
+          <div className="nr-label" style={{ marginBottom: 10 }}>Facet Breakdown</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+            {Object.entries(facetDetail.facets).map(([fid, fval]) => (
+              <div key={fid} className="nr-card-quiet" style={{ padding: 14 }}>
+                <div className="nr-mono" style={{ fontSize: 10, color: 'var(--nr-fg-muted)', letterSpacing: '0.1em' }}>
+                  {fid}
+                </div>
+                <div className="nr-display" style={{ fontSize: 22, marginTop: 4, color: 'var(--nr-fg)' }}>
+                  {typeof fval === 'number' ? fval.toFixed(2) : fval}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════
+// STRENGTHS + GROWTH SECTIONS
+// ══════════════════════════════════════════════════════════════════
 
 function StrengthsSection({ narrativeBlocks, dimensions }) {
-  const strengths = (narrativeBlocks ?? []).filter((b) => b.type === 'strength');
+  const strengths = narrativeBlocks.filter((n) => n.type === 'strength');
   if (strengths.length === 0) return null;
 
   return (
-    <section className="space-y-5">
-      <SectionHeading title="Your Strengths" icon="sparkle" />
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {strengths.map((block, idx) => {
-          const dim = findDimensionForNarrative(block, dimensions);
-          return (
-            <div
-              key={block.narrative_id ?? idx}
-              className="rounded-xl p-6 border-l-4 transition-all hover:shadow-lg hover:shadow-emerald-500/5"
-              style={{
-                backgroundColor: CARD_BG,
-                borderLeftColor: EMERALD,
-                border: '1px solid rgba(255,255,255,0.06)',
-                borderLeft: `4px solid ${EMERALD}`,
-              }}
-            >
-              {dim && (
-                <h4 className="text-sm font-bold uppercase tracking-wider mb-3" style={{ color: GOLD }}>
-                  {dim.name}
-                </h4>
-              )}
-              <p className="text-sm leading-relaxed text-slate-300 mb-4">
-                {block.text}
-              </p>
-              {dim?.score_band && (
-                <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${bandBgClass(dim.score_band)}`}>
-                  {dim.score_band}
-                </span>
-              )}
-            </div>
-          );
-        })}
+    <section id="sec-strengths" className="nr-section nr-fade nr-delay-3">
+      <div className="nr-section-head">
+        <div>
+          <div className="nr-eyebrow">Section 03</div>
+          <h2 className="nr-section-title" style={{ marginTop: 8 }}>Signature Strengths</h2>
+          <p className="nr-section-sub">
+            Dimensions where your profile shows reliable, high-confidence signal. These are your
+            anchors for leverage and differentiation.
+          </p>
+        </div>
       </div>
-    </section>
-  );
-}
 
-// ── Section: Growth Opportunities ────────────────────────────────────────────
-
-function GrowthSection({ narrativeBlocks, dimensions }) {
-  const growthThemes = (narrativeBlocks ?? []).filter((b) => b.type === 'growth_theme');
-  if (growthThemes.length === 0) return null;
-
-  return (
-    <section className="space-y-5">
-      <SectionHeading title="Growth Opportunities" icon="growth" />
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {growthThemes.map((block, idx) => {
-          const dim = findDimensionForNarrative(block, dimensions);
-          return (
-            <div
-              key={block.narrative_id ?? idx}
-              className="rounded-xl p-6 border-l-4 transition-all hover:shadow-lg hover:shadow-amber-500/5"
-              style={{
-                backgroundColor: CARD_BG,
-                borderLeftColor: AMBER,
-                border: '1px solid rgba(255,255,255,0.06)',
-                borderLeft: `4px solid ${AMBER}`,
-              }}
-            >
-              {dim && (
-                <h4 className="text-sm font-bold uppercase tracking-wider mb-3" style={{ color: GOLD }}>
-                  {dim.name}
-                </h4>
-              )}
-              <p className="text-sm leading-relaxed text-slate-300 mb-4">
-                {block.text}
-              </p>
-              {dim?.score_band && (
-                <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${bandBgClass(dim.score_band)}`}>
-                  {dim.score_band}
-                </span>
-              )}
-              {dim?.description && (
-                <div className="mt-4 pt-4 border-t border-white/[0.06]">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                    Development Tip
-                  </p>
-                  <p className="text-xs leading-relaxed text-slate-400">
-                    {dim.description}
-                  </p>
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
-// ── Section: Score Visualization ─────────────────────────────────────────────
-
-function ScoreVisualization({ layerB, salienceScores }) {
-  const dimensions = layerB?.dimensions ?? [];
-  const grouped = useMemo(() => groupBy(dimensions, (d) => d.domain_label), [dimensions]);
-
-  const topSalienceIds = useMemo(() => {
-    if (!salienceScores) return new Set();
-    const entries = Object.entries(salienceScores);
-    entries.sort((a, b) => a[1] - b[1]);
-    return new Set(entries.slice(0, 5).map(([id]) => id));
-  }, [salienceScores]);
-
-  if (dimensions.length === 0) return null;
-
-  return (
-    <section className="space-y-6">
-      <SectionHeading title="Dimension Scores" icon="chart" />
-
-      <div className="space-y-8">
-        {[...grouped.entries()].map(([domain, dims]) => (
-          <div key={domain}>
-            {/* Domain header */}
-            <div className="flex items-center gap-3 mb-3 px-4">
-              <div className="w-1 h-4 rounded-full" style={{ backgroundColor: GOLD }} />
-              <h3
-                className="text-xs font-bold uppercase tracking-[0.2em]"
-                style={{ color: GOLD }}
-              >
-                {domain}
-              </h3>
-              <div className="h-px flex-1 bg-white/[0.06]" />
-            </div>
-
-            {/* Score bars */}
-            <div
-              className="rounded-xl overflow-hidden divide-y divide-white/[0.04]"
-              style={{ backgroundColor: CARD_BG }}
-            >
-              {dims.map((dim) => (
-                <ScoreBar
-                  key={dim.dimension_id}
-                  dimension={dim}
-                  isTopSalience={topSalienceIds.has(dim.dimension_id)}
-                />
-              ))}
-            </div>
-          </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        {strengths.map((block, i) => (
+          <NarrativeCard
+            key={block.narrative_id || i}
+            block={block}
+            dimensions={dimensions}
+            accent="var(--nr-high)"
+            index={i + 1}
+            icon="▲"
+          />
         ))}
       </div>
+    </section>
+  );
+}
 
-      {/* Legend */}
-      <div className="flex flex-wrap items-center gap-5 px-4 pt-2">
-        <div className="flex items-center gap-1.5">
-          <div className="size-2.5 rounded-full" style={{ backgroundColor: EMERALD }} />
-          <span className="text-[11px] text-slate-500">High</span>
+function GrowthSection({ narrativeBlocks, dimensions }) {
+  const growth = narrativeBlocks.filter((n) => n.type === 'growth_theme' || n.type === 'growth');
+  if (growth.length === 0) return null;
+
+  return (
+    <section id="sec-growth" className="nr-section nr-fade nr-delay-3">
+      <div className="nr-section-head">
+        <div>
+          <div className="nr-eyebrow">Section 04</div>
+          <h2 className="nr-section-title" style={{ marginTop: 8 }}>Growth Themes</h2>
+          <p className="nr-section-sub">
+            Areas where focused development is likely to yield measurable gains in effectiveness
+            and performance.
+          </p>
         </div>
-        <div className="flex items-center gap-1.5">
-          <div className="size-2.5 rounded-full" style={{ backgroundColor: AMBER }} />
-          <span className="text-[11px] text-slate-500">Moderate</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <div className="size-2.5 rounded-full" style={{ backgroundColor: ROSE }} />
-          <span className="text-[11px] text-slate-500">Low</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <svg className="size-3" viewBox="0 0 20 20" fill={GOLD} aria-hidden="true">
-            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-          </svg>
-          <span className="text-[11px] text-slate-500">Top 5 Salience</span>
-        </div>
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        {growth.map((block, i) => (
+          <NarrativeCard
+            key={block.narrative_id || i}
+            block={block}
+            dimensions={dimensions}
+            accent="var(--nr-moderate)"
+            index={i + 1}
+            icon="◆"
+          />
+        ))}
       </div>
     </section>
   );
 }
 
-// ── Section: Cautions ────────────────────────────────────────────────────────
+function NarrativeCard({ block, dimensions, accent, index, icon }) {
+  const sourceDims = (block.source_scores || [])
+    .map((id) => dimensions.find((d) => d.dimension_id === id))
+    .filter(Boolean);
+
+  return (
+    <article className="nr-card" style={{ padding: '28px 32px', display: 'grid', gridTemplateColumns: '60px 1fr auto', gap: 24, alignItems: 'start' }}>
+      <div style={{
+        width: 48, height: 48, borderRadius: 12,
+        background: `color-mix(in srgb, ${accent} 10%, transparent)`,
+        border: `1px solid color-mix(in srgb, ${accent} 25%, transparent)`,
+        display: 'grid', placeItems: 'center',
+        fontFamily: 'var(--nr-font-serif)', fontSize: 22, color: accent,
+      }}>
+        {icon}
+      </div>
+
+      <div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+          <span className="nr-label" style={{ color: accent }}>0{index}</span>
+          {sourceDims.map((sd) => (
+            <span key={sd.dimension_id} className="nr-chip">{sd.dimension_id} · {sd.name}</span>
+          ))}
+        </div>
+        <p className="nr-body-lg" style={{ color: 'var(--nr-fg)', lineHeight: 1.55 }}>
+          {block.text}
+        </p>
+      </div>
+
+      {sourceDims[0]?.standardized_score != null && (
+        <div style={{ textAlign: 'right', minWidth: 80 }}>
+          <div className="nr-display" style={{ fontSize: 44, color: accent, lineHeight: 0.9 }}>
+            {Math.round(sourceDims[0].standardized_score)}
+          </div>
+          <div className="nr-label" style={{ marginTop: 4 }}>/ 100</div>
+        </div>
+      )}
+    </article>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════
+// DOMAIN BREAKDOWN
+// ══════════════════════════════════════════════════════════════════
+
+function DomainBreakdown({ layerC, dimensions }) {
+  const summaries = layerC?.domain_summaries ?? [];
+
+  const bySource = useMemo(() => {
+    const map = new Map();
+    dimensions.forEach((d) => {
+      const k = d.domain_id;
+      if (!map.has(k)) map.set(k, []);
+      map.get(k).push(d);
+    });
+    return map;
+  }, [dimensions]);
+
+  if (summaries.length === 0) return null;
+
+  return (
+    <section id="sec-domains" className="nr-section nr-fade nr-delay-4">
+      <div className="nr-section-head">
+        <div>
+          <div className="nr-eyebrow">Section 05</div>
+          <h2 className="nr-section-title" style={{ marginTop: 8 }}>Domain Breakdown</h2>
+          <p className="nr-section-sub">
+            Each domain clusters related dimensions into a meta-narrative. These roll-ups reveal
+            cross-dimensional patterns.
+          </p>
+        </div>
+      </div>
+
+      <div className="nr-grid-3">
+        {summaries.map((dom) => {
+          const dims = bySource.get(dom.domain_id) || [];
+          const avg = dims.length ? dims.reduce((s, d) => s + (d.standardized_score || 0), 0) / dims.length : 0;
+          const band = bandCSSVar(avg);
+          return (
+            <div key={dom.domain_id} className="nr-card" style={{ padding: 24 }}>
+              <div className="nr-label" style={{ color: band.c }}>{dom.domain_id}</div>
+              <h3 className="nr-display nr-display-sm" style={{ marginTop: 4, marginBottom: 12 }}>
+                {dims[0]?.domain_label || dom.domain_id}
+              </h3>
+
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 16 }}>
+                <span className="nr-display" style={{ fontSize: 44, color: band.c, lineHeight: 0.9 }}>
+                  {Math.round(avg)}
+                </span>
+                <span className="nr-label">{band.label}</span>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {dims.map((d) => {
+                  const db = bandCSSVar(d.standardized_score || 0);
+                  return (
+                    <div key={d.dimension_id} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <span className="nr-mono" style={{ fontSize: 10, color: 'var(--nr-fg-muted)', minWidth: 56 }}>
+                        {d.dimension_id}
+                      </span>
+                      <span style={{ fontSize: 12, color: 'var(--nr-fg-2)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {d.name}
+                      </span>
+                      <span className="nr-mono" style={{ fontSize: 12, fontWeight: 600, color: db.c, minWidth: 28, textAlign: 'right' }}>
+                        {Math.round(d.standardized_score || 0)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--nr-border-soft)', display: 'flex', justifyContent: 'space-between' }}>
+                <span className="nr-label">Items</span>
+                <span className="nr-mono" style={{ fontSize: 11, color: 'var(--nr-fg-muted)' }}>
+                  {dims.reduce((s, d) => s + (d.item_count || 0), 0)}
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════
+// CAUTIONS SECTION
+// ══════════════════════════════════════════════════════════════════
 
 function CautionsSection({ narrativeBlocks }) {
-  const cautions = (narrativeBlocks ?? []).filter((b) => b.type === 'caution');
+  const cautions = narrativeBlocks.filter((n) => n.type === 'caution');
   if (cautions.length === 0) return null;
 
   return (
-    <section className="space-y-5">
-      <SectionHeading title="Cautions" icon="alert" />
-
-      <div className="space-y-3">
-        {cautions.map((block, idx) => (
-          <div
-            key={block.narrative_id ?? idx}
-            className="rounded-xl p-5 border-l-4 italic"
-            style={{
-              backgroundColor: CARD_BG,
-              borderLeftColor: 'rgba(255,255,255,0.15)',
-              border: '1px solid rgba(255,255,255,0.06)',
-              borderLeft: '4px solid rgba(255,255,255,0.15)',
-            }}
-          >
-            <p className="text-sm leading-relaxed text-slate-400">
-              {block.text}
-            </p>
+    <section id="sec-cautions" className="nr-section nr-fade">
+      <div className="nr-section-head">
+        <div>
+          <div className="nr-eyebrow">Section 06</div>
+          <h2 className="nr-section-title" style={{ marginTop: 8 }}>Interpretation Cautions</h2>
+          <p className="nr-section-sub">
+            Measurement considerations that should temper how you read specific results.
+          </p>
+        </div>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {cautions.map((c, i) => (
+          <div key={i} className="nr-card" style={{
+            padding: '22px 26px',
+            borderLeft: '3px solid var(--nr-caution)',
+            background: 'var(--nr-caution-bg)',
+          }}>
+            <div className="nr-label" style={{ color: 'var(--nr-caution)', marginBottom: 6 }}>⚠ Caution</div>
+            <p className="nr-body-lg" style={{ color: 'var(--nr-fg)', lineHeight: 1.55 }}>{c.text}</p>
           </div>
         ))}
       </div>
@@ -465,364 +800,224 @@ function CautionsSection({ narrativeBlocks }) {
   );
 }
 
-// ── Section: What This Means ─────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════
+// GOVERNANCE (ADMIN)
+// ══════════════════════════════════════════════════════════════════
 
-function WhatThisMeansSection() {
+function GovernanceSection({ layerE, visibilityLedger }) {
+  if (!layerE) return null;
+  const ledger = visibilityLedger || layerE.visibility_ledger || [];
+
   return (
-    <section className="space-y-5">
-      <SectionHeading title="What This Means" icon="heart" />
+    <section id="sec-governance" className="nr-section nr-fade">
+      <div className="nr-section-head">
+        <div>
+          <div className="nr-eyebrow">Section 07 · Admin</div>
+          <h2 className="nr-section-title" style={{ marginTop: 8 }}>Governance &amp; Audit</h2>
+          <p className="nr-section-sub">
+            Complete audit trail of QC decisions, validity signals, and visibility rulings applied
+            to this report by the scoring and policy engines.
+          </p>
+        </div>
+      </div>
 
-      <div
-        className="rounded-xl p-6 md:p-8 space-y-4"
-        style={{
-          backgroundColor: CARD_BG,
-          border: '1px solid rgba(255,255,255,0.06)',
-        }}
-      >
-        <p className="text-sm leading-relaxed text-slate-300">
-          These results reflect measured tendencies at the time of assessment.
-        </p>
-        <p className="text-sm leading-relaxed text-slate-300">
-          A lower score doesn&rsquo;t define you — it highlights where focused effort may yield the most growth.
-        </p>
-        <p className="text-sm leading-relaxed text-slate-300">
-          Discuss these results with your coach or manager for the best development planning.
-        </p>
+      <div className="nr-grid-3" style={{ marginBottom: 24 }}>
+        <GovKV label="Validity State" value={formatValidity(layerE.validity_state)} />
+        <GovKV label="QC Flags" value={layerE.qc_flag_count ?? 0} />
+        <GovKV label="Release Decision" value={layerE.release_decision || 'auto_release'} />
+        <GovKV label="Scoring Version" value={layerE.scoring_version} mono />
+        <GovKV label="Policy Version" value={layerE.reporting_policy_version} mono />
+        <GovKV label="Human Review" value={layerE.human_review_required ? 'Required' : 'Not Required'} />
+      </div>
+
+      {Array.isArray(layerE.review_triggers) && layerE.review_triggers.length > 0 && (
+        <div style={{ marginBottom: 24 }}>
+          <div className="nr-label" style={{ marginBottom: 10 }}>Triggers Fired</div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {layerE.review_triggers.map((t, i) => (
+              <span key={i} className="nr-chip nr-chip-caution">{t}</span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {ledger.length > 0 && (
+        <div className="nr-card" style={{ overflow: 'hidden' }}>
+          <table className="nr-table">
+            <thead>
+              <tr>
+                <th>Dimension</th>
+                <th>Decision</th>
+                <th>Salience</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ledger.map((r, i) => (
+                <tr key={i}>
+                  <td className="nr-mono" style={{ fontSize: 12 }}>{r.dimension_id}</td>
+                  <td>
+                    <span className={`nr-chip ${r.decision === 'VISIBLE' ? 'nr-chip-high' : r.decision === 'HIDDEN' ? 'nr-chip-low' : 'nr-chip-caution'}`}>
+                      {r.decision}
+                    </span>
+                  </td>
+                  <td className="nr-mono" style={{ fontSize: 12 }}>{r.salience_rank ?? '—'}</td>
+                  <td style={{ fontSize: 13 }}>{r.reason}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function GovKV({ label, value, mono }) {
+  return (
+    <div className="nr-card-quiet" style={{ padding: 18 }}>
+      <div className="nr-label">{label}</div>
+      <div style={{
+        marginTop: 6,
+        fontSize: 17,
+        fontWeight: 500,
+        color: 'var(--nr-fg)',
+        fontFamily: mono ? 'var(--nr-font-mono)' : 'var(--nr-font-body)',
+      }}>
+        {value}
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════
+// FACET DRILLDOWN (ADMIN — full layer_d table)
+// ══════════════════════════════════════════════════════════════════
+
+function FacetSection({ layerD, dimensions }) {
+  const details = layerD?.facet_details ?? [];
+  if (details.length === 0) return null;
+
+  return (
+    <section id="sec-facets" className="nr-section nr-fade">
+      <div className="nr-section-head">
+        <div>
+          <div className="nr-eyebrow">Section 08 · Admin</div>
+          <h2 className="nr-section-title" style={{ marginTop: 8 }}>Facet Drilldown</h2>
+          <p className="nr-section-sub">
+            Sub-dimension facet scores — the building blocks of each dimension's composite.
+          </p>
+        </div>
+      </div>
+
+      <div className="nr-card" style={{ overflow: 'hidden' }}>
+        <table className="nr-table">
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>Name</th>
+              <th>Items</th>
+              <th>MV</th>
+              <th>RQ</th>
+              <th>Facets</th>
+            </tr>
+          </thead>
+          <tbody>
+            {details.map((row) => {
+              const dim = dimensions.find((d) => d.dimension_id === row.dimension_id);
+              return (
+                <tr key={row.dimension_id}>
+                  <td className="nr-mono" style={{ fontSize: 12 }}>{row.dimension_id}</td>
+                  <td style={{ fontWeight: 500 }}>{dim?.name || '—'}</td>
+                  <td className="nr-mono">{row.item_count}</td>
+                  <td><span className="nr-chip">{row.mv_flag}</span></td>
+                  <td><span className="nr-chip">{row.rq_level}</span></td>
+                  <td>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      {Object.entries(row.facets || {}).map(([fid, fval]) => (
+                        <span key={fid} className="nr-chip nr-chip-brand">
+                          {fid.split('-').pop()}: {typeof fval === 'number' ? fval.toFixed(2) : fval}
+                        </span>
+                      ))}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
     </section>
   );
 }
 
-// ── Section: Disclaimers ─────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════
+// DISCLAIMERS
+// ══════════════════════════════════════════════════════════════════
 
-function DisclaimerSection({ disclaimers }) {
-  if (!disclaimers || disclaimers.length === 0) return null;
-
+function DisclaimersSection({ disclaimers }) {
+  if (!disclaimers?.length) return null;
   return (
-    <footer className="mt-12 pt-8 border-t border-white/[0.06]">
-      <p
-        className="text-[10px] font-bold uppercase tracking-[0.25em] mb-4"
-        style={{ color: 'rgba(255,255,255,0.2)' }}
-      >
-        Disclaimers
-      </p>
-      <ul className="space-y-2">
-        {disclaimers.map((item, idx) => (
-          <li key={idx} className="text-[11px] leading-relaxed text-slate-500">
-            {item}
-          </li>
-        ))}
-      </ul>
+    <section id="sec-disclaimers" className="nr-section nr-fade">
+      <div className="nr-section-head">
+        <div>
+          <div className="nr-eyebrow">Appendix</div>
+          <h2 className="nr-section-title" style={{ marginTop: 8 }}>Disclaimers &amp; Limits</h2>
+        </div>
+      </div>
+      <div className="nr-card-quiet" style={{ padding: 28 }}>
+        <ol style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {disclaimers.map((d, i) => (
+            <li key={i} className="nr-body" style={{ color: 'var(--nr-fg-2)' }}>{d}</li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════
+// FOOTER
+// ══════════════════════════════════════════════════════════════════
+
+function ReportFooter({ report, layerA }) {
+  return (
+    <footer style={{
+      paddingTop: 32,
+      marginTop: 24,
+      borderTop: '1px solid var(--nr-border)',
+      display: 'flex',
+      flexWrap: 'wrap',
+      gap: 16,
+      justifyContent: 'space-between',
+      fontSize: 11,
+      color: 'var(--nr-fg-muted)',
+      fontFamily: 'var(--nr-font-mono)',
+      letterSpacing: '0.05em',
+    }}>
+      <div>Nexus Intelligence Platform · Report {report?.id?.slice(0, 8)}</div>
+      <div>Scoring {layerA?.scoring_version} · Policy {layerA?.reporting_policy_version}</div>
+      <div>{formatDate(report?.generated_at)} · Release {report?.release_decision}</div>
     </footer>
   );
 }
 
-// ── Section: Audit Footer ────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════
+// ICONS
+// ══════════════════════════════════════════════════════════════════
 
-function AuditFooter({ report }) {
-  const layerA = report?.layer_a ?? {};
+function DownloadIcon() {
   return (
-    <div className="mt-6 pb-8 flex flex-wrap items-center gap-x-6 gap-y-1">
-      {layerA.scoring_version && (
-        <span className="font-mono text-[10px] text-slate-600">
-          Scoring: v{layerA.scoring_version}
-        </span>
-      )}
-      {(report?.reporting_policy_version || layerA.reporting_policy_version) && (
-        <span className="font-mono text-[10px] text-slate-600">
-          Policy: {report.reporting_policy_version ?? layerA.reporting_policy_version}
-        </span>
-      )}
-      <span className="font-mono text-[10px] text-slate-600">
-        Generated: {new Date().toISOString().split('T')[0]}
-      </span>
-      {(report?.release_decision || layerA.release_decision) && (
-        <span className="font-mono text-[10px] text-slate-600">
-          Release: {report.release_decision ?? layerA.release_decision}
-        </span>
-      )}
-    </div>
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <path d="M8 1v10m0 0 3-3m-3 3-3-3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M2 13v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-1" strokeLinecap="round" />
+    </svg>
   );
 }
 
-// ── Section heading helper ───────────────────────────────────────────────────
-
-function SectionHeading({ title, icon }) {
-  const icons = {
-    sparkle: (
-      <svg className="size-5" viewBox="0 0 20 20" fill={GOLD} aria-hidden="true">
-        <path fillRule="evenodd" d="M5 2a1 1 0 0 1 1 1v1h1a1 1 0 0 1 0 2H6v1a1 1 0 0 1-2 0V6H3a1 1 0 0 1 0-2h1V3a1 1 0 0 1 1-1Zm0 10a1 1 0 0 1 1 1v1h1a1 1 0 1 1 0 2H6v1a1 1 0 1 1-2 0v-1H3a1 1 0 1 1 0-2h1v-1a1 1 0 0 1 1-1Zm7-10a1 1 0 0 1 .967.744L14.146 7h4.104a1 1 0 1 1 0 2h-4.104l-1.18 4.256a1 1 0 0 1-1.932 0L9.854 9H5.75a1 1 0 0 1 0-2h4.104l1.18-4.256A1 1 0 0 1 12 2Z" clipRule="evenodd" />
-      </svg>
-    ),
-    growth: (
-      <svg className="size-5" viewBox="0 0 20 20" fill={GOLD} aria-hidden="true">
-        <path fillRule="evenodd" d="M12.577 4.878a.75.75 0 0 1 .919-.53l4.78 1.281a.75.75 0 0 1 .531.919l-1.281 4.78a.75.75 0 0 1-1.449-.388l.81-3.022a19.407 19.407 0 0 1-5.594 5.203c-2.127 1.384-4.549 2.164-6.904 2.12a.75.75 0 1 1 .03-1.5c2.01.038 4.132-.64 6.053-1.89a17.906 17.906 0 0 0 5.142-4.778l-3.018.81a.75.75 0 0 1-.388-1.45l.369-.098Z" clipRule="evenodd" />
-      </svg>
-    ),
-    chart: (
-      <svg className="size-5" viewBox="0 0 20 20" fill={GOLD} aria-hidden="true">
-        <path d="M15.5 2A1.5 1.5 0 0 0 14 3.5v13a1.5 1.5 0 0 0 1.5 1.5h1A1.5 1.5 0 0 0 18 16.5v-13A1.5 1.5 0 0 0 16.5 2h-1ZM9.5 6A1.5 1.5 0 0 0 8 7.5v9A1.5 1.5 0 0 0 9.5 18h1a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 10.5 6h-1ZM3.5 10A1.5 1.5 0 0 0 2 11.5v5A1.5 1.5 0 0 0 3.5 18h1A1.5 1.5 0 0 0 6 16.5v-5A1.5 1.5 0 0 0 4.5 10h-1Z" />
-      </svg>
-    ),
-    alert: (
-      <svg className="size-5" viewBox="0 0 20 20" fill="rgb(148,163,184)" aria-hidden="true">
-        <path fillRule="evenodd" d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-8-5a.75.75 0 0 1 .75.75v4.5a.75.75 0 0 1-1.5 0v-4.5A.75.75 0 0 1 10 5Zm0 10a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" clipRule="evenodd" />
-      </svg>
-    ),
-    heart: (
-      <svg className="size-5" viewBox="0 0 20 20" fill={GOLD} aria-hidden="true">
-        <path d="m9.653 16.915-.005-.003-.019-.01a20.759 20.759 0 0 1-1.162-.682 22.045 22.045 0 0 1-2.582-1.9C4.045 12.733 2 10.352 2 7.5a4.5 4.5 0 0 1 8-2.828A4.5 4.5 0 0 1 18 7.5c0 2.852-2.044 5.233-3.885 6.82a22.049 22.049 0 0 1-3.744 2.582l-.019.01-.005.003h-.002a.739.739 0 0 1-.69.001l-.002-.001Z" />
-      </svg>
-    ),
-  };
-
-  return (
-    <div className="flex items-center gap-3">
-      {icons[icon] ?? null}
-      <h2 className="text-lg font-bold text-white">{title}</h2>
-      <div className="h-px flex-1 bg-white/[0.06]" />
-    </div>
-  );
-}
-
-// ── Admin: Drill-Down Tab ────────────────────────────────────────────────────
-
-function DrillDownTab({ layerD }) {
-  const facets = layerD?.facet_details ?? [];
-  if (facets.length === 0) return <p className="text-sm text-slate-500 italic">No facet detail available.</p>;
-
-  return (
-    <div className="space-y-6">
-      {facets.map((group, gIdx) => (
-        <Card key={group.dimension_id ?? gIdx} className="border-white/[0.06]" style={{ backgroundColor: CARD_BG }}>
-          <CardHeader className="border-b border-white/[0.06] pb-3">
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[11px] font-semibold tracking-widest uppercase" style={{ color: GOLD }}>
-                {group.dimension_id}
-              </span>
-              <CardTitle className="text-sm" style={{ color: GOLD }}>
-                {group.dimension_name ?? group.name}
-              </CardTitle>
-            </div>
-          </CardHeader>
-          <CardContent className="p-0">
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow className="border-white/[0.06]">
-                    <TableHead className="pl-5 text-xs text-slate-400">Facet</TableHead>
-                    <TableHead className="text-xs text-slate-400">Score</TableHead>
-                    <TableHead className="text-xs text-slate-400">Band</TableHead>
-                    <TableHead className="text-xs text-slate-400">Item Count</TableHead>
-                    <TableHead className="text-xs text-slate-400">MV Flag</TableHead>
-                    <TableHead className="text-xs text-slate-400">RQ Level</TableHead>
-                    <TableHead className="text-xs text-slate-400">Description</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {(Array.isArray(group.facets)
-                    ? group.facets
-                    : Object.entries(group.facets || {}).map(([id, score]) => ({ facet_id: id, raw_score: score }))
-                  ).map((f, fIdx) => (
-                    <TableRow key={f.facet_id ?? fIdx} className="border-white/[0.04]">
-                      <TableCell className="pl-5 font-mono text-xs font-medium text-white">
-                        {f.facet_id ?? f.name ?? `Facet ${fIdx + 1}`}
-                      </TableCell>
-                      <TableCell className="text-xs tabular-nums text-white">
-                        {f.raw_score != null ? Number(f.raw_score).toFixed(2) : '--'}
-                      </TableCell>
-                      <TableCell>
-                        <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${bandBgClass(f.score_band)}`}>
-                          {f.score_band ?? '--'}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-xs tabular-nums text-slate-400">
-                        {f.item_count ?? '--'}
-                      </TableCell>
-                      <TableCell className="text-xs text-slate-400">
-                        {f.mv_flag ?? '--'}
-                      </TableCell>
-                      <TableCell>
-                        {f.rq_level ? <RQBadge level={f.rq_level} /> : <span className="text-xs text-slate-500">--</span>}
-                      </TableCell>
-                      <TableCell className="text-xs text-slate-400 max-w-xs truncate">
-                        {f.description ?? '--'}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </CardContent>
-        </Card>
-      ))}
-    </div>
-  );
-}
-
-// ── Admin: Governance Tab ────────────────────────────────────────────────────
-
-function GovernanceTab({ layerE, visibilityLedger }) {
-  const { qc_flag_count = 0, output_states = {} } = layerE ?? {};
-  const stateRows = Object.entries(output_states).sort(([a], [b]) => a.localeCompare(b));
-
-  const flagColor =
-    qc_flag_count === 0 ? EMERALD : qc_flag_count <= 2 ? AMBER : ROSE;
-
-  return (
-    <div className="space-y-6">
-      {/* QC flag count */}
-      <div className="rounded-xl p-6" style={{ backgroundColor: CARD_BG, border: '1px solid rgba(255,255,255,0.06)' }}>
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 mb-2">QC Flags</p>
-        <div className="flex items-baseline gap-2">
-          <span className="text-4xl font-extrabold tabular-nums" style={{ color: flagColor }}>
-            {qc_flag_count}
-          </span>
-          <span className="text-sm text-slate-500">{qc_flag_count === 1 ? 'flag' : 'flags'} detected</span>
-        </div>
-      </div>
-
-      {/* Output states */}
-      {stateRows.length > 0 && (
-        <Card className="border-white/[0.06]" style={{ backgroundColor: CARD_BG }}>
-          <CardHeader className="border-b border-white/[0.06] pb-3">
-            <CardTitle className="text-sm" style={{ color: GOLD }}>Dimension Output States</CardTitle>
-          </CardHeader>
-          <CardContent className="p-0">
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow className="border-white/[0.06]">
-                    <TableHead className="pl-5 text-xs text-slate-400">Dimension ID</TableHead>
-                    <TableHead className="text-xs text-slate-400">Output State</TableHead>
-                    <TableHead className="text-xs text-slate-400">RQ Level</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {stateRows.map(([dimId, stateInfo]) => {
-                    const state = typeof stateInfo === 'string' ? stateInfo : stateInfo?.output_state ?? stateInfo;
-                    const rq = typeof stateInfo === 'object' ? stateInfo?.rq_level ?? null : null;
-                    return (
-                      <TableRow key={dimId} className="border-white/[0.04]">
-                        <TableCell className="pl-5 font-mono text-xs font-medium text-white">{dimId}</TableCell>
-                        <TableCell><OutputStateBadge state={state} /></TableCell>
-                        <TableCell>{rq ? <RQBadge level={rq} /> : <span className="text-xs text-slate-500">--</span>}</TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Visibility ledger */}
-      {visibilityLedger && visibilityLedger.length > 0 && (
-        <Card className="border-white/[0.06]" style={{ backgroundColor: CARD_BG }}>
-          <CardHeader className="border-b border-white/[0.06] pb-3">
-            <CardTitle className="text-sm" style={{ color: GOLD }}>Visibility Ledger</CardTitle>
-          </CardHeader>
-          <CardContent className="p-0">
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow className="border-white/[0.06]">
-                    <TableHead className="pl-5 text-xs text-slate-400">Dimension</TableHead>
-                    <TableHead className="text-xs text-slate-400">Decision</TableHead>
-                    <TableHead className="text-xs text-slate-400">Reason</TableHead>
-                    <TableHead className="text-xs text-slate-400">Rule ID</TableHead>
-                    <TableHead className="text-xs text-slate-400">Salience</TableHead>
-                    <TableHead className="text-xs text-slate-400">Narrative</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {visibilityLedger.map((entry, idx) => (
-                    <TableRow key={entry.dimension_id ?? idx} className="border-white/[0.04]">
-                      <TableCell className="pl-5 font-mono text-xs font-medium text-white">{entry.dimension_id}</TableCell>
-                      <TableCell className="text-xs text-slate-300">{entry.decision}</TableCell>
-                      <TableCell className="text-xs text-slate-400 max-w-xs truncate">{entry.reason}</TableCell>
-                      <TableCell className="font-mono text-[10px] text-slate-500">{entry.rule_id ?? '--'}</TableCell>
-                      <TableCell className="text-xs tabular-nums text-slate-400">{entry.salience_rank ?? '--'}</TableCell>
-                      <TableCell className="text-xs text-slate-400">{entry.narrative_included ? 'Yes' : 'No'}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-    </div>
-  );
-}
-
-// ── Admin: Domain 6 Tab ──────────────────────────────────────────────────────
-
-function Domain6Tab({ domain6Data }) {
-  if (!domain6Data || !domain6Data.scores) return <p className="text-sm text-slate-500 italic">Domain 6 not computed.</p>;
-
-  const { run, scores, cai_band } = domain6Data;
-  const cai = scores.find((s) => s.index_code === 'CAI');
-  const dii = scores.find((s) => s.index_code === 'DII');
-  const secondary = scores.filter((s) => s.index_code !== 'CAI' && s.index_code !== 'DII');
-
-  const INDEX_LABELS = {
-    AFI: 'Ambiguity Fit Index',
-    ECFI: 'Execution-Context Fit Index',
-    SII: 'Stakeholder-Influence Index',
-    DDI: 'Decision Discipline Index',
-    PDRI: 'Pressure Distortion Risk Index',
-    ECSI: 'Ethical Constraint Stability Index',
-  };
-
-  return (
-    <div className="space-y-6">
-      {/* Confidence */}
-      <div className="flex items-center gap-3">
-        <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${bandBgClass(run?.confidence ?? '')}`}>
-          {run?.confidence ?? 'Unknown'} Confidence
-        </span>
-        <span className="font-mono text-[11px] text-slate-500">v{run?.formula_version ?? '1.0.0'}</span>
-      </div>
-
-      {/* Primary indices */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {cai && (
-          <div className="rounded-xl p-6" style={{ backgroundColor: CARD_BG, border: '1px solid rgba(255,255,255,0.06)' }}>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] mb-2" style={{ color: GOLD }}>CAI - Contextual Alignment Index</p>
-            <div className="flex items-baseline gap-2">
-              <span className="text-4xl font-extrabold tabular-nums text-white">{cai.score_value != null ? cai.score_value.toFixed(1) : '--'}</span>
-              <span className="text-sm text-slate-500">/100</span>
-            </div>
-            {cai_band && <p className="mt-1 text-sm text-slate-400">{cai_band}</p>}
-          </div>
-        )}
-        {dii && (
-          <div className="rounded-xl p-6" style={{ backgroundColor: CARD_BG, border: '1px solid rgba(255,255,255,0.06)' }}>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] mb-2" style={{ color: GOLD }}>DII - Decision Influence Index</p>
-            <span className="text-4xl font-extrabold tabular-nums text-white">{dii.score_value != null ? dii.score_value.toFixed(4) : '--'}</span>
-          </div>
-        )}
-      </div>
-
-      {/* Secondary */}
-      {secondary.length > 0 && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {secondary.map((idx) => (
-            <div key={idx.index_code} className="rounded-xl p-5" style={{ backgroundColor: CARD_BG, border: '1px solid rgba(255,255,255,0.06)' }}>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-slate-500 mb-1">{idx.index_code}</p>
-              <p className="text-xs text-white mb-2">{INDEX_LABELS[idx.index_code] ?? idx.index_code}</p>
-              <span className="text-2xl font-bold tabular-nums text-white">{idx.score_value != null ? idx.score_value.toFixed(4) : '--'}</span>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ── Main ReportViewer page ───────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════
+// MAIN COMPONENT
+// ══════════════════════════════════════════════════════════════════
 
 export default function ReportViewer() {
   const { sessionId, audience } = useParams();
@@ -832,54 +1027,117 @@ export default function ReportViewer() {
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [domain6Data, setDomain6Data] = useState(null);
-  const [adminTab, setAdminTab] = useState('drilldown');
+  const [selectedDimId, setSelectedDimId] = useState(null);
+  const [activeSection, setActiveSection] = useState('sec-summary');
 
   const isAdmin = audience === 'admin';
-
-  // Derived data
   const dimensions = report?.layer_b?.dimensions ?? [];
   const narrativeBlocks = report?.narrative_blocks ?? [];
+  const visibleDims = dimensions.filter((d) => d.output_state !== 'HIDDEN');
 
-  const hasD = Boolean(report?.layer_d?.facet_details?.length);
-  const hasE = Boolean(report?.layer_e);
-  const hasD6 = Boolean(domain6Data?.scores?.length);
-
+  // Fetch report
   useEffect(() => {
     if (!sessionId || !audience) return;
-
     let cancelled = false;
     setLoading(true);
     setError('');
     setReport(null);
-    setDomain6Data(null);
+    setSelectedDimId(null);
 
-    api
-      .get(`/reports/session/${sessionId}/audience/${audience}`)
-      .then((res) => {
-        if (!cancelled) setReport(res.data);
-      })
+    api.get(`/reports/session/${sessionId}/audience/${audience}`)
+      .then((res) => { if (!cancelled) setReport(res.data); })
       .catch((err) => {
-        if (!cancelled) {
-          setError(err.response?.data?.detail || err.message || 'Failed to load report.');
-        }
+        if (!cancelled) setError(err.response?.data?.detail || err.message || 'Failed to load report.');
       })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
-    // Attempt to load Domain 6 scores (admin only, may not exist)
-    if (audience === 'admin') {
-      api
-        .get(`/domain6/${sessionId}/scores`)
-        .then((res) => {
-          if (!cancelled) setDomain6Data(res.data);
-        })
-        .catch(() => {});
-    }
+      .finally(() => { if (!cancelled) setLoading(false); });
 
     return () => { cancelled = true; };
   }, [sessionId, audience]);
+
+  // Auto-select top salience dimension once data loads
+  useEffect(() => {
+    if (!selectedDimId && visibleDims.length > 0) {
+      const top = [...visibleDims].sort((a, b) => (a.salience_rank || 99) - (b.salience_rank || 99))[0];
+      if (top) setSelectedDimId(top.dimension_id);
+    }
+  }, [visibleDims, selectedDimId]);
+
+  // Scroll-spy for nav rail
+  useEffect(() => {
+    const ids = ['sec-summary', 'sec-dimensions', 'sec-strengths', 'sec-growth', 'sec-domains', 'sec-cautions'];
+    if (isAdmin) ids.push('sec-governance', 'sec-facets');
+    ids.push('sec-disclaimers');
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
+        });
+      },
+      { rootMargin: '-30% 0px -60% 0px' }
+    );
+
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, [isAdmin, report]);
+
+  // Derived data
+  const compositeScore = useMemo(() => {
+    if (visibleDims.length === 0) return 0;
+    return visibleDims.reduce((s, d) => s + (d.standardized_score || 0), 0) / visibleDims.length;
+  }, [visibleDims]);
+
+  const counts = useMemo(() => {
+    let strong = 0, moderate = 0, low = 0;
+    visibleDims.forEach((d) => {
+      const s = d.standardized_score || 0;
+      if (s >= 65) strong++;
+      else if (s >= 40) moderate++;
+      else low++;
+    });
+    return { strong, moderate, low, total: visibleDims.length };
+  }, [visibleDims]);
+
+  const clusterInsight = useMemo(() => {
+    if (visibleDims.length === 0) return null;
+    const byDomain = new Map();
+    visibleDims.forEach((d) => {
+      const k = d.domain_id;
+      if (!byDomain.has(k)) byDomain.set(k, { total: 0, count: 0, label: d.domain_label });
+      const e = byDomain.get(k);
+      e.total += d.standardized_score || 0;
+      e.count += 1;
+    });
+    const avgs = Array.from(byDomain.entries()).map(([id, e]) => ({
+      id, label: e.label, avg: e.total / e.count,
+    }));
+    const weakest = avgs.reduce((a, b) => (a.avg < b.avg ? a : b));
+    const strongest = avgs.reduce((a, b) => (a.avg > b.avg ? a : b));
+    return `Your profile anchors on ${strongest.label.toLowerCase()} (average ${Math.round(strongest.avg)}), with focused development opportunity in ${weakest.label.toLowerCase()} (average ${Math.round(weakest.avg)}).`;
+  }, [visibleDims]);
+
+  const summaryBlock = narrativeBlocks.find((n) => n.type === 'summary');
+
+  const selectedDim = selectedDimId
+    ? dimensions.find((d) => d.dimension_id === selectedDimId)
+    : null;
+
+  const selectedNarrative = selectedDimId
+    ? narrativeBlocks.find((n) => (n.source_scores || []).includes(selectedDimId))
+    : null;
+
+  const selectedFacet = selectedDimId && report?.layer_d
+    ? report.layer_d.facet_details?.find((f) => f.dimension_id === selectedDimId)
+    : null;
+
+  // Handlers
+  const handleAudienceChange = useCallback((newAud) => {
+    if (newAud !== audience) navigate(`/reports/${sessionId}/${newAud}`);
+  }, [audience, sessionId, navigate]);
 
   const handleDownloadPdf = useCallback(async () => {
     if (!report?.id) return;
@@ -888,40 +1146,42 @@ export default function ReportViewer() {
       const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
       const link = document.createElement('a');
       link.href = url;
-      link.download = `nexus-report-${sessionId}.pdf`;
+      link.download = `nexus-report-${audience}-${sessionId.slice(0, 8)}.pdf`;
       document.body.appendChild(link);
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
     } catch {
-      // Could add a toast here
+      // silent
     }
-  }, [report?.id, sessionId]);
+  }, [report?.id, audience, sessionId]);
 
-  // ── Loading ──
+  const handleJump = useCallback((id) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
+  // Render states
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: BG_DARK }}>
-        <LoadingSpinner text="Preparing your report..." />
+      <div className="nexus-report">
+        <div className="nr-loading">
+          <div className="nr-spinner" />
+          <div className="nr-label">Preparing your report</div>
+        </div>
       </div>
     );
   }
 
-  // ── Error ──
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-8" style={{ backgroundColor: BG_DARK }}>
-        <div className="max-w-md w-full space-y-6 text-center">
-          <div className="rounded-xl border border-rose-400/20 bg-rose-400/10 p-6">
-            <p className="text-sm font-medium text-rose-400">{error}</p>
-          </div>
-          <Button
-            variant="outline"
-            onClick={() => navigate('/reports')}
-            className="border-white/10 text-slate-300 hover:bg-white/5"
-          >
-            Back to Reports
-          </Button>
+      <div className="nexus-report">
+        <div className="nr-error">
+          <div className="nr-label" style={{ marginBottom: 8 }}>Error</div>
+          <div style={{ fontSize: 15, marginBottom: 16 }}>{error}</div>
+          <button className="nr-btn nr-btn-secondary" onClick={() => navigate('/reports')}>
+            ← Back to Reports
+          </button>
         </div>
       </div>
     );
@@ -929,97 +1189,83 @@ export default function ReportViewer() {
 
   if (!report) return null;
 
+  const navSections = [
+    { id: 'sec-summary', label: 'Summary' },
+    { id: 'sec-dimensions', label: 'Dimensions' },
+    { id: 'sec-strengths', label: 'Strengths' },
+    { id: 'sec-growth', label: 'Growth' },
+    { id: 'sec-domains', label: 'Domains' },
+    ...(narrativeBlocks.some((n) => n.type === 'caution') ? [{ id: 'sec-cautions', label: 'Cautions' }] : []),
+    ...(isAdmin && report.layer_e ? [{ id: 'sec-governance', label: 'Governance' }] : []),
+    ...(isAdmin && report.layer_d ? [{ id: 'sec-facets', label: 'Facets' }] : []),
+    { id: 'sec-disclaimers', label: 'Disclaimers' },
+  ];
+
   return (
-    <div className="min-h-screen" style={{ backgroundColor: BG_DARK }}>
-      <div className="mx-auto max-w-4xl px-4 py-8 md:px-8 md:py-12 space-y-10">
+    <div className="nexus-report">
+      <TopBar
+        audience={audience}
+        onAudienceChange={handleAudienceChange}
+        onBack={() => navigate('/reports')}
+        onDownloadPdf={handleDownloadPdf}
+        isAdmin={isAdmin}
+        sessionId={sessionId}
+      />
 
-        {/* ── Back nav ── */}
-        <button
-          onClick={() => navigate('/reports')}
-          className="group flex items-center gap-2 text-xs text-slate-500 transition-colors hover:text-white"
-        >
-          <svg
-            className="size-3.5 transition-transform group-hover:-translate-x-0.5"
-            viewBox="0 0 16 16"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              fillRule="evenodd"
-              clipRule="evenodd"
-              d="M7.78 12.53a.75.75 0 0 1-1.06 0L2.47 8.28a.75.75 0 0 1 0-1.06l4.25-4.25a.75.75 0 0 1 1.06 1.06L4.81 7.25h7.44a.75.75 0 0 1 0 1.5H4.81l2.97 2.97a.75.75 0 0 1 0 1.06Z"
+      <div className="nr-container">
+        <div style={{ paddingTop: 32 }}>
+          <Hero
+            layerA={report.layer_a}
+            report={report}
+            compositeScore={compositeScore}
+            counts={counts}
+            user={user}
+          />
+        </div>
+
+        <div className="nr-layout">
+          <NavRail sections={navSections} activeId={activeSection} onJump={handleJump} />
+
+          <main>
+            <ExecutiveSummary summary={summaryBlock} clusterInsight={clusterInsight} />
+
+            <DimensionGrid
+              dimensions={visibleDims}
+              salienceScores={report.salience_scores}
+              selectedId={selectedDimId}
+              onSelect={setSelectedDimId}
             />
-          </svg>
-          All reports
-        </button>
 
-        {/* ── 1. Report Header ── */}
-        <ReportHeader
-          layerA={report.layer_a}
-          reportId={report.id}
-          onDownloadPdf={handleDownloadPdf}
-        />
+            {selectedDim && (
+              <div style={{ marginBottom: 64 }}>
+                <DimensionDrilldown
+                  dimension={selectedDim}
+                  narrative={selectedNarrative}
+                  isAdmin={isAdmin}
+                  facetDetail={selectedFacet}
+                />
+              </div>
+            )}
 
-        {/* ── 2. Profile Summary ── */}
-        <ProfileSummary narrativeBlocks={narrativeBlocks} />
+            <StrengthsSection narrativeBlocks={narrativeBlocks} dimensions={dimensions} />
+            <GrowthSection narrativeBlocks={narrativeBlocks} dimensions={dimensions} />
+            <DomainBreakdown layerC={report.layer_c} dimensions={dimensions} />
+            <CautionsSection narrativeBlocks={narrativeBlocks} />
 
-        {/* ── 3. Your Strengths ── */}
-        <StrengthsSection narrativeBlocks={narrativeBlocks} dimensions={dimensions} />
+            {isAdmin && (
+              <>
+                <GovernanceSection
+                  layerE={report.layer_e}
+                  visibilityLedger={report.visibility_ledger}
+                />
+                <FacetSection layerD={report.layer_d} dimensions={dimensions} />
+              </>
+            )}
 
-        {/* ── 4. Growth Opportunities ── */}
-        <GrowthSection narrativeBlocks={narrativeBlocks} dimensions={dimensions} />
-
-        {/* ── 5. Score Visualization ── */}
-        <ScoreVisualization layerB={report.layer_b} salienceScores={report.salience_scores} />
-
-        {/* ── 6. Cautions ── */}
-        <CautionsSection narrativeBlocks={narrativeBlocks} />
-
-        {/* ── 7. What This Means ── */}
-        <WhatThisMeansSection />
-
-        {/* ── Admin Tabs ── */}
-        {isAdmin && (hasD || hasE || hasD6) && (
-          <section className="space-y-5 pt-4">
-            <div className="flex items-center gap-3">
-              <div className="w-1 h-5 rounded-full" style={{ backgroundColor: GOLD }} />
-              <h2 className="text-lg font-bold text-white">Administration</h2>
-              <div className="h-px flex-1 bg-white/[0.06]" />
-            </div>
-
-            <Tabs value={adminTab} onValueChange={setAdminTab} className="space-y-6">
-              <TabsList className="bg-white/[0.04] border border-white/[0.06]">
-                {hasD && <TabsTrigger value="drilldown">Drill-Down</TabsTrigger>}
-                {hasE && <TabsTrigger value="governance">Governance</TabsTrigger>}
-                {hasD6 && <TabsTrigger value="domain6">Domain 6</TabsTrigger>}
-              </TabsList>
-
-              {hasD && (
-                <TabsContent value="drilldown">
-                  <DrillDownTab layerD={report.layer_d} />
-                </TabsContent>
-              )}
-
-              {hasE && (
-                <TabsContent value="governance">
-                  <GovernanceTab layerE={report.layer_e} visibilityLedger={report.visibility_ledger} />
-                </TabsContent>
-              )}
-
-              {hasD6 && (
-                <TabsContent value="domain6">
-                  <Domain6Tab domain6Data={domain6Data} />
-                </TabsContent>
-              )}
-            </Tabs>
-          </section>
-        )}
-
-        {/* ── 8. Disclaimers ── */}
-        <DisclaimerSection disclaimers={report.disclaimers} />
-
-        {/* ── 9. Audit Footer ── */}
-        <AuditFooter report={report} />
+            <DisclaimersSection disclaimers={report.disclaimers} />
+            <ReportFooter report={report} layerA={report.layer_a} />
+          </main>
+        </div>
       </div>
     </div>
   );

@@ -29,7 +29,7 @@ export default function AssessmentShell() {
   const [submitting, setSubmitting] = useState(false);
   const [pausing, setPausing] = useState(false);
 
-  const [progress, setProgress] = useState(null);
+  const [, setProgress] = useState(null);
 
   useEffect(() => {
     async function loadSession() {

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '@/services/api';
 import { Button } from '@/components/ui/button';
 
-export default function CompletionScreen({ sessionId, useCase }) {
+export default function CompletionScreen({ sessionId }) {
   const navigate = useNavigate();
   const [reportReady, setReportReady] = useState(false);
   const [reportId, setReportId] = useState(null);
@@ -27,7 +27,7 @@ export default function CompletionScreen({ sessionId, useCase }) {
           setChecking(false);
           return;
         }
-      } catch {}
+      } catch { /* retry below */ }
 
       attempts++;
       if (attempts < maxAttempts) {

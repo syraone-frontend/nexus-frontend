@@ -36,7 +36,10 @@ const PIE_COLORS = [COLORS.cyan, COLORS.emerald, COLORS.violet, COLORS.amber, CO
 function AnimatedCounter({ target, duration = 1000, prefix = '', suffix = '' }) {
   const [count, setCount] = useState(0);
   useEffect(() => {
-    if (target === 0) { setCount(0); return; }
+    if (target === 0) {
+      const id = requestAnimationFrame(() => setCount(0));
+      return () => cancelAnimationFrame(id);
+    }
     const increment = target / (duration / 16);
     let current = 0;
     const timer = setInterval(() => {
@@ -122,7 +125,7 @@ export default function AnalyticsDashboard() {
   const [itemStats, setItemStats] = useState(null);
   const [dimensions, setDimensions] = useState(null);
   const [allSessions, setAllSessions] = useState(null);
-  const [sessionMetrics, setSessionMetrics] = useState(null);
+  const [, setSessionMetrics] = useState(null);
   const [error, setError] = useState('');
   const [itemSearch, setItemSearch] = useState('');
   const [itemSort, setItemSort] = useState({ key: 'item_code', dir: 'asc' });

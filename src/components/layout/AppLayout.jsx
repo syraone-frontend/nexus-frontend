@@ -94,6 +94,7 @@ const ROLE_NAV = {
 function ChevronIcon({ open }) {
   return (
     <svg
+      aria-hidden="true"
       className="size-3 text-slate-600 transition-transform duration-200"
       style={{ transform: open ? 'rotate(90deg)' : 'rotate(0deg)' }}
       viewBox="0 0 16 16" fill="currentColor"
@@ -113,7 +114,10 @@ function NavGroup({ item, pathname, openGroups, toggle }) {
     <div>
       {/* Group header */}
       <button
+        type="button"
         onClick={() => toggle(item.code)}
+        aria-expanded={isOpen}
+        aria-controls={`nav-group-${item.code}`}
         className="group w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-left transition-colors duration-150 hover:bg-white/[0.03]"
       >
         <span
@@ -130,6 +134,8 @@ function NavGroup({ item, pathname, openGroups, toggle }) {
 
       {/* Children — animated collapse */}
       <div
+        id={`nav-group-${item.code}`}
+        hidden={!isOpen}
         className="overflow-hidden transition-all duration-200 ease-out"
         style={{
           maxHeight: isOpen ? `${item.children.length * 36}px` : '0px',
@@ -143,6 +149,7 @@ function NavGroup({ item, pathname, openGroups, toggle }) {
               <Link
                 key={child.path}
                 to={child.path}
+                aria-current={isActive ? 'page' : undefined}
                 className={`flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[12px] transition-all duration-150 ${
                   isActive
                     ? 'text-white bg-white/[0.05]'
@@ -150,7 +157,7 @@ function NavGroup({ item, pathname, openGroups, toggle }) {
                 }`}
               >
                 {isActive && (
-                  <span className="size-1 rounded-full shrink-0" style={{ backgroundColor: GOLD, boxShadow: `0 0 4px ${GOLD}` }} />
+                  <span aria-hidden="true" className="size-1 rounded-full shrink-0" style={{ backgroundColor: GOLD, boxShadow: `0 0 4px ${GOLD}` }} />
                 )}
                 <span className={isActive ? 'font-medium' : ''}>{child.label}</span>
               </Link>
@@ -170,6 +177,7 @@ function NavLink({ item, pathname, showCode = false }) {
   return (
     <Link
       to={item.path}
+      aria-current={isActive ? 'page' : undefined}
       className={`group flex items-center gap-2.5 px-3 py-2 rounded-md text-[12px] transition-all duration-150 ${
         isActive
           ? 'bg-white/[0.05] text-white'
@@ -178,6 +186,7 @@ function NavLink({ item, pathname, showCode = false }) {
     >
       {showCode && item.code && (
         <span
+          aria-hidden="true"
           className="font-mono text-[9px] font-bold tracking-widest w-5 text-center"
           style={{ color: isActive ? GOLD : 'rgb(71,85,105)' }}
         >
@@ -185,7 +194,7 @@ function NavLink({ item, pathname, showCode = false }) {
         </span>
       )}
       {isActive && !showCode && (
-        <span className="size-1 rounded-full shrink-0" style={{ backgroundColor: GOLD, boxShadow: `0 0 4px ${GOLD}` }} />
+        <span aria-hidden="true" className="size-1 rounded-full shrink-0" style={{ backgroundColor: GOLD, boxShadow: `0 0 4px ${GOLD}` }} />
       )}
       <span className={`${showCode ? 'font-semibold uppercase tracking-[0.08em]' : 'font-medium'}`}>
         {item.label}
@@ -251,8 +260,16 @@ export default function AppLayout() {
 
   return (
     <div className="min-h-screen flex" style={{ backgroundColor: BG_MAIN }}>
+      {/* Skip-to-content link for keyboard users */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded-md focus:bg-[#c9a84c] focus:text-black focus:text-xs focus:font-semibold"
+      >
+        Skip to main content
+      </a>
       {/* ── Sidebar ── */}
       <aside
+        aria-label="Primary"
         className="w-60 flex-shrink-0 flex flex-col border-r border-white/[0.06]"
         style={{ backgroundColor: BG }}
       >
@@ -341,7 +358,7 @@ export default function AppLayout() {
         </header>
 
         {/* Page content */}
-        <div className="flex-1 p-6">
+        <div id="main-content" className="flex-1 p-6">
           <Outlet />
         </div>
       </main>

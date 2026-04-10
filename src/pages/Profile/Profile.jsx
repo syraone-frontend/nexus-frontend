@@ -1,6 +1,4 @@
-import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import api from '@/services/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -20,7 +18,6 @@ const ROLE_BADGE_COLORS = {
 
 export default function Profile() {
   const { user } = useAuth();
-  const [pwForm, setPwForm] = useState({ current: '', new_password: '', confirm: '' });
 
   const formatDate = (dateStr) => {
     if (!dateStr) return 'N/A';

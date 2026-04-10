@@ -221,8 +221,6 @@ export default function AssessmentManagement() {
           const isExpanded = expandedSession === session.id;
           const sessionReports = reports[session.id] || [];
           const isLoadingReports = loadingReports[session.id];
-          const candidateReport = sessionReports.find(r => r.audience_type === 'candidate');
-          const adminReport = sessionReports.find(r => r.audience_type === 'admin');
 
           return (
             <div key={session.id} className="rounded-lg border border-white/[0.06] overflow-hidden" style={{ backgroundColor: CARD_BG }}>

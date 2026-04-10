@@ -35,7 +35,7 @@ export default function Settings() {
       // Health endpoint is usually at the root, not under /api/v1
       const res = await api.get('/health');
       setHealth(res.data);
-    } catch (err) {
+    } catch {
       // Try alternative path
       try {
         const res2 = await fetch('http://localhost:8000/health');

@@ -1,0 +1,83 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+
+// Mock react-router-dom navigate
+const navigate = vi.fn();
+vi.mock('react-router-dom', async () => {
+  const actual = await vi.importActual('react-router-dom');
+  return { ...actual, useNavigate: () => navigate };
+});
+
+// Mock useAuth
+const login = vi.fn();
+const authState = { login, isLoading: false, error: null };
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => authState,
+}));
+
+import Login from './Login.jsx';
+
+function renderLogin() {
+  return render(
+    <MemoryRouter>
+      <Login />
+    </MemoryRouter>
+  );
+}
+
+beforeEach(() => {
+  navigate.mockReset();
+  login.mockReset();
+  authState.isLoading = false;
+  authState.error = null;
+});
+
+describe('Login page', () => {
+  it('renders email + password fields and submit button', () => {
+    renderLogin();
+    expect(screen.getByLabelText(/email/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /sign in/i })).toBeInTheDocument();
+  });
+
+  it('submits credentials and navigates to /dashboard on success', async () => {
+    const user = userEvent.setup();
+    login.mockResolvedValueOnce(undefined);
+    renderLogin();
+
+    await user.type(screen.getByLabelText(/email/i), 'admin@nexus.com');
+    await user.type(screen.getByLabelText(/password/i), 'hunter2');
+    await user.click(screen.getByRole('button', { name: /sign in/i }));
+
+    expect(login).toHaveBeenCalledWith('admin@nexus.com', 'hunter2');
+    expect(navigate).toHaveBeenCalledWith('/dashboard');
+  });
+
+  it('swallows login rejection without navigating', async () => {
+    const user = userEvent.setup();
+    login.mockRejectedValueOnce(new Error('bad'));
+    renderLogin();
+
+    await user.type(screen.getByLabelText(/email/i), 'a@b.c');
+    await user.type(screen.getByLabelText(/password/i), 'wrong');
+    await user.click(screen.getByRole('button', { name: /sign in/i }));
+
+    expect(login).toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('displays the auth error from the store', () => {
+    authState.error = 'Invalid credentials';
+    renderLogin();
+    expect(screen.getByText('Invalid credentials')).toBeInTheDocument();
+  });
+
+  it('disables submit button and shows Authenticating… while loading', () => {
+    authState.isLoading = true;
+    renderLogin();
+    const btn = screen.getByRole('button', { name: /authenticating/i });
+    expect(btn).toBeDisabled();
+  });
+});
