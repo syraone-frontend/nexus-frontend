@@ -65,7 +65,7 @@ export default function CandidateDashboard() {
         <div className="p-3 rounded-lg bg-rose-400/10 border border-rose-400/20 text-sm text-rose-400 max-w-md mx-auto">
           {error}
         </div>
-        <Button variant="outline" onClick={() => window.location.reload()} className="border-[#D5DCE3] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent">
+        <Button variant="outline" onClick={() => window.location.reload()} className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent">
           Retry
         </Button>
       </div>
@@ -78,16 +78,16 @@ export default function CandidateDashboard() {
 
       {/* Available Assessments placeholder */}
       {sessions.length === 0 && (
-        <Card className="bg-transparent border-[#E3E8EC]">
-          <CardHeader className="border-b border-[#E3E8EC]">
-            <CardTitle className="text-[#1A2332] text-base">Available Assessments</CardTitle>
+        <Card className="bg-transparent border-[var(--divider)]">
+          <CardHeader className="border-b border-[var(--divider)]">
+            <CardTitle className="text-[var(--text-primary)] text-base">Available Assessments</CardTitle>
           </CardHeader>
           <CardContent className="py-8">
             <div className="flex flex-col items-center text-center">
-              <div className="w-12 h-12 rounded-xl bg-transparent border border-[#E3E8EC] flex items-center justify-center mb-3">
-                <span className="text-xl text-[#7A8A9A]">{"\u25C8"}</span>
+              <div className="w-12 h-12 rounded-xl bg-transparent border border-[var(--divider)] flex items-center justify-center mb-3">
+                <span className="text-xl text-[var(--text-mute2)]">{"\u25C8"}</span>
               </div>
-              <p className="text-sm text-[#637486] max-w-md">
+              <p className="text-sm text-[var(--text-faint)] max-w-md">
                 Assessments will appear here when assigned by your administrator.
               </p>
             </div>

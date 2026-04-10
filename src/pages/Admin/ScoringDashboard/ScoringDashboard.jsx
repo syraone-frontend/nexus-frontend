@@ -36,7 +36,7 @@ function ConfidenceBadge({ band }) {
     UNACCEPTABLE: 'bg-rose-400/10 text-rose-400',
   };
   return (
-    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${colors[band] || 'bg-transparent text-[#4E5E72]'}`}>
+    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${colors[band] || 'bg-transparent text-[var(--text-muted)]'}`}>
       {band}
     </span>
   );
@@ -48,7 +48,7 @@ function MvFlagBadge({ flag }) {
     MV_UNRESOLVED: 'bg-amber-400/10 text-amber-400',
   };
   return (
-    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${colors[flag] || 'bg-transparent text-[#4E5E72]'}`}>
+    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${colors[flag] || 'bg-transparent text-[var(--text-muted)]'}`}>
       {flag}
     </span>
   );
@@ -116,21 +116,21 @@ export default function ScoringDashboard() {
       <PageHeader title="Scoring Dashboard" subtitle="Admin diagnostic tool for scoring runs and score inspection." glowColor="emerald" />
 
       {/* Section 1: Trigger Scoring */}
-      <Card className="bg-transparent border-[#E3E8EC]">
+      <Card className="bg-transparent border-[var(--divider)]">
         <CardHeader>
-          <CardTitle className="text-[#1A2332]">Trigger Scoring</CardTitle>
+          <CardTitle className="text-[var(--text-primary)]">Trigger Scoring</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-end gap-3">
             <div className="flex-1 max-w-md space-y-1.5">
-              <Label htmlFor="trigger-session-id" className="text-[#4E5E72]">Session ID</Label>
+              <Label htmlFor="trigger-session-id" className="text-[var(--text-muted)]">Session ID</Label>
               <Input
                 id="trigger-session-id"
                 placeholder="Enter session UUID..."
                 value={triggerSessionId}
                 onChange={(e) => setTriggerSessionId(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleTriggerScoring()}
-                className="bg-transparent border-[#E3E8EC] text-[#1A2332] placeholder:text-[#7A8A9A]"
+                className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
               />
             </div>
             <Button onClick={handleTriggerScoring} disabled={triggerLoading || !triggerSessionId.trim()} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400">
@@ -151,33 +151,33 @@ export default function ScoringDashboard() {
           )}
 
           {runResult && (
-            <div className="rounded-md bg-transparent border border-[#E3E8EC] p-4 space-y-2">
+            <div className="rounded-md bg-transparent border border-[var(--divider)] p-4 space-y-2">
               <div className="flex items-center gap-3">
-                <span className="text-sm font-medium text-[#4E5E72]">Run ID:</span>
-                <code className="text-sm bg-transparent px-2 py-0.5 rounded border border-[#E3E8EC] text-cyan-400">{runResult.id || runResult.run_id}</code>
+                <span className="text-sm font-medium text-[var(--text-muted)]">Run ID:</span>
+                <code className="text-sm bg-transparent px-2 py-0.5 rounded border border-[var(--divider)] text-cyan-400">{runResult.id || runResult.run_id}</code>
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-sm font-medium text-[#4E5E72]">Status:</span>
+                <span className="text-sm font-medium text-[var(--text-muted)]">Status:</span>
                 <Badge variant={runResult.status === 'completed' ? 'default' : 'destructive'}>
                   {runResult.status}
                 </Badge>
               </div>
               {runResult.scoring_version && (
                 <div className="flex items-center gap-3">
-                  <span className="text-sm font-medium text-[#4E5E72]">Version:</span>
-                  <span className="text-sm text-[#637486]">{runResult.scoring_version}</span>
+                  <span className="text-sm font-medium text-[var(--text-muted)]">Version:</span>
+                  <span className="text-sm text-[var(--text-faint)]">{runResult.scoring_version}</span>
                 </div>
               )}
               {runResult.started_at && (
                 <div className="flex items-center gap-3">
-                  <span className="text-sm font-medium text-[#4E5E72]">Started:</span>
-                  <span className="text-sm text-[#637486]">{new Date(runResult.started_at).toLocaleString()}</span>
+                  <span className="text-sm font-medium text-[var(--text-muted)]">Started:</span>
+                  <span className="text-sm text-[var(--text-faint)]">{new Date(runResult.started_at).toLocaleString()}</span>
                 </div>
               )}
               {runResult.completed_at && (
                 <div className="flex items-center gap-3">
-                  <span className="text-sm font-medium text-[#4E5E72]">Completed:</span>
-                  <span className="text-sm text-[#637486]">{new Date(runResult.completed_at).toLocaleString()}</span>
+                  <span className="text-sm font-medium text-[var(--text-muted)]">Completed:</span>
+                  <span className="text-sm text-[var(--text-faint)]">{new Date(runResult.completed_at).toLocaleString()}</span>
                 </div>
               )}
             </div>
@@ -188,21 +188,21 @@ export default function ScoringDashboard() {
       <Separator className="bg-transparent" />
 
       {/* Section 2: View Scores */}
-      <Card className="bg-transparent border-[#E3E8EC]">
+      <Card className="bg-transparent border-[var(--divider)]">
         <CardHeader>
-          <CardTitle className="text-[#1A2332]">View Scores</CardTitle>
+          <CardTitle className="text-[var(--text-primary)]">View Scores</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-end gap-3">
             <div className="flex-1 max-w-md space-y-1.5">
-              <Label htmlFor="view-session-id" className="text-[#4E5E72]">Session ID</Label>
+              <Label htmlFor="view-session-id" className="text-[var(--text-muted)]">Session ID</Label>
               <Input
                 id="view-session-id"
                 placeholder="Enter session UUID..."
                 value={viewSessionId}
                 onChange={(e) => setViewSessionId(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleLoadScores()}
-                className="bg-transparent border-[#E3E8EC] text-[#1A2332] placeholder:text-[#7A8A9A]"
+                className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
               />
             </div>
             <Button onClick={handleLoadScores} disabled={scoresLoading || !viewSessionId.trim()} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400">
@@ -227,7 +227,7 @@ export default function ScoringDashboard() {
       {scoresData && (
         <div className="space-y-4">
           {scoresData.scoring_run && (
-            <div className="flex items-center gap-4 text-sm text-[#637486]">
+            <div className="flex items-center gap-4 text-sm text-[var(--text-faint)]">
               <span>Run: <code className="bg-transparent px-1.5 py-0.5 rounded text-xs text-cyan-400">{truncateUuid(scoresData.scoring_run.id)}</code></span>
               <Badge variant={scoresData.scoring_run.status === 'completed' ? 'default' : 'destructive'}>
                 {scoresData.scoring_run.status}
@@ -249,12 +249,12 @@ export default function ScoringDashboard() {
             <TabsContent value="domains">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
                 {(scoresData.domain_scores || []).map((domain) => (
-                  <Card key={domain.domain_id} className="bg-transparent border-[#E3E8EC] hover:border-purple-400/20 hover:bg-purple-500/10 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:scale-[1.01] hover:-translate-y-0.5 transition-all duration-300">
+                  <Card key={domain.domain_id} className="bg-transparent border-[var(--divider)] hover:border-purple-400/20 hover:bg-purple-500/10 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:scale-[1.01] hover:-translate-y-0.5 transition-all duration-300">
                     <CardHeader className="pb-2">
-                      <CardTitle className="text-base text-[#1A2332]">
+                      <CardTitle className="text-base text-[var(--text-primary)]">
                         {domain.domain_id}
                         {DOMAIN_LABELS[domain.domain_id] && (
-                          <span className="text-[#637486] font-normal"> — {DOMAIN_LABELS[domain.domain_id]}</span>
+                          <span className="text-[var(--text-faint)] font-normal"> — {DOMAIN_LABELS[domain.domain_id]}</span>
                         )}
                       </CardTitle>
                     </CardHeader>
@@ -262,13 +262,13 @@ export default function ScoringDashboard() {
                       <div className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">
                         {typeof domain.raw_score === 'number' ? domain.raw_score.toFixed(2) : '\u2014'}
                       </div>
-                      <div className="text-sm text-[#637486]">
+                      <div className="text-sm text-[var(--text-faint)]">
                         {domain.dimension_count || domain.dimensions_included?.length || 0} dimensions included
                       </div>
                       {domain.dimensions_included && domain.dimensions_included.length > 0 && (
                         <div className="flex flex-wrap gap-1">
                           {domain.dimensions_included.map((dimId) => (
-                            <span key={dimId} className="inline-flex items-center rounded bg-transparent px-1.5 py-0.5 text-xs text-[#4E5E72]">
+                            <span key={dimId} className="inline-flex items-center rounded bg-transparent px-1.5 py-0.5 text-xs text-[var(--text-muted)]">
                               {dimId}
                             </span>
                           ))}
@@ -278,25 +278,25 @@ export default function ScoringDashboard() {
                   </Card>
                 ))}
                 {(!scoresData.domain_scores || scoresData.domain_scores.length === 0) && (
-                  <p className="text-sm text-[#637486] col-span-full py-8 text-center">No domain scores available.</p>
+                  <p className="text-sm text-[var(--text-faint)] col-span-full py-8 text-center">No domain scores available.</p>
                 )}
               </div>
             </TabsContent>
 
             {/* Tab 2: Dimension Scores */}
             <TabsContent value="dimensions">
-              <div className="mt-4 rounded-md border border-[#E3E8EC] overflow-auto">
+              <div className="mt-4 rounded-md border border-[var(--divider)] overflow-auto">
                 <Table>
                   <TableHeader>
-                    <TableRow className="border-[#E3E8EC] hover:bg-transparent">
-                      <TableHead className="text-[#4E5E72]">Dimension ID</TableHead>
-                      <TableHead className="text-[#4E5E72]">Domain</TableHead>
-                      <TableHead className="text-right text-[#4E5E72]">Raw Score</TableHead>
-                      <TableHead className="text-right text-[#4E5E72]">Std Error</TableHead>
-                      <TableHead className="text-[#4E5E72]">Confidence</TableHead>
-                      <TableHead className="text-right text-[#4E5E72]">Items</TableHead>
-                      <TableHead className="text-[#4E5E72]">MV Flag</TableHead>
-                      <TableHead className="text-[#4E5E72]">Facets</TableHead>
+                    <TableRow className="border-[var(--divider)] hover:bg-transparent">
+                      <TableHead className="text-[var(--text-muted)]">Dimension ID</TableHead>
+                      <TableHead className="text-[var(--text-muted)]">Domain</TableHead>
+                      <TableHead className="text-right text-[var(--text-muted)]">Raw Score</TableHead>
+                      <TableHead className="text-right text-[var(--text-muted)]">Std Error</TableHead>
+                      <TableHead className="text-[var(--text-muted)]">Confidence</TableHead>
+                      <TableHead className="text-right text-[var(--text-muted)]">Items</TableHead>
+                      <TableHead className="text-[var(--text-muted)]">MV Flag</TableHead>
+                      <TableHead className="text-[var(--text-muted)]">Facets</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -305,19 +305,19 @@ export default function ScoringDashboard() {
                       const isExpanded = expandedDimensions.has(dim.dimension_id);
                       return (
                         <>
-                          <TableRow key={dim.dimension_id} className="border-[#E3E8EC] hover:bg-purple-500/10 transition-colors">
-                            <TableCell className="font-mono text-sm text-[#334457]">{dim.dimension_id}</TableCell>
-                            <TableCell className="text-[#4E5E72]">{dim.domain_id}</TableCell>
-                            <TableCell className="text-right font-medium text-[#1A2332]">
+                          <TableRow key={dim.dimension_id} className="border-[var(--divider)] hover:bg-purple-500/10 transition-colors">
+                            <TableCell className="font-mono text-sm text-[var(--text-secondary)]">{dim.dimension_id}</TableCell>
+                            <TableCell className="text-[var(--text-muted)]">{dim.domain_id}</TableCell>
+                            <TableCell className="text-right font-medium text-[var(--text-primary)]">
                               {typeof dim.raw_score === 'number' ? dim.raw_score.toFixed(2) : '\u2014'}
                             </TableCell>
-                            <TableCell className="text-right text-[#4E5E72]">
+                            <TableCell className="text-right text-[var(--text-muted)]">
                               {typeof dim.standard_error === 'number' ? dim.standard_error.toFixed(3) : '\u2014'}
                             </TableCell>
                             <TableCell>
                               <ConfidenceBadge band={dim.confidence_band} />
                             </TableCell>
-                            <TableCell className="text-right text-[#4E5E72]">{dim.item_count ?? '\u2014'}</TableCell>
+                            <TableCell className="text-right text-[var(--text-muted)]">{dim.item_count ?? '\u2014'}</TableCell>
                             <TableCell>
                               <MvFlagBadge flag={dim.mv_flag} />
                             </TableCell>
@@ -330,16 +330,16 @@ export default function ScoringDashboard() {
                                   {isExpanded ? 'Hide' : `${facetEntries.length} facets`}
                                 </button>
                               ) : (
-                                <span className="text-xs text-[#7A8A9A]">\u2014</span>
+                                <span className="text-xs text-[var(--text-mute2)]">\u2014</span>
                               )}
                             </TableCell>
                           </TableRow>
                           {isExpanded && facetEntries.map(([facetId, facetScore]) => (
-                            <TableRow key={`${dim.dimension_id}-${facetId}`} className="bg-transparent border-[#E3E8EC]">
-                              <TableCell className="pl-8 font-mono text-xs text-[#637486]" colSpan={2}>
+                            <TableRow key={`${dim.dimension_id}-${facetId}`} className="bg-transparent border-[var(--divider)]">
+                              <TableCell className="pl-8 font-mono text-xs text-[var(--text-faint)]" colSpan={2}>
                                 {facetId}
                               </TableCell>
-                              <TableCell className="text-right text-sm text-[#4E5E72]">
+                              <TableCell className="text-right text-sm text-[var(--text-muted)]">
                                 {typeof facetScore === 'number' ? facetScore.toFixed(2) : '\u2014'}
                               </TableCell>
                               <TableCell colSpan={5} />
@@ -350,7 +350,7 @@ export default function ScoringDashboard() {
                     })}
                     {(!scoresData.dimension_scores || scoresData.dimension_scores.length === 0) && (
                       <TableRow>
-                        <TableCell colSpan={8} className="text-center py-8 text-[#637486]">
+                        <TableCell colSpan={8} className="text-center py-8 text-[var(--text-faint)]">
                           No dimension scores available.
                         </TableCell>
                       </TableRow>
@@ -362,36 +362,36 @@ export default function ScoringDashboard() {
 
             {/* Tab 3: Item Scores */}
             <TabsContent value="items">
-              <div className="mt-4 rounded-md border border-[#E3E8EC] overflow-auto">
+              <div className="mt-4 rounded-md border border-[var(--divider)] overflow-auto">
                 <Table>
                   <TableHeader>
-                    <TableRow className="border-[#E3E8EC] hover:bg-transparent">
-                      <TableHead className="text-[#4E5E72]">Item ID</TableHead>
-                      <TableHead className="text-right text-[#4E5E72]">Raw Value</TableHead>
-                      <TableHead className="text-right text-[#4E5E72]">Scored Value</TableHead>
-                      <TableHead className="text-[#4E5E72]">Reverse Scored</TableHead>
-                      <TableHead className="text-[#4E5E72]">Method Type</TableHead>
+                    <TableRow className="border-[var(--divider)] hover:bg-transparent">
+                      <TableHead className="text-[var(--text-muted)]">Item ID</TableHead>
+                      <TableHead className="text-right text-[var(--text-muted)]">Raw Value</TableHead>
+                      <TableHead className="text-right text-[var(--text-muted)]">Scored Value</TableHead>
+                      <TableHead className="text-[var(--text-muted)]">Reverse Scored</TableHead>
+                      <TableHead className="text-[var(--text-muted)]">Method Type</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {(scoresData.item_scores || []).map((item, idx) => (
-                      <TableRow key={item.item_id || idx} className="border-[#E3E8EC] hover:bg-purple-500/10 transition-colors">
-                        <TableCell className="font-mono text-sm text-[#4E5E72]" title={item.item_id}>
+                      <TableRow key={item.item_id || idx} className="border-[var(--divider)] hover:bg-purple-500/10 transition-colors">
+                        <TableCell className="font-mono text-sm text-[var(--text-muted)]" title={item.item_id}>
                           {truncateUuid(item.item_id)}
                         </TableCell>
-                        <TableCell className="text-right text-[#4E5E72]">{item.raw_value ?? '\u2014'}</TableCell>
-                        <TableCell className="text-right font-medium text-[#1A2332]">{item.scored_value ?? '\u2014'}</TableCell>
+                        <TableCell className="text-right text-[var(--text-muted)]">{item.raw_value ?? '\u2014'}</TableCell>
+                        <TableCell className="text-right font-medium text-[var(--text-primary)]">{item.scored_value ?? '\u2014'}</TableCell>
                         <TableCell>
                           {item.reverse_scored ? (
                             <span className="inline-flex items-center rounded-full bg-violet-400/10 text-violet-400 px-2 py-0.5 text-xs font-medium">
                               Reversed
                             </span>
                           ) : (
-                            <span className="text-xs text-[#7A8A9A]">\u2014</span>
+                            <span className="text-xs text-[var(--text-mute2)]">\u2014</span>
                           )}
                         </TableCell>
                         <TableCell>
-                          <span className="inline-flex items-center rounded bg-transparent px-1.5 py-0.5 text-xs text-[#4E5E72]">
+                          <span className="inline-flex items-center rounded bg-transparent px-1.5 py-0.5 text-xs text-[var(--text-muted)]">
                             {item.method_type || '\u2014'}
                           </span>
                         </TableCell>
@@ -399,7 +399,7 @@ export default function ScoringDashboard() {
                     ))}
                     {(!scoresData.item_scores || scoresData.item_scores.length === 0) && (
                       <TableRow>
-                        <TableCell colSpan={5} className="text-center py-8 text-[#637486]">
+                        <TableCell colSpan={5} className="text-center py-8 text-[var(--text-faint)]">
                           No item scores available.
                         </TableCell>
                       </TableRow>

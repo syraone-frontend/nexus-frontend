@@ -24,12 +24,12 @@ import EmptyState from '@/components/common/EmptyState';
 import StatusBadgeShared from '@/components/common/StatusBadge';
 
 const STATUS_COLORS = {
-  draft: 'bg-transparent text-[#4E5E72]',
+  draft: 'bg-transparent text-[var(--text-muted)]',
   under_review: 'bg-sky-400/10 text-sky-400',
   approved: 'bg-emerald-400/10 text-emerald-400',
   validated: 'bg-emerald-400/10 text-emerald-400',
   deprecated: 'bg-orange-400/10 text-orange-400',
-  archived: 'bg-transparent text-[#637486]',
+  archived: 'bg-transparent text-[var(--text-faint)]',
 };
 
 const BQ_COLORS = {
@@ -41,14 +41,14 @@ const BQ_COLORS = {
 function StatusBadge({ status }) {
   const label = status.replace('_', ' ');
   return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${STATUS_COLORS[status] || 'bg-transparent text-[#4E5E72]'}`}>
+    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${STATUS_COLORS[status] || 'bg-transparent text-[var(--text-muted)]'}`}>
       {label}
     </span>
   );
 }
 
 function BQBadge({ score }) {
-  if (score == null) return <span className="text-xs text-[#7A8A9A]">--</span>;
+  if (score == null) return <span className="text-xs text-[var(--text-mute2)]">--</span>;
   const gate = score < 0.70 ? 'blocked' : score < 0.85 ? 'exploratory' : 'operational';
   return (
     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${BQ_COLORS[gate]}`}>
@@ -104,11 +104,11 @@ export default function BlueprintList() {
 
       {/* Filters */}
       <div className="flex items-center gap-3">
-        <label className="text-sm font-medium text-[#4E5E72]">Status:</label>
+        <label className="text-sm font-medium text-[var(--text-muted)]">Status:</label>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-md border border-[#E3E8EC] bg-transparent px-3 py-1.5 text-sm text-[#1A2332] shadow-sm focus:border-cyan-400/50 focus:outline-none"
+          className="rounded-md border border-[var(--divider)] bg-transparent px-3 py-1.5 text-sm text-[var(--text-primary)] shadow-sm focus:border-cyan-400/50 focus:outline-none"
         >
           <option value="">All</option>
           <option value="draft">Draft</option>
@@ -126,20 +126,20 @@ export default function BlueprintList() {
         </Card>
       )}
 
-      <Card className="bg-transparent border-[#E3E8EC]">
+      <Card className="bg-transparent border-[var(--divider)]">
         <CardContent className="p-0">
           <Table>
             <TableHeader>
-              <TableRow className="border-[#E3E8EC] hover:bg-transparent">
-                <TableHead className="text-[#4E5E72]">Role Title</TableHead>
-                <TableHead className="text-[#4E5E72]">Code</TableHead>
-                <TableHead className="text-[#4E5E72]">Job Family</TableHead>
-                <TableHead className="text-[#4E5E72]">Level</TableHead>
-                <TableHead className="text-[#4E5E72]">Version</TableHead>
-                <TableHead className="text-[#4E5E72]">Status</TableHead>
-                <TableHead className="text-[#4E5E72]">BQ Score</TableHead>
-                <TableHead className="text-[#4E5E72]">Dimensions</TableHead>
-                <TableHead className="text-right text-[#4E5E72]">Actions</TableHead>
+              <TableRow className="border-[var(--divider)] hover:bg-transparent">
+                <TableHead className="text-[var(--text-muted)]">Role Title</TableHead>
+                <TableHead className="text-[var(--text-muted)]">Code</TableHead>
+                <TableHead className="text-[var(--text-muted)]">Job Family</TableHead>
+                <TableHead className="text-[var(--text-muted)]">Level</TableHead>
+                <TableHead className="text-[var(--text-muted)]">Version</TableHead>
+                <TableHead className="text-[var(--text-muted)]">Status</TableHead>
+                <TableHead className="text-[var(--text-muted)]">BQ Score</TableHead>
+                <TableHead className="text-[var(--text-muted)]">Dimensions</TableHead>
+                <TableHead className="text-right text-[var(--text-muted)]">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -159,17 +159,17 @@ export default function BlueprintList() {
                 blueprints.map((bp) => (
                   <TableRow
                     key={bp.id}
-                    className="cursor-pointer hover:bg-purple-500/10 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:scale-[1.01] border-[#E3E8EC] transition-all duration-200"
+                    className="cursor-pointer hover:bg-purple-500/10 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:scale-[1.01] border-[var(--divider)] transition-all duration-200"
                     onClick={() => navigate(`/admin/blueprints/${bp.id}`)}
                   >
-                    <TableCell className="font-medium text-[#1A2332]">{bp.role_title}</TableCell>
-                    <TableCell className="font-mono text-xs text-[#637486]">{bp.blueprint_code}</TableCell>
-                    <TableCell className="text-[#4E5E72]">{bp.job_family}</TableCell>
-                    <TableCell className="text-[#4E5E72]">{bp.role_level}</TableCell>
-                    <TableCell className="font-mono text-xs text-[#4E5E72]">{bp.blueprint_version}</TableCell>
+                    <TableCell className="font-medium text-[var(--text-primary)]">{bp.role_title}</TableCell>
+                    <TableCell className="font-mono text-xs text-[var(--text-faint)]">{bp.blueprint_code}</TableCell>
+                    <TableCell className="text-[var(--text-muted)]">{bp.job_family}</TableCell>
+                    <TableCell className="text-[var(--text-muted)]">{bp.role_level}</TableCell>
+                    <TableCell className="font-mono text-xs text-[var(--text-muted)]">{bp.blueprint_version}</TableCell>
                     <TableCell><StatusBadge status={bp.approval_status} /></TableCell>
                     <TableCell><BQBadge score={bp.blueprint_quality_score} /></TableCell>
-                    <TableCell className="text-center text-[#4E5E72]">{bp.dimensions?.length || 0}</TableCell>
+                    <TableCell className="text-center text-[var(--text-muted)]">{bp.dimensions?.length || 0}</TableCell>
                     <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                       <div className="flex justify-end gap-1">
                         {bp.approval_status === 'draft' && (
@@ -177,7 +177,7 @@ export default function BlueprintList() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleAction(bp.id, 'submit-review')}
-                            className="border-[#D5DCE3] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent"
+                            className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent"
                           >
                             Submit
                           </Button>
@@ -187,7 +187,7 @@ export default function BlueprintList() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleAction(bp.id, 'approve')}
-                            className="border-[#D5DCE3] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent"
+                            className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent"
                           >
                             Approve
                           </Button>
@@ -197,7 +197,7 @@ export default function BlueprintList() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleAction(bp.id, 'validate')}
-                            className="border-[#D5DCE3] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent"
+                            className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent"
                           >
                             Validate
                           </Button>

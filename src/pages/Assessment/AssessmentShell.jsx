@@ -184,10 +184,10 @@ export default function AssessmentShell() {
 
   if (loading && !session) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#EDF1F4]">
+      <div className="min-h-screen flex items-center justify-center bg-[var(--surface-base)]">
         <div className="text-center">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#2DB4A5] mx-auto mb-4" />
-          <p className="text-sm text-[#637486]">Loading assessment...</p>
+          <p className="text-sm text-[var(--text-faint)]">Loading assessment...</p>
         </div>
       </div>
     );
@@ -195,10 +195,10 @@ export default function AssessmentShell() {
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#EDF1F4]">
+      <div className="min-h-screen flex items-center justify-center bg-[var(--surface-base)]">
         <div className="max-w-md text-center space-y-4">
           <p className="text-rose-400 font-medium">{error}</p>
-          <Button variant="outline" onClick={() => navigate('/dashboard')} className="border-[#D5DCE3] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent">
+          <Button variant="outline" onClick={() => navigate('/dashboard')} className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent">
             Return to Dashboard
           </Button>
         </div>
@@ -208,7 +208,7 @@ export default function AssessmentShell() {
 
   if (isCompleted) {
     return (
-      <div className="min-h-screen bg-[#EDF1F4]">
+      <div className="min-h-screen bg-[var(--surface-base)]">
         <CompletionScreen sessionId={sessionId} useCase={session?.use_case} />
       </div>
     );
@@ -216,7 +216,7 @@ export default function AssessmentShell() {
 
   if (!consentGiven) {
     return (
-      <div className="min-h-screen bg-[#EDF1F4]">
+      <div className="min-h-screen bg-[var(--surface-base)]">
         <ConsentScreen
           useCase={session?.use_case || 'selection'}
           onConsent={handleConsent}
@@ -228,10 +228,10 @@ export default function AssessmentShell() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#EDF1F4]">
+      <div className="min-h-screen flex items-center justify-center bg-[var(--surface-base)]">
         <div className="text-center">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#2DB4A5] mx-auto mb-4" />
-          <p className="text-sm text-[#637486]">Loading next section...</p>
+          <p className="text-sm text-[var(--text-faint)]">Loading next section...</p>
         </div>
       </div>
     );
@@ -243,11 +243,11 @@ export default function AssessmentShell() {
   const answeredCount = Object.keys(responses).length;
 
   return (
-    <div className="min-h-screen bg-[#EDF1F4]">
+    <div className="min-h-screen bg-[var(--surface-base)]">
       {/* Top bar */}
-      <header className="sticky top-0 z-10 bg-[#EDF1F4]/80 backdrop-blur-xl border-b border-[#E3E8EC] px-4 py-3 flex items-center justify-between">
+      <header className="sticky top-0 z-10 bg-[var(--surface-base)]/80 backdrop-blur-xl border-b border-[var(--divider)] px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <h1 className="text-sm font-semibold text-[#1A2332]">Nexus Assessment</h1>
+          <h1 className="text-sm font-semibold text-[var(--text-primary)]">Nexus Assessment</h1>
           {moduleInfo && (
             <Badge variant="secondary">
               Module {moduleInfo.index + 1} of {moduleInfo.total}
@@ -255,19 +255,19 @@ export default function AssessmentShell() {
           )}
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={handlePause} disabled={pausing} className="border-[#D5DCE3] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent">
+          <Button variant="outline" size="sm" onClick={handlePause} disabled={pausing} className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent">
             {pausing ? 'Pausing...' : 'Pause & Exit'}
           </Button>
         </div>
       </header>
 
       {/* Progress bar */}
-      <div className="bg-[#EDF1F4] border-b border-[#E3E8EC] px-4 py-2">
-        <div className="flex items-center justify-between text-xs text-[#637486] mb-1">
+      <div className="bg-[var(--surface-base)] border-b border-[var(--divider)] px-4 py-2">
+        <div className="flex items-center justify-between text-xs text-[var(--text-faint)] mb-1">
           <span className="uppercase tracking-widest text-[#2DB4A5] font-medium">
             {moduleInfo?.name}
           </span>
-          <span><span className="text-[#2DB4A5]">{currentItemIndex + 1}</span> <span className="text-[#4E5E72]">/ {currentItems.length}</span> — {answeredCount} of {currentItems.length} answered</span>
+          <span><span className="text-[#2DB4A5]">{currentItemIndex + 1}</span> <span className="text-[var(--text-muted)]">/ {currentItems.length}</span> — {answeredCount} of {currentItems.length} answered</span>
         </div>
         <div className="w-full h-1.5 bg-transparent rounded-full overflow-hidden">
           <div
@@ -280,7 +280,7 @@ export default function AssessmentShell() {
       {/* Item content */}
       <div className="max-w-2xl mx-auto px-4 py-8">
         {currentItem && (
-          <div className="mb-4 text-xs text-[#637486]">
+          <div className="mb-4 text-xs text-[var(--text-faint)]">
             Question {currentItemIndex + 1} of {currentItems.length}
             {currentItem.item_code && (
               <span className="ml-2 font-mono opacity-50">{currentItem.item_code}</span>
@@ -302,7 +302,7 @@ export default function AssessmentShell() {
             variant="outline"
             onClick={goToPrevItem}
             disabled={currentItemIndex === 0}
-            className="border-[#2DB4A5]/30 text-[#2DB4A5] hover:text-[#1A2332] hover:bg-[#2DB4A5]/10"
+            className="border-[#2DB4A5]/30 text-[#2DB4A5] hover:text-[var(--text-primary)] hover:bg-[#2DB4A5]/10"
           >
             Previous
           </Button>

@@ -138,6 +138,120 @@
     --nr-pressed-deep:
         inset -6px -6px 12px rgba(var(--nr-sh-light), 0.9),
         inset 6px 6px 12px rgba(var(--nr-sh-dark), 0.45);
+
+    /* ---- Semantic theme tokens (used by hex→var migration) ---- */
+    --text-primary:    #1A2332;
+    --text-secondary:  #334457;
+    --text-muted:      #4E5E72;
+    --text-faint:      #637486;
+    --text-mute2:      #7A8A9A;
+    --surface-base:    #EDF1F4;
+    --surface-sunken:  #E3E8EC;
+    --surface-raised:  #F4F7F9;
+    --surface-elevated:#FFFFFF;
+    --divider:         #D5DCE3;
+    --divider-strong:  #C7D0D9;
+    --divider-hard:    #B9C4CF;
+}
+
+/* ================================================================
+   DARK MODE — neumorphic deep slate
+   Flipped via html.dark class (see hooks/useTheme.js + main.jsx)
+   ================================================================ */
+
+html.dark {
+    /* shadcn tokens */
+    --background:         #12161E;
+    --foreground:         #F0F4F8;
+    --card:               #1A1F2B;
+    --card-foreground:    #F0F4F8;
+    --popover:            #1A1F2B;
+    --popover-foreground: #F0F4F8;
+    --primary:            #4DD4C5;
+    --primary-foreground: #0A0D13;
+    --secondary:          #1A1F2B;
+    --secondary-foreground: #F0F4F8;
+    --muted:              #252B38;
+    --muted-foreground:   #8A95A4;
+    --accent:             #1A3836;
+    --accent-foreground:  #7AE1D7;
+    --destructive:        #E86B6B;
+    --border:             rgba(255, 255, 255, 0.08);
+    --input:              #1A1F2B;
+    --ring:               #4DD4C5;
+
+    --chart-1: #4DD4C5;
+    --chart-2: #7AE1D7;
+    --chart-3: #A7EFE9;
+    --chart-4: #2DB4A5;
+    --chart-5: #FFC857;
+
+    /* sidebar */
+    --sidebar:                    #0B0E14;
+    --sidebar-foreground:         #F0F4F8;
+    --sidebar-primary:            #4DD4C5;
+    --sidebar-primary-foreground: #0A0D13;
+    --sidebar-accent:             #1A3836;
+    --sidebar-accent-foreground:  #7AE1D7;
+    --sidebar-border:             rgba(255, 255, 255, 0.06);
+    --sidebar-ring:               #4DD4C5;
+
+    /* semantic tokens (used by hex→var literals in pages) */
+    --text-primary:    #F0F4F8;
+    --text-secondary:  #C4CDD9;
+    --text-muted:      #8A95A4;
+    --text-faint:      #6E7988;
+    --text-mute2:      #4A5564;
+    --surface-base:    #12161E;
+    --surface-sunken:  #0B0E14;
+    --surface-raised:  #1A1F2B;
+    --surface-elevated:#252B38;
+    --divider:         rgba(255, 255, 255, 0.09);
+    --divider-strong:  rgba(255, 255, 255, 0.14);
+    --divider-hard:    rgba(255, 255, 255, 0.20);
+
+    /* neumorphic palette — dark */
+    --nr-bg:           #12161E;
+    --nr-fg:           #F0F4F8;
+    --nr-fg-2:         #C4CDD9;
+    --nr-fg-muted:     #8A95A4;
+    --nr-fg-faint:     #6E7988;
+    --nr-fg-mute2:     #4A5564;
+    --nr-primary:      #4DD4C5;
+    --nr-primary-dark: #2DB4A5;
+    --nr-primary-deep: #7AE1D7;
+    --nr-primary-soft: #1A3836;
+    --nr-high:         #4ED39C;
+    --nr-moderate:     #FFC857;
+    --nr-low:          #E86B6B;
+
+    /* neumorphic shadow compositions — dark
+       Light highlight is a subtle white tint; dark shadow is pure black. */
+    --nr-raised-xs:
+        -2px -2px 4px rgba(255, 255, 255, 0.03),
+        2px 2px 4px rgba(0, 0, 0, 0.5);
+    --nr-raised-sm:
+        -3px -3px 6px rgba(255, 255, 255, 0.035),
+        3px 3px 6px rgba(0, 0, 0, 0.55);
+    --nr-raised:
+        -6px -6px 14px rgba(255, 255, 255, 0.04),
+        6px 6px 14px rgba(0, 0, 0, 0.6);
+    --nr-raised-lg:
+        -10px -10px 24px rgba(255, 255, 255, 0.045),
+        10px 10px 24px rgba(0, 0, 0, 0.65);
+    --nr-pressed-sm:
+        inset -2px -2px 5px rgba(255, 255, 255, 0.025),
+        inset 2px 2px 5px rgba(0, 0, 0, 0.5);
+    --nr-pressed:
+        inset -4px -4px 8px rgba(255, 255, 255, 0.03),
+        inset 4px 4px 8px rgba(0, 0, 0, 0.55);
+    --nr-pressed-deep:
+        inset -6px -6px 12px rgba(255, 255, 255, 0.035),
+        inset 6px 6px 12px rgba(0, 0, 0, 0.6);
+}
+
+html.dark {
+    color-scheme: dark;
 }
 
 html {

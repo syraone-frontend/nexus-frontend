@@ -9,13 +9,13 @@ import { Button } from '@/components/ui/button';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 
 const GOLD = '#2DB4A5';
-const CARD_BG = '#EDF1F4';
+const CARD_BG = 'var(--surface-base)';
 
 const STATUS_STYLES = {
   completed: { bg: 'bg-emerald-400/10', text: 'text-emerald-400', border: 'border-emerald-400/20', dot: 'bg-emerald-400' },
   in_progress: { bg: 'bg-amber-400/10', text: 'text-amber-400', border: 'border-amber-400/20', dot: 'bg-amber-400' },
   paused: { bg: 'bg-orange-400/10', text: 'text-orange-400', border: 'border-orange-400/20', dot: 'bg-orange-400' },
-  not_started: { bg: 'bg-slate-400/10', text: 'text-[#637486]', border: 'border-slate-400/20', dot: 'bg-slate-400' },
+  not_started: { bg: 'bg-slate-400/10', text: 'text-[var(--text-faint)]', border: 'border-slate-400/20', dot: 'bg-slate-400' },
 };
 
 function StatusPill({ status }) {
@@ -171,8 +171,8 @@ export default function AssessmentManagement() {
         <div className="absolute -top-20 -left-20 w-64 h-64 rounded-full blur-[100px] pointer-events-none" style={{ backgroundColor: `${GOLD}12` }} />
         <div className="relative">
           <p className="text-xs uppercase tracking-[0.3em] mb-2" style={{ color: GOLD }}>Administration</p>
-          <h1 className="text-3xl font-bold text-[#1A2332] tracking-tight">Assessment Management</h1>
-          <p className="text-sm text-[#637486] mt-2">Browse assessments, view candidate progress, manage reports</p>
+          <h1 className="text-3xl font-bold text-[var(--text-primary)] tracking-tight">Assessment Management</h1>
+          <p className="text-sm text-[var(--text-faint)] mt-2">Browse assessments, view candidate progress, manage reports</p>
         </div>
       </div>
 
@@ -184,8 +184,8 @@ export default function AssessmentManagement() {
           { label: 'In Progress', value: stats.in_progress, color: '#fbbf24' },
           { label: 'Pending', value: stats.pending, color: '#94a3b8' },
         ].map(stat => (
-          <div key={stat.label} className="rounded-lg p-4 border border-[#E3E8EC]" style={{ backgroundColor: CARD_BG }}>
-            <p className="text-[10px] uppercase tracking-widest text-[#4E5E72]">{stat.label}</p>
+          <div key={stat.label} className="rounded-lg p-4 border border-[var(--divider)]" style={{ backgroundColor: CARD_BG }}>
+            <p className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">{stat.label}</p>
             <p className="text-2xl font-bold font-mono mt-1" style={{ color: stat.color }}>{stat.value}</p>
           </div>
         ))}
@@ -193,11 +193,11 @@ export default function AssessmentManagement() {
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex rounded-lg border border-[#E3E8EC] overflow-hidden">
+        <div className="flex rounded-lg border border-[var(--divider)] overflow-hidden">
           {['all', 'completed', 'in_progress', 'paused', 'not_started'].map(f => (
             <button key={f} onClick={() => setFilter(f)}
               className={`px-3 py-1.5 text-xs font-medium capitalize transition-colors ${
-                filter === f ? 'text-[#1A2332]' : 'text-[#4E5E72] hover:text-[#637486]'
+                filter === f ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)] hover:text-[var(--text-faint)]'
               }`}
               style={filter === f ? { backgroundColor: GOLD + '20', color: GOLD } : {}}>
               {f.replace('_', ' ')}
@@ -209,9 +209,9 @@ export default function AssessmentManagement() {
           placeholder="Search by name, email, or session ID..."
           value={search}
           onChange={e => setSearch(e.target.value)}
-          className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-[#E3E8EC] bg-[#EDF1F4] text-sm text-[#1A2332] placeholder:text-[#4E5E72] focus:border-[#2DB4A5]/30 focus:outline-none"
+          className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-[var(--divider)] bg-[var(--surface-base)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#2DB4A5]/30 focus:outline-none"
         />
-        <span className="text-xs text-[#4E5E72]">{filtered.length} results</span>
+        <span className="text-xs text-[var(--text-muted)]">{filtered.length} results</span>
       </div>
 
       {/* Session List */}
@@ -223,14 +223,14 @@ export default function AssessmentManagement() {
           const isLoadingReports = loadingReports[session.id];
 
           return (
-            <div key={session.id} className="rounded-lg border border-[#E3E8EC] overflow-hidden" style={{ backgroundColor: CARD_BG }}>
+            <div key={session.id} className="rounded-lg border border-[var(--divider)] overflow-hidden" style={{ backgroundColor: CARD_BG }}>
               {/* Session Row */}
               <button
                 onClick={() => toggleExpand(session.id)}
                 className="w-full flex items-center gap-4 p-4 text-left hover:bg-transparent transition-colors"
               >
                 {/* Expand arrow */}
-                <svg className={`w-4 h-4 text-[#4E5E72] transition-transform ${isExpanded ? 'rotate-90' : ''}`}
+                <svg className={`w-4 h-4 text-[var(--text-muted)] transition-transform ${isExpanded ? 'rotate-90' : ''}`}
                   fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
@@ -242,14 +242,14 @@ export default function AssessmentManagement() {
                       {(user?.full_name || '?')[0].toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#1A2332] truncate">{user?.full_name || 'Unknown User'}</p>
-                      <p className="text-xs text-[#4E5E72] truncate">{user?.email || session.user_id.slice(0, 8)}</p>
+                      <p className="text-sm font-medium text-[var(--text-primary)] truncate">{user?.full_name || 'Unknown User'}</p>
+                      <p className="text-xs text-[var(--text-muted)] truncate">{user?.email || session.user_id.slice(0, 8)}</p>
                     </div>
                   </div>
                 </div>
 
                 {/* Use case */}
-                <span className="hidden md:inline-flex px-2 py-0.5 rounded text-[10px] font-medium border border-[#E3E8EC] text-[#637486]">
+                <span className="hidden md:inline-flex px-2 py-0.5 rounded text-[10px] font-medium border border-[var(--divider)] text-[var(--text-faint)]">
                   {session.use_case === 'developmental' ? 'Developmental' : 'Hiring Support'}
                 </span>
 
@@ -261,38 +261,38 @@ export default function AssessmentManagement() {
                       backgroundColor: session.status === 'completed' ? '#34d399' : GOLD
                     }} />
                   </div>
-                  <span className="text-[10px] font-mono text-[#4E5E72]">{Math.round((session.completion_ratio || 0) * 100)}%</span>
+                  <span className="text-[10px] font-mono text-[var(--text-muted)]">{Math.round((session.completion_ratio || 0) * 100)}%</span>
                 </div>
 
                 {/* Status */}
                 <StatusPill status={session.status} />
 
                 {/* Time */}
-                <span className="hidden lg:inline text-xs text-[#4E5E72] w-16 text-right">
+                <span className="hidden lg:inline text-xs text-[var(--text-muted)] w-16 text-right">
                   {timeAgo(session.last_activity || session.completed_at || session.started_at)}
                 </span>
               </button>
 
               {/* Expanded Detail */}
               {isExpanded && (
-                <div className="border-t border-[#E3E8EC] bg-[#E3E8EC] px-6 py-5 space-y-4" style={{ boxShadow: 'var(--nr-pressed)' }}>
+                <div className="border-t border-[var(--divider)] bg-[var(--surface-sunken)] px-6 py-5 space-y-4" style={{ boxShadow: 'var(--nr-pressed)' }}>
                   {/* Session details */}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
                     <div>
-                      <p className="text-[#4E5E72] uppercase tracking-wider mb-1">Session ID</p>
-                      <p className="font-mono text-[#637486]">{session.id.slice(0, 12)}...</p>
+                      <p className="text-[var(--text-muted)] uppercase tracking-wider mb-1">Session ID</p>
+                      <p className="font-mono text-[var(--text-faint)]">{session.id.slice(0, 12)}...</p>
                     </div>
                     <div>
-                      <p className="text-[#4E5E72] uppercase tracking-wider mb-1">Items</p>
-                      <p className="text-[#1A2332]">{session.answered_items} / {session.total_items}</p>
+                      <p className="text-[var(--text-muted)] uppercase tracking-wider mb-1">Items</p>
+                      <p className="text-[var(--text-primary)]">{session.answered_items} / {session.total_items}</p>
                     </div>
                     <div>
-                      <p className="text-[#4E5E72] uppercase tracking-wider mb-1">Condition</p>
-                      <p className="text-[#1A2332]">Module Order {session.counterbalance_condition}</p>
+                      <p className="text-[var(--text-muted)] uppercase tracking-wider mb-1">Condition</p>
+                      <p className="text-[var(--text-primary)]">Module Order {session.counterbalance_condition}</p>
                     </div>
                     <div>
-                      <p className="text-[#4E5E72] uppercase tracking-wider mb-1">Completed</p>
-                      <p className="text-[#1A2332]">{session.completed_at ? new Date(session.completed_at).toLocaleString() : '—'}</p>
+                      <p className="text-[var(--text-muted)] uppercase tracking-wider mb-1">Completed</p>
+                      <p className="text-[var(--text-primary)]">{session.completed_at ? new Date(session.completed_at).toLocaleString() : '—'}</p>
                     </div>
                   </div>
 
@@ -301,28 +301,28 @@ export default function AssessmentManagement() {
                     <p className="text-[10px] uppercase tracking-[0.2em] font-semibold mb-3" style={{ color: GOLD }}>Reports</p>
 
                     {isLoadingReports && (
-                      <p className="text-xs text-[#4E5E72] animate-pulse">Loading reports...</p>
+                      <p className="text-xs text-[var(--text-muted)] animate-pulse">Loading reports...</p>
                     )}
 
                     {!isLoadingReports && sessionReports.length === 0 && session.status === 'completed' && (
                       <div className="flex items-center gap-3">
-                        <p className="text-xs text-[#4E5E72]">No reports generated yet.</p>
+                        <p className="text-xs text-[var(--text-muted)]">No reports generated yet.</p>
                         <Button size="sm" onClick={() => handleGenerateReport(session.id)}
                           disabled={generatingReport === session.id}
-                          className="text-xs" style={{ backgroundColor: GOLD, color: '#EDF1F4' }}>
+                          className="text-xs" style={{ backgroundColor: GOLD, color: 'var(--surface-base)' }}>
                           {generatingReport === session.id ? 'Generating...' : 'Generate Reports'}
                         </Button>
                       </div>
                     )}
 
                     {!isLoadingReports && sessionReports.length === 0 && session.status !== 'completed' && (
-                      <p className="text-xs text-[#4E5E72]">Assessment not yet completed — reports will be available after completion and scoring.</p>
+                      <p className="text-xs text-[var(--text-muted)]">Assessment not yet completed — reports will be available after completion and scoring.</p>
                     )}
 
                     {sessionReports.length > 0 && (
                       <div className="space-y-2">
                         {sessionReports.map(report => (
-                          <div key={report.id} className="flex items-center justify-between p-3 rounded-lg border border-[#E3E8EC] bg-[#EDF1F4]">
+                          <div key={report.id} className="flex items-center justify-between p-3 rounded-lg border border-[var(--divider)] bg-[var(--surface-base)]">
                             <div className="flex items-center gap-3">
                               <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: GOLD + '15' }}>
                                 <svg className="w-4 h-4" style={{ color: GOLD }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -330,15 +330,15 @@ export default function AssessmentManagement() {
                                 </svg>
                               </div>
                               <div>
-                                <p className="text-sm font-medium text-[#1A2332] capitalize">{report.audience_type} Report</p>
-                                <p className="text-[10px] text-[#4E5E72]">
+                                <p className="text-sm font-medium text-[var(--text-primary)] capitalize">{report.audience_type} Report</p>
+                                <p className="text-[10px] text-[var(--text-muted)]">
                                   {report.validity_state} · {report.generated_at ? new Date(report.generated_at).toLocaleString() : ''}
                                 </p>
                               </div>
                             </div>
                             <div className="flex items-center gap-2">
                               <Button size="sm" variant="outline"
-                                className="text-xs border-[#D5DCE3] text-[#637486] hover:text-[#1A2332]"
+                                className="text-xs border-[var(--divider)] text-[var(--text-faint)] hover:text-[var(--text-primary)]"
                                 onClick={() => navigate(`/reports/${session.id}/${report.audience_type}`)}>
                                 View
                               </Button>
@@ -359,7 +359,7 @@ export default function AssessmentManagement() {
                       <div className="mt-3 flex gap-2">
                         <Button size="sm" onClick={() => handleTriggerScoring(session.id)}
                           disabled={scoringSession === session.id}
-                          className="text-xs" style={{ backgroundColor: GOLD, color: '#EDF1F4' }}>
+                          className="text-xs" style={{ backgroundColor: GOLD, color: 'var(--surface-base)' }}>
                           {scoringSession === session.id ? 'Scoring & Generating...' : 'Score & Generate Reports'}
                         </Button>
                       </div>
@@ -373,7 +373,7 @@ export default function AssessmentManagement() {
 
         {filtered.length === 0 && (
           <div className="text-center py-12">
-            <p className="text-sm text-[#4E5E72]">No assessments match your filters.</p>
+            <p className="text-sm text-[var(--text-muted)]">No assessments match your filters.</p>
           </div>
         )}
       </div>

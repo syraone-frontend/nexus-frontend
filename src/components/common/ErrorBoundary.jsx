@@ -38,9 +38,9 @@ export default class ErrorBoundary extends Component {
       <div
         role="alert"
         className="min-h-screen flex items-center justify-center px-6"
-        style={{ backgroundColor: '#EDF1F4' }}
+        style={{ backgroundColor: 'var(--surface-base)' }}
       >
-        <div className="max-w-md w-full rounded-xl border border-[#E3E8EC] bg-transparent p-8 text-center">
+        <div className="max-w-md w-full rounded-xl border border-[var(--divider)] bg-transparent p-8 text-center">
           <div
             aria-hidden="true"
             className="mx-auto mb-5 flex size-12 items-center justify-center rounded-full border border-rose-400/20 bg-rose-400/10"
@@ -51,15 +51,15 @@ export default class ErrorBoundary extends Component {
               <line x1="12" y1="16" x2="12.01" y2="16" />
             </svg>
           </div>
-          <h1 className="text-sm font-semibold tracking-wide text-[#334457] mb-2">
+          <h1 className="text-sm font-semibold tracking-wide text-[var(--text-secondary)] mb-2">
             Something went wrong
           </h1>
-          <p className="text-xs text-[#637486] mb-6 break-words">{message}</p>
+          <p className="text-xs text-[var(--text-faint)] mb-6 break-words">{message}</p>
           <div className="flex items-center justify-center gap-2">
             <button
               type="button"
               onClick={this.handleReset}
-              className="px-3 py-1.5 rounded-md text-[11px] font-medium text-[#334457] border border-[#E3E8EC] hover:bg-transparent transition-colors"
+              className="px-3 py-1.5 rounded-md text-[11px] font-medium text-[var(--text-secondary)] border border-[var(--divider)] hover:bg-transparent transition-colors"
             >
               Try again
             </button>

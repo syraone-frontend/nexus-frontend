@@ -61,21 +61,21 @@ export default function QCDashboard() {
     <div className="space-y-8 max-w-5xl">
       <PageHeader title="QC Review" subtitle="Inspect governance state, QC flags, and dimension output resolution for a scoring session." glowColor="amber" />
 
-      <Card className="bg-transparent border-[#E3E8EC]">
+      <Card className="bg-transparent border-[var(--divider)]">
         <CardHeader>
-          <CardTitle className="text-[#1A2332]">Load Governance</CardTitle>
+          <CardTitle className="text-[var(--text-primary)]">Load Governance</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-end gap-3">
             <div className="flex-1 max-w-md space-y-1.5">
-              <Label htmlFor="gov-session-id" className="text-[#4E5E72]">Session ID</Label>
+              <Label htmlFor="gov-session-id" className="text-[var(--text-muted)]">Session ID</Label>
               <Input
                 id="gov-session-id"
                 placeholder="Enter session UUID..."
                 value={sessionId}
                 onChange={(e) => setSessionId(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleLoad()}
-                className="bg-transparent border-[#E3E8EC] text-[#1A2332] placeholder:text-[#7A8A9A]"
+                className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
               />
             </div>
             <Button
@@ -103,25 +103,25 @@ export default function QCDashboard() {
       {governance && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Card className="bg-transparent border-[#E3E8EC]">
+            <Card className="bg-transparent border-[var(--divider)]">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-[#637486] uppercase tracking-wide">
+                <CardTitle className="text-sm font-medium text-[var(--text-faint)] uppercase tracking-wide">
                   Session Validity
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="flex items-center gap-3">
                   <ValidityBadge state={governance.validity_state} />
-                  <span className="text-sm text-[#637486] font-mono">
+                  <span className="text-sm text-[var(--text-faint)] font-mono">
                     {governance.validity_state}
                   </span>
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="bg-transparent border-[#E3E8EC]">
+            <Card className="bg-transparent border-[var(--divider)]">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-[#637486] uppercase tracking-wide">
+                <CardTitle className="text-sm font-medium text-[var(--text-faint)] uppercase tracking-wide">
                   QC Flag Count
                 </CardTitle>
               </CardHeader>
@@ -138,7 +138,7 @@ export default function QCDashboard() {
                   >
                     {governance.qc_flag_count ?? 0}
                   </span>
-                  <span className="text-sm text-[#637486]">
+                  <span className="text-sm text-[var(--text-faint)]">
                     {governance.qc_flag_count === 1 ? 'flag' : 'flags'} detected
                   </span>
                 </div>
@@ -146,18 +146,18 @@ export default function QCDashboard() {
             </Card>
           </div>
 
-          <Card className="bg-transparent border-[#E3E8EC]">
+          <Card className="bg-transparent border-[var(--divider)]">
             <CardHeader>
-              <CardTitle className="text-[#1A2332]">Dimension Governance</CardTitle>
+              <CardTitle className="text-[var(--text-primary)]">Dimension Governance</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               <div className="rounded-b-lg overflow-auto">
                 <Table>
                   <TableHeader>
-                    <TableRow className="bg-transparent border-[#E3E8EC]">
-                      <TableHead className="pl-6 text-[#4E5E72]">Dimension ID</TableHead>
-                      <TableHead className="text-[#4E5E72]">RQ Level</TableHead>
-                      <TableHead className="text-[#4E5E72]">Output State</TableHead>
+                    <TableRow className="bg-transparent border-[var(--divider)]">
+                      <TableHead className="pl-6 text-[var(--text-muted)]">Dimension ID</TableHead>
+                      <TableHead className="text-[var(--text-muted)]">RQ Level</TableHead>
+                      <TableHead className="text-[var(--text-muted)]">Output State</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -165,7 +165,7 @@ export default function QCDashboard() {
                       rows.map(({ dimId, rqLevel, outputState }) => (
                         <TableRow
                           key={dimId}
-                          className={`border-[#E3E8EC] transition-colors ${
+                          className={`border-[var(--divider)] transition-colors ${
                             outputState === 'BLOCKED'
                               ? 'bg-rose-400/5'
                               : outputState === 'VISIBLE_WITH_CAUTION' || outputState === 'DOWNGRADED'
@@ -173,7 +173,7 @@ export default function QCDashboard() {
                               : 'hover:bg-purple-500/10'
                           }`}
                         >
-                          <TableCell className="pl-6 font-mono text-sm font-medium text-[#334457]">
+                          <TableCell className="pl-6 font-mono text-sm font-medium text-[var(--text-secondary)]">
                             {dimId}
                           </TableCell>
                           <TableCell>
@@ -186,7 +186,7 @@ export default function QCDashboard() {
                       ))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={3} className="text-center py-8 text-[#637486]">
+                        <TableCell colSpan={3} className="text-center py-8 text-[var(--text-faint)]">
                           No dimension data available.
                         </TableCell>
                       </TableRow>

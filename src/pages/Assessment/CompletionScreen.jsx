@@ -60,7 +60,7 @@ export default function CompletionScreen({ sessionId }) {
 
   return (
     <div className="max-w-lg mx-auto py-16 text-center px-4">
-      <div className="bg-[#EDF1F4] border border-[#E3E8EC] rounded-lg p-8 space-y-6">
+      <div className="bg-[var(--surface-base)] border border-[var(--divider)] rounded-lg p-8 space-y-6">
         {/* Success icon */}
         <div className="mx-auto w-16 h-16 rounded-full bg-emerald-400/10 flex items-center justify-center">
           <svg className="w-8 h-8 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -68,9 +68,9 @@ export default function CompletionScreen({ sessionId }) {
           </svg>
         </div>
 
-        <h2 className="text-xl font-bold text-[#1A2332]">Assessment Complete</h2>
+        <h2 className="text-xl font-bold text-[var(--text-primary)]">Assessment Complete</h2>
 
-        <p className="text-sm text-[#637486]">
+        <p className="text-sm text-[var(--text-faint)]">
           Thank you for completing the assessment. Your responses have been submitted and scored successfully.
         </p>
 
@@ -120,7 +120,7 @@ export default function CompletionScreen({ sessionId }) {
 
         {!checking && !reportReady && (
           <div className="py-2">
-            <p className="text-sm text-[#637486]">
+            <p className="text-sm text-[var(--text-faint)]">
               Your report is being processed. You can view it from your Reports page once it's available.
             </p>
           </div>
@@ -130,7 +130,7 @@ export default function CompletionScreen({ sessionId }) {
           <Button
             onClick={() => navigate('/dashboard')}
             variant="outline"
-            className="border-[#D5DCE3] text-[#637486] hover:text-[#1A2332]"
+            className="border-[var(--divider)] text-[var(--text-faint)] hover:text-[var(--text-primary)]"
           >
             Return to Dashboard
           </Button>

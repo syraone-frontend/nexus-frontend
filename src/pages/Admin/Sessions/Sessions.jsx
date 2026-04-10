@@ -73,7 +73,7 @@ export default function Sessions() {
           size="sm"
           onClick={loadSessions}
           disabled={loading}
-          className="border-[#D5DCE3] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent"
+          className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent"
         >
           {loading ? 'Loading...' : 'Refresh'}
         </Button>
@@ -90,17 +90,17 @@ export default function Sessions() {
         </div>
       )}
 
-      <div className="rounded-xl bg-transparent border border-[#E3E8EC] overflow-hidden">
+      <div className="rounded-xl bg-transparent border border-[var(--divider)] overflow-hidden">
         <Table>
           <TableHeader>
-            <TableRow className="border-[#E3E8EC] hover:bg-transparent">
-              <TableHead className="text-[#637486]">Session ID</TableHead>
-              <TableHead className="text-[#637486]">Use Case</TableHead>
-              <TableHead className="text-[#637486]">Status</TableHead>
-              <TableHead className="text-[#637486]">Completion</TableHead>
-              <TableHead className="text-[#637486]">CB Condition</TableHead>
-              <TableHead className="text-[#637486]">Created</TableHead>
-              <TableHead className="text-[#637486] text-right">Actions</TableHead>
+            <TableRow className="border-[var(--divider)] hover:bg-transparent">
+              <TableHead className="text-[var(--text-faint)]">Session ID</TableHead>
+              <TableHead className="text-[var(--text-faint)]">Use Case</TableHead>
+              <TableHead className="text-[var(--text-faint)]">Status</TableHead>
+              <TableHead className="text-[var(--text-faint)]">Completion</TableHead>
+              <TableHead className="text-[var(--text-faint)]">CB Condition</TableHead>
+              <TableHead className="text-[var(--text-faint)]">Created</TableHead>
+              <TableHead className="text-[var(--text-faint)] text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -118,11 +118,11 @@ export default function Sessions() {
               </TableRow>
             ) : (
               sessions.map((s) => (
-                <TableRow key={s.id} className="border-[#E3E8EC] hover:bg-transparent">
-                  <TableCell className="font-mono text-xs text-[#4E5E72]">
+                <TableRow key={s.id} className="border-[var(--divider)] hover:bg-transparent">
+                  <TableCell className="font-mono text-xs text-[var(--text-muted)]">
                     {truncateId(s.id)}
                   </TableCell>
-                  <TableCell className="text-sm text-[#334457]">
+                  <TableCell className="text-sm text-[var(--text-secondary)]">
                     {s.use_case}
                   </TableCell>
                   <TableCell>
@@ -136,15 +136,15 @@ export default function Sessions() {
                           style={{ width: `${(s.completion_ratio || 0) * 100}%` }}
                         />
                       </div>
-                      <span className="text-xs text-[#637486]">
+                      <span className="text-xs text-[var(--text-faint)]">
                         {Math.round((s.completion_ratio || 0) * 100)}%
                       </span>
                     </div>
                   </TableCell>
-                  <TableCell className="text-xs text-[#4E5E72] font-mono">
+                  <TableCell className="text-xs text-[var(--text-muted)] font-mono">
                     {s.counterbalance_condition || '—'}
                   </TableCell>
-                  <TableCell className="text-xs text-[#637486]">
+                  <TableCell className="text-xs text-[var(--text-faint)]">
                     {formatDate(s.started_at)}
                   </TableCell>
                   <TableCell className="text-right">
@@ -163,7 +163,7 @@ export default function Sessions() {
                             variant="ghost"
                             size="sm"
                             onClick={() => navigate(`/admin/qc`)}
-                            className="text-xs text-[#637486] hover:text-[#1A2332] hover:bg-transparent h-7 px-2"
+                            className="text-xs text-[var(--text-faint)] hover:text-[var(--text-primary)] hover:bg-transparent h-7 px-2"
                           >
                             QC
                           </Button>

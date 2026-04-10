@@ -82,8 +82,8 @@ function AnimatedCounter({ target, duration = 1000, prefix = '', suffix = '' }) 
 function DarkTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-[#EDF1F4]/95 border border-[#D5DCE3] rounded-xl px-4 py-3 shadow-2xl backdrop-blur-xl">
-      <p className="text-xs text-[#637486] mb-1">{label}</p>
+    <div className="bg-[var(--surface-base)]/95 border border-[var(--divider)] rounded-xl px-4 py-3 shadow-2xl backdrop-blur-xl">
+      <p className="text-xs text-[var(--text-faint)] mb-1">{label}</p>
       {payload.map((p, i) => (
         <p key={i} className="text-sm font-bold" style={{ color: p.color || '#2DB4A5', fontFamily: 'var(--font-mono)' }}>
           {p.value}
@@ -119,7 +119,7 @@ function PlatformKpi({ label, value, trend, accent }) {
     >
       <div
         className="text-[9.5px] font-mono uppercase tracking-widest"
-        style={{ color: '#637486', letterSpacing: '0.16em' }}
+        style={{ color: 'var(--text-faint)', letterSpacing: '0.16em' }}
       >
         {label}
       </div>
@@ -129,13 +129,13 @@ function PlatformKpi({ label, value, trend, accent }) {
           fontWeight: 700,
           lineHeight: 1,
           marginTop: 8,
-          color: '#1A2332',
+          color: 'var(--text-primary)',
           fontFamily: 'var(--font-mono)',
         }}
       >
         {value}
       </div>
-      <div className="text-[10px] text-[#7A8A9A] mt-2">{trend}</div>
+      <div className="text-[10px] text-[var(--text-mute2)] mt-2">{trend}</div>
     </div>
   );
 }
@@ -158,7 +158,7 @@ function DistributionDonut({ title, data, palette, labelMap = {} }) {
           minHeight: 200,
           display: 'grid',
           placeItems: 'center',
-          color: '#7A8A9A',
+          color: 'var(--text-mute2)',
           fontSize: 12,
         }}
       >
@@ -177,7 +177,7 @@ function DistributionDonut({ title, data, palette, labelMap = {} }) {
     >
       <div
         className="text-[10px] font-mono uppercase tracking-widest mb-3"
-        style={{ color: '#4E5E72', letterSpacing: '0.16em' }}
+        style={{ color: 'var(--text-muted)', letterSpacing: '0.16em' }}
       >
         {title}
       </div>
@@ -209,14 +209,14 @@ function DistributionDonut({ title, data, palette, labelMap = {} }) {
                   flexShrink: 0,
                 }}
               />
-              <span className="flex-1 text-[#334457] capitalize truncate">{e.name}</span>
+              <span className="flex-1 text-[var(--text-secondary)] capitalize truncate">{e.name}</span>
               <span
-                className="font-mono font-semibold text-[#1A2332]"
+                className="font-mono font-semibold text-[var(--text-primary)]"
                 style={{ fontVariantNumeric: 'tabular-nums' }}
               >
                 {e.value}
               </span>
-              <span className="text-[#7A8A9A] text-[10px] font-mono">
+              <span className="text-[var(--text-mute2)] text-[10px] font-mono">
                 {Math.round((e.value / total) * 100)}%
               </span>
             </div>
@@ -234,12 +234,12 @@ function RoleBar({ role, count, percentage }) {
     manager: '#1A968A',
     governance: '#D29333',
     assessor: '#7AE1D7',
-    candidate: '#637486',
+    candidate: 'var(--text-faint)',
   };
-  const color = colors[role] || '#637486';
+  const color = colors[role] || 'var(--text-faint)';
   return (
     <div className="flex items-center gap-3">
-      <div className="w-24 text-xs text-[#334457] font-medium capitalize">{role}</div>
+      <div className="w-24 text-xs text-[var(--text-secondary)] font-medium capitalize">{role}</div>
       <div
         style={{
           flex: 1,
@@ -263,12 +263,12 @@ function RoleBar({ role, count, percentage }) {
         />
       </div>
       <div
-        className="w-12 text-right font-mono font-semibold text-xs text-[#1A2332]"
+        className="w-12 text-right font-mono font-semibold text-xs text-[var(--text-primary)]"
         style={{ fontVariantNumeric: 'tabular-nums' }}
       >
         {count}
       </div>
-      <div className="w-10 text-right text-[10px] text-[#7A8A9A] font-mono">
+      <div className="w-10 text-right text-[10px] text-[var(--text-mute2)] font-mono">
         {percentage.toFixed(0)}%
       </div>
     </div>
@@ -289,23 +289,23 @@ function QualityBlock({ title, data, palette }) {
     >
       <div
         className="text-[10px] font-mono uppercase tracking-widest mb-3"
-        style={{ color: '#4E5E72', letterSpacing: '0.16em' }}
+        style={{ color: 'var(--text-muted)', letterSpacing: '0.16em' }}
       >
         {title}
       </div>
       {total === 0 ? (
-        <div className="text-xs text-[#7A8A9A] py-4">No signal</div>
+        <div className="text-xs text-[var(--text-mute2)] py-4">No signal</div>
       ) : (
         <div className="space-y-3">
           {entries.map(([key, value]) => {
             const pct = (value / total) * 100;
-            const color = palette[key] || '#637486';
+            const color = palette[key] || 'var(--text-faint)';
             return (
               <div key={key}>
                 <div className="flex items-center justify-between mb-1 text-xs">
-                  <span className="font-mono text-[#334457]">{key}</span>
+                  <span className="font-mono text-[var(--text-secondary)]">{key}</span>
                   <span
-                    className="font-mono font-semibold text-[#1A2332]"
+                    className="font-mono font-semibold text-[var(--text-primary)]"
                     style={{ fontVariantNumeric: 'tabular-nums' }}
                   >
                     {value}
@@ -613,11 +613,11 @@ export default function Dashboard() {
 
         <div className="relative flex items-end justify-between">
           <div>
-            <p className="text-xs text-[#637486] uppercase tracking-[0.3em] mb-2">Command Center</p>
-            <h1 className="text-3xl font-bold text-[#1A2332] tracking-tight">
+            <p className="text-xs text-[var(--text-faint)] uppercase tracking-[0.3em] mb-2">Command Center</p>
+            <h1 className="text-3xl font-bold text-[var(--text-primary)] tracking-tight">
               Welcome back, <span className="text-[#2DB4A5]">{user?.full_name}</span>
             </h1>
-            <p className="text-sm text-[#637486] mt-2">Nexus Assessment Platform — Neural Intelligence Dashboard</p>
+            <p className="text-sm text-[var(--text-faint)] mt-2">Nexus Assessment Platform — Neural Intelligence Dashboard</p>
           </div>
           <div className="flex items-center gap-4">
             <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full border ${systemHealth === 'ok' ? 'bg-emerald-400/10 border-emerald-400/20' : systemHealth === 'error' ? 'bg-rose-400/10 border-rose-400/20' : 'bg-[#2DB4A5]/10 border-[#2DB4A5]/20'}`}>
@@ -626,7 +626,7 @@ export default function Dashboard() {
                 {systemHealth === 'ok' ? 'All Systems Operational' : systemHealth === 'error' ? 'System Issue Detected' : 'Checking...'}
               </span>
             </div>
-            <span className="text-xs text-[#7A8A9A] font-mono">v0.1.0</span>
+            <span className="text-xs text-[var(--text-mute2)] font-mono">v0.1.0</span>
           </div>
         </div>
       </div>
@@ -640,18 +640,18 @@ export default function Dashboard() {
           return (
             <div
               key={stat.label}
-              className="bg-[#EDF1F4] border border-[#E3E8EC] rounded-lg p-6 group cursor-default animate-fade-in relative hover:border-[#2DB4A5]/20 hover:bg-[#EDF1F4]/80"
+              className="bg-[var(--surface-base)] border border-[var(--divider)] rounded-lg p-6 group cursor-default animate-fade-in relative hover:border-[#2DB4A5]/20 hover:bg-[var(--surface-base)]/80"
               style={{ animationDelay: `${(i + 1) * 80}ms` }}
             >
               <div className="absolute left-0 top-0 bottom-0 w-[3px] rounded-r-full"
                    style={{background: `linear-gradient(180deg, ${accent.color1}, transparent)`}} />
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-xs text-[#637486] uppercase tracking-[0.2em] font-medium">{stat.label}</p>
-                  <p className="text-4xl font-bold mt-3 text-[#1A2332]">
+                  <p className="text-xs text-[var(--text-faint)] uppercase tracking-[0.2em] font-medium">{stat.label}</p>
+                  <p className="text-4xl font-bold mt-3 text-[var(--text-primary)]">
                     {stat.isPercent ? <span style={{ fontFamily: 'var(--font-mono)' }}>{stat.value}</span> : <AnimatedCounter target={typeof stat.value === 'number' ? stat.value : 0} />}
                   </p>
-                  <p className="text-sm text-[#637486] mt-2">{stat.subtitle}</p>
+                  <p className="text-sm text-[var(--text-faint)] mt-2">{stat.subtitle}</p>
                 </div>
                 <div className="w-10 h-10 rounded-xl bg-transparent flex items-center justify-center text-[#2DB4A5]/40 group-hover:text-[#2DB4A5]/70 transition-colors">
                   {stat.icon}
@@ -701,7 +701,7 @@ export default function Dashboard() {
               <DistributionDonut
                 title="Validity Distribution"
                 data={platform.reports.by_validity}
-                palette={['#2DA87B', '#D29333', '#C94D49', '#637486']}
+                palette={['#2DA87B', '#D29333', '#C94D49', 'var(--text-faint)']}
               />
               <DistributionDonut
                 title="Release Decision"
@@ -750,7 +750,7 @@ export default function Dashboard() {
             </div>
 
             <div>
-              <div className="text-[10px] font-mono uppercase tracking-widest text-[#637486] mb-3">
+              <div className="text-[10px] font-mono uppercase tracking-widest text-[var(--text-faint)] mb-3">
                 Distribution by Role
               </div>
               <div className="space-y-2">
@@ -778,7 +778,7 @@ export default function Dashboard() {
                   MV_CLEAN: '#2DA87B',
                   MV_CAUTION: '#D29333',
                   MV_HIGH: '#C94D49',
-                  MV_UNRESOLVED: '#637486',
+                  MV_UNRESOLVED: 'var(--text-faint)',
                 }}
               />
               <QualityBlock
@@ -789,7 +789,7 @@ export default function Dashboard() {
                   'RQ-1': '#4DD4C5',
                   'RQ-2': '#D29333',
                   'RQ-3': '#C94D49',
-                  'RQ-4': '#637486',
+                  'RQ-4': 'var(--text-faint)',
                 }}
               />
               <div
@@ -806,7 +806,7 @@ export default function Dashboard() {
               >
                 <div
                   className="text-[10px] font-mono uppercase tracking-widest mb-2"
-                  style={{ color: '#4E5E72' }}
+                  style={{ color: 'var(--text-muted)' }}
                 >
                   Avg Standard Error
                 </div>
@@ -814,14 +814,14 @@ export default function Dashboard() {
                   style={{
                     fontSize: 48,
                     fontWeight: 700,
-                    color: '#1A2332',
+                    color: 'var(--text-primary)',
                     fontFamily: 'var(--font-mono)',
                     lineHeight: 1,
                   }}
                 >
                   {platform.quality.avg_standard_error ?? '—'}
                 </div>
-                <div className="text-xs text-[#637486] mt-2 text-center">
+                <div className="text-xs text-[var(--text-faint)] mt-2 text-center">
                   across {Object.values(platform.quality.mv_flags).reduce((a, b) => a + b, 0)} dimension scores
                 </div>
                 <div
@@ -866,7 +866,7 @@ export default function Dashboard() {
             </AreaChart>
           </ResponsiveContainer>
         ) : (
-          <p className="text-sm text-[#637486] py-8 text-center">No session data available</p>
+          <p className="text-sm text-[var(--text-faint)] py-8 text-center">No session data available</p>
         )}
       </div>
 
@@ -880,8 +880,8 @@ export default function Dashboard() {
               {domainPerformance.map((d) => (
                 <div key={d.domain} className="group">
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs text-[#4E5E72] group-hover:text-[#334457] transition-colors">{d.domain}</span>
-                    <span className="text-xs font-mono text-[#637486] group-hover:text-[#4E5E72] transition-colors">{d.score}%</span>
+                    <span className="text-xs text-[var(--text-muted)] group-hover:text-[var(--text-secondary)] transition-colors">{d.domain}</span>
+                    <span className="text-xs font-mono text-[var(--text-faint)] group-hover:text-[var(--text-muted)] transition-colors">{d.score}%</span>
                   </div>
                   <div className="h-2.5 rounded-full bg-transparent overflow-hidden">
                     <div
@@ -895,7 +895,7 @@ export default function Dashboard() {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-[#637486] py-8 text-center">No scored sessions yet</p>
+            <p className="text-sm text-[var(--text-faint)] py-8 text-center">No scored sessions yet</p>
           )}
         </div>
 
@@ -927,14 +927,14 @@ export default function Dashboard() {
                 {confidenceData.map((d) => (
                   <div key={d.name} className="flex items-center gap-3">
                     <span className="w-2.5 h-2.5 rounded-full flex-shrink-0 animate-glow-pulse" style={{ backgroundColor: d.color, color: d.color }} />
-                    <span className="text-xs text-[#4E5E72] flex-1">{d.name}</span>
-                    <span className="text-sm font-bold text-[#334457] font-mono">{d.value}%</span>
+                    <span className="text-xs text-[var(--text-muted)] flex-1">{d.name}</span>
+                    <span className="text-sm font-bold text-[var(--text-secondary)] font-mono">{d.value}%</span>
                   </div>
                 ))}
               </div>
             </div>
           ) : (
-            <p className="text-sm text-[#637486] py-8 text-center">No confidence data available</p>
+            <p className="text-sm text-[var(--text-faint)] py-8 text-center">No confidence data available</p>
           )}
         </div>
       </div>
@@ -947,10 +947,10 @@ export default function Dashboard() {
           {qcHealthData ? (
             <div className="space-y-3">
               {qcHealthData.map((item) => (
-                <div key={item.type} className="flex items-center justify-between py-2 border-b border-[#E3E8EC] last:border-0">
+                <div key={item.type} className="flex items-center justify-between py-2 border-b border-[var(--divider)] last:border-0">
                   <div className="flex items-center gap-3">
                     <span className="w-2 h-2 rounded-full animate-glow-pulse" style={{ backgroundColor: item.color, color: item.color }} />
-                    <span className="text-sm text-[#4E5E72]">{item.type}</span>
+                    <span className="text-sm text-[var(--text-muted)]">{item.type}</span>
                   </div>
                   <span className="text-sm font-bold font-mono" style={{ color: item.color }}>
                     {item.count}
@@ -959,7 +959,7 @@ export default function Dashboard() {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-[#637486] py-4 text-center">No QC flags recorded</p>
+            <p className="text-sm text-[var(--text-faint)] py-4 text-center">No QC flags recorded</p>
           )}
         </div>
 
@@ -976,13 +976,13 @@ export default function Dashboard() {
               <a
                 key={action.label}
                 href={action.path}
-                className="group/action flex items-center justify-between p-3 rounded-xl border border-[#E3E8EC] bg-transparent hover:bg-transparent hover:border-[#2DB4A5]/30 hover:shadow-[0_4px_20px_rgba(45,180,165,0.18)] transition-all duration-300"
+                className="group/action flex items-center justify-between p-3 rounded-xl border border-[var(--divider)] bg-transparent hover:bg-transparent hover:border-[#2DB4A5]/30 hover:shadow-[0_4px_20px_rgba(45,180,165,0.18)] transition-all duration-300"
               >
                 <div>
-                  <p className="text-sm font-medium text-[#334457] group-hover/action:text-[#2DB4A5] transition-colors">{action.label}</p>
-                  <p className="text-xs text-[#637486] mt-0.5">{action.desc}</p>
+                  <p className="text-sm font-medium text-[var(--text-secondary)] group-hover/action:text-[#2DB4A5] transition-colors">{action.label}</p>
+                  <p className="text-xs text-[var(--text-faint)] mt-0.5">{action.desc}</p>
                 </div>
-                <span className="text-[#7A8A9A] group-hover/action:text-[#2DB4A5] group-hover/action:translate-x-1 transition-all duration-300">&rarr;</span>
+                <span className="text-[var(--text-mute2)] group-hover/action:text-[#2DB4A5] group-hover/action:translate-x-1 transition-all duration-300">&rarr;</span>
               </a>
             ))}
           </div>
@@ -995,20 +995,20 @@ export default function Dashboard() {
         {recentActivity ? (
           <div className="space-y-0">
             {recentActivity.map((item, i) => (
-              <div key={i} className="flex items-center gap-4 py-3 border-b border-[#E3E8EC] last:border-0">
+              <div key={i} className="flex items-center gap-4 py-3 border-b border-[var(--divider)] last:border-0">
                 <span className="relative flex-shrink-0">
                   <span className="w-2.5 h-2.5 rounded-full block animate-glow-pulse" style={{ backgroundColor: item.color, color: item.color }} />
                 </span>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm text-[#334457] truncate">{item.text}</p>
-                  <p className="text-xs text-[#637486]">{item.detail}</p>
+                  <p className="text-sm text-[var(--text-secondary)] truncate">{item.text}</p>
+                  <p className="text-xs text-[var(--text-faint)]">{item.detail}</p>
                 </div>
-                <span className="text-xs text-[#7A8A9A] flex-shrink-0 font-mono">{item.time}</span>
+                <span className="text-xs text-[var(--text-mute2)] flex-shrink-0 font-mono">{item.time}</span>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-sm text-[#637486] py-4 text-center">No recent activity</p>
+          <p className="text-sm text-[var(--text-faint)] py-4 text-center">No recent activity</p>
         )}
       </div>
 
@@ -1031,7 +1031,7 @@ export default function Dashboard() {
                   ? 'bg-[#2DB4A5] shadow-[0_0_8px_rgba(45,180,165,0.5)]'
                   : 'bg-[#1A968A] shadow-[0_0_8px_rgba(26,150,138,0.5)]'
               }`} />
-              <span className="text-xs text-[#637486] whitespace-nowrap">{stage.name}</span>
+              <span className="text-xs text-[var(--text-faint)] whitespace-nowrap">{stage.name}</span>
             </div>
           ))}
         </div>
@@ -1086,17 +1086,17 @@ export default function Dashboard() {
           <SectionHeader>Active Blueprints</SectionHeader>
           <div className="space-y-3">
             {blueprintSummary.map((bp) => (
-              <div key={bp.status} className="flex items-center justify-between py-2 border-b border-[#E3E8EC] last:border-0">
+              <div key={bp.status} className="flex items-center justify-between py-2 border-b border-[var(--divider)] last:border-0">
                 <div className="flex items-center gap-3">
                   <span className="w-2 h-2 rounded-full animate-glow-pulse" style={{ backgroundColor: bp.color, color: bp.color }} />
-                  <span className="text-sm text-[#4E5E72]">{bp.status}</span>
+                  <span className="text-sm text-[var(--text-muted)]">{bp.status}</span>
                 </div>
                 <span className="text-sm font-bold font-mono" style={{ color: bp.color }}>{bp.count}</span>
               </div>
             ))}
-            <div className="pt-2 border-t border-[#E3E8EC]">
+            <div className="pt-2 border-t border-[var(--divider)]">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-[#637486]">Total Blueprints</span>
+                <span className="text-sm text-[var(--text-faint)]">Total Blueprints</span>
                 <span className="text-lg font-bold font-mono text-[#2DB4A5]">
                   {blueprintSummary.reduce((a, b) => a + b.count, 0)}
                 </span>
@@ -1115,10 +1115,10 @@ export default function Dashboard() {
               <div className="w-2.5 h-2.5 rounded-full animate-glow-pulse"
                    style={{color: sys.color, backgroundColor: sys.color}} />
               <div className="flex-1">
-                <p className="text-sm font-medium text-[#4E5E72]">{sys.name}</p>
-                <p className="text-xs text-[#637486]">{sys.note || sys.status}</p>
+                <p className="text-sm font-medium text-[var(--text-muted)]">{sys.name}</p>
+                <p className="text-xs text-[var(--text-faint)]">{sys.note || sys.status}</p>
               </div>
-              <span className="text-xs font-mono text-[#7A8A9A]">{sys.status}</span>
+              <span className="text-xs font-mono text-[var(--text-mute2)]">{sys.status}</span>
             </div>
           ))}
         </div>
@@ -1130,16 +1130,16 @@ export default function Dashboard() {
           <SectionHeader>Dimension Heatmap</SectionHeader>
           {[...new Set(dimensionHeatmap.map(d => d.domain))].map((domain) => (
             <div key={domain} className="mb-5 last:mb-0">
-              <p className="text-xs text-[#4E5E72] mb-2">{domain}</p>
+              <p className="text-xs text-[var(--text-muted)] mb-2">{domain}</p>
               <div className="grid grid-cols-6 gap-2">
                 {dimensionHeatmap.filter(d => d.domain === domain).map((dim) => (
                   <div
                     key={dim.id}
-                    className="group relative rounded-lg p-3 border border-[#E3E8EC] hover:border-[#C7D0D9] transition-all duration-300 cursor-default"
+                    className="group relative rounded-lg p-3 border border-[var(--divider)] hover:border-[var(--divider-strong)] transition-all duration-300 cursor-default"
                     style={{background: `rgba(45, 180, 165, ${dim.score > 0 ? ((dim.score - 1) / 4 * 0.3) : 0})`}}
                   >
-                    <p className="text-xs text-[#637486] group-hover:text-[#4E5E72] transition-colors">{dim.label}</p>
-                    <p className="text-lg font-mono font-bold text-[#334457] group-hover:text-[#1A2332] transition-colors mt-0.5">{dim.score}</p>
+                    <p className="text-xs text-[var(--text-faint)] group-hover:text-[var(--text-muted)] transition-colors">{dim.label}</p>
+                    <p className="text-lg font-mono font-bold text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors mt-0.5">{dim.score}</p>
                     <div className="absolute inset-0 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
                          style={{boxShadow: `inset 0 0 20px rgba(45, 180, 165, ${dim.score > 0 ? ((dim.score - 1) / 4 * 0.15) : 0})`}} />
                   </div>
@@ -1157,7 +1157,7 @@ export default function Dashboard() {
           <div className="space-y-3">
             {funnelData.map((step, i) => (
               <div key={step.stage} className="flex items-center gap-4">
-                <span className="text-xs text-[#637486] w-20 text-right">{step.stage}</span>
+                <span className="text-xs text-[var(--text-faint)] w-20 text-right">{step.stage}</span>
                 <div className="flex-1 h-3 rounded-full bg-transparent overflow-hidden">
                   <div
                     className="h-full rounded-full relative overflow-hidden transition-all duration-1000"
@@ -1170,7 +1170,7 @@ export default function Dashboard() {
                     <div className="absolute inset-0 animate-shimmer" />
                   </div>
                 </div>
-                <span className="text-xs font-mono text-[#637486] w-10">{step.pct}%</span>
+                <span className="text-xs font-mono text-[var(--text-faint)] w-10">{step.pct}%</span>
               </div>
             ))}
           </div>

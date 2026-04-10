@@ -23,11 +23,11 @@ export default function CognitiveMCQItem({ item, value, onChange }) {
                 className={`w-full flex items-center gap-3 rounded-lg border-2 px-4 py-3 text-left text-sm transition-all cursor-pointer
                   ${isSelected
                     ? 'border-cyan-400/40 bg-cyan-400/10 text-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.1)]'
-                    : 'border-[#E3E8EC] hover:border-cyan-400/30 hover:bg-transparent text-[#334457]'
+                    : 'border-[var(--divider)] hover:border-cyan-400/30 hover:bg-transparent text-[var(--text-secondary)]'
                   }`}
               >
                 <span className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold
-                  ${isSelected ? 'bg-cyan-400 text-black' : 'bg-transparent text-[#637486]'}`}>
+                  ${isSelected ? 'bg-cyan-400 text-black' : 'bg-transparent text-[var(--text-faint)]'}`}>
                   {opt.key}
                 </span>
                 <span className="leading-relaxed">{opt.text}</span>

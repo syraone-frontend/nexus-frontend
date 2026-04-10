@@ -52,26 +52,26 @@ export default function ItemBankUpload() {
     <div className="space-y-6">
       <PageHeader title="Upload Item Bank" subtitle="Import CSV item banks for assessment form assembly." glowColor="cyan" />
 
-      <Card className="bg-transparent border-[#E3E8EC]">
+      <Card className="bg-transparent border-[var(--divider)]">
         <CardHeader>
-          <CardTitle className="text-[#1A2332]">Upload CSV</CardTitle>
+          <CardTitle className="text-[var(--text-primary)]">Upload CSV</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleUpload} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="bankName" className="text-[#4E5E72]">Bank Name</Label>
+              <Label htmlFor="bankName" className="text-[var(--text-muted)]">Bank Name</Label>
               <Input
                 id="bankName"
                 value={bankName}
                 onChange={(e) => setBankName(e.target.value)}
                 placeholder="e.g., Nexus Master Bank v1.0"
                 required
-                className="bg-transparent border-[#E3E8EC] text-[#1A2332] placeholder:text-[#7A8A9A]"
+                className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
               />
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[#4E5E72]">CSV File</Label>
+              <Label className="text-[var(--text-muted)]">CSV File</Label>
               <div
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -82,21 +82,21 @@ export default function ItemBankUpload() {
                 className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-all duration-200 ${
                   dragOver
                     ? 'border-cyan-400/50 bg-cyan-400/5'
-                    : 'border-[#D5DCE3] hover:border-[#C7D0D9]'
+                    : 'border-[var(--divider)] hover:border-[var(--divider-strong)]'
                 }`}
                 onClick={() => document.getElementById('fileInput').click()}
               >
                 {file ? (
-                  <p className="text-sm text-[#334457]">
+                  <p className="text-sm text-[var(--text-secondary)]">
                     Selected: <span className="font-medium text-cyan-400">{file.name}</span>{' '}
                     ({(file.size / 1024).toFixed(1)} KB)
                   </p>
                 ) : (
                   <div>
-                    <p className="text-sm text-[#637486]">
+                    <p className="text-sm text-[var(--text-faint)]">
                       Drag & drop a CSV file here, or click to browse
                     </p>
-                    <p className="text-xs text-[#7A8A9A] mt-1">
+                    <p className="text-xs text-[var(--text-mute2)] mt-1">
                       Only .csv files are accepted
                     </p>
                   </div>
@@ -132,31 +132,31 @@ export default function ItemBankUpload() {
 
       {result && (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card className="bg-transparent border-[#E3E8EC] hover:border-[#D5DCE3] transition-all duration-200">
+          <Card className="bg-transparent border-[var(--divider)] hover:border-[var(--divider)] transition-all duration-200">
             <CardContent className="pt-6">
-              <p className="text-sm text-[#637486]">Total Items</p>
-              <p className="text-2xl font-bold text-[#1A2332]">{result.total_items}</p>
+              <p className="text-sm text-[var(--text-faint)]">Total Items</p>
+              <p className="text-2xl font-bold text-[var(--text-primary)]">{result.total_items}</p>
             </CardContent>
           </Card>
-          <Card className="bg-transparent border-[#E3E8EC] hover:border-[#D5DCE3] transition-all duration-200">
+          <Card className="bg-transparent border-[var(--divider)] hover:border-[var(--divider)] transition-all duration-200">
             <CardContent className="pt-6">
-              <p className="text-sm text-[#637486]">Valid Items</p>
+              <p className="text-sm text-[var(--text-faint)]">Valid Items</p>
               <p className="text-2xl font-bold text-emerald-400">
                 {result.valid_items}
               </p>
             </CardContent>
           </Card>
-          <Card className="bg-transparent border-[#E3E8EC] hover:border-[#D5DCE3] transition-all duration-200">
+          <Card className="bg-transparent border-[var(--divider)] hover:border-[var(--divider)] transition-all duration-200">
             <CardContent className="pt-6">
-              <p className="text-sm text-[#637486]">Rejected</p>
+              <p className="text-sm text-[var(--text-faint)]">Rejected</p>
               <p className="text-2xl font-bold text-rose-400">
                 {result.rejected_items}
               </p>
             </CardContent>
           </Card>
-          <Card className="bg-transparent border-[#E3E8EC] hover:border-[#D5DCE3] transition-all duration-200">
+          <Card className="bg-transparent border-[var(--divider)] hover:border-[var(--divider)] transition-all duration-200">
             <CardContent className="pt-6">
-              <p className="text-sm text-[#637486]">DIF Flagged</p>
+              <p className="text-sm text-[var(--text-faint)]">DIF Flagged</p>
               <p className="text-2xl font-bold text-amber-400">
                 {result.dif_flagged_items}
               </p>
@@ -166,7 +166,7 @@ export default function ItemBankUpload() {
       )}
 
       {result?.errors?.length > 0 && (
-        <Card className="bg-transparent border-[#E3E8EC]">
+        <Card className="bg-transparent border-[var(--divider)]">
           <CardHeader>
             <CardTitle className="text-rose-400">Errors</CardTitle>
           </CardHeader>
@@ -181,7 +181,7 @@ export default function ItemBankUpload() {
       )}
 
       {result?.warnings?.length > 0 && (
-        <Card className="bg-transparent border-[#E3E8EC]">
+        <Card className="bg-transparent border-[var(--divider)]">
           <CardHeader>
             <CardTitle className="text-amber-400">
               Warnings (DIF Items)

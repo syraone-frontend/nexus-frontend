@@ -54,10 +54,10 @@ export default function Settings() {
       <PageHeader title="Platform Settings" subtitle="Platform configuration, health status, and documentation links." glowColor="amber" />
 
       {/* Platform Health */}
-      <Card className="bg-transparent border-[#E3E8EC]">
-        <CardHeader className="border-b border-[#E3E8EC] flex flex-row items-center justify-between">
-          <CardTitle className="text-[#1A2332] flex items-center gap-2">
-            <span className="text-[#637486]">&#9672;</span>
+      <Card className="bg-transparent border-[var(--divider)]">
+        <CardHeader className="border-b border-[var(--divider)] flex flex-row items-center justify-between">
+          <CardTitle className="text-[var(--text-primary)] flex items-center gap-2">
+            <span className="text-[var(--text-faint)]">&#9672;</span>
             Platform Health
           </CardTitle>
           <Button
@@ -65,7 +65,7 @@ export default function Settings() {
             size="sm"
             onClick={checkHealth}
             disabled={healthLoading}
-            className="border-[#D5DCE3] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent"
+            className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent"
           >
             {healthLoading ? 'Checking...' : 'Refresh'}
           </Button>
@@ -79,27 +79,27 @@ export default function Settings() {
           ) : healthLoading ? (
             <div className="flex items-center gap-3">
               <div className="w-3 h-3 rounded-full bg-amber-400 animate-pulse" />
-              <span className="text-sm text-[#637486]">Checking platform health...</span>
+              <span className="text-sm text-[var(--text-faint)]">Checking platform health...</span>
             </div>
           ) : health ? (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
               <div>
-                <p className="text-xs text-[#637486] uppercase tracking-wider mb-1">API Status</p>
+                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">API Status</p>
                 <div className="flex items-center gap-2">
                   <span className={`w-2 h-2 rounded-full ${health.status === 'healthy' || health.status === 'ok' ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]' : 'bg-rose-400 shadow-[0_0_6px_rgba(251,113,133,0.6)]'}`} />
-                  <span className="text-sm text-[#334457] capitalize">{health.status || 'Unknown'}</span>
+                  <span className="text-sm text-[var(--text-secondary)] capitalize">{health.status || 'Unknown'}</span>
                 </div>
               </div>
               <div>
-                <p className="text-xs text-[#637486] uppercase tracking-wider mb-1">Database</p>
+                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">Database</p>
                 <div className="flex items-center gap-2">
                   <span className={`w-2 h-2 rounded-full ${health.database === 'connected' || health.db_status === 'ok' ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]' : 'bg-amber-400'}`} />
-                  <span className="text-sm text-[#334457] capitalize">{health.database || health.db_status || 'N/A'}</span>
+                  <span className="text-sm text-[var(--text-secondary)] capitalize">{health.database || health.db_status || 'N/A'}</span>
                 </div>
               </div>
               <div>
-                <p className="text-xs text-[#637486] uppercase tracking-wider mb-1">Version</p>
-                <span className="text-sm font-mono text-[#4E5E72]">{health.version || health.api_version || 'V1'}</span>
+                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">Version</p>
+                <span className="text-sm font-mono text-[var(--text-muted)]">{health.version || health.api_version || 'V1'}</span>
               </div>
             </div>
           ) : null}
@@ -107,17 +107,17 @@ export default function Settings() {
       </Card>
 
       {/* V1 Configuration */}
-      <Card className="bg-transparent border-[#E3E8EC]">
-        <CardHeader className="border-b border-[#E3E8EC]">
-          <CardTitle className="text-[#1A2332] flex items-center gap-2">
-            <span className="text-[#637486]">&#9881;</span>
+      <Card className="bg-transparent border-[var(--divider)]">
+        <CardHeader className="border-b border-[var(--divider)]">
+          <CardTitle className="text-[var(--text-primary)] flex items-center gap-2">
+            <span className="text-[var(--text-faint)]">&#9881;</span>
             V1 Configuration
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-6 space-y-6">
           {/* Active Domains */}
           <div>
-            <p className="text-xs text-[#637486] uppercase tracking-wider mb-3">Assessment Domains</p>
+            <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-3">Assessment Domains</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {ACTIVE_DOMAINS.map((d) => (
                 <div
@@ -125,20 +125,20 @@ export default function Settings() {
                   className={`rounded-lg border p-3 transition-all ${
                     d.status === 'active'
                       ? 'border-emerald-400/20 bg-emerald-400/5'
-                      : 'border-[#E3E8EC] bg-transparent opacity-50'
+                      : 'border-[var(--divider)] bg-transparent opacity-50'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-[#334457]">{d.id}</span>
+                    <span className="text-sm font-medium text-[var(--text-secondary)]">{d.id}</span>
                     <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${
                       d.status === 'active'
                         ? 'bg-emerald-400/10 text-emerald-400'
-                        : 'bg-transparent text-[#637486]'
+                        : 'bg-transparent text-[var(--text-faint)]'
                     }`}>
                       {d.status === 'active' ? 'Active' : 'Phase 2'}
                     </span>
                   </div>
-                  <p className="text-xs text-[#637486] mt-1">{d.label}</p>
+                  <p className="text-xs text-[var(--text-faint)] mt-1">{d.label}</p>
                 </div>
               ))}
             </div>
@@ -148,12 +148,12 @@ export default function Settings() {
 
           {/* Use Cases */}
           <div>
-            <p className="text-xs text-[#637486] uppercase tracking-wider mb-3">Supported Use Cases</p>
+            <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-3">Supported Use Cases</p>
             <div className="flex flex-wrap gap-2">
               {USE_CASES.map((uc) => (
                 <span
                   key={uc}
-                  className="inline-flex items-center rounded-lg border border-[#E3E8EC] bg-transparent px-3 py-1.5 text-xs text-[#4E5E72] capitalize"
+                  className="inline-flex items-center rounded-lg border border-[var(--divider)] bg-transparent px-3 py-1.5 text-xs text-[var(--text-muted)] capitalize"
                 >
                   {uc.replace(/_/g, ' ')}
                 </span>
@@ -165,23 +165,23 @@ export default function Settings() {
 
           {/* Governance */}
           <div>
-            <p className="text-xs text-[#637486] uppercase tracking-wider mb-3">Governance Rules</p>
+            <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-3">Governance Rules</p>
             <div className="space-y-2">
-              <div className="flex items-center justify-between py-2 border-b border-[#E3E8EC]">
-                <span className="text-sm text-[#637486]">Minimum Completion Ratio</span>
-                <span className="text-sm font-mono text-[#4E5E72]">70%</span>
+              <div className="flex items-center justify-between py-2 border-b border-[var(--divider)]">
+                <span className="text-sm text-[var(--text-faint)]">Minimum Completion Ratio</span>
+                <span className="text-sm font-mono text-[var(--text-muted)]">70%</span>
               </div>
-              <div className="flex items-center justify-between py-2 border-b border-[#E3E8EC]">
-                <span className="text-sm text-[#637486]">Confidence Threshold</span>
-                <span className="text-sm font-mono text-[#4E5E72]">MODERATE</span>
+              <div className="flex items-center justify-between py-2 border-b border-[var(--divider)]">
+                <span className="text-sm text-[var(--text-faint)]">Confidence Threshold</span>
+                <span className="text-sm font-mono text-[var(--text-muted)]">MODERATE</span>
               </div>
-              <div className="flex items-center justify-between py-2 border-b border-[#E3E8EC]">
-                <span className="text-sm text-[#637486]">Missing Value Policy</span>
-                <span className="text-sm text-[#4E5E72]">Flag + Mean Imputation</span>
+              <div className="flex items-center justify-between py-2 border-b border-[var(--divider)]">
+                <span className="text-sm text-[var(--text-faint)]">Missing Value Policy</span>
+                <span className="text-sm text-[var(--text-muted)]">Flag + Mean Imputation</span>
               </div>
               <div className="flex items-center justify-between py-2">
-                <span className="text-sm text-[#637486]">Output State Resolution</span>
-                <span className="text-sm text-[#4E5E72]">4-level (FULL / CAUTION / DOWNGRADED / BLOCKED)</span>
+                <span className="text-sm text-[var(--text-faint)]">Output State Resolution</span>
+                <span className="text-sm text-[var(--text-muted)]">4-level (FULL / CAUTION / DOWNGRADED / BLOCKED)</span>
               </div>
             </div>
           </div>
@@ -189,45 +189,45 @@ export default function Settings() {
       </Card>
 
       {/* Data Retention */}
-      <Card className="bg-transparent border-[#E3E8EC]">
-        <CardHeader className="border-b border-[#E3E8EC]">
-          <CardTitle className="text-[#1A2332] flex items-center gap-2">
-            <span className="text-[#637486]">&#9641;</span>
+      <Card className="bg-transparent border-[var(--divider)]">
+        <CardHeader className="border-b border-[var(--divider)]">
+          <CardTitle className="text-[var(--text-primary)] flex items-center gap-2">
+            <span className="text-[var(--text-faint)]">&#9641;</span>
             Data Retention
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-6">
           <div className="space-y-2">
-            <div className="flex items-center justify-between py-2 border-b border-[#E3E8EC]">
-              <span className="text-sm text-[#637486]">Assessment Data</span>
-              <span className="text-sm text-[#4E5E72]">Retained indefinitely (V1)</span>
+            <div className="flex items-center justify-between py-2 border-b border-[var(--divider)]">
+              <span className="text-sm text-[var(--text-faint)]">Assessment Data</span>
+              <span className="text-sm text-[var(--text-muted)]">Retained indefinitely (V1)</span>
             </div>
-            <div className="flex items-center justify-between py-2 border-b border-[#E3E8EC]">
-              <span className="text-sm text-[#637486]">Scoring Runs</span>
-              <span className="text-sm text-[#4E5E72]">Full audit trail preserved</span>
+            <div className="flex items-center justify-between py-2 border-b border-[var(--divider)]">
+              <span className="text-sm text-[var(--text-faint)]">Scoring Runs</span>
+              <span className="text-sm text-[var(--text-muted)]">Full audit trail preserved</span>
             </div>
-            <div className="flex items-center justify-between py-2 border-b border-[#E3E8EC]">
-              <span className="text-sm text-[#637486]">Reports</span>
-              <span className="text-sm text-[#4E5E72]">Immutable once generated</span>
+            <div className="flex items-center justify-between py-2 border-b border-[var(--divider)]">
+              <span className="text-sm text-[var(--text-faint)]">Reports</span>
+              <span className="text-sm text-[var(--text-muted)]">Immutable once generated</span>
             </div>
             <div className="flex items-center justify-between py-2">
-              <span className="text-sm text-[#637486]">Session Tokens</span>
-              <span className="text-sm text-[#4E5E72]">24h expiry</span>
+              <span className="text-sm text-[var(--text-faint)]">Session Tokens</span>
+              <span className="text-sm text-[var(--text-muted)]">24h expiry</span>
             </div>
           </div>
         </CardContent>
       </Card>
 
       {/* API Documentation */}
-      <Card className="bg-transparent border-[#E3E8EC]">
-        <CardHeader className="border-b border-[#E3E8EC]">
-          <CardTitle className="text-[#1A2332] flex items-center gap-2">
-            <span className="text-[#637486]">&#9776;</span>
+      <Card className="bg-transparent border-[var(--divider)]">
+        <CardHeader className="border-b border-[var(--divider)]">
+          <CardTitle className="text-[var(--text-primary)] flex items-center gap-2">
+            <span className="text-[var(--text-faint)]">&#9776;</span>
             API Documentation
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-6">
-          <p className="text-sm text-[#637486] mb-4">
+          <p className="text-sm text-[var(--text-faint)] mb-4">
             The Nexus platform exposes a full REST API documented via OpenAPI/Swagger.
           </p>
           <div className="flex gap-3">
@@ -244,10 +244,10 @@ export default function Settings() {
               href="http://localhost:8000/redoc"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg border border-[#E3E8EC] bg-transparent px-4 py-2.5 text-sm text-[#4E5E72] hover:bg-transparent transition-colors"
+              className="inline-flex items-center gap-2 rounded-lg border border-[var(--divider)] bg-transparent px-4 py-2.5 text-sm text-[var(--text-muted)] hover:bg-transparent transition-colors"
             >
               ReDoc
-              <span className="text-[#637486]">&#8599;</span>
+              <span className="text-[var(--text-faint)]">&#8599;</span>
             </a>
           </div>
         </CardContent>

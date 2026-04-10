@@ -93,7 +93,7 @@ export default function AssessmentAgent() {
           <div style={{ gridColumn: 'span 2', marginTop: 8 }}>
             <button onClick={handleCreate} disabled={loading || !form.candidate_name || !form.role_title} style={{
               padding: '10px 28px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer',
-              background: GOLD, color: '#EDF1F4', border: 'none', opacity: loading || !form.candidate_name || !form.role_title ? 0.5 : 1,
+              background: GOLD, color: 'var(--surface-base)', border: 'none', opacity: loading || !form.candidate_name || !form.role_title ? 0.5 : 1,
             }}>{loading ? 'Creating Assessment...' : 'Generate Assessment'}</button>
           </div>
           {error && <div style={{ gridColumn: 'span 2', color: '#ef4444', fontSize: 13, padding: 12, background: 'rgba(239,68,68,0.1)', borderRadius: 8 }}>{error}</div>}
@@ -138,7 +138,7 @@ export default function AssessmentAgent() {
           <div style={{ display: 'flex', gap: 12 }}>
             <button onClick={handleAssign} disabled={assigning || assigned} style={{
               padding: '10px 28px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer',
-              background: GOLD, color: '#EDF1F4', border: 'none', opacity: assigning || assigned ? 0.5 : 1,
+              background: GOLD, color: 'var(--surface-base)', border: 'none', opacity: assigning || assigned ? 0.5 : 1,
             }}>{assigned ? `Assigned (Session: ${assigned.session_id.slice(0,8)}...)` : assigning ? 'Assigning...' : 'Approve & Assign to Candidate'}</button>
             <button onClick={() => { setResult(null); setAssigned(null); }} style={{ padding: '10px 28px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer', background: 'rgba(255,255,255,0.05)', color: '#94a3b8', border: '1px solid rgba(255,255,255,0.1)' }}>Regenerate</button>
             <button onClick={() => { setResult(null); setAssigned(null); setForm({ candidate_name: '', candidate_email: '', gender: 'male', age: '', role_title: '', job_level: 'all_levels', use_case: 'developmental', issue_tags: [], issue_free_text: '' }); }} style={{ padding: '10px 28px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer', background: 'rgba(255,255,255,0.05)', color: '#94a3b8', border: '1px solid rgba(255,255,255,0.1)' }}>New Assessment</button>

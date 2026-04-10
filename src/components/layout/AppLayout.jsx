@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
+import { useTheme } from '@/hooks/useTheme';
 
 // ══════════════════════════════════════════════════════════════════
 // Neumorphic chrome — light soft UI, teal accents
@@ -111,6 +112,112 @@ function LogoutIcon() {
       <path d="M6 14H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h3" strokeLinecap="round" />
       <path d="M11 11l3-3-3-3M14 8H6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
+  );
+}
+
+function SunIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+    </svg>
+  );
+}
+
+function MoonIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </svg>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════
+// Theme toggle — neumorphic pill with sun/moon crossfade
+// ══════════════════════════════════════════════════════════════════
+
+function ThemeToggle() {
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === 'dark';
+
+  return (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+      title={isDark ? 'Light mode' : 'Dark mode'}
+      style={{
+        position: 'relative',
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 8,
+        padding: '8px 6px',
+        width: 68,
+        height: 34,
+        borderRadius: 999,
+        background: 'var(--nr-bg)',
+        border: 'none',
+        cursor: 'pointer',
+        boxShadow: 'var(--nr-pressed-sm)',
+        transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+      }}
+    >
+      {/* Sliding pill */}
+      <span
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          top: 4,
+          left: isDark ? 38 : 4,
+          width: 26,
+          height: 26,
+          borderRadius: 999,
+          background: isDark
+            ? 'linear-gradient(135deg, #7AE1D7, #2DB4A5)'
+            : 'linear-gradient(135deg, #FFD166, #F5B544)',
+          boxShadow: isDark
+            ? '-2px -2px 4px rgba(255,255,255,0.04), 2px 2px 6px rgba(0,0,0,0.55), inset 1px 1px 2px rgba(255,255,255,0.25)'
+            : '-2px -2px 4px rgba(255,255,255,0.9), 2px 2px 6px rgba(183,198,215,0.5), inset 1px 1px 2px rgba(255,255,255,0.4)',
+          display: 'grid',
+          placeItems: 'center',
+          color: '#FFFFFF',
+          transition: 'left 0.35s cubic-bezier(0.16, 1, 0.3, 1), background 0.35s ease',
+          zIndex: 2,
+        }}
+      >
+        {isDark ? <MoonIcon /> : <SunIcon />}
+      </span>
+
+      {/* Background icons (faint, indicate the "off" state) */}
+      <span
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          left: 10,
+          top: 9,
+          color: 'var(--nr-fg-faint)',
+          opacity: isDark ? 0.5 : 0,
+          transition: 'opacity 0.3s',
+          pointerEvents: 'none',
+        }}
+      >
+        <SunIcon />
+      </span>
+      <span
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          right: 10,
+          top: 9,
+          color: 'var(--nr-fg-faint)',
+          opacity: isDark ? 0 : 0.5,
+          transition: 'opacity 0.3s',
+          pointerEvents: 'none',
+        }}
+      >
+        <MoonIcon />
+      </span>
+    </button>
   );
 }
 
@@ -753,6 +860,7 @@ export default function AppLayout() {
                 boxShadow: '0 0 0 3px rgba(77, 212, 197, 0.2), 0 0 8px var(--nr-primary)',
               }}
             />
+            <ThemeToggle />
           </div>
         </header>
 

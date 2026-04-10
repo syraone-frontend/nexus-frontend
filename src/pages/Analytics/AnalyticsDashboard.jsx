@@ -60,8 +60,8 @@ function AnimatedCounter({ target, duration = 1000, prefix = '', suffix = '' }) 
 function DarkTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-[#EDF1F4]/95 border border-[#D5DCE3] rounded-xl px-4 py-3 shadow-2xl backdrop-blur-xl">
-      <p className="text-xs text-[#637486] mb-1">{label}</p>
+    <div className="bg-[var(--surface-base)]/95 border border-[var(--divider)] rounded-xl px-4 py-3 shadow-2xl backdrop-blur-xl">
+      <p className="text-xs text-[var(--text-faint)] mb-1">{label}</p>
       {payload.map((p, i) => (
         <p key={i} className="text-sm font-bold" style={{ color: p.color || '#22d3ee', fontFamily: 'var(--font-mono)' }}>
           {p.name ? `${p.name}: ` : ''}{p.value}
@@ -76,7 +76,7 @@ function SectionHeader({ children, color = 'cyan-400' }) {
   return (
     <div className="flex items-center gap-3 mb-4">
       <div className={`w-1 h-5 rounded-full bg-gradient-to-b from-${color} to-${color}/0`} />
-      <h3 className="text-sm text-[#637486] uppercase tracking-[0.2em] font-medium">{children}</h3>
+      <h3 className="text-sm text-[var(--text-faint)] uppercase tracking-[0.2em] font-medium">{children}</h3>
       <div className="flex-1 h-px bg-gradient-to-r from-white/[0.06] to-transparent" />
     </div>
   );
@@ -92,7 +92,7 @@ function StatMini({ label, value, suffix = '', gradient = 'from-cyan-400 to-emer
       <div className="absolute left-0 top-0 bottom-0 w-[3px] rounded-r-full"
            style={{background: `linear-gradient(180deg, ${accentColor}, transparent)`}} />
       <div className="relative z-10">
-        <p className="text-xs text-[#637486] uppercase tracking-[0.2em] font-medium">{label}</p>
+        <p className="text-xs text-[var(--text-faint)] uppercase tracking-[0.2em] font-medium">{label}</p>
         <p className={`text-3xl font-bold mt-2 text-transparent bg-clip-text bg-gradient-to-r ${gradient}`}>
           {typeof value === 'number' ? <AnimatedCounter target={value} suffix={suffix} /> : <span style={{ fontFamily: 'var(--font-mono)' }}>{value}{suffix}</span>}
         </p>
@@ -267,7 +267,7 @@ export default function AnalyticsDashboard() {
       )}
 
       <Tabs defaultValue="overview" className="space-y-6">
-        <TabsList className="bg-transparent border border-[#E3E8EC] p-1 rounded-xl">
+        <TabsList className="bg-transparent border border-[var(--divider)] p-1 rounded-xl">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="items" onClick={loadItemStats}>Items</TabsTrigger>
           <TabsTrigger value="dimensions" onClick={loadDimensions}>Dimensions</TabsTrigger>
@@ -307,7 +307,7 @@ export default function AnalyticsDashboard() {
                   </AreaChart>
                 </ResponsiveContainer>
               ) : (
-                <p className="text-sm text-[#637486] py-16 text-center">No session data available</p>
+                <p className="text-sm text-[var(--text-faint)] py-16 text-center">No session data available</p>
               )}
             </div>
 
@@ -331,23 +331,23 @@ export default function AnalyticsDashboard() {
                       </PieChart>
                     </ResponsiveContainer>
                     <div className="absolute inset-0 flex items-center justify-center flex-col">
-                      <span className="text-2xl font-bold text-[#1A2332] font-mono">
+                      <span className="text-2xl font-bold text-[var(--text-primary)] font-mono">
                         {confidenceData.find(d => d.name === 'HIGH')?.value || 0}%
                       </span>
-                      <span className="text-xs text-[#637486] uppercase tracking-widest">High</span>
+                      <span className="text-xs text-[var(--text-faint)] uppercase tracking-widest">High</span>
                     </div>
                   </div>
                   <div className="flex gap-4 mt-4">
                     {confidenceData.map(d => (
                       <div key={d.name} className="flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full animate-glow-pulse" style={{ backgroundColor: d.color, color: d.color }} />
-                        <span className="text-xs text-[#637486]">{d.name}</span>
+                        <span className="text-xs text-[var(--text-faint)]">{d.name}</span>
                       </div>
                     ))}
                   </div>
                 </div>
               ) : (
-                <p className="text-sm text-[#637486] py-16 text-center">No confidence data available</p>
+                <p className="text-sm text-[var(--text-faint)] py-16 text-center">No confidence data available</p>
               )}
             </div>
           </div>
@@ -368,7 +368,7 @@ export default function AnalyticsDashboard() {
                 </ResponsiveContainer>
               </div>
             ) : (
-              <p className="text-sm text-[#637486] py-16 text-center">No dimension data available. Click the Dimensions tab to load data.</p>
+              <p className="text-sm text-[var(--text-faint)] py-16 text-center">No dimension data available. Click the Dimensions tab to load data.</p>
             )}
           </div>
         </TabsContent>
@@ -395,14 +395,14 @@ export default function AnalyticsDashboard() {
                     {methodDistData.map(d => (
                       <div key={d.name} className="flex items-center gap-2">
                         <span className="w-2.5 h-2.5 rounded-full animate-glow-pulse" style={{ backgroundColor: d.color, color: d.color }} />
-                        <span className="text-xs text-[#4E5E72]">{d.name}</span>
-                        <span className="text-xs font-bold text-[#334457] font-mono">{d.value}</span>
+                        <span className="text-xs text-[var(--text-muted)]">{d.name}</span>
+                        <span className="text-xs font-bold text-[var(--text-secondary)] font-mono">{d.value}</span>
                       </div>
                     ))}
                   </div>
                 </div>
               ) : (
-                <p className="text-sm text-[#637486] py-16 text-center">No item data available</p>
+                <p className="text-sm text-[var(--text-faint)] py-16 text-center">No item data available</p>
               )}
             </div>
 
@@ -424,14 +424,14 @@ export default function AnalyticsDashboard() {
                     {bankStateData.map(d => (
                       <div key={d.name} className="flex items-center gap-2">
                         <span className="w-2.5 h-2.5 rounded-full animate-glow-pulse" style={{ backgroundColor: d.color, color: d.color }} />
-                        <span className="text-xs text-[#4E5E72]">{d.name}</span>
-                        <span className="text-xs font-bold text-[#334457] font-mono">{d.value}</span>
+                        <span className="text-xs text-[var(--text-muted)]">{d.name}</span>
+                        <span className="text-xs font-bold text-[var(--text-secondary)] font-mono">{d.value}</span>
                       </div>
                     ))}
                   </div>
                 </div>
               ) : (
-                <p className="text-sm text-[#637486] py-16 text-center">No item data available</p>
+                <p className="text-sm text-[var(--text-faint)] py-16 text-center">No item data available</p>
               )}
             </div>
           </div>
@@ -445,7 +445,7 @@ export default function AnalyticsDashboard() {
                 placeholder="Search items..."
                 value={itemSearch}
                 onChange={e => setItemSearch(e.target.value)}
-                className="bg-transparent border border-[#E3E8EC] rounded-lg px-3 py-1.5 text-sm text-[#334457] placeholder:text-[#7A8A9A] focus:outline-none focus:border-cyan-400/30 w-56"
+                className="bg-transparent border border-[var(--divider)] rounded-lg px-3 py-1.5 text-sm text-[var(--text-secondary)] placeholder:text-[var(--text-mute2)] focus:outline-none focus:border-cyan-400/30 w-56"
               />
             </div>
             {itemStats === null ? (
@@ -453,12 +453,12 @@ export default function AnalyticsDashboard() {
                 Click to load item stats...
               </button>
             ) : filteredItems.length === 0 ? (
-              <p className="text-sm text-[#637486]">No items found.</p>
+              <p className="text-sm text-[var(--text-faint)]">No items found.</p>
             ) : (
-              <div className="overflow-auto max-h-[500px] rounded-xl border border-[#E3E8EC]">
+              <div className="overflow-auto max-h-[500px] rounded-xl border border-[var(--divider)]">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="bg-transparent border-b border-[#E3E8EC]">
+                    <tr className="bg-transparent border-b border-[var(--divider)]">
                       {[
                         { key: 'item_code', label: 'Code' },
                         { key: 'domain_id', label: 'Domain' },
@@ -471,29 +471,29 @@ export default function AnalyticsDashboard() {
                         <th
                           key={col.key}
                           onClick={() => toggleSort(col.key)}
-                          className="px-4 py-3 text-left text-xs text-[#637486] uppercase tracking-wider cursor-pointer hover:text-[#4E5E72] transition-colors"
+                          className="px-4 py-3 text-left text-xs text-[var(--text-faint)] uppercase tracking-wider cursor-pointer hover:text-[var(--text-muted)] transition-colors"
                         >
                           {col.label} {itemSort.key === col.key ? (itemSort.dir === 'asc' ? '\u2191' : '\u2193') : ''}
                         </th>
                       ))}
-                      <th className="px-4 py-3 text-left text-xs text-[#637486] uppercase tracking-wider">Status</th>
+                      <th className="px-4 py-3 text-left text-xs text-[var(--text-faint)] uppercase tracking-wider">Status</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredItems.map(item => (
-                      <tr key={item.item_code} className={`border-b border-[#E3E8EC] transition-colors ${item.dif_flagged ? 'bg-amber-400/5' : 'hover:bg-transparent'}`}>
-                        <td className="px-4 py-2.5 text-[#334457] font-mono">{item.item_code}</td>
-                        <td className="px-4 py-2.5 text-[#4E5E72]">{item.domain_id}</td>
-                        <td className="px-4 py-2.5 text-[#4E5E72]">{item.dimension_id}</td>
-                        <td className="px-4 py-2.5 text-[#4E5E72]">{item.method_family}</td>
-                        <td className="px-4 py-2.5 text-[#4E5E72] text-right font-mono">{item.response_count}</td>
-                        <td className="px-4 py-2.5 text-[#4E5E72] text-right font-mono">{item.mean_score ?? '-'}</td>
-                        <td className="px-4 py-2.5 text-[#4E5E72] text-right font-mono">{item.score_sd ?? '-'}</td>
+                      <tr key={item.item_code} className={`border-b border-[var(--divider)] transition-colors ${item.dif_flagged ? 'bg-amber-400/5' : 'hover:bg-transparent'}`}>
+                        <td className="px-4 py-2.5 text-[var(--text-secondary)] font-mono">{item.item_code}</td>
+                        <td className="px-4 py-2.5 text-[var(--text-muted)]">{item.domain_id}</td>
+                        <td className="px-4 py-2.5 text-[var(--text-muted)]">{item.dimension_id}</td>
+                        <td className="px-4 py-2.5 text-[var(--text-muted)]">{item.method_family}</td>
+                        <td className="px-4 py-2.5 text-[var(--text-muted)] text-right font-mono">{item.response_count}</td>
+                        <td className="px-4 py-2.5 text-[var(--text-muted)] text-right font-mono">{item.mean_score ?? '-'}</td>
+                        <td className="px-4 py-2.5 text-[var(--text-muted)] text-right font-mono">{item.score_sd ?? '-'}</td>
                         <td className="px-4 py-2.5">
                           {item.dif_flagged ? (
                             <Badge variant="destructive">DIF</Badge>
                           ) : (
-                            <span className="text-xs text-[#1A2332]/25">{item.review_status}</span>
+                            <span className="text-xs text-[var(--text-primary)]/25">{item.review_status}</span>
                           )}
                         </td>
                       </tr>
@@ -522,7 +522,7 @@ export default function AnalyticsDashboard() {
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <p className="text-sm text-[#637486] py-16 text-center">No dimension data available</p>
+              <p className="text-sm text-[var(--text-faint)] py-16 text-center">No dimension data available</p>
             )}
           </div>
 
@@ -534,20 +534,20 @@ export default function AnalyticsDashboard() {
                 Click to load real dimension data...
               </button>
             ) : dimensions.length === 0 ? (
-              <p className="text-sm text-[#637486]">No dimension data available.</p>
+              <p className="text-sm text-[var(--text-faint)]">No dimension data available.</p>
             ) : (
-              <div className="overflow-auto rounded-xl border border-[#E3E8EC]">
+              <div className="overflow-auto rounded-xl border border-[var(--divider)]">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="bg-transparent border-b border-[#E3E8EC]">
-                      <th className="px-4 py-3 text-left text-xs text-[#637486] uppercase tracking-wider">Dimension</th>
-                      <th className="px-4 py-3 text-left text-xs text-[#637486] uppercase tracking-wider">Domain</th>
-                      <th className="px-4 py-3 text-right text-xs text-[#637486] uppercase tracking-wider">N</th>
-                      <th className="px-4 py-3 text-right text-xs text-[#637486] uppercase tracking-wider">Mean</th>
-                      <th className="px-4 py-3 text-right text-xs text-[#637486] uppercase tracking-wider">SD</th>
-                      <th className="px-4 py-3 text-right text-xs text-[#637486] uppercase tracking-wider">Min</th>
-                      <th className="px-4 py-3 text-right text-xs text-[#637486] uppercase tracking-wider">Max</th>
-                      <th className="px-4 py-3 text-left text-xs text-[#637486] uppercase tracking-wider w-32">Visual</th>
+                    <tr className="bg-transparent border-b border-[var(--divider)]">
+                      <th className="px-4 py-3 text-left text-xs text-[var(--text-faint)] uppercase tracking-wider">Dimension</th>
+                      <th className="px-4 py-3 text-left text-xs text-[var(--text-faint)] uppercase tracking-wider">Domain</th>
+                      <th className="px-4 py-3 text-right text-xs text-[var(--text-faint)] uppercase tracking-wider">N</th>
+                      <th className="px-4 py-3 text-right text-xs text-[var(--text-faint)] uppercase tracking-wider">Mean</th>
+                      <th className="px-4 py-3 text-right text-xs text-[var(--text-faint)] uppercase tracking-wider">SD</th>
+                      <th className="px-4 py-3 text-right text-xs text-[var(--text-faint)] uppercase tracking-wider">Min</th>
+                      <th className="px-4 py-3 text-right text-xs text-[var(--text-faint)] uppercase tracking-wider">Max</th>
+                      <th className="px-4 py-3 text-left text-xs text-[var(--text-faint)] uppercase tracking-wider w-32">Visual</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -555,14 +555,14 @@ export default function AnalyticsDashboard() {
                       const meanPct = dim.mean != null && dim.max != null && dim.max > 0 ? (dim.mean / dim.max) * 100 : 50;
                       const domColor = DOMAIN_COLORS[dim.domain_id] || COLORS.cyan;
                       return (
-                        <tr key={`${dim.dimension_id}-${dim.domain_id}`} className="border-b border-[#E3E8EC] hover:bg-transparent transition-colors">
-                          <td className="px-4 py-2.5 text-[#334457] font-mono">{dim.dimension_id}</td>
-                          <td className="px-4 py-2.5 text-[#4E5E72]">{dim.domain_id}</td>
-                          <td className="px-4 py-2.5 text-right text-[#4E5E72] font-mono">{dim.n}</td>
-                          <td className="px-4 py-2.5 text-right text-[#4E5E72] font-mono">{dim.mean ?? '-'}</td>
-                          <td className="px-4 py-2.5 text-right text-[#4E5E72] font-mono">{dim.sd ?? '-'}</td>
-                          <td className="px-4 py-2.5 text-right text-[#4E5E72] font-mono">{dim.min ?? '-'}</td>
-                          <td className="px-4 py-2.5 text-right text-[#4E5E72] font-mono">{dim.max ?? '-'}</td>
+                        <tr key={`${dim.dimension_id}-${dim.domain_id}`} className="border-b border-[var(--divider)] hover:bg-transparent transition-colors">
+                          <td className="px-4 py-2.5 text-[var(--text-secondary)] font-mono">{dim.dimension_id}</td>
+                          <td className="px-4 py-2.5 text-[var(--text-muted)]">{dim.domain_id}</td>
+                          <td className="px-4 py-2.5 text-right text-[var(--text-muted)] font-mono">{dim.n}</td>
+                          <td className="px-4 py-2.5 text-right text-[var(--text-muted)] font-mono">{dim.mean ?? '-'}</td>
+                          <td className="px-4 py-2.5 text-right text-[var(--text-muted)] font-mono">{dim.sd ?? '-'}</td>
+                          <td className="px-4 py-2.5 text-right text-[var(--text-muted)] font-mono">{dim.min ?? '-'}</td>
+                          <td className="px-4 py-2.5 text-right text-[var(--text-muted)] font-mono">{dim.max ?? '-'}</td>
                           <td className="px-4 py-2.5">
                             <div className="h-2 bg-transparent rounded-full overflow-hidden w-24">
                               <div className="h-full rounded-full relative overflow-hidden" style={{ width: `${Math.min(meanPct, 100)}%`, backgroundColor: domColor }}>
@@ -598,8 +598,8 @@ export default function AnalyticsDashboard() {
                     return (
                       <div key={status} className="group">
                         <div className="flex justify-between mb-1">
-                          <span className="text-sm text-[#4E5E72] group-hover:text-[#334457] transition-colors">{status}</span>
-                          <span className="text-sm font-bold text-[#334457] font-mono">{count}</span>
+                          <span className="text-sm text-[var(--text-muted)] group-hover:text-[var(--text-secondary)] transition-colors">{status}</span>
+                          <span className="text-sm font-bold text-[var(--text-secondary)] font-mono">{count}</span>
                         </div>
                         <div className="h-2.5 bg-transparent rounded-full overflow-hidden">
                           <div className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 relative overflow-hidden" style={{ width: `${(count / maxVal) * 100}%` }}>
@@ -611,7 +611,7 @@ export default function AnalyticsDashboard() {
                   })}
                 </div>
               ) : (
-                <p className="text-sm text-[#637486]">No sessions yet.</p>
+                <p className="text-sm text-[var(--text-faint)]">No sessions yet.</p>
               )}
             </div>
 
@@ -624,8 +624,8 @@ export default function AnalyticsDashboard() {
                     return (
                       <div key={uc} className="group">
                         <div className="flex justify-between mb-1">
-                          <span className="text-sm text-[#4E5E72] group-hover:text-[#334457] transition-colors">{uc}</span>
-                          <span className="text-sm font-bold text-[#334457] font-mono">{count}</span>
+                          <span className="text-sm text-[var(--text-muted)] group-hover:text-[var(--text-secondary)] transition-colors">{uc}</span>
+                          <span className="text-sm font-bold text-[var(--text-secondary)] font-mono">{count}</span>
                         </div>
                         <div className="h-2.5 bg-transparent rounded-full overflow-hidden">
                           <div className="h-full rounded-full bg-gradient-to-r from-violet-400 to-amber-400 relative overflow-hidden" style={{ width: `${(count / maxVal) * 100}%` }}>
@@ -637,7 +637,7 @@ export default function AnalyticsDashboard() {
                   })}
                 </div>
               ) : (
-                <p className="text-sm text-[#637486]">No sessions yet.</p>
+                <p className="text-sm text-[var(--text-faint)]">No sessions yet.</p>
               )}
             </div>
           </div>
@@ -661,7 +661,7 @@ export default function AnalyticsDashboard() {
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
-              <p className="text-sm text-[#637486] py-8 text-center">No session data available. Session data loads when this tab is opened.</p>
+              <p className="text-sm text-[var(--text-faint)] py-8 text-center">No session data available. Session data loads when this tab is opened.</p>
             )}
           </div>
         </TabsContent>
@@ -684,7 +684,7 @@ export default function AnalyticsDashboard() {
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <p className="text-sm text-[#637486] py-16 text-center">No QC flags recorded</p>
+                <p className="text-sm text-[var(--text-faint)] py-16 text-center">No QC flags recorded</p>
               )}
             </div>
 
@@ -701,7 +701,7 @@ export default function AnalyticsDashboard() {
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <p className="text-sm text-[#637486] py-16 text-center">No QC flags recorded</p>
+                <p className="text-sm text-[var(--text-faint)] py-16 text-center">No QC flags recorded</p>
               )}
             </div>
           </div>
@@ -713,8 +713,8 @@ export default function AnalyticsDashboard() {
               <span className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 font-mono">
                 <AnimatedCounter target={qcHealthScore} />
               </span>
-              <span className="text-[#637486] text-xl">/</span>
-              <span className="text-xl text-[#7A8A9A] font-mono">100</span>
+              <span className="text-[var(--text-faint)] text-xl">/</span>
+              <span className="text-xl text-[var(--text-mute2)] font-mono">100</span>
               <div className="flex-1 ml-4">
                 <div className="h-4 bg-transparent rounded-full overflow-hidden">
                   <div

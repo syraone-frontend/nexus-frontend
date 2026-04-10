@@ -6,9 +6,9 @@
 
 export default function OmissionChip({ code, text }) {
   return (
-    <div className="flex items-start gap-2.5 rounded-md border border-[#E3E8EC] bg-transparent px-3 py-2.5">
+    <div className="flex items-start gap-2.5 rounded-md border border-[var(--divider)] bg-transparent px-3 py-2.5">
       <svg
-        className="mt-0.5 size-3.5 shrink-0 text-[#637486]"
+        className="mt-0.5 size-3.5 shrink-0 text-[var(--text-faint)]"
         viewBox="0 0 16 16"
         fill="currentColor"
         aria-hidden="true"
@@ -22,15 +22,15 @@ export default function OmissionChip({ code, text }) {
 
       <div className="flex min-w-0 flex-col gap-0.5">
         {code && (
-          <span className="font-mono text-[10px] font-semibold tracking-widest text-[#637486] uppercase">
+          <span className="font-mono text-[10px] font-semibold tracking-widest text-[var(--text-faint)] uppercase">
             {code}
           </span>
         )}
         {text && (
-          <span className="text-xs leading-snug text-[#637486]">{text}</span>
+          <span className="text-xs leading-snug text-[var(--text-faint)]">{text}</span>
         )}
         {!code && !text && (
-          <span className="text-xs text-[#637486] italic">
+          <span className="text-xs text-[var(--text-faint)] italic">
             Score not available for this dimension.
           </span>
         )}

@@ -43,46 +43,46 @@ export default function Profile() {
       <PageHeader title="Profile" subtitle="Your account details and preferences." glowColor="violet" />
 
       {/* Profile Card */}
-      <Card className="bg-transparent border-[#E3E8EC] overflow-hidden">
+      <Card className="bg-transparent border-[var(--divider)] overflow-hidden">
         <div className="h-24 bg-gradient-to-r from-violet-500/20 via-cyan-500/10 to-emerald-500/20" />
         <CardContent className="relative pt-0">
           <div className="flex items-end gap-4 -mt-8">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-[#1A2332] text-xl font-bold ring-4 ring-[#09090b] shadow-xl">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-[var(--text-primary)] text-xl font-bold ring-4 ring-[#09090b] shadow-xl">
               {initials}
             </div>
             <div className="pb-1">
-              <h2 className="text-lg font-semibold text-[#1A2332]">{user.full_name}</h2>
-              <p className="text-sm text-[#637486]">{user.email}</p>
+              <h2 className="text-lg font-semibold text-[var(--text-primary)]">{user.full_name}</h2>
+              <p className="text-sm text-[var(--text-faint)]">{user.email}</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-8">
             <div>
-              <p className="text-xs text-[#637486] uppercase tracking-wider mb-1">Role</p>
-              <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[user.role] || 'bg-transparent text-[#4E5E72]'}`}>
+              <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">Role</p>
+              <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[user.role] || 'bg-transparent text-[var(--text-muted)]'}`}>
                 {user.role}
               </span>
             </div>
             <div>
-              <p className="text-xs text-[#637486] uppercase tracking-wider mb-1">Status</p>
+              <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">Status</p>
               <span className="inline-flex items-center gap-1.5 text-sm text-emerald-400">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]" />
                 Active
               </span>
             </div>
             <div>
-              <p className="text-xs text-[#637486] uppercase tracking-wider mb-1">Member Since</p>
-              <p className="text-sm text-[#4E5E72] font-mono">{formatDate(user.created_at)}</p>
+              <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">Member Since</p>
+              <p className="text-sm text-[var(--text-muted)] font-mono">{formatDate(user.created_at)}</p>
             </div>
           </div>
         </CardContent>
       </Card>
 
       {/* Change Password */}
-      <Card className="bg-transparent border-[#E3E8EC]">
-        <CardHeader className="border-b border-[#E3E8EC]">
-          <CardTitle className="text-[#1A2332] text-base flex items-center gap-2">
-            <span className="text-[#637486]">&#9919;</span>
+      <Card className="bg-transparent border-[var(--divider)]">
+        <CardHeader className="border-b border-[var(--divider)]">
+          <CardTitle className="text-[var(--text-primary)] text-base flex items-center gap-2">
+            <span className="text-[var(--text-faint)]">&#9919;</span>
             Change Password
           </CardTitle>
         </CardHeader>
@@ -94,29 +94,29 @@ export default function Profile() {
           </div>
           <div className="space-y-4 opacity-60 pointer-events-none">
             <div className="space-y-1.5">
-              <Label className="text-[#4E5E72]">Current Password</Label>
+              <Label className="text-[var(--text-muted)]">Current Password</Label>
               <Input
                 type="password"
                 placeholder="Enter current password"
-                className="bg-transparent border-[#E3E8EC] text-[#1A2332] placeholder:text-[#7A8A9A] max-w-md"
+                className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)] max-w-md"
                 disabled
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[#4E5E72]">New Password</Label>
+              <Label className="text-[var(--text-muted)]">New Password</Label>
               <Input
                 type="password"
                 placeholder="Enter new password"
-                className="bg-transparent border-[#E3E8EC] text-[#1A2332] placeholder:text-[#7A8A9A] max-w-md"
+                className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)] max-w-md"
                 disabled
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[#4E5E72]">Confirm New Password</Label>
+              <Label className="text-[var(--text-muted)]">Confirm New Password</Label>
               <Input
                 type="password"
                 placeholder="Confirm new password"
-                className="bg-transparent border-[#E3E8EC] text-[#1A2332] placeholder:text-[#7A8A9A] max-w-md"
+                className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)] max-w-md"
                 disabled
               />
             </div>
@@ -128,33 +128,33 @@ export default function Profile() {
       </Card>
 
       {/* Account Info */}
-      <Card className="bg-transparent border-[#E3E8EC]">
-        <CardHeader className="border-b border-[#E3E8EC]">
-          <CardTitle className="text-[#1A2332] text-base flex items-center gap-2">
-            <span className="text-[#637486]">&#9673;</span>
+      <Card className="bg-transparent border-[var(--divider)]">
+        <CardHeader className="border-b border-[var(--divider)]">
+          <CardTitle className="text-[var(--text-primary)] text-base flex items-center gap-2">
+            <span className="text-[var(--text-faint)]">&#9673;</span>
             Account Information
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-6">
           <div className="space-y-4">
-            <div className="flex items-center justify-between py-2 border-b border-[#E3E8EC]">
-              <span className="text-sm text-[#637486]">User ID</span>
-              <span className="text-sm font-mono text-[#4E5E72]">{user.id || 'N/A'}</span>
+            <div className="flex items-center justify-between py-2 border-b border-[var(--divider)]">
+              <span className="text-sm text-[var(--text-faint)]">User ID</span>
+              <span className="text-sm font-mono text-[var(--text-muted)]">{user.id || 'N/A'}</span>
             </div>
-            <div className="flex items-center justify-between py-2 border-b border-[#E3E8EC]">
-              <span className="text-sm text-[#637486]">Email</span>
-              <span className="text-sm text-[#4E5E72]">{user.email}</span>
+            <div className="flex items-center justify-between py-2 border-b border-[var(--divider)]">
+              <span className="text-sm text-[var(--text-faint)]">Email</span>
+              <span className="text-sm text-[var(--text-muted)]">{user.email}</span>
             </div>
-            <div className="flex items-center justify-between py-2 border-b border-[#E3E8EC]">
-              <span className="text-sm text-[#637486]">Full Name</span>
-              <span className="text-sm text-[#4E5E72]">{user.full_name}</span>
+            <div className="flex items-center justify-between py-2 border-b border-[var(--divider)]">
+              <span className="text-sm text-[var(--text-faint)]">Full Name</span>
+              <span className="text-sm text-[var(--text-muted)]">{user.full_name}</span>
             </div>
-            <div className="flex items-center justify-between py-2 border-b border-[#E3E8EC]">
-              <span className="text-sm text-[#637486]">Role</span>
-              <span className="text-sm text-[#4E5E72] capitalize">{user.role}</span>
+            <div className="flex items-center justify-between py-2 border-b border-[var(--divider)]">
+              <span className="text-sm text-[var(--text-faint)]">Role</span>
+              <span className="text-sm text-[var(--text-muted)] capitalize">{user.role}</span>
             </div>
             <div className="flex items-center justify-between py-2">
-              <span className="text-sm text-[#637486]">Account Status</span>
+              <span className="text-sm text-[var(--text-faint)]">Account Status</span>
               <span className="text-sm text-emerald-400">Active</span>
             </div>
           </div>

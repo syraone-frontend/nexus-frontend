@@ -13,7 +13,7 @@ const BAND_STYLES = {
     High:     'text-emerald-400',
     Moderate: 'text-sky-400',
     Low:      'text-rose-400',
-    default:  'text-[#334457]',
+    default:  'text-[var(--text-secondary)]',
   },
   VISIBLE_WITH_CAUTION: {
     High:     'text-amber-400',
@@ -22,32 +22,32 @@ const BAND_STYLES = {
     default:  'text-amber-400',
   },
   DOWNGRADED: {
-    default: 'text-[#637486]',
+    default: 'text-[var(--text-faint)]',
   },
 };
 
 function resolveScoreColor(outputState, band) {
   const map = BAND_STYLES[outputState] ?? BAND_STYLES.VISIBLE;
-  return map[band] ?? map.default ?? 'text-[#334457]';
+  return map[band] ?? map.default ?? 'text-[var(--text-secondary)]';
 }
 
 const SCORE_SUPPRESSED_STATES = new Set(['HIDDEN', 'BLOCKED', 'NOT_GENERATED']);
 
 function cardClass(outputState, caution) {
   const base =
-    'relative flex flex-col gap-3 rounded-xl border bg-transparent p-4 text-[#1A2332] transition-all duration-200';
+    'relative flex flex-col gap-3 rounded-xl border bg-transparent p-4 text-[var(--text-primary)] transition-all duration-200';
 
   if (SCORE_SUPPRESSED_STATES.has(outputState)) {
-    return `${base} border-[#E3E8EC] opacity-60`;
+    return `${base} border-[var(--divider)] opacity-60`;
   }
   if (outputState === 'VISIBLE_WITH_CAUTION' || caution) {
     return `${base} border-amber-400/20 border-l-4 border-l-amber-400`;
   }
   if (outputState === 'DOWNGRADED') {
-    return `${base} border-[#E3E8EC] bg-transparent`;
+    return `${base} border-[var(--divider)] bg-transparent`;
   }
   // VISIBLE (default)
-  return `${base} border-[#E3E8EC] hover:border-[#D5DCE3] hover:bg-transparent`;
+  return `${base} border-[var(--divider)] hover:border-[var(--divider)] hover:bg-transparent`;
 }
 
 export default function DimensionCard({ dimension, showRawScore = false }) {
@@ -92,14 +92,14 @@ export default function DimensionCard({ dimension, showRawScore = false }) {
       {/* ── Header ── */}
       <header className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <span className="mb-1 inline-block font-mono text-[10px] font-semibold tracking-widest text-[#637486] uppercase">
+          <span className="mb-1 inline-block font-mono text-[10px] font-semibold tracking-widest text-[var(--text-faint)] uppercase">
             {dimension_id}
           </span>
           <h3
             className={`text-sm font-semibold leading-snug ${
               effectiveState === 'DOWNGRADED'
-                ? 'text-[#637486]'
-                : 'text-[#1A2332]'
+                ? 'text-[var(--text-faint)]'
+                : 'text-[var(--text-primary)]'
             }`}
           >
             {name}
@@ -108,8 +108,8 @@ export default function DimensionCard({ dimension, showRawScore = false }) {
             <p
               className={`mt-0.5 text-[11px] ${
                 effectiveState === 'DOWNGRADED'
-                  ? 'text-[#7A8A9A]'
-                  : 'text-[#637486]'
+                  ? 'text-[var(--text-mute2)]'
+                  : 'text-[var(--text-faint)]'
               }`}
             >
               {domain_label}
@@ -166,8 +166,8 @@ export default function DimensionCard({ dimension, showRawScore = false }) {
         <p
           className={`text-xs leading-relaxed ${
             effectiveState === 'DOWNGRADED'
-              ? 'text-[#7A8A9A]'
-              : 'text-[#637486]'
+              ? 'text-[var(--text-mute2)]'
+              : 'text-[var(--text-faint)]'
           }`}
         >
           {description}
