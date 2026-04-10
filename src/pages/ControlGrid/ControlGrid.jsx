@@ -109,6 +109,34 @@ const bandAccent = {
   unknown:  '#525873',
 };
 
+/**
+ * useCountUp — animate a numeric display from 0 → target with easing.
+ * Re-runs whenever target changes. Returns the current frame value.
+ * Used for the composite, band counts, and per-cell scores so the
+ * dashboard "boots up" instead of slamming numbers in.
+ */
+function useCountUp(target, { duration = 900, decimals = 0 } = {}) {
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    if (target == null || Number.isNaN(target)) { setValue(null); return; }
+    const start = performance.now();
+    const from = 0;
+    const to = Number(target);
+    let raf;
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      // ease-out cubic
+      const eased = 1 - Math.pow(1 - t, 3);
+      const v = from + (to - from) * eased;
+      setValue(decimals === 0 ? Math.round(v) : Number(v.toFixed(decimals)));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, duration, decimals]);
+  return value;
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Sub-components
 // ─────────────────────────────────────────────────────────────────────────────
@@ -141,12 +169,15 @@ function CompositeTile({ scores }) {
   ).length;
   const highPct = visible.length > 0 ? (highCount / visible.length) * 100 : null;
 
+  const animatedAvg = useCountUp(avg, { duration: 1100 });
+  const animatedHigh = useCountUp(highPct, { duration: 900 });
+
   return (
-    <div className="cg-tile cg-tile-composite">
+    <div className="cg-tile cg-tile-composite cg-fade-in">
       <div className="cg-tile-label">Composite Index</div>
       <div className="cg-composite">
         <span className="cg-composite-num">
-          {avg == null ? '—' : Math.round(avg)}
+          {avg == null ? '—' : animatedAvg}
         </span>
         <span className="cg-composite-unit">/ 100</span>
       </div>
@@ -161,7 +192,7 @@ function CompositeTile({ scores }) {
       </div>
       <div className="cg-composite-sub">
         <span>HIGH confidence</span>
-        <span>{highPct == null ? '—' : `${Math.round(highPct)}%`}</span>
+        <span>{highPct == null ? '—' : `${animatedHigh}%`}</span>
       </div>
     </div>
   );
@@ -186,21 +217,30 @@ function BandCountsTile({ scores }) {
     else risk++;
   }
   return (
-    <div className="cg-tile">
+    <BandCountsTileInner strong={strong} mod={mod} risk={risk} />
+  );
+}
+
+function BandCountsTileInner({ strong, mod, risk }) {
+  const aStrong = useCountUp(strong, { duration: 1000 });
+  const aMod = useCountUp(mod, { duration: 1100 });
+  const aRisk = useCountUp(risk, { duration: 1200 });
+  return (
+    <div className="cg-tile cg-fade-in" style={{ animationDelay: '60ms' }}>
       <div className="cg-tile-label">Dimension Bands</div>
       <div className="cg-stat-row">
         <div className="cg-stat">
-          <div className="cg-stat-num cg-stat-strong">{strong}</div>
+          <div className="cg-stat-num cg-stat-strong">{aStrong}</div>
           <div className="cg-stat-lbl">Strong</div>
           <div className="cg-stat-thresh">≥ 70</div>
         </div>
         <div className="cg-stat">
-          <div className="cg-stat-num cg-stat-mod">{mod}</div>
+          <div className="cg-stat-num cg-stat-mod">{aMod}</div>
           <div className="cg-stat-lbl">Moderate</div>
           <div className="cg-stat-thresh">40–69</div>
         </div>
         <div className="cg-stat">
-          <div className="cg-stat-num cg-stat-risk">{risk}</div>
+          <div className="cg-stat-num cg-stat-risk">{aRisk}</div>
           <div className="cg-stat-lbl">At Risk</div>
           <div className="cg-stat-thresh">&lt; 40</div>
         </div>
@@ -218,7 +258,7 @@ function ValidationTile({ governance, calibration }) {
   const ggum = calibration?.ggum?.items_calibrated;
 
   return (
-    <div className="cg-tile">
+    <div className="cg-tile cg-fade-in" style={{ animationDelay: '120ms' }}>
       <div className="cg-tile-label">Validation & Calibration</div>
       <div className="cg-val-row">
         <div className="cg-val-label">VALIDITY</div>
@@ -244,20 +284,27 @@ function ValidationTile({ governance, calibration }) {
   );
 }
 
-function DimensionCell({ dim, selected, onClick, outputState }) {
+function DimensionCell({ dim, selected, onClick, outputState, index = 0 }) {
   const score = dim.standardized_score;
   const hidden = outputState === 'HIDDEN' || outputState === 'BLOCKED' || outputState === 'NOT_GENERATED';
   const band = hidden ? 'hidden' : bandOf(score);
   const accent = bandAccent[band];
   const name = DIMENSION_NAMES[dim.dimension_id] || dim.dimension_id;
+  const animatedScore = useCountUp(score, { duration: 900 });
 
   return (
     <button
       type="button"
-      className={`cg-cell ${selected ? 'is-selected' : ''} ${hidden ? 'is-hidden' : ''}`}
-      style={{ '--c': accent }}
+      className={`cg-cell cg-cell-in ${selected ? 'is-selected' : ''} ${hidden ? 'is-hidden' : ''}`}
+      style={{ '--c': accent, animationDelay: `${Math.min(index * 22, 700)}ms` }}
       onClick={() => onClick(dim)}
     >
+      {/* sweeping reflection — sits above the background, below the content */}
+      <span className="cg-cell-sweep" aria-hidden="true" />
+      {/* corner glints (TL/BR) — light up on hover */}
+      <span className="cg-cell-glint cg-cell-glint-tl" aria-hidden="true" />
+      <span className="cg-cell-glint cg-cell-glint-br" aria-hidden="true" />
+
       <div className="cg-cell-head">
         <span className="cg-cell-id">{dim.dimension_id}</span>
         {dim.scoring_method && (
@@ -270,7 +317,7 @@ function DimensionCell({ dim, selected, onClick, outputState }) {
           <span className="cg-cell-hidden-stamp">HIDDEN</span>
         ) : (
           <>
-            <span className="cg-cell-score">{score == null ? '—' : Math.round(score)}</span>
+            <span className="cg-cell-score">{score == null ? '—' : animatedScore}</span>
             {dim.confidence_band && (
               <span className="cg-cell-conf">{dim.confidence_band}</span>
             )}
@@ -639,13 +686,14 @@ export default function ControlGrid() {
                       <span className="cg-group-rule" />
                     </div>
                     <div className="cg-grid">
-                      {dims.map((d) => (
+                      {dims.map((d, i) => (
                         <DimensionCell
                           key={d.dimension_id}
                           dim={d}
                           selected={selectedDim?.dimension_id === d.dimension_id}
                           onClick={handleSelectDim}
                           outputState={outputStates[d.dimension_id]}
+                          index={i}
                         />
                       ))}
                     </div>
@@ -1106,6 +1154,7 @@ export default function ControlGrid() {
         .cg-cell {
           --c: #FFC857;
           position: relative;
+          overflow: hidden;
           background:
             linear-gradient(135deg,
               color-mix(in srgb, var(--c) 14%, transparent),
@@ -1122,26 +1171,162 @@ export default function ControlGrid() {
           text-align: left;
           color: #F2F3F8;
           font: inherit;
-          transition: transform .3s cubic-bezier(0.16, 1, 0.3, 1),
-                      border-color .3s, box-shadow .4s;
+          transform: translateY(0);
+          transition:
+            transform .35s cubic-bezier(0.16, 1, 0.3, 1),
+            border-color .35s,
+            box-shadow .45s,
+            background .35s;
         }
         .cg-cell:hover {
-          transform: translateY(-2px);
+          transform: translateY(-3px) scale(1.012);
           border-color: var(--c);
+          background:
+            linear-gradient(135deg,
+              color-mix(in srgb, var(--c) 22%, transparent),
+              color-mix(in srgb, var(--c) 8%, transparent) 60%,
+              transparent),
+            #14171F;
           box-shadow:
-            0 0 24px color-mix(in srgb, var(--c) 40%, transparent),
-            0 0 64px color-mix(in srgb, var(--c) 18%, transparent);
+            0 0 0 1px color-mix(in srgb, var(--c) 35%, transparent),
+            0 0 28px color-mix(in srgb, var(--c) 45%, transparent),
+            0 0 80px color-mix(in srgb, var(--c) 22%, transparent),
+            0 18px 40px -20px color-mix(in srgb, var(--c) 50%, transparent);
           z-index: 3;
+        }
+        .cg-cell:hover .cg-cell-score {
+          transform: scale(1.06);
+          text-shadow:
+            0 0 8px color-mix(in srgb, var(--c) 90%, transparent),
+            0 0 32px color-mix(in srgb, var(--c) 60%, transparent),
+            0 0 64px color-mix(in srgb, var(--c) 35%, transparent);
+        }
+        .cg-cell:hover .cg-cell-glint-tl,
+        .cg-cell:hover .cg-cell-glint-br {
+          opacity: 1;
+        }
+        .cg-cell:hover .cg-cell-sweep {
+          transform: translateX(220%) skewX(-18deg);
+        }
+        .cg-cell:active {
+          transform: translateY(-1px) scale(0.99);
+          transition-duration: .12s;
         }
         .cg-cell.is-selected {
           border-color: var(--c);
+          background:
+            linear-gradient(135deg,
+              color-mix(in srgb, var(--c) 24%, transparent),
+              color-mix(in srgb, var(--c) 9%, transparent) 60%,
+              transparent),
+            #16191F;
           box-shadow:
             inset 0 0 0 1px var(--c),
-            0 0 32px color-mix(in srgb, var(--c) 55%, transparent);
+            inset 0 0 22px color-mix(in srgb, var(--c) 18%, transparent),
+            0 0 40px color-mix(in srgb, var(--c) 60%, transparent),
+            0 0 100px color-mix(in srgb, var(--c) 28%, transparent);
+          animation: cgSelectPulse 2.4s ease-out infinite;
+        }
+        .cg-cell.is-selected .cg-cell-glint-tl,
+        .cg-cell.is-selected .cg-cell-glint-br {
+          opacity: 1;
         }
         .cg-cell.is-hidden {
           opacity: 0.45;
           filter: grayscale(0.6);
+        }
+        .cg-cell.is-hidden:hover {
+          transform: none;
+          box-shadow: none;
+          opacity: 0.55;
+        }
+
+        /* sweeping reflection — starts off-screen left, slides across on hover */
+        .cg-cell-sweep {
+          position: absolute;
+          top: 0;
+          left: -60%;
+          width: 50%;
+          height: 100%;
+          pointer-events: none;
+          background: linear-gradient(
+            105deg,
+            transparent,
+            color-mix(in srgb, var(--c) 18%, transparent) 40%,
+            color-mix(in srgb, white 14%, transparent) 50%,
+            color-mix(in srgb, var(--c) 18%, transparent) 60%,
+            transparent);
+          transform: translateX(0) skewX(-18deg);
+          transition: transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1);
+          z-index: 1;
+          mix-blend-mode: screen;
+        }
+
+        /* corner glints — small TL/BR diagonals that light up on hover/select */
+        .cg-cell-glint {
+          position: absolute;
+          width: 14px;
+          height: 14px;
+          pointer-events: none;
+          opacity: 0;
+          transition: opacity .35s ease-out;
+          z-index: 2;
+        }
+        .cg-cell-glint-tl {
+          top: 5px; left: 5px;
+          border-top: 1px solid var(--c);
+          border-left: 1px solid var(--c);
+          box-shadow: -2px -2px 8px color-mix(in srgb, var(--c) 60%, transparent);
+        }
+        .cg-cell-glint-br {
+          bottom: 5px; right: 5px;
+          border-bottom: 1px solid var(--c);
+          border-right: 1px solid var(--c);
+          box-shadow: 2px 2px 8px color-mix(in srgb, var(--c) 60%, transparent);
+        }
+
+        /* entrance — staggered fade-up driven by inline animationDelay */
+        .cg-cell-in {
+          opacity: 0;
+          transform: translateY(14px);
+          animation: cgCellIn .7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes cgCellIn {
+          from { opacity: 0; transform: translateY(14px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes cgSelectPulse {
+          0%   { box-shadow:
+                   inset 0 0 0 1px var(--c),
+                   inset 0 0 22px color-mix(in srgb, var(--c) 18%, transparent),
+                   0 0 40px color-mix(in srgb, var(--c) 60%, transparent),
+                   0 0 100px color-mix(in srgb, var(--c) 28%, transparent); }
+          50%  { box-shadow:
+                   inset 0 0 0 1px var(--c),
+                   inset 0 0 28px color-mix(in srgb, var(--c) 28%, transparent),
+                   0 0 56px color-mix(in srgb, var(--c) 75%, transparent),
+                   0 0 130px color-mix(in srgb, var(--c) 38%, transparent); }
+          100% { box-shadow:
+                   inset 0 0 0 1px var(--c),
+                   inset 0 0 22px color-mix(in srgb, var(--c) 18%, transparent),
+                   0 0 40px color-mix(in srgb, var(--c) 60%, transparent),
+                   0 0 100px color-mix(in srgb, var(--c) 28%, transparent); }
+        }
+
+        /* tile entrance fade-up */
+        .cg-fade-in {
+          animation: cgFadeIn .8s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        @keyframes cgFadeIn {
+          from { opacity: 0; transform: translateY(12px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .cg-cell, .cg-cell-in, .cg-fade-in,
+          .cg-cell.is-selected { animation: none !important; transition: none !important; }
+          .cg-cell-in { opacity: 1; transform: none; }
         }
         .cg-cell-skel {
           cursor: default;
@@ -1188,6 +1373,16 @@ export default function ControlGrid() {
           color: var(--c);
           font-feature-settings: "tnum" 1;
           text-shadow: 0 0 18px color-mix(in srgb, var(--c) 40%, transparent);
+          display: inline-block;
+          transform-origin: left center;
+          transition: transform .35s cubic-bezier(0.16, 1, 0.3, 1),
+                      text-shadow .45s ease-out;
+          will-change: transform;
+        }
+        /* keep cell content above the sweep + glints */
+        .cg-cell-head, .cg-cell-name, .cg-cell-score-row, .cg-cell-bar {
+          position: relative;
+          z-index: 4;
         }
         .cg-cell-conf {
           font-family: "IBM Plex Mono", monospace;
