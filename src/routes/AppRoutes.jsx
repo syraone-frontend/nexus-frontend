@@ -1,12 +1,33 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import AppLayout from '@/components/layout/AppLayout';
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import ErrorBoundary from '@/components/common/ErrorBoundary';
+import { useAuth } from '@/hooks/useAuth';
 
 // Eager: critical for first paint (login page is the usual entry)
 import Login from '@/pages/Login/Login';
+
+/**
+ * Root gate.
+ *
+ * Anonymous visitor → bounce to /landing.html (the cinematic Phase 1 mockup
+ *   served from frontend/public/). Whole-page navigation, not React, so the
+ *   landing's GSAP scroll experience runs in its own document.
+ *
+ * Authenticated user → /dashboard.
+ */
+function RootGate() {
+  const { isAuthenticated } = useAuth();
+  useEffect(() => {
+    if (!isAuthenticated) {
+      window.location.replace('/landing.html');
+    }
+  }, [isAuthenticated]);
+  if (!isAuthenticated) return null;
+  return <Navigate to="/dashboard" replace />;
+}
 
 // Lazy: everything else — split per route to shrink the main bundle
 const DashboardRouter = lazy(() => import('@/pages/Dashboard/DashboardRouter'));
@@ -88,7 +109,7 @@ export default function AppRoutes() {
             <Route path="/role-fit/:sessionId/:blueprintId" element={<RoleFitSection />} />
           </Route>
 
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/" element={<RootGate />} />
           <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

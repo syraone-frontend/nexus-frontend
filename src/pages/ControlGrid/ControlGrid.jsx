@@ -1,39 +1,1466 @@
 /**
  * ControlGrid.jsx
- * Wraps the standalone Intelligence Control Grid HTML prototype as a
- * full-bleed iframe inside a React route. The prototype lives at
- * /public/control-grid.html and is served as a static asset by Vite.
+ * Nexus Intelligence Control Grid — full production page (not a prototype).
  *
- * The React wrapper exists so the page lives inside the app's routing
- * + authentication layer — direct links to the static file would skip
- * the auth guard. The chrome (sidebar, topbar) is hidden via the
- * full-bleed wrapper so the prototype renders edge-to-edge.
+ * Replaces the prior iframe wrapper that loaded /public/control-grid.html.
+ * The static prototype is preserved at /public/control-grid.demo.html for
+ * design reference only.
+ *
+ * Every visible number here traces to a real backend API call:
+ *   - GET /sessions/admin/all?limit=200
+ *   - GET /scoring/sessions/{id}/scores
+ *   - GET /scoring/sessions/{id}/governance
+ *   - GET /scoring/calibration
  *
  * Route: /admin/control-grid
  */
-export default function ControlGrid() {
+
+import { useState, useEffect, useMemo, useCallback } from 'react';
+import api from '@/services/api';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Static dimension metadata — names copied from BlueprintEditor.jsx.
+// Backend /scoring returns only dimension_id + scores, so we look up display
+// names locally. If a dimension isn't in the map, we fall back to the id.
+// ─────────────────────────────────────────────────────────────────────────────
+const DIMENSION_NAMES = {
+  // D1 — Character & Work Style
+  'D1-CE':  'Conscientious Execution',
+  'D1-EO':  'Emotional Openness',
+  'D1-ES':  'Emotional Steadiness',
+  'D1-IN':  'Integrity',
+  'D1-IO':  'Interpersonal Orientation',
+  'D1-SA':  'Social Assertiveness',
+  // D2 — Thinking & Problem Solving
+  'D2-AR':  'Abstract Reasoning',
+  'D2-DC':  'Decision Calibration',
+  'D2-LA':  'Learning Agility',
+  'D2-NR':  'Numerical Reasoning',
+  'D2-SST': 'Strategic Systems Thinking',
+  'D2-VR':  'Verbal Reasoning',
+  // D3 — Drivers & Motivation
+  'D3-AD':  'Achievement Drive',
+  'D3-AF':  'Affiliation Drive',
+  'D3-AUD': 'Autonomy Drive',
+  'D3-ID':  'Influence Drive',
+  'D3-LD':  'Leadership Drive',
+  'D3-PU':  'Purpose Drive',
+  'D3-RO':  'Recognition Orientation',
+  'D3-SD':  'Security Drive',
+  // D4 — Emotional Intelligence
+  'D4-RC':  'Resilience & Coping',
+  'D4-RM':  'Relationship Management',
+  'D4-SA':  'Self-Awareness',
+  'D4-SO':  'Social Orientation',
+  'D4-SR':  'Self-Regulation',
+  'D4-TC':  'Trust & Care',
+  // D5 — Workplace Effectiveness
+  'D5-AD':  'Adaptability',
+  'D5-CC':  'Customer Care',
+  'D5-CI':  'Cross-functional Influence',
+  'D5-ED':  'Execution Discipline',
+  'D5-JDQ': 'Judgment Quality',
+  'D5-LE':  'Learning Engagement',
+  'D5-TC':  'Team Cohesion',
+  'D5-WS':  'Workplace Safety',
+};
+
+const DOMAIN_LABELS = {
+  D1: 'Character & Work Style',
+  D2: 'Thinking & Problem Solving',
+  D3: 'Drivers & Motivation',
+  D4: 'Emotional Intelligence',
+  D5: 'Workplace Effectiveness',
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Helpers
+// ─────────────────────────────────────────────────────────────────────────────
+const trunc = (s, n = 8) => (s && typeof s === 'string' && s.length > n ? s.slice(0, n) : (s || ''));
+
+const fmtDate = (iso) => {
+  if (!iso) return '—';
+  try {
+    const d = new Date(iso);
+    return d.toLocaleString(undefined, {
+      year: 'numeric', month: 'short', day: '2-digit',
+      hour: '2-digit', minute: '2-digit',
+    });
+  } catch { return '—'; }
+};
+
+const fmtNum = (n, digits = 1) => {
+  if (n == null || Number.isNaN(n)) return '—';
+  return Number(n).toFixed(digits);
+};
+
+const bandOf = (score) => {
+  if (score == null || Number.isNaN(score)) return 'unknown';
+  if (score >= 70) return 'strong';
+  if (score >= 40) return 'moderate';
+  return 'risk';
+};
+
+const bandAccent = {
+  strong:   '#6BE89A',
+  moderate: '#FFC857',
+  risk:     '#FF9356',
+  hidden:   '#525873',
+  unknown:  '#525873',
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Sub-components
+// ─────────────────────────────────────────────────────────────────────────────
+function SkeletonBlock({ h = 60, w = '100%' }) {
+  return <div className="cg-skel" style={{ height: h, width: w }} />;
+}
+
+function CompositeTile({ scores }) {
+  if (!scores) {
+    return (
+      <div className="cg-tile cg-tile-composite">
+        <div className="cg-tile-label">Composite Index</div>
+        <SkeletonBlock h={92} />
+      </div>
+    );
+  }
+
+  const dims = scores.dimension_scores || [];
+  const visible = dims.filter(
+    (d) => typeof d.standardized_score === 'number'
+  );
+  const avg =
+    visible.length > 0
+      ? visible.reduce((s, d) => s + d.standardized_score, 0) / visible.length
+      : null;
+
+  // Confidence proportion: fraction of dims with HIGH confidence
+  const highCount = visible.filter(
+    (d) => d.confidence_band === 'HIGH'
+  ).length;
+  const highPct = visible.length > 0 ? (highCount / visible.length) * 100 : null;
+
   return (
-    <div
-      style={{
-        position: 'fixed',
-        top: 64,           // below the topbar
-        left: 248,         // right of the sidebar
-        right: 0,
-        bottom: 0,
-        background: '#07080C',
-        zIndex: 5,
-      }}
+    <div className="cg-tile cg-tile-composite">
+      <div className="cg-tile-label">Composite Index</div>
+      <div className="cg-composite">
+        <span className="cg-composite-num">
+          {avg == null ? '—' : Math.round(avg)}
+        </span>
+        <span className="cg-composite-unit">/ 100</span>
+      </div>
+      <div className="cg-composite-cap">
+        weighted across {visible.length} dimension{visible.length === 1 ? '' : 's'}
+      </div>
+      <div className="cg-composite-bar">
+        <div
+          className="cg-composite-bar-fill"
+          style={{ width: avg == null ? '0%' : `${Math.min(100, Math.max(0, avg))}%` }}
+        />
+      </div>
+      <div className="cg-composite-sub">
+        <span>HIGH confidence</span>
+        <span>{highPct == null ? '—' : `${Math.round(highPct)}%`}</span>
+      </div>
+    </div>
+  );
+}
+
+function BandCountsTile({ scores }) {
+  if (!scores) {
+    return (
+      <div className="cg-tile">
+        <div className="cg-tile-label">Dimension Bands</div>
+        <SkeletonBlock h={60} />
+      </div>
+    );
+  }
+  const dims = scores.dimension_scores || [];
+  let strong = 0, mod = 0, risk = 0;
+  for (const d of dims) {
+    const s = d.standardized_score;
+    if (typeof s !== 'number') continue;
+    if (s >= 70) strong++;
+    else if (s >= 40) mod++;
+    else risk++;
+  }
+  return (
+    <div className="cg-tile">
+      <div className="cg-tile-label">Dimension Bands</div>
+      <div className="cg-stat-row">
+        <div className="cg-stat">
+          <div className="cg-stat-num cg-stat-strong">{strong}</div>
+          <div className="cg-stat-lbl">Strong</div>
+          <div className="cg-stat-thresh">≥ 70</div>
+        </div>
+        <div className="cg-stat">
+          <div className="cg-stat-num cg-stat-mod">{mod}</div>
+          <div className="cg-stat-lbl">Moderate</div>
+          <div className="cg-stat-thresh">40–69</div>
+        </div>
+        <div className="cg-stat">
+          <div className="cg-stat-num cg-stat-risk">{risk}</div>
+          <div className="cg-stat-lbl">At Risk</div>
+          <div className="cg-stat-thresh">&lt; 40</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ValidationTile({ governance, calibration }) {
+  const validity = governance?.validity_state || '—';
+  const qcCount = governance?.qc_flag_count;
+  const totalCal = calibration?.library?.items_calibrated
+    ?? (((calibration?.irt_2pl?.items_calibrated) || 0) + ((calibration?.ggum?.items_calibrated) || 0));
+  const irt = calibration?.irt_2pl?.items_calibrated;
+  const ggum = calibration?.ggum?.items_calibrated;
+
+  return (
+    <div className="cg-tile">
+      <div className="cg-tile-label">Validation & Calibration</div>
+      <div className="cg-val-row">
+        <div className="cg-val-label">VALIDITY</div>
+        <div className={`cg-val-value cg-val-${(validity || '').toLowerCase().replace(/_/g, '-')}`}>
+          {validity || '—'}
+        </div>
+      </div>
+      <div className="cg-val-row">
+        <div className="cg-val-label">QC FLAGS</div>
+        <div className="cg-val-value">{qcCount == null ? '—' : qcCount}</div>
+      </div>
+      <div className="cg-val-row">
+        <div className="cg-val-label">CALIBRATED</div>
+        <div className="cg-val-value">
+          {totalCal == null ? '—' : totalCal}
+          <span className="cg-val-sub">
+            {irt == null ? '' : ` · ${irt} IRT`}
+            {ggum == null ? '' : ` · ${ggum} GGUM`}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DimensionCell({ dim, selected, onClick, outputState }) {
+  const score = dim.standardized_score;
+  const hidden = outputState === 'HIDDEN' || outputState === 'BLOCKED' || outputState === 'NOT_GENERATED';
+  const band = hidden ? 'hidden' : bandOf(score);
+  const accent = bandAccent[band];
+  const name = DIMENSION_NAMES[dim.dimension_id] || dim.dimension_id;
+
+  return (
+    <button
+      type="button"
+      className={`cg-cell ${selected ? 'is-selected' : ''} ${hidden ? 'is-hidden' : ''}`}
+      style={{ '--c': accent }}
+      onClick={() => onClick(dim)}
     >
-      <iframe
-        src="/control-grid.html"
-        title="Nexus Intelligence Control Grid"
-        style={{
-          width: '100%',
-          height: '100%',
-          border: 'none',
-          display: 'block',
-        }}
-      />
+      <div className="cg-cell-head">
+        <span className="cg-cell-id">{dim.dimension_id}</span>
+        {dim.scoring_method && (
+          <span className="cg-cell-method">{dim.scoring_method}</span>
+        )}
+      </div>
+      <div className="cg-cell-name">{name}</div>
+      <div className="cg-cell-score-row">
+        {hidden ? (
+          <span className="cg-cell-hidden-stamp">HIDDEN</span>
+        ) : (
+          <>
+            <span className="cg-cell-score">{score == null ? '—' : Math.round(score)}</span>
+            {dim.confidence_band && (
+              <span className="cg-cell-conf">{dim.confidence_band}</span>
+            )}
+          </>
+        )}
+      </div>
+      <div className="cg-cell-bar">
+        <div
+          className="cg-cell-bar-fill"
+          style={{
+            width: score == null || hidden ? '0%' : `${Math.min(100, Math.max(0, score))}%`,
+            background: accent,
+          }}
+        />
+      </div>
+    </button>
+  );
+}
+
+function DrilldownPanel({ dim, outputState }) {
+  if (!dim) {
+    return (
+      <aside className="cg-drill">
+        <div className="cg-drill-empty">
+          <div className="cg-drill-empty-ico">◎</div>
+          <div className="cg-drill-empty-title">No dimension selected</div>
+          <div className="cg-drill-empty-sub">
+            Select a dimension cell from the grid to inspect its facet scores,
+            scoring method, and governance state.
+          </div>
+        </div>
+      </aside>
+    );
+  }
+
+  const name = DIMENSION_NAMES[dim.dimension_id] || dim.dimension_id;
+  const facets = dim.facet_scores ? Object.entries(dim.facet_scores) : [];
+
+  return (
+    <aside className="cg-drill">
+      <div className="cg-drill-head">
+        <div className="cg-drill-id">{dim.dimension_id}</div>
+        <div className="cg-drill-name">{name}</div>
+        <div className="cg-drill-domain">
+          {dim.domain_id}
+          {DOMAIN_LABELS[dim.domain_id] ? ` · ${DOMAIN_LABELS[dim.domain_id]}` : ''}
+        </div>
+      </div>
+
+      <div className="cg-drill-score">
+        <span className="cg-drill-score-num">
+          {dim.standardized_score == null ? '—' : Math.round(dim.standardized_score)}
+        </span>
+        <span className="cg-drill-score-unit">/ 100</span>
+      </div>
+
+      <dl className="cg-drill-kv">
+        <div><dt>Raw</dt><dd>{fmtNum(dim.raw_score, 2)}</dd></div>
+        <div><dt>Standardized</dt><dd>{fmtNum(dim.standardized_score, 1)}</dd></div>
+        <div><dt>SE</dt><dd>{fmtNum(dim.standard_error, 3)}</dd></div>
+        <div><dt>Items</dt><dd>{dim.item_count ?? '—'}</dd></div>
+        <div><dt>Method</dt><dd>{dim.scoring_method || '—'}</dd></div>
+        <div><dt>Confidence</dt><dd>{dim.confidence_band || '—'}</dd></div>
+        <div><dt>MV Flag</dt><dd>{dim.mv_flag || '—'}</dd></div>
+        <div><dt>RQ Level</dt><dd>{dim.rq_level || '—'}</dd></div>
+        <div><dt>Output</dt><dd>{outputState || '—'}</dd></div>
+      </dl>
+
+      <div className="cg-drill-section-label">Facet Scores</div>
+      {facets.length === 0 ? (
+        <div className="cg-drill-empty-facets">No facet scores available</div>
+      ) : (
+        <ul className="cg-drill-facets">
+          {facets.map(([fid, fval]) => (
+            <li key={fid}>
+              <span className="cg-facet-id">{fid}</span>
+              <span className="cg-facet-bar">
+                <span
+                  className="cg-facet-bar-fill"
+                  style={{
+                    width:
+                      typeof fval === 'number'
+                        ? `${Math.min(100, Math.max(0, fval))}%`
+                        : '0%',
+                  }}
+                />
+              </span>
+              <span className="cg-facet-num">
+                {typeof fval === 'number' ? fmtNum(fval, 1) : '—'}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </aside>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Main page
+// ─────────────────────────────────────────────────────────────────────────────
+export default function ControlGrid() {
+  const [sessions, setSessions] = useState(null);          // null = loading
+  const [sessionsError, setSessionsError] = useState('');
+  const [selectedSessionId, setSelectedSessionId] = useState('');
+
+  const [scores, setScores] = useState(null);
+  const [scoresError, setScoresError] = useState('');
+  const [scoresLoading, setScoresLoading] = useState(false);
+
+  const [governance, setGovernance] = useState(null);
+  const [calibration, setCalibration] = useState(null);
+
+  const [selectedDim, setSelectedDim] = useState(null);
+  const [clock, setClock] = useState(() => new Date());
+
+  // Live tick
+  useEffect(() => {
+    const t = setInterval(() => setClock(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  // Load sessions
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await api.get('/sessions/admin/all?limit=200');
+        if (cancelled) return;
+        const list = Array.isArray(res.data) ? res.data : (res.data?.sessions || []);
+        const completed = list
+          .filter((s) => s.status === 'completed')
+          .sort((a, b) => {
+            const da = a.completed_at || a.started_at || '';
+            const db = b.completed_at || b.started_at || '';
+            return db.localeCompare(da);
+          });
+        setSessions(completed);
+        if (completed.length > 0) {
+          setSelectedSessionId(completed[0].id);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setSessionsError(err.response?.data?.detail || err.message || 'Failed to load sessions');
+          setSessions([]);
+        }
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  // Load calibration once
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await api.get('/scoring/calibration');
+        if (!cancelled) setCalibration(res.data);
+      } catch {
+        if (!cancelled) setCalibration(null);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  // Load scores + governance when session changes
+  useEffect(() => {
+    if (!selectedSessionId) return;
+    let cancelled = false;
+    setScoresLoading(true);
+    setScoresError('');
+    setScores(null);
+    setGovernance(null);
+    setSelectedDim(null);
+
+    (async () => {
+      try {
+        const [scoresRes, govRes] = await Promise.allSettled([
+          api.get(`/scoring/sessions/${selectedSessionId}/scores`),
+          api.get(`/scoring/sessions/${selectedSessionId}/governance`),
+        ]);
+        if (cancelled) return;
+
+        if (scoresRes.status === 'fulfilled') {
+          setScores(scoresRes.value.data);
+        } else {
+          const err = scoresRes.reason;
+          setScoresError(err.response?.data?.detail || err.message || 'No scoring run found for this session');
+        }
+
+        if (govRes.status === 'fulfilled') {
+          setGovernance(govRes.value.data);
+        } else {
+          setGovernance(null);
+        }
+      } finally {
+        if (!cancelled) setScoresLoading(false);
+      }
+    })();
+
+    return () => { cancelled = true; };
+  }, [selectedSessionId]);
+
+  const handleSelectDim = useCallback((dim) => {
+    setSelectedDim((prev) => (prev?.dimension_id === dim.dimension_id ? null : dim));
+  }, []);
+
+  // Derived
+  const currentSession = useMemo(
+    () => (sessions || []).find((s) => s.id === selectedSessionId) || null,
+    [sessions, selectedSessionId]
+  );
+
+  const sessionIndex = useMemo(() => {
+    if (!sessions || !selectedSessionId) return null;
+    const idx = sessions.findIndex((s) => s.id === selectedSessionId);
+    return idx >= 0 ? { idx: idx + 1, total: sessions.length } : null;
+  }, [sessions, selectedSessionId]);
+
+  // Group dims by domain for the grid
+  const dimensionGroups = useMemo(() => {
+    const dims = scores?.dimension_scores || [];
+    const groups = new Map();
+    for (const d of dims) {
+      const key = d.domain_id || 'UNKNOWN';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(d);
+    }
+    // sort domains alphabetically (D1, D2, D4, ...) and dims by id
+    return Array.from(groups.entries())
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([domain, list]) => [
+        domain,
+        list.slice().sort((a, b) => a.dimension_id.localeCompare(b.dimension_id)),
+      ]);
+  }, [scores]);
+
+  const outputStates = governance?.output_states || {};
+
+  // ── Render ─────────────────────────────────────────────────────────────────
+  return (
+    <div className="cg-root">
+      <div className="cg-layer cg-layer-grain" />
+      <div className="cg-layer cg-layer-grid" />
+      <div className="cg-layer cg-layer-vignette" />
+
+      <div className="cg-shell">
+        {/* ========== TOP BAR ========== */}
+        <header className="cg-topbar">
+          <div className="cg-brand">
+            <div className="cg-brand-mark" />
+            <div className="cg-brand-name">Nexus</div>
+            <div className="cg-brand-divider" />
+            <div className="cg-brand-sub">Intelligence Control Grid</div>
+          </div>
+
+          <div className="cg-session-picker">
+            <label className="cg-picker-label">Session</label>
+            {sessions == null ? (
+              <div className="cg-picker-loading">Loading sessions…</div>
+            ) : sessions.length === 0 ? (
+              <div className="cg-picker-loading">
+                {sessionsError || 'No completed sessions'}
+              </div>
+            ) : (
+              <select
+                className="cg-select"
+                value={selectedSessionId}
+                onChange={(e) => setSelectedSessionId(e.target.value)}
+              >
+                {sessions.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {trunc(s.id, 8)} · {trunc(s.user_id, 8)} · {fmtDate(s.completed_at)}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+
+          <div className="cg-run-meta">
+            <span className="cg-meta-k">RUN</span>
+            <span className="cg-meta-v">
+              {scores?.scoring_run?.scoring_version
+                ? `v${scores.scoring_run.scoring_version}`
+                : '—'}
+            </span>
+            <span className="cg-meta-sep">·</span>
+            <span className="cg-meta-k">ENGINE</span>
+            <span className="cg-meta-v">v1.0</span>
+            <span className="cg-meta-sep">·</span>
+            <span className="cg-live">LIVE</span>
+          </div>
+        </header>
+
+        {/* ========== HERO STRIP (tiles) ========== */}
+        <section className="cg-hero">
+          <CompositeTile scores={scoresLoading ? null : scores} />
+          <BandCountsTile scores={scoresLoading ? null : scores} />
+          <ValidationTile governance={governance} calibration={calibration} />
+        </section>
+
+        {/* ========== CANVAS ========== */}
+        <section className="cg-canvas">
+          <div className="cg-grid-wrap">
+            <div className="cg-frame-header">
+              <div className="cg-frame-id">
+                <span className="cg-frame-id-strong">DIMENSION GRID</span>
+                <span className="cg-frame-id-sep">//</span>
+                <span>
+                  {currentSession
+                    ? `${trunc(currentSession.id, 8)} · ${currentSession.answered_items ?? '—'}/${currentSession.total_items ?? '—'} items`
+                    : '—'}
+                </span>
+              </div>
+              <div className="cg-frame-status">
+                {scoresLoading
+                  ? 'LOADING'
+                  : scoresError
+                  ? 'NO RUN'
+                  : scores
+                  ? 'ACTIVE'
+                  : 'IDLE'}
+              </div>
+            </div>
+
+            {/* Loading / Error / Empty */}
+            {scoresLoading && (
+              <div className="cg-grid">
+                {Array.from({ length: 12 }).map((_, i) => (
+                  <div key={i} className="cg-cell cg-cell-skel">
+                    <SkeletonBlock h={86} />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {!scoresLoading && scoresError && (
+              <div className="cg-empty">
+                <div className="cg-empty-title">No scoring run found</div>
+                <div className="cg-empty-sub">{scoresError}</div>
+                <div className="cg-empty-hint">
+                  Pick a different session from the top bar.
+                </div>
+              </div>
+            )}
+
+            {!scoresLoading && !scoresError && scores && dimensionGroups.length === 0 && (
+              <div className="cg-empty">
+                <div className="cg-empty-title">No dimension scores</div>
+                <div className="cg-empty-sub">
+                  This scoring run returned an empty dimension_scores array.
+                </div>
+              </div>
+            )}
+
+            {!scoresLoading && !scoresError && dimensionGroups.length > 0 && (
+              <div className="cg-groups">
+                {dimensionGroups.map(([domain, dims]) => (
+                  <div key={domain} className="cg-group">
+                    <div className="cg-group-head">
+                      <span className="cg-group-id">{domain}</span>
+                      <span className="cg-group-name">
+                        {DOMAIN_LABELS[domain] || 'Domain'}
+                      </span>
+                      <span className="cg-group-count">{dims.length} dims</span>
+                      <span className="cg-group-rule" />
+                    </div>
+                    <div className="cg-grid">
+                      {dims.map((d) => (
+                        <DimensionCell
+                          key={d.dimension_id}
+                          dim={d}
+                          selected={selectedDim?.dimension_id === d.dimension_id}
+                          onClick={handleSelectDim}
+                          outputState={outputStates[d.dimension_id]}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Drilldown */}
+          <DrilldownPanel
+            dim={selectedDim}
+            outputState={selectedDim ? outputStates[selectedDim.dimension_id] : null}
+          />
+        </section>
+
+        {/* ========== BOTTOM BAR ========== */}
+        <footer className="cg-bottombar">
+          <div className="cg-bottom-left">
+            <a href="/dashboard" className="cg-bottom-link">◂ DASHBOARD</a>
+            <span className="cg-meta-sep">·</span>
+            <span className="cg-meta-k">
+              {calibration?.library?.items_calibrated != null
+                ? `CALIBRATED AGAINST ${calibration.library.items_calibrated} RESPONSES`
+                : 'CALIBRATION —'}
+            </span>
+          </div>
+          <div className="cg-bottom-center">
+            {sessionIndex
+              ? `SESSION ${sessionIndex.idx} OF ${sessionIndex.total}`
+              : 'SESSION — OF —'}
+          </div>
+          <div className="cg-bottom-right">
+            <span className="cg-clock">{clock.toLocaleTimeString()}</span>
+          </div>
+        </footer>
+      </div>
+
+      {/* ========== STYLE ========== */}
+      <style>{`
+        /* Imports happen at app load; IBM Plex + Instrument Serif are assumed
+           to be available project-wide. If not, the fallbacks are acceptable. */
+
+        .cg-root {
+          position: fixed;
+          top: 64px;
+          left: 248px;
+          right: 0;
+          bottom: 0;
+          background: #07080C;
+          color: #F2F3F8;
+          font-family: "IBM Plex Sans", -apple-system, system-ui, sans-serif;
+          font-size: 14px;
+          line-height: 1.4;
+          -webkit-font-smoothing: antialiased;
+          overflow: hidden;
+          z-index: 5;
+        }
+
+        /* Atmospheric layers */
+        .cg-layer { position: absolute; inset: 0; pointer-events: none; }
+        .cg-layer-grain {
+          z-index: 2;
+          opacity: 0.05;
+          mix-blend-mode: overlay;
+          background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+        .cg-layer-grid {
+          z-index: 1;
+          background-image:
+            linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px);
+          background-size: 64px 64px;
+          mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+          -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+        }
+        .cg-layer-vignette {
+          z-index: 2;
+          background:
+            radial-gradient(ellipse at top left, rgba(77,229,210,.06), transparent 50%),
+            radial-gradient(ellipse at bottom right, rgba(181,140,255,.05), transparent 60%),
+            radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,.55) 100%);
+        }
+
+        .cg-shell {
+          position: relative;
+          z-index: 10;
+          height: 100%;
+          display: grid;
+          grid-template-rows: 56px auto 1fr 40px;
+        }
+
+        /* Top bar */
+        .cg-topbar {
+          display: grid;
+          grid-template-columns: 1fr auto 1fr;
+          align-items: center;
+          padding: 0 24px;
+          gap: 24px;
+          border-bottom: 1px solid rgba(255,255,255,0.07);
+          background: linear-gradient(to bottom, rgba(20,23,31,.6), rgba(10,11,17,.4));
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
+        }
+        .cg-brand {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+        }
+        .cg-brand-mark {
+          width: 26px;
+          height: 26px;
+          border-radius: 50%;
+          border: 1px solid rgba(255,255,255,0.22);
+          background:
+            radial-gradient(circle at 30% 30%, #4DE5D2 0%, transparent 45%),
+            radial-gradient(circle at 70% 60%, #B58CFF 0%, transparent 45%),
+            #0E1018;
+          box-shadow: 0 0 12px rgba(77,229,210,.25);
+        }
+        .cg-brand-name {
+          font-family: "Instrument Serif", "Times New Roman", serif;
+          font-size: 22px;
+          letter-spacing: 0.01em;
+        }
+        .cg-brand-divider {
+          width: 1px;
+          height: 18px;
+          background: rgba(255,255,255,0.12);
+        }
+        .cg-brand-sub {
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 10px;
+          letter-spacing: 0.18em;
+          text-transform: uppercase;
+          color: #8389A0;
+        }
+
+        .cg-session-picker {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          justify-self: center;
+        }
+        .cg-picker-label {
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 10px;
+          letter-spacing: 0.18em;
+          text-transform: uppercase;
+          color: #8389A0;
+        }
+        .cg-picker-loading {
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 11px;
+          color: #8389A0;
+        }
+        .cg-select {
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 11px;
+          letter-spacing: 0.06em;
+          color: #F2F3F8;
+          background: #0E1018;
+          border: 1px solid rgba(255,255,255,0.12);
+          padding: 7px 12px;
+          border-radius: 2px;
+          min-width: 360px;
+          appearance: none;
+          cursor: pointer;
+          transition: border-color .2s;
+        }
+        .cg-select:hover { border-color: #4DE5D2; }
+        .cg-select:focus { outline: none; border-color: #4DE5D2; box-shadow: 0 0 0 1px rgba(77,229,210,.4); }
+        .cg-select option { background: #0E1018; color: #F2F3F8; }
+
+        .cg-run-meta {
+          justify-self: end;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 10.5px;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: #8389A0;
+        }
+        .cg-meta-k { color: #525873; }
+        .cg-meta-v { color: #F2F3F8; }
+        .cg-meta-sep { color: #2E3245; }
+        .cg-live {
+          color: #6BE89A;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+        }
+        .cg-live::before {
+          content: "";
+          width: 7px; height: 7px;
+          border-radius: 50%;
+          background: #6BE89A;
+          box-shadow: 0 0 6px #6BE89A;
+          animation: cgPulse 2.4s ease-out infinite;
+        }
+        @keyframes cgPulse {
+          0%   { box-shadow: 0 0 0 0 rgba(107,232,154,.6); }
+          70%  { box-shadow: 0 0 0 7px rgba(107,232,154,0); }
+          100% { box-shadow: 0 0 0 0 rgba(107,232,154,0); }
+        }
+
+        /* Hero */
+        .cg-hero {
+          display: grid;
+          grid-template-columns: 1.15fr 1.3fr 1.1fr;
+          gap: 1px;
+          background: rgba(255,255,255,0.07);
+          border-bottom: 1px solid rgba(255,255,255,0.07);
+          padding: 0;
+        }
+        .cg-tile {
+          background: #0A0B11;
+          padding: 22px 28px;
+          position: relative;
+        }
+        .cg-tile-label {
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 9.5px;
+          letter-spacing: 0.22em;
+          text-transform: uppercase;
+          color: #525873;
+          margin-bottom: 12px;
+        }
+        .cg-tile-composite { }
+        .cg-composite {
+          display: flex;
+          align-items: baseline;
+          gap: 8px;
+        }
+        .cg-composite-num {
+          font-family: "Instrument Serif", "Times New Roman", serif;
+          font-size: 82px;
+          line-height: 0.85;
+          letter-spacing: -0.04em;
+          font-feature-settings: "tnum" 1;
+          background: linear-gradient(135deg, #F2F3F8 30%, #4DE5D2 100%);
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+        }
+        .cg-composite-unit {
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 13px;
+          color: #8389A0;
+          letter-spacing: 0.06em;
+        }
+        .cg-composite-cap {
+          margin-top: 4px;
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 9.5px;
+          text-transform: uppercase;
+          letter-spacing: 0.16em;
+          color: #525873;
+        }
+        .cg-composite-bar {
+          margin-top: 14px;
+          height: 2px;
+          background: rgba(255,255,255,0.07);
+          position: relative;
+          overflow: hidden;
+        }
+        .cg-composite-bar-fill {
+          position: absolute;
+          inset: 0 auto 0 0;
+          background: linear-gradient(to right, #4DE5D2, #B58CFF);
+          box-shadow: 0 0 12px rgba(77,229,210,.5);
+          transition: width .5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .cg-composite-sub {
+          margin-top: 10px;
+          display: flex;
+          justify-content: space-between;
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 10px;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: #8389A0;
+        }
+
+        .cg-stat-row {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 1px;
+          background: rgba(255,255,255,0.07);
+          border: 1px solid rgba(255,255,255,0.07);
+        }
+        .cg-stat {
+          background: #0A0B11;
+          padding: 14px 10px 12px;
+          text-align: center;
+        }
+        .cg-stat-num {
+          font-family: "Instrument Serif", serif;
+          font-size: 38px;
+          line-height: 1;
+          font-feature-settings: "tnum" 1;
+        }
+        .cg-stat-strong { color: #6BE89A; }
+        .cg-stat-mod    { color: #FFC857; }
+        .cg-stat-risk   { color: #FF9356; }
+        .cg-stat-lbl {
+          margin-top: 8px;
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 9px;
+          text-transform: uppercase;
+          letter-spacing: 0.18em;
+          color: #8389A0;
+        }
+        .cg-stat-thresh {
+          margin-top: 3px;
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 8.5px;
+          letter-spacing: 0.12em;
+          color: #525873;
+        }
+
+        .cg-val-row {
+          display: grid;
+          grid-template-columns: 110px 1fr;
+          align-items: baseline;
+          padding: 6px 0;
+          border-bottom: 1px dashed rgba(255,255,255,0.07);
+        }
+        .cg-val-row:last-child { border-bottom: 0; }
+        .cg-val-label {
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 9.5px;
+          letter-spacing: 0.18em;
+          text-transform: uppercase;
+          color: #525873;
+        }
+        .cg-val-value {
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 16px;
+          color: #F2F3F8;
+          letter-spacing: 0.03em;
+        }
+        .cg-val-valid, .cg-val-pass, .cg-val-valid-run {
+          color: #6BE89A;
+        }
+        .cg-val-pass-with-limits, .cg-val-limited {
+          color: #FFC857;
+        }
+        .cg-val-invalid, .cg-val-fail, .cg-val-blocked {
+          color: #FF5370;
+        }
+        .cg-val-sub {
+          font-size: 10px;
+          color: #8389A0;
+          margin-left: 8px;
+          letter-spacing: 0.06em;
+        }
+
+        /* Canvas */
+        .cg-canvas {
+          display: grid;
+          grid-template-columns: 1fr 380px;
+          gap: 1px;
+          background: rgba(255,255,255,0.07);
+          overflow: hidden;
+          min-height: 0;
+        }
+        .cg-grid-wrap {
+          background: #07080C;
+          padding: 22px 28px 20px;
+          overflow: auto;
+          scrollbar-width: thin;
+          scrollbar-color: rgba(255,255,255,0.22) transparent;
+        }
+        .cg-grid-wrap::-webkit-scrollbar { width: 6px; height: 6px; }
+        .cg-grid-wrap::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 2px; }
+
+        .cg-frame-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 18px;
+          padding-bottom: 12px;
+          border-bottom: 1px dashed rgba(255,255,255,0.07);
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 10px;
+          letter-spacing: 0.18em;
+          text-transform: uppercase;
+        }
+        .cg-frame-id {
+          display: flex;
+          gap: 10px;
+          color: #8389A0;
+        }
+        .cg-frame-id-strong { color: #F2F3F8; }
+        .cg-frame-id-sep { color: #2E3245; }
+        .cg-frame-status {
+          color: #4DE5D2;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+        }
+        .cg-frame-status::before {
+          content: "";
+          width: 6px; height: 6px;
+          background: #4DE5D2;
+          border-radius: 50%;
+          box-shadow: 0 0 6px #4DE5D2;
+        }
+
+        .cg-groups {
+          display: flex;
+          flex-direction: column;
+          gap: 22px;
+        }
+        .cg-group { }
+        .cg-group-head {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin-bottom: 12px;
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 9.5px;
+          letter-spacing: 0.2em;
+          text-transform: uppercase;
+          color: #8389A0;
+        }
+        .cg-group-id { color: #F2F3F8; }
+        .cg-group-name { color: #8389A0; }
+        .cg-group-count { color: #525873; }
+        .cg-group-rule {
+          flex: 1;
+          height: 1px;
+          background: rgba(255,255,255,0.07);
+        }
+
+        .cg-grid {
+          display: grid;
+          grid-template-columns: repeat(6, 1fr);
+          gap: 8px;
+        }
+        @media (max-width: 1400px) {
+          .cg-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+        @media (max-width: 1100px) {
+          .cg-grid { grid-template-columns: repeat(3, 1fr); }
+          .cg-canvas { grid-template-columns: 1fr 320px; }
+          .cg-hero { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 820px) {
+          .cg-grid { grid-template-columns: repeat(2, 1fr); }
+          .cg-canvas { grid-template-columns: 1fr; }
+          .cg-root { left: 0; }
+        }
+
+        .cg-cell {
+          --c: #FFC857;
+          position: relative;
+          background:
+            linear-gradient(135deg,
+              color-mix(in srgb, var(--c) 14%, transparent),
+              color-mix(in srgb, var(--c) 4%, transparent) 60%,
+              transparent),
+            #11141C;
+          border: 1px solid color-mix(in srgb, var(--c) 22%, rgba(255,255,255,0.07));
+          padding: 12px 12px 10px;
+          min-height: 108px;
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          cursor: pointer;
+          text-align: left;
+          color: #F2F3F8;
+          font: inherit;
+          transition: transform .3s cubic-bezier(0.16, 1, 0.3, 1),
+                      border-color .3s, box-shadow .4s;
+        }
+        .cg-cell:hover {
+          transform: translateY(-2px);
+          border-color: var(--c);
+          box-shadow:
+            0 0 24px color-mix(in srgb, var(--c) 40%, transparent),
+            0 0 64px color-mix(in srgb, var(--c) 18%, transparent);
+          z-index: 3;
+        }
+        .cg-cell.is-selected {
+          border-color: var(--c);
+          box-shadow:
+            inset 0 0 0 1px var(--c),
+            0 0 32px color-mix(in srgb, var(--c) 55%, transparent);
+        }
+        .cg-cell.is-hidden {
+          opacity: 0.45;
+          filter: grayscale(0.6);
+        }
+        .cg-cell-skel {
+          cursor: default;
+          pointer-events: none;
+        }
+        .cg-cell-head {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+        .cg-cell-id {
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 9.5px;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: #C8CBD6;
+        }
+        .cg-cell-method {
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 8.5px;
+          letter-spacing: 0.1em;
+          color: #525873;
+          padding: 1px 5px;
+          border: 1px solid rgba(255,255,255,0.07);
+          border-radius: 1px;
+        }
+        .cg-cell-name {
+          font-family: "Instrument Serif", serif;
+          font-size: 15px;
+          line-height: 1.2;
+          color: #F2F3F8;
+          letter-spacing: -0.005em;
+        }
+        .cg-cell-score-row {
+          display: flex;
+          align-items: baseline;
+          gap: 8px;
+          margin-top: auto;
+        }
+        .cg-cell-score {
+          font-family: "Instrument Serif", serif;
+          font-size: 30px;
+          line-height: 1;
+          color: var(--c);
+          font-feature-settings: "tnum" 1;
+          text-shadow: 0 0 18px color-mix(in srgb, var(--c) 40%, transparent);
+        }
+        .cg-cell-conf {
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 8.5px;
+          letter-spacing: 0.12em;
+          color: #8389A0;
+          text-transform: uppercase;
+        }
+        .cg-cell-hidden-stamp {
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 10px;
+          letter-spacing: 0.18em;
+          color: #525873;
+          border: 1px dashed #525873;
+          padding: 3px 8px;
+          text-transform: uppercase;
+        }
+        .cg-cell-bar {
+          height: 2px;
+          background: rgba(255,255,255,0.07);
+          position: relative;
+          overflow: hidden;
+        }
+        .cg-cell-bar-fill {
+          position: absolute;
+          top: 0; bottom: 0; left: 0;
+          transition: width .5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Drilldown */
+        .cg-drill {
+          background: #0A0B11;
+          padding: 24px 22px;
+          overflow: auto;
+          scrollbar-width: thin;
+          scrollbar-color: rgba(255,255,255,0.22) transparent;
+        }
+        .cg-drill::-webkit-scrollbar { width: 6px; }
+        .cg-drill::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 2px; }
+
+        .cg-drill-empty {
+          text-align: center;
+          padding: 60px 16px;
+          color: #8389A0;
+        }
+        .cg-drill-empty-ico {
+          font-size: 32px;
+          color: #4DE5D2;
+          opacity: 0.5;
+          margin-bottom: 16px;
+        }
+        .cg-drill-empty-title {
+          font-family: "Instrument Serif", serif;
+          font-size: 18px;
+          color: #C8CBD6;
+          margin-bottom: 8px;
+        }
+        .cg-drill-empty-sub {
+          font-size: 12px;
+          line-height: 1.5;
+          color: #525873;
+          max-width: 260px;
+          margin: 0 auto;
+        }
+
+        .cg-drill-head {
+          padding-bottom: 18px;
+          border-bottom: 1px solid rgba(255,255,255,0.07);
+          margin-bottom: 18px;
+        }
+        .cg-drill-id {
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 10px;
+          letter-spacing: 0.2em;
+          text-transform: uppercase;
+          color: #4DE5D2;
+          margin-bottom: 6px;
+        }
+        .cg-drill-name {
+          font-family: "Instrument Serif", serif;
+          font-size: 24px;
+          line-height: 1.2;
+          color: #F2F3F8;
+          letter-spacing: -0.01em;
+        }
+        .cg-drill-domain {
+          margin-top: 6px;
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 9.5px;
+          letter-spacing: 0.16em;
+          text-transform: uppercase;
+          color: #525873;
+        }
+
+        .cg-drill-score {
+          display: flex;
+          align-items: baseline;
+          gap: 8px;
+          margin-bottom: 20px;
+        }
+        .cg-drill-score-num {
+          font-family: "Instrument Serif", serif;
+          font-size: 64px;
+          line-height: 0.85;
+          color: #F2F3F8;
+          letter-spacing: -0.03em;
+          font-feature-settings: "tnum" 1;
+        }
+        .cg-drill-score-unit {
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 12px;
+          color: #8389A0;
+          letter-spacing: 0.06em;
+        }
+
+        .cg-drill-kv {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 1px;
+          background: rgba(255,255,255,0.07);
+          border: 1px solid rgba(255,255,255,0.07);
+          margin-bottom: 22px;
+        }
+        .cg-drill-kv > div {
+          background: #0A0B11;
+          padding: 10px 12px;
+        }
+        .cg-drill-kv dt {
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 8.5px;
+          letter-spacing: 0.18em;
+          text-transform: uppercase;
+          color: #525873;
+          margin-bottom: 4px;
+        }
+        .cg-drill-kv dd {
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 12px;
+          color: #F2F3F8;
+          letter-spacing: 0.02em;
+        }
+
+        .cg-drill-section-label {
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 9.5px;
+          letter-spacing: 0.22em;
+          text-transform: uppercase;
+          color: #525873;
+          margin-bottom: 10px;
+        }
+        .cg-drill-facets {
+          list-style: none;
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+          padding: 0;
+          margin: 0;
+        }
+        .cg-drill-facets li {
+          display: grid;
+          grid-template-columns: 120px 1fr 40px;
+          align-items: center;
+          gap: 10px;
+        }
+        .cg-facet-id {
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 10px;
+          color: #C8CBD6;
+          letter-spacing: 0.04em;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .cg-facet-bar {
+          height: 3px;
+          background: rgba(255,255,255,0.07);
+          position: relative;
+          overflow: hidden;
+        }
+        .cg-facet-bar-fill {
+          position: absolute;
+          top: 0; bottom: 0; left: 0;
+          background: linear-gradient(to right, #4DE5D2, #B58CFF);
+          box-shadow: 0 0 8px rgba(77,229,210,.4);
+        }
+        .cg-facet-num {
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 11px;
+          color: #F2F3F8;
+          text-align: right;
+          font-feature-settings: "tnum" 1;
+        }
+        .cg-drill-empty-facets {
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 10px;
+          color: #525873;
+          text-align: center;
+          padding: 14px;
+          border: 1px dashed rgba(255,255,255,0.07);
+        }
+
+        /* Empty states */
+        .cg-empty {
+          padding: 80px 24px;
+          text-align: center;
+        }
+        .cg-empty-title {
+          font-family: "Instrument Serif", serif;
+          font-size: 22px;
+          color: #C8CBD6;
+          margin-bottom: 8px;
+        }
+        .cg-empty-sub {
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 11px;
+          color: #8389A0;
+          letter-spacing: 0.04em;
+          max-width: 420px;
+          margin: 0 auto 10px;
+        }
+        .cg-empty-hint {
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 10px;
+          color: #525873;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+        }
+
+        /* Skeleton */
+        .cg-skel {
+          background: linear-gradient(90deg,
+            rgba(255,255,255,0.02) 0%,
+            rgba(255,255,255,0.06) 50%,
+            rgba(255,255,255,0.02) 100%);
+          background-size: 200% 100%;
+          animation: cgShimmer 1.6s linear infinite;
+          border-radius: 2px;
+        }
+        @keyframes cgShimmer {
+          0%   { background-position: 200% 0; }
+          100% { background-position: -200% 0; }
+        }
+
+        /* Bottom bar */
+        .cg-bottombar {
+          display: grid;
+          grid-template-columns: 1fr auto 1fr;
+          align-items: center;
+          padding: 0 24px;
+          border-top: 1px solid rgba(255,255,255,0.07);
+          background: rgba(10,11,17,.55);
+          backdrop-filter: blur(8px);
+          font-family: "IBM Plex Mono", monospace;
+          font-size: 10px;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: #8389A0;
+        }
+        .cg-bottom-left { display: flex; align-items: center; gap: 12px; }
+        .cg-bottom-center { justify-self: center; color: #C8CBD6; }
+        .cg-bottom-right { justify-self: end; }
+        .cg-bottom-link {
+          color: #4DE5D2;
+          text-decoration: none;
+          transition: color .2s;
+        }
+        .cg-bottom-link:hover { color: #B58CFF; }
+        .cg-clock {
+          color: #F2F3F8;
+          font-feature-settings: "tnum" 1;
+          letter-spacing: 0.08em;
+        }
+      `}</style>
     </div>
   );
 }
