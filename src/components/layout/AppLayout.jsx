@@ -1,15 +1,10 @@
 import { useState, useCallback } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import { Button } from '@/components/ui/button';
 
-// ── Design tokens ───────────────────────────────────────────────────────────
-
-const GOLD = '#c9a84c';
-const BG = '#070b14';
-const BG_MAIN = '#0a0f1a';
-
-// ── Admin nav — grouped with collapsible sections ───────────────────────────
+// ══════════════════════════════════════════════════════════════════
+// Neumorphic chrome — light soft UI, teal accents
+// ══════════════════════════════════════════════════════════════════
 
 const ADMIN_NAV = [
   { type: 'link', label: 'Dashboard', path: '/dashboard', code: '00' },
@@ -55,8 +50,6 @@ const ADMIN_BOTTOM = [
   { label: 'Profile', path: '/profile' },
 ];
 
-// ── Simple flat nav for non-admin roles ─────────────────────────────────────
-
 const ROLE_NAV = {
   candidate: [
     { label: 'Dashboard', path: '/dashboard' },
@@ -89,22 +82,41 @@ const ROLE_NAV = {
   ],
 };
 
-// ── Chevron icon ────────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════
+// Icons
+// ══════════════════════════════════════════════════════════════════
 
 function ChevronIcon({ open }) {
   return (
     <svg
       aria-hidden="true"
-      className="size-3 text-slate-600 transition-transform duration-200"
-      style={{ transform: open ? 'rotate(90deg)' : 'rotate(0deg)' }}
-      viewBox="0 0 16 16" fill="currentColor"
+      style={{
+        width: 12,
+        height: 12,
+        color: 'var(--nr-fg-faint)',
+        transform: open ? 'rotate(90deg)' : 'rotate(0deg)',
+        transition: 'transform 0.2s',
+      }}
+      viewBox="0 0 16 16"
+      fill="currentColor"
     >
       <path d="M6.22 4.22a.75.75 0 0 1 1.06 0l3.25 3.25a.75.75 0 0 1 0 1.06l-3.25 3.25a.75.75 0 0 1-1.06-1.06L8.94 8 6.22 5.28a.75.75 0 0 1 0-1.06Z" />
     </svg>
   );
 }
 
-// ── Nav group (collapsible) ─────────────────────────────────────────────────
+function LogoutIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M6 14H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h3" strokeLinecap="round" />
+      <path d="M11 11l3-3-3-3M14 8H6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════
+// Nav group (collapsible)
+// ══════════════════════════════════════════════════════════════════
 
 function NavGroup({ item, pathname, openGroups, toggle }) {
   const isOpen = openGroups.has(item.code);
@@ -112,37 +124,74 @@ function NavGroup({ item, pathname, openGroups, toggle }) {
 
   return (
     <div>
-      {/* Group header */}
       <button
         type="button"
         onClick={() => toggle(item.code)}
         aria-expanded={isOpen}
         aria-controls={`nav-group-${item.code}`}
-        className="group w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-left transition-colors duration-150 hover:bg-white/[0.03]"
+        style={{
+          width: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          padding: '10px 14px',
+          borderRadius: 12,
+          background: 'transparent',
+          border: 'none',
+          cursor: 'pointer',
+          textAlign: 'left',
+          color: hasActiveChild ? 'var(--nr-primary-dark)' : 'var(--nr-fg-muted)',
+          fontFamily: 'var(--font-mono, monospace)',
+          fontSize: 10.5,
+          fontWeight: 600,
+          letterSpacing: '0.12em',
+          textTransform: 'uppercase',
+          transition: 'all 0.2s',
+        }}
+        onMouseEnter={(e) => { if (!hasActiveChild) e.currentTarget.style.color = 'var(--nr-fg)'; }}
+        onMouseLeave={(e) => { if (!hasActiveChild) e.currentTarget.style.color = 'var(--nr-fg-muted)'; }}
       >
         <span
-          className="font-mono text-[9px] font-bold tracking-widest w-5 text-center transition-colors"
-          style={{ color: hasActiveChild ? GOLD : 'rgb(71,85,105)' }}
+          style={{
+            fontFamily: 'var(--font-mono, monospace)',
+            fontSize: 9,
+            fontWeight: 800,
+            letterSpacing: '0.18em',
+            width: 20,
+            textAlign: 'center',
+            color: hasActiveChild ? 'var(--nr-primary)' : 'var(--nr-fg-faint)',
+          }}
         >
           {item.code}
         </span>
-        <span className={`flex-1 text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors ${hasActiveChild ? 'text-white' : 'text-slate-500 group-hover:text-slate-300'}`}>
-          {item.label}
-        </span>
+        <span style={{ flex: 1 }}>{item.label}</span>
         <ChevronIcon open={isOpen} />
       </button>
 
-      {/* Children — animated collapse */}
       <div
         id={`nav-group-${item.code}`}
         hidden={!isOpen}
-        className="overflow-hidden transition-all duration-200 ease-out"
         style={{
-          maxHeight: isOpen ? `${item.children.length * 36}px` : '0px',
+          overflow: 'hidden',
+          transition: 'all 0.25s ease-out',
+          maxHeight: isOpen ? `${item.children.length * 40}px` : 0,
           opacity: isOpen ? 1 : 0,
         }}
       >
-        <div className="ml-5 border-l border-white/[0.06] pl-2 py-0.5">
+        <div style={{ marginLeft: 28, paddingLeft: 14, paddingTop: 4, paddingBottom: 4, position: 'relative' }}>
+          <span
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              left: 0,
+              top: 6,
+              bottom: 6,
+              width: 2,
+              background: 'var(--nr-bg)',
+              boxShadow: 'var(--nr-pressed-sm)',
+              borderRadius: 2,
+            }}
+          />
           {item.children.map((child) => {
             const isActive = pathname === child.path;
             return (
@@ -150,16 +199,48 @@ function NavGroup({ item, pathname, openGroups, toggle }) {
                 key={child.path}
                 to={child.path}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[12px] transition-all duration-150 ${
-                  isActive
-                    ? 'text-white bg-white/[0.05]'
-                    : 'text-slate-500 hover:text-slate-200 hover:bg-white/[0.02]'
-                }`}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  padding: '8px 12px',
+                  marginTop: 3,
+                  borderRadius: 999,
+                  fontSize: 12,
+                  fontWeight: isActive ? 600 : 500,
+                  color: isActive ? 'var(--nr-primary-dark)' : 'var(--nr-fg-muted)',
+                  textDecoration: 'none',
+                  background: 'var(--nr-bg)',
+                  boxShadow: isActive ? 'var(--nr-pressed-sm)' : 'none',
+                  transition: 'all 0.2s',
+                }}
+                onMouseEnter={(e) => {
+                  if (!isActive) {
+                    e.currentTarget.style.color = 'var(--nr-fg)';
+                    e.currentTarget.style.boxShadow = 'var(--nr-raised-xs)';
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (!isActive) {
+                    e.currentTarget.style.color = 'var(--nr-fg-muted)';
+                    e.currentTarget.style.boxShadow = 'none';
+                  }
+                }}
               >
                 {isActive && (
-                  <span aria-hidden="true" className="size-1 rounded-full shrink-0" style={{ backgroundColor: GOLD, boxShadow: `0 0 4px ${GOLD}` }} />
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      width: 6,
+                      height: 6,
+                      borderRadius: '50%',
+                      background: 'var(--nr-primary)',
+                      boxShadow: '0 0 8px var(--nr-primary)',
+                      flexShrink: 0,
+                    }}
+                  />
                 )}
-                <span className={isActive ? 'font-medium' : ''}>{child.label}</span>
+                <span>{child.label}</span>
               </Link>
             );
           })}
@@ -169,7 +250,9 @@ function NavGroup({ item, pathname, openGroups, toggle }) {
   );
 }
 
-// ── Nav link (standalone) ───────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════
+// Nav link (standalone)
+// ══════════════════════════════════════════════════════════════════
 
 function NavLink({ item, pathname, showCode = false }) {
   const isActive = pathname === item.path;
@@ -178,32 +261,72 @@ function NavLink({ item, pathname, showCode = false }) {
     <Link
       to={item.path}
       aria-current={isActive ? 'page' : undefined}
-      className={`group flex items-center gap-2.5 px-3 py-2 rounded-md text-[12px] transition-all duration-150 ${
-        isActive
-          ? 'bg-white/[0.05] text-white'
-          : 'text-slate-500 hover:text-slate-200 hover:bg-white/[0.03]'
-      }`}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
+        padding: '10px 14px',
+        borderRadius: 999,
+        textDecoration: 'none',
+        background: 'var(--nr-bg)',
+        boxShadow: isActive ? 'var(--nr-pressed-sm)' : 'var(--nr-raised-xs)',
+        color: isActive ? 'var(--nr-primary-dark)' : 'var(--nr-fg-muted)',
+        fontSize: 12,
+        fontWeight: showCode ? 600 : 500,
+        letterSpacing: showCode ? '0.08em' : 'normal',
+        textTransform: showCode ? 'uppercase' : 'none',
+        transition: 'all 0.2s',
+      }}
+      onMouseEnter={(e) => {
+        if (!isActive) {
+          e.currentTarget.style.color = 'var(--nr-fg)';
+          e.currentTarget.style.boxShadow = 'var(--nr-raised-sm)';
+        }
+      }}
+      onMouseLeave={(e) => {
+        if (!isActive) {
+          e.currentTarget.style.color = 'var(--nr-fg-muted)';
+          e.currentTarget.style.boxShadow = 'var(--nr-raised-xs)';
+        }
+      }}
     >
       {showCode && item.code && (
         <span
           aria-hidden="true"
-          className="font-mono text-[9px] font-bold tracking-widest w-5 text-center"
-          style={{ color: isActive ? GOLD : 'rgb(71,85,105)' }}
+          style={{
+            fontFamily: 'var(--font-mono, monospace)',
+            fontSize: 9,
+            fontWeight: 800,
+            letterSpacing: '0.16em',
+            width: 20,
+            textAlign: 'center',
+            color: isActive ? 'var(--nr-primary)' : 'var(--nr-fg-faint)',
+          }}
         >
           {item.code}
         </span>
       )}
       {isActive && !showCode && (
-        <span aria-hidden="true" className="size-1 rounded-full shrink-0" style={{ backgroundColor: GOLD, boxShadow: `0 0 4px ${GOLD}` }} />
+        <span
+          aria-hidden="true"
+          style={{
+            width: 6,
+            height: 6,
+            borderRadius: '50%',
+            background: 'var(--nr-primary)',
+            boxShadow: '0 0 8px var(--nr-primary)',
+            flexShrink: 0,
+          }}
+        />
       )}
-      <span className={`${showCode ? 'font-semibold uppercase tracking-[0.08em]' : 'font-medium'}`}>
-        {item.label}
-      </span>
+      <span>{item.label}</span>
     </Link>
   );
 }
 
-// ── Find current page label for topbar ──────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════
+// Find current page label for topbar
+// ══════════════════════════════════════════════════════════════════
 
 function findLabel(pathname, role) {
   if (role === 'admin') {
@@ -226,7 +349,9 @@ function findLabel(pathname, role) {
   return 'Nexus';
 }
 
-// ── Main Layout ─────────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════
+// Main Layout
+// ══════════════════════════════════════════════════════════════════
 
 export default function AppLayout() {
   const { user, logout } = useAuth();
@@ -234,7 +359,6 @@ export default function AppLayout() {
   const role = user?.role || 'candidate';
   const isAdmin = role === 'admin';
 
-  // Auto-open groups that contain the active route
   const [openGroups, setOpenGroups] = useState(() => {
     const initial = new Set();
     if (isAdmin) {
@@ -259,106 +383,381 @@ export default function AppLayout() {
   const pageLabel = findLabel(location.pathname, role);
 
   return (
-    <div className="min-h-screen flex" style={{ backgroundColor: BG_MAIN }}>
-      {/* Skip-to-content link for keyboard users */}
+    <div style={{ minHeight: '100vh', display: 'flex', background: 'var(--nr-bg)', position: 'relative' }}>
+      {/* Skip-to-content link */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded-md focus:bg-[#c9a84c] focus:text-black focus:text-xs focus:font-semibold"
+        className="sr-only focus:not-sr-only"
+        style={{
+          position: 'fixed',
+          top: 8,
+          left: 8,
+          zIndex: 50,
+          padding: '8px 14px',
+          borderRadius: 999,
+          background: 'var(--nr-primary-dark)',
+          color: '#fff',
+          fontSize: 12,
+          fontWeight: 600,
+          textDecoration: 'none',
+        }}
       >
         Skip to main content
       </a>
+
       {/* ── Sidebar ── */}
       <aside
         aria-label="Primary"
-        className="w-60 flex-shrink-0 flex flex-col border-r border-white/[0.06]"
-        style={{ backgroundColor: BG }}
+        style={{
+          width: 248,
+          flexShrink: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          padding: 18,
+          position: 'sticky',
+          top: 0,
+          height: '100vh',
+          zIndex: 5,
+        }}
       >
-        {/* Logo */}
-        <div className="px-5 pt-5 pb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="size-7 rounded-md flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${GOLD}, #e2c06e)` }}>
-              <span className="text-[10px] font-black text-black tracking-tight">N</span>
+        <div
+          style={{
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            background: 'var(--nr-bg)',
+            borderRadius: 24,
+            boxShadow: 'var(--nr-raised-lg)',
+            padding: 20,
+            overflow: 'hidden',
+          }}
+        >
+          {/* Logo */}
+          <div style={{ paddingBottom: 20, borderBottom: '2px solid transparent', position: 'relative' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 12,
+                  background: 'linear-gradient(135deg, #5DE0D1, #2DB4A5)',
+                  display: 'grid',
+                  placeItems: 'center',
+                  boxShadow:
+                    '-3px -3px 6px rgba(255,255,255,0.9), 3px 3px 8px rgba(45,180,165,0.35), inset 1px 1px 2px rgba(255,255,255,0.4)',
+                }}
+              >
+                <span style={{ fontSize: 16, fontWeight: 800, color: '#FFF', letterSpacing: '-0.04em' }}>N</span>
+              </div>
+              <div>
+                <h1
+                  style={{
+                    fontSize: 14,
+                    fontWeight: 800,
+                    letterSpacing: '0.2em',
+                    color: 'var(--nr-fg)',
+                    margin: 0,
+                  }}
+                >
+                  NEXUS
+                </h1>
+                <p
+                  style={{
+                    fontSize: 9,
+                    color: 'var(--nr-fg-muted)',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.15em',
+                    margin: '2px 0 0',
+                    fontFamily: 'var(--font-mono, monospace)',
+                  }}
+                >
+                  {role} portal
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-sm font-black tracking-[3px]" style={{ color: GOLD }}>NEXUS</h1>
-              <p className="text-[9px] text-slate-600 uppercase tracking-[0.15em] -mt-0.5">{role} portal</p>
-            </div>
-          </div>
-          <div className="mt-3 h-px" style={{ background: `linear-gradient(90deg, ${GOLD}40, transparent)` }} />
-        </div>
-
-        {/* Navigation */}
-        <nav className="flex-1 px-2.5 space-y-0.5 overflow-y-auto scrollbar-none">
-          {isAdmin ? (
-            <>
-              {ADMIN_NAV.map((item) =>
-                item.type === 'group' ? (
-                  <NavGroup
-                    key={item.code}
-                    item={item}
-                    pathname={location.pathname}
-                    openGroups={openGroups}
-                    toggle={toggleGroup}
-                  />
-                ) : (
-                  <NavLink key={item.path} item={item} pathname={location.pathname} showCode />
-                )
-              )}
-            </>
-          ) : (
-            (ROLE_NAV[role] || ROLE_NAV.candidate).map((item) => (
-              <NavLink key={item.path} item={item} pathname={location.pathname} />
-            ))
-          )}
-        </nav>
-
-        {/* Bottom links (admin only — settings/profile) */}
-        {isAdmin && (
-          <div className="px-2.5 py-2 border-t border-white/[0.04]">
-            {ADMIN_BOTTOM.map((item) => (
-              <NavLink key={item.path} item={item} pathname={location.pathname} />
-            ))}
-          </div>
-        )}
-
-        {/* User area */}
-        <div className="px-4 py-3 border-t border-white/[0.06]">
-          <div className="flex items-center gap-2.5 mb-2.5">
             <div
-              className="size-8 rounded-md flex items-center justify-center text-[11px] font-bold text-black"
-              style={{ background: `linear-gradient(135deg, ${GOLD}, #e2c06e)` }}
-            >
-              {user?.full_name?.charAt(0)?.toUpperCase() || '?'}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-[11px] font-semibold text-slate-200 truncate">{user?.full_name}</p>
-              <p className="text-[10px] text-slate-600 truncate">{user?.email}</p>
-            </div>
+              aria-hidden="true"
+              style={{
+                marginTop: 18,
+                height: 2,
+                background: 'var(--nr-bg)',
+                boxShadow: 'var(--nr-pressed-sm)',
+                borderRadius: 2,
+              }}
+            />
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={logout}
-            className="w-full justify-start text-slate-600 hover:text-rose-400 hover:bg-rose-400/10 transition-all text-[11px] h-7 px-2"
+
+          {/* Navigation */}
+          <nav
+            style={{
+              flex: 1,
+              marginTop: 16,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 6,
+              overflowY: 'auto',
+              paddingRight: 4,
+            }}
           >
-            Sign Out
-          </Button>
+            {isAdmin ? (
+              <>
+                {ADMIN_NAV.map((item) =>
+                  item.type === 'group' ? (
+                    <NavGroup
+                      key={item.code}
+                      item={item}
+                      pathname={location.pathname}
+                      openGroups={openGroups}
+                      toggle={toggleGroup}
+                    />
+                  ) : (
+                    <NavLink key={item.path} item={item} pathname={location.pathname} showCode />
+                  )
+                )}
+              </>
+            ) : (
+              (ROLE_NAV[role] || ROLE_NAV.candidate).map((item) => (
+                <NavLink key={item.path} item={item} pathname={location.pathname} />
+              ))
+            )}
+          </nav>
+
+          {/* Bottom links (admin only) */}
+          {isAdmin && (
+            <div
+              style={{
+                marginTop: 12,
+                paddingTop: 12,
+                borderTop: 'none',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 6,
+                position: 'relative',
+              }}
+            >
+              <div
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 2,
+                  background: 'var(--nr-bg)',
+                  boxShadow: 'var(--nr-pressed-sm)',
+                  borderRadius: 2,
+                }}
+              />
+              {ADMIN_BOTTOM.map((item) => (
+                <NavLink key={item.path} item={item} pathname={location.pathname} />
+              ))}
+            </div>
+          )}
+
+          {/* User area */}
+          <div
+            style={{
+              marginTop: 14,
+              paddingTop: 14,
+              position: 'relative',
+            }}
+          >
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                height: 2,
+                background: 'var(--nr-bg)',
+                boxShadow: 'var(--nr-pressed-sm)',
+                borderRadius: 2,
+              }}
+            />
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
+                padding: '10px 4px 12px',
+              }}
+            >
+              <div
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 12,
+                  background: 'linear-gradient(135deg, #5DE0D1, #2DB4A5)',
+                  display: 'grid',
+                  placeItems: 'center',
+                  fontSize: 13,
+                  fontWeight: 700,
+                  color: '#FFF',
+                  boxShadow:
+                    '-3px -3px 6px rgba(255,255,255,0.9), 3px 3px 6px rgba(45,180,165,0.3), inset 1px 1px 2px rgba(255,255,255,0.4)',
+                  flexShrink: 0,
+                }}
+              >
+                {user?.full_name?.charAt(0)?.toUpperCase() || '?'}
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <p
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 600,
+                    color: 'var(--nr-fg)',
+                    margin: 0,
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  }}
+                >
+                  {user?.full_name}
+                </p>
+                <p
+                  style={{
+                    fontSize: 10,
+                    color: 'var(--nr-fg-muted)',
+                    margin: '2px 0 0',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  }}
+                >
+                  {user?.email}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={logout}
+              style={{
+                width: '100%',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+                padding: '10px 14px',
+                borderRadius: 999,
+                background: 'var(--nr-bg)',
+                color: 'var(--nr-fg-muted)',
+                border: 'none',
+                cursor: 'pointer',
+                fontSize: 11,
+                fontWeight: 600,
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+                boxShadow: 'var(--nr-raised-xs)',
+                transition: 'all 0.2s',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.color = 'var(--nr-low)';
+                e.currentTarget.style.boxShadow = 'var(--nr-raised-sm)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.color = 'var(--nr-fg-muted)';
+                e.currentTarget.style.boxShadow = 'var(--nr-raised-xs)';
+              }}
+            >
+              <LogoutIcon /> Sign Out
+            </button>
+          </div>
         </div>
       </aside>
 
       {/* ── Main content ── */}
-      <main className="flex-1 flex flex-col min-h-screen">
+      <main
+        style={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          minHeight: '100vh',
+          position: 'relative',
+        }}
+      >
         {/* Topbar */}
-        <header className="h-12 border-b border-white/[0.05] bg-[#0a0f1a]/80 backdrop-blur-xl flex items-center px-6 sticky top-0 z-10">
-          <h2 className="text-[13px] font-semibold text-slate-300 tracking-wide">{pageLabel}</h2>
-          <div className="ml-auto flex items-center gap-3">
-            <span className="text-[11px] text-slate-500">{user?.full_name}</span>
-            <span className="size-1.5 rounded-full" style={{ backgroundColor: GOLD, boxShadow: `0 0 6px ${GOLD}60` }} />
+        <header
+          style={{
+            height: 64,
+            display: 'flex',
+            alignItems: 'center',
+            padding: '0 32px 0 12px',
+            position: 'sticky',
+            top: 0,
+            zIndex: 10,
+            background: 'var(--nr-bg)',
+            boxShadow: '0 10px 22px -18px rgba(var(--nr-sh-dark), 0.35)',
+          }}
+        >
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 10,
+              padding: '8px 18px',
+              borderRadius: 999,
+              background: 'var(--nr-bg)',
+              boxShadow: 'var(--nr-pressed-sm)',
+            }}
+          >
+            <span
+              aria-hidden="true"
+              style={{
+                width: 6,
+                height: 6,
+                borderRadius: '50%',
+                background: 'var(--nr-primary)',
+                boxShadow: '0 0 8px var(--nr-primary)',
+              }}
+            />
+            <h2
+              style={{
+                fontSize: 12,
+                fontWeight: 600,
+                color: 'var(--nr-fg)',
+                letterSpacing: '0.14em',
+                textTransform: 'uppercase',
+                margin: 0,
+                fontFamily: 'var(--font-mono, monospace)',
+              }}
+            >
+              {pageLabel}
+            </h2>
+          </div>
+
+          <div
+            style={{
+              marginLeft: 'auto',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 14,
+            }}
+          >
+            <span
+              style={{
+                fontSize: 12,
+                color: 'var(--nr-fg-muted)',
+                fontWeight: 500,
+              }}
+            >
+              {user?.full_name}
+            </span>
+            <div
+              aria-hidden="true"
+              style={{
+                width: 10,
+                height: 10,
+                borderRadius: '50%',
+                background: 'var(--nr-primary)',
+                boxShadow: '0 0 0 3px rgba(77, 212, 197, 0.2), 0 0 8px var(--nr-primary)',
+              }}
+            />
           </div>
         </header>
 
         {/* Page content */}
-        <div id="main-content" className="flex-1 p-6">
+        <div id="main-content" style={{ flex: 1, padding: 32, position: 'relative', zIndex: 1 }}>
           <Outlet />
         </div>
       </main>
