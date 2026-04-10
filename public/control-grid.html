@@ -1,0 +1,1720 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXUS · Intelligence Control Grid</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   NEXUS — Intelligence Control Grid
+   Aesthetic: Cinematic Dark + Scientific Instrument
+   Phase 1 mockup · single-file prototype
+   ============================================================ */
+
+:root {
+  /* surfaces */
+  --bg-base:        #07080C;
+  --bg-deep:        #0A0B11;
+  --bg-panel:       #0E1018;
+  --bg-elevated:    #14171F;
+  --bg-cell:        #11141C;
+
+  /* lines */
+  --line-hair:      rgba(255,255,255,0.04);
+  --line-faint:     rgba(255,255,255,0.07);
+  --line-soft:      rgba(255,255,255,0.12);
+  --line-strong:    rgba(255,255,255,0.22);
+
+  /* type */
+  --ink-1:          #F2F3F8;
+  --ink-2:          #C8CBD6;
+  --ink-3:          #8389A0;
+  --ink-4:          #525873;
+  --ink-5:          #2E3245;
+
+  /* accents */
+  --acc-cyan:       #4DE5D2;
+  --acc-purple:     #B58CFF;
+  --acc-orange:     #FF9356;
+  --acc-rose:       #FF5370;
+  --acc-amber:      #FFC857;
+  --acc-green:      #6BE89A;
+
+  /* glows */
+  --glow-cyan:      0 0 32px rgba(77, 229, 210, .35);
+  --glow-purple:    0 0 32px rgba(181, 140, 255, .35);
+  --glow-orange:    0 0 32px rgba(255, 147, 86, .35);
+
+  /* type stack */
+  --serif:  "Instrument Serif", "Times New Roman", serif;
+  --sans:   "IBM Plex Sans", -apple-system, system-ui, sans-serif;
+  --mono:   "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
+
+  /* timing */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--bg-base);
+  color: var(--ink-1);
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+  height: 100vh;
+}
+
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+::selection { background: rgba(77,229,210,.25); color: var(--ink-1); }
+
+/* ===== ATMOSPHERIC LAYERS ===== */
+
+.layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.layer-grain {
+  z-index: 200;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.layer-grid {
+  z-index: 1;
+  background-image:
+    linear-gradient(to right, var(--line-hair) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line-hair) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+}
+
+.layer-vignette {
+  z-index: 2;
+  background:
+    radial-gradient(ellipse at top left, rgba(77,229,210,.06), transparent 50%),
+    radial-gradient(ellipse at bottom right, rgba(181,140,255,.05), transparent 60%),
+    radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,.55) 100%);
+}
+
+/* ===== APP SHELL ===== */
+
+.app {
+  position: relative;
+  z-index: 10;
+  height: 100vh;
+  display: grid;
+  grid-template-rows: 64px 1fr 44px;
+}
+
+/* ===== TOP BAR ===== */
+
+.topbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 28px;
+  border-bottom: 1px solid var(--line-faint);
+  background: linear-gradient(to bottom, rgba(20,23,31,.6), rgba(10,11,17,.4));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-soft);
+  border-radius: 50%;
+  position: relative;
+  background: var(--bg-elevated);
+}
+.brand-mark::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: conic-gradient(from 180deg, var(--acc-cyan), var(--acc-purple), var(--acc-orange), var(--acc-cyan));
+  filter: blur(2px);
+  opacity: .85;
+  animation: spin 18s linear infinite;
+}
+.brand-mark::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: var(--bg-base);
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.brand-name {
+  font-family: var(--serif);
+  font-size: 22px;
+  letter-spacing: 0.02em;
+  font-weight: 400;
+  color: var(--ink-1);
+}
+.brand-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--line-soft);
+}
+.brand-sub {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+
+/* center session meta */
+.session-meta {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+.session-meta .sep {
+  color: var(--ink-5);
+}
+.session-meta .live {
+  color: var(--acc-green);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.session-meta .live::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--acc-green);
+  box-shadow: 0 0 0 0 rgba(107,232,154,.7);
+  animation: pulse 2.4s ease-out infinite;
+}
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(107,232,154,.6); }
+  70%  { box-shadow: 0 0 0 8px rgba(107,232,154,0); }
+  100% { box-shadow: 0 0 0 0 rgba(107,232,154,0); }
+}
+
+/* mode switcher */
+.mode-switcher {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  background: var(--bg-panel);
+  border: 1px solid var(--line-faint);
+  border-radius: 2px;
+  position: relative;
+}
+.mode {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 8px 16px;
+  color: var(--ink-3);
+  position: relative;
+  z-index: 2;
+  transition: color .25s var(--ease-out);
+}
+.mode.active {
+  color: var(--ink-1);
+}
+.mode-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: 92px;
+  background: linear-gradient(135deg, rgba(77,229,210,.18), rgba(181,140,255,.14));
+  border: 1px solid rgba(77,229,210,.35);
+  border-radius: 1px;
+  z-index: 1;
+  transition: transform .45s var(--ease-out), border-color .35s var(--ease-out);
+  box-shadow: 0 0 24px rgba(77,229,210,.18), inset 0 0 12px rgba(77,229,210,.08);
+}
+
+/* ===== CANVAS ===== */
+
+.canvas {
+  display: grid;
+  grid-template-columns: 290px 1fr 380px;
+  gap: 1px;
+  background: var(--line-faint);
+  overflow: hidden;
+}
+
+.rail {
+  background: var(--bg-deep);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.rail::-webkit-scrollbar { width: 6px; }
+.rail::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 2px; }
+.rail::-webkit-scrollbar-track { background: transparent; }
+
+/* ----- LEFT RAIL ----- */
+
+.rail-left { padding: 28px 24px; }
+
+.rail-label {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.rail-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line-faint);
+}
+
+.section { margin-bottom: 36px; }
+
+.insight-headline {
+  font-family: var(--serif);
+  font-size: 26px;
+  line-height: 1.18;
+  font-weight: 400;
+  color: var(--ink-1);
+  letter-spacing: -0.005em;
+}
+.insight-headline em {
+  font-style: italic;
+  color: var(--acc-cyan);
+  text-shadow: 0 0 24px rgba(77,229,210,.4);
+}
+.insight-meta {
+  margin-top: 14px;
+  display: flex;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+}
+.insight-meta .delta-down { color: var(--acc-orange); }
+
+.composite {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.composite-num {
+  font-family: var(--serif);
+  font-size: 92px;
+  font-weight: 400;
+  line-height: 0.85;
+  color: var(--ink-1);
+  font-feature-settings: "tnum" 1;
+  letter-spacing: -0.04em;
+}
+.composite-unit {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--ink-3);
+  letter-spacing: 0.06em;
+}
+.composite-cap {
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-4);
+}
+.composite-bar {
+  margin-top: 14px;
+  height: 2px;
+  background: var(--line-faint);
+  position: relative;
+  overflow: hidden;
+}
+.composite-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 32% 0 0;
+  background: linear-gradient(to right, var(--acc-cyan), var(--acc-purple));
+  box-shadow: 0 0 12px rgba(77,229,210,.5);
+}
+.composite-bar::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 68%;
+  width: 1px;
+  height: 8px;
+  background: var(--ink-1);
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--line-faint);
+  border: 1px solid var(--line-faint);
+}
+.stat {
+  background: var(--bg-deep);
+  padding: 14px 10px;
+  text-align: center;
+}
+.stat-num {
+  font-family: var(--serif);
+  font-size: 32px;
+  line-height: 1;
+  color: var(--ink-1);
+  font-feature-settings: "tnum" 1;
+}
+.stat-num.strong { color: var(--acc-green); }
+.stat-num.mod    { color: var(--acc-amber); }
+.stat-num.risk   { color: var(--acc-orange); }
+.stat-lbl {
+  margin-top: 6px;
+  font-family: var(--mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--ink-4);
+}
+
+.toggles {
+  display: flex;
+  gap: 1px;
+  background: var(--line-faint);
+  border: 1px solid var(--line-faint);
+}
+.toggle {
+  flex: 1;
+  padding: 11px 0;
+  background: var(--bg-deep);
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-3);
+  transition: all .25s var(--ease-out);
+}
+.toggle:hover { color: var(--ink-1); }
+.toggle.active {
+  background: var(--bg-elevated);
+  color: var(--acc-cyan);
+  box-shadow: inset 0 -1px 0 var(--acc-cyan);
+}
+
+/* ----- CENTER GRID ----- */
+
+.grid-canvas {
+  background: var(--bg-base);
+  padding: 32px 40px 24px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.grid-canvas::before {
+  /* very faint grid in canvas background */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--line-hair) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line-hair) 1px, transparent 1px);
+  background-size: 32px 32px;
+  pointer-events: none;
+  opacity: .6;
+}
+
+.grid-frame {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 24px 18px;
+  border: 1px solid var(--line-soft);
+  background: linear-gradient(to bottom, rgba(20,23,31,.4), rgba(7,8,12,.6));
+  backdrop-filter: blur(8px);
+}
+
+/* corner brackets */
+.corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--acc-cyan);
+  opacity: .65;
+}
+.corner.tl { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+.corner.tr { top: -1px; right: -1px; border-left: 0; border-bottom: 0; }
+.corner.bl { bottom: -1px; left: -1px; border-right: 0; border-top: 0; }
+.corner.br { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+
+.frame-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed var(--line-faint);
+}
+.frame-id {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.frame-id .strong { color: var(--ink-1); }
+.frame-status {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--acc-cyan);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.frame-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--acc-cyan);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--acc-cyan);
+}
+
+/* domain rows */
+.domain-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 178px 1fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.row-meta {
+  padding: 4px 0;
+  border-right: 1px solid var(--line-faint);
+  padding-right: 18px;
+}
+.row-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+}
+.row-code .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--row-accent, var(--acc-cyan));
+  box-shadow: 0 0 8px var(--row-accent, var(--acc-cyan));
+}
+.row-name {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 400;
+  color: var(--ink-1);
+  letter-spacing: -0.005em;
+  margin-top: 6px;
+  line-height: 1.15;
+}
+.row-sub {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  margin-top: 6px;
+}
+.row-mini {
+  display: flex;
+  gap: 4px;
+  margin-top: 10px;
+  align-items: center;
+}
+.row-mini-bar {
+  flex: 1;
+  height: 2px;
+  background: var(--line-faint);
+  position: relative;
+  overflow: hidden;
+}
+.row-mini-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 var(--mini-empty, 30%) 0 0;
+  background: var(--row-accent);
+  opacity: .85;
+}
+.row-mini-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink-2);
+}
+
+.row-cells {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+/* CELL */
+
+.cell {
+  position: relative;
+  background: var(--bg-cell);
+  border: 1px solid var(--line-faint);
+  padding: 12px 12px 10px;
+  min-height: 86px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    transform .35s var(--ease-out),
+    border-color .35s var(--ease-out),
+    box-shadow .45s var(--ease-out),
+    background .45s var(--ease-out);
+
+  --c: var(--acc-amber);
+  --intensity: .15;
+  --glow: 0;
+
+  background:
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--c) calc(var(--intensity) * 100%), transparent),
+      color-mix(in srgb, var(--c) calc(var(--intensity) * 30%), transparent) 60%,
+      transparent),
+    var(--bg-cell);
+
+  border-color: color-mix(in srgb, var(--c) 25%, var(--line-faint));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--c) 6%, transparent),
+    0 0 calc(var(--glow) * 28px) color-mix(in srgb, var(--c) 50%, transparent);
+
+  animation: cellIn .55s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 22ms + 280ms);
+}
+
+@keyframes cellIn {
+  from { opacity: 0; transform: translateY(8px) scale(.95); filter: blur(4px); }
+  to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+.cell::before {
+  /* corner tag (volatility) */
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--c);
+  opacity: var(--glow);
+  box-shadow: 0 0 8px var(--c);
+}
+
+.cell.flagged {
+  border-color: color-mix(in srgb, var(--c) 60%, transparent);
+  border-style: solid;
+  outline: 1px dashed color-mix(in srgb, var(--c) 50%, transparent);
+  outline-offset: -4px;
+}
+
+.cell:hover {
+  transform: translateY(-2px);
+  border-color: var(--c);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--c) 20%, transparent),
+    0 0 32px color-mix(in srgb, var(--c) 60%, transparent),
+    0 0 80px color-mix(in srgb, var(--c) 25%, transparent);
+  z-index: 5;
+}
+
+.cell.selected {
+  border-color: var(--c);
+  box-shadow:
+    inset 0 0 0 1px var(--c),
+    0 0 40px color-mix(in srgb, var(--c) 70%, transparent);
+}
+
+.cell-id {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+.cell.selected .cell-id,
+.cell:hover .cell-id { color: var(--ink-1); }
+
+.cell-num {
+  font-family: var(--serif);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ink-1);
+  font-feature-settings: "tnum" 1;
+  letter-spacing: -0.02em;
+}
+.cell-num .sign {
+  font-size: 18px;
+  vertical-align: 6px;
+  margin-right: 1px;
+  color: var(--ink-3);
+}
+
+.cell-bar {
+  height: 2px;
+  background: var(--line-faint);
+  position: relative;
+  margin-top: 6px;
+  overflow: hidden;
+}
+.cell-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 calc(100% - var(--bar, 50%)) 0 0;
+  background: var(--c);
+  box-shadow: 0 0 8px var(--c);
+  transition: inset .55s var(--ease-out);
+}
+
+/* highlighted cluster */
+.row.highlighted-strong .row-name { color: var(--acc-green); }
+.row.highlighted-weak .row-name { color: var(--acc-orange); }
+.row.highlighted-strong .row-meta::before,
+.row.highlighted-weak .row-meta::before {
+  content: "";
+  position: absolute;
+  width: 3px;
+  top: 8px;
+  bottom: 8px;
+  left: -16px;
+  background: var(--row-accent);
+  box-shadow: 0 0 12px var(--row-accent);
+}
+.row { position: relative; }
+
+/* scanline sweep */
+.scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 60px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgba(77,229,210,.06) 50%, transparent);
+  border-bottom: 1px solid rgba(77,229,210,.18);
+  animation: scan 9s linear infinite;
+  opacity: .5;
+}
+@keyframes scan {
+  0%   { transform: translateY(-60px); opacity: 0; }
+  8%   { opacity: .55; }
+  92%  { opacity: .55; }
+  100% { transform: translateY(560px); opacity: 0; }
+}
+
+/* legend */
+.legend {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  margin-top: 18px;
+  padding: 14px 8px 0;
+  border-top: 1px dashed var(--line-faint);
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.sw {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--line-soft);
+  display: inline-block;
+}
+.sw-strong { background: linear-gradient(135deg, color-mix(in srgb, var(--acc-green) 30%, transparent), transparent); border-color: var(--acc-green); }
+.sw-mod    { background: linear-gradient(135deg, color-mix(in srgb, var(--acc-amber) 30%, transparent), transparent); border-color: var(--acc-amber); }
+.sw-risk   { background: linear-gradient(135deg, color-mix(in srgb, var(--acc-orange) 30%, transparent), transparent); border-color: var(--acc-orange); }
+.sw-glow   { background: var(--bg-cell); border-color: var(--acc-rose); box-shadow: 0 0 8px var(--acc-rose); }
+.sw-flag   { background: var(--bg-cell); border-color: var(--acc-rose); outline: 1px dashed var(--acc-rose); outline-offset: -3px; }
+
+/* ----- RIGHT RAIL ----- */
+
+.rail-right { padding: 28px 26px; }
+
+.dd-empty {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+  color: var(--ink-4);
+  padding: 60px 20px;
+}
+.dd-empty .icon {
+  font-family: var(--serif);
+  font-size: 48px;
+  color: var(--ink-4);
+  border: 1px dashed var(--line-soft);
+  width: 70px;
+  height: 70px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.dd-empty .text {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.dd-empty .hint {
+  font-family: var(--serif);
+  font-size: 18px;
+  color: var(--ink-3);
+  font-style: italic;
+  max-width: 240px;
+  line-height: 1.3;
+}
+
+.dd { display: none; animation: ddIn .55s var(--ease-out) both; }
+.dd.active { display: block; }
+@keyframes ddIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.dd-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.dd-id {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.dd-domain {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  border: 1px solid var(--line-faint);
+  padding: 3px 8px;
+}
+.dd-name {
+  font-family: var(--serif);
+  font-size: 38px;
+  line-height: 1.05;
+  font-weight: 400;
+  color: var(--ink-1);
+  letter-spacing: -0.012em;
+  margin-top: 8px;
+  margin-bottom: 24px;
+}
+.dd-name em { color: var(--c); font-style: italic; }
+
+.dd-gauge {
+  position: relative;
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 18px;
+  align-items: center;
+  padding: 18px 0 22px;
+  border-top: 1px solid var(--line-faint);
+  border-bottom: 1px solid var(--line-faint);
+}
+.dd-gauge svg { display: block; }
+.dd-gauge-num {
+  font-family: var(--serif);
+  font-size: 64px;
+  line-height: 0.85;
+  color: var(--ink-1);
+  font-feature-settings: "tnum" 1;
+}
+.dd-gauge-cap {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--ink-4);
+  margin-top: 8px;
+}
+.dd-gauge-pct {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--c);
+  margin-top: 4px;
+  letter-spacing: 0.06em;
+}
+
+.dd-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--line-faint);
+  margin-top: 18px;
+  border: 1px solid var(--line-faint);
+}
+.dd-stat {
+  background: var(--bg-deep);
+  padding: 12px 10px;
+}
+.dd-stat .lbl {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+}
+.dd-stat .val {
+  font-family: var(--mono);
+  font-size: 16px;
+  color: var(--ink-1);
+  margin-top: 6px;
+  font-weight: 500;
+}
+.dd-stat .val.flag { color: var(--acc-orange); }
+.dd-stat .val.ok { color: var(--acc-green); }
+
+.dd-narrative {
+  margin-top: 22px;
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.45;
+  font-style: italic;
+  color: var(--ink-2);
+  padding: 18px 0;
+  border-top: 1px solid var(--line-faint);
+  border-bottom: 1px solid var(--line-faint);
+  position: relative;
+}
+.dd-narrative::before {
+  content: "AI INTERPRETATION";
+  position: absolute;
+  top: -7px;
+  left: 0;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.22em;
+  background: var(--bg-deep);
+  padding-right: 10px;
+  color: var(--ink-4);
+  font-style: normal;
+}
+
+.dd-spark {
+  margin-top: 18px;
+  padding-top: 14px;
+}
+.dd-spark-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  margin-bottom: 10px;
+}
+.dd-spark svg { width: 100%; height: 56px; }
+
+.dd-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 22px;
+}
+.dd-btn {
+  flex: 1;
+  padding: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--line-soft);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  transition: all .25s var(--ease-out);
+}
+.dd-btn.primary {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c) 22%, transparent), color-mix(in srgb, var(--c) 5%, transparent));
+  border-color: color-mix(in srgb, var(--c) 60%, transparent);
+  color: var(--ink-1);
+}
+.dd-btn:hover {
+  border-color: var(--c);
+  color: var(--ink-1);
+  transform: translateY(-1px);
+}
+
+/* ===== BOTTOM TICKER ===== */
+
+.bottombar {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--line-faint);
+  background: var(--bg-deep);
+  overflow: hidden;
+  position: relative;
+}
+.ticker-label {
+  flex-shrink: 0;
+  padding: 0 22px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--acc-purple);
+  border-right: 1px solid var(--line-faint);
+  background: var(--bg-elevated);
+}
+.ticker-label::before {
+  content: "▲";
+  margin-right: 10px;
+  font-size: 8px;
+}
+.ticker-track {
+  flex: 1;
+  display: flex;
+  gap: 60px;
+  white-space: nowrap;
+  animation: tick 60s linear infinite;
+}
+.ticker-item {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  letter-spacing: 0.04em;
+}
+.ticker-item .hi { color: var(--acc-cyan); }
+.ticker-item .lo { color: var(--acc-orange); }
+.ticker-item .tag {
+  color: var(--ink-4);
+  margin-right: 8px;
+}
+@keyframes tick {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ===== STAGGERED ENTRY ===== */
+
+.fade-in {
+  animation: fadeUp .8s var(--ease-out) both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.delay-1 { animation-delay: .08s; }
+.delay-2 { animation-delay: .16s; }
+.delay-3 { animation-delay: .24s; }
+.delay-4 { animation-delay: .32s; }
+.delay-5 { animation-delay: .42s; }
+
+/* responsive guard */
+@media (max-width: 1280px) {
+  .canvas { grid-template-columns: 250px 1fr 320px; }
+  .row { grid-template-columns: 150px 1fr; gap: 12px; }
+  .cell { min-height: 78px; padding: 10px; }
+  .cell-num { font-size: 28px; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="layer layer-grid"></div>
+<div class="layer layer-vignette"></div>
+<div class="layer layer-grain"></div>
+
+<div class="app">
+
+  <!-- ============================================================ -->
+  <!-- TOP BAR                                                       -->
+  <!-- ============================================================ -->
+  <header class="topbar">
+    <div class="brand fade-in">
+      <span class="brand-mark"></span>
+      <span class="brand-name">Nexus</span>
+      <span class="brand-divider"></span>
+      <span class="brand-sub">Intelligence Control Grid</span>
+    </div>
+
+    <div class="session-meta fade-in delay-1">
+      <span class="live">Session Active</span>
+      <span class="sep">·</span>
+      <span>Subject &nbsp; M.Y. Elbaz</span>
+      <span class="sep">·</span>
+      <span>Run &nbsp; 04.10.26 / 14:22</span>
+      <span class="sep">·</span>
+      <span>Engine v2.4.0</span>
+    </div>
+
+    <div class="mode-switcher fade-in delay-2">
+      <span class="mode-pill" id="modePill"></span>
+      <button class="mode active" data-mode="normal">Normal</button>
+      <button class="mode" data-mode="stress">Stress</button>
+      <button class="mode" data-mode="benchmark">Benchmark</button>
+    </div>
+  </header>
+
+  <!-- ============================================================ -->
+  <!-- CANVAS                                                        -->
+  <!-- ============================================================ -->
+  <main class="canvas">
+
+    <!-- LEFT RAIL -->
+    <aside class="rail rail-left">
+
+      <section class="section fade-in delay-2">
+        <div class="rail-label">Cluster Insight</div>
+        <h2 class="insight-headline" id="insightHead">
+          Your <em>weakest cluster</em> lies in interpersonal adaptability under sustained pressure.
+        </h2>
+        <div class="insight-meta">
+          <span>conf 0.91</span>
+          <span>·</span>
+          <span class="delta-down">Δ −18 vs baseline</span>
+        </div>
+      </section>
+
+      <section class="section fade-in delay-3">
+        <div class="rail-label">Composite Index</div>
+        <div class="composite">
+          <span class="composite-num" id="compositeNum">68</span>
+          <span class="composite-unit">/ 100</span>
+        </div>
+        <div class="composite-cap">weighted across 34 dimensions</div>
+        <div class="composite-bar"></div>
+      </section>
+
+      <section class="section fade-in delay-3">
+        <div class="rail-label">Distribution</div>
+        <div class="stat-row">
+          <div class="stat">
+            <div class="stat-num strong" id="stStrong">21</div>
+            <div class="stat-lbl">strong</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num mod" id="stMod">9</div>
+            <div class="stat-lbl">moderate</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num risk" id="stRisk">4</div>
+            <div class="stat-lbl">at risk</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section fade-in delay-4">
+        <div class="rail-label">View Mode</div>
+        <div class="toggles">
+          <button class="toggle active" data-view="score">Score</button>
+          <button class="toggle" data-view="percentile">Percentile</button>
+          <button class="toggle" data-view="benchmark">Δ Gap</button>
+        </div>
+      </section>
+
+      <section class="section fade-in delay-5">
+        <div class="rail-label">System Status</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-family:var(--mono);font-size:10px;color:var(--ink-3);letter-spacing:.06em;">
+          <div style="display:flex;justify-content:space-between;"><span>Validity</span><span style="color:var(--acc-green)">VALID · 0.94</span></div>
+          <div style="display:flex;justify-content:space-between;"><span>Response Quality</span><span style="color:var(--acc-green)">RQ-4</span></div>
+          <div style="display:flex;justify-content:space-between;"><span>Integrity Index</span><span style="color:var(--acc-amber)">0.78</span></div>
+          <div style="display:flex;justify-content:space-between;"><span>Items Completed</span><span style="color:var(--ink-1)">534 / 534</span></div>
+          <div style="display:flex;justify-content:space-between;"><span>QC Flags</span><span style="color:var(--acc-orange)">2</span></div>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- CENTER GRID -->
+    <section class="grid-canvas">
+      <div class="grid-frame fade-in delay-2">
+        <span class="corner tl"></span>
+        <span class="corner tr"></span>
+        <span class="corner bl"></span>
+        <span class="corner br"></span>
+        <div class="scanline"></div>
+
+        <div class="frame-header">
+          <span class="frame-id"><span class="strong">GRID-01</span> &nbsp; · &nbsp; 6 DOMAINS &nbsp; · &nbsp; 34 DIMENSIONS &nbsp; · &nbsp; <span id="modeLabel">NORMAL MODE</span></span>
+          <span class="frame-status">SCAN COMPLETE</span>
+        </div>
+
+        <div class="domain-list" id="domainList"></div>
+
+        <div class="legend">
+          <div class="legend-item"><span class="sw sw-strong"></span>Strong &ge; 70</div>
+          <div class="legend-item"><span class="sw sw-mod"></span>Moderate 40&ndash;69</div>
+          <div class="legend-item"><span class="sw sw-risk"></span>At Risk &lt; 40</div>
+          <div class="legend-item"><span class="sw sw-glow"></span>Volatile (glow)</div>
+          <div class="legend-item"><span class="sw sw-flag"></span>Flagged (border)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT RAIL — DRILLDOWN -->
+    <aside class="rail rail-right">
+
+      <div class="dd-empty" id="ddEmpty">
+        <div class="icon">⊕</div>
+        <div class="text">Inspect Mode</div>
+        <div class="hint">Select any dimension cell to open the deep-dive panel.</div>
+      </div>
+
+      <div class="dd" id="ddPanel">
+        <div class="dd-head">
+          <div class="dd-id" id="ddId">D2.4</div>
+          <div class="dd-domain" id="ddDomain">D2 · Behavioral</div>
+        </div>
+        <h3 class="dd-name" id="ddName">Stress <em>Tolerance</em></h3>
+
+        <div class="dd-gauge">
+          <svg id="ddGauge" viewBox="0 0 130 130" width="130" height="130"></svg>
+          <div>
+            <div class="dd-gauge-num" id="ddNum">54</div>
+            <div class="dd-gauge-cap">standardized score</div>
+            <div class="dd-gauge-pct" id="ddPct">41st percentile · pop n=12,440</div>
+          </div>
+        </div>
+
+        <div class="dd-stats">
+          <div class="dd-stat"><div class="lbl">Confidence</div><div class="val ok" id="ddConf">HIGH</div></div>
+          <div class="dd-stat"><div class="lbl">Stability</div><div class="val flag" id="ddStab">0.32</div></div>
+          <div class="dd-stat"><div class="lbl">Δ Benchmark</div><div class="val flag" id="ddDelta">−8</div></div>
+        </div>
+
+        <p class="dd-narrative" id="ddNarr">
+          Under sustained load conditions, this dimension drops 16 points relative to baseline — the steepest decline in your profile. The gap suggests tolerance is contextual rather than dispositional, with measurable degradation at the third hour of cognitive demand.
+        </p>
+
+        <div class="dd-spark">
+          <div class="dd-spark-label">12-week stability trend</div>
+          <svg id="ddSpark" viewBox="0 0 320 56" preserveAspectRatio="none"></svg>
+        </div>
+
+        <div class="dd-actions">
+          <button class="dd-btn primary">Open Full Page →</button>
+          <button class="dd-btn">Compare</button>
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- ============================================================ -->
+  <!-- BOTTOM TICKER                                                  -->
+  <!-- ============================================================ -->
+  <footer class="bottombar">
+    <div class="ticker-label">AI Micro Insights</div>
+    <div class="ticker-track" id="ticker"></div>
+  </footer>
+
+</div>
+
+<!-- ============================================================ -->
+<!-- DATA + LOGIC                                                  -->
+<!-- ============================================================ -->
+<script>
+
+const DOMAINS = [
+  {
+    id:'D1', code:'COG', name:'Cognitive Intelligence', accent:'cyan',
+    summary:'reasoning · memory · pattern',
+    dims:[
+      { id:'D1.1', name:'Abstract Reasoning',     normal:78, stress:71, benchmark:12, percentile:84, vol:0.20, risk:0 },
+      { id:'D1.2', name:'Pattern Recognition',    normal:82, stress:76, benchmark:18, percentile:89, vol:0.30, risk:0 },
+      { id:'D1.3', name:'Working Memory',         normal:65, stress:52, benchmark:-2, percentile:58, vol:0.60, risk:0 },
+      { id:'D1.4', name:'Cognitive Speed',        normal:71, stress:64, benchmark: 5, percentile:72, vol:0.40, risk:0 },
+      { id:'D1.5', name:'Verbal Reasoning',       normal:88, stress:84, benchmark:22, percentile:93, vol:0.10, risk:0 },
+      { id:'D1.6', name:'Numerical Acuity',       normal:74, stress:68, benchmark: 9, percentile:76, vol:0.30, risk:0 },
+    ]
+  },
+  {
+    id:'D2', code:'BEH', name:'Behavioral Patterns', accent:'green',
+    summary:'execution · drive · discipline',
+    dims:[
+      { id:'D2.1', name:'Conscientious Execution', normal:81, stress:77, benchmark:14, percentile:86, vol:0.20, risk:0 },
+      { id:'D2.2', name:'Initiative & Drive',      normal:76, stress:72, benchmark: 8, percentile:79, vol:0.30, risk:0 },
+      { id:'D2.3', name:'Persistence',             normal:69, stress:61, benchmark: 2, percentile:67, vol:0.40, risk:0 },
+      { id:'D2.4', name:'Stress Tolerance',        normal:54, stress:38, benchmark:-8, percentile:41, vol:0.85, risk:1 },
+      { id:'D2.5', name:'Risk Posture',            normal:62, stress:58, benchmark:-1, percentile:55, vol:0.50, risk:0 },
+      { id:'D2.6', name:'Discipline Loop',         normal:73, stress:67, benchmark: 6, percentile:71, vol:0.30, risk:0 },
+    ]
+  },
+  {
+    id:'D3', code:'EMO', name:'Emotional Architecture', accent:'amber',
+    summary:'awareness · regulation · empathy',
+    dims:[
+      { id:'D3.1', name:'Self-Awareness',        normal:67, stress:61, benchmark: 3, percentile:64, vol:0.40, risk:0 },
+      { id:'D3.2', name:'Emotional Regulation',  normal:48, stress:32, benchmark:-12, percentile:38, vol:0.90, risk:1 },
+      { id:'D3.3', name:'Empathy',               normal:72, stress:68, benchmark: 6, percentile:73, vol:0.30, risk:0 },
+      { id:'D3.4', name:'Social Calibration',    normal:58, stress:44, benchmark:-5, percentile:49, vol:0.75, risk:0 },
+      { id:'D3.5', name:'Mood Stability',        normal:51, stress:36, benchmark:-10, percentile:42, vol:0.85, risk:1 },
+      { id:'D3.6', name:'Affective Range',       normal:64, stress:58, benchmark: 0, percentile:60, vol:0.50, risk:0 },
+    ]
+  },
+  {
+    id:'D4', code:'DEC', name:'Decision Style', accent:'purple',
+    summary:'judgment · framing · patience',
+    dims:[
+      { id:'D4.1', name:'Judgment Quality',      normal:79, stress:71, benchmark:11, percentile:81, vol:0.30, risk:0 },
+      { id:'D4.2', name:'Decision Speed',        normal:68, stress:62, benchmark: 4, percentile:66, vol:0.40, risk:0 },
+      { id:'D4.3', name:'Risk Calibration',      normal:71, stress:65, benchmark: 6, percentile:70, vol:0.40, risk:0 },
+      { id:'D4.4', name:'Framing Flexibility',   normal:75, stress:69, benchmark: 9, percentile:76, vol:0.30, risk:0 },
+      { id:'D4.5', name:'Strategic Patience',    normal:60, stress:51, benchmark:-3, percentile:53, vol:0.60, risk:0 },
+    ]
+  },
+  {
+    id:'D5', code:'ADP', name:'Adaptive Capacity', accent:'cyan',
+    summary:'flex · learning · context',
+    dims:[
+      { id:'D5.1', name:'Cognitive Flexibility', normal:77, stress:70, benchmark:10, percentile:80, vol:0.30, risk:0 },
+      { id:'D5.2', name:'Adaptive Reframing',    normal:84, stress:78, benchmark:19, percentile:91, vol:0.20, risk:0 },
+      { id:'D5.3', name:'Learning Velocity',     normal:80, stress:75, benchmark:15, percentile:85, vol:0.20, risk:0 },
+      { id:'D5.4', name:'Context Switching',     normal:56, stress:41, benchmark:-6, percentile:47, vol:0.75, risk:0 },
+      { id:'D5.5', name:'Ambiguity Tolerance',   normal:49, stress:33, benchmark:-11, percentile:39, vol:0.85, risk:1 },
+    ]
+  },
+  {
+    id:'D6', code:'INF', name:'Influence & Impact', accent:'purple',
+    summary:'presence · persuasion · authority',
+    dims:[
+      { id:'D6.1', name:'Executive Presence',    normal:73, stress:67, benchmark: 7, percentile:74, vol:0.30, risk:0 },
+      { id:'D6.2', name:'Persuasion Range',      normal:78, stress:72, benchmark:12, percentile:82, vol:0.30, risk:0 },
+      { id:'D6.3', name:'Authority Calibration', normal:66, stress:60, benchmark: 1, percentile:62, vol:0.40, risk:0 },
+      { id:'D6.4', name:'Emotional Impact',      normal:70, stress:64, benchmark: 5, percentile:68, vol:0.40, risk:0 },
+      { id:'D6.5', name:'Network Leverage',      normal:63, stress:55, benchmark:-2, percentile:56, vol:0.50, risk:0 },
+      { id:'D6.6', name:'Coalition Building',    normal:57, stress:43, benchmark:-7, percentile:48, vol:0.70, risk:0 },
+    ]
+  },
+];
+
+const ACCENT_VAR = {
+  cyan:   'var(--acc-cyan)',
+  green:  'var(--acc-green)',
+  amber:  'var(--acc-amber)',
+  purple: 'var(--acc-purple)',
+  orange: 'var(--acc-orange)',
+  rose:   'var(--acc-rose)',
+};
+
+let currentMode = 'normal';
+let currentView = 'score';
+let selectedDim = null;
+
+// ---- SCORE → COLOR mapping ----
+function colorFor(score) {
+  if (score >= 70) return 'var(--acc-green)';
+  if (score >= 55) return 'var(--acc-amber)';
+  if (score >= 40) return 'var(--acc-orange)';
+  return 'var(--acc-rose)';
+}
+
+function valueFor(d) {
+  if (currentView === 'score')      return d[currentMode];
+  if (currentView === 'percentile') return d.percentile;
+  if (currentView === 'benchmark')  return d.benchmark;
+  return d.normal;
+}
+
+function displayValue(d) {
+  const v = valueFor(d);
+  if (currentView === 'benchmark') {
+    const sign = v >= 0 ? '+' : '−';
+    return `<span class="sign">${sign}</span>${Math.abs(v)}`;
+  }
+  return v;
+}
+
+// ---- RENDER GRID ----
+function renderGrid() {
+  const list = document.getElementById('domainList');
+  list.innerHTML = '';
+
+  // compute cluster averages to find strongest/weakest
+  const clusterAvgs = DOMAINS.map(dom => ({
+    id: dom.id,
+    avg: dom.dims.reduce((s,d) => s + d[currentMode], 0) / dom.dims.length
+  }));
+  const strongest = clusterAvgs.reduce((a,b) => a.avg > b.avg ? a : b).id;
+  const weakest   = clusterAvgs.reduce((a,b) => a.avg < b.avg ? a : b).id;
+
+  let cellIdx = 0;
+
+  DOMAINS.forEach(dom => {
+    const accent = ACCENT_VAR[dom.accent];
+    const avg = clusterAvgs.find(c => c.id === dom.id).avg;
+    const empty = 100 - avg;
+
+    let cls = 'row';
+    if (dom.id === strongest) cls += ' highlighted-strong';
+    if (dom.id === weakest)   cls += ' highlighted-weak';
+
+    const row = document.createElement('div');
+    row.className = cls;
+    row.style.setProperty('--row-accent', accent);
+
+    const meta = document.createElement('div');
+    meta.className = 'row-meta';
+    meta.innerHTML = `
+      <div class="row-code"><span class="dot"></span>${dom.id} · ${dom.code}</div>
+      <div class="row-name">${dom.name}</div>
+      <div class="row-sub">${dom.summary}</div>
+      <div class="row-mini">
+        <div class="row-mini-bar" style="--mini-empty:${empty}%"></div>
+        <div class="row-mini-num">${Math.round(avg)}</div>
+      </div>
+    `;
+    row.appendChild(meta);
+
+    const cells = document.createElement('div');
+    cells.className = 'row-cells';
+
+    dom.dims.forEach(d => {
+      const cell = document.createElement('div');
+      const score = d[currentMode];
+      const c = colorFor(score);
+      cell.className = 'cell' + (d.risk ? ' flagged' : '');
+      cell.style.setProperty('--c', c);
+      cell.style.setProperty('--intensity', (0.10 + score/100 * 0.30).toFixed(2));
+      cell.style.setProperty('--glow', d.vol >= 0.7 ? d.vol.toFixed(2) : '0');
+      cell.style.setProperty('--bar', `${valueFor(d) >= 0 ? Math.min(100, Math.abs(valueFor(d))) : 50}%`);
+      cell.style.setProperty('--i', cellIdx++);
+      cell.dataset.dim = d.id;
+
+      cell.innerHTML = `
+        <div class="cell-id">${d.id}</div>
+        <div class="cell-num">${displayValue(d)}</div>
+        <div class="cell-bar"></div>
+      `;
+
+      cell.addEventListener('click', () => selectDim(d, dom));
+      cells.appendChild(cell);
+    });
+
+    row.appendChild(cells);
+    list.appendChild(row);
+  });
+
+  // refresh selected highlight
+  if (selectedDim) {
+    const el = document.querySelector(`.cell[data-dim="${selectedDim.id}"]`);
+    if (el) el.classList.add('selected');
+  }
+}
+
+// ---- DRILLDOWN PANEL ----
+function selectDim(d, dom) {
+  selectedDim = d;
+  document.querySelectorAll('.cell.selected').forEach(c => c.classList.remove('selected'));
+  document.querySelector(`.cell[data-dim="${d.id}"]`).classList.add('selected');
+
+  document.getElementById('ddEmpty').style.display = 'none';
+  const panel = document.getElementById('ddPanel');
+  panel.classList.remove('active');
+  void panel.offsetWidth; // restart animation
+  panel.classList.add('active');
+
+  const accent = colorFor(d[currentMode]);
+  panel.style.setProperty('--c', accent);
+
+  document.getElementById('ddId').textContent = d.id;
+  document.getElementById('ddDomain').textContent = `${dom.id} · ${dom.name.toUpperCase()}`;
+
+  // split name for italic emphasis
+  const parts = d.name.split(' ');
+  const last = parts.pop();
+  document.getElementById('ddName').innerHTML = `${parts.join(' ')} <em>${last}</em>`;
+
+  document.getElementById('ddNum').textContent = d[currentMode];
+  document.getElementById('ddPct').textContent = `${d.percentile}th percentile · pop n=12,440`;
+
+  // confidence + stability
+  const conf = d.vol < 0.4 ? 'HIGH' : d.vol < 0.7 ? 'MODERATE' : 'LOW';
+  const confEl = document.getElementById('ddConf');
+  confEl.textContent = conf;
+  confEl.className = 'val ' + (conf === 'HIGH' ? 'ok' : conf === 'LOW' ? 'flag' : '');
+
+  document.getElementById('ddStab').textContent = (1 - d.vol).toFixed(2);
+  document.getElementById('ddStab').className = 'val ' + (d.vol > 0.6 ? 'flag' : 'ok');
+
+  const delta = d.benchmark;
+  const dEl = document.getElementById('ddDelta');
+  dEl.textContent = (delta >= 0 ? '+' : '−') + Math.abs(delta);
+  dEl.className = 'val ' + (delta < 0 ? 'flag' : 'ok');
+
+  // narrative
+  const narratives = {
+    high: `This dimension sits in your upper quartile and shows strong stability across contexts. The composite signal suggests this is dispositional rather than situational — a reliable strength to leverage.`,
+    mid:  `Moderate signal with measurable variance under load. Performance holds in structured settings but degrades when ambiguity rises. Worth monitoring across changing contexts.`,
+    low:  `Under sustained load conditions, this dimension drops significantly relative to baseline. The gap suggests it is contextual rather than dispositional, with measurable degradation under cognitive demand.`,
+  };
+  const score = d[currentMode];
+  const key = score >= 70 ? 'high' : score >= 50 ? 'mid' : 'low';
+  document.getElementById('ddNarr').textContent = narratives[key];
+
+  drawGauge(d[currentMode], accent);
+  drawSpark(d, accent);
+}
+
+// ---- SVG GAUGE ----
+function drawGauge(value, accent) {
+  const svg = document.getElementById('ddGauge');
+  const cx = 65, cy = 65, r = 52;
+  const circ = 2 * Math.PI * r;
+  const filled = (value / 100) * circ * 0.75;
+  const empty = circ - filled;
+
+  svg.innerHTML = `
+    <defs>
+      <filter id="glow1" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="3" result="blur"/>
+        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1.5"
+            stroke-dasharray="${circ * 0.75} ${circ * 0.25}" transform="rotate(135 ${cx} ${cy})"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${accent}" stroke-width="2"
+            stroke-dasharray="${filled} ${circ}" stroke-linecap="round"
+            transform="rotate(135 ${cx} ${cy})" filter="url(#glow1)"
+            style="transition: stroke-dasharray .8s cubic-bezier(0.16,1,0.3,1)"/>
+    <text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="rgba(255,255,255,0.5)"
+          font-family="IBM Plex Mono" font-size="9" letter-spacing="2">SCORE</text>
+  `;
+}
+
+// ---- SPARKLINE ----
+function drawSpark(d, accent) {
+  const svg = document.getElementById('ddSpark');
+  const w = 320, h = 56;
+  const points = 12;
+  const data = [];
+  // generate fake but consistent trend ending at current value
+  let v = d[currentMode];
+  for (let i = points - 1; i >= 0; i--) {
+    data.unshift(v);
+    v = v + (Math.sin(i * 1.7 + d.percentile) * 8) - 2;
+    v = Math.max(20, Math.min(95, v));
+  }
+  const max = 100, min = 0;
+  const stepX = w / (points - 1);
+  const path = data.map((val, i) => {
+    const x = i * stepX;
+    const y = h - ((val - min) / (max - min)) * (h - 8) - 4;
+    return `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
+  }).join(' ');
+  const area = path + ` L ${w} ${h} L 0 ${h} Z`;
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="sparkFill" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0%" stop-color="${accent}" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="${accent}" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <line x1="0" y1="${h/2}" x2="${w}" y2="${h/2}" stroke="rgba(255,255,255,0.05)" stroke-dasharray="2 4"/>
+    <path d="${area}" fill="url(#sparkFill)"/>
+    <path d="${path}" fill="none" stroke="${accent}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    ${data.map((val, i) => {
+      const x = i * stepX;
+      const y = h - ((val - min) / (max - min)) * (h - 8) - 4;
+      return `<circle cx="${x}" cy="${y}" r="${i === data.length - 1 ? 3 : 1.5}" fill="${accent}"/>`;
+    }).join('')}
+  `;
+}
+
+// ---- MODE SWITCHING ----
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  movePill();
+
+  // update label
+  document.getElementById('modeLabel').textContent = mode.toUpperCase() + ' MODE';
+
+  // update insight
+  const insights = {
+    normal: `Your <em>weakest cluster</em> lies in interpersonal adaptability under sustained pressure.`,
+    stress: `Under <em>load conditions</em>, emotional architecture shows the steepest decline — a 16-point average drop.`,
+    benchmark: `You exceed the population average across <em>cognitive dimensions</em>, with verbal reasoning at the 93rd percentile.`,
+  };
+  document.getElementById('insightHead').innerHTML = insights[mode];
+
+  // recompute composite
+  const all = DOMAINS.flatMap(d => d.dims);
+  const composite = mode === 'benchmark'
+    ? Math.round(50 + all.reduce((s,d) => s + d.benchmark, 0) / all.length)
+    : Math.round(all.reduce((s,d) => s + d[mode], 0) / all.length);
+  animateNumber('compositeNum', composite);
+
+  // recompute distribution
+  let strong = 0, mod = 0, risk = 0;
+  all.forEach(d => {
+    const v = d[mode];
+    if (v >= 70) strong++;
+    else if (v >= 50) mod++;
+    else risk++;
+  });
+  animateNumber('stStrong', strong);
+  animateNumber('stMod', mod);
+  animateNumber('stRisk', risk);
+
+  renderGrid();
+  if (selectedDim) {
+    const dom = DOMAINS.find(d => d.dims.some(x => x.id === selectedDim.id));
+    selectDim(selectedDim, dom);
+  }
+}
+
+function movePill() {
+  const active = document.querySelector('.mode.active');
+  const pill = document.getElementById('modePill');
+  pill.style.transform = `translateX(${active.offsetLeft - 4}px)`;
+  pill.style.width = `${active.offsetWidth}px`;
+}
+
+function setView(view) {
+  currentView = view;
+  document.querySelectorAll('.toggle').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  renderGrid();
+}
+
+function animateNumber(id, target) {
+  const el = document.getElementById(id);
+  const start = parseInt(el.textContent) || 0;
+  const dur = 600;
+  const t0 = performance.now();
+  function frame(t) {
+    const p = Math.min(1, (t - t0) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(start + (target - start) * eased);
+    if (p < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---- TICKER ----
+function buildTicker() {
+  const items = [
+    { tag:'D2.4', txt:'Stress Tolerance dropped <span class="lo">12 points</span> under load condition' },
+    { tag:'D5.2', txt:'Hidden strength detected — <span class="hi">Adaptive Reframing</span> at 91st percentile' },
+    { tag:'D3.2', txt:'<span class="lo">Emotional Regulation</span> volatility exceeds threshold (0.90)' },
+    { tag:'CLST', txt:'Cluster D3 (Emotional) shows <span class="lo">highest internal variance</span>' },
+    { tag:'D1.5', txt:'Verbal Reasoning anchors profile at <span class="hi">93rd percentile</span>' },
+    { tag:'BLSPT', txt:'Possible blind spot — self-reported flexibility exceeds behavioral signal by 22pt' },
+    { tag:'D4.4', txt:'Framing Flexibility holds steady across 3 stress conditions' },
+    { tag:'BURN', txt:'Burnout probability index <span class="lo">elevated</span> · 0.64' },
+    { tag:'TWIN', txt:'Profile resembles archetype <span class="hi">Strategic Executor</span> · 87% similarity' },
+    { tag:'D6.6', txt:'Coalition Building under stress drops to 43 — flagged for review' },
+  ];
+  const html = items.map(i => `<span class="ticker-item"><span class="tag">${i.tag}</span>${i.txt}</span>`).join('');
+  const track = document.getElementById('ticker');
+  track.innerHTML = html + html; // duplicate for seamless loop
+}
+
+// ---- INIT ----
+function init() {
+  document.querySelectorAll('.mode').forEach(b => {
+    b.addEventListener('click', () => setMode(b.dataset.mode));
+  });
+  document.querySelectorAll('.toggle').forEach(b => {
+    b.addEventListener('click', () => setView(b.dataset.view));
+  });
+
+  renderGrid();
+  buildTicker();
+  setTimeout(movePill, 50);
+
+  // auto-select a representative dim after entrance animation
+  setTimeout(() => {
+    const dim = DOMAINS[1].dims[3]; // D2.4 Stress Tolerance
+    selectDim(dim, DOMAINS[1]);
+  }, 1400);
+
+  // keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if (e.key === '1') setMode('normal');
+    if (e.key === '2') setMode('stress');
+    if (e.key === '3') setMode('benchmark');
+  });
+}
+
+window.addEventListener('load', init);
+window.addEventListener('resize', movePill);
+
+</script>
+</body>
+</html>
