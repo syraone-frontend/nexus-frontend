@@ -104,6 +104,243 @@ function SectionHeader({ children }) {
   );
 }
 
+/* ── Platform Intelligence helper components ───────────────────── */
+
+function PlatformKpi({ label, value, trend, accent }) {
+  return (
+    <div
+      style={{
+        background: 'var(--nr-bg)',
+        borderRadius: 'var(--radius)',
+        boxShadow: 'var(--nr-raised)',
+        padding: 18,
+        borderTop: `3px solid ${accent}`,
+      }}
+    >
+      <div
+        className="text-[9.5px] font-mono uppercase tracking-widest"
+        style={{ color: '#637486', letterSpacing: '0.16em' }}
+      >
+        {label}
+      </div>
+      <div
+        style={{
+          fontSize: 30,
+          fontWeight: 700,
+          lineHeight: 1,
+          marginTop: 8,
+          color: '#1A2332',
+          fontFamily: 'var(--font-mono)',
+        }}
+      >
+        {value}
+      </div>
+      <div className="text-[10px] text-[#7A8A9A] mt-2">{trend}</div>
+    </div>
+  );
+}
+
+function DistributionDonut({ title, data, palette, labelMap = {} }) {
+  const chartData = Object.entries(data || {}).map(([key, value], i) => ({
+    name: labelMap[key] || key.replace(/_/g, ' '),
+    value,
+    color: palette[i % palette.length],
+  }));
+  const total = chartData.reduce((s, d) => s + d.value, 0);
+  if (total === 0) {
+    return (
+      <div
+        style={{
+          background: 'var(--nr-bg)',
+          borderRadius: 'var(--radius)',
+          boxShadow: 'var(--nr-pressed)',
+          padding: 18,
+          minHeight: 200,
+          display: 'grid',
+          placeItems: 'center',
+          color: '#7A8A9A',
+          fontSize: 12,
+        }}
+      >
+        No data
+      </div>
+    );
+  }
+  return (
+    <div
+      style={{
+        background: 'var(--nr-bg)',
+        borderRadius: 'var(--radius)',
+        boxShadow: 'var(--nr-pressed)',
+        padding: 18,
+      }}
+    >
+      <div
+        className="text-[10px] font-mono uppercase tracking-widest mb-3"
+        style={{ color: '#4E5E72', letterSpacing: '0.16em' }}
+      >
+        {title}
+      </div>
+      <div className="flex items-center gap-4">
+        <ResponsiveContainer width="50%" height={140}>
+          <PieChart>
+            <Pie
+              data={chartData}
+              dataKey="value"
+              innerRadius={38}
+              outerRadius={60}
+              paddingAngle={2}
+            >
+              {chartData.map((e, i) => (
+                <Cell key={i} fill={e.color} />
+              ))}
+            </Pie>
+          </PieChart>
+        </ResponsiveContainer>
+        <div className="flex-1 space-y-2">
+          {chartData.map((e, i) => (
+            <div key={i} className="flex items-center gap-2 text-xs">
+              <span
+                style={{
+                  width: 10,
+                  height: 10,
+                  borderRadius: 2,
+                  background: e.color,
+                  flexShrink: 0,
+                }}
+              />
+              <span className="flex-1 text-[#334457] capitalize truncate">{e.name}</span>
+              <span
+                className="font-mono font-semibold text-[#1A2332]"
+                style={{ fontVariantNumeric: 'tabular-nums' }}
+              >
+                {e.value}
+              </span>
+              <span className="text-[#7A8A9A] text-[10px] font-mono">
+                {Math.round((e.value / total) * 100)}%
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function RoleBar({ role, count, percentage }) {
+  const colors = {
+    admin: '#2DB4A5',
+    analytics: '#4DD4C5',
+    manager: '#1A968A',
+    governance: '#D29333',
+    assessor: '#7AE1D7',
+    candidate: '#637486',
+  };
+  const color = colors[role] || '#637486';
+  return (
+    <div className="flex items-center gap-3">
+      <div className="w-24 text-xs text-[#334457] font-medium capitalize">{role}</div>
+      <div
+        style={{
+          flex: 1,
+          height: 10,
+          background: 'var(--nr-bg)',
+          boxShadow: 'var(--nr-pressed-sm)',
+          borderRadius: 999,
+          overflow: 'hidden',
+          position: 'relative',
+        }}
+      >
+        <div
+          style={{
+            position: 'absolute',
+            inset: '1px auto 1px 1px',
+            width: `${Math.max(2, percentage)}%`,
+            background: `linear-gradient(90deg, ${color}aa, ${color})`,
+            borderRadius: 999,
+            boxShadow: `0 0 8px ${color}66`,
+          }}
+        />
+      </div>
+      <div
+        className="w-12 text-right font-mono font-semibold text-xs text-[#1A2332]"
+        style={{ fontVariantNumeric: 'tabular-nums' }}
+      >
+        {count}
+      </div>
+      <div className="w-10 text-right text-[10px] text-[#7A8A9A] font-mono">
+        {percentage.toFixed(0)}%
+      </div>
+    </div>
+  );
+}
+
+function QualityBlock({ title, data, palette }) {
+  const entries = Object.entries(data || {}).sort((a, b) => b[1] - a[1]);
+  const total = entries.reduce((s, e) => s + e[1], 0);
+  return (
+    <div
+      style={{
+        background: 'var(--nr-bg)',
+        borderRadius: 'var(--radius)',
+        boxShadow: 'var(--nr-pressed)',
+        padding: 18,
+      }}
+    >
+      <div
+        className="text-[10px] font-mono uppercase tracking-widest mb-3"
+        style={{ color: '#4E5E72', letterSpacing: '0.16em' }}
+      >
+        {title}
+      </div>
+      {total === 0 ? (
+        <div className="text-xs text-[#7A8A9A] py-4">No signal</div>
+      ) : (
+        <div className="space-y-3">
+          {entries.map(([key, value]) => {
+            const pct = (value / total) * 100;
+            const color = palette[key] || '#637486';
+            return (
+              <div key={key}>
+                <div className="flex items-center justify-between mb-1 text-xs">
+                  <span className="font-mono text-[#334457]">{key}</span>
+                  <span
+                    className="font-mono font-semibold text-[#1A2332]"
+                    style={{ fontVariantNumeric: 'tabular-nums' }}
+                  >
+                    {value}
+                  </span>
+                </div>
+                <div
+                  style={{
+                    height: 6,
+                    background: 'var(--nr-bg)',
+                    boxShadow: 'var(--nr-pressed-sm)',
+                    borderRadius: 999,
+                    overflow: 'hidden',
+                    position: 'relative',
+                  }}
+                >
+                  <div
+                    style={{
+                      position: 'absolute',
+                      inset: '1px auto 1px 1px',
+                      width: `${Math.max(2, pct)}%`,
+                      background: `linear-gradient(90deg, ${color}aa, ${color})`,
+                      borderRadius: 999,
+                      boxShadow: `0 0 6px ${color}55`,
+                    }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ── Helper: group sessions by day ── */
 function groupSessionsByDay(sessions) {
   const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -145,6 +382,7 @@ export default function Dashboard() {
   const [itemStats, setItemStats] = useState(null);
   const [blueprints, setBlueprints] = useState(null);
   const [systemHealth, setSystemHealth] = useState(null);
+  const [platform, setPlatform] = useState(null);
   const [loading, setLoading] = useState(true);
 
   const isAdmin = user?.role === 'admin' || user?.role === 'analytics';
@@ -164,6 +402,7 @@ export default function Dashboard() {
         api.get('/analytics/dimensions/distributions').then(r => setDimDistributions(r.data)).catch(() => {}),
         api.get('/analytics/items/stats').then(r => setItemStats(r.data)).catch(() => {}),
         api.get('/blueprints').then(r => setBlueprints(r.data)).catch(() => {}),
+        api.get('/analytics/platform-intelligence').then(r => setPlatform(r.data)).catch(() => {}),
         fetch('http://localhost:8000/health').then(r => {
           setSystemHealth(r.ok ? 'ok' : 'error');
         }).catch(() => setSystemHealth('error')),
@@ -423,8 +662,193 @@ export default function Dashboard() {
         })}
       </div>
 
+      {/* ══════════════════════════════════════════════════════════════════
+           PLATFORM INTELLIGENCE ANALYTICS (new sections)
+           ══════════════════════════════════════════════════════════════════ */}
+      {platform && (
+        <>
+          {/* ── A. Report Intelligence ── */}
+          <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '350ms' }}>
+            <SectionHeader>Report Intelligence</SectionHeader>
+            <div className="grid grid-cols-4 gap-4 mb-6">
+              <PlatformKpi
+                label="Total Reports"
+                value={platform.reports.total}
+                trend={`+${platform.reports.last_7_days} last 7d`}
+                accent="#2DB4A5"
+              />
+              <PlatformKpi
+                label="Avg Composite"
+                value={platform.reports.avg_composite ?? '—'}
+                trend="across all dimensions"
+                accent="#4DD4C5"
+              />
+              <PlatformKpi
+                label="Auto-Release Rate"
+                value={`${platform.reports.auto_release_rate}%`}
+                trend={`${platform.reports.auto_release_count} auto-released`}
+                accent="#1A968A"
+              />
+              <PlatformKpi
+                label="Awaiting Review"
+                value={platform.reports.by_release?.restricted_pending_review ?? 0}
+                trend="held for review"
+                accent="#D29333"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <DistributionDonut
+                title="Validity Distribution"
+                data={platform.reports.by_validity}
+                palette={['#2DA87B', '#D29333', '#C94D49', '#637486']}
+              />
+              <DistributionDonut
+                title="Release Decision"
+                data={platform.reports.by_release}
+                palette={['#2DB4A5', '#D29333', '#C94D49', '#1A968A']}
+                labelMap={{
+                  auto_release: 'Auto Release',
+                  auto_release_with_caution: 'Auto (with caution)',
+                  restricted_pending_review: 'Pending Review',
+                  hold_for_review: 'Hold',
+                }}
+              />
+            </div>
+          </div>
+
+          {/* ── B. User Cohort & Growth ── */}
+          <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '380ms' }}>
+            <SectionHeader>User Cohort &amp; Growth</SectionHeader>
+            <div className="grid grid-cols-4 gap-4 mb-6">
+              <PlatformKpi
+                label="Total Users"
+                value={platform.users.total}
+                trend={`${Object.keys(platform.users.by_role).length} roles`}
+                accent="#2DB4A5"
+              />
+              <PlatformKpi
+                label="New (7d)"
+                value={platform.users.new_last_7_days}
+                trend="past week"
+                accent="#4DD4C5"
+              />
+              <PlatformKpi
+                label="New (30d)"
+                value={platform.users.new_last_30_days}
+                trend="past month"
+                accent="#1A968A"
+              />
+              <PlatformKpi
+                label="Candidate Share"
+                value={`${Math.round(
+                  ((platform.users.by_role?.candidate || 0) / (platform.users.total || 1)) * 100
+                )}%`}
+                trend="of total users"
+                accent="#2DA87B"
+              />
+            </div>
+
+            <div>
+              <div className="text-[10px] font-mono uppercase tracking-widest text-[#637486] mb-3">
+                Distribution by Role
+              </div>
+              <div className="space-y-2">
+                {Object.entries(platform.users.by_role)
+                  .sort((a, b) => b[1] - a[1])
+                  .map(([role, count]) => {
+                    const pct = (count / (platform.users.total || 1)) * 100;
+                    return (
+                      <RoleBar key={role} role={role} count={count} percentage={pct} />
+                    );
+                  })}
+              </div>
+            </div>
+          </div>
+
+          {/* ── C. Quality Signals Grid ── */}
+          <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '410ms' }}>
+            <SectionHeader>Quality Signals</SectionHeader>
+
+            <div className="grid grid-cols-3 gap-4">
+              <QualityBlock
+                title="Missing-Value Flags"
+                data={platform.quality.mv_flags}
+                palette={{
+                  MV_CLEAN: '#2DA87B',
+                  MV_CAUTION: '#D29333',
+                  MV_HIGH: '#C94D49',
+                  MV_UNRESOLVED: '#637486',
+                }}
+              />
+              <QualityBlock
+                title="Response Quality Level"
+                data={platform.quality.rq_levels}
+                palette={{
+                  'RQ-0': '#2DA87B',
+                  'RQ-1': '#4DD4C5',
+                  'RQ-2': '#D29333',
+                  'RQ-3': '#C94D49',
+                  'RQ-4': '#637486',
+                }}
+              />
+              <div
+                style={{
+                  background: 'var(--nr-bg)',
+                  borderRadius: 'var(--radius)',
+                  boxShadow: 'var(--nr-pressed)',
+                  padding: 20,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+              >
+                <div
+                  className="text-[10px] font-mono uppercase tracking-widest mb-2"
+                  style={{ color: '#4E5E72' }}
+                >
+                  Avg Standard Error
+                </div>
+                <div
+                  style={{
+                    fontSize: 48,
+                    fontWeight: 700,
+                    color: '#1A2332',
+                    fontFamily: 'var(--font-mono)',
+                    lineHeight: 1,
+                  }}
+                >
+                  {platform.quality.avg_standard_error ?? '—'}
+                </div>
+                <div className="text-xs text-[#637486] mt-2 text-center">
+                  across {Object.values(platform.quality.mv_flags).reduce((a, b) => a + b, 0)} dimension scores
+                </div>
+                <div
+                  className="mt-4 text-[9px] font-mono uppercase tracking-wider"
+                  style={{
+                    color:
+                      (platform.quality.avg_standard_error ?? 1) < 0.3
+                        ? '#2DA87B'
+                        : (platform.quality.avg_standard_error ?? 1) < 0.5
+                        ? '#D29333'
+                        : '#C94D49',
+                  }}
+                >
+                  {(platform.quality.avg_standard_error ?? 1) < 0.3
+                    ? '● HIGH PRECISION'
+                    : (platform.quality.avg_standard_error ?? 1) < 0.5
+                    ? '● MODERATE PRECISION'
+                    : '● LIMITED PRECISION'}
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
       {/* ── Session Activity Chart ── */}
-      <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '400ms' }}>
+      <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '450ms' }}>
         <SectionHeader>Session Activity</SectionHeader>
         {sessionChartData ? (
           <ResponsiveContainer width="100%" height={220}>
