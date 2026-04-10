@@ -39,7 +39,7 @@ export default function Governance() {
           <Link
             key={link.path}
             to={link.path}
-            className="group rounded-xl bg-transparent border border-[#E3E8EC] p-5 hover:bg-transparent hover:border-white/[0.1] transition-all"
+            className="group rounded-xl bg-transparent border border-[#E3E8EC] p-5 hover:bg-transparent hover:border-[#D5DCE3] transition-all"
           >
             <div className="flex items-start gap-3">
               <span className="text-xl opacity-40 group-hover:opacity-70 transition-opacity">

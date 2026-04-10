@@ -47,7 +47,7 @@ function cardClass(outputState, caution) {
     return `${base} border-[#E3E8EC] bg-transparent`;
   }
   // VISIBLE (default)
-  return `${base} border-[#E3E8EC] hover:border-white/[0.1] hover:bg-transparent`;
+  return `${base} border-[#E3E8EC] hover:border-[#D5DCE3] hover:bg-transparent`;
 }
 
 export default function DimensionCard({ dimension, showRawScore = false }) {

@@ -191,7 +191,7 @@ export default function ItemExplorer() {
               </Select>
             </div>
 
-            <Button variant="outline" size="sm" onClick={clearFilters} className="border-white/[0.1] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent">
+            <Button variant="outline" size="sm" onClick={clearFilters} className="border-[#D5DCE3] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent">
               Clear Filters
             </Button>
           </div>
@@ -290,7 +290,7 @@ export default function ItemExplorer() {
                       variant="outline"
                       onClick={() => fetchItems(true)}
                       disabled={loading}
-                      className="border-white/[0.1] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent"
+                      className="border-[#D5DCE3] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent"
                     >
                       {loading ? 'Loading...' : 'Load More'}
                     </Button>

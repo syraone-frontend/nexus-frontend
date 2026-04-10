@@ -235,7 +235,7 @@ export default function ContextForm() {
           <Button type="submit" disabled={loading || !form.context_name} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400">
             {loading ? 'Creating...' : 'Create Context'}
           </Button>
-          <Button type="button" variant="outline" onClick={() => navigate('/dashboard')} className="border-white/[0.1] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent">
+          <Button type="button" variant="outline" onClick={() => navigate('/dashboard')} className="border-[#D5DCE3] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent">
             Cancel
           </Button>
         </div>

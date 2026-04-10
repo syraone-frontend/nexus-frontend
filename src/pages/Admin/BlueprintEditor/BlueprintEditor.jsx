@@ -364,7 +364,7 @@ export default function BlueprintEditor() {
                             className={`flex cursor-pointer items-center gap-2 rounded-md border p-2.5 text-sm transition-all duration-200 ${
                               checked
                                 ? 'border-cyan-400/40 bg-cyan-400/10 text-cyan-400'
-                                : 'border-[#E3E8EC] hover:border-white/[0.15] text-[#4E5E72]'
+                                : 'border-[#E3E8EC] hover:border-[#C7D0D9] text-[#4E5E72]'
                             }`}
                           >
                             <input
@@ -459,7 +459,7 @@ export default function BlueprintEditor() {
                   { key: 'high_stakes', label: 'High Stakes Decisions' },
                   { key: 'customer_facing', label: 'Customer Facing' },
                 ].map((flag) => (
-                  <label key={flag.key} className="flex items-center gap-2 rounded-md border border-[#E3E8EC] p-3 cursor-pointer hover:border-white/[0.15] transition-all duration-200 text-[#334457]">
+                  <label key={flag.key} className="flex items-center gap-2 rounded-md border border-[#E3E8EC] p-3 cursor-pointer hover:border-[#C7D0D9] transition-all duration-200 text-[#334457]">
                     <input
                       type="checkbox"
                       checked={form.context_flags[flag.key] || false}
@@ -581,13 +581,13 @@ export default function BlueprintEditor() {
         <Button
           variant="outline"
           onClick={() => step > 0 ? setStep(step - 1) : navigate('/admin/blueprints')}
-          className="border-white/[0.1] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent"
+          className="border-[#D5DCE3] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent"
         >
           {step === 0 ? 'Cancel' : 'Back'}
         </Button>
         <div className="flex gap-2">
           {step === 6 && isEditing && (
-            <Button variant="outline" onClick={previewBQ} className="border-white/[0.1] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent">
+            <Button variant="outline" onClick={previewBQ} className="border-[#D5DCE3] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent">
               Preview BQ
             </Button>
           )}

@@ -60,7 +60,7 @@ function AnimatedCounter({ target, duration = 1000, prefix = '', suffix = '' }) 
 function DarkTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-[#EDF1F4]/95 border border-white/[0.1] rounded-xl px-4 py-3 shadow-2xl backdrop-blur-xl">
+    <div className="bg-[#EDF1F4]/95 border border-[#D5DCE3] rounded-xl px-4 py-3 shadow-2xl backdrop-blur-xl">
       <p className="text-xs text-[#637486] mb-1">{label}</p>
       {payload.map((p, i) => (
         <p key={i} className="text-sm font-bold" style={{ color: p.color || '#22d3ee', fontFamily: 'var(--font-mono)' }}>

@@ -177,7 +177,7 @@ export default function BlueprintList() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleAction(bp.id, 'submit-review')}
-                            className="border-white/[0.1] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent"
+                            className="border-[#D5DCE3] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent"
                           >
                             Submit
                           </Button>
@@ -187,7 +187,7 @@ export default function BlueprintList() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleAction(bp.id, 'approve')}
-                            className="border-white/[0.1] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent"
+                            className="border-[#D5DCE3] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent"
                           >
                             Approve
                           </Button>
@@ -197,7 +197,7 @@ export default function BlueprintList() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleAction(bp.id, 'validate')}
-                            className="border-white/[0.1] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent"
+                            className="border-[#D5DCE3] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent"
                           >
                             Validate
                           </Button>

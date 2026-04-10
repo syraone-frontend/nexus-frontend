@@ -65,7 +65,7 @@ export default function CandidateDashboard() {
         <div className="p-3 rounded-lg bg-rose-400/10 border border-rose-400/20 text-sm text-rose-400 max-w-md mx-auto">
           {error}
         </div>
-        <Button variant="outline" onClick={() => window.location.reload()} className="border-white/[0.1] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent">
+        <Button variant="outline" onClick={() => window.location.reload()} className="border-[#D5DCE3] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent">
           Retry
         </Button>
       </div>

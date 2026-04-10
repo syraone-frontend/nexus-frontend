@@ -82,7 +82,7 @@ function AnimatedCounter({ target, duration = 1000, prefix = '', suffix = '' }) 
 function DarkTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-[#EDF1F4]/95 border border-white/[0.1] rounded-xl px-4 py-3 shadow-2xl backdrop-blur-xl">
+    <div className="bg-[#EDF1F4]/95 border border-[#D5DCE3] rounded-xl px-4 py-3 shadow-2xl backdrop-blur-xl">
       <p className="text-xs text-[#637486] mb-1">{label}</p>
       {payload.map((p, i) => (
         <p key={i} className="text-sm font-bold" style={{ color: p.color || '#2DB4A5', fontFamily: 'var(--font-mono)' }}>
@@ -552,7 +552,7 @@ export default function Dashboard() {
               <a
                 key={action.label}
                 href={action.path}
-                className="group/action flex items-center justify-between p-3 rounded-xl border border-[#E3E8EC] bg-transparent hover:bg-transparent hover:border-white/[0.12] hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)] transition-all duration-300"
+                className="group/action flex items-center justify-between p-3 rounded-xl border border-[#E3E8EC] bg-transparent hover:bg-transparent hover:border-[#2DB4A5]/30 hover:shadow-[0_4px_20px_rgba(45,180,165,0.18)] transition-all duration-300"
               >
                 <div>
                   <p className="text-sm font-medium text-[#334457] group-hover/action:text-[#2DB4A5] transition-colors">{action.label}</p>
@@ -711,7 +711,7 @@ export default function Dashboard() {
                 {dimensionHeatmap.filter(d => d.domain === domain).map((dim) => (
                   <div
                     key={dim.id}
-                    className="group relative rounded-lg p-3 border border-[#E3E8EC] hover:border-white/[0.15] transition-all duration-300 cursor-default"
+                    className="group relative rounded-lg p-3 border border-[#E3E8EC] hover:border-[#C7D0D9] transition-all duration-300 cursor-default"
                     style={{background: `rgba(45, 180, 165, ${dim.score > 0 ? ((dim.score - 1) / 4 * 0.3) : 0})`}}
                   >
                     <p className="text-xs text-[#637486] group-hover:text-[#4E5E72] transition-colors">{dim.label}</p>

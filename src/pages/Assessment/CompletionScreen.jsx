@@ -130,7 +130,7 @@ export default function CompletionScreen({ sessionId }) {
           <Button
             onClick={() => navigate('/dashboard')}
             variant="outline"
-            className="border-white/[0.1] text-[#637486] hover:text-[#1A2332]"
+            className="border-[#D5DCE3] text-[#637486] hover:text-[#1A2332]"
           >
             Return to Dashboard
           </Button>

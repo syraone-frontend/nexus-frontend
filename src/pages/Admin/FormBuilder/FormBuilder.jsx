@@ -137,7 +137,7 @@ export default function FormBuilder() {
                     />
                     <span>{d.label}</span>
                     {d.note && (
-                      <Badge variant="outline" className="text-xs ml-1 border-white/[0.1] text-[#637486]">
+                      <Badge variant="outline" className="text-xs ml-1 border-[#D5DCE3] text-[#637486]">
                         {d.note}
                       </Badge>
                     )}
@@ -241,7 +241,7 @@ export default function FormBuilder() {
                 <p className="text-sm text-[#637486] mb-2">Domains</p>
                 <div className="flex gap-2">
                   {result.domains.map((d) => (
-                    <Badge key={d} variant="outline" className="border-white/[0.1] text-[#4E5E72]">
+                    <Badge key={d} variant="outline" className="border-[#D5DCE3] text-[#4E5E72]">
                       {d}
                     </Badge>
                   ))}

@@ -198,7 +198,7 @@ export default function AssessmentShell() {
       <div className="min-h-screen flex items-center justify-center bg-[#EDF1F4]">
         <div className="max-w-md text-center space-y-4">
           <p className="text-rose-400 font-medium">{error}</p>
-          <Button variant="outline" onClick={() => navigate('/dashboard')} className="border-white/[0.1] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent">
+          <Button variant="outline" onClick={() => navigate('/dashboard')} className="border-[#D5DCE3] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent">
             Return to Dashboard
           </Button>
         </div>
@@ -255,7 +255,7 @@ export default function AssessmentShell() {
           )}
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={handlePause} disabled={pausing} className="border-white/[0.1] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent">
+          <Button variant="outline" size="sm" onClick={handlePause} disabled={pausing} className="border-[#D5DCE3] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent">
             {pausing ? 'Pausing...' : 'Pause & Exit'}
           </Button>
         </div>

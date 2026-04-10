@@ -275,7 +275,7 @@ export default function AssessmentManagement() {
 
               {/* Expanded Detail */}
               {isExpanded && (
-                <div className="border-t border-[#E3E8EC] bg-[#0c1220] px-6 py-5 space-y-4">
+                <div className="border-t border-[#E3E8EC] bg-[#E3E8EC] px-6 py-5 space-y-4" style={{ boxShadow: 'var(--nr-pressed)' }}>
                   {/* Session details */}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
                     <div>
@@ -338,7 +338,7 @@ export default function AssessmentManagement() {
                             </div>
                             <div className="flex items-center gap-2">
                               <Button size="sm" variant="outline"
-                                className="text-xs border-white/[0.1] text-[#637486] hover:text-[#1A2332]"
+                                className="text-xs border-[#D5DCE3] text-[#637486] hover:text-[#1A2332]"
                                 onClick={() => navigate(`/reports/${session.id}/${report.audience_type}`)}>
                                 View
                               </Button>

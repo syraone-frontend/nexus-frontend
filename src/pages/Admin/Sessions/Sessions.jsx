@@ -73,7 +73,7 @@ export default function Sessions() {
           size="sm"
           onClick={loadSessions}
           disabled={loading}
-          className="border-white/[0.1] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent"
+          className="border-[#D5DCE3] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent"
         >
           {loading ? 'Loading...' : 'Refresh'}
         </Button>

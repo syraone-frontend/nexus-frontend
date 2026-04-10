@@ -304,7 +304,7 @@ export default function UserManagement() {
             {ROLES.map((role) => (
               <div
                 key={role.value}
-                className="rounded-xl border border-[#E3E8EC] bg-transparent p-4 hover:bg-transparent hover:border-white/[0.1] transition-all duration-200"
+                className="rounded-xl border border-[#E3E8EC] bg-transparent p-4 hover:bg-transparent hover:border-[#D5DCE3] transition-all duration-200"
               >
                 <div className="flex items-center gap-2 mb-2">
                   <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[role.value]}`}>

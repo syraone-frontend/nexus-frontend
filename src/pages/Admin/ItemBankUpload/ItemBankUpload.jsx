@@ -82,7 +82,7 @@ export default function ItemBankUpload() {
                 className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-all duration-200 ${
                   dragOver
                     ? 'border-cyan-400/50 bg-cyan-400/5'
-                    : 'border-white/[0.1] hover:border-white/[0.2]'
+                    : 'border-[#D5DCE3] hover:border-[#C7D0D9]'
                 }`}
                 onClick={() => document.getElementById('fileInput').click()}
               >
@@ -132,13 +132,13 @@ export default function ItemBankUpload() {
 
       {result && (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card className="bg-transparent border-[#E3E8EC] hover:border-white/[0.1] transition-all duration-200">
+          <Card className="bg-transparent border-[#E3E8EC] hover:border-[#D5DCE3] transition-all duration-200">
             <CardContent className="pt-6">
               <p className="text-sm text-[#637486]">Total Items</p>
               <p className="text-2xl font-bold text-[#1A2332]">{result.total_items}</p>
             </CardContent>
           </Card>
-          <Card className="bg-transparent border-[#E3E8EC] hover:border-white/[0.1] transition-all duration-200">
+          <Card className="bg-transparent border-[#E3E8EC] hover:border-[#D5DCE3] transition-all duration-200">
             <CardContent className="pt-6">
               <p className="text-sm text-[#637486]">Valid Items</p>
               <p className="text-2xl font-bold text-emerald-400">
@@ -146,7 +146,7 @@ export default function ItemBankUpload() {
               </p>
             </CardContent>
           </Card>
-          <Card className="bg-transparent border-[#E3E8EC] hover:border-white/[0.1] transition-all duration-200">
+          <Card className="bg-transparent border-[#E3E8EC] hover:border-[#D5DCE3] transition-all duration-200">
             <CardContent className="pt-6">
               <p className="text-sm text-[#637486]">Rejected</p>
               <p className="text-2xl font-bold text-rose-400">
@@ -154,7 +154,7 @@ export default function ItemBankUpload() {
               </p>
             </CardContent>
           </Card>
-          <Card className="bg-transparent border-[#E3E8EC] hover:border-white/[0.1] transition-all duration-200">
+          <Card className="bg-transparent border-[#E3E8EC] hover:border-[#D5DCE3] transition-all duration-200">
             <CardContent className="pt-6">
               <p className="text-sm text-[#637486]">DIF Flagged</p>
               <p className="text-2xl font-bold text-amber-400">
