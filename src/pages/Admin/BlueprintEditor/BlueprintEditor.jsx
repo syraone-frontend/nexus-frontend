@@ -216,8 +216,8 @@ export default function BlueprintEditor() {
               i === step
                 ? 'bg-cyan-400 text-black'
                 : i < step
-                  ? 'bg-white/[0.1] text-white/60'
-                  : 'bg-white/[0.04] text-white/30'
+                  ? 'bg-white/[0.1] text-[#7A8B9A]'
+                  : 'bg-transparent text-[#9DAEBB]'
             }`}
           >
             {i + 1}
@@ -231,37 +231,37 @@ export default function BlueprintEditor() {
         </div>
       )}
 
-      <Card className="bg-white/[0.03] border-white/[0.06]">
+      <Card className="bg-transparent border-[#E3E8EC]">
         <CardContent className="space-y-4 pt-6">
           {/* Step 0: Role Identity */}
           {step === 0 && (
             <>
               <div className="space-y-2">
-                <Label className="text-white/50">Blueprint Code</Label>
+                <Label className="text-[#7A8B9A]">Blueprint Code</Label>
                 <Input
                   value={form.blueprint_code}
                   onChange={(e) => set('blueprint_code', e.target.value)}
                   placeholder="e.g. ENG-SR-001"
                   disabled={isEditing}
-                  className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/20"
+                  className="bg-transparent border-[#E3E8EC] text-[#2C3E50] placeholder:text-[#B9C6D0]"
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-white/50">Role Title</Label>
+                <Label className="text-[#7A8B9A]">Role Title</Label>
                 <Input
                   value={form.role_title}
                   onChange={(e) => set('role_title', e.target.value)}
                   placeholder="e.g. Senior Software Engineer"
-                  className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/20"
+                  className="bg-transparent border-[#E3E8EC] text-[#2C3E50] placeholder:text-[#B9C6D0]"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-white/50">Job Family</Label>
+                  <Label className="text-[#7A8B9A]">Job Family</Label>
                   <select
                     value={form.job_family}
                     onChange={(e) => set('job_family', e.target.value)}
-                    className="w-full rounded-md border border-white/[0.08] bg-white/[0.04] px-3 py-2 text-sm text-white shadow-sm focus:border-cyan-400/50 focus:outline-none"
+                    className="w-full rounded-md border border-[#E3E8EC] bg-transparent px-3 py-2 text-sm text-[#2C3E50] shadow-sm focus:border-cyan-400/50 focus:outline-none"
                   >
                     <option value="">Select...</option>
                     {JOB_FAMILIES.map((f) => (
@@ -270,11 +270,11 @@ export default function BlueprintEditor() {
                   </select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-white/50">Role Level</Label>
+                  <Label className="text-[#7A8B9A]">Role Level</Label>
                   <select
                     value={form.role_level}
                     onChange={(e) => set('role_level', e.target.value)}
-                    className="w-full rounded-md border border-white/[0.08] bg-white/[0.04] px-3 py-2 text-sm text-white shadow-sm focus:border-cyan-400/50 focus:outline-none"
+                    className="w-full rounded-md border border-[#E3E8EC] bg-transparent px-3 py-2 text-sm text-[#2C3E50] shadow-sm focus:border-cyan-400/50 focus:outline-none"
                   >
                     <option value="">Select...</option>
                     {JOB_LEVELS.map((l) => (
@@ -290,24 +290,24 @@ export default function BlueprintEditor() {
           {step === 1 && (
             <>
               <div className="space-y-2">
-                <Label className="text-white/50">Critical Outcomes</Label>
-                <p className="text-xs text-white/30">One outcome per line. What must this role achieve?</p>
+                <Label className="text-[#7A8B9A]">Critical Outcomes</Label>
+                <p className="text-xs text-[#9DAEBB]">One outcome per line. What must this role achieve?</p>
                 <textarea
                   value={form.critical_outcomes}
                   onChange={(e) => set('critical_outcomes', e.target.value)}
                   rows={5}
-                  className="w-full rounded-md border border-white/[0.08] bg-white/[0.04] px-3 py-2 text-sm text-white shadow-sm focus:border-cyan-400/50 focus:outline-none placeholder:text-white/20"
+                  className="w-full rounded-md border border-[#E3E8EC] bg-transparent px-3 py-2 text-sm text-[#2C3E50] shadow-sm focus:border-cyan-400/50 focus:outline-none placeholder:text-[#B9C6D0]"
                   placeholder="Deliver high-quality code on schedule&#10;Mentor junior engineers&#10;Drive architectural decisions"
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-white/50">Critical Tasks (ranked)</Label>
-                <p className="text-xs text-white/30">One task per line, in priority order.</p>
+                <Label className="text-[#7A8B9A]">Critical Tasks (ranked)</Label>
+                <p className="text-xs text-[#9DAEBB]">One task per line, in priority order.</p>
                 <textarea
                   value={form.critical_tasks}
                   onChange={(e) => set('critical_tasks', e.target.value)}
                   rows={5}
-                  className="w-full rounded-md border border-white/[0.08] bg-white/[0.04] px-3 py-2 text-sm text-white shadow-sm focus:border-cyan-400/50 focus:outline-none placeholder:text-white/20"
+                  className="w-full rounded-md border border-[#E3E8EC] bg-transparent px-3 py-2 text-sm text-[#2C3E50] shadow-sm focus:border-cyan-400/50 focus:outline-none placeholder:text-[#B9C6D0]"
                   placeholder="Code review&#10;System design&#10;Sprint planning&#10;Technical documentation"
                 />
               </div>
@@ -318,19 +318,19 @@ export default function BlueprintEditor() {
           {step === 2 && (
             <>
               <div className="space-y-2">
-                <Label className="text-white/50">Evidence Sources</Label>
-                <p className="text-xs text-white/30">One source per line. What data informs this blueprint?</p>
+                <Label className="text-[#7A8B9A]">Evidence Sources</Label>
+                <p className="text-xs text-[#9DAEBB]">One source per line. What data informs this blueprint?</p>
                 <textarea
                   value={form.evidence_sources}
                   onChange={(e) => set('evidence_sources', e.target.value)}
                   rows={5}
-                  className="w-full rounded-md border border-white/[0.08] bg-white/[0.04] px-3 py-2 text-sm text-white shadow-sm focus:border-cyan-400/50 focus:outline-none placeholder:text-white/20"
+                  className="w-full rounded-md border border-[#E3E8EC] bg-transparent px-3 py-2 text-sm text-[#2C3E50] shadow-sm focus:border-cyan-400/50 focus:outline-none placeholder:text-[#B9C6D0]"
                   placeholder="360-degree feedback&#10;Technical assessment scores&#10;Performance reviews&#10;SME interviews"
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-white/50">SME Confidence Score (0-1)</Label>
-                <p className="text-xs text-white/30">How confident are SMEs in this blueprint definition?</p>
+                <Label className="text-[#7A8B9A]">SME Confidence Score (0-1)</Label>
+                <p className="text-xs text-[#9DAEBB]">How confident are SMEs in this blueprint definition?</p>
                 <Input
                   type="number"
                   min="0"
@@ -339,7 +339,7 @@ export default function BlueprintEditor() {
                   value={form.confidence_score}
                   onChange={(e) => set('confidence_score', e.target.value)}
                   placeholder="0.80"
-                  className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/20"
+                  className="bg-transparent border-[#E3E8EC] text-[#2C3E50] placeholder:text-[#B9C6D0]"
                 />
               </div>
             </>
@@ -348,13 +348,13 @@ export default function BlueprintEditor() {
           {/* Step 3: Dimension Selection */}
           {step === 3 && (
             <>
-              <p className="text-sm text-white/40">
+              <p className="text-sm text-[#9DAEBB]">
                 Select dimensions relevant to this role. {enabledDimCount} selected.
               </p>
               <div className="space-y-4">
                 {['D1 Personality', 'D2 Cognitive', 'D4 Leadership'].map((domain) => (
                   <div key={domain}>
-                    <h3 className="mb-2 text-sm font-semibold text-white/60">{domain}</h3>
+                    <h3 className="mb-2 text-sm font-semibold text-[#7A8B9A]">{domain}</h3>
                     <div className="grid grid-cols-2 gap-2">
                       {DIMENSIONS.filter((d) => d.domain === domain).map((dim) => {
                         const checked = form.dimensions[dim.id]?.enabled || false;
@@ -364,7 +364,7 @@ export default function BlueprintEditor() {
                             className={`flex cursor-pointer items-center gap-2 rounded-md border p-2.5 text-sm transition-all duration-200 ${
                               checked
                                 ? 'border-cyan-400/40 bg-cyan-400/10 text-cyan-400'
-                                : 'border-white/[0.08] hover:border-white/[0.15] text-white/60'
+                                : 'border-[#E3E8EC] hover:border-white/[0.15] text-[#7A8B9A]'
                             }`}
                           >
                             <input
@@ -374,7 +374,7 @@ export default function BlueprintEditor() {
                               className="h-4 w-4 rounded accent-cyan-400"
                             />
                             <span>
-                              <span className="font-mono text-xs text-white/30">{dim.id}</span>{' '}
+                              <span className="font-mono text-xs text-[#9DAEBB]">{dim.id}</span>{' '}
                               {dim.label}
                             </span>
                           </label>
@@ -390,7 +390,7 @@ export default function BlueprintEditor() {
           {/* Step 4: Weights & Targets */}
           {step === 4 && (
             <>
-              <p className="text-sm text-white/40">
+              <p className="text-sm text-[#9DAEBB]">
                 Set weight, target level, and rationale for each selected dimension.
               </p>
               {Object.entries(form.dimensions)
@@ -398,14 +398,14 @@ export default function BlueprintEditor() {
                 .map(([dimId, val]) => {
                   const dimDef = DIMENSIONS.find((d) => d.id === dimId);
                   return (
-                    <div key={dimId} className="rounded-md border border-white/[0.08] p-3 space-y-2">
+                    <div key={dimId} className="rounded-md border border-[#E3E8EC] p-3 space-y-2">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs text-white/40">{dimId}</span>
-                        <span className="text-sm font-medium text-white/80">{dimDef?.label}</span>
+                        <span className="font-mono text-xs text-[#9DAEBB]">{dimId}</span>
+                        <span className="text-sm font-medium text-[#455A6C]">{dimDef?.label}</span>
                       </div>
                       <div className="grid grid-cols-3 gap-3">
                         <div className="space-y-1">
-                          <Label className="text-xs text-white/40">Weight</Label>
+                          <Label className="text-xs text-[#9DAEBB]">Weight</Label>
                           <Input
                             type="number"
                             min="0"
@@ -413,11 +413,11 @@ export default function BlueprintEditor() {
                             step="0.1"
                             value={val.weight}
                             onChange={(e) => setDim(dimId, 'weight', e.target.value)}
-                            className="bg-white/[0.04] border-white/[0.08] text-white"
+                            className="bg-transparent border-[#E3E8EC] text-[#2C3E50]"
                           />
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-xs text-white/40">Target Level</Label>
+                          <Label className="text-xs text-[#9DAEBB]">Target Level</Label>
                           <Input
                             type="number"
                             min="0"
@@ -426,16 +426,16 @@ export default function BlueprintEditor() {
                             value={val.target_level}
                             onChange={(e) => setDim(dimId, 'target_level', e.target.value)}
                             placeholder="e.g. 3.5"
-                            className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/20"
+                            className="bg-transparent border-[#E3E8EC] text-[#2C3E50] placeholder:text-[#B9C6D0]"
                           />
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-xs text-white/40">Rationale</Label>
+                          <Label className="text-xs text-[#9DAEBB]">Rationale</Label>
                           <Input
                             value={val.rationale}
                             onChange={(e) => setDim(dimId, 'rationale', e.target.value)}
                             placeholder="Why this weight?"
-                            className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/20"
+                            className="bg-transparent border-[#E3E8EC] text-[#2C3E50] placeholder:text-[#B9C6D0]"
                           />
                         </div>
                       </div>
@@ -443,7 +443,7 @@ export default function BlueprintEditor() {
                   );
                 })}
               {enabledDimCount === 0 && (
-                <p className="text-sm text-white/30 italic">No dimensions selected. Go back to step 4.</p>
+                <p className="text-sm text-[#9DAEBB] italic">No dimensions selected. Go back to step 4.</p>
               )}
             </>
           )}
@@ -451,7 +451,7 @@ export default function BlueprintEditor() {
           {/* Step 5: Context Flags */}
           {step === 5 && (
             <>
-              <p className="text-sm text-white/40">Select context flags that apply to this role.</p>
+              <p className="text-sm text-[#9DAEBB]">Select context flags that apply to this role.</p>
               <div className="space-y-2">
                 {[
                   { key: 'regulated', label: 'Regulated Environment' },
@@ -459,7 +459,7 @@ export default function BlueprintEditor() {
                   { key: 'high_stakes', label: 'High Stakes Decisions' },
                   { key: 'customer_facing', label: 'Customer Facing' },
                 ].map((flag) => (
-                  <label key={flag.key} className="flex items-center gap-2 rounded-md border border-white/[0.08] p-3 cursor-pointer hover:border-white/[0.15] transition-all duration-200 text-white/70">
+                  <label key={flag.key} className="flex items-center gap-2 rounded-md border border-[#E3E8EC] p-3 cursor-pointer hover:border-white/[0.15] transition-all duration-200 text-[#455A6C]">
                     <input
                       type="checkbox"
                       checked={form.context_flags[flag.key] || false}
@@ -480,80 +480,80 @@ export default function BlueprintEditor() {
             <>
               <div className="space-y-3 text-sm">
                 <div className="grid grid-cols-2 gap-x-8 gap-y-1">
-                  <span className="text-white/40">Code</span>
-                  <span className="font-medium text-white">{form.blueprint_code || '--'}</span>
-                  <span className="text-white/40">Title</span>
-                  <span className="font-medium text-white">{form.role_title || '--'}</span>
-                  <span className="text-white/40">Family</span>
-                  <span className="text-white/70">{form.job_family || '--'}</span>
-                  <span className="text-white/40">Level</span>
-                  <span className="text-white/70">{form.role_level || '--'}</span>
-                  <span className="text-white/40">Confidence</span>
-                  <span className="text-white/70">{form.confidence_score || '--'}</span>
+                  <span className="text-[#9DAEBB]">Code</span>
+                  <span className="font-medium text-[#2C3E50]">{form.blueprint_code || '--'}</span>
+                  <span className="text-[#9DAEBB]">Title</span>
+                  <span className="font-medium text-[#2C3E50]">{form.role_title || '--'}</span>
+                  <span className="text-[#9DAEBB]">Family</span>
+                  <span className="text-[#455A6C]">{form.job_family || '--'}</span>
+                  <span className="text-[#9DAEBB]">Level</span>
+                  <span className="text-[#455A6C]">{form.role_level || '--'}</span>
+                  <span className="text-[#9DAEBB]">Confidence</span>
+                  <span className="text-[#455A6C]">{form.confidence_score || '--'}</span>
                 </div>
-                <Separator className="bg-white/[0.06]" />
+                <Separator className="bg-transparent" />
                 <div>
-                  <h4 className="font-medium text-white">Critical Outcomes</h4>
-                  <ul className="ml-4 list-disc text-white/50">
+                  <h4 className="font-medium text-[#2C3E50]">Critical Outcomes</h4>
+                  <ul className="ml-4 list-disc text-[#7A8B9A]">
                     {form.critical_outcomes.split('\n').filter(Boolean).map((o, i) => (
                       <li key={i}>{o}</li>
                     ))}
                   </ul>
                 </div>
                 <div>
-                  <h4 className="font-medium text-white">Critical Tasks</h4>
-                  <ol className="ml-4 list-decimal text-white/50">
+                  <h4 className="font-medium text-[#2C3E50]">Critical Tasks</h4>
+                  <ol className="ml-4 list-decimal text-[#7A8B9A]">
                     {form.critical_tasks.split('\n').filter(Boolean).map((t, i) => (
                       <li key={i}>{t}</li>
                     ))}
                   </ol>
                 </div>
                 <div>
-                  <h4 className="font-medium text-white">Evidence Sources</h4>
-                  <ul className="ml-4 list-disc text-white/50">
+                  <h4 className="font-medium text-[#2C3E50]">Evidence Sources</h4>
+                  <ul className="ml-4 list-disc text-[#7A8B9A]">
                     {form.evidence_sources.split('\n').filter(Boolean).map((s, i) => (
                       <li key={i}>{s}</li>
                     ))}
                   </ul>
                 </div>
-                <Separator className="bg-white/[0.06]" />
+                <Separator className="bg-transparent" />
                 <div>
-                  <h4 className="font-medium text-white">Dimensions ({enabledDimCount})</h4>
+                  <h4 className="font-medium text-[#2C3E50]">Dimensions ({enabledDimCount})</h4>
                   <div className="mt-1 space-y-1">
                     {Object.entries(form.dimensions)
                       .filter(([, v]) => v.enabled)
                       .map(([dimId, v]) => (
-                        <div key={dimId} className="flex items-center gap-3 rounded bg-white/[0.04] px-2 py-1 text-xs">
+                        <div key={dimId} className="flex items-center gap-3 rounded bg-transparent px-2 py-1 text-xs">
                           <span className="font-mono font-semibold text-cyan-400">{dimId}</span>
-                          <span className="text-white/60">w={v.weight}</span>
-                          {v.target_level && <span className="text-white/60">target={v.target_level}</span>}
-                          {v.rationale && <span className="text-white/30 truncate max-w-[200px]">{v.rationale}</span>}
+                          <span className="text-[#7A8B9A]">w={v.weight}</span>
+                          {v.target_level && <span className="text-[#7A8B9A]">target={v.target_level}</span>}
+                          {v.rationale && <span className="text-[#9DAEBB] truncate max-w-[200px]">{v.rationale}</span>}
                         </div>
                       ))}
                   </div>
                 </div>
-                <Separator className="bg-white/[0.06]" />
+                <Separator className="bg-transparent" />
                 <div>
-                  <h4 className="font-medium text-white">Context Flags</h4>
+                  <h4 className="font-medium text-[#2C3E50]">Context Flags</h4>
                   <div className="flex flex-wrap gap-2 mt-1">
                     {Object.entries(form.context_flags)
                       .filter(([, v]) => v)
                       .map(([k]) => (
-                        <span key={k} className="rounded-full bg-white/[0.06] px-2 py-0.5 text-xs capitalize text-white/50">
+                        <span key={k} className="rounded-full bg-transparent px-2 py-0.5 text-xs capitalize text-[#7A8B9A]">
                           {k.replace('_', ' ')}
                         </span>
                       ))}
                     {Object.values(form.context_flags).every((v) => !v) && (
-                      <span className="text-white/30 text-xs">None selected</span>
+                      <span className="text-[#9DAEBB] text-xs">None selected</span>
                     )}
                   </div>
                 </div>
               </div>
 
               {bqPreview && (
-                <div className="mt-4 rounded-md border border-white/[0.08] bg-white/[0.03] p-3 space-y-1 text-sm">
+                <div className="mt-4 rounded-md border border-[#E3E8EC] bg-transparent p-3 space-y-1 text-sm">
                   <div className="flex items-center gap-2">
-                    <span className="font-medium text-white">BQ Score:</span>
+                    <span className="font-medium text-[#2C3E50]">BQ Score:</span>
                     <span className="font-bold text-cyan-400">{bqPreview.bq_score.toFixed(4)}</span>
                     <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
                       bqPreview.gate_status === 'operational' ? 'bg-emerald-400/10 text-emerald-400' :
@@ -564,7 +564,7 @@ export default function BlueprintEditor() {
                     </span>
                   </div>
                   {Object.entries(bqPreview.components).map(([k, v]) => (
-                    <div key={k} className="flex justify-between text-xs text-white/40">
+                    <div key={k} className="flex justify-between text-xs text-[#9DAEBB]">
                       <span>{k}</span>
                       <span className="font-mono">{v.toFixed(4)}</span>
                     </div>
@@ -581,13 +581,13 @@ export default function BlueprintEditor() {
         <Button
           variant="outline"
           onClick={() => step > 0 ? setStep(step - 1) : navigate('/admin/blueprints')}
-          className="border-white/[0.1] text-white/50 hover:text-white hover:bg-white/[0.05]"
+          className="border-white/[0.1] text-[#7A8B9A] hover:text-[#2C3E50] hover:bg-transparent"
         >
           {step === 0 ? 'Cancel' : 'Back'}
         </Button>
         <div className="flex gap-2">
           {step === 6 && isEditing && (
-            <Button variant="outline" onClick={previewBQ} className="border-white/[0.1] text-white/50 hover:text-white hover:bg-white/[0.05]">
+            <Button variant="outline" onClick={previewBQ} className="border-white/[0.1] text-[#7A8B9A] hover:text-[#2C3E50] hover:bg-transparent">
               Preview BQ
             </Button>
           )}

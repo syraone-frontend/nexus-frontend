@@ -65,7 +65,7 @@ export default function CandidateDashboard() {
         <div className="p-3 rounded-lg bg-rose-400/10 border border-rose-400/20 text-sm text-rose-400 max-w-md mx-auto">
           {error}
         </div>
-        <Button variant="outline" onClick={() => window.location.reload()} className="border-white/[0.1] text-white/50 hover:text-white hover:bg-white/[0.05]">
+        <Button variant="outline" onClick={() => window.location.reload()} className="border-white/[0.1] text-[#7A8B9A] hover:text-[#2C3E50] hover:bg-transparent">
           Retry
         </Button>
       </div>
@@ -78,16 +78,16 @@ export default function CandidateDashboard() {
 
       {/* Available Assessments placeholder */}
       {sessions.length === 0 && (
-        <Card className="bg-white/[0.03] border-white/[0.06]">
-          <CardHeader className="border-b border-white/[0.06]">
-            <CardTitle className="text-white text-base">Available Assessments</CardTitle>
+        <Card className="bg-transparent border-[#E3E8EC]">
+          <CardHeader className="border-b border-[#E3E8EC]">
+            <CardTitle className="text-[#2C3E50] text-base">Available Assessments</CardTitle>
           </CardHeader>
           <CardContent className="py-8">
             <div className="flex flex-col items-center text-center">
-              <div className="w-12 h-12 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mb-3">
-                <span className="text-xl text-white/20">{"\u25C8"}</span>
+              <div className="w-12 h-12 rounded-xl bg-transparent border border-[#E3E8EC] flex items-center justify-center mb-3">
+                <span className="text-xl text-[#B9C6D0]">{"\u25C8"}</span>
               </div>
-              <p className="text-sm text-white/40 max-w-md">
+              <p className="text-sm text-[#9DAEBB] max-w-md">
                 Assessments will appear here when assigned by your administrator.
               </p>
             </div>

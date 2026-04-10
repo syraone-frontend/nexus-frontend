@@ -22,7 +22,7 @@ export default function LikertItem({ item, value, onChange }) {
               className={`flex-1 rounded-lg border-2 px-3 py-3 text-center text-sm font-medium transition-all cursor-pointer
                 ${value?.value === opt.value
                   ? 'border-cyan-400/40 bg-cyan-400/10 text-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.1)]'
-                  : 'border-white/[0.08] hover:border-cyan-400/30 hover:bg-white/[0.04] text-white/50'
+                  : 'border-[#E3E8EC] hover:border-cyan-400/30 hover:bg-transparent text-[#7A8B9A]'
                 }`}
             >
               <div className="text-lg font-bold mb-1">{opt.value}</div>

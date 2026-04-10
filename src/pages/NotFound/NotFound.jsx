@@ -3,10 +3,10 @@ import { Button } from '@/components/ui/button';
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#09090b]">
+    <div className="min-h-screen flex items-center justify-center bg-[#EDF1F4]">
       <div className="text-center">
-        <h1 className="text-4xl font-bold text-white mb-4">404</h1>
-        <p className="text-white/40 mb-6">Page not found.</p>
+        <h1 className="text-4xl font-bold text-[#2C3E50] mb-4">404</h1>
+        <p className="text-[#9DAEBB] mb-6">Page not found.</p>
         <Link to="/dashboard"><Button className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400">Go to Dashboard</Button></Link>
       </div>
     </div>

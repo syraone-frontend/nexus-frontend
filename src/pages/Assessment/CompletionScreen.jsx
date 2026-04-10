@@ -60,7 +60,7 @@ export default function CompletionScreen({ sessionId }) {
 
   return (
     <div className="max-w-lg mx-auto py-16 text-center px-4">
-      <div className="bg-[#111827] border border-white/[0.08] rounded-lg p-8 space-y-6">
+      <div className="bg-[#EDF1F4] border border-[#E3E8EC] rounded-lg p-8 space-y-6">
         {/* Success icon */}
         <div className="mx-auto w-16 h-16 rounded-full bg-emerald-400/10 flex items-center justify-center">
           <svg className="w-8 h-8 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -68,19 +68,19 @@ export default function CompletionScreen({ sessionId }) {
           </svg>
         </div>
 
-        <h2 className="text-xl font-bold text-white">Assessment Complete</h2>
+        <h2 className="text-xl font-bold text-[#2C3E50]">Assessment Complete</h2>
 
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-[#9DAEBB]">
           Thank you for completing the assessment. Your responses have been submitted and scored successfully.
         </p>
 
         {/* Report status */}
         {checking && (
           <div className="flex items-center justify-center gap-3 py-4">
-            <svg className="w-5 h-5 text-[#d4a853] animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+            <svg className="w-5 h-5 text-[#2DB4A5] animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" d="M12 3v3m0 12v3M3 12h3m12 0h3" />
             </svg>
-            <p className="text-sm text-[#d4a853]">Generating your personalized report...</p>
+            <p className="text-sm text-[#2DB4A5]">Generating your personalized report...</p>
           </div>
         )}
 
@@ -96,7 +96,7 @@ export default function CompletionScreen({ sessionId }) {
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button
                 onClick={() => navigate(`/reports/${sessionId}/candidate`)}
-                className="bg-[#d4a853] text-[#0a0f1a] hover:bg-[#b8942e] font-semibold"
+                className="bg-[#2DB4A5] text-white hover:bg-[#1A968A] font-semibold"
               >
                 <svg className="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -107,7 +107,7 @@ export default function CompletionScreen({ sessionId }) {
               <Button
                 onClick={handleDownloadPdf}
                 variant="outline"
-                className="border-[#d4a853]/30 text-[#d4a853] hover:bg-[#d4a853]/10"
+                className="border-[#2DB4A5]/30 text-[#2DB4A5] hover:bg-[#2DB4A5]/10"
               >
                 <svg className="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -120,7 +120,7 @@ export default function CompletionScreen({ sessionId }) {
 
         {!checking && !reportReady && (
           <div className="py-2">
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-[#9DAEBB]">
               Your report is being processed. You can view it from your Reports page once it's available.
             </p>
           </div>
@@ -130,7 +130,7 @@ export default function CompletionScreen({ sessionId }) {
           <Button
             onClick={() => navigate('/dashboard')}
             variant="outline"
-            className="border-white/[0.1] text-slate-400 hover:text-white"
+            className="border-white/[0.1] text-[#9DAEBB] hover:text-[#2C3E50]"
           >
             Return to Dashboard
           </Button>

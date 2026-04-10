@@ -78,28 +78,28 @@ export default function FormBuilder() {
     <div className="space-y-6">
       <PageHeader title="Form Builder" subtitle="Assemble assessment forms from item banks." glowColor="emerald" />
 
-      <Card className="bg-white/[0.03] border-white/[0.06]">
+      <Card className="bg-transparent border-[#E3E8EC]">
         <CardHeader>
-          <CardTitle className="text-white">Assemble New Form</CardTitle>
+          <CardTitle className="text-[#2C3E50]">Assemble New Form</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleAssemble} className="space-y-5">
             <div className="space-y-2">
-              <Label htmlFor="formName" className="text-white/50">Form Name</Label>
+              <Label htmlFor="formName" className="text-[#7A8B9A]">Form Name</Label>
               <Input
                 id="formName"
                 value={formName}
                 onChange={(e) => setFormName(e.target.value)}
                 placeholder="e.g., Senior Manager Assessment Q2 2026"
                 required
-                className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/20"
+                className="bg-transparent border-[#E3E8EC] text-[#2C3E50] placeholder:text-[#B9C6D0]"
               />
             </div>
 
             <div className="space-y-2">
-              <Label className="text-white/50">Item Bank</Label>
+              <Label className="text-[#7A8B9A]">Item Bank</Label>
               <Select value={selectedBank} onValueChange={setSelectedBank}>
-                <SelectTrigger className="w-full max-w-md bg-white/[0.04] border-white/[0.08]">
+                <SelectTrigger className="w-full max-w-md bg-transparent border-[#E3E8EC]">
                   <SelectValue placeholder="Select an item bank" />
                 </SelectTrigger>
                 <SelectContent>
@@ -113,19 +113,19 @@ export default function FormBuilder() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-white/50">Target Domains</Label>
+              <Label className="text-[#7A8B9A]">Target Domains</Label>
               <div className="flex flex-wrap gap-3">
                 {ALL_DOMAINS.map((d) => (
                   <label
                     key={d.id}
                     className={`flex items-center gap-2 px-3 py-2 rounded-md border text-sm transition-all duration-200 ${
                       d.enabled
-                        ? 'cursor-pointer hover:bg-white/[0.04]'
+                        ? 'cursor-pointer hover:bg-transparent'
                         : 'opacity-40 cursor-not-allowed'
                     } ${
                       targetDomains.includes(d.id)
                         ? 'border-cyan-400/40 bg-cyan-400/10 text-cyan-400'
-                        : 'border-white/[0.08] text-white/60'
+                        : 'border-[#E3E8EC] text-[#7A8B9A]'
                     }`}
                   >
                     <input
@@ -137,7 +137,7 @@ export default function FormBuilder() {
                     />
                     <span>{d.label}</span>
                     {d.note && (
-                      <Badge variant="outline" className="text-xs ml-1 border-white/[0.1] text-white/30">
+                      <Badge variant="outline" className="text-xs ml-1 border-white/[0.1] text-[#9DAEBB]">
                         {d.note}
                       </Badge>
                     )}
@@ -147,9 +147,9 @@ export default function FormBuilder() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-white/50">Job Level</Label>
+              <Label className="text-[#7A8B9A]">Job Level</Label>
               <Select value={jobLevel} onValueChange={setJobLevel}>
-                <SelectTrigger className="w-full max-w-md bg-white/[0.04] border-white/[0.08]">
+                <SelectTrigger className="w-full max-w-md bg-transparent border-[#E3E8EC]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -191,7 +191,7 @@ export default function FormBuilder() {
       )}
 
       {result && (
-        <Card className="bg-white/[0.03] border-white/[0.06]">
+        <Card className="bg-transparent border-[#E3E8EC]">
           <CardHeader>
             <CardTitle className="text-emerald-400">
               Form Details
@@ -200,16 +200,16 @@ export default function FormBuilder() {
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <p className="text-sm text-white/40">Form ID</p>
-                <p className="font-mono font-medium text-white">{result.id}</p>
+                <p className="text-sm text-[#9DAEBB]">Form ID</p>
+                <p className="font-mono font-medium text-[#2C3E50]">{result.id}</p>
               </div>
               <div>
-                <p className="text-sm text-white/40">Name</p>
-                <p className="font-medium text-white">{result.name}</p>
+                <p className="text-sm text-[#9DAEBB]">Name</p>
+                <p className="font-medium text-[#2C3E50]">{result.name}</p>
               </div>
               {result.counterbalance_condition != null && (
                 <div>
-                  <p className="text-sm text-white/40">
+                  <p className="text-sm text-[#9DAEBB]">
                     Counterbalance Condition
                   </p>
                   <Badge>{result.counterbalance_condition}</Badge>
@@ -217,15 +217,15 @@ export default function FormBuilder() {
               )}
               {result.item_count != null && (
                 <div>
-                  <p className="text-sm text-white/40">Item Count</p>
-                  <p className="text-xl font-bold text-white">{result.item_count}</p>
+                  <p className="text-sm text-[#9DAEBB]">Item Count</p>
+                  <p className="text-xl font-bold text-[#2C3E50]">{result.item_count}</p>
                 </div>
               )}
             </div>
 
             {result.module_order && (
               <div>
-                <p className="text-sm text-white/40 mb-2">Module Order</p>
+                <p className="text-sm text-[#9DAEBB] mb-2">Module Order</p>
                 <div className="flex gap-2 flex-wrap">
                   {result.module_order.map((mod, i) => (
                     <Badge key={i} variant="secondary">
@@ -238,10 +238,10 @@ export default function FormBuilder() {
 
             {result.domains && (
               <div>
-                <p className="text-sm text-white/40 mb-2">Domains</p>
+                <p className="text-sm text-[#9DAEBB] mb-2">Domains</p>
                 <div className="flex gap-2">
                   {result.domains.map((d) => (
-                    <Badge key={d} variant="outline" className="border-white/[0.1] text-white/60">
+                    <Badge key={d} variant="outline" className="border-white/[0.1] text-[#7A8B9A]">
                       {d}
                     </Badge>
                   ))}

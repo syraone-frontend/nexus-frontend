@@ -37,13 +37,13 @@ const AUDIENCE_OPTIONS = [
 function AudienceCheckbox({ option, checked, onChange }) {
   return (
     <label className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
-      checked ? 'border-[#d4a853]/40 bg-[#d4a853]/10' : 'border-white/[0.08] hover:border-[#d4a853]/20'
+      checked ? 'border-[#2DB4A5]/40 bg-[#2DB4A5]/10' : 'border-[#E3E8EC] hover:border-[#2DB4A5]/20'
     }`}>
-      <input type="checkbox" className="mt-0.5 size-4 accent-[#d4a853]"
+      <input type="checkbox" className="mt-0.5 size-4 accent-[#2DB4A5]"
         checked={checked} onChange={(e) => onChange(option.id, e.target.checked)} />
       <div>
-        <p className="text-sm font-medium text-white">{option.label}</p>
-        <p className="text-xs text-slate-400">{option.description}</p>
+        <p className="text-sm font-medium text-[#2C3E50]">{option.label}</p>
+        <p className="text-xs text-[#9DAEBB]">{option.description}</p>
       </div>
     </label>
   );
@@ -100,17 +100,17 @@ function CandidateReports() {
       )}
 
       {sessionsWaiting.length > 0 && (
-        <Card className="bg-[#111827] border-white/[0.08]">
+        <Card className="bg-[#EDF1F4] border-[#E3E8EC]">
           <CardContent className="p-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#d4a853]/10 flex items-center justify-center">
-                <svg className="w-5 h-5 text-[#d4a853]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+              <div className="w-10 h-10 rounded-xl bg-[#2DB4A5]/10 flex items-center justify-center">
+                <svg className="w-5 h-5 text-[#2DB4A5]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
               <div>
-                <p className="text-sm font-medium text-white">{sessionsWaiting.length} assessment{sessionsWaiting.length > 1 ? 's' : ''} completed — report pending</p>
-                <p className="text-xs text-slate-400">Your report will be available once scoring is complete. Check back soon.</p>
+                <p className="text-sm font-medium text-[#2C3E50]">{sessionsWaiting.length} assessment{sessionsWaiting.length > 1 ? 's' : ''} completed — report pending</p>
+                <p className="text-xs text-[#9DAEBB]">Your report will be available once scoring is complete. Check back soon.</p>
               </div>
             </div>
           </CardContent>
@@ -122,19 +122,19 @@ function CandidateReports() {
           {sessionsWithReports.map(session => {
             const report = reports[session.id];
             return (
-              <Card key={session.id} className="bg-[#111827] border-white/[0.08] hover:border-[#d4a853]/20 cursor-pointer"
+              <Card key={session.id} className="bg-[#EDF1F4] border-[#E3E8EC] hover:border-[#2DB4A5]/20 cursor-pointer"
                 onClick={() => navigate(`/reports/${session.id}/candidate`)}>
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-[#d4a853]/10 flex items-center justify-center">
-                        <svg className="w-6 h-6 text-[#d4a853]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                      <div className="w-12 h-12 rounded-xl bg-[#2DB4A5]/10 flex items-center justify-center">
+                        <svg className="w-6 h-6 text-[#2DB4A5]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
                         </svg>
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-white">Assessment Report</p>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-sm font-medium text-[#2C3E50]">Assessment Report</p>
+                        <p className="text-xs text-[#9DAEBB]">
                           {session.use_case === 'developmental' ? 'Developmental Feedback' : 'Selection Support'}
                           {' · '}
                           {session.completed_at ? new Date(session.completed_at).toLocaleDateString() : ''}
@@ -143,7 +143,7 @@ function CandidateReports() {
                     </div>
                     <div className="flex items-center gap-3">
                       <ValidityBadge state={report.validity_state} />
-                      <Button size="sm" className="bg-[#d4a853] text-[#0a0f1a] hover:bg-[#b8942e] font-semibold">
+                      <Button size="sm" className="bg-[#2DB4A5] text-white hover:bg-[#1A968A] font-semibold">
                         View Report
                       </Button>
                     </div>
@@ -229,7 +229,7 @@ function AdminReports() {
         </TabsList>
 
         <TabsContent value="generate" className="mt-6">
-          <Card className="bg-[#111827] border-white/[0.08]">
+          <Card className="bg-[#EDF1F4] border-[#E3E8EC]">
             <CardHeader><CardTitle>Generate Reports</CardTitle></CardHeader>
             <CardContent className="space-y-6">
               <div className="max-w-md space-y-1.5">
@@ -248,7 +248,7 @@ function AdminReports() {
                 </div>
               </div>
               <Button onClick={handleGenerate} disabled={generating || !canGenerate}
-                className="bg-[#d4a853] text-[#0a0f1a] hover:bg-[#b8942e] font-semibold">
+                className="bg-[#2DB4A5] text-white hover:bg-[#1A968A] font-semibold">
                 {generating ? 'Generating…' : 'Generate Reports'}
               </Button>
               {generateSuccess && <div className="rounded-md border border-emerald-400/20 bg-emerald-400/10 px-3 py-2.5 text-sm text-emerald-400">{generateSuccess}</div>}
@@ -258,7 +258,7 @@ function AdminReports() {
         </TabsContent>
 
         <TabsContent value="list" className="mt-6 space-y-5">
-          <Card className="bg-[#111827] border-white/[0.08]">
+          <Card className="bg-[#EDF1F4] border-[#E3E8EC]">
             <CardHeader><CardTitle>Load Session Reports</CardTitle></CardHeader>
             <CardContent>
               <div className="flex items-end gap-3">
@@ -277,8 +277,8 @@ function AdminReports() {
           </Card>
 
           {reports !== null && (
-            <Card className="bg-[#111827] border-white/[0.08]">
-              <CardHeader className="border-b border-white/[0.06] pb-3">
+            <Card className="bg-[#EDF1F4] border-[#E3E8EC]">
+              <CardHeader className="border-b border-[#E3E8EC] pb-3">
                 <CardTitle className="text-sm">
                   {reports.length === 0 ? 'No reports found' : `${reports.length} report${reports.length !== 1 ? 's' : ''}`}
                 </CardTitle>
@@ -297,11 +297,11 @@ function AdminReports() {
                     </TableHeader>
                     <TableBody>
                       {reports.map(r => (
-                        <TableRow key={r.id} className="cursor-pointer hover:bg-white/[0.03]" onClick={() => handleView(r)}>
-                          <TableCell className="pl-5 font-mono text-xs text-slate-400">{r.id?.slice(0, 8)}</TableCell>
-                          <TableCell className="text-xs capitalize text-white/60">{r.audience_type}</TableCell>
+                        <TableRow key={r.id} className="cursor-pointer hover:bg-transparent" onClick={() => handleView(r)}>
+                          <TableCell className="pl-5 font-mono text-xs text-[#9DAEBB]">{r.id?.slice(0, 8)}</TableCell>
+                          <TableCell className="text-xs capitalize text-[#7A8B9A]">{r.audience_type}</TableCell>
                           <TableCell><ValidityBadge state={r.validity_state} /></TableCell>
-                          <TableCell className="text-xs text-slate-400">{r.generated_at ? new Date(r.generated_at).toLocaleString() : '—'}</TableCell>
+                          <TableCell className="text-xs text-[#9DAEBB]">{r.generated_at ? new Date(r.generated_at).toLocaleString() : '—'}</TableCell>
                           <TableCell className="pr-5 text-right">
                             <Button size="sm" variant="outline" onClick={e => { e.stopPropagation(); handleView(r); }}>View</Button>
                           </TableCell>
@@ -311,7 +311,7 @@ function AdminReports() {
                   </Table>
                 </CardContent>
               ) : (
-                <CardContent className="py-10 text-center text-sm text-slate-400">No reports found for this session.</CardContent>
+                <CardContent className="py-10 text-center text-sm text-[#9DAEBB]">No reports found for this session.</CardContent>
               )}
             </Card>
           )}

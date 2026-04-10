@@ -27,11 +27,11 @@ export default function SJTItem({ item, value, onChange }) {
                 className={`w-full flex items-start gap-3 rounded-lg border-2 px-4 py-3 text-left text-sm transition-all cursor-pointer
                   ${isSelected
                     ? 'border-cyan-400/40 bg-cyan-400/10 text-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.1)]'
-                    : 'border-white/[0.08] hover:border-cyan-400/30 hover:bg-white/[0.04] text-white/80'
+                    : 'border-[#E3E8EC] hover:border-cyan-400/30 hover:bg-transparent text-[#455A6C]'
                   }`}
               >
                 <span className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold mt-0.5
-                  ${isSelected ? 'bg-cyan-400 text-black' : 'bg-white/[0.06] text-white/40'}`}>
+                  ${isSelected ? 'bg-cyan-400 text-black' : 'bg-transparent text-[#9DAEBB]'}`}>
                   {opt.key}
                 </span>
                 <span className="leading-relaxed">{opt.text}</span>

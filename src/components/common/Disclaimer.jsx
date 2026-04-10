@@ -8,12 +8,12 @@ export default function Disclaimer({ items = [] }) {
 
   return (
     <footer
-      className="mt-10 border-t border-white/[0.06] pt-6 pb-4"
+      className="mt-10 border-t border-[#E3E8EC] pt-6 pb-4"
       aria-label="Report disclaimers"
     >
       <div className="flex items-start gap-3">
         <svg
-          className="mt-0.5 size-3.5 shrink-0 text-white/20"
+          className="mt-0.5 size-3.5 shrink-0 text-[#B9C6D0]"
           viewBox="0 0 16 16"
           fill="currentColor"
           aria-hidden="true"
@@ -26,14 +26,14 @@ export default function Disclaimer({ items = [] }) {
         </svg>
 
         <div className="flex-1 space-y-1.5">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-white/20">
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-[#B9C6D0]">
             Disclaimers
           </p>
           <ul className="space-y-1.5 list-none">
             {items.map((item, idx) => (
               <li
                 key={idx}
-                className="text-[11px] leading-relaxed text-white/30"
+                className="text-[11px] leading-relaxed text-[#9DAEBB]"
               >
                 {item}
               </li>

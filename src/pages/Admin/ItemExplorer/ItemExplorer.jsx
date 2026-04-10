@@ -118,15 +118,15 @@ export default function ItemExplorer() {
       <PageHeader title="Item Explorer" subtitle="Browse and filter assessment items across all banks." glowColor="cyan" />
 
       {/* Bank selector */}
-      <Card className="bg-white/[0.03] border-white/[0.06]">
+      <Card className="bg-transparent border-[#E3E8EC]">
         <CardContent className="pt-6">
           <div className="flex flex-wrap gap-4 items-end">
             <div className="w-64">
-              <label className="text-sm font-medium mb-1 block text-white/50">
+              <label className="text-sm font-medium mb-1 block text-[#7A8B9A]">
                 Item Bank
               </label>
               <Select value={selectedBank} onValueChange={setSelectedBank}>
-                <SelectTrigger className="bg-white/[0.04] border-white/[0.08]">
+                <SelectTrigger className="bg-transparent border-[#E3E8EC]">
                   <SelectValue placeholder="Select a bank" />
                 </SelectTrigger>
                 <SelectContent>
@@ -140,9 +140,9 @@ export default function ItemExplorer() {
             </div>
 
             <div className="w-36">
-              <label className="text-sm font-medium mb-1 block text-white/50">Domain</label>
+              <label className="text-sm font-medium mb-1 block text-[#7A8B9A]">Domain</label>
               <Select value={domain} onValueChange={setDomain}>
-                <SelectTrigger className="bg-white/[0.04] border-white/[0.08]">
+                <SelectTrigger className="bg-transparent border-[#E3E8EC]">
                   <SelectValue placeholder="All" />
                 </SelectTrigger>
                 <SelectContent>
@@ -156,11 +156,11 @@ export default function ItemExplorer() {
             </div>
 
             <div className="w-36">
-              <label className="text-sm font-medium mb-1 block text-white/50">
+              <label className="text-sm font-medium mb-1 block text-[#7A8B9A]">
                 Bank State
               </label>
               <Select value={bankState} onValueChange={setBankState}>
-                <SelectTrigger className="bg-white/[0.04] border-white/[0.08]">
+                <SelectTrigger className="bg-transparent border-[#E3E8EC]">
                   <SelectValue placeholder="All" />
                 </SelectTrigger>
                 <SelectContent>
@@ -174,11 +174,11 @@ export default function ItemExplorer() {
             </div>
 
             <div className="w-36">
-              <label className="text-sm font-medium mb-1 block text-white/50">
+              <label className="text-sm font-medium mb-1 block text-[#7A8B9A]">
                 Use Status
               </label>
               <Select value={useStatus} onValueChange={setUseStatus}>
-                <SelectTrigger className="bg-white/[0.04] border-white/[0.08]">
+                <SelectTrigger className="bg-transparent border-[#E3E8EC]">
                   <SelectValue placeholder="All" />
                 </SelectTrigger>
                 <SelectContent>
@@ -191,7 +191,7 @@ export default function ItemExplorer() {
               </Select>
             </div>
 
-            <Button variant="outline" size="sm" onClick={clearFilters} className="border-white/[0.1] text-white/50 hover:text-white hover:bg-white/[0.05]">
+            <Button variant="outline" size="sm" onClick={clearFilters} className="border-white/[0.1] text-[#7A8B9A] hover:text-[#2C3E50] hover:bg-transparent">
               Clear Filters
             </Button>
           </div>
@@ -209,9 +209,9 @@ export default function ItemExplorer() {
 
       {/* Items table */}
       {selectedBank && (
-        <Card className="bg-white/[0.03] border-white/[0.06]">
+        <Card className="bg-transparent border-[#E3E8EC]">
           <CardHeader>
-            <CardTitle className="text-white">
+            <CardTitle className="text-[#2C3E50]">
               Items {items.length > 0 && `(${items.length} loaded)`}
             </CardTitle>
           </CardHeader>
@@ -222,37 +222,37 @@ export default function ItemExplorer() {
               <EmptyState icon="\u2205" title="No items found" description="Try adjusting your filters." />
             ) : (
               <>
-                <div className="rounded-md border border-white/[0.06]">
+                <div className="rounded-md border border-[#E3E8EC]">
                   <Table>
                     <TableHeader>
-                      <TableRow className="border-white/[0.06] hover:bg-white/[0.02]">
-                        <TableHead className="w-32 text-white/50">Code</TableHead>
-                        <TableHead className="w-16 text-white/50">Domain</TableHead>
-                        <TableHead className="text-white/50">Dimension</TableHead>
-                        <TableHead className="text-white/50">Method</TableHead>
-                        <TableHead className="min-w-[200px] text-white/50">
+                      <TableRow className="border-[#E3E8EC] hover:bg-transparent">
+                        <TableHead className="w-32 text-[#7A8B9A]">Code</TableHead>
+                        <TableHead className="w-16 text-[#7A8B9A]">Domain</TableHead>
+                        <TableHead className="text-[#7A8B9A]">Dimension</TableHead>
+                        <TableHead className="text-[#7A8B9A]">Method</TableHead>
+                        <TableHead className="min-w-[200px] text-[#7A8B9A]">
                           Item Text
                         </TableHead>
-                        <TableHead className="w-16 text-white/50">Rev</TableHead>
-                        <TableHead className="w-28 text-white/50">State</TableHead>
-                        <TableHead className="w-28 text-white/50">Review</TableHead>
+                        <TableHead className="w-16 text-[#7A8B9A]">Rev</TableHead>
+                        <TableHead className="w-28 text-[#7A8B9A]">State</TableHead>
+                        <TableHead className="w-28 text-[#7A8B9A]">Review</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {items.map((item, idx) => (
-                        <TableRow key={item.id || idx} className="border-white/[0.06] hover:bg-purple-500/10 transition-colors">
-                          <TableCell className="font-mono text-xs text-white/70">
+                        <TableRow key={item.id || idx} className="border-[#E3E8EC] hover:bg-purple-500/10 transition-colors">
+                          <TableCell className="font-mono text-xs text-[#455A6C]">
                             {item.item_code}
                           </TableCell>
-                          <TableCell className="text-white/70">{item.domain}</TableCell>
-                          <TableCell className="text-sm text-white/70">
+                          <TableCell className="text-[#455A6C]">{item.domain}</TableCell>
+                          <TableCell className="text-sm text-[#455A6C]">
                             {item.dimension}
                           </TableCell>
-                          <TableCell className="text-sm text-white/70">
+                          <TableCell className="text-sm text-[#455A6C]">
                             {item.method}
                           </TableCell>
                           <TableCell
-                            className="text-sm max-w-xs truncate text-white/60"
+                            className="text-sm max-w-xs truncate text-[#7A8B9A]"
                             title={item.item_text}
                           >
                             {item.item_text?.length > 80
@@ -273,7 +273,7 @@ export default function ItemExplorer() {
                             {item.review_status === 'DIF' ? (
                               <Badge variant="destructive">DIF</Badge>
                             ) : (
-                              <span className="text-sm text-white/30">
+                              <span className="text-sm text-[#9DAEBB]">
                                 {item.review_status || '-'}
                               </span>
                             )}
@@ -290,7 +290,7 @@ export default function ItemExplorer() {
                       variant="outline"
                       onClick={() => fetchItems(true)}
                       disabled={loading}
-                      className="border-white/[0.1] text-white/50 hover:text-white hover:bg-white/[0.05]"
+                      className="border-white/[0.1] text-[#7A8B9A] hover:text-[#2C3E50] hover:bg-transparent"
                     >
                       {loading ? 'Loading...' : 'Load More'}
                     </Button>

@@ -39,17 +39,17 @@ export default function Governance() {
           <Link
             key={link.path}
             to={link.path}
-            className="group rounded-xl bg-white/[0.03] border border-white/[0.06] p-5 hover:bg-white/[0.05] hover:border-white/[0.1] transition-all"
+            className="group rounded-xl bg-transparent border border-[#E3E8EC] p-5 hover:bg-transparent hover:border-white/[0.1] transition-all"
           >
             <div className="flex items-start gap-3">
               <span className="text-xl opacity-40 group-hover:opacity-70 transition-opacity">
                 {link.icon}
               </span>
               <div>
-                <h3 className="text-sm font-medium text-white/80 group-hover:text-white transition-colors">
+                <h3 className="text-sm font-medium text-[#455A6C] group-hover:text-[#2C3E50] transition-colors">
                   {link.title}
                 </h3>
-                <p className="text-xs text-white/30 mt-1 leading-relaxed">
+                <p className="text-xs text-[#9DAEBB] mt-1 leading-relaxed">
                   {link.description}
                 </p>
               </div>
@@ -59,20 +59,20 @@ export default function Governance() {
       </div>
 
       {/* V1 use-case restrictions */}
-      <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-6 space-y-4">
-        <h2 className="text-sm font-semibold text-white/70">V1 Use-Case Restrictions</h2>
-        <div className="space-y-3 text-xs text-white/40 leading-relaxed">
+      <div className="rounded-xl bg-transparent border border-[#E3E8EC] p-6 space-y-4">
+        <h2 className="text-sm font-semibold text-[#455A6C]">V1 Use-Case Restrictions</h2>
+        <div className="space-y-3 text-xs text-[#9DAEBB] leading-relaxed">
           <div className="flex items-start gap-2">
             <span className="text-amber-400/60 mt-0.5">*</span>
             <p>
-              <strong className="text-white/60">Developmental</strong> — Full access to all
+              <strong className="text-[#7A8B9A]">Developmental</strong> — Full access to all
               domain scores, facet breakdowns, and narrative feedback. No cut-score gating.
             </p>
           </div>
           <div className="flex items-start gap-2">
             <span className="text-amber-400/60 mt-0.5">*</span>
             <p>
-              <strong className="text-white/60">Hiring Support (Validated Blueprint)</strong> —
+              <strong className="text-[#7A8B9A]">Hiring Support (Validated Blueprint)</strong> —
               Scores are gated through a validated blueprint. Role-fit indicators require an
               approved blueprint with established validity evidence.
             </p>
@@ -81,8 +81,8 @@ export default function Governance() {
       </div>
 
       {/* Governance status */}
-      <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-6 space-y-3">
-        <h2 className="text-sm font-semibold text-white/70">Platform Governance Status</h2>
+      <div className="rounded-xl bg-transparent border border-[#E3E8EC] p-6 space-y-3">
+        <h2 className="text-sm font-semibold text-[#455A6C]">Platform Governance Status</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
             { label: 'Consent tracking', status: 'Active' },
@@ -92,7 +92,7 @@ export default function Governance() {
           ].map((item) => (
             <div key={item.label} className="text-center">
               <div className="text-xs text-emerald-400/70 font-medium">{item.status}</div>
-              <div className="text-[11px] text-white/30 mt-0.5">{item.label}</div>
+              <div className="text-[11px] text-[#9DAEBB] mt-0.5">{item.label}</div>
             </div>
           ))}
         </div>

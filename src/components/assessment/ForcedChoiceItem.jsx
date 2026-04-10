@@ -19,10 +19,10 @@ export default function ForcedChoiceItem({ item, value, onChange }) {
                 className={`rounded-xl border-2 p-5 text-left transition-all cursor-pointer
                   ${isSelected
                     ? 'border-cyan-400/40 bg-cyan-400/10 ring-1 ring-cyan-400/20 shadow-[0_0_10px_rgba(34,211,238,0.1)]'
-                    : 'border-white/[0.08] hover:border-cyan-400/30 hover:bg-white/[0.04]'
+                    : 'border-[#E3E8EC] hover:border-cyan-400/30 hover:bg-transparent'
                   }`}
               >
-                <span className={`inline-block text-xs font-bold uppercase mb-2 px-2 py-0.5 rounded ${isSelected ? 'bg-cyan-400 text-black' : 'bg-white/[0.06] text-white/40'}`}>
+                <span className={`inline-block text-xs font-bold uppercase mb-2 px-2 py-0.5 rounded ${isSelected ? 'bg-cyan-400 text-black' : 'bg-transparent text-[#9DAEBB]'}`}>
                   Option {choice}
                 </span>
                 <p className="text-sm leading-relaxed">{text}</p>

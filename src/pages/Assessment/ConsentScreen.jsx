@@ -49,26 +49,26 @@ export default function ConsentScreen({ useCase, onConsent, isSubmitting }) {
 
   return (
     <div className="max-w-2xl mx-auto py-8 px-4">
-      <Card className="bg-white/[0.03] border-white/[0.06]">
+      <Card className="bg-transparent border-[#E3E8EC]">
         <CardHeader>
-          <CardTitle className="text-xl text-white">{consent.title}</CardTitle>
+          <CardTitle className="text-xl text-[#2C3E50]">{consent.title}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="prose prose-sm max-w-none">
             {consent.body.split('\n\n').map((paragraph, i) => (
-              <p key={i} className="text-sm leading-relaxed text-white/50 mb-3 whitespace-pre-line">
+              <p key={i} className="text-sm leading-relaxed text-[#7A8B9A] mb-3 whitespace-pre-line">
                 {paragraph}
               </p>
             ))}
           </div>
-          <label className="flex items-start gap-3 mt-6 p-3 rounded-lg border border-white/[0.08] hover:bg-purple-500/10 hover:border-purple-400/20 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:-translate-y-0.5 cursor-pointer transition-all duration-300">
+          <label className="flex items-start gap-3 mt-6 p-3 rounded-lg border border-[#E3E8EC] hover:bg-purple-500/10 hover:border-purple-400/20 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:-translate-y-0.5 cursor-pointer transition-all duration-300">
             <input
               type="checkbox"
               checked={accepted}
               onChange={(e) => setAccepted(e.target.checked)}
               className="mt-0.5 h-4 w-4 rounded accent-cyan-400"
             />
-            <span className="text-sm font-medium text-white/80">
+            <span className="text-sm font-medium text-[#455A6C]">
               I have read and understand the above information, and I consent to proceed with the assessment.
             </span>
           </label>

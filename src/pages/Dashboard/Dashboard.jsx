@@ -22,10 +22,10 @@ const pipelineStages = [
 
 /* ── Stat card accent colors (gold palette) ── */
 const STAT_ACCENTS = [
-  { color1: '#d4a853', color2: '#b8942e' },   // gold primary
-  { color1: '#b8942e', color2: '#917520' },   // gold secondary
-  { color1: '#917520', color2: '#6b5614' },   // gold tertiary
-  { color1: '#d4a853', color2: '#917520' },   // gold quaternary
+  { color1: '#2DB4A5', color2: '#4DD4C5' },   // gold primary
+  { color1: '#4DD4C5', color2: '#1A968A' },   // gold secondary
+  { color1: '#1A968A', color2: '#0F6B65' },   // gold tertiary
+  { color1: '#2DB4A5', color2: '#1A968A' },   // gold quaternary
 ];
 
 const CONFIDENCE_COLORS = {
@@ -36,14 +36,14 @@ const CONFIDENCE_COLORS = {
 };
 
 const QC_TYPE_COLORS = {
-  straightlining: '#d4a853',
+  straightlining: '#2DB4A5',
   latency: '#fb7185',
-  missingness: '#b8942e',
+  missingness: '#4DD4C5',
   fatigue: '#fb923c',
-  inconsistency: '#917520',
+  inconsistency: '#1A968A',
 };
 
-const DOMAIN_COLORS = { D1: '#d4a853', D2: '#b8942e', D4: '#917520' };
+const DOMAIN_COLORS = { D1: '#2DB4A5', D2: '#4DD4C5', D4: '#1A968A' };
 const DOMAIN_LABELS = { D1: 'D1 — Character', D2: 'D2 — Thinking', D4: 'D4 — Emotional' };
 
 /* ── Stat icons (simple SVG) ── */
@@ -82,10 +82,10 @@ function AnimatedCounter({ target, duration = 1000, prefix = '', suffix = '' }) 
 function DarkTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-[#09090b]/95 border border-white/[0.1] rounded-xl px-4 py-3 shadow-2xl backdrop-blur-xl">
-      <p className="text-xs text-white/40 mb-1">{label}</p>
+    <div className="bg-[#EDF1F4]/95 border border-white/[0.1] rounded-xl px-4 py-3 shadow-2xl backdrop-blur-xl">
+      <p className="text-xs text-[#9DAEBB] mb-1">{label}</p>
       {payload.map((p, i) => (
-        <p key={i} className="text-sm font-bold" style={{ color: p.color || '#d4a853', fontFamily: 'var(--font-mono)' }}>
+        <p key={i} className="text-sm font-bold" style={{ color: p.color || '#2DB4A5', fontFamily: 'var(--font-mono)' }}>
           {p.value}
         </p>
       ))}
@@ -97,8 +97,8 @@ function DarkTooltip({ active, payload, label }) {
 function SectionHeader({ children }) {
   return (
     <div className="flex items-center gap-3 mb-4">
-      <div className="w-1 h-5 rounded-full bg-gradient-to-b from-[#d4a853] to-transparent" />
-      <h2 className="text-sm text-[#d4a853] uppercase tracking-[0.2em] font-medium">{children}</h2>
+      <div className="w-1 h-5 rounded-full bg-gradient-to-b from-[#2DB4A5] to-transparent" />
+      <h2 className="text-sm text-[#2DB4A5] uppercase tracking-[0.2em] font-medium">{children}</h2>
       <div className="flex-1 h-px bg-gradient-to-r from-white/[0.06] to-transparent" />
     </div>
   );
@@ -235,7 +235,7 @@ export default function Dashboard() {
       return {
         domain: DOMAIN_LABELS[domain] || domain,
         score: normalized,
-        color: DOMAIN_COLORS[domain] || '#d4a853',
+        color: DOMAIN_COLORS[domain] || '#2DB4A5',
       };
     });
   })();
@@ -249,7 +249,7 @@ export default function Dashboard() {
     return entries.map(([name, value]) => ({
       name,
       value: Math.round((value / total) * 100),
-      color: CONFIDENCE_COLORS[name] || '#d4a853',
+      color: CONFIDENCE_COLORS[name] || '#2DB4A5',
     }));
   })();
 
@@ -259,7 +259,7 @@ export default function Dashboard() {
     return Object.entries(qc.by_type).map(([type, count]) => ({
       type,
       count,
-      color: QC_TYPE_COLORS[type.toLowerCase()] || '#d4a853',
+      color: QC_TYPE_COLORS[type.toLowerCase()] || '#2DB4A5',
     }));
   })();
 
@@ -293,7 +293,7 @@ export default function Dashboard() {
   const blueprintSummary = (() => {
     if (!blueprints || !Array.isArray(blueprints) || blueprints.length === 0) return null;
     const statusMap = {};
-    const statusColors = { approved: '#d4a853', validated: '#b8942e', under_review: '#917520', draft: '#6b5614' };
+    const statusColors = { approved: '#2DB4A5', validated: '#4DD4C5', under_review: '#1A968A', draft: '#0F6B65' };
     blueprints.forEach(bp => {
       const status = bp.status || 'unknown';
       statusMap[status] = (statusMap[status] || 0) + 1;
@@ -301,7 +301,7 @@ export default function Dashboard() {
     return Object.entries(statusMap).map(([status, count]) => ({
       status: status.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
       count,
-      color: statusColors[status.toLowerCase()] || '#d4a853',
+      color: statusColors[status.toLowerCase()] || '#2DB4A5',
     }));
   })();
 
@@ -333,7 +333,7 @@ export default function Dashboard() {
     const completed = allSessions.filter(s => ['completed', 'scored'].includes((s.status || '').toLowerCase())).length;
     const scored = allSessions.filter(s => (s.status || '').toLowerCase() === 'scored').length;
 
-    const colors = ['#d4a853', '#b8942e', '#917520', '#6b5614'];
+    const colors = ['#2DB4A5', '#4DD4C5', '#1A968A', '#0F6B65'];
     return [
       { stage: 'Created', pct: 100, color: colors[0] },
       { stage: 'Started', pct: total > 0 ? Math.round((started / total) * 100) : 0, color: colors[1] },
@@ -345,7 +345,7 @@ export default function Dashboard() {
   // Recent activity from sessions
   const recentActivity = (() => {
     if (!allSessions || !Array.isArray(allSessions) || allSessions.length === 0) return null;
-    const statusColors = { completed: '#d4a853', started: '#b8942e', scored: '#917520', created: '#6b5614' };
+    const statusColors = { completed: '#2DB4A5', started: '#4DD4C5', scored: '#1A968A', created: '#0F6B65' };
     return [...allSessions]
       .sort((a, b) => new Date(b.last_activity || b.started_at || b.completed_at || 0) - new Date(a.last_activity || a.started_at || a.completed_at || 0))
       .slice(0, 5)
@@ -353,41 +353,41 @@ export default function Dashboard() {
         text: `Session #${String(s.id).slice(0, 8)} — ${s.status || 'unknown'}`,
         detail: s.use_case || '',
         time: timeAgo(s.last_activity || s.started_at || s.completed_at),
-        color: statusColors[(s.status || '').toLowerCase()] || '#d4a853',
+        color: statusColors[(s.status || '').toLowerCase()] || '#2DB4A5',
       }));
   })();
 
   // System health
   const systemHealthItems = [
-    { name: 'API Server', status: systemHealth === 'ok' ? 'Connected' : systemHealth === 'error' ? 'Error' : 'Checking...', color: systemHealth === 'ok' ? '#34d399' : systemHealth === 'error' ? '#fb7185' : '#d4a853' },
+    { name: 'API Server', status: systemHealth === 'ok' ? 'Connected' : systemHealth === 'error' ? 'Error' : 'Checking...', color: systemHealth === 'ok' ? '#34d399' : systemHealth === 'error' ? '#fb7185' : '#2DB4A5' },
     { name: 'Audit System', status: 'Active', color: '#34d399', note: 'SEV-1 Protected' },
-    { name: 'Governance', status: 'V1 Active', color: '#d4a853' },
-    { name: 'API Version', status: '0.1.0', color: '#b8942e' },
+    { name: 'Governance', status: 'V1 Active', color: '#2DB4A5' },
+    { name: 'API Version', status: '0.1.0', color: '#4DD4C5' },
   ];
 
   return (
     <div className="space-y-6">
       {/* ── Hero Header with Ambient Glow ── */}
       <div className="relative mb-8 animate-fade-in" style={{ animationDelay: '0ms' }}>
-        <div className="absolute -top-20 -left-20 w-64 h-64 bg-[#d4a853]/[0.07] rounded-full blur-[100px] pointer-events-none" />
-        <div className="absolute -top-10 right-20 w-48 h-48 bg-[#b8942e]/[0.05] rounded-full blur-[80px] pointer-events-none" />
+        <div className="absolute -top-20 -left-20 w-64 h-64 bg-[#2DB4A5]/[0.07] rounded-full blur-[100px] pointer-events-none" />
+        <div className="absolute -top-10 right-20 w-48 h-48 bg-[#1A968A]/[0.05] rounded-full blur-[80px] pointer-events-none" />
 
         <div className="relative flex items-end justify-between">
           <div>
-            <p className="text-xs text-white/30 uppercase tracking-[0.3em] mb-2">Command Center</p>
-            <h1 className="text-3xl font-bold text-white tracking-tight">
-              Welcome back, <span className="text-[#d4a853]">{user?.full_name}</span>
+            <p className="text-xs text-[#9DAEBB] uppercase tracking-[0.3em] mb-2">Command Center</p>
+            <h1 className="text-3xl font-bold text-[#2C3E50] tracking-tight">
+              Welcome back, <span className="text-[#2DB4A5]">{user?.full_name}</span>
             </h1>
-            <p className="text-sm text-slate-400 mt-2">Nexus Assessment Platform — Neural Intelligence Dashboard</p>
+            <p className="text-sm text-[#9DAEBB] mt-2">Nexus Assessment Platform — Neural Intelligence Dashboard</p>
           </div>
           <div className="flex items-center gap-4">
-            <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full border ${systemHealth === 'ok' ? 'bg-emerald-400/10 border-emerald-400/20' : systemHealth === 'error' ? 'bg-rose-400/10 border-rose-400/20' : 'bg-[#d4a853]/10 border-[#d4a853]/20'}`}>
-              <span className={`w-2 h-2 rounded-full animate-glow-pulse ${systemHealth === 'ok' ? 'bg-emerald-400' : systemHealth === 'error' ? 'bg-rose-400' : 'bg-[#d4a853]'}`} style={{color: systemHealth === 'ok' ? '#34d399' : systemHealth === 'error' ? '#fb7185' : '#d4a853'}} />
-              <span className={`text-sm font-medium ${systemHealth === 'ok' ? 'text-emerald-400' : systemHealth === 'error' ? 'text-rose-400' : 'text-[#d4a853]'}`}>
+            <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full border ${systemHealth === 'ok' ? 'bg-emerald-400/10 border-emerald-400/20' : systemHealth === 'error' ? 'bg-rose-400/10 border-rose-400/20' : 'bg-[#2DB4A5]/10 border-[#2DB4A5]/20'}`}>
+              <span className={`w-2 h-2 rounded-full animate-glow-pulse ${systemHealth === 'ok' ? 'bg-emerald-400' : systemHealth === 'error' ? 'bg-rose-400' : 'bg-[#2DB4A5]'}`} style={{color: systemHealth === 'ok' ? '#34d399' : systemHealth === 'error' ? '#fb7185' : '#2DB4A5'}} />
+              <span className={`text-sm font-medium ${systemHealth === 'ok' ? 'text-emerald-400' : systemHealth === 'error' ? 'text-rose-400' : 'text-[#2DB4A5]'}`}>
                 {systemHealth === 'ok' ? 'All Systems Operational' : systemHealth === 'error' ? 'System Issue Detected' : 'Checking...'}
               </span>
             </div>
-            <span className="text-xs text-white/20 font-mono">v0.1.0</span>
+            <span className="text-xs text-[#B9C6D0] font-mono">v0.1.0</span>
           </div>
         </div>
       </div>
@@ -401,20 +401,20 @@ export default function Dashboard() {
           return (
             <div
               key={stat.label}
-              className="bg-[#111827] border border-white/[0.08] rounded-lg p-6 group cursor-default animate-fade-in relative hover:border-[#d4a853]/20 hover:bg-[#111827]/80"
+              className="bg-[#EDF1F4] border border-[#E3E8EC] rounded-lg p-6 group cursor-default animate-fade-in relative hover:border-[#2DB4A5]/20 hover:bg-[#EDF1F4]/80"
               style={{ animationDelay: `${(i + 1) * 80}ms` }}
             >
               <div className="absolute left-0 top-0 bottom-0 w-[3px] rounded-r-full"
                    style={{background: `linear-gradient(180deg, ${accent.color1}, transparent)`}} />
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-xs text-slate-400 uppercase tracking-[0.2em] font-medium">{stat.label}</p>
-                  <p className="text-4xl font-bold mt-3 text-white">
+                  <p className="text-xs text-[#9DAEBB] uppercase tracking-[0.2em] font-medium">{stat.label}</p>
+                  <p className="text-4xl font-bold mt-3 text-[#2C3E50]">
                     {stat.isPercent ? <span style={{ fontFamily: 'var(--font-mono)' }}>{stat.value}</span> : <AnimatedCounter target={typeof stat.value === 'number' ? stat.value : 0} />}
                   </p>
-                  <p className="text-sm text-slate-400 mt-2">{stat.subtitle}</p>
+                  <p className="text-sm text-[#9DAEBB] mt-2">{stat.subtitle}</p>
                 </div>
-                <div className="w-10 h-10 rounded-xl bg-white/[0.03] flex items-center justify-center text-[#d4a853]/40 group-hover:text-[#d4a853]/70 transition-colors">
+                <div className="w-10 h-10 rounded-xl bg-transparent flex items-center justify-center text-[#2DB4A5]/40 group-hover:text-[#2DB4A5]/70 transition-colors">
                   {stat.icon}
                 </div>
               </div>
@@ -431,18 +431,18 @@ export default function Dashboard() {
             <AreaChart data={sessionChartData}>
               <defs>
                 <linearGradient id="colorSessions" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#d4a853" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="#d4a853" stopOpacity={0} />
+                  <stop offset="0%" stopColor="#2DB4A5" stopOpacity={0.3} />
+                  <stop offset="100%" stopColor="#2DB4A5" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <XAxis dataKey="day" tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
               <Tooltip content={<DarkTooltip />} />
-              <Area type="monotone" dataKey="sessions" stroke="#d4a853" strokeWidth={2} fill="url(#colorSessions)" />
+              <Area type="monotone" dataKey="sessions" stroke="#2DB4A5" strokeWidth={2} fill="url(#colorSessions)" />
             </AreaChart>
           </ResponsiveContainer>
         ) : (
-          <p className="text-sm text-white/30 py-8 text-center">No session data available</p>
+          <p className="text-sm text-[#9DAEBB] py-8 text-center">No session data available</p>
         )}
       </div>
 
@@ -456,10 +456,10 @@ export default function Dashboard() {
               {domainPerformance.map((d) => (
                 <div key={d.domain} className="group">
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs text-white/50 group-hover:text-white/70 transition-colors">{d.domain}</span>
-                    <span className="text-xs font-mono text-white/30 group-hover:text-white/60 transition-colors">{d.score}%</span>
+                    <span className="text-xs text-[#7A8B9A] group-hover:text-[#455A6C] transition-colors">{d.domain}</span>
+                    <span className="text-xs font-mono text-[#9DAEBB] group-hover:text-[#7A8B9A] transition-colors">{d.score}%</span>
                   </div>
-                  <div className="h-2.5 rounded-full bg-white/[0.04] overflow-hidden">
+                  <div className="h-2.5 rounded-full bg-transparent overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-1000 ease-out relative overflow-hidden"
                       style={{width: `${d.score}%`, background: `linear-gradient(90deg, ${d.color}80, ${d.color})`}}
@@ -471,7 +471,7 @@ export default function Dashboard() {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-white/30 py-8 text-center">No scored sessions yet</p>
+            <p className="text-sm text-[#9DAEBB] py-8 text-center">No scored sessions yet</p>
           )}
         </div>
 
@@ -503,14 +503,14 @@ export default function Dashboard() {
                 {confidenceData.map((d) => (
                   <div key={d.name} className="flex items-center gap-3">
                     <span className="w-2.5 h-2.5 rounded-full flex-shrink-0 animate-glow-pulse" style={{ backgroundColor: d.color, color: d.color }} />
-                    <span className="text-xs text-white/50 flex-1">{d.name}</span>
-                    <span className="text-sm font-bold text-white/80 font-mono">{d.value}%</span>
+                    <span className="text-xs text-[#7A8B9A] flex-1">{d.name}</span>
+                    <span className="text-sm font-bold text-[#455A6C] font-mono">{d.value}%</span>
                   </div>
                 ))}
               </div>
             </div>
           ) : (
-            <p className="text-sm text-white/30 py-8 text-center">No confidence data available</p>
+            <p className="text-sm text-[#9DAEBB] py-8 text-center">No confidence data available</p>
           )}
         </div>
       </div>
@@ -523,10 +523,10 @@ export default function Dashboard() {
           {qcHealthData ? (
             <div className="space-y-3">
               {qcHealthData.map((item) => (
-                <div key={item.type} className="flex items-center justify-between py-2 border-b border-white/[0.04] last:border-0">
+                <div key={item.type} className="flex items-center justify-between py-2 border-b border-[#E3E8EC] last:border-0">
                   <div className="flex items-center gap-3">
                     <span className="w-2 h-2 rounded-full animate-glow-pulse" style={{ backgroundColor: item.color, color: item.color }} />
-                    <span className="text-sm text-white/60">{item.type}</span>
+                    <span className="text-sm text-[#7A8B9A]">{item.type}</span>
                   </div>
                   <span className="text-sm font-bold font-mono" style={{ color: item.color }}>
                     {item.count}
@@ -535,7 +535,7 @@ export default function Dashboard() {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-white/30 py-4 text-center">No QC flags recorded</p>
+            <p className="text-sm text-[#9DAEBB] py-4 text-center">No QC flags recorded</p>
           )}
         </div>
 
@@ -552,13 +552,13 @@ export default function Dashboard() {
               <a
                 key={action.label}
                 href={action.path}
-                className="group/action flex items-center justify-between p-3 rounded-xl border border-white/[0.04] bg-white/[0.02] hover:bg-white/[0.06] hover:border-white/[0.12] hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)] transition-all duration-300"
+                className="group/action flex items-center justify-between p-3 rounded-xl border border-[#E3E8EC] bg-transparent hover:bg-transparent hover:border-white/[0.12] hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)] transition-all duration-300"
               >
                 <div>
-                  <p className="text-sm font-medium text-white/70 group-hover/action:text-[#d4a853] transition-colors">{action.label}</p>
-                  <p className="text-xs text-white/30 mt-0.5">{action.desc}</p>
+                  <p className="text-sm font-medium text-[#455A6C] group-hover/action:text-[#2DB4A5] transition-colors">{action.label}</p>
+                  <p className="text-xs text-[#9DAEBB] mt-0.5">{action.desc}</p>
                 </div>
-                <span className="text-white/20 group-hover/action:text-[#d4a853] group-hover/action:translate-x-1 transition-all duration-300">&rarr;</span>
+                <span className="text-[#B9C6D0] group-hover/action:text-[#2DB4A5] group-hover/action:translate-x-1 transition-all duration-300">&rarr;</span>
               </a>
             ))}
           </div>
@@ -571,43 +571,43 @@ export default function Dashboard() {
         {recentActivity ? (
           <div className="space-y-0">
             {recentActivity.map((item, i) => (
-              <div key={i} className="flex items-center gap-4 py-3 border-b border-white/[0.04] last:border-0">
+              <div key={i} className="flex items-center gap-4 py-3 border-b border-[#E3E8EC] last:border-0">
                 <span className="relative flex-shrink-0">
                   <span className="w-2.5 h-2.5 rounded-full block animate-glow-pulse" style={{ backgroundColor: item.color, color: item.color }} />
                 </span>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm text-white/70 truncate">{item.text}</p>
-                  <p className="text-xs text-white/30">{item.detail}</p>
+                  <p className="text-sm text-[#455A6C] truncate">{item.text}</p>
+                  <p className="text-xs text-[#9DAEBB]">{item.detail}</p>
                 </div>
-                <span className="text-xs text-white/20 flex-shrink-0 font-mono">{item.time}</span>
+                <span className="text-xs text-[#B9C6D0] flex-shrink-0 font-mono">{item.time}</span>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-sm text-white/30 py-4 text-center">No recent activity</p>
+          <p className="text-sm text-[#9DAEBB] py-4 text-center">No recent activity</p>
         )}
       </div>
 
       {/* ── Scoring Pipeline with Track (static config) ── */}
       <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '1000ms' }}>
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-1 h-5 rounded-full bg-gradient-to-b from-[#d4a853] to-transparent" />
-          <h2 className="text-sm text-[#d4a853] uppercase tracking-[0.2em]">Scoring Pipeline</h2>
+          <div className="w-1 h-5 rounded-full bg-gradient-to-b from-[#2DB4A5] to-transparent" />
+          <h2 className="text-sm text-[#2DB4A5] uppercase tracking-[0.2em]">Scoring Pipeline</h2>
           <div className="flex-1 h-px bg-gradient-to-r from-white/[0.06] to-transparent" />
-          <span className="text-xs text-[#d4a853] font-mono">9/9 ACTIVE</span>
+          <span className="text-xs text-[#2DB4A5] font-mono">9/9 ACTIVE</span>
         </div>
 
         <div className="flex items-center justify-between relative">
-          <div className="absolute top-1/2 left-4 right-4 h-px bg-gradient-to-r from-[#d4a853]/20 via-[#b8942e]/20 to-[#d4a853]/20" />
+          <div className="absolute top-1/2 left-4 right-4 h-px bg-gradient-to-r from-[#2DB4A5]/20 via-[#1A968A]/20 to-[#2DB4A5]/20" />
 
           {pipelineStages.map((stage, i) => (
             <div key={i} className="relative flex flex-col items-center gap-2 z-10">
               <div className={`w-3 h-3 rounded-full ${
                 stage.status === 'active'
-                  ? 'bg-[#d4a853] shadow-[0_0_8px_rgba(212,168,83,0.5)]'
-                  : 'bg-[#917520] shadow-[0_0_8px_rgba(145,117,32,0.5)]'
+                  ? 'bg-[#2DB4A5] shadow-[0_0_8px_rgba(45,180,165,0.5)]'
+                  : 'bg-[#1A968A] shadow-[0_0_8px_rgba(26,150,138,0.5)]'
               }`} />
-              <span className="text-xs text-white/30 whitespace-nowrap">{stage.name}</span>
+              <span className="text-xs text-[#9DAEBB] whitespace-nowrap">{stage.name}</span>
             </div>
           ))}
         </div>
@@ -622,8 +622,8 @@ export default function Dashboard() {
               <BarChart data={itemMethodData} layout="vertical" margin={{ left: 20 }}>
                 <defs>
                   <linearGradient id="barGradientCyan" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#d4a853" stopOpacity={0.8} />
-                    <stop offset="100%" stopColor="#b8942e" stopOpacity={0.9} />
+                    <stop offset="0%" stopColor="#2DB4A5" stopOpacity={0.8} />
+                    <stop offset="100%" stopColor="#4DD4C5" stopOpacity={0.9} />
                   </linearGradient>
                 </defs>
                 <XAxis type="number" tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
@@ -642,8 +642,8 @@ export default function Dashboard() {
               <BarChart data={governanceStateData} layout="vertical" margin={{ left: 20 }}>
                 <defs>
                   <linearGradient id="barGradientViolet" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#917520" stopOpacity={0.8} />
-                    <stop offset="100%" stopColor="#d4a853" stopOpacity={0.9} />
+                    <stop offset="0%" stopColor="#1A968A" stopOpacity={0.8} />
+                    <stop offset="100%" stopColor="#2DB4A5" stopOpacity={0.9} />
                   </linearGradient>
                 </defs>
                 <XAxis type="number" tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
@@ -662,18 +662,18 @@ export default function Dashboard() {
           <SectionHeader>Active Blueprints</SectionHeader>
           <div className="space-y-3">
             {blueprintSummary.map((bp) => (
-              <div key={bp.status} className="flex items-center justify-between py-2 border-b border-white/[0.04] last:border-0">
+              <div key={bp.status} className="flex items-center justify-between py-2 border-b border-[#E3E8EC] last:border-0">
                 <div className="flex items-center gap-3">
                   <span className="w-2 h-2 rounded-full animate-glow-pulse" style={{ backgroundColor: bp.color, color: bp.color }} />
-                  <span className="text-sm text-white/60">{bp.status}</span>
+                  <span className="text-sm text-[#7A8B9A]">{bp.status}</span>
                 </div>
                 <span className="text-sm font-bold font-mono" style={{ color: bp.color }}>{bp.count}</span>
               </div>
             ))}
-            <div className="pt-2 border-t border-white/[0.06]">
+            <div className="pt-2 border-t border-[#E3E8EC]">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-white/40">Total Blueprints</span>
-                <span className="text-lg font-bold font-mono text-[#d4a853]">
+                <span className="text-sm text-[#9DAEBB]">Total Blueprints</span>
+                <span className="text-lg font-bold font-mono text-[#2DB4A5]">
                   {blueprintSummary.reduce((a, b) => a + b.count, 0)}
                 </span>
               </div>
@@ -691,10 +691,10 @@ export default function Dashboard() {
               <div className="w-2.5 h-2.5 rounded-full animate-glow-pulse"
                    style={{color: sys.color, backgroundColor: sys.color}} />
               <div className="flex-1">
-                <p className="text-sm font-medium text-white/60">{sys.name}</p>
-                <p className="text-xs text-white/30">{sys.note || sys.status}</p>
+                <p className="text-sm font-medium text-[#7A8B9A]">{sys.name}</p>
+                <p className="text-xs text-[#9DAEBB]">{sys.note || sys.status}</p>
               </div>
-              <span className="text-xs font-mono text-white/20">{sys.status}</span>
+              <span className="text-xs font-mono text-[#B9C6D0]">{sys.status}</span>
             </div>
           ))}
         </div>
@@ -706,18 +706,18 @@ export default function Dashboard() {
           <SectionHeader>Dimension Heatmap</SectionHeader>
           {[...new Set(dimensionHeatmap.map(d => d.domain))].map((domain) => (
             <div key={domain} className="mb-5 last:mb-0">
-              <p className="text-xs text-white/50 mb-2">{domain}</p>
+              <p className="text-xs text-[#7A8B9A] mb-2">{domain}</p>
               <div className="grid grid-cols-6 gap-2">
                 {dimensionHeatmap.filter(d => d.domain === domain).map((dim) => (
                   <div
                     key={dim.id}
-                    className="group relative rounded-lg p-3 border border-white/[0.04] hover:border-white/[0.15] transition-all duration-300 cursor-default"
-                    style={{background: `rgba(212, 168, 83, ${dim.score > 0 ? ((dim.score - 1) / 4 * 0.3) : 0})`}}
+                    className="group relative rounded-lg p-3 border border-[#E3E8EC] hover:border-white/[0.15] transition-all duration-300 cursor-default"
+                    style={{background: `rgba(45, 180, 165, ${dim.score > 0 ? ((dim.score - 1) / 4 * 0.3) : 0})`}}
                   >
-                    <p className="text-xs text-white/40 group-hover:text-white/60 transition-colors">{dim.label}</p>
-                    <p className="text-lg font-mono font-bold text-white/80 group-hover:text-white transition-colors mt-0.5">{dim.score}</p>
+                    <p className="text-xs text-[#9DAEBB] group-hover:text-[#7A8B9A] transition-colors">{dim.label}</p>
+                    <p className="text-lg font-mono font-bold text-[#455A6C] group-hover:text-[#2C3E50] transition-colors mt-0.5">{dim.score}</p>
                     <div className="absolute inset-0 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
-                         style={{boxShadow: `inset 0 0 20px rgba(212, 168, 83, ${dim.score > 0 ? ((dim.score - 1) / 4 * 0.15) : 0})`}} />
+                         style={{boxShadow: `inset 0 0 20px rgba(45, 180, 165, ${dim.score > 0 ? ((dim.score - 1) / 4 * 0.15) : 0})`}} />
                   </div>
                 ))}
               </div>
@@ -733,8 +733,8 @@ export default function Dashboard() {
           <div className="space-y-3">
             {funnelData.map((step, i) => (
               <div key={step.stage} className="flex items-center gap-4">
-                <span className="text-xs text-white/40 w-20 text-right">{step.stage}</span>
-                <div className="flex-1 h-3 rounded-full bg-white/[0.03] overflow-hidden">
+                <span className="text-xs text-[#9DAEBB] w-20 text-right">{step.stage}</span>
+                <div className="flex-1 h-3 rounded-full bg-transparent overflow-hidden">
                   <div
                     className="h-full rounded-full relative overflow-hidden transition-all duration-1000"
                     style={{
@@ -746,7 +746,7 @@ export default function Dashboard() {
                     <div className="absolute inset-0 animate-shimmer" />
                   </div>
                 </div>
-                <span className="text-xs font-mono text-white/40 w-10">{step.pct}%</span>
+                <span className="text-xs font-mono text-[#9DAEBB] w-10">{step.pct}%</span>
               </div>
             ))}
           </div>
