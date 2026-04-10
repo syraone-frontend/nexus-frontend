@@ -204,11 +204,14 @@ body::before {
 
 @keyframes fadeSlideIn {
     from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
+    to   { opacity: 1; transform: translateY(0); }
 }
 .animate-fade-in {
-    animation: fadeSlideIn 0.5s ease-out forwards;
-    opacity: 0;
+    animation: fadeSlideIn 0.5s ease-out both;
+}
+/* Keep the floating hover animation from nuking opacity by re-asserting it */
+.hover-float:hover {
+    opacity: 1;
 }
 
 @keyframes pulse-glow {
