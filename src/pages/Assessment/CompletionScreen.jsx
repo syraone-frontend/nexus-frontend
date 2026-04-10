@@ -68,9 +68,9 @@ export default function CompletionScreen({ sessionId }) {
           </svg>
         </div>
 
-        <h2 className="text-xl font-bold text-[#2C3E50]">Assessment Complete</h2>
+        <h2 className="text-xl font-bold text-[#1A2332]">Assessment Complete</h2>
 
-        <p className="text-sm text-[#9DAEBB]">
+        <p className="text-sm text-[#637486]">
           Thank you for completing the assessment. Your responses have been submitted and scored successfully.
         </p>
 
@@ -120,7 +120,7 @@ export default function CompletionScreen({ sessionId }) {
 
         {!checking && !reportReady && (
           <div className="py-2">
-            <p className="text-sm text-[#9DAEBB]">
+            <p className="text-sm text-[#637486]">
               Your report is being processed. You can view it from your Reports page once it's available.
             </p>
           </div>
@@ -130,7 +130,7 @@ export default function CompletionScreen({ sessionId }) {
           <Button
             onClick={() => navigate('/dashboard')}
             variant="outline"
-            className="border-white/[0.1] text-[#9DAEBB] hover:text-[#2C3E50]"
+            className="border-white/[0.1] text-[#637486] hover:text-[#1A2332]"
           >
             Return to Dashboard
           </Button>

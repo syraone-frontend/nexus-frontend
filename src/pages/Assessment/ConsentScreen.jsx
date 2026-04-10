@@ -51,12 +51,12 @@ export default function ConsentScreen({ useCase, onConsent, isSubmitting }) {
     <div className="max-w-2xl mx-auto py-8 px-4">
       <Card className="bg-transparent border-[#E3E8EC]">
         <CardHeader>
-          <CardTitle className="text-xl text-[#2C3E50]">{consent.title}</CardTitle>
+          <CardTitle className="text-xl text-[#1A2332]">{consent.title}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="prose prose-sm max-w-none">
             {consent.body.split('\n\n').map((paragraph, i) => (
-              <p key={i} className="text-sm leading-relaxed text-[#7A8B9A] mb-3 whitespace-pre-line">
+              <p key={i} className="text-sm leading-relaxed text-[#4E5E72] mb-3 whitespace-pre-line">
                 {paragraph}
               </p>
             ))}
@@ -68,7 +68,7 @@ export default function ConsentScreen({ useCase, onConsent, isSubmitting }) {
               onChange={(e) => setAccepted(e.target.checked)}
               className="mt-0.5 h-4 w-4 rounded accent-cyan-400"
             />
-            <span className="text-sm font-medium text-[#455A6C]">
+            <span className="text-sm font-medium text-[#334457]">
               I have read and understand the above information, and I consent to proceed with the assessment.
             </span>
           </label>

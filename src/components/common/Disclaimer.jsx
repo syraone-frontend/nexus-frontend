@@ -13,7 +13,7 @@ export default function Disclaimer({ items = [] }) {
     >
       <div className="flex items-start gap-3">
         <svg
-          className="mt-0.5 size-3.5 shrink-0 text-[#B9C6D0]"
+          className="mt-0.5 size-3.5 shrink-0 text-[#7A8A9A]"
           viewBox="0 0 16 16"
           fill="currentColor"
           aria-hidden="true"
@@ -26,14 +26,14 @@ export default function Disclaimer({ items = [] }) {
         </svg>
 
         <div className="flex-1 space-y-1.5">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-[#B9C6D0]">
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-[#7A8A9A]">
             Disclaimers
           </p>
           <ul className="space-y-1.5 list-none">
             {items.map((item, idx) => (
               <li
                 key={idx}
-                className="text-[11px] leading-relaxed text-[#9DAEBB]"
+                className="text-[11px] leading-relaxed text-[#637486]"
               >
                 {item}
               </li>

@@ -42,12 +42,12 @@ function ScaleInput({ field, value, onChange }) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <Label className="text-xs font-medium text-[#7A8B9A]">{field.label}</Label>
+        <Label className="text-xs font-medium text-[#4E5E72]">{field.label}</Label>
         <span className="rounded bg-transparent px-2 py-0.5 font-mono text-xs font-bold tabular-nums text-cyan-400">
           {value}
         </span>
       </div>
-      <p className="text-[11px] text-[#9DAEBB]">{field.desc}</p>
+      <p className="text-[11px] text-[#637486]">{field.desc}</p>
       <input
         type="range"
         min={1}
@@ -57,7 +57,7 @@ function ScaleInput({ field, value, onChange }) {
         onChange={(e) => onChange(field.key, parseInt(e.target.value, 10))}
         className="w-full accent-cyan-400"
       />
-      <div className="flex justify-between text-[10px] text-[#B9C6D0]">
+      <div className="flex justify-between text-[10px] text-[#7A8A9A]">
         <span>1 Low</span>
         <span>3 Mid</span>
         <span>5 High</span>
@@ -135,37 +135,37 @@ export default function ContextForm() {
       <form onSubmit={handleSubmit} className="space-y-6">
         <Card className="bg-transparent border-[#E3E8EC]">
           <CardHeader className="pb-4">
-            <CardTitle className="text-sm text-[#2C3E50]">Role Identity</CardTitle>
+            <CardTitle className="text-sm text-[#1A2332]">Role Identity</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="context_name" className="text-[#7A8B9A]">Context Name</Label>
+              <Label htmlFor="context_name" className="text-[#4E5E72]">Context Name</Label>
               <Input
                 id="context_name"
                 placeholder="e.g. Senior Product Manager - Platform"
                 value={form.context_name}
                 onChange={(e) => handleChange('context_name', e.target.value)}
                 required
-                className="bg-transparent border-[#E3E8EC] text-[#2C3E50] placeholder:text-[#B9C6D0]"
+                className="bg-transparent border-[#E3E8EC] text-[#1A2332] placeholder:text-[#7A8A9A]"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="session_id" className="text-[#7A8B9A]">Session ID (optional)</Label>
+              <Label htmlFor="session_id" className="text-[#4E5E72]">Session ID (optional)</Label>
               <Input
                 id="session_id"
                 placeholder="UUID of assessment session"
                 value={form.session_id}
                 onChange={(e) => handleChange('session_id', e.target.value)}
-                className="bg-transparent border-[#E3E8EC] text-[#2C3E50] placeholder:text-[#B9C6D0]"
+                className="bg-transparent border-[#E3E8EC] text-[#1A2332] placeholder:text-[#7A8A9A]"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="job_family" className="text-[#7A8B9A]">Job Family</Label>
+              <Label htmlFor="job_family" className="text-[#4E5E72]">Job Family</Label>
               <select
                 id="job_family"
                 value={form.job_family}
                 onChange={(e) => handleChange('job_family', e.target.value)}
-                className="flex h-8 w-full rounded-lg border border-[#E3E8EC] bg-transparent px-2.5 text-sm text-[#2C3E50] transition-colors focus-visible:border-cyan-400/50 focus-visible:outline-none"
+                className="flex h-8 w-full rounded-lg border border-[#E3E8EC] bg-transparent px-2.5 text-sm text-[#1A2332] transition-colors focus-visible:border-cyan-400/50 focus-visible:outline-none"
               >
                 {JOB_FAMILIES.map((jf) => (
                   <option key={jf} value={jf}>{jf}</option>
@@ -173,12 +173,12 @@ export default function ContextForm() {
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="job_level" className="text-[#7A8B9A]">Job Level</Label>
+              <Label htmlFor="job_level" className="text-[#4E5E72]">Job Level</Label>
               <select
                 id="job_level"
                 value={form.job_level}
                 onChange={(e) => handleChange('job_level', e.target.value)}
-                className="flex h-8 w-full rounded-lg border border-[#E3E8EC] bg-transparent px-2.5 text-sm text-[#2C3E50] transition-colors focus-visible:border-cyan-400/50 focus-visible:outline-none"
+                className="flex h-8 w-full rounded-lg border border-[#E3E8EC] bg-transparent px-2.5 text-sm text-[#1A2332] transition-colors focus-visible:border-cyan-400/50 focus-visible:outline-none"
               >
                 {JOB_LEVELS.map((jl) => (
                   <option key={jl} value={jl}>{jl}</option>
@@ -186,7 +186,7 @@ export default function ContextForm() {
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="leadership_scope" className="text-[#7A8B9A]">Leadership Scope (0-4)</Label>
+              <Label htmlFor="leadership_scope" className="text-[#4E5E72]">Leadership Scope (0-4)</Label>
               <Input
                 id="leadership_scope"
                 type="number"
@@ -194,7 +194,7 @@ export default function ContextForm() {
                 max={4}
                 value={form.leadership_scope}
                 onChange={(e) => handleChange('leadership_scope', parseInt(e.target.value, 10) || 0)}
-                className="bg-transparent border-[#E3E8EC] text-[#2C3E50]"
+                className="bg-transparent border-[#E3E8EC] text-[#1A2332]"
               />
             </div>
           </CardContent>
@@ -202,7 +202,7 @@ export default function ContextForm() {
 
         <Card className="bg-transparent border-[#E3E8EC]">
           <CardHeader className="pb-4">
-            <CardTitle className="text-sm text-[#2C3E50]">Context Dimensions (1-5 Scale)</CardTitle>
+            <CardTitle className="text-sm text-[#1A2332]">Context Dimensions (1-5 Scale)</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {SCALE_FIELDS.map((field) => (
@@ -218,7 +218,7 @@ export default function ContextForm() {
 
         <Card className="bg-transparent border-[#E3E8EC]">
           <CardHeader className="pb-4">
-            <CardTitle className="text-sm text-[#2C3E50]">Success Profile Notes</CardTitle>
+            <CardTitle className="text-sm text-[#1A2332]">Success Profile Notes</CardTitle>
           </CardHeader>
           <CardContent>
             <textarea
@@ -226,7 +226,7 @@ export default function ContextForm() {
               onChange={(e) => handleChange('success_profile_notes', e.target.value)}
               placeholder="Optional notes about what success looks like in this role..."
               rows={4}
-              className="w-full rounded-lg border border-[#E3E8EC] bg-transparent px-3 py-2 text-sm text-[#2C3E50] transition-colors focus-visible:border-cyan-400/50 focus-visible:outline-none placeholder:text-[#B9C6D0]"
+              className="w-full rounded-lg border border-[#E3E8EC] bg-transparent px-3 py-2 text-sm text-[#1A2332] transition-colors focus-visible:border-cyan-400/50 focus-visible:outline-none placeholder:text-[#7A8A9A]"
             />
           </CardContent>
         </Card>
@@ -235,7 +235,7 @@ export default function ContextForm() {
           <Button type="submit" disabled={loading || !form.context_name} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400">
             {loading ? 'Creating...' : 'Create Context'}
           </Button>
-          <Button type="button" variant="outline" onClick={() => navigate('/dashboard')} className="border-white/[0.1] text-[#7A8B9A] hover:text-[#2C3E50] hover:bg-transparent">
+          <Button type="button" variant="outline" onClick={() => navigate('/dashboard')} className="border-white/[0.1] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent">
             Cancel
           </Button>
         </div>

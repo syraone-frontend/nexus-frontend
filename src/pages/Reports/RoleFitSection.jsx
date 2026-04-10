@@ -29,7 +29,7 @@ const FIT_BAND_STYLES = {
 const CONFIDENCE_STYLES = {
   High: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300',
   Moderate: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300',
-  Low: 'bg-slate-100 text-[#7A8B9A] dark:bg-[#E3E8EC] dark:text-[#9DAEBB]',
+  Low: 'bg-slate-100 text-[#4E5E72] dark:bg-[#E3E8EC] dark:text-[#637486]',
 };
 
 // ── Dimension fit bar ───────────────────────────────────────────────────────
@@ -151,7 +151,7 @@ export default function RoleFitSection({ data: externalData }) {
     ? Math.round(fitData.overall_fit_score * 100)
     : null;
 
-  const bandStyle = FIT_BAND_STYLES[fitData.fit_band] || 'bg-slate-100 text-[#7A8B9A]';
+  const bandStyle = FIT_BAND_STYLES[fitData.fit_band] || 'bg-slate-100 text-[#4E5E72]';
   const confStyle = CONFIDENCE_STYLES[fitData.confidence] || CONFIDENCE_STYLES.Low;
 
   const dimensions = fitData.dimension_fits || [];

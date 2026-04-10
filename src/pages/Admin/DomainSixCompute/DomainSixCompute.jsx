@@ -28,7 +28,7 @@ function ScoreBand({ band }) {
     LOW: 'bg-rose-400/10 text-rose-400 border-rose-400/20',
   };
   return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${colors[band] || 'bg-transparent text-[#7A8B9A] border-[#E3E8EC]'}`}>
+    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${colors[band] || 'bg-transparent text-[#4E5E72] border-[#E3E8EC]'}`}>
       {band || 'N/A'}
     </span>
   );
@@ -42,7 +42,7 @@ function ConfidenceBadge({ level }) {
     UNACCEPTABLE: 'bg-rose-400/10 text-rose-400',
   };
   return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${colors[level] || 'bg-transparent text-[#7A8B9A]'}`}>
+    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${colors[level] || 'bg-transparent text-[#4E5E72]'}`}>
       {level || 'N/A'}
     </span>
   );
@@ -80,36 +80,36 @@ export default function DomainSixCompute() {
       {/* Input Card */}
       <Card className="bg-transparent border-[#E3E8EC]">
         <CardHeader className="border-b border-[#E3E8EC]">
-          <CardTitle className="text-[#2C3E50] flex items-center gap-2">
-            <span className="text-[#9DAEBB]">&#9673;</span>
+          <CardTitle className="text-[#1A2332] flex items-center gap-2">
+            <span className="text-[#637486]">&#9673;</span>
             Compute Parameters
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-6 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="space-y-1.5">
-              <Label htmlFor="d6-session" className="text-[#7A8B9A]">Session ID</Label>
+              <Label htmlFor="d6-session" className="text-[#4E5E72]">Session ID</Label>
               <Input
                 id="d6-session"
                 placeholder="Enter completed session UUID..."
                 value={sessionId}
                 onChange={(e) => setSessionId(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleCompute()}
-                className="bg-transparent border-[#E3E8EC] text-[#2C3E50] placeholder:text-[#B9C6D0]"
+                className="bg-transparent border-[#E3E8EC] text-[#1A2332] placeholder:text-[#7A8A9A]"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="d6-context" className="text-[#7A8B9A]">
-                Context ID <span className="text-[#B9C6D0]">(optional)</span>
+              <Label htmlFor="d6-context" className="text-[#4E5E72]">
+                Context ID <span className="text-[#7A8A9A]">(optional)</span>
               </Label>
               <Input
                 id="d6-context"
                 placeholder="Enter context UUID or leave blank..."
                 value={contextId}
                 onChange={(e) => setContextId(e.target.value)}
-                className="bg-transparent border-[#E3E8EC] text-[#2C3E50] placeholder:text-[#B9C6D0]"
+                className="bg-transparent border-[#E3E8EC] text-[#1A2332] placeholder:text-[#7A8A9A]"
               />
-              <p className="text-xs text-[#B9C6D0]">
+              <p className="text-xs text-[#7A8A9A]">
                 No context yet?{' '}
                 <Link to="/admin/context-form" className="text-cyan-400 hover:text-cyan-300 underline">
                   Create one here
@@ -143,7 +143,7 @@ export default function DomainSixCompute() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Card className="bg-transparent border-[#E3E8EC] hover:border-cyan-400/20 hover:bg-cyan-400/5 transition-all duration-300">
               <CardContent className="pt-6 text-center">
-                <p className="text-xs text-[#9DAEBB] uppercase tracking-wider mb-2">CAI Score</p>
+                <p className="text-xs text-[#637486] uppercase tracking-wider mb-2">CAI Score</p>
                 <p className="text-4xl font-bold font-mono text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">
                   {result.cai_score != null ? result.cai_score.toFixed(2) : '--'}
                 </p>
@@ -155,21 +155,21 @@ export default function DomainSixCompute() {
 
             <Card className="bg-transparent border-[#E3E8EC] hover:border-violet-400/20 hover:bg-violet-400/5 transition-all duration-300">
               <CardContent className="pt-6 text-center">
-                <p className="text-xs text-[#9DAEBB] uppercase tracking-wider mb-2">DII Score</p>
+                <p className="text-xs text-[#637486] uppercase tracking-wider mb-2">DII Score</p>
                 <p className="text-4xl font-bold font-mono text-violet-400">
                   {result.dii_score != null ? result.dii_score.toFixed(2) : '--'}
                 </p>
-                <p className="text-xs text-[#9DAEBB] mt-2">Developmental Integration Index</p>
+                <p className="text-xs text-[#637486] mt-2">Developmental Integration Index</p>
               </CardContent>
             </Card>
 
             <Card className="bg-transparent border-[#E3E8EC] hover:border-amber-400/20 hover:bg-amber-400/5 transition-all duration-300">
               <CardContent className="pt-6 text-center">
-                <p className="text-xs text-[#9DAEBB] uppercase tracking-wider mb-2">Confidence</p>
+                <p className="text-xs text-[#637486] uppercase tracking-wider mb-2">Confidence</p>
                 <div className="flex items-center justify-center mt-2">
                   <ConfidenceBadge level={result.confidence_level || result.confidence_band} />
                 </div>
-                <p className="text-xs text-[#B9C6D0] mt-3">Data quality assessment</p>
+                <p className="text-xs text-[#7A8A9A] mt-3">Data quality assessment</p>
               </CardContent>
             </Card>
           </div>
@@ -177,7 +177,7 @@ export default function DomainSixCompute() {
           {/* Secondary Indices */}
           <Card className="bg-transparent border-[#E3E8EC]">
             <CardHeader className="border-b border-[#E3E8EC]">
-              <CardTitle className="text-[#2C3E50] text-base">Secondary Indices</CardTitle>
+              <CardTitle className="text-[#1A2332] text-base">Secondary Indices</CardTitle>
             </CardHeader>
             <CardContent className="pt-6">
               {result.secondary_indices && Object.keys(result.secondary_indices).length > 0 ? (
@@ -188,10 +188,10 @@ export default function DomainSixCompute() {
                       className="rounded-xl border border-[#E3E8EC] bg-transparent p-4 hover:bg-transparent transition-all duration-200"
                       style={{ animationDelay: `${idx * 60}ms` }}
                     >
-                      <p className="text-xs text-[#9DAEBB] mb-1">
+                      <p className="text-xs text-[#637486] mb-1">
                         {SECONDARY_INDEX_LABELS[key] || key.replace(/_/g, ' ')}
                       </p>
-                      <p className="text-2xl font-bold font-mono text-[#2C3E50]">
+                      <p className="text-2xl font-bold font-mono text-[#1A2332]">
                         {typeof value === 'number' ? value.toFixed(2) : typeof value === 'object' && value?.score != null ? value.score.toFixed(2) : '--'}
                       </p>
                     </div>
@@ -200,9 +200,9 @@ export default function DomainSixCompute() {
               ) : (
                 <div className="flex flex-col items-center justify-center py-12 text-center">
                   <div className="w-16 h-16 rounded-2xl bg-transparent border border-[#E3E8EC] flex items-center justify-center mb-4">
-                    <span className="text-2xl text-[#B9C6D0]">&#9673;</span>
+                    <span className="text-2xl text-[#7A8A9A]">&#9673;</span>
                   </div>
-                  <p className="text-sm text-[#9DAEBB]">No secondary indices returned.</p>
+                  <p className="text-sm text-[#637486]">No secondary indices returned.</p>
                 </div>
               )}
             </CardContent>
@@ -210,10 +210,10 @@ export default function DomainSixCompute() {
 
           {/* Raw Response */}
           <details className="group">
-            <summary className="cursor-pointer text-xs text-[#B9C6D0] hover:text-[#9DAEBB] transition-colors">
+            <summary className="cursor-pointer text-xs text-[#7A8A9A] hover:text-[#637486] transition-colors">
               Show raw response
             </summary>
-            <pre className="mt-3 rounded-lg bg-transparent border border-[#E3E8EC] p-4 text-xs text-[#9DAEBB] overflow-auto max-h-64 font-mono">
+            <pre className="mt-3 rounded-lg bg-transparent border border-[#E3E8EC] p-4 text-xs text-[#637486] overflow-auto max-h-64 font-mono">
               {JSON.stringify(result, null, 2)}
             </pre>
           </details>

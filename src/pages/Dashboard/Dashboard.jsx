@@ -83,7 +83,7 @@ function DarkTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
   return (
     <div className="bg-[#EDF1F4]/95 border border-white/[0.1] rounded-xl px-4 py-3 shadow-2xl backdrop-blur-xl">
-      <p className="text-xs text-[#9DAEBB] mb-1">{label}</p>
+      <p className="text-xs text-[#637486] mb-1">{label}</p>
       {payload.map((p, i) => (
         <p key={i} className="text-sm font-bold" style={{ color: p.color || '#2DB4A5', fontFamily: 'var(--font-mono)' }}>
           {p.value}
@@ -374,11 +374,11 @@ export default function Dashboard() {
 
         <div className="relative flex items-end justify-between">
           <div>
-            <p className="text-xs text-[#9DAEBB] uppercase tracking-[0.3em] mb-2">Command Center</p>
-            <h1 className="text-3xl font-bold text-[#2C3E50] tracking-tight">
+            <p className="text-xs text-[#637486] uppercase tracking-[0.3em] mb-2">Command Center</p>
+            <h1 className="text-3xl font-bold text-[#1A2332] tracking-tight">
               Welcome back, <span className="text-[#2DB4A5]">{user?.full_name}</span>
             </h1>
-            <p className="text-sm text-[#9DAEBB] mt-2">Nexus Assessment Platform — Neural Intelligence Dashboard</p>
+            <p className="text-sm text-[#637486] mt-2">Nexus Assessment Platform — Neural Intelligence Dashboard</p>
           </div>
           <div className="flex items-center gap-4">
             <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full border ${systemHealth === 'ok' ? 'bg-emerald-400/10 border-emerald-400/20' : systemHealth === 'error' ? 'bg-rose-400/10 border-rose-400/20' : 'bg-[#2DB4A5]/10 border-[#2DB4A5]/20'}`}>
@@ -387,7 +387,7 @@ export default function Dashboard() {
                 {systemHealth === 'ok' ? 'All Systems Operational' : systemHealth === 'error' ? 'System Issue Detected' : 'Checking...'}
               </span>
             </div>
-            <span className="text-xs text-[#B9C6D0] font-mono">v0.1.0</span>
+            <span className="text-xs text-[#7A8A9A] font-mono">v0.1.0</span>
           </div>
         </div>
       </div>
@@ -408,11 +408,11 @@ export default function Dashboard() {
                    style={{background: `linear-gradient(180deg, ${accent.color1}, transparent)`}} />
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-xs text-[#9DAEBB] uppercase tracking-[0.2em] font-medium">{stat.label}</p>
-                  <p className="text-4xl font-bold mt-3 text-[#2C3E50]">
+                  <p className="text-xs text-[#637486] uppercase tracking-[0.2em] font-medium">{stat.label}</p>
+                  <p className="text-4xl font-bold mt-3 text-[#1A2332]">
                     {stat.isPercent ? <span style={{ fontFamily: 'var(--font-mono)' }}>{stat.value}</span> : <AnimatedCounter target={typeof stat.value === 'number' ? stat.value : 0} />}
                   </p>
-                  <p className="text-sm text-[#9DAEBB] mt-2">{stat.subtitle}</p>
+                  <p className="text-sm text-[#637486] mt-2">{stat.subtitle}</p>
                 </div>
                 <div className="w-10 h-10 rounded-xl bg-transparent flex items-center justify-center text-[#2DB4A5]/40 group-hover:text-[#2DB4A5]/70 transition-colors">
                   {stat.icon}
@@ -442,7 +442,7 @@ export default function Dashboard() {
             </AreaChart>
           </ResponsiveContainer>
         ) : (
-          <p className="text-sm text-[#9DAEBB] py-8 text-center">No session data available</p>
+          <p className="text-sm text-[#637486] py-8 text-center">No session data available</p>
         )}
       </div>
 
@@ -456,8 +456,8 @@ export default function Dashboard() {
               {domainPerformance.map((d) => (
                 <div key={d.domain} className="group">
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs text-[#7A8B9A] group-hover:text-[#455A6C] transition-colors">{d.domain}</span>
-                    <span className="text-xs font-mono text-[#9DAEBB] group-hover:text-[#7A8B9A] transition-colors">{d.score}%</span>
+                    <span className="text-xs text-[#4E5E72] group-hover:text-[#334457] transition-colors">{d.domain}</span>
+                    <span className="text-xs font-mono text-[#637486] group-hover:text-[#4E5E72] transition-colors">{d.score}%</span>
                   </div>
                   <div className="h-2.5 rounded-full bg-transparent overflow-hidden">
                     <div
@@ -471,7 +471,7 @@ export default function Dashboard() {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-[#9DAEBB] py-8 text-center">No scored sessions yet</p>
+            <p className="text-sm text-[#637486] py-8 text-center">No scored sessions yet</p>
           )}
         </div>
 
@@ -503,14 +503,14 @@ export default function Dashboard() {
                 {confidenceData.map((d) => (
                   <div key={d.name} className="flex items-center gap-3">
                     <span className="w-2.5 h-2.5 rounded-full flex-shrink-0 animate-glow-pulse" style={{ backgroundColor: d.color, color: d.color }} />
-                    <span className="text-xs text-[#7A8B9A] flex-1">{d.name}</span>
-                    <span className="text-sm font-bold text-[#455A6C] font-mono">{d.value}%</span>
+                    <span className="text-xs text-[#4E5E72] flex-1">{d.name}</span>
+                    <span className="text-sm font-bold text-[#334457] font-mono">{d.value}%</span>
                   </div>
                 ))}
               </div>
             </div>
           ) : (
-            <p className="text-sm text-[#9DAEBB] py-8 text-center">No confidence data available</p>
+            <p className="text-sm text-[#637486] py-8 text-center">No confidence data available</p>
           )}
         </div>
       </div>
@@ -526,7 +526,7 @@ export default function Dashboard() {
                 <div key={item.type} className="flex items-center justify-between py-2 border-b border-[#E3E8EC] last:border-0">
                   <div className="flex items-center gap-3">
                     <span className="w-2 h-2 rounded-full animate-glow-pulse" style={{ backgroundColor: item.color, color: item.color }} />
-                    <span className="text-sm text-[#7A8B9A]">{item.type}</span>
+                    <span className="text-sm text-[#4E5E72]">{item.type}</span>
                   </div>
                   <span className="text-sm font-bold font-mono" style={{ color: item.color }}>
                     {item.count}
@@ -535,7 +535,7 @@ export default function Dashboard() {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-[#9DAEBB] py-4 text-center">No QC flags recorded</p>
+            <p className="text-sm text-[#637486] py-4 text-center">No QC flags recorded</p>
           )}
         </div>
 
@@ -555,10 +555,10 @@ export default function Dashboard() {
                 className="group/action flex items-center justify-between p-3 rounded-xl border border-[#E3E8EC] bg-transparent hover:bg-transparent hover:border-white/[0.12] hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)] transition-all duration-300"
               >
                 <div>
-                  <p className="text-sm font-medium text-[#455A6C] group-hover/action:text-[#2DB4A5] transition-colors">{action.label}</p>
-                  <p className="text-xs text-[#9DAEBB] mt-0.5">{action.desc}</p>
+                  <p className="text-sm font-medium text-[#334457] group-hover/action:text-[#2DB4A5] transition-colors">{action.label}</p>
+                  <p className="text-xs text-[#637486] mt-0.5">{action.desc}</p>
                 </div>
-                <span className="text-[#B9C6D0] group-hover/action:text-[#2DB4A5] group-hover/action:translate-x-1 transition-all duration-300">&rarr;</span>
+                <span className="text-[#7A8A9A] group-hover/action:text-[#2DB4A5] group-hover/action:translate-x-1 transition-all duration-300">&rarr;</span>
               </a>
             ))}
           </div>
@@ -576,15 +576,15 @@ export default function Dashboard() {
                   <span className="w-2.5 h-2.5 rounded-full block animate-glow-pulse" style={{ backgroundColor: item.color, color: item.color }} />
                 </span>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm text-[#455A6C] truncate">{item.text}</p>
-                  <p className="text-xs text-[#9DAEBB]">{item.detail}</p>
+                  <p className="text-sm text-[#334457] truncate">{item.text}</p>
+                  <p className="text-xs text-[#637486]">{item.detail}</p>
                 </div>
-                <span className="text-xs text-[#B9C6D0] flex-shrink-0 font-mono">{item.time}</span>
+                <span className="text-xs text-[#7A8A9A] flex-shrink-0 font-mono">{item.time}</span>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-sm text-[#9DAEBB] py-4 text-center">No recent activity</p>
+          <p className="text-sm text-[#637486] py-4 text-center">No recent activity</p>
         )}
       </div>
 
@@ -607,7 +607,7 @@ export default function Dashboard() {
                   ? 'bg-[#2DB4A5] shadow-[0_0_8px_rgba(45,180,165,0.5)]'
                   : 'bg-[#1A968A] shadow-[0_0_8px_rgba(26,150,138,0.5)]'
               }`} />
-              <span className="text-xs text-[#9DAEBB] whitespace-nowrap">{stage.name}</span>
+              <span className="text-xs text-[#637486] whitespace-nowrap">{stage.name}</span>
             </div>
           ))}
         </div>
@@ -665,14 +665,14 @@ export default function Dashboard() {
               <div key={bp.status} className="flex items-center justify-between py-2 border-b border-[#E3E8EC] last:border-0">
                 <div className="flex items-center gap-3">
                   <span className="w-2 h-2 rounded-full animate-glow-pulse" style={{ backgroundColor: bp.color, color: bp.color }} />
-                  <span className="text-sm text-[#7A8B9A]">{bp.status}</span>
+                  <span className="text-sm text-[#4E5E72]">{bp.status}</span>
                 </div>
                 <span className="text-sm font-bold font-mono" style={{ color: bp.color }}>{bp.count}</span>
               </div>
             ))}
             <div className="pt-2 border-t border-[#E3E8EC]">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-[#9DAEBB]">Total Blueprints</span>
+                <span className="text-sm text-[#637486]">Total Blueprints</span>
                 <span className="text-lg font-bold font-mono text-[#2DB4A5]">
                   {blueprintSummary.reduce((a, b) => a + b.count, 0)}
                 </span>
@@ -691,10 +691,10 @@ export default function Dashboard() {
               <div className="w-2.5 h-2.5 rounded-full animate-glow-pulse"
                    style={{color: sys.color, backgroundColor: sys.color}} />
               <div className="flex-1">
-                <p className="text-sm font-medium text-[#7A8B9A]">{sys.name}</p>
-                <p className="text-xs text-[#9DAEBB]">{sys.note || sys.status}</p>
+                <p className="text-sm font-medium text-[#4E5E72]">{sys.name}</p>
+                <p className="text-xs text-[#637486]">{sys.note || sys.status}</p>
               </div>
-              <span className="text-xs font-mono text-[#B9C6D0]">{sys.status}</span>
+              <span className="text-xs font-mono text-[#7A8A9A]">{sys.status}</span>
             </div>
           ))}
         </div>
@@ -706,7 +706,7 @@ export default function Dashboard() {
           <SectionHeader>Dimension Heatmap</SectionHeader>
           {[...new Set(dimensionHeatmap.map(d => d.domain))].map((domain) => (
             <div key={domain} className="mb-5 last:mb-0">
-              <p className="text-xs text-[#7A8B9A] mb-2">{domain}</p>
+              <p className="text-xs text-[#4E5E72] mb-2">{domain}</p>
               <div className="grid grid-cols-6 gap-2">
                 {dimensionHeatmap.filter(d => d.domain === domain).map((dim) => (
                   <div
@@ -714,8 +714,8 @@ export default function Dashboard() {
                     className="group relative rounded-lg p-3 border border-[#E3E8EC] hover:border-white/[0.15] transition-all duration-300 cursor-default"
                     style={{background: `rgba(45, 180, 165, ${dim.score > 0 ? ((dim.score - 1) / 4 * 0.3) : 0})`}}
                   >
-                    <p className="text-xs text-[#9DAEBB] group-hover:text-[#7A8B9A] transition-colors">{dim.label}</p>
-                    <p className="text-lg font-mono font-bold text-[#455A6C] group-hover:text-[#2C3E50] transition-colors mt-0.5">{dim.score}</p>
+                    <p className="text-xs text-[#637486] group-hover:text-[#4E5E72] transition-colors">{dim.label}</p>
+                    <p className="text-lg font-mono font-bold text-[#334457] group-hover:text-[#1A2332] transition-colors mt-0.5">{dim.score}</p>
                     <div className="absolute inset-0 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
                          style={{boxShadow: `inset 0 0 20px rgba(45, 180, 165, ${dim.score > 0 ? ((dim.score - 1) / 4 * 0.15) : 0})`}} />
                   </div>
@@ -733,7 +733,7 @@ export default function Dashboard() {
           <div className="space-y-3">
             {funnelData.map((step, i) => (
               <div key={step.stage} className="flex items-center gap-4">
-                <span className="text-xs text-[#9DAEBB] w-20 text-right">{step.stage}</span>
+                <span className="text-xs text-[#637486] w-20 text-right">{step.stage}</span>
                 <div className="flex-1 h-3 rounded-full bg-transparent overflow-hidden">
                   <div
                     className="h-full rounded-full relative overflow-hidden transition-all duration-1000"
@@ -746,7 +746,7 @@ export default function Dashboard() {
                     <div className="absolute inset-0 animate-shimmer" />
                   </div>
                 </div>
-                <span className="text-xs font-mono text-[#9DAEBB] w-10">{step.pct}%</span>
+                <span className="text-xs font-mono text-[#637486] w-10">{step.pct}%</span>
               </div>
             ))}
           </div>

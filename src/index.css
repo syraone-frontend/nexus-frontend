@@ -58,19 +58,19 @@
 :root {
     /* surfaces */
     --background: #EDF1F4;
-    --foreground: #2C3E50;
+    --foreground: #1A2332;
     --card: #EDF1F4;
-    --card-foreground: #2C3E50;
+    --card-foreground: #1A2332;
     --popover: #FFFFFF;
-    --popover-foreground: #2C3E50;
+    --popover-foreground: #1A2332;
 
     /* brand — teal (replaces gold) */
     --primary: #2DB4A5;
     --primary-foreground: #FFFFFF;
     --secondary: #EDF1F4;
-    --secondary-foreground: #2C3E50;
+    --secondary-foreground: #1A2332;
     --muted: #E3E8EC;
-    --muted-foreground: #7A8B9A;
+    --muted-foreground: #4E5E72;
     --accent: #D8F3EF;
     --accent-foreground: #1A968A;
     --destructive: #C94D49;
@@ -101,10 +101,11 @@
 
     /* ---- neumorphic shadow tokens (global utilities) ---- */
     --nr-bg:           #EDF1F4;
-    --nr-fg:           #2C3E50;
-    --nr-fg-2:         #455A6C;
-    --nr-fg-muted:     #7A8B9A;
-    --nr-fg-faint:     #9DAEBB;
+    --nr-fg:           #1A2332;
+    --nr-fg-2:         #334457;
+    --nr-fg-muted:     #4E5E72;
+    --nr-fg-faint:     #637486;
+    --nr-fg-mute2:     #7A8A9A;
     --nr-primary:      #4DD4C5;
     --nr-primary-dark: #2DB4A5;
     --nr-primary-deep: #1A968A;

@@ -11,8 +11,8 @@ export default function PageHeader({ title, subtitle, glowColor = "gold" }) {
     <div className="relative mb-6">
       <div className={`absolute -top-20 -left-20 w-64 h-64 ${colorMap[glowColor] || colorMap.gold} rounded-full blur-[100px] pointer-events-none`} />
       <div className="relative">
-        <h1 className="text-2xl font-bold text-[#2C3E50] tracking-tight">{title}</h1>
-        {subtitle && <p className="text-sm text-[#9DAEBB] mt-1">{subtitle}</p>}
+        <h1 className="text-2xl font-bold text-[#1A2332] tracking-tight">{title}</h1>
+        {subtitle && <p className="text-sm text-[#637486] mt-1">{subtitle}</p>}
       </div>
     </div>
   );

@@ -119,8 +119,8 @@ export default function UserManagement() {
       {/* Current User Info */}
       <Card className="bg-transparent border-[#E3E8EC] overflow-hidden">
         <CardHeader className="border-b border-[#E3E8EC]">
-          <CardTitle className="text-[#2C3E50] flex items-center gap-2">
-            <span className="text-[#9DAEBB]">&#9671;</span>
+          <CardTitle className="text-[#1A2332] flex items-center gap-2">
+            <span className="text-[#637486]">&#9671;</span>
             Current User
           </CardTitle>
         </CardHeader>
@@ -128,21 +128,21 @@ export default function UserManagement() {
           {currentUser ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               <div>
-                <p className="text-xs text-[#9DAEBB] uppercase tracking-wider mb-1">Full Name</p>
-                <p className="text-sm font-medium text-[#2C3E50]">{currentUser.full_name}</p>
+                <p className="text-xs text-[#637486] uppercase tracking-wider mb-1">Full Name</p>
+                <p className="text-sm font-medium text-[#1A2332]">{currentUser.full_name}</p>
               </div>
               <div>
-                <p className="text-xs text-[#9DAEBB] uppercase tracking-wider mb-1">Email</p>
-                <p className="text-sm text-[#455A6C]">{currentUser.email}</p>
+                <p className="text-xs text-[#637486] uppercase tracking-wider mb-1">Email</p>
+                <p className="text-sm text-[#334457]">{currentUser.email}</p>
               </div>
               <div>
-                <p className="text-xs text-[#9DAEBB] uppercase tracking-wider mb-1">Role</p>
-                <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[currentUser.role] || 'bg-transparent text-[#7A8B9A]'}`}>
+                <p className="text-xs text-[#637486] uppercase tracking-wider mb-1">Role</p>
+                <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[currentUser.role] || 'bg-transparent text-[#4E5E72]'}`}>
                   {currentUser.role}
                 </span>
               </div>
               <div>
-                <p className="text-xs text-[#9DAEBB] uppercase tracking-wider mb-1">Status</p>
+                <p className="text-xs text-[#637486] uppercase tracking-wider mb-1">Status</p>
                 <span className="inline-flex items-center gap-1.5 text-sm text-emerald-400">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]" />
                   Active
@@ -150,7 +150,7 @@ export default function UserManagement() {
               </div>
             </div>
           ) : (
-            <p className="text-sm text-[#9DAEBB]">Loading user info...</p>
+            <p className="text-sm text-[#637486]">Loading user info...</p>
           )}
         </CardContent>
       </Card>
@@ -158,8 +158,8 @@ export default function UserManagement() {
       {/* Register New User */}
       <Card className="bg-transparent border-[#E3E8EC]">
         <CardHeader className="border-b border-[#E3E8EC]">
-          <CardTitle className="text-[#2C3E50] flex items-center gap-2">
-            <span className="text-[#9DAEBB]">+</span>
+          <CardTitle className="text-[#1A2332] flex items-center gap-2">
+            <span className="text-[#637486]">+</span>
             Register New User
           </CardTitle>
         </CardHeader>
@@ -167,18 +167,18 @@ export default function UserManagement() {
           <form onSubmit={handleRegister} className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div className="space-y-1.5">
-                <Label htmlFor="reg-name" className="text-[#7A8B9A]">Full Name</Label>
+                <Label htmlFor="reg-name" className="text-[#4E5E72]">Full Name</Label>
                 <Input
                   id="reg-name"
                   value={formData.full_name}
                   onChange={(e) => handleChange('full_name', e.target.value)}
                   placeholder="e.g., Jane Smith"
                   required
-                  className="bg-transparent border-[#E3E8EC] text-[#2C3E50] placeholder:text-[#B9C6D0]"
+                  className="bg-transparent border-[#E3E8EC] text-[#1A2332] placeholder:text-[#7A8A9A]"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="reg-email" className="text-[#7A8B9A]">Email</Label>
+                <Label htmlFor="reg-email" className="text-[#4E5E72]">Email</Label>
                 <Input
                   id="reg-email"
                   type="email"
@@ -186,11 +186,11 @@ export default function UserManagement() {
                   onChange={(e) => handleChange('email', e.target.value)}
                   placeholder="jane@example.com"
                   required
-                  className="bg-transparent border-[#E3E8EC] text-[#2C3E50] placeholder:text-[#B9C6D0]"
+                  className="bg-transparent border-[#E3E8EC] text-[#1A2332] placeholder:text-[#7A8A9A]"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="reg-password" className="text-[#7A8B9A]">Password</Label>
+                <Label htmlFor="reg-password" className="text-[#4E5E72]">Password</Label>
                 <Input
                   id="reg-password"
                   type="password"
@@ -198,11 +198,11 @@ export default function UserManagement() {
                   onChange={(e) => handleChange('password', e.target.value)}
                   placeholder="Minimum 8 characters"
                   required
-                  className="bg-transparent border-[#E3E8EC] text-[#2C3E50] placeholder:text-[#B9C6D0]"
+                  className="bg-transparent border-[#E3E8EC] text-[#1A2332] placeholder:text-[#7A8A9A]"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-[#7A8B9A]">Role</Label>
+                <Label className="text-[#4E5E72]">Role</Label>
                 <Select value={formData.role} onValueChange={(v) => handleChange('role', v)}>
                   <SelectTrigger className="bg-transparent border-[#E3E8EC]">
                     <SelectValue />
@@ -243,8 +243,8 @@ export default function UserManagement() {
       {/* User List */}
       <Card className="bg-transparent border-[#E3E8EC]">
         <CardHeader className="border-b border-[#E3E8EC]">
-          <CardTitle className="text-[#2C3E50] flex items-center gap-2">
-            <span className="text-[#9DAEBB]">&#9671;</span>
+          <CardTitle className="text-[#1A2332] flex items-center gap-2">
+            <span className="text-[#637486]">&#9671;</span>
             All Users
           </CardTitle>
         </CardHeader>
@@ -258,20 +258,20 @@ export default function UserManagement() {
               <Table>
                 <TableHeader>
                   <TableRow className="border-[#E3E8EC] hover:bg-transparent">
-                    <TableHead className="text-[#7A8B9A] pl-6">Name</TableHead>
-                    <TableHead className="text-[#7A8B9A]">Email</TableHead>
-                    <TableHead className="text-[#7A8B9A]">Role</TableHead>
-                    <TableHead className="text-[#7A8B9A]">Status</TableHead>
-                    <TableHead className="text-[#7A8B9A]">Joined</TableHead>
+                    <TableHead className="text-[#4E5E72] pl-6">Name</TableHead>
+                    <TableHead className="text-[#4E5E72]">Email</TableHead>
+                    <TableHead className="text-[#4E5E72]">Role</TableHead>
+                    <TableHead className="text-[#4E5E72]">Status</TableHead>
+                    <TableHead className="text-[#4E5E72]">Joined</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {users.map((u) => (
                     <TableRow key={u.id || u.email} className="border-[#E3E8EC] hover:bg-transparent">
-                      <TableCell className="pl-6 font-medium text-[#2C3E50]">{u.full_name}</TableCell>
-                      <TableCell className="text-sm text-[#7A8B9A]">{u.email}</TableCell>
+                      <TableCell className="pl-6 font-medium text-[#1A2332]">{u.full_name}</TableCell>
+                      <TableCell className="text-sm text-[#4E5E72]">{u.email}</TableCell>
                       <TableCell>
-                        <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[u.role] || 'bg-transparent text-[#7A8B9A]'}`}>
+                        <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[u.role] || 'bg-transparent text-[#4E5E72]'}`}>
                           {u.role}
                         </span>
                       </TableCell>
@@ -281,7 +281,7 @@ export default function UserManagement() {
                           Active
                         </span>
                       </TableCell>
-                      <TableCell className="text-xs text-[#9DAEBB]">{formatDate(u.created_at)}</TableCell>
+                      <TableCell className="text-xs text-[#637486]">{formatDate(u.created_at)}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -294,8 +294,8 @@ export default function UserManagement() {
       {/* Role Descriptions */}
       <Card className="bg-transparent border-[#E3E8EC]">
         <CardHeader className="border-b border-[#E3E8EC]">
-          <CardTitle className="text-[#2C3E50] flex items-center gap-2">
-            <span className="text-[#9DAEBB]">&#9678;</span>
+          <CardTitle className="text-[#1A2332] flex items-center gap-2">
+            <span className="text-[#637486]">&#9678;</span>
             Role Reference
           </CardTitle>
         </CardHeader>
@@ -311,7 +311,7 @@ export default function UserManagement() {
                     {role.label}
                   </span>
                 </div>
-                <p className="text-xs text-[#9DAEBB] leading-relaxed">{role.description}</p>
+                <p className="text-xs text-[#637486] leading-relaxed">{role.description}</p>
               </div>
             ))}
           </div>

@@ -13,7 +13,7 @@ const BAND_STYLES = {
     High:     'text-emerald-400',
     Moderate: 'text-sky-400',
     Low:      'text-rose-400',
-    default:  'text-[#455A6C]',
+    default:  'text-[#334457]',
   },
   VISIBLE_WITH_CAUTION: {
     High:     'text-amber-400',
@@ -22,20 +22,20 @@ const BAND_STYLES = {
     default:  'text-amber-400',
   },
   DOWNGRADED: {
-    default: 'text-[#9DAEBB]',
+    default: 'text-[#637486]',
   },
 };
 
 function resolveScoreColor(outputState, band) {
   const map = BAND_STYLES[outputState] ?? BAND_STYLES.VISIBLE;
-  return map[band] ?? map.default ?? 'text-[#455A6C]';
+  return map[band] ?? map.default ?? 'text-[#334457]';
 }
 
 const SCORE_SUPPRESSED_STATES = new Set(['HIDDEN', 'BLOCKED', 'NOT_GENERATED']);
 
 function cardClass(outputState, caution) {
   const base =
-    'relative flex flex-col gap-3 rounded-xl border bg-transparent p-4 text-[#2C3E50] transition-all duration-200';
+    'relative flex flex-col gap-3 rounded-xl border bg-transparent p-4 text-[#1A2332] transition-all duration-200';
 
   if (SCORE_SUPPRESSED_STATES.has(outputState)) {
     return `${base} border-[#E3E8EC] opacity-60`;
@@ -92,14 +92,14 @@ export default function DimensionCard({ dimension, showRawScore = false }) {
       {/* ── Header ── */}
       <header className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <span className="mb-1 inline-block font-mono text-[10px] font-semibold tracking-widest text-[#9DAEBB] uppercase">
+          <span className="mb-1 inline-block font-mono text-[10px] font-semibold tracking-widest text-[#637486] uppercase">
             {dimension_id}
           </span>
           <h3
             className={`text-sm font-semibold leading-snug ${
               effectiveState === 'DOWNGRADED'
-                ? 'text-[#9DAEBB]'
-                : 'text-[#2C3E50]'
+                ? 'text-[#637486]'
+                : 'text-[#1A2332]'
             }`}
           >
             {name}
@@ -108,8 +108,8 @@ export default function DimensionCard({ dimension, showRawScore = false }) {
             <p
               className={`mt-0.5 text-[11px] ${
                 effectiveState === 'DOWNGRADED'
-                  ? 'text-[#B9C6D0]'
-                  : 'text-[#9DAEBB]'
+                  ? 'text-[#7A8A9A]'
+                  : 'text-[#637486]'
               }`}
             >
               {domain_label}
@@ -166,8 +166,8 @@ export default function DimensionCard({ dimension, showRawScore = false }) {
         <p
           className={`text-xs leading-relaxed ${
             effectiveState === 'DOWNGRADED'
-              ? 'text-[#B9C6D0]'
-              : 'text-[#9DAEBB]'
+              ? 'text-[#7A8A9A]'
+              : 'text-[#637486]'
           }`}
         >
           {description}

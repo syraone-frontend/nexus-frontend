@@ -50,53 +50,53 @@ export default function GovernanceDashboard() {
       <div className="relative">
         <div className="absolute -top-20 -left-20 w-64 h-64 bg-rose-500/[0.07] rounded-full blur-[100px] pointer-events-none" />
         <div className="relative">
-          <p className="text-xs text-[#9DAEBB] uppercase tracking-[0.3em] mb-2">Governance Portal</p>
-          <h1 className="text-3xl font-semibold text-[#2C3E50] tracking-tight">
+          <p className="text-xs text-[#637486] uppercase tracking-[0.3em] mb-2">Governance Portal</p>
+          <h1 className="text-3xl font-semibold text-[#1A2332] tracking-tight">
             Welcome, <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-400 to-pink-400">{user?.full_name}</span>
           </h1>
-          <p className="text-sm text-[#2C3E50]/25 mt-2">Oversee platform governance, blueprint approvals, and compliance</p>
+          <p className="text-sm text-[#1A2332]/25 mt-2">Oversee platform governance, blueprint approvals, and compliance</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="glass-card p-6">
-          <p className="text-xs text-[#9DAEBB] uppercase tracking-widest mb-2">Governance Rules</p>
+          <p className="text-xs text-[#637486] uppercase tracking-widest mb-2">Governance Rules</p>
           <p className="text-3xl font-bold font-mono text-rose-400">7</p>
-          <p className="text-xs text-[#9DAEBB] mt-2">P1-P7 active</p>
+          <p className="text-xs text-[#637486] mt-2">P1-P7 active</p>
         </div>
         <div className="glass-card p-6">
-          <p className="text-xs text-[#9DAEBB] uppercase tracking-widest mb-2">Non-Negotiables</p>
+          <p className="text-xs text-[#637486] uppercase tracking-widest mb-2">Non-Negotiables</p>
           <p className="text-3xl font-bold font-mono text-amber-400">6</p>
-          <p className="text-xs text-[#9DAEBB] mt-2">PRD mandates enforced</p>
+          <p className="text-xs text-[#637486] mt-2">PRD mandates enforced</p>
         </div>
         <div className="glass-card p-6">
-          <p className="text-xs text-[#9DAEBB] uppercase tracking-widest mb-2">Pending Review</p>
+          <p className="text-xs text-[#637486] uppercase tracking-widest mb-2">Pending Review</p>
           <p className="text-3xl font-bold font-mono text-violet-400">
             {pendingReviewCount !== null ? pendingReviewCount : '-'}
           </p>
-          <p className="text-xs text-[#9DAEBB] mt-2">Blueprints awaiting sign-off</p>
+          <p className="text-xs text-[#637486] mt-2">Blueprints awaiting sign-off</p>
         </div>
         <div className="glass-card p-6">
           <div className="flex items-center gap-2 mb-2">
             <span className={`w-2 h-2 rounded-full animate-glow-pulse ${systemHealth === 'ok' ? 'bg-emerald-400' : systemHealth === 'error' ? 'bg-rose-400' : 'bg-amber-400'}`}
                   style={{color: systemHealth === 'ok' ? '#34d399' : systemHealth === 'error' ? '#fb7185' : '#fbbf24'}} />
-            <p className="text-xs text-[#9DAEBB] uppercase tracking-widest">Compliance</p>
+            <p className="text-xs text-[#637486] uppercase tracking-widest">Compliance</p>
           </div>
           <p className={`text-3xl font-bold ${systemHealth === 'ok' ? 'text-emerald-400' : systemHealth === 'error' ? 'text-rose-400' : 'text-amber-400'}`}>
             {systemHealth === 'ok' ? '100%' : systemHealth === 'error' ? 'CHECK' : '...'}
           </p>
-          <p className="text-xs text-[#9DAEBB] mt-2">{systemHealth === 'ok' ? 'All systems governed' : systemHealth === 'error' ? 'System issue detected' : 'Checking systems...'}</p>
+          <p className="text-xs text-[#637486] mt-2">{systemHealth === 'ok' ? 'All systems governed' : systemHealth === 'error' ? 'System issue detected' : 'Checking systems...'}</p>
         </div>
       </div>
 
       <div>
-        <h2 className="text-sm text-[#9DAEBB] uppercase tracking-widest mb-4">Quick Actions</h2>
+        <h2 className="text-sm text-[#637486] uppercase tracking-widest mb-4">Quick Actions</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <Link to="/admin/blueprints" className="glass-card p-5 group hover-float">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-[#455A6C] group-hover:text-rose-400 transition-colors">Review Blueprints</p>
-                <p className="text-xs text-[#9DAEBB] mt-1">Approve or reject role blueprints awaiting governance sign-off</p>
+                <p className="text-sm font-medium text-[#334457] group-hover:text-rose-400 transition-colors">Review Blueprints</p>
+                <p className="text-xs text-[#637486] mt-1">Approve or reject role blueprints awaiting governance sign-off</p>
               </div>
               {pendingReviewCount !== null && pendingReviewCount > 0 && (
                 <span className="text-xs font-bold font-mono px-2 py-1 rounded-full bg-violet-400/10 text-violet-400 border border-violet-400/20">
@@ -106,21 +106,21 @@ export default function GovernanceDashboard() {
             </div>
           </Link>
           <Link to="/admin/governance" className="glass-card p-5 group hover-float">
-            <p className="text-sm font-medium text-[#455A6C] group-hover:text-rose-400 transition-colors">Governance Overview</p>
-            <p className="text-xs text-[#9DAEBB] mt-1">View platform governance status and compliance details</p>
+            <p className="text-sm font-medium text-[#334457] group-hover:text-rose-400 transition-colors">Governance Overview</p>
+            <p className="text-xs text-[#637486] mt-1">View platform governance status and compliance details</p>
           </Link>
         </div>
       </div>
 
       <div className="glass-card p-6">
-        <h2 className="text-sm text-[#9DAEBB] uppercase tracking-widest mb-4">P1-P7 Rule Status</h2>
+        <h2 className="text-sm text-[#637486] uppercase tracking-widest mb-4">P1-P7 Rule Status</h2>
         <div className="space-y-3">
           {V1_RULES.map((r, i) => (
             <div key={i} className="flex items-center gap-4 p-3 rounded-lg bg-transparent hover:bg-transparent transition-colors">
               <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: r.color }} />
               <div className="flex-1">
-                <p className="text-sm font-medium text-[#455A6C]">{r.rule}</p>
-                <p className="text-xs text-[#9DAEBB]">{r.detail}</p>
+                <p className="text-sm font-medium text-[#334457]">{r.rule}</p>
+                <p className="text-xs text-[#637486]">{r.detail}</p>
               </div>
               <span className="text-xs font-mono text-emerald-400 uppercase">{r.status}</span>
             </div>
@@ -129,12 +129,12 @@ export default function GovernanceDashboard() {
       </div>
 
       <div className="glass-card p-6">
-        <h2 className="text-sm text-[#9DAEBB] uppercase tracking-widest mb-4">Non-Negotiable Mandates</h2>
+        <h2 className="text-sm text-[#637486] uppercase tracking-widest mb-4">Non-Negotiable Mandates</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           {NON_NEGOTIABLES.map((rule, i) => (
             <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-transparent">
               <span className="text-rose-400 mt-0.5">&#10022;</span>
-              <p className="text-sm text-[#7A8B9A]">{rule}</p>
+              <p className="text-sm text-[#4E5E72]">{rule}</p>
             </div>
           ))}
         </div>

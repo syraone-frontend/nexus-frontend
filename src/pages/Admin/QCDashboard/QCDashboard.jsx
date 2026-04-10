@@ -63,19 +63,19 @@ export default function QCDashboard() {
 
       <Card className="bg-transparent border-[#E3E8EC]">
         <CardHeader>
-          <CardTitle className="text-[#2C3E50]">Load Governance</CardTitle>
+          <CardTitle className="text-[#1A2332]">Load Governance</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-end gap-3">
             <div className="flex-1 max-w-md space-y-1.5">
-              <Label htmlFor="gov-session-id" className="text-[#7A8B9A]">Session ID</Label>
+              <Label htmlFor="gov-session-id" className="text-[#4E5E72]">Session ID</Label>
               <Input
                 id="gov-session-id"
                 placeholder="Enter session UUID..."
                 value={sessionId}
                 onChange={(e) => setSessionId(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleLoad()}
-                className="bg-transparent border-[#E3E8EC] text-[#2C3E50] placeholder:text-[#B9C6D0]"
+                className="bg-transparent border-[#E3E8EC] text-[#1A2332] placeholder:text-[#7A8A9A]"
               />
             </div>
             <Button
@@ -105,14 +105,14 @@ export default function QCDashboard() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Card className="bg-transparent border-[#E3E8EC]">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-[#9DAEBB] uppercase tracking-wide">
+                <CardTitle className="text-sm font-medium text-[#637486] uppercase tracking-wide">
                   Session Validity
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="flex items-center gap-3">
                   <ValidityBadge state={governance.validity_state} />
-                  <span className="text-sm text-[#9DAEBB] font-mono">
+                  <span className="text-sm text-[#637486] font-mono">
                     {governance.validity_state}
                   </span>
                 </div>
@@ -121,7 +121,7 @@ export default function QCDashboard() {
 
             <Card className="bg-transparent border-[#E3E8EC]">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-[#9DAEBB] uppercase tracking-wide">
+                <CardTitle className="text-sm font-medium text-[#637486] uppercase tracking-wide">
                   QC Flag Count
                 </CardTitle>
               </CardHeader>
@@ -138,7 +138,7 @@ export default function QCDashboard() {
                   >
                     {governance.qc_flag_count ?? 0}
                   </span>
-                  <span className="text-sm text-[#9DAEBB]">
+                  <span className="text-sm text-[#637486]">
                     {governance.qc_flag_count === 1 ? 'flag' : 'flags'} detected
                   </span>
                 </div>
@@ -148,16 +148,16 @@ export default function QCDashboard() {
 
           <Card className="bg-transparent border-[#E3E8EC]">
             <CardHeader>
-              <CardTitle className="text-[#2C3E50]">Dimension Governance</CardTitle>
+              <CardTitle className="text-[#1A2332]">Dimension Governance</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               <div className="rounded-b-lg overflow-auto">
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-transparent border-[#E3E8EC]">
-                      <TableHead className="pl-6 text-[#7A8B9A]">Dimension ID</TableHead>
-                      <TableHead className="text-[#7A8B9A]">RQ Level</TableHead>
-                      <TableHead className="text-[#7A8B9A]">Output State</TableHead>
+                      <TableHead className="pl-6 text-[#4E5E72]">Dimension ID</TableHead>
+                      <TableHead className="text-[#4E5E72]">RQ Level</TableHead>
+                      <TableHead className="text-[#4E5E72]">Output State</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -173,7 +173,7 @@ export default function QCDashboard() {
                               : 'hover:bg-purple-500/10'
                           }`}
                         >
-                          <TableCell className="pl-6 font-mono text-sm font-medium text-[#455A6C]">
+                          <TableCell className="pl-6 font-mono text-sm font-medium text-[#334457]">
                             {dimId}
                           </TableCell>
                           <TableCell>
@@ -186,7 +186,7 @@ export default function QCDashboard() {
                       ))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={3} className="text-center py-8 text-[#9DAEBB]">
+                        <TableCell colSpan={3} className="text-center py-8 text-[#637486]">
                           No dimension data available.
                         </TableCell>
                       </TableRow>

@@ -22,7 +22,7 @@ export default function ForcedChoiceItem({ item, value, onChange }) {
                     : 'border-[#E3E8EC] hover:border-cyan-400/30 hover:bg-transparent'
                   }`}
               >
-                <span className={`inline-block text-xs font-bold uppercase mb-2 px-2 py-0.5 rounded ${isSelected ? 'bg-cyan-400 text-black' : 'bg-transparent text-[#9DAEBB]'}`}>
+                <span className={`inline-block text-xs font-bold uppercase mb-2 px-2 py-0.5 rounded ${isSelected ? 'bg-cyan-400 text-black' : 'bg-transparent text-[#637486]'}`}>
                   Option {choice}
                 </span>
                 <p className="text-sm leading-relaxed">{text}</p>

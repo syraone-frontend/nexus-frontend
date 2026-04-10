@@ -25,7 +25,7 @@ const FIT_BAND_COLORS = {
 
 function FitBadge({ band }) {
   return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${FIT_BAND_COLORS[band] || 'bg-transparent text-[#7A8B9A] border-[#E3E8EC]'}`}>
+    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${FIT_BAND_COLORS[band] || 'bg-transparent text-[#4E5E72] border-[#E3E8EC]'}`}>
       {band || 'N/A'}
     </span>
   );
@@ -37,8 +37,8 @@ function FitBar({ label, score, max = 1 }) {
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <span className="text-xs text-[#7A8B9A]">{label}</span>
-        <span className="text-xs font-mono text-[#7A8B9A]">{typeof score === 'number' ? score.toFixed(2) : '--'}</span>
+        <span className="text-xs text-[#4E5E72]">{label}</span>
+        <span className="text-xs font-mono text-[#4E5E72]">{typeof score === 'number' ? score.toFixed(2) : '--'}</span>
       </div>
       <div className="h-2 bg-transparent rounded-full overflow-hidden">
         <div
@@ -103,25 +103,25 @@ export default function RoleFitCompute() {
       {/* Input Card */}
       <Card className="bg-transparent border-[#E3E8EC]">
         <CardHeader className="border-b border-[#E3E8EC]">
-          <CardTitle className="text-[#2C3E50] flex items-center gap-2">
-            <span className="text-[#9DAEBB]">&#9672;</span>
+          <CardTitle className="text-[#1A2332] flex items-center gap-2">
+            <span className="text-[#637486]">&#9672;</span>
             Compute Parameters
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-6 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="space-y-1.5">
-              <Label htmlFor="rf-session" className="text-[#7A8B9A]">Session ID</Label>
+              <Label htmlFor="rf-session" className="text-[#4E5E72]">Session ID</Label>
               <Input
                 id="rf-session"
                 placeholder="Enter scored session UUID..."
                 value={sessionId}
                 onChange={(e) => setSessionId(e.target.value)}
-                className="bg-transparent border-[#E3E8EC] text-[#2C3E50] placeholder:text-[#B9C6D0]"
+                className="bg-transparent border-[#E3E8EC] text-[#1A2332] placeholder:text-[#7A8A9A]"
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[#7A8B9A]">Blueprint</Label>
+              <Label className="text-[#4E5E72]">Blueprint</Label>
               {blueprints.length > 0 ? (
                 <Select value={selectedBlueprint} onValueChange={setSelectedBlueprint}>
                   <SelectTrigger className="bg-transparent border-[#E3E8EC]">
@@ -141,7 +141,7 @@ export default function RoleFitCompute() {
                   value={selectedBlueprint}
                   onChange={(e) => setSelectedBlueprint(e.target.value)}
                   disabled={loadingBp}
-                  className="bg-transparent border-[#E3E8EC] text-[#2C3E50] placeholder:text-[#B9C6D0]"
+                  className="bg-transparent border-[#E3E8EC] text-[#1A2332] placeholder:text-[#7A8A9A]"
                 />
               )}
             </div>
@@ -189,7 +189,7 @@ export default function RoleFitCompute() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Card className="bg-transparent border-[#E3E8EC] hover:border-cyan-400/20 hover:bg-cyan-400/5 transition-all duration-300">
               <CardContent className="pt-6 text-center">
-                <p className="text-xs text-[#9DAEBB] uppercase tracking-wider mb-2">Overall Fit Score</p>
+                <p className="text-xs text-[#637486] uppercase tracking-wider mb-2">Overall Fit Score</p>
                 <p className="text-5xl font-bold font-mono text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">
                   {result.overall_fit_score != null ? result.overall_fit_score.toFixed(2) : result.fit_score != null ? result.fit_score.toFixed(2) : '--'}
                 </p>
@@ -201,24 +201,24 @@ export default function RoleFitCompute() {
 
             <Card className="bg-transparent border-[#E3E8EC]">
               <CardContent className="pt-6">
-                <p className="text-xs text-[#9DAEBB] uppercase tracking-wider mb-4">Fit Details</p>
+                <p className="text-xs text-[#637486] uppercase tracking-wider mb-4">Fit Details</p>
                 <div className="space-y-3">
                   {result.role_title && (
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-[#9DAEBB]">Role</span>
-                      <span className="text-sm text-[#455A6C]">{result.role_title}</span>
+                      <span className="text-xs text-[#637486]">Role</span>
+                      <span className="text-sm text-[#334457]">{result.role_title}</span>
                     </div>
                   )}
                   {result.blueprint_code && (
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-[#9DAEBB]">Blueprint</span>
-                      <span className="text-sm font-mono text-[#7A8B9A]">{result.blueprint_code}</span>
+                      <span className="text-xs text-[#637486]">Blueprint</span>
+                      <span className="text-sm font-mono text-[#4E5E72]">{result.blueprint_code}</span>
                     </div>
                   )}
                   {result.dimensions_matched != null && (
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-[#9DAEBB]">Dimensions Matched</span>
-                      <span className="text-sm font-mono text-[#7A8B9A]">{result.dimensions_matched}</span>
+                      <span className="text-xs text-[#637486]">Dimensions Matched</span>
+                      <span className="text-sm font-mono text-[#4E5E72]">{result.dimensions_matched}</span>
                     </div>
                   )}
                 </div>
@@ -230,7 +230,7 @@ export default function RoleFitCompute() {
           {result.dimension_fits && Object.keys(result.dimension_fits).length > 0 && (
             <Card className="bg-transparent border-[#E3E8EC]">
               <CardHeader className="border-b border-[#E3E8EC]">
-                <CardTitle className="text-[#2C3E50] text-base">Per-Dimension Fit</CardTitle>
+                <CardTitle className="text-[#1A2332] text-base">Per-Dimension Fit</CardTitle>
               </CardHeader>
               <CardContent className="pt-6 space-y-4">
                 {Object.entries(result.dimension_fits).map(([dim, data]) => {
@@ -243,10 +243,10 @@ export default function RoleFitCompute() {
 
           {/* Raw Response */}
           <details className="group">
-            <summary className="cursor-pointer text-xs text-[#B9C6D0] hover:text-[#9DAEBB] transition-colors">
+            <summary className="cursor-pointer text-xs text-[#7A8A9A] hover:text-[#637486] transition-colors">
               Show raw response
             </summary>
-            <pre className="mt-3 rounded-lg bg-transparent border border-[#E3E8EC] p-4 text-xs text-[#9DAEBB] overflow-auto max-h-64 font-mono">
+            <pre className="mt-3 rounded-lg bg-transparent border border-[#E3E8EC] p-4 text-xs text-[#637486] overflow-auto max-h-64 font-mono">
               {JSON.stringify(result, null, 2)}
             </pre>
           </details>

@@ -122,7 +122,7 @@ export default function ItemExplorer() {
         <CardContent className="pt-6">
           <div className="flex flex-wrap gap-4 items-end">
             <div className="w-64">
-              <label className="text-sm font-medium mb-1 block text-[#7A8B9A]">
+              <label className="text-sm font-medium mb-1 block text-[#4E5E72]">
                 Item Bank
               </label>
               <Select value={selectedBank} onValueChange={setSelectedBank}>
@@ -140,7 +140,7 @@ export default function ItemExplorer() {
             </div>
 
             <div className="w-36">
-              <label className="text-sm font-medium mb-1 block text-[#7A8B9A]">Domain</label>
+              <label className="text-sm font-medium mb-1 block text-[#4E5E72]">Domain</label>
               <Select value={domain} onValueChange={setDomain}>
                 <SelectTrigger className="bg-transparent border-[#E3E8EC]">
                   <SelectValue placeholder="All" />
@@ -156,7 +156,7 @@ export default function ItemExplorer() {
             </div>
 
             <div className="w-36">
-              <label className="text-sm font-medium mb-1 block text-[#7A8B9A]">
+              <label className="text-sm font-medium mb-1 block text-[#4E5E72]">
                 Bank State
               </label>
               <Select value={bankState} onValueChange={setBankState}>
@@ -174,7 +174,7 @@ export default function ItemExplorer() {
             </div>
 
             <div className="w-36">
-              <label className="text-sm font-medium mb-1 block text-[#7A8B9A]">
+              <label className="text-sm font-medium mb-1 block text-[#4E5E72]">
                 Use Status
               </label>
               <Select value={useStatus} onValueChange={setUseStatus}>
@@ -191,7 +191,7 @@ export default function ItemExplorer() {
               </Select>
             </div>
 
-            <Button variant="outline" size="sm" onClick={clearFilters} className="border-white/[0.1] text-[#7A8B9A] hover:text-[#2C3E50] hover:bg-transparent">
+            <Button variant="outline" size="sm" onClick={clearFilters} className="border-white/[0.1] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent">
               Clear Filters
             </Button>
           </div>
@@ -211,7 +211,7 @@ export default function ItemExplorer() {
       {selectedBank && (
         <Card className="bg-transparent border-[#E3E8EC]">
           <CardHeader>
-            <CardTitle className="text-[#2C3E50]">
+            <CardTitle className="text-[#1A2332]">
               Items {items.length > 0 && `(${items.length} loaded)`}
             </CardTitle>
           </CardHeader>
@@ -226,33 +226,33 @@ export default function ItemExplorer() {
                   <Table>
                     <TableHeader>
                       <TableRow className="border-[#E3E8EC] hover:bg-transparent">
-                        <TableHead className="w-32 text-[#7A8B9A]">Code</TableHead>
-                        <TableHead className="w-16 text-[#7A8B9A]">Domain</TableHead>
-                        <TableHead className="text-[#7A8B9A]">Dimension</TableHead>
-                        <TableHead className="text-[#7A8B9A]">Method</TableHead>
-                        <TableHead className="min-w-[200px] text-[#7A8B9A]">
+                        <TableHead className="w-32 text-[#4E5E72]">Code</TableHead>
+                        <TableHead className="w-16 text-[#4E5E72]">Domain</TableHead>
+                        <TableHead className="text-[#4E5E72]">Dimension</TableHead>
+                        <TableHead className="text-[#4E5E72]">Method</TableHead>
+                        <TableHead className="min-w-[200px] text-[#4E5E72]">
                           Item Text
                         </TableHead>
-                        <TableHead className="w-16 text-[#7A8B9A]">Rev</TableHead>
-                        <TableHead className="w-28 text-[#7A8B9A]">State</TableHead>
-                        <TableHead className="w-28 text-[#7A8B9A]">Review</TableHead>
+                        <TableHead className="w-16 text-[#4E5E72]">Rev</TableHead>
+                        <TableHead className="w-28 text-[#4E5E72]">State</TableHead>
+                        <TableHead className="w-28 text-[#4E5E72]">Review</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {items.map((item, idx) => (
                         <TableRow key={item.id || idx} className="border-[#E3E8EC] hover:bg-purple-500/10 transition-colors">
-                          <TableCell className="font-mono text-xs text-[#455A6C]">
+                          <TableCell className="font-mono text-xs text-[#334457]">
                             {item.item_code}
                           </TableCell>
-                          <TableCell className="text-[#455A6C]">{item.domain}</TableCell>
-                          <TableCell className="text-sm text-[#455A6C]">
+                          <TableCell className="text-[#334457]">{item.domain}</TableCell>
+                          <TableCell className="text-sm text-[#334457]">
                             {item.dimension}
                           </TableCell>
-                          <TableCell className="text-sm text-[#455A6C]">
+                          <TableCell className="text-sm text-[#334457]">
                             {item.method}
                           </TableCell>
                           <TableCell
-                            className="text-sm max-w-xs truncate text-[#7A8B9A]"
+                            className="text-sm max-w-xs truncate text-[#4E5E72]"
                             title={item.item_text}
                           >
                             {item.item_text?.length > 80
@@ -273,7 +273,7 @@ export default function ItemExplorer() {
                             {item.review_status === 'DIF' ? (
                               <Badge variant="destructive">DIF</Badge>
                             ) : (
-                              <span className="text-sm text-[#9DAEBB]">
+                              <span className="text-sm text-[#637486]">
                                 {item.review_status || '-'}
                               </span>
                             )}
@@ -290,7 +290,7 @@ export default function ItemExplorer() {
                       variant="outline"
                       onClick={() => fetchItems(true)}
                       disabled={loading}
-                      className="border-white/[0.1] text-[#7A8B9A] hover:text-[#2C3E50] hover:bg-transparent"
+                      className="border-white/[0.1] text-[#4E5E72] hover:text-[#1A2332] hover:bg-transparent"
                     >
                       {loading ? 'Loading...' : 'Load More'}
                     </Button>

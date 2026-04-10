@@ -17,11 +17,11 @@
   --nr-bg-white:     #FFFFFF;
 
   /* ---- text ---- */
-  --nr-fg:           #2C3E50;
-  --nr-fg-2:         #455A6C;
-  --nr-fg-muted:     #7A8B9A;
-  --nr-fg-faint:     #9DAEBB;
-  --nr-fg-mute2:     #B9C6D0;
+  --nr-fg:           #1A2332;
+  --nr-fg-2:         #334457;
+  --nr-fg-muted:     #4E5E72;
+  --nr-fg-faint:     #637486;
+  --nr-fg-mute2:     #7A8A9A;
 
   /* ---- brand (bright mint-teal matching reference) ---- */
   --nr-primary:      #4DD4C5;

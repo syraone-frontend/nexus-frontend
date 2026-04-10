@@ -42,8 +42,8 @@ function AudienceCheckbox({ option, checked, onChange }) {
       <input type="checkbox" className="mt-0.5 size-4 accent-[#2DB4A5]"
         checked={checked} onChange={(e) => onChange(option.id, e.target.checked)} />
       <div>
-        <p className="text-sm font-medium text-[#2C3E50]">{option.label}</p>
-        <p className="text-xs text-[#9DAEBB]">{option.description}</p>
+        <p className="text-sm font-medium text-[#1A2332]">{option.label}</p>
+        <p className="text-xs text-[#637486]">{option.description}</p>
       </div>
     </label>
   );
@@ -109,8 +109,8 @@ function CandidateReports() {
                 </svg>
               </div>
               <div>
-                <p className="text-sm font-medium text-[#2C3E50]">{sessionsWaiting.length} assessment{sessionsWaiting.length > 1 ? 's' : ''} completed — report pending</p>
-                <p className="text-xs text-[#9DAEBB]">Your report will be available once scoring is complete. Check back soon.</p>
+                <p className="text-sm font-medium text-[#1A2332]">{sessionsWaiting.length} assessment{sessionsWaiting.length > 1 ? 's' : ''} completed — report pending</p>
+                <p className="text-xs text-[#637486]">Your report will be available once scoring is complete. Check back soon.</p>
               </div>
             </div>
           </CardContent>
@@ -133,8 +133,8 @@ function CandidateReports() {
                         </svg>
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-[#2C3E50]">Assessment Report</p>
-                        <p className="text-xs text-[#9DAEBB]">
+                        <p className="text-sm font-medium text-[#1A2332]">Assessment Report</p>
+                        <p className="text-xs text-[#637486]">
                           {session.use_case === 'developmental' ? 'Developmental Feedback' : 'Selection Support'}
                           {' · '}
                           {session.completed_at ? new Date(session.completed_at).toLocaleDateString() : ''}
@@ -298,10 +298,10 @@ function AdminReports() {
                     <TableBody>
                       {reports.map(r => (
                         <TableRow key={r.id} className="cursor-pointer hover:bg-transparent" onClick={() => handleView(r)}>
-                          <TableCell className="pl-5 font-mono text-xs text-[#9DAEBB]">{r.id?.slice(0, 8)}</TableCell>
-                          <TableCell className="text-xs capitalize text-[#7A8B9A]">{r.audience_type}</TableCell>
+                          <TableCell className="pl-5 font-mono text-xs text-[#637486]">{r.id?.slice(0, 8)}</TableCell>
+                          <TableCell className="text-xs capitalize text-[#4E5E72]">{r.audience_type}</TableCell>
                           <TableCell><ValidityBadge state={r.validity_state} /></TableCell>
-                          <TableCell className="text-xs text-[#9DAEBB]">{r.generated_at ? new Date(r.generated_at).toLocaleString() : '—'}</TableCell>
+                          <TableCell className="text-xs text-[#637486]">{r.generated_at ? new Date(r.generated_at).toLocaleString() : '—'}</TableCell>
                           <TableCell className="pr-5 text-right">
                             <Button size="sm" variant="outline" onClick={e => { e.stopPropagation(); handleView(r); }}>View</Button>
                           </TableCell>
@@ -311,7 +311,7 @@ function AdminReports() {
                   </Table>
                 </CardContent>
               ) : (
-                <CardContent className="py-10 text-center text-sm text-[#9DAEBB]">No reports found for this session.</CardContent>
+                <CardContent className="py-10 text-center text-sm text-[#637486]">No reports found for this session.</CardContent>
               )}
             </Card>
           )}
