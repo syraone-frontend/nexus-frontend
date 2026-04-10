@@ -82,10 +82,24 @@ function AnimatedCounter({ target, duration = 1000, prefix = '', suffix = '' }) 
 function DarkTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-[var(--surface-base)]/95 border border-[var(--divider)] rounded-xl px-4 py-3 shadow-2xl backdrop-blur-xl">
-      <p className="text-xs text-[var(--text-faint)] mb-1">{label}</p>
+    <div
+      style={{
+        background: 'var(--surface-raised, var(--nr-bg))',
+        border: '1px solid var(--divider)',
+        borderRadius: 12,
+        padding: '12px 16px',
+        boxShadow: 'var(--nr-raised)',
+        backdropFilter: 'blur(8px)',
+        WebkitBackdropFilter: 'blur(8px)',
+      }}
+    >
+      <p className="text-xs mb-1" style={{ color: 'var(--text-faint)' }}>{label}</p>
       {payload.map((p, i) => (
-        <p key={i} className="text-sm font-bold" style={{ color: p.color || '#2DB4A5', fontFamily: 'var(--font-mono)' }}>
+        <p
+          key={i}
+          className="text-sm font-bold"
+          style={{ color: p.color || 'var(--primary)', fontFamily: 'var(--font-mono)' }}
+        >
           {p.value}
         </p>
       ))}
@@ -383,6 +397,7 @@ export default function Dashboard() {
   const [blueprints, setBlueprints] = useState(null);
   const [systemHealth, setSystemHealth] = useState(null);
   const [platform, setPlatform] = useState(null);
+  const [pipelineStatus, setPipelineStatus] = useState(null);
   const [loading, setLoading] = useState(true);
 
   const isAdmin = user?.role === 'admin' || user?.role === 'analytics';
@@ -403,6 +418,7 @@ export default function Dashboard() {
         api.get('/analytics/items/stats').then(r => setItemStats(r.data)).catch(() => {}),
         api.get('/blueprints').then(r => setBlueprints(r.data)).catch(() => {}),
         api.get('/analytics/platform-intelligence').then(r => setPlatform(r.data)).catch(() => {}),
+        api.get('/analytics/pipeline-status').then(r => setPipelineStatus(r.data)).catch(() => {}),
         fetch('http://localhost:8000/health').then(r => {
           setSystemHealth(r.ok ? 'ok' : 'error');
         }).catch(() => setSystemHealth('error')),
@@ -1018,23 +1034,62 @@ export default function Dashboard() {
           <div className="w-1 h-5 rounded-full bg-gradient-to-b from-[#2DB4A5] to-transparent" />
           <h2 className="text-sm text-[#2DB4A5] uppercase tracking-[0.2em]">Scoring Pipeline</h2>
           <div className="flex-1 h-px bg-gradient-to-r from-white/[0.06] to-transparent" />
-          <span className="text-xs text-[#2DB4A5] font-mono">9/9 ACTIVE</span>
+          <span className="text-xs text-[#2DB4A5] font-mono">
+            {pipelineStatus
+              ? `${pipelineStatus.totals.completed}/${pipelineStatus.totals.scoring_runs} COMPLETE`
+              : 'LOADING'}
+          </span>
         </div>
 
-        <div className="flex items-center justify-between relative">
-          <div className="absolute top-1/2 left-4 right-4 h-px bg-gradient-to-r from-[#2DB4A5]/20 via-[#1A968A]/20 to-[#2DB4A5]/20" />
+        <div className="flex items-start justify-between relative">
+          <div className="absolute top-[6px] left-4 right-4 h-px bg-gradient-to-r from-[#2DB4A5]/20 via-[#1A968A]/20 to-[#2DB4A5]/20" />
 
-          {pipelineStages.map((stage, i) => (
-            <div key={i} className="relative flex flex-col items-center gap-2 z-10">
-              <div className={`w-3 h-3 rounded-full ${
-                stage.status === 'active'
-                  ? 'bg-[#2DB4A5] shadow-[0_0_8px_rgba(45,180,165,0.5)]'
-                  : 'bg-[#1A968A] shadow-[0_0_8px_rgba(26,150,138,0.5)]'
-              }`} />
-              <span className="text-xs text-[var(--text-faint)] whitespace-nowrap">{stage.name}</span>
-            </div>
-          ))}
+          {(pipelineStatus?.stages || pipelineStages).map((stage, i) => {
+            const isReal = Boolean(pipelineStatus?.stages);
+            const statusColor =
+              stage.status === 'active'
+                ? '#2DB4A5'
+                : stage.status === 'partial'
+                ? '#F5B544'
+                : stage.status === 'error'
+                ? '#C94D49'
+                : '#637486';
+            return (
+              <div key={i} className="relative flex flex-col items-center gap-2 z-10" style={{ minWidth: 70 }}>
+                <div
+                  className="w-3 h-3 rounded-full"
+                  style={{
+                    background: statusColor,
+                    boxShadow: `0 0 8px ${statusColor}80`,
+                  }}
+                />
+                <span className="text-[10px] text-[var(--text-faint)] text-center leading-tight">{stage.name}</span>
+                {isReal && (
+                  <span
+                    className="text-[13px] font-bold font-mono"
+                    style={{ color: statusColor, fontVariantNumeric: 'tabular-nums' }}
+                  >
+                    {stage.count}
+                  </span>
+                )}
+              </div>
+            );
+          })}
         </div>
+
+        {pipelineStatus && (
+          <div
+            className="mt-4 pt-4 flex items-center justify-between text-[11px]"
+            style={{ borderTop: '1px solid var(--divider)' }}
+          >
+            <span style={{ color: 'var(--text-faint)' }}>
+              Last 24h: <strong style={{ color: 'var(--text-primary)' }}>{pipelineStatus.totals.runs_last_24h}</strong> runs
+            </span>
+            <span style={{ color: 'var(--text-faint)' }}>
+              Error rate: <strong style={{ color: pipelineStatus.totals.error_rate_pct < 5 ? '#2DA87B' : pipelineStatus.totals.error_rate_pct < 15 ? '#D29333' : '#C94D49' }}>{pipelineStatus.totals.error_rate_pct}%</strong>
+            </span>
+          </div>
+        )}
       </div>
 
       {/* ── Assessment Bank Overview ── */}
@@ -1106,21 +1161,40 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* ── System Health Grid ── */}
+      {/* ── System Health Grid (real data from /pipeline-status) ── */}
       <div className="animate-fade-in" style={{ animationDelay: '1500ms' }}>
         <SectionHeader>System Health</SectionHeader>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {systemHealthItems.map((sys) => (
-            <div key={sys.name} className="glass-card p-4 flex items-center gap-3">
-              <div className="w-2.5 h-2.5 rounded-full animate-glow-pulse"
-                   style={{color: sys.color, backgroundColor: sys.color}} />
-              <div className="flex-1">
-                <p className="text-sm font-medium text-[var(--text-muted)]">{sys.name}</p>
-                <p className="text-xs text-[var(--text-faint)]">{sys.note || sys.status}</p>
+          {(pipelineStatus?.health || systemHealthItems).map((sys) => {
+            const accentColor =
+              sys.accent === 'green' || sys.status === 'ok'
+                ? '#2DA87B'
+                : sys.accent === 'amber' || sys.status === 'warning'
+                ? '#D29333'
+                : sys.accent === 'red' || sys.status === 'error'
+                ? '#C94D49'
+                : sys.accent === 'teal'
+                ? '#2DB4A5'
+                : sys.color || '#637486';
+            return (
+              <div key={sys.name} className="glass-card p-4 flex items-center gap-3">
+                <div
+                  className="w-2.5 h-2.5 rounded-full animate-glow-pulse"
+                  style={{ color: accentColor, backgroundColor: accentColor }}
+                />
+                <div className="flex-1">
+                  <p className="text-sm font-medium text-[var(--text-primary)]">{sys.name}</p>
+                  <p className="text-xs text-[var(--text-faint)]">{sys.label || sys.note || sys.status}</p>
+                </div>
+                <span
+                  className="text-xs font-mono uppercase"
+                  style={{ color: accentColor, letterSpacing: '0.08em', fontWeight: 600 }}
+                >
+                  {sys.status?.toUpperCase() || 'OK'}
+                </span>
               </div>
-              <span className="text-xs font-mono text-[var(--text-mute2)]">{sys.status}</span>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 

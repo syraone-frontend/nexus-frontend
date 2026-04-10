@@ -1077,3 +1077,119 @@
   color: var(--nr-low);
   border: none;
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   DARK MODE — scoped to .nexus-report
+   Flipped via html.dark (same toggle as the rest of the app)
+   ════════════════════════════════════════════════════════════════════ */
+
+html.dark .nexus-report {
+  color-scheme: dark;
+
+  /* surfaces — deeper than the global app dark to feel like a document */
+  --nr-bg:           #0F131B;
+  --nr-bg-raised:    #161B25;
+  --nr-bg-sunken:    #0A0D13;
+  --nr-bg-alt:       #161B25;
+  --nr-bg-white:     #1A1F2B;
+
+  /* text */
+  --nr-fg:           #F1F5F9;
+  --nr-fg-2:         #C4CDD9;
+  --nr-fg-muted:     #8B96A5;
+  --nr-fg-faint:     #6A7685;
+  --nr-fg-mute2:     #4A5463;
+
+  /* brand — brighter teal for dark canvas */
+  --nr-primary:      #5DE0D1;
+  --nr-primary-dark: #4DD4C5;
+  --nr-primary-deep: #7AE1D7;
+  --nr-primary-soft: rgba(77, 212, 197, 0.12);
+
+  /* score bands — shifted for dark bg legibility */
+  --nr-high:         #4ED39C;
+  --nr-high-bg:      rgba(78, 211, 156, 0.1);
+  --nr-moderate:     #FFC857;
+  --nr-moderate-bg:  rgba(255, 200, 87, 0.1);
+  --nr-low:          #FF7B7B;
+  --nr-low-bg:       rgba(255, 123, 123, 0.1);
+  --nr-caution:      #FFB155;
+  --nr-caution-bg:   rgba(255, 177, 85, 0.1);
+
+  /* borders — subtle light strokes on dark */
+  --nr-border:       rgba(255, 255, 255, 0.08);
+  --nr-border-soft:  rgba(255, 255, 255, 0.04);
+  --nr-hairline:     rgba(255, 255, 255, 0.15);
+
+  /* neumorphic shadow compositions — dark recipe */
+  --nr-sh-light:     255, 255, 255;
+  --nr-sh-dark:      0, 0, 0;
+
+  --nr-raised-xs:
+    -2px -2px 4px rgba(255, 255, 255, 0.03),
+    2px 2px 4px rgba(0, 0, 0, 0.5);
+  --nr-raised-sm:
+    -3px -3px 6px rgba(255, 255, 255, 0.035),
+    3px 3px 6px rgba(0, 0, 0, 0.55);
+  --nr-raised:
+    -6px -6px 14px rgba(255, 255, 255, 0.04),
+    6px 6px 14px rgba(0, 0, 0, 0.6);
+  --nr-raised-lg:
+    -10px -10px 24px rgba(255, 255, 255, 0.045),
+    10px 10px 24px rgba(0, 0, 0, 0.65);
+  --nr-pressed-sm:
+    inset -2px -2px 5px rgba(255, 255, 255, 0.025),
+    inset 2px 2px 5px rgba(0, 0, 0, 0.5);
+  --nr-pressed:
+    inset -4px -4px 8px rgba(255, 255, 255, 0.03),
+    inset 4px 4px 8px rgba(0, 0, 0, 0.55);
+  --nr-pressed-deep:
+    inset -6px -6px 12px rgba(255, 255, 255, 0.035),
+    inset 6px 6px 12px rgba(0, 0, 0, 0.6);
+
+  /* shadcn tokens scoped to this subtree */
+  --background:         #0F131B;
+  --foreground:         #F1F5F9;
+  --card:               #161B25;
+  --card-foreground:    #F1F5F9;
+  --popover:            #161B25;
+  --popover-foreground: #F1F5F9;
+  --primary:            #4DD4C5;
+  --primary-foreground: #0A0D13;
+  --secondary:          #0F131B;
+  --secondary-foreground: #F1F5F9;
+  --muted:              #1A1F2B;
+  --muted-foreground:   #8B96A5;
+  --accent:             #1A3836;
+  --accent-foreground:  #7AE1D7;
+  --destructive:        #FF7B7B;
+  --border:             rgba(255, 255, 255, 0.08);
+  --input:              #1A1F2B;
+  --ring:               #4DD4C5;
+
+  background: var(--nr-bg);
+  color: var(--nr-fg);
+}
+
+/* Kill the light radial glow in dark mode — use a subtle teal haze instead */
+html.dark .nexus-report::before {
+  background:
+    radial-gradient(ellipse 60% 50% at 15% 10%, rgba(77, 212, 197, 0.06), transparent 60%),
+    radial-gradient(ellipse 50% 40% at 90% 95%, rgba(77, 212, 197, 0.04), transparent 60%);
+}
+
+/* Dark hero gradient */
+html.dark .nexus-report .nr-hero {
+  background: linear-gradient(135deg, #161B25 0%, #1A2836 50%, #161B25 100%);
+}
+html.dark .nexus-report .nr-hero::before {
+  background: radial-gradient(circle, rgba(77, 212, 197, 0.15), transparent 65%);
+}
+html.dark .nexus-report .nr-hero::after {
+  background: radial-gradient(circle, rgba(244, 146, 34, 0.08), transparent 65%);
+}
+
+/* Scrollbar dark */
+html.dark .nexus-report ::-webkit-scrollbar-thumb {
+  background: var(--nr-bg-raised);
+}

@@ -35,6 +35,7 @@ const UserManagement = lazy(() => import('@/pages/Admin/UserManagement/UserManag
 const AssessmentAgent = lazy(() => import('@/pages/Admin/AssessmentAgent/AssessmentAgent'));
 const Settings = lazy(() => import('@/pages/Settings/Settings'));
 const Profile = lazy(() => import('@/pages/Profile/Profile'));
+const AICoach = lazy(() => import('@/pages/Coach/AICoach'));
 
 export default function AppRoutes() {
   return (
@@ -81,6 +82,7 @@ export default function AppRoutes() {
             <Route path="/admin/users" element={<UserManagement />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/coach" element={<AICoach />} />
             <Route path="/role-fit/:sessionId/:blueprintId" element={<RoleFitSection />} />
           </Route>
 

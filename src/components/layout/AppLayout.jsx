@@ -42,8 +42,9 @@ const ADMIN_NAV = [
     ],
   },
   { type: 'link', label: 'Reports', path: '/reports', code: '05' },
-  { type: 'link', label: 'Analytics', path: '/admin/analytics', code: '06' },
-  { type: 'link', label: 'Users', path: '/admin/users', code: '07' },
+  { type: 'link', label: 'AI Coach', path: '/coach', code: '06' },
+  { type: 'link', label: 'Analytics', path: '/admin/analytics', code: '07' },
+  { type: 'link', label: 'Users', path: '/admin/users', code: '08' },
 ];
 
 const ADMIN_BOTTOM = [
