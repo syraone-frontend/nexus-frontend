@@ -11,6 +11,83 @@ import LoadingSpinner from '@/components/common/LoadingSpinner';
 const GOLD = '#2DB4A5';
 const CARD_BG = 'var(--surface-base)';
 
+const DOMAIN_LABELS = {
+  D1: 'Character & Work Style',
+  D2: 'Thinking & Problem Solving',
+  D3: 'Drivers & Motivation',
+  D4: 'Emotional Intelligence',
+  D5: 'Workplace Effectiveness',
+};
+
+function PdfDropdown({ reportId, onDownload }) {
+  const [open, setOpen] = useState(false);
+  const [domains, setDomains] = useState(null);
+
+  useEffect(() => {
+    if (open && domains === null) {
+      api.get(`/reports/${reportId}/pdf/domains`)
+        .then(r => setDomains(r.data?.domains || []))
+        .catch(() => setDomains([]));
+    }
+  }, [open, reportId, domains]);
+
+  return (
+    <div style={{ position: 'relative', display: 'inline-block' }}>
+      <Button size="sm" variant="outline"
+        className="text-xs border-[#2DB4A5]/20 hover:bg-[#2DB4A5]/10"
+        style={{ color: GOLD }}
+        onClick={() => setOpen(!open)}>
+        PDF ▾
+      </Button>
+      {open && (
+        <div
+          onMouseLeave={() => setOpen(false)}
+          style={{
+            position: 'absolute', right: 0, top: 'calc(100% + 4px)',
+            minWidth: 220, background: 'var(--surface-card, #1a1c24)',
+            border: '1px solid var(--divider, rgba(255,255,255,0.1))',
+            boxShadow: '0 12px 32px rgba(0,0,0,0.4)',
+            zIndex: 50, padding: '4px 0',
+            animation: 'fadeIn .15s ease-out',
+          }}>
+          <button onClick={() => { onDownload(reportId); setOpen(false); }}
+            style={{
+              display: 'block', width: '100%', padding: '8px 14px', textAlign: 'left',
+              background: 'none', border: 'none', color: GOLD, fontSize: 12,
+              fontWeight: 600, cursor: 'pointer',
+            }}
+            onMouseOver={e => e.target.style.background = 'rgba(45,180,165,0.1)'}
+            onMouseOut={e => e.target.style.background = 'none'}>
+            Full Report
+          </button>
+          <div style={{ height: 1, background: 'var(--divider, rgba(255,255,255,0.08))', margin: '2px 0' }} />
+          <div style={{ padding: '4px 14px 2px', fontSize: 9, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-faint, #555)' }}>
+            Per Domain
+          </div>
+          {domains === null ? (
+            <div style={{ padding: '6px 14px', fontSize: 11, color: 'var(--text-faint, #555)' }}>Loading...</div>
+          ) : domains.length === 0 ? (
+            <div style={{ padding: '6px 14px', fontSize: 11, color: 'var(--text-faint, #555)' }}>No domains</div>
+          ) : domains.map(d => (
+            <button key={d.id} onClick={() => { onDownload(reportId, d.id); setOpen(false); }}
+              style={{
+                display: 'flex', gap: 8, alignItems: 'center', width: '100%',
+                padding: '7px 14px', background: 'none', border: 'none',
+                color: 'var(--text-primary, #eee)', fontSize: 12, cursor: 'pointer',
+                textAlign: 'left',
+              }}
+              onMouseOver={e => e.target.style.background = 'rgba(45,180,165,0.1)'}
+              onMouseOut={e => e.target.style.background = 'none'}>
+              <span style={{ color: GOLD, fontWeight: 600, minWidth: 26 }}>{d.id}</span>
+              {d.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 const STATUS_STYLES = {
   completed: { bg: 'bg-emerald-400/10', text: 'text-emerald-400', border: 'border-emerald-400/20', dot: 'bg-emerald-400' },
   in_progress: { bg: 'bg-amber-400/10', text: 'text-amber-400', border: 'border-amber-400/20', dot: 'bg-amber-400' },
@@ -122,13 +199,15 @@ export default function AssessmentManagement() {
     setGeneratingReport(null);
   }
 
-  async function handleDownloadPdf(reportId) {
+  async function handleDownloadPdf(reportId, domain) {
     try {
-      const resp = await api.get(`/reports/${reportId}/pdf`, { responseType: 'blob' });
+      const qs = domain ? `?domain=${domain}` : '';
+      const resp = await api.get(`/reports/${reportId}/pdf${qs}`, { responseType: 'blob' });
       const url = window.URL.createObjectURL(new Blob([resp.data]));
       const a = document.createElement('a');
       a.href = url;
-      a.download = `nexus-report-${reportId.slice(0, 8)}.pdf`;
+      const domSlug = domain ? `-${domain}` : '';
+      a.download = `nexus-report${domSlug}-${reportId.slice(0, 8)}.pdf`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -342,12 +421,7 @@ export default function AssessmentManagement() {
                                 onClick={() => navigate(`/reports/${session.id}/${report.audience_type}`)}>
                                 View
                               </Button>
-                              <Button size="sm" variant="outline"
-                                className="text-xs border-[#2DB4A5]/20 hover:bg-[#2DB4A5]/10"
-                                style={{ color: GOLD }}
-                                onClick={() => handleDownloadPdf(report.id)}>
-                                PDF
-                              </Button>
+                              <PdfDropdown reportId={report.id} onDownload={handleDownloadPdf} />
                             </div>
                           </div>
                         ))}
