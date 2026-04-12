@@ -9,24 +9,21 @@ import { useAuth } from '@/hooks/useAuth';
 // Eager: critical for first paint (login page is the usual entry)
 import Login from '@/pages/Login/Login';
 
+const PreLogin = lazy(() => import('@/pages/PreLogin/PreLogin'));
+
 /**
  * Root gate.
  *
- * Anonymous visitor → bounce to /landing.html (the cinematic Phase 1 mockup
- *   served from frontend/public/). Whole-page navigation, not React, so the
- *   landing's GSAP scroll experience runs in its own document.
+ * Anonymous visitor → renders the Spline 3D pre-login page (React-native,
+ *   no full-page redirect). The static GSAP landing at /landing.html is
+ *   still accessible via the "Explore the method" link.
  *
  * Authenticated user → /dashboard.
  */
 function RootGate() {
   const { isAuthenticated } = useAuth();
-  useEffect(() => {
-    if (!isAuthenticated) {
-      window.location.replace('/landing.html');
-    }
-  }, [isAuthenticated]);
-  if (!isAuthenticated) return null;
-  return <Navigate to="/dashboard" replace />;
+  if (isAuthenticated) return <Navigate to="/dashboard" replace />;
+  return <PreLogin />;
 }
 
 // Lazy: everything else — split per route to shrink the main bundle
