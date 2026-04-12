@@ -320,8 +320,38 @@ body::before {
     from { opacity: 0; transform: translateY(12px); }
     to   { opacity: 1; transform: translateY(0); }
 }
+/*
+ * Scroll-triggered reveal.
+ *
+ * `.animate-fade-in` elements start invisible + translated down 40px.
+ * `useScrollReveal` (src/hooks/useScrollReveal.js) sets data-in-view="true"
+ * via IntersectionObserver when the element enters the viewport, which
+ * triggers the transition into the visible state. Because IDs/classes of
+ * framework-adjacent utilities may try to set opacity:1 or transform:none,
+ * we use !important on the hidden state so the base invariant holds.
+ */
 .animate-fade-in {
+    opacity: 0 !important;
+    transform: translateY(40px) !important;
+    transition:
+      opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    will-change: opacity, transform;
+}
+.animate-fade-in[data-in-view="true"] {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+}
+/* Keep legacy keyframe callers (if any) working */
+.animate-fade-in-legacy {
     animation: fadeSlideIn 0.5s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+    .animate-fade-in {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
 }
 /* Keep the floating hover animation from nuking opacity by re-asserting it */
 .hover-float:hover {
@@ -388,11 +418,90 @@ body::before {
     border: none;
     border-radius: var(--radius);
     box-shadow: var(--nr-raised);
-    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    transition:
+      transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.4s ease,
+      background-color 0.4s ease;
+    position: relative;
+    overflow: hidden;
+}
+/* Diagonal sheen that sweeps across the card on hover */
+.glass-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -60%;
+    width: 45%; height: 100%;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent,
+      rgba(45, 180, 165, 0.08) 40%,
+      rgba(255, 255, 255, 0.12) 50%,
+      rgba(45, 180, 165, 0.08) 60%,
+      transparent);
+    transform: translateX(0) skewX(-18deg);
+    transition: transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1);
+    z-index: 0;
+    mix-blend-mode: screen;
+    opacity: 0;
+}
+.glass-card:hover::before {
+    opacity: 1;
+    transform: translateX(240%) skewX(-18deg);
 }
 .glass-card:hover {
-    box-shadow: var(--nr-raised-lg);
-    transform: translateY(-1px);
+    box-shadow:
+      var(--nr-raised-lg),
+      0 0 0 1px rgba(45, 180, 165, 0.18),
+      0 20px 48px -20px rgba(45, 180, 165, 0.35);
+    transform: translateY(-3px);
+}
+/* Keep the card content above the sheen */
+.glass-card > * { position: relative; z-index: 1; }
+
+/* ── Stat-tile: magnetic lift + accent glow on hover ── */
+.stat-tile {
+    transition:
+      transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.4s ease;
+    will-change: transform;
+}
+.stat-tile:hover {
+    transform: translateY(-4px) scale(1.01);
+    box-shadow:
+      0 0 0 1px rgba(45, 180, 165, 0.25),
+      0 20px 50px -18px rgba(45, 180, 165, 0.4),
+      0 8px 24px -8px rgba(0, 0, 0, 0.25);
+}
+.stat-tile:active {
+    transform: translateY(-2px) scale(0.995);
+    transition-duration: 0.15s;
+}
+.stat-tile p.text-4xl {
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    transform-origin: left center;
+}
+.stat-tile:hover p.text-4xl {
+    transform: scale(1.03);
+}
+/* The left accent bar grows taller on hover */
+.stat-tile > div:first-child {
+    transition:
+      width 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.4s ease;
+    opacity: 0.7;
+}
+.stat-tile:hover > div:first-child {
+    width: 5px !important;
+    opacity: 1;
+}
+
+/* Reduced motion override */
+@media (prefers-reduced-motion: reduce) {
+    .glass-card, .stat-tile, .glass-card::before { transition: none !important; animation: none !important; }
+    .glass-card:hover, .stat-tile:hover { transform: none !important; }
 }
 
 /* Pressed card — inset / sunken surface (data zones) */

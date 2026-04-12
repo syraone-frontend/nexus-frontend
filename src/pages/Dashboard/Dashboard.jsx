@@ -6,6 +6,8 @@ import {
   PieChart, Pie, Cell, BarChart, Bar,
 } from 'recharts';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
+import { ScrollReveal, StaggerGroup, StaggerItem, ScrollProgress } from '@/components/common/ScrollReveal';
+import { useScrollReveal } from '@/hooks/useScrollReveal';
 
 /* ── Pipeline Stages (static configuration) ── */
 const pipelineStages = [
@@ -454,6 +456,7 @@ function timeAgo(dateStr) {
 }
 
 export default function Dashboard() {
+  useScrollReveal(); // wire IntersectionObserver to all .animate-fade-in
   const { user } = useAuth();
   const [overview, setOverview] = useState(null);
   const [itemBank, setItemBank] = useState(null);
@@ -690,6 +693,8 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
+      <ScrollProgress color="#2DB4A5" height={2} />
+
       {/* ── Hero Header with Ambient Glow ── */}
       <div className="relative mb-8 animate-fade-in" style={{ animationDelay: '0ms' }}>
         <div className="absolute -top-20 -left-20 w-64 h-64 bg-[#2DB4A5]/[0.07] rounded-full blur-[100px] pointer-events-none" />
@@ -718,14 +723,13 @@ export default function Dashboard() {
       {loading && <LoadingSpinner text="Loading dashboard data..." />}
 
       {/* ── Stat Cards with Left Accent ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" gap={0.09}>
         {stats.map((stat, i) => {
           const accent = STAT_ACCENTS[i];
           return (
-            <div
+            <StaggerItem
               key={stat.label}
-              className="bg-[var(--surface-base)] border border-[var(--divider)] rounded-lg p-6 group cursor-default animate-fade-in relative hover:border-[#2DB4A5]/20 hover:bg-[var(--surface-base)]/80"
-              style={{ animationDelay: `${(i + 1) * 80}ms` }}
+              className="stat-tile bg-[var(--surface-base)] border border-[var(--divider)] rounded-lg p-6 group cursor-default relative hover:border-[#2DB4A5]/30 hover:bg-[var(--surface-base)]/90"
             >
               <div className="absolute left-0 top-0 bottom-0 w-[3px] rounded-r-full"
                    style={{background: `linear-gradient(180deg, ${accent.color1}, transparent)`}} />
@@ -741,10 +745,10 @@ export default function Dashboard() {
                   {stat.icon}
                 </div>
               </div>
-            </div>
+            </StaggerItem>
           );
         })}
-      </div>
+      </StaggerGroup>
 
       {/* ══════════════════════════════════════════════════════════════════
            PLATFORM INTELLIGENCE ANALYTICS (new sections)
@@ -943,8 +947,8 @@ export default function Dashboard() {
                   <stop offset="100%" stopColor="#2DB4A5" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <XAxis dataKey="day" tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <XAxis dataKey="day" tick={{ fill: 'var(--text-faint)', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fill: 'var(--text-faint)', fontSize: 11 }} axisLine={false} tickLine={false} />
               <Tooltip content={<DarkTooltip />} />
               <Area type="monotone" dataKey="sessions" stroke="#2DB4A5" strokeWidth={2} fill="url(#colorSessions)" />
             </AreaChart>
@@ -1173,8 +1177,8 @@ export default function Dashboard() {
                     <stop offset="100%" stopColor="#4DD4C5" stopOpacity={0.9} />
                   </linearGradient>
                 </defs>
-                <XAxis type="number" tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis dataKey="method" type="category" tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 11 }} axisLine={false} tickLine={false} width={90} />
+                <XAxis type="number" tick={{ fill: 'var(--text-faint)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis dataKey="method" type="category" tick={{ fill: 'var(--text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} width={90} />
                 <Tooltip content={<DarkTooltip />} />
                 <Bar dataKey="count" fill="url(#barGradientCyan)" radius={[0, 6, 6, 0]} barSize={18} />
               </BarChart>
@@ -1193,8 +1197,8 @@ export default function Dashboard() {
                     <stop offset="100%" stopColor="#2DB4A5" stopOpacity={0.9} />
                   </linearGradient>
                 </defs>
-                <XAxis type="number" tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis dataKey="state" type="category" tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 11 }} axisLine={false} tickLine={false} width={90} />
+                <XAxis type="number" tick={{ fill: 'var(--text-faint)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis dataKey="state" type="category" tick={{ fill: 'var(--text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} width={90} />
                 <Tooltip content={<DarkTooltip />} />
                 <Bar dataKey="count" fill="url(#barGradientViolet)" radius={[0, 6, 6, 0]} barSize={18} />
               </BarChart>

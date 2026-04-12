@@ -1,428 +1,435 @@
-/**
- * PreLogin — Spline 3D cinematic landing.
- *
- * Full-viewport dark page with a 3D interactive scene on the right
- * and the Nexus brand + CTA on the left. Mouse-following spotlight.
- * Replaces the static GSAP landing.html for authenticated-gate entry.
- */
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { SplineScene } from '@/components/ui/spline-scene'
 import { Spotlight } from '@/components/ui/spotlight'
+import { GlassButton, GlassFilter } from '@/components/ui/liquid-glass'
 
-const FADE_UP = {
-  initial: { opacity: 0, y: 30 },
+const FADE = (delay = 0) => ({
+  initial: { opacity: 0, y: 24 },
   animate: { opacity: 1, y: 0 },
-}
+  transition: { duration: 0.9, delay, ease: [0.16, 1, 0.3, 1] },
+})
 
 export default function PreLogin() {
   const navigate = useNavigate()
 
+  // Forward pointer moves to the Spline canvas ONLY when the cursor is
+  // outside the Spline container. Inside, Spline handles events natively
+  // (drag to rotate, scroll to zoom). A cursorInside flag tracked via
+  // enter/leave listeners on the container gates the forwarder.
+  useEffect(() => {
+    let raf = null
+    let pending = null
+    let cursorInside = false
+    const FLAG = '__nexusForwarded'
+
+    const flush = () => {
+      raf = null
+      if (!pending) return
+      const canvas = document.querySelector('.prelogin-spline canvas')
+      if (!canvas) return
+      const rect = canvas.getBoundingClientRect()
+      if (rect.width === 0 || rect.height === 0) return
+      const { x, y } = pending
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+      const mappedX = rect.left + (x / vw) * rect.width
+      const mappedY = rect.top + (y / vh) * rect.height
+      const init = {
+        clientX: mappedX, clientY: mappedY,
+        bubbles: false, cancelable: false, composed: false,
+        pointerType: 'mouse', isPrimary: true, pointerId: 1,
+      }
+      try {
+        const pe = new PointerEvent('pointermove', init)
+        pe[FLAG] = true
+        canvas.dispatchEvent(pe)
+      } catch { /* noop */ }
+    }
+
+    const onMove = (e) => {
+      if (e[FLAG] || cursorInside) return
+      pending = { x: e.clientX, y: e.clientY }
+      if (raf == null) raf = requestAnimationFrame(flush)
+    }
+
+    const splineEl = document.querySelector('.prelogin-spline')
+    const onEnter = () => { cursorInside = true }
+    const onLeave = () => { cursorInside = false }
+
+    window.addEventListener('pointermove', onMove)
+    splineEl?.addEventListener('pointerenter', onEnter)
+    splineEl?.addEventListener('pointerleave', onLeave)
+
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      splineEl?.removeEventListener('pointerenter', onEnter)
+      splineEl?.removeEventListener('pointerleave', onLeave)
+      if (raf != null) cancelAnimationFrame(raf)
+    }
+  }, [])
+
   return (
-    <div className="prelogin-root">
-      <Spotlight
-        className="-top-40 left-0 md:left-60 md:-top-20"
-        size={340}
-        springOptions={{ bounce: 0, duration: 0.6 }}
-      />
+    <div className="prelogin">
+      <GlassFilter />
+      <Spotlight className="-top-40 left-0 md:left-60 md:-top-20" fill="white" />
 
-      {/* ── Top bar ── */}
-      <header className="prelogin-topbar">
-        <div className="prelogin-brand">
-          <span className="prelogin-dot" />
-          <span className="prelogin-brand-name">Nexus</span>
-          <span className="prelogin-brand-ver">Pilot · v1.0 · 2026</span>
-        </div>
-        <nav className="prelogin-nav">
-          <a href="/landing.html" className="prelogin-nav-link">Full Overview</a>
-          <button className="prelogin-btn-signin" onClick={() => navigate('/login')}>
-            Sign in →
-          </button>
-        </nav>
-      </header>
-
-      {/* Spline 3D — fills the ENTIRE viewport as an atmospheric background */}
-      <div className="prelogin-spline-bg">
+      {/* Spline 3D — pointer-events enabled so you can drag/zoom the robot
+          when your cursor is directly over it. When the cursor is elsewhere
+          on the page, the synthetic forwarder (below) drives tracking. */}
+      <div className="prelogin-spline">
         <SplineScene
           scene="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"
           className="w-full h-full"
         />
       </div>
-      {/* Dark gradient overlay on the left so text is readable over the 3D */}
-      <div className="prelogin-overlay" />
 
-      <div className="prelogin-content">
-        <div className="prelogin-left">
-          <motion.div
-            className="prelogin-eyebrow"
-            {...FADE_UP}
-            transition={{ duration: 0.8, delay: 0.2 }}
-          >
+      {/* Gradient veil */}
+      <div className="prelogin-veil" />
+
+      {/* Decorative left accent bar */}
+      <div className="prelogin-accent-bar" />
+
+      {/* Top bar */}
+      <header className="prelogin-header">
+        <div className="prelogin-brand-group">
+          <span className="prelogin-dot" />
+          <span className="prelogin-wordmark">Nexus</span>
+          <span className="prelogin-tag">Pilot · v1.0 · 2026</span>
+        </div>
+        <nav className="prelogin-header-nav">
+          <span className="prelogin-live-badge">
+            <span className="prelogin-live-dot" />
+            Live
+          </span>
+          <a href="/landing.html" className="prelogin-link">Full overview</a>
+          <button onClick={() => navigate('/login')} className="prelogin-signin">
+            Sign in →
+          </button>
+        </nav>
+      </header>
+
+      {/* Main content */}
+      <main className="prelogin-main">
+        <div className="prelogin-content">
+          <motion.div {...FADE(0.15)} className="prelogin-eyebrow">
+            <span className="prelogin-eyebrow-line" />
             Instrument-grade psychometric assessment
           </motion.div>
 
-          <motion.h1
-            className="prelogin-headline"
-            {...FADE_UP}
-            transition={{ duration: 1.0, delay: 0.35 }}
-          >
+          <motion.h1 {...FADE(0.3)} className="prelogin-h1">
             There is a science<br />
             to who <em>you become.</em>
           </motion.h1>
 
-          <motion.p
-            className="prelogin-sub"
-            {...FADE_UP}
-            transition={{ duration: 0.9, delay: 0.55 }}
-          >
-            34 dimensions of human capability. Measured under 2PL IRT &amp; GGUM.
-            214 calibrated items. 17 intelligence engines. One instrument.
+          <motion.p {...FADE(0.5)} className="prelogin-body">
+            34 dimensions of human capability measured under 2PL IRT &amp; GGUM.
+            214 calibrated items across 17 intelligence engines.
           </motion.p>
 
-          <motion.div
-            className="prelogin-actions"
-            {...FADE_UP}
-            transition={{ duration: 0.8, delay: 0.75 }}
-          >
-            <button className="prelogin-btn-primary" onClick={() => navigate('/login')}>
-              Enter platform →
-            </button>
-            <a href="/landing.html" className="prelogin-btn-secondary">
+          {/* Tech pills */}
+          <motion.div {...FADE(0.6)} className="prelogin-pills">
+            {['2PL IRT', 'GGUM', 'CFA', 'EAP'].map(t => (
+              <span key={t} className="prelogin-pill">{t}</span>
+            ))}
+          </motion.div>
+
+          {/* CTA — liquid glass */}
+          <motion.div {...FADE(0.7)} className="prelogin-cta-row">
+            <div className="pointer-events-auto">
+              <GlassButton onClick={() => navigate('/login')} className="prelogin-glass-primary">
+                <div className="flex items-center gap-3 text-white">
+                  <span style={{
+                    fontFamily: "'IBM Plex Mono', monospace",
+                    fontSize: 11,
+                    letterSpacing: '0.18em',
+                    textTransform: 'uppercase',
+                    fontWeight: 500,
+                  }}>
+                    Enter platform
+                  </span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                  </svg>
+                </div>
+              </GlassButton>
+            </div>
+            <a href="/landing.html" className="prelogin-cta-ghost">
               Explore the method
             </a>
           </motion.div>
 
-          <motion.div
-            className="prelogin-stats"
-            {...FADE_UP}
-            transition={{ duration: 0.8, delay: 0.95 }}
-          >
-            <div className="prelogin-stat">
-              <span className="prelogin-stat-num">214</span>
-              <span className="prelogin-stat-label">Items calibrated</span>
-            </div>
-            <div className="prelogin-stat-sep" />
-            <div className="prelogin-stat">
-              <span className="prelogin-stat-num">34</span>
-              <span className="prelogin-stat-label">Dimensions</span>
-            </div>
-            <div className="prelogin-stat-sep" />
-            <div className="prelogin-stat">
-              <span className="prelogin-stat-num">17</span>
-              <span className="prelogin-stat-label">Intelligence engines</span>
-            </div>
-            <div className="prelogin-stat-sep" />
-            <div className="prelogin-stat">
-              <span className="prelogin-stat-num">5</span>
-              <span className="prelogin-stat-label">Domains</span>
-            </div>
+          {/* Stats */}
+          <motion.div {...FADE(0.9)} className="prelogin-stats">
+            {[
+              ['214', 'Items', 'calibrated'],
+              ['34', 'Dimensions', 'measured'],
+              ['17', 'Engines', 'running'],
+              ['5', 'Domains', 'covered'],
+            ].map(([num, label, sub], i) => (
+              <div key={label} className="prelogin-stat">
+                <div className="prelogin-stat-num">{num}</div>
+                <div className="prelogin-stat-label">{label}</div>
+                <div className="prelogin-stat-sub">{sub}</div>
+              </div>
+            ))}
           </motion.div>
         </div>
+      </main>
 
-      </div>
-
-      {/* ── Bottom bar ── */}
+      {/* Footer */}
       <footer className="prelogin-footer">
-        <span>2PL IRT (girth) · GGUM (scipy) · HTMT &amp; Fornell-Larcker</span>
-        <span>© 2026 Nexus Assessment Platform</span>
+        <span>2PL IRT · GGUM · HTMT · Fornell-Larcker · Section 3.3</span>
+        <span>© 2026 Nexus</span>
       </footer>
 
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
 
-        .prelogin-root {
-          position: fixed;
-          inset: 0;
-          background: #0a0908;
+        .prelogin {
+          position: fixed; inset: 0;
+          background: #07080c;
           color: #f4efe6;
+          overflow: hidden;
           font-family: 'IBM Plex Sans', system-ui, sans-serif;
           font-weight: 300;
-          display: grid;
-          grid-template-rows: auto 1fr auto;
-          overflow: hidden;
         }
 
         /* grain */
-        .prelogin-root::before {
-          content: '';
-          position: absolute; inset: 0;
-          pointer-events: none; z-index: 10;
-          opacity: 0.04;
-          mix-blend-mode: overlay;
-          background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        .prelogin::before {
+          content: ''; position: absolute; inset: 0; z-index: 50;
+          pointer-events: none; opacity: 0.035; mix-blend-mode: overlay;
+          background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
         }
 
-        /* horizon glow */
-        .prelogin-root::after {
-          content: '';
-          position: absolute;
-          top: -200px; left: -200px; right: -200px;
-          height: 600px;
-          pointer-events: none; z-index: 0;
-          background: radial-gradient(ellipse at 50% 0%, rgba(201,144,90,0.08), transparent 60%);
+        .prelogin-spline {
+          position: fixed; top: 0; right: 0;
+          width: 72vw; height: 100vh; z-index: 1;
         }
 
-        .prelogin-topbar {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: 14px 36px;
-          position: relative;
-          z-index: 20;
-          flex-shrink: 0;
-        }
-        .prelogin-brand {
-          display: flex;
-          align-items: baseline;
-          gap: 8px;
-        }
-        .prelogin-dot {
-          width: 6px; height: 6px;
-          background: #c9905a;
-          border-radius: 50%;
-          display: inline-block;
-          transform: translateY(-1px);
-        }
-        .prelogin-brand-name {
-          font-family: 'Instrument Serif', serif;
-          font-style: italic;
-          font-size: 22px;
-          letter-spacing: -0.01em;
-        }
-        .prelogin-brand-ver {
-          font-family: 'IBM Plex Mono', monospace;
-          font-size: 10px;
-          letter-spacing: 0.18em;
-          text-transform: uppercase;
-          color: #756d62;
-          border-left: 1px solid rgba(196,189,177,0.16);
-          padding-left: 10px;
-          margin-left: 4px;
-        }
-        .prelogin-nav {
-          display: flex;
-          align-items: center;
-          gap: 24px;
-        }
-        .prelogin-nav-link {
-          font-family: 'IBM Plex Mono', monospace;
-          font-size: 11px;
-          letter-spacing: 0.16em;
-          text-transform: uppercase;
-          color: #c4bdb1;
-          text-decoration: none;
-          transition: color 0.3s;
-        }
-        .prelogin-nav-link:hover { color: #f4efe6; }
-        .prelogin-btn-signin {
-          font-family: 'IBM Plex Mono', monospace;
-          font-size: 11px;
-          letter-spacing: 0.16em;
-          text-transform: uppercase;
-          color: #c9905a;
-          background: none;
-          border: 1px solid rgba(201,144,90,0.3);
-          padding: 8px 20px;
-          cursor: pointer;
-          transition: all 0.3s;
-        }
-        .prelogin-btn-signin:hover {
-          background: rgba(201,144,90,0.1);
-          border-color: #c9905a;
-        }
-
-        /* Full-viewport 3D background */
-        .prelogin-spline-bg {
-          position: fixed;
-          inset: 0;
-          z-index: 1;
-        }
-        .prelogin-spline-bg > div,
-        .prelogin-spline-bg canvas {
-          width: 100% !important;
-          height: 100% !important;
-        }
-
-        /* Left-side gradient overlay for text readability */
-        .prelogin-overlay {
-          position: fixed;
-          inset: 0;
-          z-index: 3;
-          pointer-events: none;
+        .prelogin-veil {
+          position: fixed; inset: 0; z-index: 2; pointer-events: none;
           background:
             linear-gradient(90deg,
-              rgba(10,9,8,0.92) 0%,
-              rgba(10,9,8,0.85) 30%,
-              rgba(10,9,8,0.55) 50%,
-              rgba(10,9,8,0.15) 70%,
-              transparent 85%);
+              #07080c 0%,
+              rgba(7,8,12,0.92) 28%,
+              rgba(7,8,12,0.5) 48%,
+              rgba(7,8,12,0.12) 65%,
+              transparent 80%),
+            linear-gradient(180deg,
+              rgba(7,8,12,0.6) 0%,
+              transparent 15%,
+              transparent 85%,
+              rgba(7,8,12,0.7) 100%);
         }
 
-        .prelogin-content {
-          position: relative;
-          z-index: 5;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          padding: 0 48px;
+        .prelogin-accent-bar {
+          position: fixed; left: 0; top: 0; bottom: 0;
+          width: 3px; z-index: 30;
+          background: linear-gradient(180deg, transparent 10%, #c9905a 40%, #c9905a 60%, transparent 90%);
+          opacity: 0.5;
+        }
+
+
+        .prelogin-header {
+          position: absolute; top: 0; left: 0; right: 0; z-index: 30;
+          display: flex; justify-content: space-between; align-items: center;
+          padding: 18px 32px 18px 20px;
+          pointer-events: auto;
+        }
+        .prelogin-brand-group {
+          display: flex; align-items: baseline; gap: 8px; padding-left: 14px;
+        }
+        .prelogin-dot {
+          width: 7px; height: 7px; border-radius: 50%;
+          background: #c9905a;
+          box-shadow: 0 0 12px rgba(201,144,90,0.5);
+          display: inline-block; transform: translateY(-1px);
+        }
+        .prelogin-wordmark {
+          font-family: 'Instrument Serif', serif;
+          font-style: italic; font-size: 24px; letter-spacing: -0.01em;
+        }
+        .prelogin-tag {
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
+          color: #5a544a; border-left: 1px solid #1a1918;
+          padding-left: 10px; margin-left: 4px;
+        }
+        .prelogin-header-nav {
+          display: flex; align-items: center; gap: 20px;
+        }
+        .prelogin-live-badge {
+          display: flex; align-items: center; gap: 6px;
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase;
+          color: #6be89a; opacity: 0.7;
+        }
+        .prelogin-live-dot {
+          width: 6px; height: 6px; border-radius: 50%; background: #6be89a;
+          animation: livePulse 2s ease-in-out infinite;
+        }
+        @keyframes livePulse {
+          0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(107,232,154,0.6); }
+          50% { opacity: 0.6; box-shadow: 0 0 0 6px rgba(107,232,154,0); }
+        }
+        .prelogin-link {
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+          color: #756d62; text-decoration: none; transition: color 0.3s;
+        }
+        .prelogin-link:hover { color: #c4bdb1; }
+        .prelogin-signin {
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+          color: #c9905a; background: none;
+          border: 1px solid rgba(201,144,90,0.25);
+          padding: 7px 18px; cursor: pointer; transition: all 0.3s;
+        }
+        .prelogin-signin:hover {
+          background: rgba(201,144,90,0.08);
+          border-color: rgba(201,144,90,0.5);
+        }
+
+        .prelogin-main {
+          position: relative; z-index: 5;
+          height: 100vh; display: flex; align-items: center;
+          padding: 70px 0 50px;
           pointer-events: none;
         }
-        .prelogin-content > * { pointer-events: auto; }
-
-        .prelogin-left {
-          max-width: 640px;
+        .prelogin-content {
+          padding-left: 48px; max-width: 580px;
         }
 
         .prelogin-eyebrow {
           font-family: 'IBM Plex Mono', monospace;
-          font-size: 10px;
-          letter-spacing: 0.32em;
-          text-transform: uppercase;
-          color: #c9905a;
-          margin-bottom: 20px;
-          display: flex;
-          align-items: center;
-          gap: 14px;
+          font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+          color: #c9905a; margin-bottom: 24px;
+          display: flex; align-items: center; gap: 12px;
         }
-        .prelogin-eyebrow::before {
-          content: '';
-          width: 36px; height: 1px;
-          background: #c9905a;
+        .prelogin-eyebrow-line {
+          width: 32px; height: 1px; background: #c9905a; display: block;
         }
 
-        .prelogin-headline {
+        .prelogin-h1 {
           font-family: 'Instrument Serif', serif;
-          font-size: clamp(40px, 5vw, 72px);
-          line-height: 1.0;
-          letter-spacing: -0.025em;
+          font-size: clamp(38px, 4.2vw, 74px);
+          font-weight: 400; line-height: 0.94; letter-spacing: -0.02em;
           margin: 0;
-          font-weight: 400;
+          background: linear-gradient(180deg, #f4efe6 20%, #9a9388 100%);
+          -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+          background-clip: text;
         }
-        .prelogin-headline em {
+        .prelogin-h1 em {
           font-style: italic;
-          color: #c9905a;
+          background: none; -webkit-text-fill-color: #c9905a;
+          text-shadow: 0 0 40px rgba(201,144,90,0.25);
         }
 
-        .prelogin-sub {
-          margin-top: 24px;
-          font-size: 16px;
-          line-height: 1.7;
-          color: #c4bdb1;
-          max-width: 480px;
+        .prelogin-body {
+          margin-top: 20px;
+          font-size: 14px; line-height: 1.75; color: #9a9388;
+          max-width: 420px;
         }
 
-        .prelogin-actions {
-          display: flex;
-          gap: 16px;
-          margin-top: 36px;
+        .prelogin-pills {
+          display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap;
         }
-        .prelogin-btn-primary {
+        .prelogin-pill {
           font-family: 'IBM Plex Mono', monospace;
-          font-size: 11px;
-          letter-spacing: 0.18em;
-          text-transform: uppercase;
-          padding: 16px 32px;
-          background: #f4efe6;
-          color: #0a0908;
-          border: none;
-          cursor: pointer;
-          transition: all 0.4s;
-          position: relative;
-          overflow: hidden;
+          font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase;
+          color: #c9905a; padding: 4px 10px;
+          border: 1px solid rgba(201,144,90,0.2);
+          background: rgba(201,144,90,0.04);
         }
-        .prelogin-btn-primary:hover {
-          background: #c9905a;
-          color: #0a0908;
+
+        .prelogin-cta-row {
+          display: flex; align-items: center; gap: 16px; margin-top: 28px;
+        }
+        .prelogin-cta-primary {
+          pointer-events: auto; cursor: pointer;
+          display: flex; align-items: center; gap: 10px;
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+          padding: 14px 28px;
+          background: #f4efe6; color: #07080c; border: none;
+          position: relative; overflow: hidden;
+          transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .prelogin-cta-primary::before {
+          content: ''; position: absolute; inset: 0;
+          background: linear-gradient(135deg, #c9905a, #e3a766);
+          transform: translateX(-101%);
+          transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .prelogin-cta-primary:hover::before { transform: translateX(0); }
+        .prelogin-cta-primary:hover {
           transform: translateY(-2px);
-          box-shadow: 0 12px 40px rgba(201,144,90,0.3);
+          box-shadow: 0 16px 48px rgba(201,144,90,0.3), 0 0 0 1px rgba(201,144,90,0.3);
         }
-        .prelogin-btn-secondary {
+        .prelogin-cta-primary span,
+        .prelogin-cta-primary svg { position: relative; z-index: 2; }
+
+        .prelogin-cta-ghost {
+          pointer-events: auto; cursor: pointer;
           font-family: 'IBM Plex Mono', monospace;
-          font-size: 11px;
-          letter-spacing: 0.18em;
-          text-transform: uppercase;
-          padding: 16px 32px;
-          background: transparent;
-          color: #c4bdb1;
-          border: 1px solid rgba(196,189,177,0.2);
-          text-decoration: none;
-          cursor: pointer;
+          font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+          padding: 14px 24px;
+          color: #756d62; text-decoration: none;
+          border: 1px solid #1a1918;
           transition: all 0.3s;
         }
-        .prelogin-btn-secondary:hover {
-          border-color: #c4bdb1;
-          color: #f4efe6;
+        .prelogin-cta-ghost:hover {
+          border-color: #c9905a40; color: #c4bdb1;
         }
 
         .prelogin-stats {
-          display: flex;
-          align-items: center;
-          gap: 0;
-          margin-top: 56px;
-          padding-top: 28px;
-          border-top: 1px solid rgba(196,189,177,0.12);
+          display: grid; grid-template-columns: repeat(4, 1fr);
+          gap: 0; margin-top: 40px; padding-top: 24px;
+          border-top: 1px solid rgba(201,144,90,0.12);
         }
         .prelogin-stat {
-          display: flex;
-          flex-direction: column;
-          padding: 0 24px;
+          padding-right: 16px;
+          border-right: 1px solid rgba(201,144,90,0.08);
         }
-        .prelogin-stat:first-child { padding-left: 0; }
+        .prelogin-stat:last-child { border-right: none; }
         .prelogin-stat-num {
           font-family: 'Instrument Serif', serif;
-          font-style: italic;
-          font-size: 36px;
-          line-height: 1;
+          font-style: italic; font-size: 32px; line-height: 1;
           color: #f4efe6;
-          letter-spacing: -0.02em;
         }
         .prelogin-stat-label {
           font-family: 'IBM Plex Mono', monospace;
-          font-size: 9px;
-          letter-spacing: 0.22em;
-          text-transform: uppercase;
-          color: #756d62;
-          margin-top: 6px;
+          font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
+          color: #c9905a; margin-top: 6px;
         }
-        .prelogin-stat-sep {
-          width: 1px;
-          height: 36px;
-          background: rgba(196,189,177,0.12);
+        .prelogin-stat-sub {
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: 8px; letter-spacing: 0.16em; text-transform: uppercase;
+          color: #5a544a; margin-top: 2px;
         }
-
-        /* (right pane removed — 3D scene now fills the full viewport as background) */
 
         .prelogin-footer {
-          display: flex;
-          justify-content: space-between;
-          padding: 10px 36px;
+          position: absolute; bottom: 0; left: 0; right: 0; z-index: 30;
+          display: flex; justify-content: space-between;
+          padding: 10px 32px 10px 20px;
           font-family: 'IBM Plex Mono', monospace;
-          font-size: 9px;
-          letter-spacing: 0.18em;
-          text-transform: uppercase;
-          color: #756d62;
-          position: relative;
-          z-index: 20;
-          border-top: 1px solid rgba(196,189,177,0.08);
-          flex-shrink: 0;
+          font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase;
+          color: #3a3530;
+          border-top: 1px solid rgba(201,144,90,0.06);
+          padding-left: 48px;
+          pointer-events: auto;
         }
 
-        /* loader for Spline fallback */
-        .loader {
-          width: 24px; height: 24px;
-          border: 2px solid rgba(201,144,90,0.2);
-          border-top-color: #c9905a;
-          border-radius: 50%;
-          animation: spin 1s linear infinite;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        @media (max-width: 900px) {
-          .prelogin-split { flex-direction: column; }
-          .prelogin-left { flex: none; padding-right: 0; padding-bottom: 40px; }
-          .prelogin-right { flex: 1; min-height: 300px; }
-          .prelogin-stats { flex-wrap: wrap; gap: 16px; }
-          .prelogin-stat-sep { display: none; }
+        @media (max-width: 768px) {
+          .prelogin-content { padding-left: 24px; max-width: 100%; }
+          .prelogin-spline { width: 100vw; opacity: 0.4; }
+          .prelogin-header-nav .prelogin-live-badge,
+          .prelogin-header-nav .prelogin-link { display: none; }
+          .prelogin-stats { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+          .prelogin-stat { border-right: none; }
+          .prelogin-accent-bar { display: none; }
         }
       `}</style>
     </div>

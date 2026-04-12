@@ -300,8 +300,8 @@ export default function AnalyticsDashboard() {
                         <stop offset="100%" stopColor={COLORS.cyan} stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <XAxis dataKey="day" tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                    <XAxis dataKey="day" tick={{ fill: 'var(--text-faint)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fill: 'var(--text-faint)', fontSize: 11 }} axisLine={false} tickLine={false} />
                     <Tooltip content={<DarkTooltip />} />
                     <Area type="monotone" dataKey="sessions" stroke={COLORS.cyan} strokeWidth={2} fill="url(#areaGrad)" />
                   </AreaChart>
@@ -360,7 +360,7 @@ export default function AnalyticsDashboard() {
                 <ResponsiveContainer width="100%" height={320}>
                   <RadarChart data={radarData} cx="50%" cy="50%" outerRadius="75%">
                     <PolarGrid stroke="rgba(255,255,255,0.06)" />
-                    <PolarAngleAxis dataKey="dimension" tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 11 }} />
+                    <PolarAngleAxis dataKey="dimension" tick={{ fill: 'var(--text-faint)', fontSize: 11 }} />
                     <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fill: 'rgba(255,255,255,0.2)', fontSize: 10 }} axisLine={false} />
                     <Radar name="Score" dataKey="score" stroke={COLORS.cyan} fill={COLORS.cyan} fillOpacity={0.15} strokeWidth={2} />
                     <Tooltip content={<DarkTooltip />} />
@@ -513,8 +513,8 @@ export default function AnalyticsDashboard() {
             {dimensionScoreData ? (
               <ResponsiveContainer width="100%" height={280}>
                 <BarChart data={dimensionScoreData} layout="vertical" margin={{ left: 20 }}>
-                  <XAxis type="number" domain={[0, 100]} tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <YAxis type="category" dataKey="name" tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 11 }} axisLine={false} tickLine={false} width={120} />
+                  <XAxis type="number" domain={[0, 100]} tick={{ fill: 'var(--text-faint)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <YAxis type="category" dataKey="name" tick={{ fill: 'var(--text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} width={120} />
                   <Tooltip content={<DarkTooltip />} />
                   <Bar dataKey="score" radius={[0, 6, 6, 0]} barSize={20}>
                     {dimensionScoreData.map((e, i) => <Cell key={i} fill={e.color} fillOpacity={0.8} />)}
@@ -654,8 +654,8 @@ export default function AnalyticsDashboard() {
                       <stop offset="100%" stopColor={COLORS.emerald} stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <XAxis dataKey="day" tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <XAxis dataKey="day" tick={{ fill: 'var(--text-faint)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fill: 'var(--text-faint)', fontSize: 11 }} axisLine={false} tickLine={false} />
                   <Tooltip content={<DarkTooltip />} />
                   <Area type="monotone" dataKey="sessions" stroke={COLORS.emerald} strokeWidth={2} fill="url(#sessGrad2)" />
                 </AreaChart>
@@ -677,8 +677,8 @@ export default function AnalyticsDashboard() {
               {qc && Object.keys(qc.by_type || {}).length > 0 ? (
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={Object.entries(qc.by_type).map(([type, count]) => ({ type, count }))} layout="vertical" margin={{ left: 10 }}>
-                    <XAxis type="number" tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                    <YAxis type="category" dataKey="type" tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 11 }} axisLine={false} tickLine={false} width={110} />
+                    <XAxis type="number" tick={{ fill: 'var(--text-faint)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                    <YAxis type="category" dataKey="type" tick={{ fill: 'var(--text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} width={110} />
                     <Tooltip content={<DarkTooltip />} />
                     <Bar dataKey="count" radius={[0, 6, 6, 0]} barSize={18} fill={COLORS.amber} fillOpacity={0.8} />
                   </BarChart>
@@ -694,8 +694,8 @@ export default function AnalyticsDashboard() {
               {qc && Object.keys(qc.by_severity || {}).length > 0 ? (
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={Object.entries(qc.by_severity).map(([severity, count]) => ({ severity, count }))} layout="vertical" margin={{ left: 10 }}>
-                    <XAxis type="number" tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                    <YAxis type="category" dataKey="severity" tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 11 }} axisLine={false} tickLine={false} width={80} />
+                    <XAxis type="number" tick={{ fill: 'var(--text-faint)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                    <YAxis type="category" dataKey="severity" tick={{ fill: 'var(--text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} width={80} />
                     <Tooltip content={<DarkTooltip />} />
                     <Bar dataKey="count" radius={[0, 6, 6, 0]} barSize={18} fill={COLORS.rose} fillOpacity={0.8} />
                   </BarChart>
