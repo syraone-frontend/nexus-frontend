@@ -43,8 +43,74 @@ const QC_TYPE_COLORS = {
   inconsistency: '#1A968A',
 };
 
-const DOMAIN_COLORS = { D1: '#2DB4A5', D2: '#4DD4C5', D4: '#1A968A' };
-const DOMAIN_LABELS = { D1: 'D1 — Character', D2: 'D2 — Thinking', D4: 'D4 — Emotional' };
+const DOMAIN_COLORS = { D1: '#2DB4A5', D2: '#4DD4C5', D3: '#1A968A', D4: '#0F6B65', D5: '#4DD4C5' };
+const DOMAIN_LABELS = {
+  D1: 'Character & Work Style',
+  D2: 'Thinking & Problem Solving',
+  D3: 'Drivers & Motivation',
+  D4: 'Emotional Intelligence',
+  D5: 'Workplace Effectiveness',
+};
+
+const METHOD_LABELS = {
+  likert: 'Rating Scale',
+  contextual_self_report: 'Self-Report',
+  cognitive_multiple_choice: 'Cognitive MCQ',
+  forced_choice: 'Forced Choice',
+  sjt: 'Situational Judgment',
+};
+
+const GOVERNANCE_LABELS = {
+  production: 'Production',
+  pilot: 'Pilot',
+  research: 'Research',
+  draft: 'Draft',
+  retired: 'Retired',
+};
+
+const BLUEPRINT_STATUS_LABELS = {
+  approved: 'Approved',
+  validated: 'Validated',
+  under_review: 'Under Review',
+  draft: 'Draft',
+  rejected: 'Rejected',
+};
+
+const DIMENSION_NAMES = {
+  'D1-CE': 'Conscientious Execution', 'D1-EO': 'Emotional Openness',
+  'D1-ES': 'Emotional Steadiness', 'D1-IN': 'Integrity',
+  'D1-IO': 'Interpersonal Orientation', 'D1-SA': 'Social Assertiveness',
+  'D2-AR': 'Abstract Reasoning', 'D2-DC': 'Decision Calibration',
+  'D2-LA': 'Learning Agility', 'D2-NR': 'Numerical Reasoning',
+  'D2-SST': 'Systems Thinking', 'D2-VR': 'Verbal Reasoning',
+  'D3-AD': 'Achievement Drive', 'D3-AF': 'Affiliation Drive',
+  'D3-AUD': 'Autonomy Drive', 'D3-ID': 'Influence Drive',
+  'D3-LD': 'Leadership Drive', 'D3-PU': 'Purpose Drive',
+  'D3-RO': 'Recognition Orientation', 'D3-SD': 'Security Drive',
+  'D4-RC': 'Resilience & Coping', 'D4-RM': 'Relationship Management',
+  'D4-SA': 'Self-Awareness', 'D4-SO': 'Social Orientation',
+  'D4-SR': 'Self-Regulation', 'D4-TC': 'Trust & Care',
+  'D5-AD': 'Adaptability', 'D5-CC': 'Customer Care',
+  'D5-CI': 'Cross-functional Influence', 'D5-ED': 'Execution Discipline',
+  'D5-JDQ': 'Judgment Quality', 'D5-LE': 'Learning Engagement',
+  'D5-TC': 'Team Cohesion', 'D5-WS': 'Workplace Safety',
+};
+
+const USE_CASE_LABELS = {
+  developmental: 'Development',
+  hiring_support_validated_blueprint: 'Hiring',
+  selection_support: 'Selection',
+  coaching: 'Coaching',
+};
+
+const SESSION_STATUS_LABELS = {
+  completed: 'Completed',
+  in_progress: 'In Progress',
+  not_started: 'Not Started',
+  paused: 'Paused',
+  expired: 'Expired',
+  voided: 'Voided',
+};
 
 /* ── Stat icons (simple SVG) ── */
 const StatIcons = [
@@ -523,7 +589,8 @@ export default function Dashboard() {
     if (!itemStats || !Array.isArray(itemStats) || itemStats.length === 0) return null;
     const methodMap = {};
     itemStats.forEach(item => {
-      const method = item.method_family || 'Unknown';
+      const raw = item.method_family || 'other';
+      const method = METHOD_LABELS[raw] || raw.replace(/_/g, ' ');
       methodMap[method] = (methodMap[method] || 0) + 1;
     });
     return Object.entries(methodMap)
@@ -536,7 +603,8 @@ export default function Dashboard() {
     if (!itemStats || !Array.isArray(itemStats) || itemStats.length === 0) return null;
     const stateMap = {};
     itemStats.forEach(item => {
-      const state = item.bank_state || 'Unknown';
+      const raw = item.bank_state || 'unknown';
+      const state = GOVERNANCE_LABELS[raw] || raw.replace(/_/g, ' ');
       stateMap[state] = (stateMap[state] || 0) + 1;
     });
     return Object.entries(stateMap)
@@ -550,13 +618,13 @@ export default function Dashboard() {
     const statusMap = {};
     const statusColors = { approved: '#2DB4A5', validated: '#4DD4C5', under_review: '#1A968A', draft: '#0F6B65' };
     blueprints.forEach(bp => {
-      const status = bp.status || 'unknown';
-      statusMap[status] = (statusMap[status] || 0) + 1;
+      const raw = bp.approval_status || bp.status || 'unknown';
+      statusMap[raw] = (statusMap[raw] || 0) + 1;
     });
-    return Object.entries(statusMap).map(([status, count]) => ({
-      status: status.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+    return Object.entries(statusMap).map(([raw, count]) => ({
+      status: BLUEPRINT_STATUS_LABELS[raw] || raw.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
       count,
-      color: statusColors[status.toLowerCase()] || '#2DB4A5',
+      color: statusColors[raw.toLowerCase()] || '#2DB4A5',
     }));
   })();
 
@@ -565,7 +633,7 @@ export default function Dashboard() {
     if (!dimDistributions || !Array.isArray(dimDistributions) || dimDistributions.length === 0) return null;
     return dimDistributions.map(dim => ({
       id: dim.dimension_id,
-      label: dim.dimension_id,
+      label: DIMENSION_NAMES[dim.dimension_id] || dim.dimension_id,
       score: dim.mean != null ? Number(dim.mean.toFixed(1)) : 0,
       domain: DOMAIN_LABELS[dim.domain_id] || dim.domain_id,
     }));
@@ -605,8 +673,8 @@ export default function Dashboard() {
       .sort((a, b) => new Date(b.last_activity || b.started_at || b.completed_at || 0) - new Date(a.last_activity || a.started_at || a.completed_at || 0))
       .slice(0, 5)
       .map(s => ({
-        text: `Session #${String(s.id).slice(0, 8)} — ${s.status || 'unknown'}`,
-        detail: s.use_case || '',
+        text: `Session #${String(s.id).slice(0, 8)} — ${SESSION_STATUS_LABELS[s.status] || s.status || 'unknown'}`,
+        detail: USE_CASE_LABELS[s.use_case] || (s.use_case || '').replace(/_/g, ' '),
         time: timeAgo(s.last_activity || s.started_at || s.completed_at),
         color: statusColors[(s.status || '').toLowerCase()] || '#2DB4A5',
       }));
