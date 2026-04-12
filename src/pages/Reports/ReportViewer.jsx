@@ -82,7 +82,9 @@ function Counter({ value, duration = 900, decimals = 0 }) {
 // TOP BAR
 // ══════════════════════════════════════════════════════════════════
 
-function TopBar({ audience, onAudienceChange, onBack, onDownloadPdf, isAdmin, sessionId }) {
+function TopBar({ audience, onAudienceChange, onBack, onDownloadPdf, isAdmin, sessionId, pdfDomains }) {
+  const [showPdfMenu, setShowPdfMenu] = useState(false);
+
   const AUDIENCES = isAdmin
     ? [
         { id: 'admin', label: 'Admin' },
@@ -120,9 +122,28 @@ function TopBar({ audience, onAudienceChange, onBack, onDownloadPdf, isAdmin, se
             ))}
           </div>
         )}
-        <button className="nr-btn nr-btn-primary" onClick={onDownloadPdf}>
-          <DownloadIcon /> Download PDF
-        </button>
+        <div style={{ position: 'relative' }}>
+          <button
+            className="nr-btn nr-btn-primary"
+            onClick={() => pdfDomains?.length ? setShowPdfMenu(!showPdfMenu) : onDownloadPdf()}
+          >
+            <DownloadIcon /> Download PDF {pdfDomains?.length ? '▾' : ''}
+          </button>
+          {showPdfMenu && pdfDomains?.length > 0 && (
+            <div className="nr-pdf-menu" onMouseLeave={() => setShowPdfMenu(false)}>
+              <button className="nr-pdf-menu-item nr-pdf-menu-full" onClick={() => { onDownloadPdf(); setShowPdfMenu(false); }}>
+                Full Report · All Domains
+              </button>
+              <div className="nr-pdf-menu-divider" />
+              <div className="nr-pdf-menu-label">Per Domain</div>
+              {pdfDomains.map(d => (
+                <button key={d.id} className="nr-pdf-menu-item" onClick={() => { onDownloadPdf(d.id); setShowPdfMenu(false); }}>
+                  <span className="nr-pdf-menu-code">{d.id}</span> {d.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );
@@ -1139,14 +1160,25 @@ export default function ReportViewer() {
     if (newAud !== audience) navigate(`/reports/${sessionId}/${newAud}`);
   }, [audience, sessionId, navigate]);
 
-  const handleDownloadPdf = useCallback(async () => {
+  const [pdfDomains, setPdfDomains] = useState([]);
+
+  useEffect(() => {
+    if (!report?.id) return;
+    api.get(`/reports/${report.id}/pdf/domains`)
+      .then(r => setPdfDomains(r.data?.domains || []))
+      .catch(() => {});
+  }, [report?.id]);
+
+  const handleDownloadPdf = useCallback(async (domain) => {
     if (!report?.id) return;
     try {
-      const res = await api.get(`/reports/${report.id}/pdf`, { responseType: 'blob' });
+      const qs = domain ? `?domain=${domain}` : '';
+      const res = await api.get(`/reports/${report.id}/pdf${qs}`, { responseType: 'blob' });
       const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
       const link = document.createElement('a');
       link.href = url;
-      link.download = `nexus-report-${audience}-${sessionId.slice(0, 8)}.pdf`;
+      const domSlug = domain ? `-${domain}` : '';
+      link.download = `nexus-report-${audience}${domSlug}-${sessionId.slice(0, 8)}.pdf`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -1210,6 +1242,7 @@ export default function ReportViewer() {
         onDownloadPdf={handleDownloadPdf}
         isAdmin={isAdmin}
         sessionId={sessionId}
+        pdfDomains={pdfDomains}
       />
 
       <div className="nr-container">

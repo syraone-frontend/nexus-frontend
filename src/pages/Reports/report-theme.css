@@ -323,6 +323,69 @@
   transform: translateY(0);
 }
 
+/* PDF download dropdown menu */
+.nexus-report .nr-pdf-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 280px;
+  background: var(--nr-bg);
+  border: 1px solid var(--nr-border);
+  box-shadow:
+    var(--nr-raised-lg),
+    0 20px 40px rgba(0, 0, 0, 0.12);
+  padding: 6px 0;
+  z-index: 200;
+  animation: nrMenuIn 0.18s ease-out;
+}
+@keyframes nrMenuIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.nexus-report .nr-pdf-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 16px;
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--nr-fg);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s;
+}
+.nexus-report .nr-pdf-menu-item:hover {
+  background: var(--nr-surface);
+}
+.nexus-report .nr-pdf-menu-full {
+  font-weight: 600;
+  color: var(--nr-accent);
+}
+.nexus-report .nr-pdf-menu-divider {
+  height: 1px;
+  background: var(--nr-border);
+  margin: 4px 0;
+}
+.nexus-report .nr-pdf-menu-label {
+  padding: 6px 16px 4px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--nr-fg-faint);
+}
+.nexus-report .nr-pdf-menu-code {
+  display: inline-block;
+  min-width: 32px;
+  font-family: var(--nr-mono);
+  font-size: 11px;
+  color: var(--nr-accent);
+  font-weight: 600;
+}
+
 .nexus-report .nr-btn-ghost {
   background: var(--nr-bg);
   color: var(--nr-fg-muted);
