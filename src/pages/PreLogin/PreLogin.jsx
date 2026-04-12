@@ -41,6 +41,14 @@ export default function PreLogin() {
         </nav>
       </header>
 
+      {/* Spline 3D — absolutely positioned to fill the right half of the viewport */}
+      <div className="prelogin-spline-abs">
+        <SplineScene
+          scene="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"
+          className="w-full h-full"
+        />
+      </div>
+
       <div className="prelogin-split">
         {/* ── Left: brand + CTA ── */}
         <div className="prelogin-left">
@@ -110,18 +118,8 @@ export default function PreLogin() {
           </motion.div>
         </div>
 
-        {/* ── Right: Spline 3D scene ── */}
-        <motion.div
-          className="prelogin-right"
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.4, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <SplineScene
-            scene="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"
-            className="w-full h-full"
-          />
-        </motion.div>
+        {/* Right spacer — the 3D scene is absolutely positioned behind */}
+        <div className="prelogin-right" />
       </div>
 
       {/* ── Bottom bar ── */}
@@ -140,8 +138,8 @@ export default function PreLogin() {
           color: #f4efe6;
           font-family: 'IBM Plex Sans', system-ui, sans-serif;
           font-weight: 300;
-          display: flex;
-          flex-direction: column;
+          display: grid;
+          grid-template-rows: auto 1fr auto;
           overflow: hidden;
         }
 
@@ -169,9 +167,10 @@ export default function PreLogin() {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          padding: 20px 36px;
+          padding: 14px 36px;
           position: relative;
           z-index: 20;
+          flex-shrink: 0;
         }
         .prelogin-brand {
           display: flex;
@@ -234,20 +233,21 @@ export default function PreLogin() {
         }
 
         .prelogin-split {
-          flex: 1;
           display: flex;
           position: relative;
           z-index: 5;
           padding: 0 36px;
+          overflow: hidden;
         }
 
         .prelogin-left {
-          flex: 0 0 50%;
+          width: 50%;
           display: flex;
           flex-direction: column;
           justify-content: center;
           padding-right: 60px;
           max-width: 700px;
+          flex-shrink: 0;
         }
 
         .prelogin-eyebrow {
@@ -368,14 +368,32 @@ export default function PreLogin() {
         }
 
         .prelogin-right {
-          flex: 0 0 50%;
-          position: relative;
+          flex: 1;
+        }
+
+        /* The Spline 3D scene is absolutely positioned to cover the
+           right 50% of the entire viewport — no flex/grid dependency,
+           no wrapper-chain issues. It sits behind the left content
+           (z-index 2) so the text is always readable. */
+        .prelogin-spline-abs {
+          position: fixed;
+          top: 0;
+          right: 0;
+          width: 50vw;
+          height: 100vh;
+          z-index: 2;
+          pointer-events: auto;
+        }
+        .prelogin-spline-abs > div,
+        .prelogin-spline-abs canvas {
+          width: 100% !important;
+          height: 100% !important;
         }
 
         .prelogin-footer {
           display: flex;
           justify-content: space-between;
-          padding: 16px 36px;
+          padding: 10px 36px;
           font-family: 'IBM Plex Mono', monospace;
           font-size: 9px;
           letter-spacing: 0.18em;
@@ -384,6 +402,7 @@ export default function PreLogin() {
           position: relative;
           z-index: 20;
           border-top: 1px solid rgba(196,189,177,0.08);
+          flex-shrink: 0;
         }
 
         /* loader for Spline fallback */
