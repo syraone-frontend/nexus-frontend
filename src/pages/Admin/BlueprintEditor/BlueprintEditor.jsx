@@ -44,6 +44,8 @@ const DIMENSIONS = [
   { id: 'D4-TC', label: 'Team Catalysis', domain: 'D4 Leadership' },
 ];
 
+const ALL_DIMENSION_IDS = DIMENSIONS.map((d) => d.id);
+
 const STEPS = [
   'Role Identity',
   'Outcomes & Tasks',
@@ -70,8 +72,86 @@ const INITIAL_FORM = {
     customer_facing: false,
   },
   dimensions: {},
+  excluded_dimensions: [],
+  approval_status: 'draft',
+  change_type: 'minor',
+  change_summary: '',
 };
 
+// ---------------------------------------------------------------------------
+// BQ Subscores sidebar panel
+// ---------------------------------------------------------------------------
+function BQSubscoresPanel({ subscores, bq, onRecompute }) {
+  const rows = [
+    { k: 'E_evidence',             label: 'Evidence completeness', weight: 0.30 },
+    { k: 'C_clarity',              label: 'Construct clarity',     weight: 0.25 },
+    { k: 'S_sme_agreement',        label: 'SME agreement',         weight: 0.20 },
+    { k: 'W_weight_justification', label: 'Weight justification',  weight: 0.15 },
+    { k: 'R_role_specificity',     label: 'Role-level specificity', weight: 0.10 },
+  ];
+  return (
+    <div className="rounded-lg border border-zinc-700 bg-zinc-900 p-4">
+      <div className="flex items-center justify-between mb-3">
+        <h3 className="text-sm font-semibold text-zinc-200">Blueprint Quality</h3>
+        <button
+          onClick={onRecompute}
+          className="text-xs px-2 py-1 rounded bg-zinc-700 hover:bg-zinc-600 text-zinc-300 transition-colors"
+        >
+          Recompute
+        </button>
+      </div>
+      <div className="text-2xl font-bold text-zinc-100 mb-3">
+        {bq != null ? bq.toFixed(3) : '—'}
+      </div>
+      <table className="w-full text-xs">
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.k} className="border-t border-zinc-800">
+              <td className="py-1 text-zinc-400">{r.label}</td>
+              <td className="py-1 text-right text-zinc-300">
+                {subscores?.[r.k] != null ? subscores[r.k].toFixed(2) : '—'}
+              </td>
+              <td className="py-1 text-right text-zinc-500">×{r.weight}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Client-side gate-failure computation
+// ---------------------------------------------------------------------------
+function computeGateFailures(form) {
+  const failures = [];
+
+  const evidenceLines = (form.evidence_sources || '').split('\n').filter(Boolean);
+  if (!evidenceLines.length) failures.push('No evidence sources');
+
+  const selectedDims = Object.entries(form.dimensions || {}).filter(([, v]) => v.enabled);
+  if (selectedDims.length < 3) {
+    failures.push(`Only ${selectedDims.length} dimension${selectedDims.length === 1 ? '' : 's'} selected (need 3+)`);
+  }
+  for (const [dimId, v] of selectedDims) {
+    if (!(v.rationale || '').trim()) {
+      failures.push(`Dimension ${dimId} has no rationale`);
+    }
+  }
+
+  const excluded = form.excluded_dimensions || [];
+  for (const ex of excluded) {
+    if (!(ex.rationale || '').trim()) {
+      failures.push(`Excluded dimension ${ex.dimension_id || '(unset)'} has no rationale`);
+    }
+  }
+
+  return failures;
+}
+
+// ---------------------------------------------------------------------------
+// Main component
+// ---------------------------------------------------------------------------
 export default function BlueprintEditor() {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -81,7 +161,13 @@ export default function BlueprintEditor() {
   const [form, setForm] = useState(INITIAL_FORM);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [bqPreview, setBqPreview] = useState(null);
+
+  // BQ sidebar state
+  const [bqScore, setBqScore] = useState(null);
+  const [bqSubscores, setBqSubscores] = useState(null);
+
+  // Gate errors from submit-review 422
+  const [gateErrors, setGateErrors] = useState(null);
 
   useEffect(() => {
     if (!isEditing) return;
@@ -110,6 +196,10 @@ export default function BlueprintEditor() {
           confidence_score: bp.confidence_score != null ? String(bp.confidence_score) : '',
           context_flags: bp.context_flags || INITIAL_FORM.context_flags,
           dimensions: dims,
+          excluded_dimensions: bp.excluded_dimensions || [],
+          approval_status: bp.approval_status || 'draft',
+          change_type: 'minor',
+          change_summary: '',
         });
       } catch {
         setError('Failed to load blueprint');
@@ -141,6 +231,26 @@ export default function BlueprintEditor() {
     }
   };
 
+  // Excluded dimensions helpers
+  const addExcluded = () =>
+    setForm((f) => ({
+      ...f,
+      excluded_dimensions: [...(f.excluded_dimensions || []), { dimension_id: '', rationale: '' }],
+    }));
+
+  const updateExcluded = (idx, key, value) =>
+    setForm((f) => {
+      const next = [...(f.excluded_dimensions || [])];
+      next[idx] = { ...next[idx], [key]: value };
+      return { ...f, excluded_dimensions: next };
+    });
+
+  const removeExcluded = (idx) =>
+    setForm((f) => ({
+      ...f,
+      excluded_dimensions: (f.excluded_dimensions || []).filter((_, i) => i !== idx),
+    }));
+
   const buildPayload = () => {
     const lines = (text) => text.split('\n').map((s) => s.trim()).filter(Boolean);
     const dims = Object.entries(form.dimensions)
@@ -154,7 +264,7 @@ export default function BlueprintEditor() {
         excluded: false,
       }));
 
-    return {
+    const payload = {
       blueprint_code: form.blueprint_code,
       role_title: form.role_title,
       role_level: form.role_level,
@@ -165,7 +275,18 @@ export default function BlueprintEditor() {
       confidence_score: form.confidence_score ? Number(form.confidence_score) : null,
       context_flags: form.context_flags,
       dimensions: dims,
+      excluded_dimensions: (form.excluded_dimensions || []).filter(
+        (ex) => ex.dimension_id || ex.rationale
+      ),
     };
+
+    // Include version change fields on non-draft PUT
+    if (isEditing && form.approval_status !== 'draft') {
+      if (form.change_type) payload.change_type = form.change_type;
+      if (form.change_summary) payload.change_summary = form.change_summary;
+    }
+
+    return payload;
   };
 
   const handleSubmit = async () => {
@@ -186,20 +307,70 @@ export default function BlueprintEditor() {
     }
   };
 
-  const previewBQ = async () => {
+  // Recompute BQ from API (edit mode only)
+  const recomputeBQ = async () => {
     if (!isEditing) return;
     try {
       const res = await api.get(`/blueprints/${id}/quality-score`);
-      setBqPreview(res.data);
+      const data = res.data;
+      setBqScore(data.bq_score ?? null);
+      setBqSubscores(data.components ?? null);
     } catch {
-      // ignore
+      // ignore silently
     }
   };
 
+  // "Request Review" flow
+  const [reviewLoading, setReviewLoading] = useState(false);
+
+  const requestReview = async () => {
+    setGateErrors(null);
+    setReviewLoading(true);
+    try {
+      // Save current state first so backend is up to date
+      const payload = buildPayload();
+      await api.put(`/blueprints/${id}`, payload);
+
+      const token = api.defaults?.headers?.common?.Authorization?.replace('Bearer ', '');
+      const resp = await fetch(`/api/v1/blueprints/${id}/submit-review`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ reason: 'ready for review' }),
+      });
+
+      if (resp.status === 422) {
+        const body = await resp.json();
+        setGateErrors(body.detail || body);
+        return;
+      }
+      if (!resp.ok) {
+        throw new Error(await resp.text());
+      }
+      navigate('/admin/blueprints');
+    } catch (e) {
+      setGateErrors({ message: String(e) });
+    } finally {
+      setReviewLoading(false);
+    }
+  };
+
+  // Gate checks (client-side)
+  const gateFailureList = computeGateFailures(form);
+  const canRequestReview =
+    isEditing &&
+    form.approval_status === 'draft' &&
+    gateFailureList.length === 0;
+
   const enabledDimCount = Object.values(form.dimensions).filter((d) => d.enabled).length;
 
+  // ---------------------------------------------------------------------------
+  // Render
+  // ---------------------------------------------------------------------------
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-5xl space-y-6">
       <PageHeader
         title={isEditing ? 'Edit Blueprint' : 'New Role Blueprint'}
         subtitle={`Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`}
@@ -225,356 +396,460 @@ export default function BlueprintEditor() {
         ))}
       </div>
 
+      {/* Gate errors from 422 */}
+      {gateErrors && (
+        <div className="mb-4 p-3 rounded bg-red-900/40 border border-red-700">
+          <div className="font-semibold text-red-200">Cannot submit for review:</div>
+          <div className="text-sm text-red-100">{gateErrors.message || gateErrors.rule_violated}</div>
+          {Array.isArray(gateErrors.missing) && gateErrors.missing.length > 0 && (
+            <ul className="text-xs text-red-200 mt-1">
+              {gateErrors.missing.map((m) => (
+                <li key={m}>• {m}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
       {error && (
         <div className="rounded-md border border-rose-400/20 bg-rose-400/10 p-3 text-sm text-rose-400">
           {error}
         </div>
       )}
 
-      <Card className="bg-transparent border-[var(--divider)]">
-        <CardContent className="space-y-4 pt-6">
-          {/* Step 0: Role Identity */}
-          {step === 0 && (
-            <>
-              <div className="space-y-2">
-                <Label className="text-[var(--text-muted)]">Blueprint Code</Label>
-                <Input
-                  value={form.blueprint_code}
-                  onChange={(e) => set('blueprint_code', e.target.value)}
-                  placeholder="e.g. ENG-SR-001"
-                  disabled={isEditing}
-                  className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label className="text-[var(--text-muted)]">Role Title</Label>
-                <Input
-                  value={form.role_title}
-                  onChange={(e) => set('role_title', e.target.value)}
-                  placeholder="e.g. Senior Software Engineer"
-                  className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label className="text-[var(--text-muted)]">Job Family</Label>
-                  <select
-                    value={form.job_family}
-                    onChange={(e) => set('job_family', e.target.value)}
-                    className="w-full rounded-md border border-[var(--divider)] bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] shadow-sm focus:border-cyan-400/50 focus:outline-none"
-                  >
-                    <option value="">Select...</option>
-                    {JOB_FAMILIES.map((f) => (
-                      <option key={f} value={f}>{f}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[var(--text-muted)]">Role Level</Label>
-                  <select
-                    value={form.role_level}
-                    onChange={(e) => set('role_level', e.target.value)}
-                    className="w-full rounded-md border border-[var(--divider)] bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] shadow-sm focus:border-cyan-400/50 focus:outline-none"
-                  >
-                    <option value="">Select...</option>
-                    {JOB_LEVELS.map((l) => (
-                      <option key={l} value={l}>{l}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            </>
-          )}
-
-          {/* Step 1: Outcomes & Tasks */}
-          {step === 1 && (
-            <>
-              <div className="space-y-2">
-                <Label className="text-[var(--text-muted)]">Critical Outcomes</Label>
-                <p className="text-xs text-[var(--text-faint)]">One outcome per line. What must this role achieve?</p>
-                <textarea
-                  value={form.critical_outcomes}
-                  onChange={(e) => set('critical_outcomes', e.target.value)}
-                  rows={5}
-                  className="w-full rounded-md border border-[var(--divider)] bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] shadow-sm focus:border-cyan-400/50 focus:outline-none placeholder:text-[var(--text-mute2)]"
-                  placeholder="Deliver high-quality code on schedule&#10;Mentor junior engineers&#10;Drive architectural decisions"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label className="text-[var(--text-muted)]">Critical Tasks (ranked)</Label>
-                <p className="text-xs text-[var(--text-faint)]">One task per line, in priority order.</p>
-                <textarea
-                  value={form.critical_tasks}
-                  onChange={(e) => set('critical_tasks', e.target.value)}
-                  rows={5}
-                  className="w-full rounded-md border border-[var(--divider)] bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] shadow-sm focus:border-cyan-400/50 focus:outline-none placeholder:text-[var(--text-mute2)]"
-                  placeholder="Code review&#10;System design&#10;Sprint planning&#10;Technical documentation"
-                />
-              </div>
-            </>
-          )}
-
-          {/* Step 2: Evidence Sources */}
-          {step === 2 && (
-            <>
-              <div className="space-y-2">
-                <Label className="text-[var(--text-muted)]">Evidence Sources</Label>
-                <p className="text-xs text-[var(--text-faint)]">One source per line. What data informs this blueprint?</p>
-                <textarea
-                  value={form.evidence_sources}
-                  onChange={(e) => set('evidence_sources', e.target.value)}
-                  rows={5}
-                  className="w-full rounded-md border border-[var(--divider)] bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] shadow-sm focus:border-cyan-400/50 focus:outline-none placeholder:text-[var(--text-mute2)]"
-                  placeholder="360-degree feedback&#10;Technical assessment scores&#10;Performance reviews&#10;SME interviews"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label className="text-[var(--text-muted)]">SME Confidence Score (0-1)</Label>
-                <p className="text-xs text-[var(--text-faint)]">How confident are SMEs in this blueprint definition?</p>
-                <Input
-                  type="number"
-                  min="0"
-                  max="1"
-                  step="0.05"
-                  value={form.confidence_score}
-                  onChange={(e) => set('confidence_score', e.target.value)}
-                  placeholder="0.80"
-                  className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
-                />
-              </div>
-            </>
-          )}
-
-          {/* Step 3: Dimension Selection */}
-          {step === 3 && (
-            <>
-              <p className="text-sm text-[var(--text-faint)]">
-                Select dimensions relevant to this role. {enabledDimCount} selected.
-              </p>
-              <div className="space-y-4">
-                {['D1 Personality', 'D2 Cognitive', 'D4 Leadership'].map((domain) => (
-                  <div key={domain}>
-                    <h3 className="mb-2 text-sm font-semibold text-[var(--text-muted)]">{domain}</h3>
-                    <div className="grid grid-cols-2 gap-2">
-                      {DIMENSIONS.filter((d) => d.domain === domain).map((dim) => {
-                        const checked = form.dimensions[dim.id]?.enabled || false;
-                        return (
-                          <label
-                            key={dim.id}
-                            className={`flex cursor-pointer items-center gap-2 rounded-md border p-2.5 text-sm transition-all duration-200 ${
-                              checked
-                                ? 'border-cyan-400/40 bg-cyan-400/10 text-cyan-400'
-                                : 'border-[var(--divider)] hover:border-[var(--divider-strong)] text-[var(--text-muted)]'
-                            }`}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => toggleDim(dim.id)}
-                              className="h-4 w-4 rounded accent-cyan-400"
-                            />
-                            <span>
-                              <span className="font-mono text-xs text-[var(--text-faint)]">{dim.id}</span>{' '}
-                              {dim.label}
-                            </span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
-
-          {/* Step 4: Weights & Targets */}
-          {step === 4 && (
-            <>
-              <p className="text-sm text-[var(--text-faint)]">
-                Set weight, target level, and rationale for each selected dimension.
-              </p>
-              {Object.entries(form.dimensions)
-                .filter(([, v]) => v.enabled)
-                .map(([dimId, val]) => {
-                  const dimDef = DIMENSIONS.find((d) => d.id === dimId);
-                  return (
-                    <div key={dimId} className="rounded-md border border-[var(--divider)] p-3 space-y-2">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs text-[var(--text-faint)]">{dimId}</span>
-                        <span className="text-sm font-medium text-[var(--text-secondary)]">{dimDef?.label}</span>
-                      </div>
-                      <div className="grid grid-cols-3 gap-3">
-                        <div className="space-y-1">
-                          <Label className="text-xs text-[var(--text-faint)]">Weight</Label>
-                          <Input
-                            type="number"
-                            min="0"
-                            max="5"
-                            step="0.1"
-                            value={val.weight}
-                            onChange={(e) => setDim(dimId, 'weight', e.target.value)}
-                            className="bg-transparent border-[var(--divider)] text-[var(--text-primary)]"
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <Label className="text-xs text-[var(--text-faint)]">Target Level</Label>
-                          <Input
-                            type="number"
-                            min="0"
-                            max="5"
-                            step="0.1"
-                            value={val.target_level}
-                            onChange={(e) => setDim(dimId, 'target_level', e.target.value)}
-                            placeholder="e.g. 3.5"
-                            className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <Label className="text-xs text-[var(--text-faint)]">Rationale</Label>
-                          <Input
-                            value={val.rationale}
-                            onChange={(e) => setDim(dimId, 'rationale', e.target.value)}
-                            placeholder="Why this weight?"
-                            className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              {enabledDimCount === 0 && (
-                <p className="text-sm text-[var(--text-faint)] italic">No dimensions selected. Go back to step 4.</p>
-              )}
-            </>
-          )}
-
-          {/* Step 5: Context Flags */}
-          {step === 5 && (
-            <>
-              <p className="text-sm text-[var(--text-faint)]">Select context flags that apply to this role.</p>
-              <div className="space-y-2">
-                {[
-                  { key: 'regulated', label: 'Regulated Environment' },
-                  { key: 'innovation_heavy', label: 'Innovation Heavy' },
-                  { key: 'high_stakes', label: 'High Stakes Decisions' },
-                  { key: 'customer_facing', label: 'Customer Facing' },
-                ].map((flag) => (
-                  <label key={flag.key} className="flex items-center gap-2 rounded-md border border-[var(--divider)] p-3 cursor-pointer hover:border-[var(--divider-strong)] transition-all duration-200 text-[var(--text-secondary)]">
-                    <input
-                      type="checkbox"
-                      checked={form.context_flags[flag.key] || false}
-                      onChange={(e) =>
-                        set('context_flags', { ...form.context_flags, [flag.key]: e.target.checked })
-                      }
-                      className="h-4 w-4 rounded accent-cyan-400"
+      {/* Main layout: form + BQ sidebar */}
+      <div className="flex gap-4 items-start">
+        {/* Form card */}
+        <div className="flex-1 min-w-0">
+          <Card className="bg-transparent border-[var(--divider)]">
+            <CardContent className="space-y-4 pt-6">
+              {/* Step 0: Role Identity */}
+              {step === 0 && (
+                <>
+                  <div className="space-y-2">
+                    <Label className="text-[var(--text-muted)]">Blueprint Code</Label>
+                    <Input
+                      value={form.blueprint_code}
+                      onChange={(e) => set('blueprint_code', e.target.value)}
+                      placeholder="e.g. ENG-SR-001"
+                      disabled={isEditing}
+                      className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
                     />
-                    <span className="text-sm">{flag.label}</span>
-                  </label>
-                ))}
-              </div>
-            </>
-          )}
-
-          {/* Step 6: Review & Submit */}
-          {step === 6 && (
-            <>
-              <div className="space-y-3 text-sm">
-                <div className="grid grid-cols-2 gap-x-8 gap-y-1">
-                  <span className="text-[var(--text-faint)]">Code</span>
-                  <span className="font-medium text-[var(--text-primary)]">{form.blueprint_code || '--'}</span>
-                  <span className="text-[var(--text-faint)]">Title</span>
-                  <span className="font-medium text-[var(--text-primary)]">{form.role_title || '--'}</span>
-                  <span className="text-[var(--text-faint)]">Family</span>
-                  <span className="text-[var(--text-secondary)]">{form.job_family || '--'}</span>
-                  <span className="text-[var(--text-faint)]">Level</span>
-                  <span className="text-[var(--text-secondary)]">{form.role_level || '--'}</span>
-                  <span className="text-[var(--text-faint)]">Confidence</span>
-                  <span className="text-[var(--text-secondary)]">{form.confidence_score || '--'}</span>
-                </div>
-                <Separator className="bg-transparent" />
-                <div>
-                  <h4 className="font-medium text-[var(--text-primary)]">Critical Outcomes</h4>
-                  <ul className="ml-4 list-disc text-[var(--text-muted)]">
-                    {form.critical_outcomes.split('\n').filter(Boolean).map((o, i) => (
-                      <li key={i}>{o}</li>
-                    ))}
-                  </ul>
-                </div>
-                <div>
-                  <h4 className="font-medium text-[var(--text-primary)]">Critical Tasks</h4>
-                  <ol className="ml-4 list-decimal text-[var(--text-muted)]">
-                    {form.critical_tasks.split('\n').filter(Boolean).map((t, i) => (
-                      <li key={i}>{t}</li>
-                    ))}
-                  </ol>
-                </div>
-                <div>
-                  <h4 className="font-medium text-[var(--text-primary)]">Evidence Sources</h4>
-                  <ul className="ml-4 list-disc text-[var(--text-muted)]">
-                    {form.evidence_sources.split('\n').filter(Boolean).map((s, i) => (
-                      <li key={i}>{s}</li>
-                    ))}
-                  </ul>
-                </div>
-                <Separator className="bg-transparent" />
-                <div>
-                  <h4 className="font-medium text-[var(--text-primary)]">Dimensions ({enabledDimCount})</h4>
-                  <div className="mt-1 space-y-1">
-                    {Object.entries(form.dimensions)
-                      .filter(([, v]) => v.enabled)
-                      .map(([dimId, v]) => (
-                        <div key={dimId} className="flex items-center gap-3 rounded bg-transparent px-2 py-1 text-xs">
-                          <span className="font-mono font-semibold text-cyan-400">{dimId}</span>
-                          <span className="text-[var(--text-muted)]">w={v.weight}</span>
-                          {v.target_level && <span className="text-[var(--text-muted)]">target={v.target_level}</span>}
-                          {v.rationale && <span className="text-[var(--text-faint)] truncate max-w-[200px]">{v.rationale}</span>}
-                        </div>
-                      ))}
                   </div>
-                </div>
-                <Separator className="bg-transparent" />
-                <div>
-                  <h4 className="font-medium text-[var(--text-primary)]">Context Flags</h4>
-                  <div className="flex flex-wrap gap-2 mt-1">
-                    {Object.entries(form.context_flags)
-                      .filter(([, v]) => v)
-                      .map(([k]) => (
-                        <span key={k} className="rounded-full bg-transparent px-2 py-0.5 text-xs capitalize text-[var(--text-muted)]">
-                          {k.replace('_', ' ')}
-                        </span>
-                      ))}
-                    {Object.values(form.context_flags).every((v) => !v) && (
-                      <span className="text-[var(--text-faint)] text-xs">None selected</span>
-                    )}
+                  <div className="space-y-2">
+                    <Label className="text-[var(--text-muted)]">Role Title</Label>
+                    <Input
+                      value={form.role_title}
+                      onChange={(e) => set('role_title', e.target.value)}
+                      placeholder="e.g. Senior Software Engineer"
+                      className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
+                    />
                   </div>
-                </div>
-              </div>
-
-              {bqPreview && (
-                <div className="mt-4 rounded-md border border-[var(--divider)] bg-transparent p-3 space-y-1 text-sm">
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-[var(--text-primary)]">BQ Score:</span>
-                    <span className="font-bold text-cyan-400">{bqPreview.bq_score.toFixed(4)}</span>
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                      bqPreview.gate_status === 'operational' ? 'bg-emerald-400/10 text-emerald-400' :
-                      bqPreview.gate_status === 'exploratory' ? 'bg-amber-400/10 text-amber-400' :
-                      'bg-rose-400/10 text-rose-400'
-                    }`}>
-                      {bqPreview.gate_status}
-                    </span>
-                  </div>
-                  {Object.entries(bqPreview.components).map(([k, v]) => (
-                    <div key={k} className="flex justify-between text-xs text-[var(--text-faint)]">
-                      <span>{k}</span>
-                      <span className="font-mono">{v.toFixed(4)}</span>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-[var(--text-muted)]">Job Family</Label>
+                      <select
+                        value={form.job_family}
+                        onChange={(e) => set('job_family', e.target.value)}
+                        className="w-full rounded-md border border-[var(--divider)] bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] shadow-sm focus:border-cyan-400/50 focus:outline-none"
+                      >
+                        <option value="">Select...</option>
+                        {JOB_FAMILIES.map((f) => (
+                          <option key={f} value={f}>{f}</option>
+                        ))}
+                      </select>
                     </div>
-                  ))}
-                </div>
+                    <div className="space-y-2">
+                      <Label className="text-[var(--text-muted)]">Role Level</Label>
+                      <select
+                        value={form.role_level}
+                        onChange={(e) => set('role_level', e.target.value)}
+                        className="w-full rounded-md border border-[var(--divider)] bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] shadow-sm focus:border-cyan-400/50 focus:outline-none"
+                      >
+                        <option value="">Select...</option>
+                        {JOB_LEVELS.map((l) => (
+                          <option key={l} value={l}>{l}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                </>
               )}
-            </>
-          )}
-        </CardContent>
-      </Card>
+
+              {/* Step 1: Outcomes & Tasks */}
+              {step === 1 && (
+                <>
+                  <div className="space-y-2">
+                    <Label className="text-[var(--text-muted)]">Critical Outcomes</Label>
+                    <p className="text-xs text-[var(--text-faint)]">One outcome per line. What must this role achieve?</p>
+                    <textarea
+                      value={form.critical_outcomes}
+                      onChange={(e) => set('critical_outcomes', e.target.value)}
+                      rows={5}
+                      className="w-full rounded-md border border-[var(--divider)] bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] shadow-sm focus:border-cyan-400/50 focus:outline-none placeholder:text-[var(--text-mute2)]"
+                      placeholder="Deliver high-quality code on schedule&#10;Mentor junior engineers&#10;Drive architectural decisions"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[var(--text-muted)]">Critical Tasks (ranked)</Label>
+                    <p className="text-xs text-[var(--text-faint)]">One task per line, in priority order.</p>
+                    <textarea
+                      value={form.critical_tasks}
+                      onChange={(e) => set('critical_tasks', e.target.value)}
+                      rows={5}
+                      className="w-full rounded-md border border-[var(--divider)] bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] shadow-sm focus:border-cyan-400/50 focus:outline-none placeholder:text-[var(--text-mute2)]"
+                      placeholder="Code review&#10;System design&#10;Sprint planning&#10;Technical documentation"
+                    />
+                  </div>
+                </>
+              )}
+
+              {/* Step 2: Evidence Sources */}
+              {step === 2 && (
+                <>
+                  <div className="space-y-2">
+                    <Label className="text-[var(--text-muted)]">Evidence Sources</Label>
+                    <p className="text-xs text-[var(--text-faint)]">One source per line. What data informs this blueprint?</p>
+                    <textarea
+                      value={form.evidence_sources}
+                      onChange={(e) => set('evidence_sources', e.target.value)}
+                      rows={5}
+                      className="w-full rounded-md border border-[var(--divider)] bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] shadow-sm focus:border-cyan-400/50 focus:outline-none placeholder:text-[var(--text-mute2)]"
+                      placeholder="360-degree feedback&#10;Technical assessment scores&#10;Performance reviews&#10;SME interviews"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[var(--text-muted)]">SME Confidence Score (0-1)</Label>
+                    <p className="text-xs text-[var(--text-faint)]">How confident are SMEs in this blueprint definition?</p>
+                    <Input
+                      type="number"
+                      min="0"
+                      max="1"
+                      step="0.05"
+                      value={form.confidence_score}
+                      onChange={(e) => set('confidence_score', e.target.value)}
+                      placeholder="0.80"
+                      className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
+                    />
+                  </div>
+                </>
+              )}
+
+              {/* Step 3: Dimension Selection */}
+              {step === 3 && (
+                <>
+                  <p className="text-sm text-[var(--text-faint)]">
+                    Select dimensions relevant to this role. {enabledDimCount} selected.
+                  </p>
+                  <div className="space-y-4">
+                    {['D1 Personality', 'D2 Cognitive', 'D4 Leadership'].map((domain) => (
+                      <div key={domain}>
+                        <h3 className="mb-2 text-sm font-semibold text-[var(--text-muted)]">{domain}</h3>
+                        <div className="grid grid-cols-2 gap-2">
+                          {DIMENSIONS.filter((d) => d.domain === domain).map((dim) => {
+                            const checked = form.dimensions[dim.id]?.enabled || false;
+                            return (
+                              <label
+                                key={dim.id}
+                                className={`flex cursor-pointer items-center gap-2 rounded-md border p-2.5 text-sm transition-all duration-200 ${
+                                  checked
+                                    ? 'border-cyan-400/40 bg-cyan-400/10 text-cyan-400'
+                                    : 'border-[var(--divider)] hover:border-[var(--divider-strong)] text-[var(--text-muted)]'
+                                }`}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() => toggleDim(dim.id)}
+                                  className="h-4 w-4 rounded accent-cyan-400"
+                                />
+                                <span>
+                                  <span className="font-mono text-xs text-[var(--text-faint)]">{dim.id}</span>{' '}
+                                  {dim.label}
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Excluded dimensions sub-section */}
+                  <div className="mt-6">
+                    <h4 className="text-sm font-semibold text-zinc-200 mb-1">Explicitly Excluded Dimensions</h4>
+                    <p className="text-xs text-zinc-400 mb-3">
+                      Dimensions you have deliberately left out must have a written rationale (spec governance rule: no hidden logic).
+                    </p>
+                    {(form.excluded_dimensions || []).map((ex, idx) => (
+                      <div key={idx} className="flex gap-2 mb-2 items-start">
+                        <select
+                          value={ex.dimension_id}
+                          onChange={(e) => updateExcluded(idx, 'dimension_id', e.target.value)}
+                          className="rounded-md border border-[var(--divider)] bg-transparent px-2 py-1.5 text-xs text-[var(--text-primary)] focus:border-cyan-400/50 focus:outline-none min-w-[140px]"
+                        >
+                          <option value="">Select dimension…</option>
+                          {ALL_DIMENSION_IDS.map((d) => (
+                            <option key={d} value={d}>{d}</option>
+                          ))}
+                        </select>
+                        <textarea
+                          value={ex.rationale}
+                          onChange={(e) => updateExcluded(idx, 'rationale', e.target.value)}
+                          placeholder="Why is this dimension excluded from this role?"
+                          rows={2}
+                          className="flex-1 rounded-md border border-[var(--divider)] bg-transparent px-3 py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-mute2)] focus:border-cyan-400/50 focus:outline-none"
+                        />
+                        <button
+                          onClick={() => removeExcluded(idx)}
+                          className="mt-0.5 rounded-md px-2 py-1.5 text-xs text-rose-400 border border-rose-400/30 hover:bg-rose-400/10 transition-colors"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                    <button
+                      onClick={addExcluded}
+                      className="text-xs text-cyan-400 border border-cyan-400/30 rounded-md px-3 py-1.5 hover:bg-cyan-400/10 transition-colors"
+                    >
+                      + Add excluded dimension
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {/* Step 4: Weights & Targets */}
+              {step === 4 && (
+                <>
+                  <p className="text-sm text-[var(--text-faint)]">
+                    Set weight, target level, and rationale for each selected dimension.
+                  </p>
+                  {Object.entries(form.dimensions)
+                    .filter(([, v]) => v.enabled)
+                    .map(([dimId, val]) => {
+                      const dimDef = DIMENSIONS.find((d) => d.id === dimId);
+                      return (
+                        <div key={dimId} className="rounded-md border border-[var(--divider)] p-3 space-y-2">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-xs text-[var(--text-faint)]">{dimId}</span>
+                            <span className="text-sm font-medium text-[var(--text-secondary)]">{dimDef?.label}</span>
+                          </div>
+                          <div className="grid grid-cols-3 gap-3">
+                            <div className="space-y-1">
+                              <Label className="text-xs text-[var(--text-faint)]">Weight</Label>
+                              <Input
+                                type="number"
+                                min="0"
+                                max="5"
+                                step="0.1"
+                                value={val.weight}
+                                onChange={(e) => setDim(dimId, 'weight', e.target.value)}
+                                className="bg-transparent border-[var(--divider)] text-[var(--text-primary)]"
+                              />
+                            </div>
+                            <div className="space-y-1">
+                              <Label className="text-xs text-[var(--text-faint)]">Target Level</Label>
+                              <Input
+                                type="number"
+                                min="0"
+                                max="5"
+                                step="0.1"
+                                value={val.target_level}
+                                onChange={(e) => setDim(dimId, 'target_level', e.target.value)}
+                                placeholder="e.g. 3.5"
+                                className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
+                              />
+                            </div>
+                            <div className="space-y-1">
+                              <Label className="text-xs text-[var(--text-faint)]">Rationale</Label>
+                              <Input
+                                value={val.rationale}
+                                onChange={(e) => setDim(dimId, 'rationale', e.target.value)}
+                                placeholder="Why this weight?"
+                                className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  {enabledDimCount === 0 && (
+                    <p className="text-sm text-[var(--text-faint)] italic">No dimensions selected. Go back to step 4.</p>
+                  )}
+
+                  {/* Version change fields — non-draft edits only */}
+                  {isEditing && form.approval_status !== 'draft' && (
+                    <div className="mt-4 p-3 rounded bg-zinc-900 border border-zinc-700">
+                      <h4 className="text-sm font-semibold text-zinc-200 mb-2">Version Change (required for non-draft edits)</h4>
+                      <div className="space-y-2">
+                        <select
+                          value={form.change_type || 'minor'}
+                          onChange={(e) => setForm((f) => ({ ...f, change_type: e.target.value }))}
+                          className="w-full rounded-md border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-zinc-200 focus:border-cyan-400/50 focus:outline-none"
+                        >
+                          <option value="patch">patch (bug fix / typo)</option>
+                          <option value="minor">minor (added dimensions / adjusted weights)</option>
+                          <option value="major">major (structural revision)</option>
+                        </select>
+                        <textarea
+                          value={form.change_summary || ''}
+                          onChange={(e) => setForm((f) => ({ ...f, change_summary: e.target.value }))}
+                          placeholder="Describe what changed and why…"
+                          rows={3}
+                          className="w-full rounded-md border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-zinc-200 placeholder:text-zinc-500 focus:border-cyan-400/50 focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {/* Step 5: Context Flags */}
+              {step === 5 && (
+                <>
+                  <p className="text-sm text-[var(--text-faint)]">Select context flags that apply to this role.</p>
+                  <div className="space-y-2">
+                    {[
+                      { key: 'regulated', label: 'Regulated Environment' },
+                      { key: 'innovation_heavy', label: 'Innovation Heavy' },
+                      { key: 'high_stakes', label: 'High Stakes Decisions' },
+                      { key: 'customer_facing', label: 'Customer Facing' },
+                    ].map((flag) => (
+                      <label
+                        key={flag.key}
+                        className="flex items-center gap-2 rounded-md border border-[var(--divider)] p-3 cursor-pointer hover:border-[var(--divider-strong)] transition-all duration-200 text-[var(--text-secondary)]"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={form.context_flags[flag.key] || false}
+                          onChange={(e) =>
+                            set('context_flags', { ...form.context_flags, [flag.key]: e.target.checked })
+                          }
+                          className="h-4 w-4 rounded accent-cyan-400"
+                        />
+                        <span className="text-sm">{flag.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {/* Step 6: Review & Submit */}
+              {step === 6 && (
+                <>
+                  <div className="space-y-3 text-sm">
+                    <div className="grid grid-cols-2 gap-x-8 gap-y-1">
+                      <span className="text-[var(--text-faint)]">Code</span>
+                      <span className="font-medium text-[var(--text-primary)]">{form.blueprint_code || '--'}</span>
+                      <span className="text-[var(--text-faint)]">Title</span>
+                      <span className="font-medium text-[var(--text-primary)]">{form.role_title || '--'}</span>
+                      <span className="text-[var(--text-faint)]">Family</span>
+                      <span className="text-[var(--text-secondary)]">{form.job_family || '--'}</span>
+                      <span className="text-[var(--text-faint)]">Level</span>
+                      <span className="text-[var(--text-secondary)]">{form.role_level || '--'}</span>
+                      <span className="text-[var(--text-faint)]">Confidence</span>
+                      <span className="text-[var(--text-secondary)]">{form.confidence_score || '--'}</span>
+                    </div>
+                    <Separator className="bg-transparent" />
+                    <div>
+                      <h4 className="font-medium text-[var(--text-primary)]">Critical Outcomes</h4>
+                      <ul className="ml-4 list-disc text-[var(--text-muted)]">
+                        {form.critical_outcomes.split('\n').filter(Boolean).map((o, i) => (
+                          <li key={i}>{o}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div>
+                      <h4 className="font-medium text-[var(--text-primary)]">Critical Tasks</h4>
+                      <ol className="ml-4 list-decimal text-[var(--text-muted)]">
+                        {form.critical_tasks.split('\n').filter(Boolean).map((t, i) => (
+                          <li key={i}>{t}</li>
+                        ))}
+                      </ol>
+                    </div>
+                    <div>
+                      <h4 className="font-medium text-[var(--text-primary)]">Evidence Sources</h4>
+                      <ul className="ml-4 list-disc text-[var(--text-muted)]">
+                        {form.evidence_sources.split('\n').filter(Boolean).map((s, i) => (
+                          <li key={i}>{s}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <Separator className="bg-transparent" />
+                    <div>
+                      <h4 className="font-medium text-[var(--text-primary)]">Dimensions ({enabledDimCount})</h4>
+                      <div className="mt-1 space-y-1">
+                        {Object.entries(form.dimensions)
+                          .filter(([, v]) => v.enabled)
+                          .map(([dimId, v]) => (
+                            <div key={dimId} className="flex items-center gap-3 rounded bg-transparent px-2 py-1 text-xs">
+                              <span className="font-mono font-semibold text-cyan-400">{dimId}</span>
+                              <span className="text-[var(--text-muted)]">w={v.weight}</span>
+                              {v.target_level && <span className="text-[var(--text-muted)]">target={v.target_level}</span>}
+                              {v.rationale && <span className="text-[var(--text-faint)] truncate max-w-[200px]">{v.rationale}</span>}
+                            </div>
+                          ))}
+                      </div>
+                    </div>
+                    {(form.excluded_dimensions || []).filter((ex) => ex.dimension_id).length > 0 && (
+                      <div>
+                        <h4 className="font-medium text-[var(--text-primary)]">Excluded Dimensions</h4>
+                        <div className="mt-1 space-y-1">
+                          {(form.excluded_dimensions || [])
+                            .filter((ex) => ex.dimension_id)
+                            .map((ex, i) => (
+                              <div key={i} className="flex items-start gap-3 rounded bg-transparent px-2 py-1 text-xs">
+                                <span className="font-mono font-semibold text-rose-400 shrink-0">{ex.dimension_id}</span>
+                                <span className="text-[var(--text-faint)]">{ex.rationale || '(no rationale)'}</span>
+                              </div>
+                            ))}
+                        </div>
+                      </div>
+                    )}
+                    <Separator className="bg-transparent" />
+                    <div>
+                      <h4 className="font-medium text-[var(--text-primary)]">Context Flags</h4>
+                      <div className="flex flex-wrap gap-2 mt-1">
+                        {Object.entries(form.context_flags)
+                          .filter(([, v]) => v)
+                          .map(([k]) => (
+                            <span key={k} className="rounded-full bg-transparent px-2 py-0.5 text-xs capitalize text-[var(--text-muted)]">
+                              {k.replace('_', ' ')}
+                            </span>
+                          ))}
+                        {Object.values(form.context_flags).every((v) => !v) && (
+                          <span className="text-[var(--text-faint)] text-xs">None selected</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* "Why is this blocked?" disclosure */}
+                  {!canRequestReview && gateFailureList.length > 0 && (
+                    <details className="text-sm text-zinc-400 mt-4 rounded-md border border-zinc-700 p-3">
+                      <summary className="cursor-pointer font-medium text-zinc-300">Why is Request Review blocked?</summary>
+                      <ul className="ml-4 mt-2 list-disc space-y-1">
+                        {gateFailureList.map((f, i) => (
+                          <li key={i} className="text-xs">{f}</li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
+                </>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* BQ Subscores sidebar — always visible */}
+        <div className="w-56 shrink-0">
+          <BQSubscoresPanel
+            bq={bqScore}
+            subscores={bqSubscores}
+            onRecompute={recomputeBQ}
+          />
+        </div>
+      </div>
 
       {/* Navigation */}
       <div className="flex items-center justify-between">
@@ -585,21 +860,40 @@ export default function BlueprintEditor() {
         >
           {step === 0 ? 'Cancel' : 'Back'}
         </Button>
-        <div className="flex gap-2">
-          {step === 6 && isEditing && (
-            <Button variant="outline" onClick={previewBQ} className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent">
-              Preview BQ
-            </Button>
-          )}
-          {step < STEPS.length - 1 ? (
-            <Button onClick={() => setStep(step + 1)} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400">
-              Next
-            </Button>
-          ) : (
-            <Button onClick={handleSubmit} disabled={loading} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400">
-              {loading ? 'Saving...' : isEditing ? 'Update Blueprint' : 'Create Blueprint'}
-            </Button>
-          )}
+        <div className="flex flex-col items-end gap-2">
+          <div className="flex gap-2">
+            {step < STEPS.length - 1 ? (
+              <Button
+                onClick={() => setStep(step + 1)}
+                className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
+              >
+                Next
+              </Button>
+            ) : (
+              <>
+                <Button
+                  onClick={handleSubmit}
+                  disabled={loading}
+                  className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
+                >
+                  {loading ? 'Saving...' : isEditing ? 'Update Blueprint' : 'Create Blueprint'}
+                </Button>
+                {isEditing && (
+                  <button
+                    onClick={requestReview}
+                    disabled={!canRequestReview || reviewLoading}
+                    className={`px-4 py-2 rounded text-sm font-medium transition-colors ${
+                      canRequestReview && !reviewLoading
+                        ? 'bg-emerald-700 hover:bg-emerald-600 text-white'
+                        : 'bg-zinc-700 text-zinc-500 cursor-not-allowed'
+                    }`}
+                  >
+                    {reviewLoading ? 'Submitting…' : 'Request Review'}
+                  </button>
+                )}
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>
