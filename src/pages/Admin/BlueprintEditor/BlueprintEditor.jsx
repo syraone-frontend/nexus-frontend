@@ -150,6 +150,120 @@ function computeGateFailures(form) {
 }
 
 // ---------------------------------------------------------------------------
+// ReviewersPanel — admin panel to manage blueprint reviewers & view agreement
+// ---------------------------------------------------------------------------
+function ReviewersPanel({ blueprintId }) {
+  const [reviewers, setReviewers] = useState([]);
+  const [agreement, setAgreement] = useState(null);
+  const [inviteUserId, setInviteUserId] = useState("");
+  const [error, setError] = useState(null);
+
+  async function load() {
+    const [r, a] = await Promise.all([
+      api.get(`/blueprints/${blueprintId}/reviewers`).then(x => x.data),
+      api.get(`/blueprints/${blueprintId}/agreement`).then(x => x.data).catch(() => null),
+    ]);
+    setReviewers(r);
+    setAgreement(a);
+  }
+  useEffect(() => { load(); }, [blueprintId]);
+
+  async function invite() {
+    setError(null);
+    try {
+      await api.post(`/blueprints/${blueprintId}/reviewers`, { user_id: inviteUserId });
+      setInviteUserId("");
+      await load();
+    } catch (e) {
+      setError(e.response?.data?.detail || e.message);
+    }
+  }
+
+  async function uninvite(rid) {
+    if (!confirm("Remove this reviewer?")) return;
+    await api.delete(`/blueprints/${blueprintId}/reviewers/${rid}`);
+    await load();
+  }
+
+  const STATUS_COLORS = {
+    invited: "bg-zinc-700 text-zinc-200",
+    submitted: "bg-emerald-700 text-emerald-100",
+    withdrawn: "bg-zinc-800 text-zinc-500 line-through",
+  };
+
+  return (
+    <div className="rounded-lg border border-zinc-700 bg-zinc-900 p-4 mt-6">
+      <h3 className="text-lg font-semibold text-zinc-100 mb-3">Reviewers</h3>
+
+      <div className="mb-4">
+        {reviewers.length === 0 ? (
+          <p className="text-sm text-zinc-400">No reviewers invited yet.</p>
+        ) : (
+          <ul className="space-y-2">
+            {reviewers.map(r => (
+              <li key={r.id} className="flex items-center justify-between text-sm">
+                <span className="font-mono text-zinc-300">{r.user_id.slice(0, 8)}…</span>
+                <span className={`px-2 py-0.5 rounded text-xs ${STATUS_COLORS[r.status]}`}>
+                  {r.status}{r.is_legacy ? " (legacy)" : ""}
+                </span>
+                {r.status !== "submitted" && (
+                  <button onClick={() => uninvite(r.id)} className="text-xs text-rose-400">Remove</button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="flex gap-2 mb-4">
+        <input
+          value={inviteUserId}
+          onChange={e => setInviteUserId(e.target.value)}
+          placeholder="User UUID to invite"
+          className="flex-1 px-2 py-1 rounded bg-zinc-800 border border-zinc-700 text-sm"
+        />
+        <button onClick={invite} disabled={!inviteUserId}
+                className="px-3 py-1 rounded bg-emerald-700 disabled:bg-zinc-700 text-sm">
+          Invite
+        </button>
+      </div>
+      {error && <div className="text-sm text-rose-300 mb-2">{JSON.stringify(error)}</div>}
+
+      {agreement && agreement.submitted_reviewer_count >= 2 && (
+        <div className="border-t border-zinc-700 pt-3">
+          <div className="text-sm text-zinc-400 mb-2">
+            Mean agreement (A̅): <strong className="text-zinc-200">{agreement.mean_A?.toFixed(3)}</strong>
+            <span className="ml-2 text-zinc-500">({agreement.submitted_reviewer_count} reviewers)</span>
+          </div>
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="text-zinc-400 border-b border-zinc-800">
+                <th className="text-left py-1">Dimension</th>
+                <th className="text-right">A_d</th>
+                <th className="text-right">Endorse</th>
+                <th className="text-right">Reject</th>
+                <th className="text-right">Abstain</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(agreement.per_dimension).map(([dim, b]) => (
+                <tr key={dim} className="border-t border-zinc-800">
+                  <td className="py-1 text-zinc-300">{dim}</td>
+                  <td className="text-right">{b.A_d.toFixed(2)}</td>
+                  <td className="text-right">{b.endorse}</td>
+                  <td className="text-right">{b.reject}</td>
+                  <td className="text-right">{b.abstain}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Main component
 // ---------------------------------------------------------------------------
 export default function BlueprintEditor() {
@@ -850,6 +964,9 @@ export default function BlueprintEditor() {
           />
         </div>
       </div>
+
+      {/* Reviewers panel — edit mode only */}
+      {isEditing && <ReviewersPanel blueprintId={id} />}
 
       {/* Navigation */}
       <div className="flex items-center justify-between">
