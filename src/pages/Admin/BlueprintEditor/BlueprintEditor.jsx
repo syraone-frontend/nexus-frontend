@@ -207,9 +207,24 @@ function computeGateFailures(form) {
 }
 
 // ---------------------------------------------------------------------------
+// Helper: compute R_d for a given dimension id using the current form state.
+// Mirrors the relevanceFor() helper but operates on the dimensions map.
+// ---------------------------------------------------------------------------
+function rdForDim(dimId, form) {
+  const outcomes = (form.critical_outcomes || '').split('\n').filter(Boolean);
+  const tasks = (form.critical_tasks || '').split('\n').filter(Boolean);
+  const total = outcomes.length + tasks.length;
+  if (total === 0) return null;
+  const dimState = form.dimensions?.[dimId];
+  const addressed = dimState?.addressed_demands || [];
+  const unique = new Set(addressed.map(a => `${a.source}:${a.index}`));
+  return unique.size / total;
+}
+
+// ---------------------------------------------------------------------------
 // ReviewersPanel — admin panel to manage blueprint reviewers & view agreement
 // ---------------------------------------------------------------------------
-function ReviewersPanel({ blueprintId }) {
+function ReviewersPanel({ blueprintId, form, bqSubscores, bqMethodNotes }) {
   const [reviewers, setReviewers] = useState([]);
   const [agreement, setAgreement] = useState(null);
   const [inviteUserId, setInviteUserId] = useState("");
@@ -286,6 +301,33 @@ function ReviewersPanel({ blueprintId }) {
       </div>
       {error && <div className="text-sm text-rose-300 mb-2">{JSON.stringify(error)}</div>}
 
+      {/* E breakdown card — shown when subscores contain evidence components */}
+      {bqSubscores && (bqSubscores.evidence_J != null || bqSubscores.E_evidence != null) && (
+        <div className="rounded border border-zinc-700 bg-zinc-950 p-3 mb-4">
+          <div className="text-sm font-semibold text-zinc-200 mb-2">Evidence Quality (E)</div>
+          <div className="grid grid-cols-4 gap-2 text-xs text-center">
+            {['J', 'M', 'S', 'P'].map(k => (
+              <div key={k}>
+                <div className="text-zinc-500">{k}</div>
+                <div className="text-zinc-200">
+                  {bqSubscores[`evidence_${k}`] != null
+                    ? bqSubscores[`evidence_${k}`].toFixed(2)
+                    : '—'}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-2 text-xs text-zinc-400 text-center">
+            E_composite = <strong className="text-zinc-200">
+              {bqSubscores.E_evidence != null ? bqSubscores.E_evidence.toFixed(3) : '—'}
+            </strong>
+            {bqSubscores.E_evidence != null && bqSubscores.E_evidence < 0.50 && (
+              <span className="ml-2 text-amber-400">(advisory threshold not met)</span>
+            )}
+          </div>
+        </div>
+      )}
+
       {agreement && agreement.submitted_reviewer_count >= 2 && (
         <div className="border-t border-zinc-700 pt-3">
           <div className="text-sm text-zinc-400 mb-2">
@@ -297,21 +339,29 @@ function ReviewersPanel({ blueprintId }) {
               <tr className="text-zinc-400 border-b border-zinc-800">
                 <th className="text-left py-1">Dimension</th>
                 <th className="text-right">A_d</th>
+                <th className="text-right">R_d</th>
                 <th className="text-right">Endorse</th>
                 <th className="text-right">Reject</th>
                 <th className="text-right">Abstain</th>
               </tr>
             </thead>
             <tbody>
-              {Object.entries(agreement.per_dimension).map(([dim, b]) => (
-                <tr key={dim} className="border-t border-zinc-800">
-                  <td className="py-1 text-zinc-300">{dim}</td>
-                  <td className="text-right">{b.A_d.toFixed(2)}</td>
-                  <td className="text-right">{b.endorse}</td>
-                  <td className="text-right">{b.reject}</td>
-                  <td className="text-right">{b.abstain}</td>
-                </tr>
-              ))}
+              {Object.entries(agreement.per_dimension).map(([dim, b]) => {
+                const rd = form ? rdForDim(dim, form) : null;
+                const rdLow = rd != null && rd < 0.20;
+                return (
+                  <tr key={dim} className="border-t border-zinc-800">
+                    <td className="py-1 text-zinc-300">{dim}</td>
+                    <td className="text-right">{b.A_d.toFixed(2)}</td>
+                    <td className={`text-right ${rdLow ? 'text-rose-400' : 'text-zinc-300'}`}>
+                      {rd != null ? rd.toFixed(2) : '—'}
+                    </td>
+                    <td className="text-right">{b.endorse}</td>
+                    <td className="text-right">{b.reject}</td>
+                    <td className="text-right">{b.abstain}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -1088,7 +1138,14 @@ export default function BlueprintEditor() {
       </div>
 
       {/* Reviewers panel — edit mode only */}
-      {isEditing && <ReviewersPanel blueprintId={id} />}
+      {isEditing && (
+        <ReviewersPanel
+          blueprintId={id}
+          form={form}
+          bqSubscores={bqSubscores}
+          bqMethodNotes={bqMethodNotes}
+        />
+      )}
 
       {/* Navigation */}
       <div className="flex items-center justify-between">
