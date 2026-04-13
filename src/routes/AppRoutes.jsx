@@ -42,6 +42,7 @@ const ReportList = lazy(() => import('@/pages/Reports/ReportList'));
 const ContextForm = lazy(() => import('@/pages/Admin/ContextForm/ContextForm'));
 const BlueprintList = lazy(() => import('@/pages/Admin/BlueprintList/BlueprintList'));
 const BlueprintEditor = lazy(() => import('@/pages/Admin/BlueprintEditor/BlueprintEditor'));
+const BlueprintHistory = lazy(() => import('@/pages/Admin/BlueprintHistory/BlueprintHistory'));
 const RoleFitSection = lazy(() => import('@/pages/Reports/RoleFitSection'));
 const AnalyticsDashboard = lazy(() => import('@/pages/Analytics/AnalyticsDashboard'));
 const Sessions = lazy(() => import('@/pages/Admin/Sessions/Sessions'));
@@ -92,6 +93,7 @@ export default function AppRoutes() {
             <Route path="/admin/context-form" element={<ContextForm />} />
             <Route path="/admin/blueprints" element={<BlueprintList />} />
             <Route path="/admin/blueprints/new" element={<BlueprintEditor />} />
+            <Route path="/admin/blueprints/:id/history" element={<BlueprintHistory />} />
             <Route path="/admin/blueprints/:id" element={<BlueprintEditor />} />
             <Route path="/reports" element={<ReportList />} />
             <Route path="/reports/:sessionId/:audience" element={<ReportViewer />} />
