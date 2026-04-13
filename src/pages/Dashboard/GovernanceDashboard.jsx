@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import api from '@/services/api';
+import api, { API_ROOT_URL } from '@/services/api';
 
 /* ── Static governance configuration ── */
 const V1_RULES = [
@@ -30,7 +30,7 @@ export default function GovernanceDashboard() {
 
   useEffect(() => {
     // Check system health (at root, not under /api/v1)
-    fetch('http://localhost:8000/health')
+    fetch(`${API_ROOT_URL}/health`)
       .then(r => setSystemHealth(r.ok ? 'ok' : 'error'))
       .catch(() => setSystemHealth('error'));
 

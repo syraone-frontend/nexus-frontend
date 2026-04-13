@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import api from '@/services/api';
+import api, { API_ROOT_URL } from '@/services/api';
 import {
   AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, BarChart, Bar,
@@ -488,7 +488,7 @@ export default function Dashboard() {
         api.get('/blueprints').then(r => setBlueprints(r.data)).catch(() => {}),
         api.get('/analytics/platform-intelligence').then(r => setPlatform(r.data)).catch(() => {}),
         api.get('/analytics/pipeline-status').then(r => setPipelineStatus(r.data)).catch(() => {}),
-        fetch('http://localhost:8000/health').then(r => {
+        fetch(`${API_ROOT_URL}/health`).then(r => {
           setSystemHealth(r.ok ? 'ok' : 'error');
         }).catch(() => setSystemHealth('error')),
       ];

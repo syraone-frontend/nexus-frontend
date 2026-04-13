@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import api from '@/services/api';
+import api, { API_ROOT_URL } from '@/services/api';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -38,7 +38,7 @@ export default function Settings() {
     } catch {
       // Try alternative path
       try {
-        const res2 = await fetch('http://localhost:8000/health');
+        const res2 = await fetch(`${API_ROOT_URL}/health`);
         const data = await res2.json();
         setHealth(data);
       } catch {
@@ -232,7 +232,7 @@ export default function Settings() {
           </p>
           <div className="flex gap-3">
             <a
-              href="http://localhost:8000/docs"
+              href={`${API_ROOT_URL}/docs`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-lg border border-cyan-400/20 bg-cyan-400/5 px-4 py-2.5 text-sm text-cyan-400 hover:bg-cyan-400/10 transition-colors"
@@ -241,7 +241,7 @@ export default function Settings() {
               <span className="text-cyan-400/50">&#8599;</span>
             </a>
             <a
-              href="http://localhost:8000/redoc"
+              href={`${API_ROOT_URL}/redoc`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-lg border border-[var(--divider)] bg-transparent px-4 py-2.5 text-sm text-[var(--text-muted)] hover:bg-transparent transition-colors"
