@@ -4,7 +4,7 @@
  */
 
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import api from '@/services/api';
 
 import { Button } from '@/components/ui/button';
@@ -23,6 +23,28 @@ import LoadingSpinner from '@/components/common/LoadingSpinner';
 import EmptyState from '@/components/common/EmptyState';
 import StatusBadgeShared from '@/components/common/StatusBadge';
 
+// ── BQ band helpers ─────────────────────────────────────────────────────────
+const BQ_BANDS = [
+  { max: 0.70, label: 'Weak',     bg: '#c93f3f', fg: '#fff' },
+  { max: 0.85, label: 'Adequate', bg: '#d4a23c', fg: '#000' },
+  { max: 1.01, label: 'Strong',   bg: '#3fa46a', fg: '#fff' },
+];
+
+function bqBand(bq) {
+  if (bq == null) return null;
+  return BQ_BANDS.find((b) => bq < b.max);
+}
+
+function revalidationWarning(dueAtIso) {
+  if (!dueAtIso) return null;
+  const due = new Date(dueAtIso);
+  const days = Math.floor((due - Date.now()) / 86_400_000);
+  if (days < 0) return { color: '#c93f3f', label: `overdue ${-days}d` };
+  if (days <= 30) return { color: '#d4a23c', label: `due in ${days}d` };
+  return null;
+}
+
+// ── Status / BQ badge colour maps ───────────────────────────────────────────
 const STATUS_COLORS = {
   draft: 'bg-transparent text-[var(--text-muted)]',
   under_review: 'bg-sky-400/10 text-sky-400',
@@ -50,9 +72,20 @@ function StatusBadge({ status }) {
 function BQBadge({ score }) {
   if (score == null) return <span className="text-xs text-[var(--text-mute2)]">--</span>;
   const gate = score < 0.70 ? 'blocked' : score < 0.85 ? 'exploratory' : 'operational';
+  const band = bqBand(score);
   return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${BQ_COLORS[gate]}`}>
-      {score.toFixed(2)}
+    <span className="inline-flex items-center gap-1.5">
+      <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${BQ_COLORS[gate]}`}>
+        {score.toFixed(2)}
+      </span>
+      {band && (
+        <span style={{
+          background: band.bg, color: band.fg,
+          padding: '2px 8px', borderRadius: 10, fontSize: 11, fontWeight: 600,
+        }}>
+          {band.label}
+        </span>
+      )}
     </span>
   );
 }
@@ -63,6 +96,8 @@ export default function BlueprintList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [statusFilter, setStatusFilter] = useState('');
+  const [roleLevelFilter, setRoleLevelFilter] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const fetchBlueprints = async () => {
     setLoading(true);
@@ -70,6 +105,7 @@ export default function BlueprintList() {
     try {
       const params = {};
       if (statusFilter) params.status = statusFilter;
+      if (roleLevelFilter) params.role_level = roleLevelFilter;
       const res = await api.get('/blueprints', { params });
       setBlueprints(res.data);
     } catch (err) {
@@ -82,7 +118,7 @@ export default function BlueprintList() {
   useEffect(() => {
     fetchBlueprints();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statusFilter]);
+  }, [statusFilter, roleLevelFilter]);
 
   const handleAction = async (id, action) => {
     try {
@@ -92,6 +128,20 @@ export default function BlueprintList() {
       alert(err.response?.data?.detail || `Failed to ${action}`);
     }
   };
+
+  const filteredRows = blueprints.filter((bp) => {
+    if (roleLevelFilter && bp.role_level !== roleLevelFilter) return false;
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      if (
+        !(bp.role_title || '').toLowerCase().includes(q) &&
+        !(bp.blueprint_code || '').toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+    }
+    return true;
+  });
 
   return (
     <div className="space-y-6">
@@ -103,7 +153,7 @@ export default function BlueprintList() {
       </div>
 
       {/* Filters */}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <label className="text-sm font-medium text-[var(--text-muted)]">Status:</label>
         <select
           value={statusFilter}
@@ -118,6 +168,26 @@ export default function BlueprintList() {
           <option value="deprecated">Deprecated</option>
           <option value="archived">Archived</option>
         </select>
+
+        <label className="text-sm font-medium text-[var(--text-muted)]">Level:</label>
+        <select
+          value={roleLevelFilter}
+          onChange={(e) => setRoleLevelFilter(e.target.value)}
+          className="rounded-md border border-[var(--divider)] bg-transparent px-3 py-1.5 text-sm text-[var(--text-primary)] shadow-sm focus:border-cyan-400/50 focus:outline-none"
+        >
+          <option value="">All levels</option>
+          {['IC', 'Professional', 'Manager', 'Senior Manager', 'Director', 'Executive'].map((l) => (
+            <option key={l} value={l}>{l}</option>
+          ))}
+        </select>
+
+        <input
+          type="text"
+          placeholder="Search title or code…"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="rounded-md border border-[var(--divider)] bg-transparent px-3 py-1.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-faint)] shadow-sm focus:border-cyan-400/50 focus:outline-none min-w-[220px]"
+        />
       </div>
 
       {error && (
@@ -138,6 +208,7 @@ export default function BlueprintList() {
                 <TableHead className="text-[var(--text-muted)]">Version</TableHead>
                 <TableHead className="text-[var(--text-muted)]">Status</TableHead>
                 <TableHead className="text-[var(--text-muted)]">BQ Score</TableHead>
+                <TableHead className="text-[var(--text-muted)]">Revalidation</TableHead>
                 <TableHead className="text-[var(--text-muted)]">Dimensions</TableHead>
                 <TableHead className="text-right text-[var(--text-muted)]">Actions</TableHead>
               </TableRow>
@@ -145,18 +216,18 @@ export default function BlueprintList() {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={9}>
+                  <TableCell colSpan={11}>
                     <LoadingSpinner text="Loading blueprints..." />
                   </TableCell>
                 </TableRow>
               ) : blueprints.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9}>
+                  <TableCell colSpan={11}>
                     <EmptyState icon="\u25B3" title="No blueprints yet" description="Click 'New Blueprint' to get started." />
                   </TableCell>
                 </TableRow>
               ) : (
-                blueprints.map((bp) => (
+                filteredRows.map((bp) => (
                   <TableRow
                     key={bp.id}
                     className="cursor-pointer hover:bg-purple-500/10 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:scale-[1.01] border-[var(--divider)] transition-all duration-200"
@@ -169,6 +240,14 @@ export default function BlueprintList() {
                     <TableCell className="font-mono text-xs text-[var(--text-muted)]">{bp.blueprint_version}</TableCell>
                     <TableCell><StatusBadge status={bp.approval_status} /></TableCell>
                     <TableCell><BQBadge score={bp.blueprint_quality_score} /></TableCell>
+                    <TableCell>
+                      {(() => {
+                        const w = revalidationWarning(bp.revalidation_due_at);
+                        return w
+                          ? <span style={{ color: w.color, fontSize: 12, fontWeight: 600 }}>{w.label}</span>
+                          : <span className="text-[var(--text-faint)]">—</span>;
+                      })()}
+                    </TableCell>
                     <TableCell className="text-center text-[var(--text-muted)]">{bp.dimensions?.length || 0}</TableCell>
                     <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                       <div className="flex justify-end gap-1">
@@ -212,6 +291,13 @@ export default function BlueprintList() {
                             Deprecate
                           </Button>
                         )}
+                        <Link
+                          to={`/admin/blueprints/${bp.id}/history`}
+                          className="inline-flex items-center rounded-md border border-[var(--divider)] px-2.5 py-1 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-cyan-400/40 transition-colors"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          History
+                        </Link>
                       </div>
                     </TableCell>
                   </TableRow>
