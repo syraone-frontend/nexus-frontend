@@ -17,26 +17,43 @@ export default function BlueprintEndorsement() {
   useEffect(() => { load(); }, [id]);
 
   async function load() {
-    const bpResp = await api.get(`/blueprints/${id}`);
-    setBp(bpResp.data);
-    const reviewers = (await api.get(`/blueprints/${id}/reviewers`)).data;
-    // Find current user's reviewer row (we don't know our user_id here; rely on backend filtering — for V1, find any non-submitted row matching this user via separate /me endpoint, or assume single matching row)
-    const me = reviewers.find(r => r.status !== "withdrawn");  // simplification; real impl matches by user_id
-    setMyReviewer(me);
-    if (me?.status === "submitted") {
-      setSubmitted(true);
-      try {
-        const a = await api.get(`/blueprints/${id}/agreement`);
-        setAgreement(a.data);
-      } catch {}
+    setError(null);
+    try {
+      const bpResp = await api.get(`/blueprints/${id}`);
+      const blueprint = bpResp.data;
+      setBp(blueprint);
+
+      const [reviewersResp, meResp] = await Promise.all([
+        api.get(`/blueprints/${id}/reviewers`),
+        api.get("/auth/me"),
+      ]);
+      const reviewers = reviewersResp.data;
+      const myUserId = String(meResp.data.id);
+      const me = reviewers.find(
+        r => String(r.user_id) === myUserId && r.status !== "withdrawn"
+      );
+      if (!me) {
+        setError("You are not invited to review this blueprint.");
+        return;
+      }
+      setMyReviewer(me);
+      if (me.status === "submitted") {
+        setSubmitted(true);
+        try {
+          const a = await api.get(`/blueprints/${id}/agreement`);
+          setAgreement(a.data);
+        } catch (_) {}
+      }
+      // Initialize vote state from existing endorsements (if any) or blank
+      const init = {};
+      for (const d of blueprint.dimensions || []) {
+        if (d.excluded) continue;
+        init[d.dimension_id] = { vote: "endorse", rationale: "" };
+      }
+      setVotes(init);
+    } catch (e) {
+      setError(e.response?.data?.detail || e.message);
     }
-    // Initialize vote state from existing endorsements (if any) or blank
-    const init = {};
-    for (const d of bpResp.data.dimensions || []) {
-      if (d.excluded) continue;
-      init[d.dimension_id] = { vote: "endorse", rationale: "" };
-    }
-    setVotes(init);
   }
 
   function setVote(dim, key, val) {
@@ -80,7 +97,7 @@ export default function BlueprintEndorsement() {
 
       {!myReviewer && (
         <div className="p-4 rounded bg-rose-900/40 border border-rose-700">
-          You are not invited to review this blueprint.
+          {error || "You are not invited to review this blueprint."}
         </div>
       )}
 
