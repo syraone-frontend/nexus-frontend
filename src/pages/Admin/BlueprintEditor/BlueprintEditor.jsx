@@ -79,9 +79,37 @@ const INITIAL_FORM = {
 };
 
 // ---------------------------------------------------------------------------
+// Helper functions for demand-tagging (used in Weights & Targets step)
+// ---------------------------------------------------------------------------
+
+/** Returns true if (source, index) is in this dim's addressed_demands. */
+function isAddressed(dim, source, index) {
+  return (dim.addressed_demands || []).some(a => a.source === source && a.index === index);
+}
+
+/** Returns a new addressed_demands array with the item toggled. */
+function toggleDemandFor(dim, source, index) {
+  const current = dim.addressed_demands || [];
+  const exists = current.some(a => a.source === source && a.index === index);
+  return exists
+    ? current.filter(a => !(a.source === source && a.index === index))
+    : [...current, { source, index }];
+}
+
+/** Computes client-side R_d for a dim given the current form state. */
+function relevanceFor(dim, form) {
+  const outcomes = (form.critical_outcomes || '').split('\n').filter(Boolean);
+  const tasks = (form.critical_tasks || '').split('\n').filter(Boolean);
+  const total = outcomes.length + tasks.length;
+  if (total === 0) return '0.00';
+  const unique = new Set((dim.addressed_demands || []).map(a => `${a.source}:${a.index}`));
+  return (unique.size / total).toFixed(2);
+}
+
+// ---------------------------------------------------------------------------
 // BQ Subscores sidebar panel
 // ---------------------------------------------------------------------------
-function BQSubscoresPanel({ subscores, bq, onRecompute }) {
+function BQSubscoresPanel({ subscores, bq, methodNotes, onRecompute }) {
   const rows = [
     { k: 'E_evidence',             label: 'Evidence completeness', weight: 0.30 },
     { k: 'C_clarity',              label: 'Construct clarity',     weight: 0.25 },
@@ -89,6 +117,10 @@ function BQSubscoresPanel({ subscores, bq, onRecompute }) {
     { k: 'W_weight_justification', label: 'Weight justification',  weight: 0.15 },
     { k: 'R_role_specificity',     label: 'Role-level specificity', weight: 0.10 },
   ];
+
+  // J/M/S/P breakdown shown only when recompute-bq v2 was used
+  const showEBreakdown = methodNotes?.E === 'v2_derived' && subscores;
+
   return (
     <div className="rounded-lg border border-zinc-700 bg-zinc-900 p-4">
       <div className="flex items-center justify-between mb-3">
@@ -116,6 +148,31 @@ function BQSubscoresPanel({ subscores, bq, onRecompute }) {
           ))}
         </tbody>
       </table>
+
+      {/* E v2 breakdown: J / M / S / P */}
+      {showEBreakdown && (
+        <div className="mt-3 pt-3 border-t border-zinc-800">
+          <div className="text-xs text-zinc-400 mb-2">Evidence Quality (v2)</div>
+          <div className="grid grid-cols-4 gap-1 text-xs text-center">
+            {['J', 'M', 'S', 'P'].map((k) => (
+              <div key={k}>
+                <div className="text-zinc-500">{k}</div>
+                <div className="text-zinc-200">
+                  {subscores[`evidence_${k}`] != null
+                    ? subscores[`evidence_${k}`].toFixed(2)
+                    : '—'}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-1 text-xs text-zinc-500 text-center">
+            E = {subscores.E_evidence != null ? subscores.E_evidence.toFixed(3) : '—'}
+            {subscores.E_evidence != null && subscores.E_evidence < 0.50 && (
+              <span className="ml-1 text-amber-400">(advisory)</span>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -279,6 +336,7 @@ export default function BlueprintEditor() {
   // BQ sidebar state
   const [bqScore, setBqScore] = useState(null);
   const [bqSubscores, setBqSubscores] = useState(null);
+  const [bqMethodNotes, setBqMethodNotes] = useState(null);
 
   // Gate errors from submit-review 422
   const [gateErrors, setGateErrors] = useState(null);
@@ -297,6 +355,7 @@ export default function BlueprintEditor() {
             target_level: d.target_level || '',
             rationale: d.rationale || '',
             excluded: d.excluded,
+            addressed_demands: d.addressed_demands || [],
           };
         });
         setForm({
@@ -329,7 +388,7 @@ export default function BlueprintEditor() {
       dimensions: {
         ...prev.dimensions,
         [dimId]: {
-          ...(prev.dimensions[dimId] || { enabled: false, weight: 1.0, target_level: '', rationale: '', excluded: false }),
+          ...(prev.dimensions[dimId] || { enabled: false, weight: 1.0, target_level: '', rationale: '', excluded: false, addressed_demands: [] }),
           [field]: val,
         },
       },
@@ -376,6 +435,7 @@ export default function BlueprintEditor() {
         target_level: v.target_level ? Number(v.target_level) : null,
         rationale: v.rationale || null,
         excluded: false,
+        addressed_demands: v.addressed_demands || [],
       }));
 
     const payload = {
@@ -421,14 +481,15 @@ export default function BlueprintEditor() {
     }
   };
 
-  // Recompute BQ from API (edit mode only)
+  // Recompute BQ from API (edit mode only) — uses POST /recompute-bq (v2: real E + J/M/S/P)
   const recomputeBQ = async () => {
     if (!isEditing) return;
     try {
-      const res = await api.get(`/blueprints/${id}/quality-score`);
+      const res = await api.post(`/blueprints/${id}/recompute-bq`);
       const data = res.data;
-      setBqScore(data.bq_score ?? null);
-      setBqSubscores(data.components ?? null);
+      setBqScore(data.bq ?? null);
+      setBqSubscores(data.subscores ?? null);
+      setBqMethodNotes(data.method_notes ?? null);
     } catch {
       // ignore silently
     }
@@ -784,6 +845,66 @@ export default function BlueprintEditor() {
                               />
                             </div>
                           </div>
+
+                          {/* Demand-tagging matrix */}
+                          {(() => {
+                            const outcomes = (form.critical_outcomes || '').split('\n').filter(Boolean);
+                            const tasks = (form.critical_tasks || '').split('\n').filter(Boolean);
+                            const rd = relevanceFor(val, form);
+                            const rdNum = parseFloat(rd);
+                            return (
+                              <div className="mt-3 p-3 rounded bg-zinc-900 border border-zinc-800">
+                                <div className="text-xs text-zinc-400 mb-2 flex items-center gap-2">
+                                  <span>Critical demands this dimension addresses</span>
+                                  <span className="text-zinc-500">
+                                    R_d = {rd} ({outcomes.length + tasks.length} total)
+                                  </span>
+                                  {rdNum < 0.20 && (
+                                    <span className="px-1.5 py-0.5 rounded-full bg-rose-900/60 text-rose-300 text-[10px] font-medium">
+                                      Low relevance
+                                    </span>
+                                  )}
+                                </div>
+                                {outcomes.length > 0 && (
+                                  <div className="mb-2">
+                                    <div className="text-xs text-zinc-500 mb-1">Outcomes:</div>
+                                    {outcomes.map((o, i) => (
+                                      <label key={`o-${i}`} className="flex items-start gap-2 text-xs text-zinc-300 mb-1 cursor-pointer">
+                                        <input
+                                          type="checkbox"
+                                          checked={isAddressed(val, 'outcome', i)}
+                                          onChange={() => setDim(dimId, 'addressed_demands', toggleDemandFor(val, 'outcome', i))}
+                                          className="mt-0.5 accent-cyan-400"
+                                        />
+                                        <span>{o}</span>
+                                      </label>
+                                    ))}
+                                  </div>
+                                )}
+                                {tasks.length > 0 && (
+                                  <div>
+                                    <div className="text-xs text-zinc-500 mb-1">Tasks:</div>
+                                    {tasks.map((t, i) => (
+                                      <label key={`t-${i}`} className="flex items-start gap-2 text-xs text-zinc-300 mb-1 cursor-pointer">
+                                        <input
+                                          type="checkbox"
+                                          checked={isAddressed(val, 'task', i)}
+                                          onChange={() => setDim(dimId, 'addressed_demands', toggleDemandFor(val, 'task', i))}
+                                          className="mt-0.5 accent-cyan-400"
+                                        />
+                                        <span>{t}</span>
+                                      </label>
+                                    ))}
+                                  </div>
+                                )}
+                                {outcomes.length === 0 && tasks.length === 0 && (
+                                  <p className="text-xs text-zinc-600 italic">
+                                    No outcomes or tasks defined. Go to Step 2 to add them.
+                                  </p>
+                                )}
+                              </div>
+                            );
+                          })()}
                         </div>
                       );
                     })}
@@ -960,6 +1081,7 @@ export default function BlueprintEditor() {
           <BQSubscoresPanel
             bq={bqScore}
             subscores={bqSubscores}
+            methodNotes={bqMethodNotes}
             onRecompute={recomputeBQ}
           />
         </div>
