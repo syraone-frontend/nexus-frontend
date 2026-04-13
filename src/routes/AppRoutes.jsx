@@ -56,6 +56,7 @@ const Settings = lazy(() => import('@/pages/Settings/Settings'));
 const Profile = lazy(() => import('@/pages/Profile/Profile'));
 const AICoach = lazy(() => import('@/pages/Coach/AICoach'));
 const ControlGrid = lazy(() => import('@/pages/ControlGrid/ControlGrid'));
+const BlueprintEndorsement = lazy(() => import('@/pages/Reviewer/BlueprintEndorsement/BlueprintEndorsement'));
 
 export default function AppRoutes() {
   return (
@@ -107,6 +108,13 @@ export default function AppRoutes() {
             <Route path="/admin/control-grid" element={<ControlGrid />} />
             <Route path="/role-fit/:sessionId/:blueprintId" element={<RoleFitSection />} />
           </Route>
+
+          {/* Reviewer route — outside admin-only wrapper; any authenticated user can be a reviewer */}
+          <Route path="/reviewer/blueprints/:id" element={
+            <ProtectedRoute>
+              <BlueprintEndorsement />
+            </ProtectedRoute>
+          } />
 
           <Route path="/" element={<RootGate />} />
           <Route path="*" element={<NotFound />} />
