@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import api from '@/services/api';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,8 +14,6 @@ import PageHeader from '@/components/common/PageHeader';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import EmptyState from '@/components/common/EmptyState';
 import StatusBadge from '@/components/common/StatusBadge';
-import { PipelineStatus } from '@/components/PipelineStatus';
-import { getPipelineStatus } from '@/api/sessions';
 
 function truncateId(id) {
   return id ? id.slice(0, 8) + '...' : '—';
@@ -38,31 +36,10 @@ export default function Sessions() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [scoreSuccess, setScoreSuccess] = useState('');
-  const [expandedId, setExpandedId] = useState(null);
-  const [pipelineBySession, setPipelineBySession] = useState({});
 
   useEffect(() => {
     loadSessions();
   }, []);
-
-  async function togglePipeline(sessionId) {
-    if (expandedId === sessionId) {
-      setExpandedId(null);
-      return;
-    }
-    setExpandedId(sessionId);
-    if (pipelineBySession[sessionId] !== undefined) return; // already fetched
-    try {
-      const data = await getPipelineStatus(sessionId);
-      setPipelineBySession((prev) => ({ ...prev, [sessionId]: { status: data, error: null } }));
-    } catch (err) {
-      const is404 = err?.response?.status === 404;
-      const msg = is404
-        ? 'Pipeline has not run yet — it triggers when the candidate submits.'
-        : 'Could not load pipeline status.';
-      setPipelineBySession((prev) => ({ ...prev, [sessionId]: { status: null, error: msg } }));
-    }
-  }
 
   async function loadSessions() {
     setLoading(true);
@@ -124,26 +101,24 @@ export default function Sessions() {
               <TableHead className="text-[var(--text-faint)]">CB Condition</TableHead>
               <TableHead className="text-[var(--text-faint)]">Created</TableHead>
               <TableHead className="text-[var(--text-faint)] text-right">Actions</TableHead>
-              <TableHead className="text-[var(--text-faint)] w-8"></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading && sessions.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8}>
+                <TableCell colSpan={7}>
                   <LoadingSpinner text="Loading sessions..." />
                 </TableCell>
               </TableRow>
             ) : sessions.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8}>
+                <TableCell colSpan={7}>
                   <EmptyState icon="\u25CE" title="No sessions yet" description="Sessions appear here when candidates begin assessments." />
                 </TableCell>
               </TableRow>
             ) : (
               sessions.map((s) => (
-                <React.Fragment key={s.id}>
-                <TableRow className="border-[var(--divider)] hover:bg-transparent">
+                <TableRow key={s.id} className="border-[var(--divider)] hover:bg-transparent">
                   <TableCell className="font-mono text-xs text-[var(--text-muted)]">
                     {truncateId(s.id)}
                   </TableCell>
@@ -202,32 +177,15 @@ export default function Sessions() {
                       >
                         Score
                       </Button>
+                      <Link
+                        to={`/admin/sessions/${s.id}`}
+                        className="text-xs text-[var(--text-faint)] hover:text-[var(--text-primary)] transition-colors h-7 px-2 flex items-center"
+                      >
+                        View →
+                      </Link>
                     </div>
                   </TableCell>
-                  <TableCell className="w-8 px-1">
-                    <button
-                      onClick={() => togglePipeline(s.id)}
-                      title="Toggle pipeline status"
-                      className="text-[var(--text-faint)] hover:text-[var(--text-primary)] text-xs w-6 h-6 flex items-center justify-center rounded transition-colors"
-                    >
-                      {expandedId === s.id ? '▲' : '▼'}
-                    </button>
-                  </TableCell>
                 </TableRow>
-                {expandedId === s.id && (
-                  <TableRow className="border-[var(--divider)]">
-                    <TableCell colSpan={8} className="py-3 px-4 bg-[var(--surface-raised,#111)]">
-                      {pipelineBySession[s.id] === undefined ? (
-                        <span className="text-xs text-[var(--text-faint)]">Loading pipeline status…</span>
-                      ) : pipelineBySession[s.id].error ? (
-                        <span className="text-xs text-[var(--text-faint)]">{pipelineBySession[s.id].error}</span>
-                      ) : (
-                        <PipelineStatus status={pipelineBySession[s.id].status} />
-                      )}
-                    </TableCell>
-                  </TableRow>
-                )}
-                </React.Fragment>
               ))
             )}
           </TableBody>
