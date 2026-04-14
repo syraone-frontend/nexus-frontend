@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '@/services/api';
 import { gateCheck } from '@/api/blueprints';
+import { createSessionForm } from '@/api/sessionForms';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -565,6 +566,53 @@ export default function BlueprintEditor() {
       setGateError(e);
     } finally {
       setGateLoading(false);
+    }
+  };
+
+  // "Customize Form" flow (Task E-9)
+  const [showBaseFormPicker, setShowBaseFormPicker] = useState(false);
+  const [baseForms, setBaseForms] = useState([]);
+  const [baseFormsLoading, setBaseFormsLoading] = useState(false);
+  const [baseFormsError, setBaseFormsError] = useState(null);
+  const [selectedBaseFormId, setSelectedBaseFormId] = useState('');
+  const [cloneLoading, setCloneLoading] = useState(false);
+  const [cloneError, setCloneError] = useState(null);
+
+  const openBaseFormPicker = async () => {
+    setShowBaseFormPicker(true);
+    setCloneError(null);
+    if (baseForms.length > 0) return;
+    setBaseFormsLoading(true);
+    setBaseFormsError(null);
+    try {
+      const res = await api.get('/forms');
+      const list = Array.isArray(res.data) ? res.data : [];
+      setBaseForms(list);
+      if (list.length > 0) setSelectedBaseFormId(list[0].id);
+    } catch (e) {
+      setBaseFormsError(e?.response?.data?.detail || e.message || 'Failed to load forms');
+    } finally {
+      setBaseFormsLoading(false);
+    }
+  };
+
+  const confirmCloneSessionForm = async () => {
+    if (!selectedBaseFormId) {
+      setCloneError('Please select a base form');
+      return;
+    }
+    setCloneLoading(true);
+    setCloneError(null);
+    try {
+      const sf = await createSessionForm({
+        blueprintId: id,
+        baseFormId: selectedBaseFormId,
+      });
+      navigate(`/admin/session-forms/${sf.id}`);
+    } catch (e) {
+      setCloneError(e?.response?.data?.detail || e.message || 'Failed to create session form');
+    } finally {
+      setCloneLoading(false);
     }
   };
 
@@ -1189,6 +1237,101 @@ export default function BlueprintEditor() {
                       error={gateError}
                     />
                   </div>
+
+                  {/* Customize Form CTA — only on approved/validated blueprints */}
+                  {isEditing && ['approved', 'validated'].includes(form.approval_status) && (
+                    <div className="mt-6 rounded-md border border-cyan-500/40 bg-cyan-500/5 p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <h4 className="font-medium text-[var(--text-primary)]">Build a customized form</h4>
+                          <p className="text-xs text-[var(--text-faint)] mt-1">
+                            Clone a base form for this approved blueprint and tailor items per role.
+                          </p>
+                        </div>
+                        {!showBaseFormPicker && (
+                          <button
+                            type="button"
+                            onClick={openBaseFormPicker}
+                            className="shrink-0 px-4 py-2 rounded text-sm font-medium bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
+                          >
+                            Customize form for this role
+                          </button>
+                        )}
+                      </div>
+
+                      {showBaseFormPicker && (
+                        <div className="mt-4 space-y-3">
+                          <Label htmlFor="base-form-select" className="text-xs text-[var(--text-muted)]">
+                            Base form
+                          </Label>
+                          {baseFormsLoading && (
+                            <p className="text-xs text-[var(--text-faint)]">Loading forms…</p>
+                          )}
+                          {baseFormsError && (
+                            <div className="space-y-2">
+                              <p className="text-xs text-rose-400">{baseFormsError}</p>
+                              <Input
+                                id="base-form-select"
+                                placeholder="Paste base Form UUID"
+                                value={selectedBaseFormId}
+                                onChange={(e) => setSelectedBaseFormId(e.target.value)}
+                              />
+                            </div>
+                          )}
+                          {!baseFormsLoading && !baseFormsError && baseForms.length === 0 && (
+                            <div className="space-y-2">
+                              <p className="text-xs text-[var(--text-faint)]">No global forms found. Paste a Form UUID:</p>
+                              <Input
+                                id="base-form-select"
+                                placeholder="base Form UUID"
+                                value={selectedBaseFormId}
+                                onChange={(e) => setSelectedBaseFormId(e.target.value)}
+                              />
+                            </div>
+                          )}
+                          {!baseFormsLoading && !baseFormsError && baseForms.length > 0 && (
+                            <select
+                              id="base-form-select"
+                              value={selectedBaseFormId}
+                              onChange={(e) => setSelectedBaseFormId(e.target.value)}
+                              className="w-full rounded border border-[var(--divider)] bg-transparent px-3 py-2 text-sm text-[var(--text-primary)]"
+                            >
+                              {baseForms.map((f) => (
+                                <option key={f.id} value={f.id} className="bg-zinc-900">
+                                  {f.name || f.code || f.id}
+                                </option>
+                              ))}
+                            </select>
+                          )}
+                          {cloneError && (
+                            <p className="text-xs text-rose-400">{cloneError}</p>
+                          )}
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              onClick={confirmCloneSessionForm}
+                              disabled={cloneLoading || !selectedBaseFormId}
+                              className={`px-4 py-2 rounded text-sm font-medium ${
+                                cloneLoading || !selectedBaseFormId
+                                  ? 'bg-zinc-700 text-zinc-500 cursor-not-allowed'
+                                  : 'bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400'
+                              }`}
+                            >
+                              {cloneLoading ? 'Creating…' : 'Create session form'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => { setShowBaseFormPicker(false); setCloneError(null); }}
+                              disabled={cloneLoading}
+                              className="px-4 py-2 rounded text-sm font-medium border border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </>
               )}
             </CardContent>
