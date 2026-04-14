@@ -1,0 +1,149 @@
+import { useState, useRef, useEffect } from 'react';
+import { INTAKE_CATEGORIES } from '@/constants/intakeCategories';
+
+/**
+ * ChatPane — center column of the Agent Intake flow.
+ *
+ * Props:
+ *   session  — full session object (turns[], current_stage, id, …)
+ *   pending  — boolean; true while an API call is in-flight
+ *   onSubmit — (message: string) => void
+ *
+ * Styling classes are defined in AgentIntake.css (scoped under .ai-shell).
+ */
+export function ChatPane({ session, pending, onSubmit }) {
+  const [draft, setDraft] = useState('');
+  const transcriptRef = useRef(null);
+
+  // Auto-scroll transcript to bottom when new turns arrive or pending changes
+  useEffect(() => {
+    if (transcriptRef.current) {
+      transcriptRef.current.scrollTop = transcriptRef.current.scrollHeight;
+    }
+  }, [session?.turns?.length, pending]);
+
+  const currentCategory = INTAKE_CATEGORIES.find(
+    (c) => c.key === session?.current_stage
+  );
+
+  const handleSend = () => {
+    const msg = draft.trim();
+    if (!msg || pending) return;
+    setDraft('');
+    onSubmit(msg);
+  };
+
+  const handleKeyDown = (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      e.preventDefault();
+      handleSend();
+    }
+    // plain Enter inserts newline (default textarea behaviour) — no action needed
+  };
+
+  // Compute rows (1–5) from newline count in draft
+  const rows = Math.min(5, Math.max(1, (draft.match(/\n/g) || []).length + 1));
+
+  const turns = session?.turns ?? [];
+
+  return (
+    <>
+      {/* Center header */}
+      <header className="ai-center-header">
+        <div className="ai-center-header-left">
+          <h1 className="ai-center-title">Role Intake Agent</h1>
+          <p className="ai-center-subtitle">
+            {currentCategory
+              ? `Step ${currentCategory.num} \u2014 ${currentCategory.name}`
+              : session?.current_stage ?? 'Initialising\u2026'}
+          </p>
+        </div>
+        <div className="ai-center-header-meta">
+          {session?.id && (
+            <span className="ai-session-id">
+              SESSION&nbsp;{session.id.substring(0, 8).toUpperCase()}
+            </span>
+          )}
+          <div className="ai-status-dot" title="Active session" aria-hidden="true" />
+        </div>
+      </header>
+
+      {/* Transcript */}
+      <div
+        ref={transcriptRef}
+        className="ai-transcript"
+        role="log"
+        aria-live="polite"
+        aria-label="Interview transcript"
+        aria-atomic="false"
+      >
+        {turns.map((turn) => {
+          const isAgent = turn.role === 'assistant';
+          return (
+            <div
+              key={turn.turn_index}
+              className={`ai-turn ${isAgent ? 'agent' : 'admin'}`}
+            >
+              <span className="ai-turn-label">
+                {isAgent ? 'Agent' : 'Admin'}
+              </span>
+              <div className="ai-bubble">
+                {/* Preserve line-breaks from the agent's multi-paragraph responses */}
+                {turn.content.split('\n\n').map((para, i) => (
+                  <p key={i}>{para}</p>
+                ))}
+              </div>
+              {turn.stage && (
+                <span className="ai-turn-meta">{turn.stage.replace(/_/g, ' ')}</span>
+              )}
+            </div>
+          );
+        })}
+
+        {/* Three-dot typing indicator while pending */}
+        {pending && (
+          <div className="ai-typing-indicator" aria-label="Agent is typing">
+            <span className="ai-typing-dot" />
+            <span className="ai-typing-dot" />
+            <span className="ai-typing-dot" />
+          </div>
+        )}
+      </div>
+
+      {/* Composer */}
+      <div className="ai-composer-wrap">
+        <label htmlFor="ai-composer-input" className="ai-visually-hidden">
+          Your response
+        </label>
+        <div className="ai-composer">
+          <textarea
+            id="ai-composer-input"
+            className="ai-composer-input"
+            placeholder="Type your response\u2026"
+            autoComplete="off"
+            spellCheck
+            rows={rows}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={handleKeyDown}
+            aria-multiline="true"
+          />
+          <button
+            type="button"
+            className="ai-composer-send"
+            aria-label="Send message"
+            disabled={pending || !draft.trim()}
+            onClick={handleSend}
+          >
+            Send
+          </button>
+        </div>
+        <p className="ai-composer-hint">
+          &#8984;&thinsp;Enter&nbsp;/&nbsp;Ctrl&thinsp;+&thinsp;Enter to send &middot; Enter for newline
+        </p>
+      </div>
+    </>
+  );
+}
+
+export default ChatPane;

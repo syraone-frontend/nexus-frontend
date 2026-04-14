@@ -1,0 +1,168 @@
+import { useEffect, useRef, useState } from 'react';
+import { useIntakeSession } from './useIntakeSession';
+import { ChatPane } from './ChatPane';
+import { EvidencePane } from './EvidencePane';
+import { DimensionPreview } from './DimensionPreview';
+import { INTAKE_CATEGORIES } from '@/constants/intakeCategories';
+import './AgentIntake.css';
+
+/**
+ * AgentIntake — full-screen 3-pane page shell for the admin intake flow.
+ *
+ * Layout (from Phase 2 interactive.html):
+ *   [left stepper | center chat | right evidence]
+ *   [          bottom action bar               ]
+ *
+ * This component owns the session lifecycle (auto-starts on mount) and
+ * wires props down to the three pane components.
+ *
+ * Routing and sidebar integration: Task 13.
+ */
+export default function AgentIntake() {
+  const { session, error, pending, start, postTurn, finalize } = useIntakeSession();
+  const startedRef = useRef(false);
+  const [showPreview, setShowPreview] = useState(false);
+
+  // Auto-start on mount — guarded against React 18 StrictMode double-invoke
+  useEffect(() => {
+    if (!startedRef.current) {
+      startedRef.current = true;
+      start();
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Show DimensionPreview automatically when translation_output becomes available
+  useEffect(() => {
+    if (session?.translation_output) {
+      setShowPreview(true);
+    }
+  }, [session?.translation_output]);
+
+  // Finalize is enabled only during the translation stage while session is in progress
+  const canFinalize =
+    session?.current_stage === 'translation' &&
+    session?.status === 'in_progress';
+
+  // Stepper state helper
+  function stepStatus(catKey) {
+    if (!session) return 'pending';
+    const evidence = session.evidence ?? {};
+    const isCurrent = session.current_stage === catKey;
+    if (isCurrent) return 'current';
+    const catEvidence = evidence[catKey];
+    const hasData =
+      catEvidence &&
+      Object.values(catEvidence).some((v) => {
+        if (v === null || v === undefined) return false;
+        if (Array.isArray(v)) return v.length > 0;
+        if (typeof v === 'string') return v.trim().length > 0;
+        return true;
+      });
+    return hasData ? 'completed' : 'pending';
+  }
+
+  // --- Loading / error guards ---
+  if (!session && !error) {
+    return (
+      <div className="ai-loading" aria-busy="true">
+        Initialising session&hellip;
+      </div>
+    );
+  }
+
+  if (error && !session) {
+    return (
+      <div className="ai-error" role="alert">
+        Failed to start session: {error.message ?? String(error)}
+      </div>
+    );
+  }
+
+  return (
+    <div className="ai-shell">
+      {/* ── LEFT RAIL — STEPPER ── */}
+      <aside className="ai-left-rail" aria-label="Assessment Progress">
+        <header className="ai-left-header">
+          <nav className="ai-breadcrumb" aria-label="Breadcrumb">
+            Admin&nbsp;/&nbsp;Create Assessment&nbsp;/<br />
+            <span className="ai-breadcrumb-active">Agent Intake</span>
+          </nav>
+        </header>
+        <nav className="ai-stepper" aria-label="Evidence Categories">
+          {INTAKE_CATEGORIES.map((cat) => {
+            const status = stepStatus(cat.key);
+            return (
+              <div
+                key={cat.key}
+                className={`ai-step-item ${status}`}
+                aria-current={status === 'current' ? 'step' : undefined}
+              >
+                <div className="ai-step-icon" aria-hidden="true">
+                  {status === 'completed' ? (
+                    <span className="ai-step-check">&#10003;</span>
+                  ) : (
+                    cat.num
+                  )}
+                </div>
+                <div className="ai-step-label">
+                  <span className="ai-step-num">STEP {cat.num}</span>
+                  <span className="ai-step-name">{cat.name}</span>
+                </div>
+              </div>
+            );
+          })}
+        </nav>
+      </aside>
+
+      {/* ── CENTER PANE — CHAT ── */}
+      <main className="ai-center-pane">
+        <ChatPane
+          session={session}
+          pending={pending}
+          onSubmit={postTurn}
+        />
+      </main>
+
+      {/* ── RIGHT RAIL — EVIDENCE ── */}
+      <aside className="ai-right-rail" aria-label="Evidence Captured">
+        <EvidencePane
+          evidence={session?.evidence ?? {}}
+          currentStage={session?.current_stage}
+        />
+      </aside>
+
+      {/* ── BOTTOM ACTION BAR ── */}
+      <footer className="ai-bottom-bar">
+        <div className="ai-bar-left">
+          {session?.id && (
+            <span>SESSION&nbsp;{session.id.substring(0, 8).toUpperCase()}</span>
+          )}
+        </div>
+        <div className="ai-bar-actions">
+          {!canFinalize && (
+            <span className="ai-btn-note">
+              Available after all 10 categories captured
+            </span>
+          )}
+          <button
+            type="button"
+            className="ai-btn ai-btn-primary"
+            disabled={!canFinalize || pending}
+            onClick={finalize}
+            aria-label="Finalise blueprint and generate dimension proposals"
+          >
+            Finalise Blueprint
+          </button>
+        </div>
+      </footer>
+
+      {/* ── DIMENSION PREVIEW — shown when translation_output exists ── */}
+      {showPreview && session?.translation_output && (
+        <DimensionPreview
+          proposal={session.translation_output}
+          onClose={() => setShowPreview(false)}
+        />
+      )}
+    </div>
+  );
+}
