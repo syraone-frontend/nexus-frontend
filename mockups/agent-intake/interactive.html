@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Intake — Interactive Prototype</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─────────────────────────────────────────────────────────────────────
+       DESIGN TOKENS — identical to Phase 1 index.html
+    ───────────────────────────────────────────────────────────────────── */
+    :root {
+      --bg-base:      #09090e;
+      --bg-surface:   #0f0f16;
+      --bg-elevated:  #151520;
+      --bg-input:     #111119;
+
+      --border:       rgba(255, 255, 255, 0.08);
+      --border-mid:   rgba(255, 255, 255, 0.12);
+      --border-hi:    rgba(255, 255, 255, 0.18);
+
+      --text-primary:   #e8e8f0;
+      --text-secondary: #8e8ea8;
+      --text-tertiary:  #4e4e66;
+
+      --accent:       #5dd8d0;
+      --accent-muted: rgba(93, 216, 208, 0.15);
+      --accent-dim:   rgba(93, 216, 208, 0.06);
+
+      --status-captured:    #3db87a;
+      --status-in-progress: #e8a84c;
+      --status-pending:     #3a3a52;
+
+      --sp-1:  4px;
+      --sp-2:  8px;
+      --sp-3:  12px;
+      --sp-4:  16px;
+      --sp-5:  20px;
+      --sp-6:  24px;
+      --sp-8:  32px;
+      --sp-10: 40px;
+      --sp-12: 48px;
+      --sp-16: 64px;
+
+      --text-2xs: 0.625rem;
+      --text-xs:  0.6875rem;
+      --text-sm:  0.75rem;
+      --text-base: 0.875rem;
+      --text-md:  1rem;
+      --text-lg:  1.125rem;
+      --text-xl:  1.375rem;
+      --text-2xl: 1.75rem;
+
+      --rail-left:   240px;
+      --rail-right:  320px;
+      --bar-bottom:  56px;
+      --header-h:    52px;
+    }
+
+    /* ─────────────────────────────────────────────────────────────────────
+       RESET + BASE
+    ───────────────────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+
+    body {
+      font-family: 'IBM Plex Sans', system-ui, sans-serif;
+      font-size: var(--text-base);
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background-image: radial-gradient(ellipse 80% 60% at 50% -20%, rgba(93, 216, 208, 0.04) 0%, transparent 60%);
+    }
+
+    /* ─────────────────────────────────────────────────────────────────────
+       APP SHELL
+    ───────────────────────────────────────────────────────────────────── */
+    .app-shell {
+      display: grid;
+      grid-template-columns: var(--rail-left) 1fr var(--rail-right);
+      grid-template-rows: 1fr var(--bar-bottom);
+      grid-template-areas: "left  center right" "bar   bar    bar";
+      height: 100vh;
+      min-width: 1280px;
+    }
+
+    /* ─────────────────────────────────────────────────────────────────────
+       LEFT RAIL — STEPPER
+    ───────────────────────────────────────────────────────────────────── */
+    .left-rail {
+      grid-area: left;
+      background-color: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .left-rail-header {
+      padding: var(--sp-4) var(--sp-5);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .breadcrumb {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--text-2xs);
+      font-weight: 400;
+      color: var(--text-tertiary);
+      letter-spacing: 0.04em;
+      line-height: 1.4;
+    }
+
+    .breadcrumb span { color: var(--text-secondary); }
+    .breadcrumb .crumb-active { color: var(--accent); }
+
+    .stepper {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--sp-3) 0;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-mid) transparent;
+    }
+
+    .stepper::-webkit-scrollbar { width: 4px; }
+    .stepper::-webkit-scrollbar-track { background: transparent; }
+    .stepper::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 2px; }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--sp-3);
+      padding: var(--sp-2) var(--sp-5);
+      cursor: default;
+      position: relative;
+      transition: background 0.12s;
+    }
+
+    .step-item:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: calc(var(--sp-5) + 11px);
+      top: calc(var(--sp-2) + 24px);
+      bottom: calc(-1 * var(--sp-2));
+      width: 1px;
+      background: var(--border);
+    }
+
+    .step-item.completed::after { background: rgba(93, 216, 208, 0.2); }
+    .step-item.current::after   { background: rgba(93, 216, 208, 0.12); }
+
+    .step-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--text-2xs);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      transition: all 0.15s;
+    }
+
+    .step-item.completed .step-icon {
+      background: var(--accent-muted);
+      border: 1px solid rgba(93, 216, 208, 0.35);
+      color: var(--accent);
+    }
+
+    .step-item.current .step-icon {
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      color: var(--bg-base);
+      box-shadow: 0 0 0 3px rgba(93, 216, 208, 0.18), 0 0 12px rgba(93, 216, 208, 0.25);
+    }
+
+    .step-item.pending .step-icon {
+      background: transparent;
+      border: 1px solid var(--border-mid);
+      color: var(--text-tertiary);
+    }
+
+    .step-label { display: flex; flex-direction: column; gap: 2px; padding-top: 2px; }
+
+    .step-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--text-2xs);
+      font-weight: 400;
+      letter-spacing: 0.06em;
+    }
+
+    .step-name {
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: var(--text-sm);
+      font-weight: 400;
+      line-height: 1.3;
+    }
+
+    .step-item.completed .step-num  { color: rgba(93, 216, 208, 0.6); }
+    .step-item.completed .step-name { color: var(--text-secondary); }
+    .step-item.current .step-num    { color: var(--accent); }
+    .step-item.current .step-name   { color: var(--text-primary); font-weight: 500; }
+    .step-item.current { background: linear-gradient(90deg, rgba(93, 216, 208, 0.05) 0%, transparent 100%); }
+    .step-item.pending .step-num    { color: var(--text-tertiary); }
+    .step-item.pending .step-name   { color: var(--text-tertiary); }
+
+    .step-check { font-size: 10px; line-height: 1; }
+
+    /* Flash transition on stage advance */
+    @keyframes stepFlash {
+      0%   { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .step-flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.06);
+      pointer-events: none;
+      animation: stepFlash 400ms ease-out forwards;
+    }
+
+    /* ─────────────────────────────────────────────────────────────────────
+       CENTER PANE — CHAT
+    ───────────────────────────────────────────────────────────────────── */
+    .center-pane {
+      grid-area: center;
+      background-color: var(--bg-base);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-right: 1px solid var(--border);
+    }
+
+    .center-header {
+      height: var(--header-h);
+      padding: 0 var(--sp-6);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      background-color: var(--bg-surface);
+    }
+
+    .center-header-left { display: flex; flex-direction: column; gap: 2px; }
+
+    .center-title {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: var(--text-xl);
+      font-weight: 400;
+      color: var(--text-primary);
+      line-height: 1;
+      letter-spacing: -0.01em;
+    }
+
+    .center-subtitle {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--text-2xs);
+      font-weight: 400;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .center-header-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-4);
+    }
+
+    .session-id {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--text-2xs);
+      color: var(--text-tertiary);
+      letter-spacing: 0.04em;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--status-captured);
+      box-shadow: 0 0 6px rgba(61, 184, 122, 0.5);
+    }
+
+    .restart-btn {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--text-2xs);
+      color: var(--text-tertiary);
+      letter-spacing: 0.04em;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: var(--sp-1) var(--sp-2);
+      border-radius: 2px;
+      transition: color 0.12s, background 0.12s;
+      text-transform: uppercase;
+    }
+
+    .restart-btn:hover { color: var(--text-secondary); background: var(--border); }
+    .restart-btn:focus-visible { outline: 1px solid var(--accent); }
+
+    .transcript {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--sp-8) var(--sp-8);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-6);
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-mid) transparent;
+    }
+
+    .transcript::-webkit-scrollbar { width: 4px; }
+    .transcript::-webkit-scrollbar-track { background: transparent; }
+    .transcript::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 2px; }
+
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-1);
+      max-width: 680px;
+    }
+
+    .turn.agent { align-self: flex-start; }
+    .turn.admin { align-self: flex-end; }
+
+    .turn-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--text-2xs);
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding-bottom: 2px;
+    }
+
+    .turn.agent .turn-label { color: var(--accent); padding-left: calc(var(--sp-3) + 2px); }
+    .turn.admin .turn-label { color: var(--text-tertiary); text-align: right; }
+
+    .bubble {
+      padding: var(--sp-4) var(--sp-5);
+      border-radius: 3px;
+      line-height: 1.65;
+      font-size: var(--text-base);
+      font-weight: 400;
+      position: relative;
+    }
+
+    .turn.agent .bubble {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--accent);
+      color: var(--text-primary);
+    }
+
+    .turn.admin .bubble {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-mid);
+      color: var(--text-primary);
+    }
+
+    .bubble p + p { margin-top: var(--sp-3); }
+
+    .turn-meta {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--text-2xs);
+      color: var(--text-tertiary);
+      letter-spacing: 0.04em;
+    }
+
+    .turn.agent .turn-meta { padding-left: calc(var(--sp-3) + 2px); }
+    .turn.admin .turn-meta { text-align: right; }
+
+    /* Typing indicator */
+    .typing-indicator {
+      align-self: flex-start;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: var(--sp-4) var(--sp-5);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--accent);
+      border-radius: 3px;
+    }
+
+    .typing-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.4;
+      animation: typingBounce 1.2s infinite ease-in-out;
+    }
+
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40%           { transform: translateY(-5px); opacity: 1; }
+    }
+
+    /* ─────────────────────────────────────────────────────────────────────
+       COMPOSER
+    ───────────────────────────────────────────────────────────────────── */
+    .composer-wrap {
+      padding: var(--sp-4) var(--sp-6) var(--sp-5);
+      border-top: 1px solid var(--border);
+      background: var(--bg-surface);
+      flex-shrink: 0;
+    }
+
+    .composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 0;
+      background: var(--bg-input);
+      border: 1px solid var(--border-mid);
+      border-radius: 3px;
+      transition: border-color 0.15s;
+    }
+
+    .composer:focus-within {
+      border-color: rgba(93, 216, 208, 0.4);
+      box-shadow: 0 0 0 2px rgba(93, 216, 208, 0.08);
+    }
+
+    .composer-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: var(--sp-3) var(--sp-5);
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: var(--text-base);
+      color: var(--text-primary);
+      line-height: 1.5;
+      resize: none;
+      min-height: 44px;
+      max-height: calc(5 * 1.5 * 0.875rem + 2 * var(--sp-3));
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .composer-input::placeholder { color: var(--text-tertiary); font-style: italic; }
+
+    .composer-send {
+      padding: var(--sp-3) var(--sp-5);
+      align-self: flex-end;
+      border: none;
+      background: transparent;
+      border-left: 1px solid var(--border);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--text-xs);
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: background 0.12s, color 0.12s;
+      min-height: 44px;
+    }
+
+    .composer-send:hover { background: var(--accent-muted); }
+    .composer-send:focus-visible { outline: 1px solid var(--accent); }
+    .composer-send:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .composer-hint {
+      margin-top: var(--sp-2);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--text-2xs);
+      color: var(--text-tertiary);
+      letter-spacing: 0.04em;
+      padding-left: var(--sp-1);
+    }
+
+    /* ─────────────────────────────────────────────────────────────────────
+       RIGHT RAIL — EVIDENCE PANEL
+    ───────────────────────────────────────────────────────────────────── */
+    .right-rail {
+      grid-area: right;
+      background-color: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .right-rail-header {
+      height: var(--header-h);
+      padding: 0 var(--sp-5);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .right-rail-title {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: var(--text-md);
+      font-weight: 400;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .evidence-count {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--text-2xs);
+      color: var(--text-tertiary);
+      letter-spacing: 0.04em;
+    }
+
+    .evidence-list {
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-mid) transparent;
+    }
+
+    .evidence-list::-webkit-scrollbar { width: 4px; }
+    .evidence-list::-webkit-scrollbar-track { background: transparent; }
+    .evidence-list::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 2px; }
+
+    .evidence-row { border-bottom: 1px solid var(--border); }
+
+    .evidence-row-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--sp-3) var(--sp-5);
+      cursor: default;
+      gap: var(--sp-3);
+    }
+
+    .evidence-row-left {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-3);
+      min-width: 0;
+    }
+
+    .evidence-row-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--text-2xs);
+      color: var(--text-tertiary);
+      flex-shrink: 0;
+      letter-spacing: 0.04em;
+      width: 18px;
+    }
+
+    .evidence-row-name {
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: var(--text-sm);
+      font-weight: 400;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .evidence-row.captured    .evidence-row-name { color: var(--text-primary); }
+    .evidence-row.in-progress .evidence-row-name { color: var(--text-primary); }
+    .evidence-row.pending     .evidence-row-name { color: var(--text-tertiary); }
+
+    .status-pill {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 2px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .status-pill.captured   { background: rgba(61, 184, 122, 0.12); color: var(--status-captured); border: 1px solid rgba(61, 184, 122, 0.25); }
+    .status-pill.in-progress { background: rgba(232, 168, 76, 0.1); color: var(--status-in-progress); border: 1px solid rgba(232, 168, 76, 0.25); }
+    .status-pill.pending    { background: transparent; color: var(--text-tertiary); border: 1px solid var(--border); }
+
+    .evidence-body {
+      padding: 0 var(--sp-5) var(--sp-3);
+      padding-left: calc(var(--sp-5) + 18px + var(--sp-3));
+      display: none;
+    }
+
+    .evidence-row.captured .evidence-body,
+    .evidence-row.in-progress .evidence-body { display: block; }
+
+    .evidence-kv {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 3px var(--sp-3);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--text-2xs);
+      line-height: 1.6;
+    }
+
+    .ev-key { color: var(--text-tertiary); letter-spacing: 0.04em; white-space: nowrap; }
+    .ev-val { color: var(--text-secondary); letter-spacing: 0.01em; overflow: hidden; text-overflow: ellipsis; }
+
+    /* New-field highlight flash */
+    @keyframes fieldHighlight {
+      0%   { text-decoration: underline; text-decoration-color: var(--accent); color: var(--accent); }
+      100% { text-decoration: none; color: var(--text-secondary); }
+    }
+
+    .ev-val.new-field { animation: fieldHighlight 600ms ease-out forwards; }
+
+    /* ─────────────────────────────────────────────────────────────────────
+       BOTTOM BAR
+    ───────────────────────────────────────────────────────────────────── */
+    .bottom-bar {
+      grid-area: bar;
+      height: var(--bar-bottom);
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-hi);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--sp-6);
+      gap: var(--sp-6);
+    }
+
+    .token-readout {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--text-xs);
+      color: var(--text-tertiary);
+      letter-spacing: 0.05em;
+      display: flex;
+      gap: var(--sp-4);
+      align-items: center;
+    }
+
+    .token-readout span { color: var(--text-secondary); }
+
+    .token-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--border-hi); }
+
+    .bar-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-4);
+    }
+
+    .btn {
+      padding: 0 var(--sp-5);
+      height: 32px;
+      border-radius: 2px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--text-xs);
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.12s;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-2);
+    }
+
+    .btn:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+
+    .btn-secondary { background: transparent; border: 1px solid var(--border-hi); color: var(--text-secondary); }
+    .btn-secondary:hover { border-color: rgba(255, 255, 255, 0.28); color: var(--text-primary); }
+
+    .btn-primary { background: var(--accent); border: 1px solid var(--accent); color: var(--bg-base); }
+    .btn-primary:hover:not([aria-disabled="true"]) { background: #6ee8e0; }
+    .btn-primary[aria-disabled="true"] { opacity: 0.3; cursor: not-allowed; pointer-events: none; }
+
+    .btn-note {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--text-2xs);
+      color: var(--text-tertiary);
+      letter-spacing: 0.03em;
+    }
+
+    /* ─────────────────────────────────────────────────────────────────────
+       MODAL
+    ───────────────────────────────────────────────────────────────────── */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 9, 14, 0.85);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .modal {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hi);
+      border-radius: 4px;
+      width: min(720px, calc(100vw - 48px));
+      max-height: calc(100vh - 96px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(8px);
+      transition: transform 0.2s;
+    }
+
+    .modal-backdrop.open .modal { transform: translateY(0); }
+
+    .modal-header {
+      padding: var(--sp-6);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: var(--text-2xl);
+      font-weight: 400;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .modal-confidence {
+      margin-top: var(--sp-2);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--text-xs);
+      color: var(--text-secondary);
+      letter-spacing: 0.05em;
+    }
+
+    .modal-confidence .conf-hi { color: var(--accent); }
+
+    .modal-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--sp-6);
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-mid) transparent;
+    }
+
+    .modal-body::-webkit-scrollbar { width: 4px; }
+    .modal-body::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 2px; }
+
+    .dim-section-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--text-2xs);
+      color: var(--text-tertiary);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: var(--sp-3);
+    }
+
+    .dim-list { display: flex; flex-direction: column; gap: var(--sp-2); margin-bottom: var(--sp-6); }
+
+    .dim-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: var(--sp-4) var(--sp-5);
+    }
+
+    .dim-item-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--sp-4);
+      margin-bottom: var(--sp-2);
+    }
+
+    .dim-code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--text-xs);
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+    }
+
+    .dim-name {
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: var(--text-base);
+      font-weight: 500;
+      color: var(--text-primary);
+      flex: 1;
+    }
+
+    .dim-meta {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--text-2xs);
+      color: var(--text-tertiary);
+      letter-spacing: 0.04em;
+      display: flex;
+      gap: var(--sp-3);
+      flex-shrink: 0;
+    }
+
+    .dim-meta span { color: var(--text-secondary); }
+
+    .dim-rationale {
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .excluded-list { display: flex; flex-direction: column; gap: var(--sp-2); }
+
+    .excluded-item {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: var(--sp-3) var(--sp-4);
+      opacity: 0.6;
+    }
+
+    .excluded-item-header {
+      display: flex;
+      align-items: baseline;
+      gap: var(--sp-3);
+      margin-bottom: 4px;
+    }
+
+    .excluded-code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--text-xs);
+      color: var(--text-tertiary);
+      letter-spacing: 0.06em;
+    }
+
+    .excluded-name {
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--text-tertiary);
+    }
+
+    .excluded-rationale { font-size: var(--text-sm); color: var(--text-tertiary); line-height: 1.5; }
+
+    .modal-footer {
+      padding: var(--sp-5) var(--sp-6);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--sp-3);
+      flex-shrink: 0;
+    }
+
+    /* ─────────────────────────────────────────────────────────────────────
+       TOAST
+    ───────────────────────────────────────────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      background: var(--bg-elevated);
+      border: 1px solid rgba(61, 184, 122, 0.4);
+      border-radius: 3px;
+      padding: var(--sp-3) var(--sp-5);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--text-xs);
+      color: var(--status-captured);
+      letter-spacing: 0.05em;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ─────────────────────────────────────────────────────────────────────
+       UTILITIES
+    ───────────────────────────────────────────────────────────────────── */
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="app-shell">
+
+  <!-- LEFT RAIL -->
+  <aside class="left-rail" aria-label="Assessment Progress">
+    <header class="left-rail-header">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        Admin&nbsp;/&nbsp;Create Assessment&nbsp;/<br>
+        <span class="crumb-active">Agent Intake</span>
+      </nav>
+    </header>
+    <nav class="stepper" id="stepper" aria-label="Evidence Categories">
+      <!-- Rendered by JS -->
+    </nav>
+  </aside>
+
+  <!-- CENTER PANE -->
+  <main class="center-pane">
+    <header class="center-header">
+      <div class="center-header-left">
+        <h1 class="center-title">Role Intake Agent</h1>
+        <p class="center-subtitle" id="stage-subtitle">Step 01 &mdash; Role Identity</p>
+      </div>
+      <div class="center-header-meta">
+        <button class="restart-btn" id="restart-btn" type="button" aria-label="Restart demo">Restart demo</button>
+        <span class="session-id">SESSION&nbsp;AIA-2026-0001</span>
+        <div class="status-dot" title="Active session" aria-hidden="true"></div>
+      </div>
+    </header>
+
+    <div
+      class="transcript"
+      id="transcript"
+      role="log"
+      aria-live="polite"
+      aria-label="Interview transcript"
+      aria-atomic="false"
+    ></div>
+
+    <div class="composer-wrap">
+      <label for="composer-input" class="visually-hidden">Your response</label>
+      <div class="composer">
+        <textarea
+          id="composer-input"
+          class="composer-input"
+          placeholder="Type your response…"
+          autocomplete="off"
+          spellcheck="true"
+          rows="1"
+          aria-multiline="true"
+        ></textarea>
+        <button class="composer-send" id="send-btn" type="button" aria-label="Send message">Send</button>
+      </div>
+      <p class="composer-hint">&#8984;&thinsp;Enter&nbsp;/&nbsp;Ctrl&thinsp;+&thinsp;Enter to send &middot; Enter for newline</p>
+    </div>
+  </main>
+
+  <!-- RIGHT RAIL -->
+  <aside class="right-rail" aria-label="Evidence Captured">
+    <header class="right-rail-header">
+      <h2 class="right-rail-title">Evidence Captured</h2>
+      <span class="evidence-count" id="evidence-count">0 / 10 complete</span>
+    </header>
+    <div class="evidence-list" id="evidence-list" role="list">
+      <!-- Rendered by JS -->
+    </div>
+  </aside>
+
+  <!-- BOTTOM BAR -->
+  <footer class="bottom-bar">
+    <div class="token-readout" aria-label="Token usage">
+      INPUT&nbsp;<span id="tok-input">0</span>
+      <div class="token-dot" aria-hidden="true"></div>
+      OUTPUT&nbsp;<span id="tok-output">0</span>
+      <div class="token-dot" aria-hidden="true"></div>
+      CACHE&nbsp;<span id="tok-cache">0</span>
+    </div>
+    <div class="bar-actions">
+      <span class="btn-note" id="finalize-note">Available after all 10 categories captured</span>
+      <button class="btn btn-secondary" type="button" onclick="handleSaveClose()">Save &amp; Close</button>
+      <button
+        class="btn btn-primary"
+        id="finalize-btn"
+        type="button"
+        aria-disabled="true"
+        onclick="openModal()"
+      >Finalize Blueprint</button>
+    </div>
+  </footer>
+
+</div><!-- /app-shell -->
+
+<!-- FINALIZE MODAL -->
+<div
+  class="modal-backdrop"
+  id="modal-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modal-title"
+  tabindex="-1"
+>
+  <div class="modal" id="modal">
+    <header class="modal-header">
+      <h2 class="modal-title" id="modal-title">Proposed Role Blueprint</h2>
+      <p class="modal-confidence">
+        Confidence <span class="conf-hi">0.78</span>&nbsp;&middot;&nbsp;6 dimensions proposed&nbsp;&middot;&nbsp;2 excluded
+      </p>
+    </header>
+    <div class="modal-body">
+      <p class="dim-section-label">Proposed Dimensions (6)</p>
+      <div class="dim-list">
+        <div class="dim-item">
+          <div class="dim-item-header">
+            <span class="dim-code">D1-INT</span>
+            <span class="dim-name">Integrity</span>
+            <div class="dim-meta">weight&nbsp;<span>1.4</span>&nbsp;&middot;&nbsp;target&nbsp;<span>88</span>&nbsp;&middot;&nbsp;conf&nbsp;<span>0.85</span></div>
+          </div>
+          <p class="dim-rationale">Regulated EMEA banking context requires strong ethical constraint stability.</p>
+        </div>
+        <div class="dim-item">
+          <div class="dim-item-header">
+            <span class="dim-code">D1-CE</span>
+            <span class="dim-name">Conscientious Execution</span>
+            <div class="dim-meta">weight&nbsp;<span>1.2</span>&nbsp;&middot;&nbsp;target&nbsp;<span>82</span>&nbsp;&middot;&nbsp;conf&nbsp;<span>0.80</span></div>
+          </div>
+          <p class="dim-rationale">Compliance workstreams demand reliable follow-through on multi-step procedures.</p>
+        </div>
+        <div class="dim-item">
+          <div class="dim-item-header">
+            <span class="dim-code">D2-DQ</span>
+            <span class="dim-name">Decision Quality</span>
+            <div class="dim-meta">weight&nbsp;<span>1.3</span>&nbsp;&middot;&nbsp;target&nbsp;<span>80</span>&nbsp;&middot;&nbsp;conf&nbsp;<span>0.78</span></div>
+          </div>
+          <p class="dim-rationale">High-stakes regulatory judgments under incomplete data.</p>
+        </div>
+        <div class="dim-item">
+          <div class="dim-item-header">
+            <span class="dim-code">D2-AH</span>
+            <span class="dim-name">Ambiguity Handling</span>
+            <div class="dim-meta">weight&nbsp;<span>1.0</span>&nbsp;&middot;&nbsp;target&nbsp;<span>72</span>&nbsp;&middot;&nbsp;conf&nbsp;<span>0.70</span></div>
+          </div>
+          <p class="dim-rationale">Evolving regulatory guidance requires tolerance for unclear scope.</p>
+        </div>
+        <div class="dim-item">
+          <div class="dim-item-header">
+            <span class="dim-code">D3-IN</span>
+            <span class="dim-name">Influence Drive</span>
+            <div class="dim-meta">weight&nbsp;<span>0.9</span>&nbsp;&middot;&nbsp;target&nbsp;<span>68</span>&nbsp;&middot;&nbsp;conf&nbsp;<span>0.65</span></div>
+          </div>
+          <p class="dim-rationale">Must push back on business stakeholders when risk thresholds are breached.</p>
+        </div>
+        <div class="dim-item">
+          <div class="dim-item-header">
+            <span class="dim-code">D5-DE</span>
+            <span class="dim-name">Disciplined Execution</span>
+            <div class="dim-meta">weight&nbsp;<span>1.1</span>&nbsp;&middot;&nbsp;target&nbsp;<span>78</span>&nbsp;&middot;&nbsp;conf&nbsp;<span>0.75</span></div>
+          </div>
+          <p class="dim-rationale">Audit-traceable workflows.</p>
+        </div>
+      </div>
+
+      <p class="dim-section-label">Excluded Dimensions (2)</p>
+      <div class="excluded-list">
+        <div class="excluded-item">
+          <div class="excluded-item-header">
+            <span class="excluded-code">D3-AF</span>
+            <span class="excluded-name">Affiliation Drive</span>
+          </div>
+          <p class="excluded-rationale">Not relevant to an IC role with firm boundaries to enforce.</p>
+        </div>
+        <div class="excluded-item">
+          <div class="excluded-item-header">
+            <span class="excluded-code">D5-LE</span>
+            <span class="excluded-name">Learning Execution</span>
+          </div>
+          <p class="excluded-rationale">Domain-stable role; continuous relearning not a core demand.</p>
+        </div>
+      </div>
+    </div>
+    <footer class="modal-footer">
+      <button class="btn btn-secondary" type="button" id="modal-back-btn" onclick="closeModal()">Back to Edit</button>
+      <button class="btn btn-primary" type="button" id="modal-send-btn" onclick="handleSendForReview()">Send for Review</button>
+    </footer>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast" role="status" aria-live="polite">Blueprint sent to reviewer queue</div>
+
+<script>
+/* ── CATEGORY DEFINITIONS ── */
+const CATEGORIES = [
+  { key: 'role_identity',          num: '01', name: 'Role Identity' },
+  { key: 'job_purpose',            num: '02', name: 'Job Purpose' },
+  { key: 'key_duties',             num: '03', name: 'Key Duties' },
+  { key: 'decision_scope',         num: '04', name: 'Decision Scope' },
+  { key: 'stakeholder_environment',num: '05', name: 'Stakeholder Environment' },
+  { key: 'seniority',              num: '06', name: 'Seniority' },
+  { key: 'context',                num: '07', name: 'Context' },
+  { key: 'success_indicators',     num: '08', name: 'Success Indicators' },
+  { key: 'failure_risks',          num: '09', name: 'Failure Risks' },
+  { key: 'non_negotiables',        num: '10', name: 'Non-Negotiables' },
+];
+
+/* ── SCRIPTED AGENT RESPONSES ── */
+const script = {
+
+  role_identity: {
+    opener: `Welcome to the Role Intake session. I'll be gathering structured evidence across ten categories to build a precise assessment blueprint for this position. Your answers will directly shape the competency dimensions and scoring criteria used in the final instrument.\n\nLet's begin with role identity. Could you tell me the exact title this position carries within your organisation's official grading structure — and which division or business unit it sits in?`,
+    followUp: `To build the correct framework I need a bit more detail. Could you confirm the formal job title, the department it sits in, and the broad job family — for instance Risk, Compliance, Legal, or Operations?`,
+    acceptMessage: `Understood — I've captured the role identity layer. Let's move on.`,
+    extract(text) {
+      const t = text.toLowerCase();
+      const titleMatch = text.match(/(?:senior|lead|principal|head|junior|mid)?\s*[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*/);
+      const role_title = titleMatch ? titleMatch[0].trim() : text.split('\n')[0].trim().substring(0, 60);
+      let job_family = 'General';
+      if (/risk|compliance|regulatory/i.test(t)) job_family = 'Risk & Compliance';
+      else if (/legal|counsel/i.test(t)) job_family = 'Legal';
+      else if (/operations|ops/i.test(t)) job_family = 'Operations';
+      else if (/finance|treasury/i.test(t)) job_family = 'Finance';
+      else if (/technology|tech|engineer|develop/i.test(t)) job_family = 'Technology';
+      const gradeMatch = text.match(/[Bb]and\s*\d+|[Gg]rade\s*\d+|[Ll]evel\s*\d+|L\d/);
+      const grade = gradeMatch ? gradeMatch[0] : null;
+      const deptMatch = text.match(/(?:EMEA|APAC|Americas|Group)\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?/);
+      const department = deptMatch ? deptMatch[0] : null;
+      const result = { role_title, job_family };
+      if (grade) result.grade = grade;
+      if (department) result.department = department;
+      return result;
+    }
+  },
+
+  job_purpose: {
+    opener: `Good. Now, job purpose. Rather than the HR job description, I want your working understanding: if this role did not exist, what specifically would break down or degrade in the next six to twelve months? What irreplaceable function does this analyst perform for the business?`,
+    followUp: `I need a sharper mission anchor. In one or two sentences: what would materially fail or degrade in the business if this role were vacant for six months? Think in terms of outputs, not activities.`,
+    acceptMessage: `That's a precise picture. I've logged the mission anchor for Job Purpose.`,
+    extract(text) {
+      const t = text.toLowerCase();
+      const mission = text.substring(0, 120).trim();
+      let failure_cost = null;
+      if (/reactive|risk|conduct|fine|breach|gap/i.test(t)) failure_cost = 'Regulatory exposure / reactive posture';
+      if (/proactive|anticipat/i.test(t)) failure_cost = failure_cost || 'Loss of anticipatory regulatory posture';
+      const programmes = [];
+      if (/aml/i.test(t)) programmes.push('AML remediation');
+      if (/dora/i.test(t)) programmes.push('DORA readiness');
+      if (/mifid|mifid\s*ii/i.test(t)) programmes.push('MiFID II');
+      if (/gdpr/i.test(t)) programmes.push('GDPR');
+      if (/basel/i.test(t)) programmes.push('Basel IV');
+      const result = { mission };
+      if (failure_cost) result.failure_cost = failure_cost;
+      if (programmes.length) result.programmes = programmes.join(', ');
+      return result;
+    }
+  },
+
+  key_duties: {
+    opener: `Moving to Key Duties. In a typical four-week cycle, what are the recurring deliverables this analyst owns end-to-end — not tasks they contribute to, but ones where they hold the pen and the deadline? Start with whichever is highest-stakes and we'll work through the rest.`,
+    followUp: `I need at least one concrete duty with a clear output and ownership. For example: "Produces the monthly regulatory control narrative for Frankfurt" — something with a named deliverable and a cadence. What's the single most time-critical thing this analyst produces?`,
+    acceptMessage: `Solid — I've captured the duty set. Advancing to Decision Scope.`,
+    extract(text) {
+      const lines = text.split(/[,;.\n]/).map(s => s.trim()).filter(s => s.length > 8);
+      const duties = lines.slice(0, 5).map(l => l.substring(0, 80));
+      const cycle = /weekly|daily|monthly|quarterly|four.week|4.week/i.test(text)
+        ? text.match(/\w+(?:\s+\w+)?\s*(?:cycle|cadence|basis)/i)?.[0] || 'Recurring cycle'
+        : null;
+      const result = { duties };
+      if (cycle) result.cycle = cycle;
+      return result;
+    }
+  },
+
+  decision_scope: {
+    opener: `Decision Scope. I want to understand the decision authority this role carries. What kinds of decisions can this analyst make unilaterally — without escalation? And where's the ceiling: what triggers a mandatory escalation to a manager or governance committee?`,
+    followUp: `Specifically: does this role have authority to make final sign-off on any regulatory submission or risk classification? Even a narrow band of autonomy helps me calibrate the decision quality dimension. What's the highest-stakes decision they can make alone?`,
+    acceptMessage: `Clear — decision authority logged with autonomy level and complexity band. Moving to Stakeholder Environment.`,
+    extract(text) {
+      const t = text.toLowerCase();
+      let autonomy_level = 'moderate';
+      if (/final sign.off|full authority|sole decision|unilateral/i.test(t)) autonomy_level = 'high';
+      else if (/always escalate|no authority|must refer|cannot sign/i.test(t)) autonomy_level = 'low';
+      let complexity = 'moderate';
+      if (/complex|ambiguous|multi.jurisdict|cross.border|novel/i.test(t)) complexity = 'high';
+      else if (/routine|standard|straightforward|simple/i.test(t)) complexity = 'low';
+      const escalation = /escalat|committee|governance|sign.off|approv/i.test(t)
+        ? text.match(/escalat[^.!?]*/i)?.[0]?.substring(0, 80) || 'Governance escalation required'
+        : null;
+      const result = { autonomy_level, complexity };
+      if (escalation) result.escalation_trigger = escalation;
+      return result;
+    }
+  },
+
+  stakeholder_environment: {
+    opener: `Stakeholder Environment. Who does this analyst interact with regularly to do their job — not just report to? I'm interested in internal partners, external regulators, and any cross-functional dependencies. What does the stakeholder map actually look like?`,
+    followUp: `Can you name two or three specific internal functions or external counterparties this analyst must work with routinely — not just occasionally? For instance: front office teams, regulators, external auditors, group risk functions?`,
+    acceptMessage: `Stakeholder map captured. I can see the cross-functional complexity. Let's move to Seniority.`,
+    extract(text) {
+      const t = text.toLowerCase();
+      const internal_stakeholders = [];
+      const external_stakeholders = [];
+      if (/front.office|sales|trading|desk/i.test(t)) internal_stakeholders.push('Front Office');
+      if (/risk\s+(?:team|function|committee|manage)/i.test(t)) internal_stakeholders.push('Group Risk');
+      if (/legal|counsel/i.test(t)) internal_stakeholders.push('Legal');
+      if (/finance|cfo|treasury/i.test(t)) internal_stakeholders.push('Finance');
+      if (/product|business\s+line/i.test(t)) internal_stakeholders.push('Product / Business Lines');
+      if (/it|technology|tech\s+team/i.test(t)) internal_stakeholders.push('Technology');
+      if (/audit/i.test(t) && /internal/i.test(t)) internal_stakeholders.push('Internal Audit');
+      if (/regulat/i.test(t)) external_stakeholders.push('Regulators (EMEA)');
+      if (/external\s+audit/i.test(t)) external_stakeholders.push('External Auditors');
+      if (/vendor|third.party|supplier/i.test(t)) external_stakeholders.push('Third-party Vendors');
+      if (internal_stakeholders.length === 0) internal_stakeholders.push('Cross-functional teams');
+      const result = { internal_stakeholders };
+      if (external_stakeholders.length) result.external_stakeholders = external_stakeholders;
+      return result;
+    }
+  },
+
+  seniority: {
+    opener: `Seniority. I want to calibrate experience level. Is there a formal grade or band attached to this role in your HR system? And practically speaking — how many years of relevant experience does a strong hire typically bring in, and is this role expected to manage or mentor others?`,
+    followUp: `Just the key signals: what's the grade band, and does this role carry any people management responsibility — even informal mentoring of junior analysts?`,
+    acceptMessage: `Seniority layer captured. Advancing to Context.`,
+    extract(text) {
+      const t = text.toLowerCase();
+      let level = 'Senior IC';
+      if (/director|vp\b|vice\s+president/i.test(t)) level = 'Director / VP';
+      else if (/manager|head\s+of|lead/i.test(t)) level = 'Manager / Team Lead';
+      else if (/senior|sr\./i.test(t)) level = 'Senior IC';
+      else if (/junior|associate|grad|entry/i.test(t)) level = 'Junior / Associate';
+      else if (/principal|staff\b/i.test(t)) level = 'Principal / Staff';
+      const years = text.match(/(\d+)\s*(?:\+\s*)?years?/i)?.[0] || null;
+      const manages_others = /manag|mentor|people\s+manage|team\s+lead|direct\s+report/i.test(t);
+      const gradeMatch = text.match(/[Bb]and\s*\d+|[Gg]rade\s*[A-Z0-9]+|RF-\d+|[Ll]evel\s*\d+/);
+      const result = { level };
+      if (years) result.experience = years;
+      result.manages_others = manages_others ? 'Yes' : 'No';
+      if (gradeMatch) result.grade = gradeMatch[0];
+      return result;
+    }
+  },
+
+  context: {
+    opener: `Context. I want to understand the operating environment — not the org chart, but the lived conditions. Is this a primarily office-based role, hybrid, or remote? And what's the pressure profile: is the work high-volume and deadline-driven, or more project-based with longer horizons?`,
+    followUp: `A couple of specifics: what's the typical work mode — office, hybrid, remote? And would you characterise the pace as high-volume operational or project-driven with longer planning cycles?`,
+    acceptMessage: `Context layer logged. Pressure profile and work mode captured. Moving to Success Indicators.`,
+    extract(text) {
+      const t = text.toLowerCase();
+      let work_mode = 'Hybrid';
+      if (/remote\b(?!\s+possible)/i.test(t) && !/hybrid/i.test(t)) work_mode = 'Remote';
+      else if (/office.based|on.site|in.office|full.time\s+office/i.test(t)) work_mode = 'Office-based';
+      else if (/hybrid/i.test(t)) work_mode = 'Hybrid';
+      let pace = 'moderate';
+      if (/high.volum|deadline.driven|fast.pac|rapid/i.test(t)) pace = 'High-volume, deadline-driven';
+      else if (/project.based|longer\s+horizon|strategic/i.test(t)) pace = 'Project-based, longer horizons';
+      else if (/mix|both/i.test(t)) pace = 'Mixed operational and project';
+      const regulated = /regulat|banking|financi/i.test(t) ? 'Yes' : 'No';
+      const customer_facing = /customer.facing|client.facing|external\s+contact/i.test(t) ? 'Yes' : 'No';
+      return { work_mode, pace, regulated_environment: regulated, customer_facing };
+    }
+  },
+
+  success_indicators: {
+    opener: `Success Indicators. When this analyst is performing at their best, what does that look like in measurable or observable terms? I'm not looking for personality traits — I want the hard signals: what metrics, outputs, or outcomes does a successful holder produce that an average one does not?`,
+    followUp: `Give me one or two concrete, measurable indicators of success for this role. For example: "Zero material findings in the annual regulatory review" or "Regulatory submissions delivered on schedule with no resubmissions." What does winning look like?`,
+    acceptMessage: `Success indicators captured. Strong signal quality — let's move to Failure Risks.`,
+    extract(text) {
+      const lines = text.split(/[,;.\n]/).map(s => s.trim()).filter(s => s.length > 5);
+      const metrics = lines.slice(0, 4).map(l => l.substring(0, 90));
+      const qualitative = /observ|behav|trust|partner/i.test(text)
+        ? text.match(/(?:trusted|seen\s+as|recognised)[^.!?]*/i)?.[0]?.substring(0, 80) || null
+        : null;
+      const result = { metrics };
+      if (qualitative) result.qualitative = qualitative;
+      return result;
+    }
+  },
+
+  failure_risks: {
+    opener: `Failure Risks. The flip side: what does derailment look like for this role? I want to understand the specific failure modes — the behavioural or competency gaps that have caused past holders or comparable roles to struggle. What are the patterns that get people fired, performance-managed, or moved out?`,
+    followUp: `Think about previous holders or comparable roles you've seen fail. What one or two specific behaviour patterns caused those failures? Avoid generic answers — I need the actual derailers specific to this compliance context.`,
+    acceptMessage: `Failure risk profile logged. Last category: Non-Negotiables.`,
+    extract(text) {
+      const lines = text.split(/[,;.\n]/).map(s => s.trim()).filter(s => s.length > 5);
+      const derailers = lines.slice(0, 4).map(l => l.substring(0, 90));
+      const risk_type = /ethical|integrity|fraud|misconduct/i.test(text) ? 'Integrity-related' :
+                        /burnout|stress|capacity/i.test(text) ? 'Capacity / burnout' :
+                        /stakeholder|relationship|conflict/i.test(text) ? 'Stakeholder friction' : 'Performance-related';
+      return { derailers, primary_risk_type: risk_type };
+    }
+  },
+
+  non_negotiables: {
+    opener: `Finally, Non-Negotiables. Every role has a short list of attributes or qualifications that are genuine must-haves — not nice-to-haves. What are the two or three things that would immediately disqualify a candidate from this role regardless of their other strengths? Think regulatory qualifications, language requirements, prior domain experience, or specific behavioural thresholds.`,
+    followUp: `I need the hard disqualifiers — the one or two things that no amount of other strength can compensate for. What's the absolute floor for this role?`,
+    acceptMessage: `Non-negotiables captured. Intake complete across all ten categories. Generating blueprint now.`,
+    extract(text) {
+      const lines = text.split(/[,;.\n]/).map(s => s.trim()).filter(s => s.length > 5);
+      const requirements = lines.slice(0, 4).map(l => l.substring(0, 90));
+      const has_qualification = /certif|qualif|licens|CFA|FRM|ICA|CAMS/i.test(text) ? 'Yes' : 'No';
+      const language_req = /language|french|german|dutch|bilingual|multilingual/i.test(text) ? 'Yes' : 'No';
+      return { requirements, requires_qualification: has_qualification, language_requirement: language_req };
+    }
+  }
+};
+
+/* ── SUFFICIENCY CHECKS ── */
+const sufficiency = {
+  role_identity:           ev => ev.role_title && ev.job_family,
+  job_purpose:             ev => ev.mission,
+  key_duties:              ev => ev.duties && ev.duties.length >= 1,
+  decision_scope:          ev => ev.autonomy_level && ev.complexity,
+  stakeholder_environment: ev => ev.internal_stakeholders && ev.internal_stakeholders.length >= 1,
+  seniority:               ev => ev.level,
+  context:                 ev => ev.work_mode,
+  success_indicators:      ev => ev.metrics && ev.metrics.length >= 1,
+  failure_risks:           ev => ev.derailers && ev.derailers.length >= 1,
+  non_negotiables:         ev => ev.requirements && ev.requirements.length >= 1,
+};
+
+/* ── STATE ── */
+let state = null;
+
+function initState() {
+  state = {
+    currentStage: 'role_identity',
+    evidence: {},
+    turns: [],
+    totals: { input: 0, output: 0, cache: 0 },
+    waitingForReply: false,
+    followUpShown: {},
+  };
+  CATEGORIES.forEach(c => { state.evidence[c.key] = {}; });
+}
+
+/* ── TURN HELPERS ── */
+function nowTs() {
+  const d = new Date();
+  return d.toTimeString().slice(0, 8);
+}
+
+function pushTurn(role, text, stage) {
+  const ts = Date.now();
+  state.turns.push({ role, text, stage, ts });
+  return ts;
+}
+
+function randBetween(a, b) {
+  return Math.floor(Math.random() * (b - a + 1)) + a;
+}
+
+function incrementTokens() {
+  state.totals.input  += randBetween(80, 160);
+  state.totals.output += randBetween(10, 50);
+  state.totals.cache  += randBetween(60, 100);
+  document.getElementById('tok-input').textContent  = state.totals.input.toLocaleString();
+  document.getElementById('tok-output').textContent = state.totals.output.toLocaleString();
+  document.getElementById('tok-cache').textContent  = state.totals.cache.toLocaleString();
+}
+
+/* ── RENDER HELPERS ── */
+function renderTurn(role, text, turnIndex) {
+  const transcript = document.getElementById('transcript');
+  const article = document.createElement('article');
+  article.className = `turn ${role}`;
+  article.setAttribute('data-turn-index', turnIndex);
+
+  const label = document.createElement('div');
+  label.className = 'turn-label';
+  label.textContent = role === 'agent' ? 'Agent' : 'Admin';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+
+  // Support newlines as paragraphs
+  const paras = text.split('\n').filter(l => l.trim().length > 0);
+  paras.forEach(p => {
+    const para = document.createElement('p');
+    para.textContent = p;
+    bubble.appendChild(para);
+  });
+
+  const meta = document.createElement('time');
+  meta.className = 'turn-meta';
+  meta.textContent = `${nowTs()} · T-${turnIndex + 1}`;
+
+  article.appendChild(label);
+  article.appendChild(bubble);
+  article.appendChild(meta);
+  transcript.appendChild(article);
+  scrollTranscript();
+}
+
+function scrollTranscript() {
+  const t = document.getElementById('transcript');
+  t.scrollTo({ top: t.scrollHeight, behavior: 'smooth' });
+}
+
+function showTypingIndicator() {
+  const transcript = document.getElementById('transcript');
+  const indicator = document.createElement('div');
+  indicator.className = 'typing-indicator';
+  indicator.id = 'typing-indicator';
+  indicator.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 3; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'typing-dot';
+    indicator.appendChild(dot);
+  }
+  transcript.appendChild(indicator);
+  scrollTranscript();
+}
+
+function removeTypingIndicator() {
+  const el = document.getElementById('typing-indicator');
+  if (el) el.remove();
+}
+
+/* Stepper */
+function renderStepper() {
+  const container = document.getElementById('stepper');
+  const currentIdx = CATEGORIES.findIndex(c => c.key === state.currentStage);
+
+  container.innerHTML = '';
+  CATEGORIES.forEach((cat, i) => {
+    let status;
+    if (state.currentStage === 'translation' || state.currentStage === 'complete') {
+      status = 'completed';
+    } else if (i < currentIdx) {
+      status = 'completed';
+    } else if (i === currentIdx) {
+      status = 'current';
+    } else {
+      status = 'pending';
+    }
+
+    const item = document.createElement('div');
+    item.className = `step-item ${status}`;
+    item.id = `step-${cat.key}`;
+    if (status === 'current') item.setAttribute('aria-current', 'step');
+
+    const icon = document.createElement('div');
+    icon.className = 'step-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    if (status === 'completed') {
+      const check = document.createElement('span');
+      check.className = 'step-check';
+      check.textContent = '✓';
+      icon.appendChild(check);
+    } else {
+      icon.textContent = cat.num;
+    }
+
+    const labelWrap = document.createElement('div');
+    labelWrap.className = 'step-label';
+
+    const num = document.createElement('span');
+    num.className = 'step-num';
+    num.textContent = cat.num;
+
+    const name = document.createElement('span');
+    name.className = 'step-name';
+    name.textContent = cat.name;
+
+    labelWrap.appendChild(num);
+    labelWrap.appendChild(name);
+    item.appendChild(icon);
+    item.appendChild(labelWrap);
+    container.appendChild(item);
+  });
+}
+
+/* Evidence panel */
+function renderEvidence() {
+  const list = document.getElementById('evidence-list');
+  const currentIdx = CATEGORIES.findIndex(c => c.key === state.currentStage);
+  list.innerHTML = '';
+
+  let capturedCount = 0;
+
+  CATEGORIES.forEach((cat, i) => {
+    const ev = state.evidence[cat.key];
+    const hasData = Object.keys(ev).length > 0;
+    const isComplete = state.currentStage === 'translation' || state.currentStage === 'complete';
+
+    let status;
+    if (isComplete || i < currentIdx) {
+      status = hasData ? 'captured' : 'pending';
+    } else if (i === currentIdx) {
+      status = hasData ? 'in-progress' : 'pending';
+    } else {
+      status = 'pending';
+    }
+
+    if (status === 'captured') capturedCount++;
+
+    const row = document.createElement('div');
+    row.className = `evidence-row ${hasData ? 'has-data' : ''} ${status}`;
+    row.setAttribute('role', 'listitem');
+    row.id = `evrow-${cat.key}`;
+
+    const header = document.createElement('div');
+    header.className = 'evidence-row-header';
+
+    const left = document.createElement('div');
+    left.className = 'evidence-row-left';
+
+    const num = document.createElement('span');
+    num.className = 'evidence-row-num';
+    num.textContent = cat.num;
+
+    const name = document.createElement('span');
+    name.className = 'evidence-row-name';
+    name.textContent = cat.name;
+
+    left.appendChild(num);
+    left.appendChild(name);
+
+    const pill = document.createElement('span');
+    pill.className = `status-pill ${status}`;
+    pill.textContent = status === 'captured' ? 'Captured' : status === 'in-progress' ? 'In Progress' : 'Pending';
+
+    header.appendChild(left);
+    header.appendChild(pill);
+    row.appendChild(header);
+
+    if (hasData) {
+      const body = document.createElement('div');
+      body.className = 'evidence-body';
+      const kv = document.createElement('dl');
+      kv.className = 'evidence-kv';
+
+      Object.entries(ev).forEach(([k, v]) => {
+        const dt = document.createElement('dt');
+        dt.className = 'ev-key';
+        dt.textContent = k;
+
+        const dd = document.createElement('dd');
+        dd.className = 'ev-val';
+        dd.id = `evval-${cat.key}-${k}`;
+        dd.textContent = Array.isArray(v) ? v.join(', ') : String(v);
+
+        kv.appendChild(dt);
+        kv.appendChild(dd);
+      });
+
+      body.appendChild(kv);
+      row.appendChild(body);
+    }
+
+    list.appendChild(row);
+  });
+
+  document.getElementById('evidence-count').textContent = `${capturedCount} / 10 complete`;
+}
+
+/* Flash new evidence fields */
+function flashNewFields(categoryKey, newFields) {
+  Object.keys(newFields).forEach(k => {
+    const el = document.getElementById(`evval-${categoryKey}-${k}`);
+    if (el) {
+      el.classList.remove('new-field');
+      // Force reflow
+      void el.offsetWidth;
+      el.classList.add('new-field');
+      setTimeout(() => el.classList.remove('new-field'), 600);
+    }
+  });
+}
+
+/* Flash stepper row on advance */
+function flashStepperRow(categoryKey) {
+  const item = document.getElementById(`step-${categoryKey}`);
+  if (!item) return;
+  const overlay = document.createElement('div');
+  overlay.className = 'step-flash-overlay';
+  item.appendChild(overlay);
+  setTimeout(() => overlay.remove(), 400);
+}
+
+/* Subtitle */
+function updateSubtitle() {
+  const sub = document.getElementById('stage-subtitle');
+  if (state.currentStage === 'translation' || state.currentStage === 'complete') {
+    sub.textContent = 'Intake Complete — Ready to Finalize';
+    return;
+  }
+  const cat = CATEGORIES.find(c => c.key === state.currentStage);
+  if (cat) sub.textContent = `Step ${cat.num} \u2014 ${cat.name}`;
+}
+
+/* Finalize button */
+function updateFinalizeBtn() {
+  const btn = document.getElementById('finalize-btn');
+  const note = document.getElementById('finalize-note');
+  const ready = (state.currentStage === 'translation' || state.currentStage === 'complete');
+  btn.setAttribute('aria-disabled', ready ? 'false' : 'true');
+  btn.style.pointerEvents = ready ? '' : 'none';
+  btn.style.opacity = ready ? '' : '0.3';
+  note.style.display = ready ? 'none' : '';
+}
+
+/* ── TURN LOGIC ── */
+function agentSay(text) {
+  const idx = state.turns.length;
+  pushTurn('agent', text, state.currentStage);
+  renderTurn('agent', text, idx);
+  incrementTokens();
+}
+
+function handleUserSend(text) {
+  if (state.waitingForReply) return;
+  if (!text.trim()) return;
+
+  // If intake complete, do nothing
+  if (state.currentStage === 'translation' || state.currentStage === 'complete') return;
+
+  state.waitingForReply = true;
+
+  // Disable send
+  const sendBtn = document.getElementById('send-btn');
+  const input = document.getElementById('composer-input');
+  sendBtn.disabled = true;
+
+  // Push + render user turn
+  const userIdx = state.turns.length;
+  pushTurn('admin', text, state.currentStage);
+  renderTurn('admin', text, userIdx);
+  incrementTokens();
+
+  // Typing indicator
+  showTypingIndicator();
+
+  setTimeout(() => {
+    removeTypingIndicator();
+    processUserTurn(text);
+    sendBtn.disabled = false;
+    input.disabled = false;
+    input.focus();
+    state.waitingForReply = false;
+  }, 700);
+}
+
+function processUserTurn(text) {
+  const stage = state.currentStage;
+  const s = script[stage];
+
+  // Extract evidence
+  const extracted = s.extract(text);
+  const oldKeys = Object.keys(state.evidence[stage]);
+  Object.assign(state.evidence[stage], extracted);
+
+  // Re-render evidence panel to get fresh DOM ids
+  renderEvidence();
+
+  // Flash new fields
+  const newKeys = Object.keys(extracted).filter(k => !oldKeys.includes(k));
+  const newFieldsObj = {};
+  newKeys.forEach(k => { newFieldsObj[k] = extracted[k]; });
+  setTimeout(() => flashNewFields(stage, newFieldsObj), 50);
+
+  // Check sufficiency
+  const sufficient = sufficiency[stage](state.evidence[stage]);
+  const isShort = text.trim().length <= 20;
+
+  if (sufficient) {
+    // Accept + advance
+    agentSay(s.acceptMessage);
+    flashStepperRow(stage);
+
+    const catIdx = CATEGORIES.findIndex(c => c.key === stage);
+    const nextCat = CATEGORIES[catIdx + 1];
+
+    if (nextCat) {
+      state.currentStage = nextCat.key;
+      renderStepper();
+      updateSubtitle();
+      setTimeout(() => {
+        agentSay(script[nextCat.key].opener);
+      }, 400);
+    } else {
+      // All done
+      state.currentStage = 'translation';
+      renderStepper();
+      renderEvidence();
+      updateSubtitle();
+      updateFinalizeBtn();
+      setTimeout(() => {
+        agentSay('Intake complete across all ten categories. All evidence is logged. Click Finalize Blueprint to review the proposed dimension set and send for review.');
+      }, 400);
+    }
+  } else if (isShort && !state.followUpShown[stage]) {
+    // Follow up probe
+    state.followUpShown[stage] = true;
+    agentSay(s.followUp);
+  } else {
+    // Try to probe once more — if still insufficient and follow-up was shown, accept partial
+    if (state.followUpShown[stage]) {
+      // Accept with what we have — don't loop forever
+      agentSay(s.acceptMessage);
+      flashStepperRow(stage);
+
+      const catIdx = CATEGORIES.findIndex(c => c.key === stage);
+      const nextCat = CATEGORIES[catIdx + 1];
+
+      if (nextCat) {
+        // Ensure minimum evidence fields are set to something
+        const ev = state.evidence[stage];
+        if (!ev.role_title && stage === 'role_identity') ev.role_title = text.substring(0, 40);
+        if (!ev.job_family && stage === 'role_identity') ev.job_family = 'General';
+        if (!ev.mission && stage === 'job_purpose') ev.mission = text.substring(0, 80);
+        if (!ev.duties && stage === 'key_duties') ev.duties = [text.substring(0, 80)];
+        if (!ev.autonomy_level && stage === 'decision_scope') ev.autonomy_level = 'moderate';
+        if (!ev.complexity && stage === 'decision_scope') ev.complexity = 'moderate';
+        if (!ev.internal_stakeholders && stage === 'stakeholder_environment') ev.internal_stakeholders = [text.substring(0, 40)];
+        if (!ev.level && stage === 'seniority') ev.level = 'Mid-level';
+        if (!ev.work_mode && stage === 'context') ev.work_mode = 'Hybrid';
+        if (!ev.metrics && stage === 'success_indicators') ev.metrics = [text.substring(0, 80)];
+        if (!ev.derailers && stage === 'failure_risks') ev.derailers = [text.substring(0, 80)];
+        if (!ev.requirements && stage === 'non_negotiables') ev.requirements = [text.substring(0, 80)];
+
+        state.currentStage = nextCat.key;
+        renderStepper();
+        renderEvidence();
+        updateSubtitle();
+        setTimeout(() => agentSay(script[nextCat.key].opener), 400);
+      } else {
+        state.currentStage = 'translation';
+        renderStepper();
+        renderEvidence();
+        updateSubtitle();
+        updateFinalizeBtn();
+        setTimeout(() => agentSay('Intake complete across all ten categories. All evidence is logged. Click Finalize Blueprint to review the proposed dimension set and send for review.'), 400);
+      }
+    } else {
+      // Generic encouragement to elaborate
+      agentSay(s.followUp);
+      state.followUpShown[stage] = true;
+    }
+  }
+
+  renderEvidence();
+  renderStepper();
+  updateSubtitle();
+  updateFinalizeBtn();
+}
+
+/* ── MODAL ── */
+let previousFocus = null;
+
+function openModal() {
+  const ready = (state.currentStage === 'translation' || state.currentStage === 'complete');
+  if (!ready) return;
+
+  previousFocus = document.activeElement;
+  const backdrop = document.getElementById('modal-backdrop');
+  backdrop.classList.add('open');
+
+  // Focus trap — focus first button
+  setTimeout(() => {
+    document.getElementById('modal-back-btn').focus();
+    backdrop.addEventListener('keydown', trapFocus);
+    document.addEventListener('keydown', handleEsc);
+  }, 50);
+}
+
+function closeModal() {
+  const backdrop = document.getElementById('modal-backdrop');
+  backdrop.classList.remove('open');
+  backdrop.removeEventListener('keydown', trapFocus);
+  document.removeEventListener('keydown', handleEsc);
+  if (previousFocus) previousFocus.focus();
+}
+
+function trapFocus(e) {
+  if (e.key !== 'Tab') return;
+  const modal = document.getElementById('modal');
+  const focusable = modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+
+function handleEsc(e) {
+  if (e.key === 'Escape') closeModal();
+}
+
+function handleSendForReview() {
+  closeModal();
+  showToast();
+}
+
+function handleSaveClose() {
+  // No-op for static demo
+}
+
+function showToast() {
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+/* ── RESTART ── */
+function restartDemo() {
+  initState();
+  document.getElementById('transcript').innerHTML = '';
+  renderStepper();
+  renderEvidence();
+  updateSubtitle();
+  updateFinalizeBtn();
+
+  // Reset tokens display
+  document.getElementById('tok-input').textContent  = '0';
+  document.getElementById('tok-output').textContent = '0';
+  document.getElementById('tok-cache').textContent  = '0';
+
+  // Re-enable composer
+  const input = document.getElementById('composer-input');
+  const sendBtn = document.getElementById('send-btn');
+  input.value = '';
+  input.disabled = false;
+  input.style.height = '';
+  sendBtn.disabled = false;
+
+  // Open with first question
+  setTimeout(() => {
+    agentSay(script.role_identity.opener);
+    input.focus();
+  }, 100);
+}
+
+/* ── TEXTAREA AUTO-GROW ── */
+function autoGrow(el) {
+  el.style.height = 'auto';
+  const maxRows = 5;
+  const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
+  const maxH = maxRows * lineHeight + 2 * 12; // 12px padding top/bottom
+  el.style.height = Math.min(el.scrollHeight, maxH) + 'px';
+}
+
+/* ── BOOT ── */
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('composer-input');
+  const sendBtn = document.getElementById('send-btn');
+  const restartBtn = document.getElementById('restart-btn');
+
+  // Auto-grow
+  input.addEventListener('input', () => autoGrow(input));
+
+  // Send on button click
+  sendBtn.addEventListener('click', () => {
+    const text = input.value;
+    if (!text.trim()) return;
+    input.value = '';
+    autoGrow(input);
+    handleUserSend(text);
+  });
+
+  // Send on Cmd/Ctrl+Enter
+  input.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      e.preventDefault();
+      const text = input.value;
+      if (!text.trim()) return;
+      input.value = '';
+      autoGrow(input);
+      handleUserSend(text);
+    }
+    // Plain Enter = newline (default textarea behaviour — no action needed)
+  });
+
+  // Restart
+  restartBtn.addEventListener('click', restartDemo);
+
+  // Boot
+  initState();
+  renderStepper();
+  renderEvidence();
+  updateSubtitle();
+  updateFinalizeBtn();
+
+  // Push opening agent message
+  setTimeout(() => {
+    agentSay(script.role_identity.opener);
+    input.focus();
+  }, 150);
+});
+</script>
+
+</body>
+</html>
