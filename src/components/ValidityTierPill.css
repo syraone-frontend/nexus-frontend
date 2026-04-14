@@ -1,0 +1,29 @@
+.vt-pill {
+  display: inline-block;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  font-variant: small-caps;
+  padding: 4px 6px;
+  border-radius: 2px;
+  border: 1px solid;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+.vt-pill--selection_ready {
+  color: #5eead4;
+  border-color: #5eead4;
+  background-color: rgba(94, 234, 212, 0.05);
+}
+
+.vt-pill--advisory_only {
+  color: #fbbf24;
+  border-color: #fbbf24;
+  background-color: rgba(251, 191, 36, 0.05);
+}
+
+.vt-pill--blocked {
+  color: #fb7185;
+  border-color: #fb7185;
+  background-color: rgba(251, 113, 133, 0.05);
+}

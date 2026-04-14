@@ -1,0 +1,27 @@
+import { render, screen } from "@testing-library/react";
+import { ValidityTierPill } from "../ValidityTierPill";
+
+test("selection_ready renders its label", () => {
+  render(<ValidityTierPill tier="selection_ready" />);
+  expect(screen.getByText(/SELECTION READY/i)).toBeInTheDocument();
+});
+
+test("advisory_only renders its label", () => {
+  render(<ValidityTierPill tier="advisory_only" />);
+  expect(screen.getByText(/ADVISORY ONLY/i)).toBeInTheDocument();
+});
+
+test("blocked renders its label", () => {
+  render(<ValidityTierPill tier="blocked" />);
+  expect(screen.getByText(/BLOCKED/i)).toBeInTheDocument();
+});
+
+test("null tier renders nothing", () => {
+  const { container } = render(<ValidityTierPill tier={null} />);
+  expect(container).toBeEmptyDOMElement();
+});
+
+test("unknown tier renders nothing", () => {
+  const { container } = render(<ValidityTierPill tier="what" />);
+  expect(container).toBeEmptyDOMElement();
+});
