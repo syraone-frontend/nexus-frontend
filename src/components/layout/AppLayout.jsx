@@ -25,14 +25,6 @@ const ADMIN_NAV = [
   },
   { type: 'link', label: 'Create Assessment', path: '/admin/agent-intake', code: '03' },
   {
-    type: 'group', label: 'Intelligence', code: '03',
-    children: [
-      { label: 'Context', path: '/admin/context-form' },
-      { label: 'Domain 6', path: '/admin/domain6' },
-      { label: 'Role-Fit', path: '/admin/role-fit' },
-    ],
-  },
-  {
     type: 'group', label: 'Quality', code: '04',
     children: [
       { label: 'QC Review', path: '/admin/qc' },
@@ -44,6 +36,14 @@ const ADMIN_NAV = [
   { type: 'link', label: 'Control Grid', path: '/admin/control-grid', code: '07' },
   { type: 'link', label: 'Analytics', path: '/admin/analytics', code: '08' },
   { type: 'link', label: 'Users', path: '/admin/users', code: '09' },
+  {
+    type: 'group', label: 'Manual Override', code: '10', muted: true,
+    children: [
+      { label: 'Context', path: '/admin/context-form' },
+      { label: 'Domain 6', path: '/admin/domain6' },
+      { label: 'Role-Fit', path: '/admin/role-fit' },
+    ],
+  },
 ];
 
 const ADMIN_BOTTOM = [
@@ -228,6 +228,7 @@ function ThemeToggle() {
 function NavGroup({ item, pathname, openGroups, toggle }) {
   const isOpen = openGroups.has(item.code);
   const hasActiveChild = item.children.some((c) => pathname === c.path);
+  const isMuted = !!item.muted;
 
   return (
     <div>
@@ -247,26 +248,27 @@ function NavGroup({ item, pathname, openGroups, toggle }) {
           border: 'none',
           cursor: 'pointer',
           textAlign: 'left',
-          color: hasActiveChild ? 'var(--nr-primary-dark)' : 'var(--nr-fg-muted)',
+          color: hasActiveChild ? 'var(--nr-primary-dark)' : isMuted ? 'var(--nr-fg-faint)' : 'var(--nr-fg-muted)',
           fontFamily: 'var(--font-mono, monospace)',
-          fontSize: 10.5,
-          fontWeight: 600,
+          fontSize: isMuted ? 9.5 : 10.5,
+          fontWeight: isMuted ? 500 : 600,
           letterSpacing: '0.12em',
           textTransform: 'uppercase',
           transition: 'all 0.2s',
         }}
-        onMouseEnter={(e) => { if (!hasActiveChild) e.currentTarget.style.color = 'var(--nr-fg)'; }}
-        onMouseLeave={(e) => { if (!hasActiveChild) e.currentTarget.style.color = 'var(--nr-fg-muted)'; }}
+        onMouseEnter={(e) => { if (!hasActiveChild) e.currentTarget.style.color = 'var(--nr-fg-muted)'; }}
+        onMouseLeave={(e) => { if (!hasActiveChild) e.currentTarget.style.color = isMuted ? 'var(--nr-fg-faint)' : 'var(--nr-fg-muted)'; }}
       >
         <span
           style={{
             fontFamily: 'var(--font-mono, monospace)',
             fontSize: 9,
-            fontWeight: 800,
+            fontWeight: isMuted ? 500 : 800,
             letterSpacing: '0.18em',
             width: 20,
             textAlign: 'center',
             color: hasActiveChild ? 'var(--nr-primary)' : 'var(--nr-fg-faint)',
+            opacity: isMuted ? 0.6 : 1,
           }}
         >
           {item.code}
