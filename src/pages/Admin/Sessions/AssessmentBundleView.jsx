@@ -6,7 +6,7 @@
 export default function AssessmentBundleView({ bundle }) {
   if (!bundle) return null;
 
-  const { scoring, domain6, role_fit, pipeline_run } = bundle;
+  const { person_profile, domain6, role_fit, pipeline_run } = bundle;
 
   // Helper: get skip reason from pipeline_run.skipped_stages for a given stage key
   function skipReason(stageKey) {
@@ -25,10 +25,10 @@ export default function AssessmentBundleView({ bundle }) {
       <details className="abv-section" open>
         <summary className="abv-summary">Person profile</summary>
         <div className="abv-section-body">
-          {scoring ? (
+          {person_profile ? (
             <>
               {/* Domains table */}
-              {scoring.domains && scoring.domains.length > 0 && (
+              {person_profile.domains && person_profile.domains.length > 0 && (
                 <>
                   <p className="abv-table-label">DOMAINS</p>
                   <table className="abv-table">
@@ -37,16 +37,14 @@ export default function AssessmentBundleView({ bundle }) {
                         <th>Domain</th>
                         <th>Score</th>
                         <th>Confidence</th>
-                        <th>SEM</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {scoring.domains.map((d) => (
+                      {person_profile.domains.map((d) => (
                         <tr key={d.domain_id}>
                           <td className="abv-mono">{d.domain_id}</td>
                           <td className="abv-mono">{d.score != null ? d.score.toFixed(3) : "—"}</td>
                           <td className="abv-mono">{d.confidence != null ? d.confidence.toFixed(3) : "—"}</td>
-                          <td className="abv-mono">{d.sem != null ? d.sem.toFixed(3) : "—"}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -55,7 +53,7 @@ export default function AssessmentBundleView({ bundle }) {
               )}
 
               {/* Dimensions table */}
-              {scoring.dimensions && scoring.dimensions.length > 0 && (
+              {person_profile.dimensions && person_profile.dimensions.length > 0 && (
                 <>
                   <p className="abv-table-label">DIMENSIONS</p>
                   <table className="abv-table">
@@ -63,16 +61,14 @@ export default function AssessmentBundleView({ bundle }) {
                       <tr>
                         <th>Dimension</th>
                         <th>Score</th>
-                        <th>Confidence</th>
                         <th>SEM</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {scoring.dimensions.map((d) => (
+                      {person_profile.dimensions.map((d) => (
                         <tr key={d.dimension_id}>
                           <td className="abv-mono">{d.dimension_id}</td>
                           <td className="abv-mono">{d.score != null ? d.score.toFixed(3) : "—"}</td>
-                          <td className="abv-mono">{d.confidence != null ? d.confidence.toFixed(3) : "—"}</td>
                           <td className="abv-mono">{d.sem != null ? d.sem.toFixed(3) : "—"}</td>
                         </tr>
                       ))}
@@ -102,20 +98,14 @@ export default function AssessmentBundleView({ bundle }) {
                 <div className="abv-d6-index-block">
                   <span className="abv-mono abv-d6-label">CAI</span>
                   <span className="abv-d6-value">
-                    {domain6.cai != null ? domain6.cai.toFixed(2) : "—"}
+                    {domain6.primary?.cai != null ? domain6.primary.cai.toFixed(2) : "—"}
                   </span>
-                  {domain6.cai_label && (
-                    <span className="abv-muted abv-d6-sublabel">{domain6.cai_label}</span>
-                  )}
                 </div>
                 <div className="abv-d6-index-block">
                   <span className="abv-mono abv-d6-label">DII</span>
                   <span className="abv-d6-value">
-                    {domain6.dii != null ? domain6.dii.toFixed(2) : "—"}
+                    {domain6.primary?.dii != null ? domain6.primary.dii.toFixed(2) : "—"}
                   </span>
-                  {domain6.dii_label && (
-                    <span className="abv-muted abv-d6-sublabel">{domain6.dii_label}</span>
-                  )}
                 </div>
               </div>
 
@@ -132,7 +122,7 @@ export default function AssessmentBundleView({ bundle }) {
                   <div key={key} className="abv-d6-cell">
                     <span className="abv-mono abv-d6-cell-label">{label}</span>
                     <span className="abv-d6-cell-value">
-                      {domain6[key] != null ? Number(domain6[key]).toFixed(2) : "—"}
+                      {domain6.secondary?.[key] != null ? Number(domain6.secondary[key]).toFixed(2) : "—"}
                     </span>
                   </div>
                 ))}
@@ -140,7 +130,7 @@ export default function AssessmentBundleView({ bundle }) {
 
               {domain6.confidence != null && (
                 <p className="abv-muted abv-d6-confidence">
-                  Confidence: {domain6.confidence.toFixed(3)}
+                  Confidence: {domain6.confidence}
                 </p>
               )}
             </>
@@ -161,7 +151,7 @@ export default function AssessmentBundleView({ bundle }) {
               <div className="abv-rf-header">
                 <span className="abv-rf-title">{role_fit.blueprint_title ?? "—"}</span>
                 <span className="abv-mono abv-rf-overall">
-                  Overall fit: {role_fit.overall_fit != null ? role_fit.overall_fit.toFixed(2) : "—"}
+                  Overall fit: {role_fit.overall_fit_score != null ? role_fit.overall_fit_score.toFixed(2) : "—"}
                 </span>
                 {role_fit.fit_band && (
                   <span className="abv-badge abv-badge--fit">{role_fit.fit_band}</span>

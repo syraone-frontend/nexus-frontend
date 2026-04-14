@@ -22,40 +22,43 @@ const mockPipelineStatus = {
 };
 
 const mockBundle = {
+  session_id: "abc-123",
   pipeline_run: {
+    id: "run-pipeline-1",
     status: "complete",
+    started_at: "2024-01-01T00:00:00Z",
+    completed_at: "2024-01-01T00:01:00Z",
     skipped_stages: [],
   },
-  scoring: {
+  person_profile: {
+    scoring_run_id: "run-scoring-1",
     domains: [
-      { domain_id: "D1", score: 0.72, confidence: 0.88, sem: 0.05 },
+      { domain_id: "D1", score: 72.4, confidence: 0.88 },
     ],
     dimensions: [
-      { dimension_id: "D1_1", score: 0.65, confidence: 0.80, sem: 0.06 },
+      { dimension_id: "D1-INT", domain_id: "D1", score: 75.2, sem: 4.1, flags: [] },
     ],
+    governance: { dif_flags: [], quarantined_dimensions: [] },
   },
   domain6: {
-    cai: 3.4,
-    cai_label: "Moderately Aligned",
-    dii: 2.1,
-    dii_label: "Developing",
-    afi: 3.1,
-    ecfi: 2.8,
-    sii: 3.0,
-    ddi: 2.5,
-    pdri: 2.9,
-    ecsi: 3.2,
-    confidence: 0.91,
+    run_id: "run-d6-1",
+    context_source: "existing",
+    primary: { cai: 82.1, dii: 74.6 },
+    secondary: { afi: 3.1, ecfi: 2.8, sii: 3.0, ddi: 2.5, pdri: 2.9, ecsi: 3.2 },
+    confidence: "high",
   },
   role_fit: {
+    run_id: "run-rf-1",
+    blueprint_id: "bp-senior-eng",
     blueprint_title: "Senior Engineer",
-    overall_fit: 0.78,
-    fit_band: "STRONG",
-    validity_tier: "HIGH",
+    validity_tier: "selection_ready",
+    overall_fit_score: 0.84,
+    fit_band: "strong",
     dimensions: [
-      { dimension_id: "D1_1", candidate: 0.65, target: 0.70, fit: 0.93, weight: 0.25 },
+      { dimension_id: "D1-INT", candidate: 0.75, target: 0.85, fit: 0.90, weight: 1.4 },
     ],
   },
+  governance_flags: { validity_tier: null, latest_gate_report_id: null },
 };
 
 // ── Helper ────────────────────────────────────────────────────────────
