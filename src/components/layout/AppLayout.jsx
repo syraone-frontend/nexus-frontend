@@ -12,9 +12,6 @@ const ADMIN_NAV = [
   {
     type: 'group', label: 'Assessment Setup', code: '01',
     children: [
-      { label: 'Item Banks', path: '/admin/item-banks' },
-      { label: 'Item Explorer', path: '/admin/item-explorer' },
-      { label: 'Forms', path: '/admin/forms' },
       { label: 'Assessment Agent', path: '/admin/assessment-agent' },
     ],
   },
@@ -26,6 +23,7 @@ const ADMIN_NAV = [
       { label: 'Scoring', path: '/admin/scoring' },
     ],
   },
+  { type: 'link', label: 'Create Assessment', path: '/admin/agent-intake', code: '03' },
   {
     type: 'group', label: 'Intelligence', code: '03',
     children: [

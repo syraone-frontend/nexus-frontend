@@ -57,6 +57,7 @@ const Profile = lazy(() => import('@/pages/Profile/Profile'));
 const AICoach = lazy(() => import('@/pages/Coach/AICoach'));
 const ControlGrid = lazy(() => import('@/pages/ControlGrid/ControlGrid'));
 const BlueprintEndorsement = lazy(() => import('@/pages/Reviewer/BlueprintEndorsement/BlueprintEndorsement'));
+const AgentIntake = lazy(() => import('@/pages/Admin/AgentIntake/AgentIntake'));
 
 export default function AppRoutes() {
   return (
@@ -106,6 +107,7 @@ export default function AppRoutes() {
             <Route path="/profile" element={<Profile />} />
             <Route path="/coach" element={<AICoach />} />
             <Route path="/admin/control-grid" element={<ControlGrid />} />
+            <Route path="/admin/agent-intake" element={<AgentIntake />} />
             <Route path="/role-fit/:sessionId/:blueprintId" element={<RoleFitSection />} />
           </Route>
 
