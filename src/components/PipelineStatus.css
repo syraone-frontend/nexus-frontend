@@ -1,0 +1,115 @@
+/* PipelineStatus — Cinematic Dark / Scientific Instrument palette
+   Matches ValidityTierPill.css variable choices. */
+
+.ps-strip {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+
+/* ── Overall tier pill ────────────────────────────────────────────── */
+
+.ps-pill {
+  display: inline-block;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  font-variant: small-caps;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  padding: 4px 6px;
+  border-radius: 2px;
+  border: 1px solid;
+  white-space: nowrap;
+}
+
+.ps-pill--complete {
+  color: #5eead4;
+  border-color: #5eead4;
+  background-color: rgba(94, 234, 212, 0.05);
+}
+
+.ps-pill--partial {
+  color: #fbbf24;
+  border-color: #fbbf24;
+  background-color: rgba(251, 191, 36, 0.05);
+}
+
+.ps-pill--failed {
+  color: #fb7185;
+  border-color: #fb7185;
+  background-color: rgba(251, 113, 133, 0.05);
+}
+
+.ps-pill--pending {
+  color: #6b7280;
+  border-color: #6b7280;
+  background-color: rgba(107, 114, 128, 0.05);
+}
+
+/* ── Stage wrapper (chevron + card) ──────────────────────────────── */
+
+.ps-stage-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ps-chevron {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.25);
+  user-select: none;
+}
+
+/* ── Stage card ───────────────────────────────────────────────────── */
+
+.ps-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 72px;
+}
+
+.ps-stage__title {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  font-variant: small-caps;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.ps-stage__icon {
+  font-size: 13px;
+  font-family: "IBM Plex Mono", monospace;
+  line-height: 1;
+}
+
+.ps-stage__reason {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.3px;
+  color: rgba(255, 255, 255, 0.3);
+  word-break: break-all;
+}
+
+/* ── State colour tokens ──────────────────────────────────────────── */
+
+.ps-stage--done .ps-stage__icon   { color: #5eead4; }
+.ps-stage--skipped .ps-stage__icon { color: #6b7280; }
+.ps-stage--failed .ps-stage__icon  { color: #fb7185; }
+.ps-stage--pending .ps-stage__icon { color: #6b7280; }
+
+/* ── Narrow viewport — stack vertically ──────────────────────────── */
+
+@media (max-width: 480px) {
+  .ps-strip {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
