@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import PageHeader from '@/components/common/PageHeader';
 import EmptyState from '@/components/common/EmptyState';
+import { ManualOverrideBanner } from '@/components/ManualOverrideBanner';
 
 const SECONDARY_INDEX_LABELS = {
   social_perceptiveness: 'Social Perceptiveness',
@@ -75,6 +76,7 @@ export default function DomainSixCompute() {
 
   return (
     <div className="space-y-8 max-w-5xl">
+      <ManualOverrideBanner engine="domain6" />
       <PageHeader title="Domain 6 Compute" subtitle="Compute the Composite Adaptive Index (CAI) and secondary indices for Domain 6 — Social & Relational Intelligence." glowColor="emerald" />
 
       {/* Input Card */}

@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/select';
 import PageHeader from '@/components/common/PageHeader';
 import EmptyState from '@/components/common/EmptyState';
+import { ManualOverrideBanner } from '@/components/ManualOverrideBanner';
 
 const FIT_BAND_COLORS = {
   EXCELLENT: 'bg-emerald-400/10 text-emerald-400 border-emerald-400/20',
@@ -98,6 +99,7 @@ export default function RoleFitCompute() {
 
   return (
     <div className="space-y-8 max-w-5xl">
+      <ManualOverrideBanner engine="rolefit" />
       <PageHeader title="Role-Fit Compute" subtitle="Match a candidate's assessment scores against a role blueprint to compute fit scores." glowColor="cyan" />
 
       {/* Input Card */}

@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import PageHeader from '@/components/common/PageHeader';
+import { ManualOverrideBanner } from '@/components/ManualOverrideBanner';
 
 const JOB_FAMILIES = [
   'Strategy', 'Operations', 'Sales', 'Product', 'Engineering',
@@ -119,6 +120,7 @@ export default function ContextForm() {
 
   return (
     <div className="space-y-6">
+      <ManualOverrideBanner engine="context" />
       <PageHeader title="Context Form" subtitle="Define the role context for Domain 6 (Contextual Performance) analysis." glowColor="emerald" />
 
       {error && (
