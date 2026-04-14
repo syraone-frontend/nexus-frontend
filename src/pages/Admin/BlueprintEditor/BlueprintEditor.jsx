@@ -6,6 +6,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '@/services/api';
+import { gateCheck } from '@/api/blueprints';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,6 +14,8 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import PageHeader from '@/components/common/PageHeader';
+import { GateReportPanel } from '@/pages/Admin/Blueprints/GateReportPanel';
+import { ValidityTierPill } from '@/components/ValidityTierPill';
 
 const JOB_FAMILIES = [
   'Strategy', 'Operations', 'Sales', 'Product', 'Engineering',
@@ -391,6 +394,11 @@ export default function BlueprintEditor() {
   // Gate errors from submit-review 422
   const [gateErrors, setGateErrors] = useState(null);
 
+  // Gate check (dry-run) state
+  const [gateReport, setGateReport] = useState(null);
+  const [gateLoading, setGateLoading] = useState(false);
+  const [gateError, setGateError] = useState(null);
+
   useEffect(() => {
     if (!isEditing) return;
     (async () => {
@@ -545,6 +553,21 @@ export default function BlueprintEditor() {
     }
   };
 
+  // Dry-run gate check
+  const handleRunGateCheck = async () => {
+    if (!id) return; // guard — unsaved blueprint
+    setGateLoading(true);
+    setGateError(null);
+    try {
+      const report = await gateCheck(id);
+      setGateReport(report);
+    } catch (e) {
+      setGateError(e);
+    } finally {
+      setGateLoading(false);
+    }
+  };
+
   // "Request Review" flow
   const [reviewLoading, setReviewLoading] = useState(false);
 
@@ -584,10 +607,12 @@ export default function BlueprintEditor() {
 
   // Gate checks (client-side)
   const gateFailureList = computeGateFailures(form);
+  const gateReportBlocked = gateReport && gateReport.overall_passed === false;
   const canRequestReview =
     isEditing &&
     form.approval_status === 'draft' &&
-    gateFailureList.length === 0;
+    gateFailureList.length === 0 &&
+    !gateReportBlocked;
 
   const enabledDimCount = Object.values(form.dimensions).filter((d) => d.enabled).length;
 
@@ -596,11 +621,29 @@ export default function BlueprintEditor() {
   // ---------------------------------------------------------------------------
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <PageHeader
-        title={isEditing ? 'Edit Blueprint' : 'New Role Blueprint'}
-        subtitle={`Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`}
-        glowColor="violet"
-      />
+      <div className="flex items-start gap-3">
+        <PageHeader
+          title={isEditing ? 'Edit Blueprint' : 'New Role Blueprint'}
+          subtitle={`Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`}
+          glowColor="violet"
+        />
+        {isEditing && form.approval_status && (
+          <div className="mt-1 flex items-center gap-2">
+            <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
+              { draft: 'bg-transparent text-[var(--text-muted)]',
+                under_review: 'bg-sky-400/10 text-sky-400',
+                approved: 'bg-emerald-400/10 text-emerald-400',
+                validated: 'bg-emerald-400/10 text-emerald-400',
+                deprecated: 'bg-orange-400/10 text-orange-400',
+                archived: 'bg-transparent text-[var(--text-faint)]',
+              }[form.approval_status] || 'bg-transparent text-[var(--text-muted)]'
+            }`}>
+              {form.approval_status.replace('_', ' ')}
+            </span>
+            {gateReport && <ValidityTierPill tier={gateReport.validity_tier} />}
+          </div>
+        )}
+      </div>
 
       {/* Step indicator */}
       <div className="flex items-center gap-1">
@@ -1110,7 +1153,7 @@ export default function BlueprintEditor() {
                   </div>
 
                   {/* "Why is this blocked?" disclosure */}
-                  {!canRequestReview && gateFailureList.length > 0 && (
+                  {gateFailureList.length > 0 && (
                     <details className="text-sm text-zinc-400 mt-4 rounded-md border border-zinc-700 p-3">
                       <summary className="cursor-pointer font-medium text-zinc-300">Why is Request Review blocked?</summary>
                       <ul className="ml-4 mt-2 list-disc space-y-1">
@@ -1120,6 +1163,32 @@ export default function BlueprintEditor() {
                       </ul>
                     </details>
                   )}
+
+                  {/* ── Verification section ────────────────────────────── */}
+                  <Separator className="bg-[var(--divider)] mt-6" />
+                  <div className="mt-4 space-y-3">
+                    <h4 className="font-medium text-[var(--text-primary)]">Verification</h4>
+                    {!isEditing && (
+                      <p className="text-xs text-[var(--text-faint)]">Save the draft before running a gate check.</p>
+                    )}
+                    {isEditing && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={gateLoading}
+                        onClick={handleRunGateCheck}
+                        className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent"
+                      >
+                        {gateLoading ? 'Running…' : 'Run gate check'}
+                      </Button>
+                    )}
+                    <GateReportPanel
+                      report={gateReport}
+                      loading={gateLoading}
+                      error={gateError}
+                    />
+                  </div>
                 </>
               )}
             </CardContent>
@@ -1175,17 +1244,22 @@ export default function BlueprintEditor() {
                   {loading ? 'Saving...' : isEditing ? 'Update Blueprint' : 'Create Blueprint'}
                 </Button>
                 {isEditing && (
-                  <button
-                    onClick={requestReview}
-                    disabled={!canRequestReview || reviewLoading}
-                    className={`px-4 py-2 rounded text-sm font-medium transition-colors ${
-                      canRequestReview && !reviewLoading
-                        ? 'bg-emerald-700 hover:bg-emerald-600 text-white'
-                        : 'bg-zinc-700 text-zinc-500 cursor-not-allowed'
-                    }`}
-                  >
-                    {reviewLoading ? 'Submitting…' : 'Request Review'}
-                  </button>
+                  <div className="flex flex-col items-end gap-1">
+                    <button
+                      onClick={requestReview}
+                      disabled={!canRequestReview || reviewLoading}
+                      className={`px-4 py-2 rounded text-sm font-medium transition-colors ${
+                        canRequestReview && !reviewLoading
+                          ? 'bg-emerald-700 hover:bg-emerald-600 text-white'
+                          : 'bg-zinc-700 text-zinc-500 cursor-not-allowed'
+                      }`}
+                    >
+                      {reviewLoading ? 'Submitting…' : 'Request Review'}
+                    </button>
+                    {gateReportBlocked && (
+                      <span className="text-xs text-rose-400">Fix failing gates before submitting</span>
+                    )}
+                  </div>
                 )}
               </>
             )}

@@ -22,6 +22,7 @@ import PageHeader from '@/components/common/PageHeader';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import EmptyState from '@/components/common/EmptyState';
 import StatusBadgeShared from '@/components/common/StatusBadge';
+import { ValidityTierPill } from '@/components/ValidityTierPill';
 
 // ── BQ band helpers ─────────────────────────────────────────────────────────
 const BQ_BANDS = [
@@ -208,6 +209,7 @@ export default function BlueprintList() {
                 <TableHead className="text-[var(--text-muted)]">Version</TableHead>
                 <TableHead className="text-[var(--text-muted)]">Status</TableHead>
                 <TableHead className="text-[var(--text-muted)]">BQ Score</TableHead>
+                <TableHead className="text-[var(--text-muted)]">Validity</TableHead>
                 <TableHead className="text-[var(--text-muted)]">Revalidation</TableHead>
                 <TableHead className="text-[var(--text-muted)]">Dimensions</TableHead>
                 <TableHead className="text-right text-[var(--text-muted)]">Actions</TableHead>
@@ -216,13 +218,13 @@ export default function BlueprintList() {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={11}>
+                  <TableCell colSpan={12}>
                     <LoadingSpinner text="Loading blueprints..." />
                   </TableCell>
                 </TableRow>
               ) : blueprints.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={11}>
+                  <TableCell colSpan={12}>
                     <EmptyState icon="\u25B3" title="No blueprints yet" description="Click 'New Blueprint' to get started." />
                   </TableCell>
                 </TableRow>
@@ -240,6 +242,11 @@ export default function BlueprintList() {
                     <TableCell className="font-mono text-xs text-[var(--text-muted)]">{bp.blueprint_version}</TableCell>
                     <TableCell><StatusBadge status={bp.approval_status} /></TableCell>
                     <TableCell><BQBadge score={bp.blueprint_quality_score} /></TableCell>
+                    <TableCell>
+                      {bp.validity_tier
+                        ? <ValidityTierPill tier={bp.validity_tier} />
+                        : <span className="text-[var(--text-faint)]">—</span>}
+                    </TableCell>
                     <TableCell>
                       {(() => {
                         const w = revalidationWarning(bp.revalidation_due_at);
