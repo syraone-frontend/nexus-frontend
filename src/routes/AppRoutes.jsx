@@ -59,6 +59,7 @@ const ControlGrid = lazy(() => import('@/pages/ControlGrid/ControlGrid'));
 const BlueprintEndorsement = lazy(() => import('@/pages/Reviewer/BlueprintEndorsement/BlueprintEndorsement'));
 const AgentIntake = lazy(() => import('@/pages/Admin/AgentIntake/AgentIntake'));
 const SessionDetail = lazy(() => import('@/pages/Admin/Sessions/SessionDetail'));
+const SessionFormEditor = lazy(() => import('@/pages/Admin/SessionFormEditor/SessionFormEditor'));
 
 export default function AppRoutes() {
   return (
@@ -89,6 +90,7 @@ export default function AppRoutes() {
             <Route path="/admin/forms" element={<FormBuilder />} />
             <Route path="/admin/sessions" element={<Sessions />} />
             <Route path="/admin/sessions/:sessionId" element={<SessionDetail />} />
+            <Route path="/admin/session-forms/:id" element={<SessionFormEditor />} />
             <Route path="/admin/assessments" element={<AssessmentManagement />} />
             <Route path="/admin/assessment-agent" element={<AssessmentAgent />} />
             <Route path="/admin/governance" element={<Governance />} />
