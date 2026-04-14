@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import api from '@/services/api';
+import { getSessionForm } from '@/api/sessionForms';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -32,14 +33,61 @@ function formatDate(iso) {
 
 export default function Sessions() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const sessionFormId = searchParams.get('session_form_id');
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [scoreSuccess, setScoreSuccess] = useState('');
 
+  // Customized-form assign banner state (E-10)
+  const [sessionFormMeta, setSessionFormMeta] = useState(null);
+  const [assignEmail, setAssignEmail] = useState('');
+  const [assignUseCase, setAssignUseCase] = useState('developmental');
+  const [assigning, setAssigning] = useState(false);
+  const [assignSuccess, setAssignSuccess] = useState('');
+  const [assignError, setAssignError] = useState('');
+
   useEffect(() => {
     loadSessions();
   }, []);
+
+  useEffect(() => {
+    if (!sessionFormId) {
+      setSessionFormMeta(null);
+      return;
+    }
+    let cancelled = false;
+    getSessionForm(sessionFormId)
+      .then((sf) => { if (!cancelled) setSessionFormMeta(sf); })
+      .catch(() => { if (!cancelled) setSessionFormMeta({ id: sessionFormId }); });
+    return () => { cancelled = true; };
+  }, [sessionFormId]);
+
+  async function handleAssignSessionForm(e) {
+    e?.preventDefault?.();
+    setAssignError('');
+    setAssignSuccess('');
+    if (!assignEmail) {
+      setAssignError('Candidate email is required');
+      return;
+    }
+    setAssigning(true);
+    try {
+      const res = await api.post('/sessions/assign', {
+        candidate_email: assignEmail,
+        use_case: assignUseCase,
+        session_form_id: sessionFormId,
+      });
+      setAssignSuccess(`Assigned to ${res.data?.candidate_email || assignEmail} (session ${(res.data?.id || '').slice(0, 8)}...)`);
+      setAssignEmail('');
+      loadSessions();
+    } catch (err) {
+      setAssignError(err.response?.data?.detail || err.message || 'Assign failed');
+    } finally {
+      setAssigning(false);
+    }
+  }
 
   async function loadSessions() {
     setLoading(true);
@@ -78,6 +126,73 @@ export default function Sessions() {
           {loading ? 'Loading...' : 'Refresh'}
         </Button>
       </div>
+
+      {sessionFormId && (
+        <div className="p-4 rounded-lg bg-cyan-400/5 border border-cyan-400/20 space-y-3 animate-fade-in">
+          <div className="flex items-baseline justify-between gap-4">
+            <div>
+              <div className="text-xs uppercase tracking-wider text-cyan-300/80">Using customized form</div>
+              <div className="text-sm text-[var(--text-primary)] font-medium mt-1">
+                {sessionFormMeta?.name || 'Customized session form'}
+                <span className="ml-2 font-mono text-xs text-[var(--text-faint)]">
+                  {sessionFormId.slice(0, 8)}...
+                </span>
+              </div>
+              {sessionFormMeta?.items && (
+                <div className="text-xs text-[var(--text-muted)] mt-1">
+                  {sessionFormMeta.items.length} items
+                  {sessionFormMeta.blueprint_id ? ` · blueprint ${String(sessionFormMeta.blueprint_id).slice(0, 8)}...` : ''}
+                  {sessionFormMeta.locked_at ? ' · locked' : ''}
+                </div>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/admin/sessions', { replace: true })}
+              className="text-xs text-[var(--text-faint)] hover:text-[var(--text-primary)] underline-offset-2 hover:underline"
+            >
+              Cancel
+            </button>
+          </div>
+          <form onSubmit={handleAssignSessionForm} className="flex flex-wrap items-end gap-3">
+            <div className="flex-1 min-w-[240px]">
+              <label className="block text-xs text-[var(--text-faint)] mb-1">Candidate email</label>
+              <input
+                type="email"
+                value={assignEmail}
+                onChange={(e) => setAssignEmail(e.target.value)}
+                placeholder="candidate@company.com"
+                className="w-full px-3 py-2 rounded bg-[var(--surface-raised)] border border-[var(--divider-strong)] text-sm text-[var(--text-secondary)] outline-none focus:border-cyan-400/50"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-[var(--text-faint)] mb-1">Use case</label>
+              <select
+                value={assignUseCase}
+                onChange={(e) => setAssignUseCase(e.target.value)}
+                className="px-3 py-2 rounded bg-[var(--surface-raised)] border border-[var(--divider-strong)] text-sm text-[var(--text-secondary)] outline-none"
+              >
+                <option value="developmental">Developmental</option>
+                <option value="hiring_support_validated_blueprint">Hiring Support</option>
+              </select>
+            </div>
+            <Button
+              type="submit"
+              disabled={assigning || !assignEmail}
+              className="bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/30"
+            >
+              {assigning ? 'Assigning...' : 'Assign customized form'}
+            </Button>
+          </form>
+          {assignSuccess && (
+            <div className="text-xs text-emerald-400">{assignSuccess}</div>
+          )}
+          {assignError && (
+            <div className="text-xs text-rose-400">{assignError}</div>
+          )}
+        </div>
+      )}
 
       {scoreSuccess && (
         <div className="p-3 rounded-lg bg-emerald-400/10 border border-emerald-400/20 text-sm text-emerald-400 animate-fade-in">
