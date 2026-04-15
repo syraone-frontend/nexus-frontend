@@ -1,0 +1,329 @@
+/*
+ * BlueprintSummary.css — Cinematic Dark + Scientific Instrument.
+ * Tokens reused from AgentIntake.css (via .ai-shell parent where applicable).
+ * No new colors invented beyond what's already in the ai-* palette.
+ */
+
+.bps-shell {
+  --bps-bg-base:     #09090e;
+  --bps-bg-surface:  #0f0f16;
+  --bps-bg-elevated: #151520;
+  --bps-border:      rgba(255, 255, 255, 0.08);
+  --bps-border-mid:  rgba(255, 255, 255, 0.12);
+  --bps-text:        #e8e8f0;
+  --bps-text-2:      #8e8ea8;
+  --bps-text-3:      #4e4e66;
+  --bps-accent:      #5dd8d0;
+  --bps-amber:       #e8a84c;
+  --bps-green:       #3db87a;
+  --bps-red:         #e86b6b;
+
+  min-height: 100vh;
+  background: var(--bps-bg-base);
+  color: var(--bps-text);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 0.875rem;
+  padding: 40px 48px 96px;
+  max-width: 1080px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.bps-loading,
+.bps-error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px;
+  color: var(--bps-text-2);
+}
+.bps-error { color: var(--bps-red); }
+
+/* ── Header ──────────────────────────────────────────────── */
+.bps-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px 32px;
+  border: 1px solid var(--bps-border);
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--bps-bg-elevated), var(--bps-bg-surface));
+  margin-bottom: 32px;
+}
+.bps-title {
+  font-family: 'Instrument Serif', serif;
+  font-weight: 400;
+  font-size: 2.25rem;
+  line-height: 1.1;
+  margin: 0 0 10px;
+  letter-spacing: -0.01em;
+}
+.bps-meta {
+  color: var(--bps-text-2);
+  font-size: 0.8125rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+}
+.bps-meta strong {
+  color: var(--bps-text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.bps-dot { color: var(--bps-text-3); }
+
+.bps-badge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 2px;
+  border: 1px solid var(--bps-border-mid);
+  color: var(--bps-text-2);
+  background: var(--bps-bg-base);
+}
+.bps-badge-draft {
+  color: var(--bps-amber);
+  border-color: rgba(232, 168, 76, 0.35);
+  background: rgba(232, 168, 76, 0.08);
+}
+.bps-badge-approved {
+  color: var(--bps-green);
+  border-color: rgba(61, 184, 122, 0.35);
+  background: rgba(61, 184, 122, 0.08);
+}
+
+/* ── Section ─────────────────────────────────────────────── */
+.bps-section {
+  border: 1px solid var(--bps-border);
+  background: var(--bps-bg-surface);
+  border-radius: 4px;
+  padding: 20px 24px;
+  margin-bottom: 20px;
+}
+.bps-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.bps-section-head h2 {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bps-text-2);
+  font-weight: 500;
+  margin: 0;
+}
+.bps-section-meta {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6875rem;
+  color: var(--bps-text-3);
+}
+
+.bps-collapse-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font: inherit;
+}
+
+/* ── Evidence recap ──────────────────────────────────────── */
+.bps-ev-list { list-style: none; margin: 0; padding: 0; }
+.bps-ev-row {
+  border-top: 1px solid var(--bps-border);
+  padding: 0;
+}
+.bps-ev-row:first-child { border-top: 0; }
+.bps-ev-toggle {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 16px 180px 1fr;
+  gap: 12px;
+  align-items: baseline;
+  background: none;
+  border: 0;
+  padding: 10px 0;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.bps-ev-toggle:hover { background: rgba(255,255,255,0.02); }
+.bps-ev-caret {
+  color: var(--bps-text-3);
+  font-size: 0.75rem;
+}
+.bps-ev-name {
+  color: var(--bps-text);
+  font-weight: 500;
+}
+.bps-ev-summary {
+  color: var(--bps-text-2);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.bps-ev-json {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.75rem;
+  background: var(--bps-bg-base);
+  border: 1px solid var(--bps-border);
+  padding: 12px;
+  margin: 0 0 12px 28px;
+  color: var(--bps-text-2);
+  white-space: pre-wrap;
+  word-break: break-word;
+  border-radius: 3px;
+}
+
+/* ── Dimensions table ────────────────────────────────────── */
+.bps-dim-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+.bps-dim-table th {
+  text-align: left;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bps-text-3);
+  font-weight: 500;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--bps-border-mid);
+}
+.bps-dim-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--bps-border);
+  color: var(--bps-text);
+  vertical-align: top;
+}
+.bps-dim-table tr:last-child td { border-bottom: 0; }
+.bps-dim-id {
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--bps-accent);
+  white-space: nowrap;
+}
+.bps-dim-rationale {
+  color: var(--bps-text-2);
+  max-width: 420px;
+}
+
+.bps-empty {
+  color: var(--bps-text-3);
+  font-style: italic;
+}
+
+/* ── Excluded ────────────────────────────────────────────── */
+.bps-excl-list { list-style: none; padding: 0; margin: 8px 0 0; }
+.bps-excl-list li {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 0.8125rem;
+}
+.bps-excl-reason { color: var(--bps-text-2); }
+
+/* ── Gate report ─────────────────────────────────────────── */
+.bps-gate-verdict {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 2px;
+  border: 1px solid var(--bps-border-mid);
+}
+.bps-gate-verdict.pass {
+  color: var(--bps-green);
+  border-color: rgba(61, 184, 122, 0.35);
+  background: rgba(61, 184, 122, 0.08);
+}
+.bps-gate-verdict.fail {
+  color: var(--bps-red);
+  border-color: rgba(232, 107, 107, 0.35);
+  background: rgba(232, 107, 107, 0.08);
+}
+.bps-gate-checks { list-style: none; padding: 0; margin: 0; }
+.bps-gate-checks li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--bps-border);
+  font-size: 0.8125rem;
+}
+.bps-gate-checks li:first-child { border-top: 0; }
+.bps-gate-checks li.pass .bps-gate-status { color: var(--bps-green); }
+.bps-gate-checks li.fail .bps-gate-status { color: var(--bps-red); }
+.bps-gate-status {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.75rem;
+}
+.bps-gate-fix {
+  grid-column: 1 / -1;
+  color: var(--bps-text-2);
+  font-size: 0.75rem;
+  padding-top: 2px;
+}
+
+.bps-inline-error {
+  color: var(--bps-red);
+  background: rgba(232, 107, 107, 0.08);
+  border: 1px solid rgba(232, 107, 107, 0.35);
+  padding: 12px 16px;
+  border-radius: 3px;
+  margin-bottom: 20px;
+  font-size: 0.8125rem;
+}
+
+/* ── Action bar ──────────────────────────────────────────── */
+.bps-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--bps-border);
+  margin-top: 12px;
+}
+.bps-btn {
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  padding: 10px 20px;
+  border-radius: 3px;
+  cursor: pointer;
+  border: 1px solid var(--bps-border-mid);
+  background: transparent;
+  color: var(--bps-text);
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.bps-btn:hover:not(:disabled) { border-color: var(--bps-accent); }
+.bps-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.bps-btn-primary {
+  background: rgba(232, 168, 76, 0.12);
+  border-color: rgba(232, 168, 76, 0.5);
+  color: var(--bps-amber);
+}
+.bps-btn-primary:hover:not(:disabled) {
+  background: rgba(232, 168, 76, 0.2);
+  border-color: var(--bps-amber);
+}
+.bps-btn-ghost {
+  background: var(--bps-bg-elevated);
+}
+.bps-btn-wrap { display: inline-flex; }

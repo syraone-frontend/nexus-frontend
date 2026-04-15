@@ -3,6 +3,7 @@ import { useIntakeSession } from './useIntakeSession';
 import { ChatPane } from './ChatPane';
 import { EvidencePane } from './EvidencePane';
 import { DimensionPreview } from './DimensionPreview';
+import BlueprintSummary from './BlueprintSummary';
 import { INTAKE_CATEGORIES } from '@/constants/intakeCategories';
 import './AgentIntake.css';
 
@@ -75,6 +76,16 @@ export default function AgentIntake() {
       <div className="ai-error" role="alert">
         Failed to start session: {error.message ?? String(error)}
       </div>
+    );
+  }
+
+  // ── Finalized: swap in the Blueprint Summary view in place of the chat shell ──
+  if (session?.blueprint_id) {
+    return (
+      <BlueprintSummary
+        blueprintId={session.blueprint_id}
+        evidence={session.evidence ?? {}}
+      />
     );
   }
 
