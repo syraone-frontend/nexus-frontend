@@ -140,7 +140,7 @@ export default function Sessions() {
           <div className="flex items-baseline justify-between gap-4">
             <div>
               <div className="text-xs uppercase tracking-wider text-cyan-300/80">
-                {assignDirectMode ? 'Assign default form from blueprint' : 'Using customized form'}
+                {assignDirectMode ? 'Assign default form from assessment' : 'Using customized form'}
               </div>
               <div className="text-sm text-[var(--text-primary)] font-medium mt-1">
                 {assignDirectMode
@@ -152,13 +152,13 @@ export default function Sessions() {
               </div>
               {assignDirectMode && blueprintId && (
                 <div className="text-xs text-[var(--text-muted)] mt-1">
-                  blueprint {blueprintId.slice(0, 8)}...
+                  assessment {blueprintId.slice(0, 8)}...
                 </div>
               )}
               {sessionFormMeta?.items && (
                 <div className="text-xs text-[var(--text-muted)] mt-1">
                   {sessionFormMeta.items.length} items
-                  {sessionFormMeta.blueprint_id ? ` · blueprint ${String(sessionFormMeta.blueprint_id).slice(0, 8)}...` : ''}
+                  {sessionFormMeta.blueprint_id ? ` · assessment ${String(sessionFormMeta.blueprint_id).slice(0, 8)}...` : ''}
                   {sessionFormMeta.locked_at ? ' · locked' : ''}
                 </div>
               )}

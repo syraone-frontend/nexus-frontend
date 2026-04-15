@@ -434,7 +434,7 @@ export default function BlueprintEditor() {
           change_summary: '',
         });
       } catch {
-        setError('Failed to load blueprint');
+        setError('Failed to load assessment');
       }
     })();
   }, [id, isEditing]);
@@ -534,7 +534,7 @@ export default function BlueprintEditor() {
       }
       navigate('/admin/blueprints');
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to save blueprint');
+      setError(err.response?.data?.detail || 'Failed to save assessment');
     } finally {
       setLoading(false);
     }
@@ -687,7 +687,7 @@ export default function BlueprintEditor() {
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="flex items-start gap-3">
         <PageHeader
-          title={isEditing ? 'Edit Blueprint' : 'New Role Blueprint'}
+          title={isEditing ? 'Edit Assessment' : 'New Assessment'}
           subtitle={`Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`}
           glowColor="violet"
         />
@@ -759,7 +759,7 @@ export default function BlueprintEditor() {
               {step === 0 && (
                 <>
                   <div className="space-y-2">
-                    <Label className="text-[var(--text-muted)]">Blueprint Code</Label>
+                    <Label className="text-[var(--text-muted)]">Assessment Code</Label>
                     <Input
                       value={form.blueprint_code}
                       onChange={(e) => set('blueprint_code', e.target.value)}
@@ -841,7 +841,7 @@ export default function BlueprintEditor() {
                 <>
                   <div className="space-y-2">
                     <Label className="text-[var(--text-muted)]">Evidence Sources</Label>
-                    <p className="text-xs text-[var(--text-faint)]">One source per line. What data informs this blueprint?</p>
+                    <p className="text-xs text-[var(--text-faint)]">One source per line. What data informs this assessment?</p>
                     <textarea
                       value={form.evidence_sources}
                       onChange={(e) => set('evidence_sources', e.target.value)}
@@ -852,7 +852,7 @@ export default function BlueprintEditor() {
                   </div>
                   <div className="space-y-2">
                     <Label className="text-[var(--text-muted)]">SME Confidence Score (0-1)</Label>
-                    <p className="text-xs text-[var(--text-faint)]">How confident are SMEs in this blueprint definition?</p>
+                    <p className="text-xs text-[var(--text-faint)]">How confident are SMEs in this assessment definition?</p>
                     <Input
                       type="number"
                       min="0"
@@ -1261,7 +1261,7 @@ export default function BlueprintEditor() {
                         <div>
                           <h4 className="font-medium text-[var(--text-primary)]">Build a customized form</h4>
                           <p className="text-xs text-[var(--text-faint)] mt-1">
-                            Clone a base form for this approved blueprint and tailor items per role.
+                            Clone a base form for this approved assessment and tailor items per role.
                           </p>
                         </div>
                         {!showBaseFormPicker && (
@@ -1411,7 +1411,7 @@ export default function BlueprintEditor() {
                   disabled={loading}
                   className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
                 >
-                  {loading ? 'Saving...' : isEditing ? 'Update Blueprint' : 'Create Blueprint'}
+                  {loading ? 'Saving...' : isEditing ? 'Update Assessment' : 'Create Assessment'}
                 </Button>
                 {isEditing && (
                   <div className="flex flex-col items-end gap-1">

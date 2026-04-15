@@ -52,9 +52,9 @@ export default function ManagerDashboard() {
         </div>
         {blueprintCount !== null && (
           <div className="glass-card p-6">
-            <p className="text-xs text-[var(--text-faint)] uppercase tracking-widest mb-2">Blueprints</p>
+            <p className="text-xs text-[var(--text-faint)] uppercase tracking-widest mb-2">Assessments</p>
             <p className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-400 font-mono">{blueprintCount}</p>
-            <p className="text-xs text-[var(--text-faint)] mt-2">Total role blueprints</p>
+            <p className="text-xs text-[var(--text-faint)] mt-2">Total assessment templates</p>
           </div>
         )}
       </div>
@@ -67,7 +67,7 @@ export default function ManagerDashboard() {
             <p className="text-xs text-[var(--text-faint)] mt-1">Access candidate assessment reports and role-fit results</p>
           </Link>
           <Link to="/admin/blueprints" className="glass-card p-5 group hover-float">
-            <p className="text-sm font-medium text-[var(--text-secondary)] group-hover:text-amber-400 transition-colors">Role Blueprints</p>
+            <p className="text-sm font-medium text-[var(--text-secondary)] group-hover:text-amber-400 transition-colors">Assessments</p>
             <p className="text-xs text-[var(--text-faint)] mt-1">Define and manage role requirements for hiring</p>
           </Link>
           <Link to="/role-fit" className="glass-card p-5 group hover-float">

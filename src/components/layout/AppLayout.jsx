@@ -8,42 +8,37 @@ import { useTheme } from '@/hooks/useTheme';
 // ══════════════════════════════════════════════════════════════════
 
 const ADMIN_NAV = [
-  { type: 'link', label: 'Dashboard', path: '/dashboard', code: '00' },
+  // ── Primary actions: the everyday Create → Assign loop ──
+  { type: 'link', label: 'Create Assessment', path: '/admin/agent-intake', code: '01' },
+  { type: 'link', label: 'Sessions', path: '/admin/sessions', code: '02' },
+  { type: 'link', label: 'Dashboard', path: '/dashboard', code: '03' },
+  { type: 'link', label: 'Reports', path: '/reports', code: '04' },
+
+  // ── Advanced (collapsed by default) ──
   {
-    type: 'group', label: 'Assessment Setup', code: '01',
+    type: 'group', label: 'Advanced', code: '05', muted: true,
     children: [
-      { label: 'Assessment Agent', path: '/admin/assessment-agent' },
-    ],
-  },
-  {
-    type: 'group', label: 'Operations', code: '02',
-    children: [
-      { label: 'Assessments', path: '/admin/assessments' },
-      { label: 'Sessions', path: '/admin/sessions' },
-      { label: 'Scoring', path: '/admin/scoring' },
-    ],
-  },
-  { type: 'link', label: 'Create Assessment', path: '/admin/agent-intake', code: '03' },
-  {
-    type: 'group', label: 'Quality', code: '04',
-    children: [
+      { label: 'Assessments', path: '/admin/blueprints' },
       { label: 'QC Review', path: '/admin/qc' },
-      { label: 'Blueprints', path: '/admin/blueprints' },
+      { label: 'Scoring', path: '/admin/scoring' },
+      { label: 'Analytics', path: '/admin/analytics' },
+      { label: 'AI Coach', path: '/coach' },
+      { label: 'Control Grid', path: '/admin/control-grid' },
+      { label: 'Users', path: '/admin/users' },
     ],
   },
-  { type: 'link', label: 'Reports', path: '/reports', code: '05' },
-  { type: 'link', label: 'AI Coach', path: '/coach', code: '06' },
-  { type: 'link', label: 'Control Grid', path: '/admin/control-grid', code: '07' },
-  { type: 'link', label: 'Analytics', path: '/admin/analytics', code: '08' },
-  { type: 'link', label: 'Users', path: '/admin/users', code: '09' },
   {
-    type: 'group', label: 'Manual Override', code: '10', muted: true,
+    type: 'group', label: 'Manual Override', code: '06', muted: true,
     children: [
       { label: 'Context', path: '/admin/context-form' },
       { label: 'Domain 6', path: '/admin/domain6' },
       { label: 'Role-Fit', path: '/admin/role-fit' },
     ],
   },
+  // Legacy "Assessment Agent" intake (pre-agent flow) — hidden from sidebar
+  // by default. Route still works for direct URLs / bookmarks.
+  // To re-expose, add { label: 'Assessment Agent (legacy)', path: '/admin/assessment-agent' }
+  // to the Advanced group above.
 ];
 
 const ADMIN_BOTTOM = [
@@ -67,12 +62,12 @@ const ROLE_NAV = {
   manager: [
     { label: 'Dashboard', path: '/dashboard' },
     { label: 'Reports', path: '/reports' },
-    { label: 'Blueprints', path: '/admin/blueprints' },
+    { label: 'Assessments', path: '/admin/blueprints' },
     { label: 'Profile', path: '/profile' },
   ],
   governance: [
     { label: 'Dashboard', path: '/dashboard' },
-    { label: 'Blueprints', path: '/admin/blueprints' },
+    { label: 'Assessments', path: '/admin/blueprints' },
     { label: 'Governance', path: '/admin/governance' },
     { label: 'Profile', path: '/profile' },
   ],

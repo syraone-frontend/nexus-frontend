@@ -1210,7 +1210,7 @@ export default function Dashboard() {
       {/* ── Role-Fit Summary ── */}
       {blueprintSummary && blueprintSummary.length > 0 && (
         <div className="glass-card p-6 animate-fade-in hover-float" style={{ animationDelay: '1300ms' }}>
-          <SectionHeader>Active Blueprints</SectionHeader>
+          <SectionHeader>Active Assessments</SectionHeader>
           <div className="space-y-3">
             {blueprintSummary.map((bp) => (
               <div key={bp.status} className="flex items-center justify-between py-2 border-b border-[var(--divider)] last:border-0">
@@ -1223,7 +1223,7 @@ export default function Dashboard() {
             ))}
             <div className="pt-2 border-t border-[var(--divider)]">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-[var(--text-faint)]">Total Blueprints</span>
+                <span className="text-sm text-[var(--text-faint)]">Total Assessments</span>
                 <span className="text-lg font-bold font-mono text-[#2DB4A5]">
                   {blueprintSummary.reduce((a, b) => a + b.count, 0)}
                 </span>

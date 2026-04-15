@@ -74,7 +74,7 @@ export default function GovernanceDashboard() {
           <p className="text-3xl font-bold font-mono text-violet-400">
             {pendingReviewCount !== null ? pendingReviewCount : '-'}
           </p>
-          <p className="text-xs text-[var(--text-faint)] mt-2">Blueprints awaiting sign-off</p>
+          <p className="text-xs text-[var(--text-faint)] mt-2">Assessments awaiting sign-off</p>
         </div>
         <div className="glass-card p-6">
           <div className="flex items-center gap-2 mb-2">
@@ -95,8 +95,8 @@ export default function GovernanceDashboard() {
           <Link to="/admin/blueprints" className="glass-card p-5 group hover-float">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-[var(--text-secondary)] group-hover:text-rose-400 transition-colors">Review Blueprints</p>
-                <p className="text-xs text-[var(--text-faint)] mt-1">Approve or reject role blueprints awaiting governance sign-off</p>
+                <p className="text-sm font-medium text-[var(--text-secondary)] group-hover:text-rose-400 transition-colors">Review Assessments</p>
+                <p className="text-xs text-[var(--text-faint)] mt-1">Approve or reject assessments awaiting governance sign-off</p>
               </div>
               {pendingReviewCount !== null && pendingReviewCount > 0 && (
                 <span className="text-xs font-bold font-mono px-2 py-1 rounded-full bg-violet-400/10 text-violet-400 border border-violet-400/20">

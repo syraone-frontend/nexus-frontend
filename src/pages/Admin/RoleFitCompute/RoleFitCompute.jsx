@@ -123,11 +123,11 @@ export default function RoleFitCompute() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[var(--text-muted)]">Blueprint</Label>
+              <Label className="text-[var(--text-muted)]">Assessment</Label>
               {blueprints.length > 0 ? (
                 <Select value={selectedBlueprint} onValueChange={setSelectedBlueprint}>
                   <SelectTrigger className="bg-transparent border-[var(--divider)]">
-                    <SelectValue placeholder="Select a blueprint..." />
+                    <SelectValue placeholder="Select an assessment..." />
                   </SelectTrigger>
                   <SelectContent>
                     {blueprints.map((bp) => (
@@ -213,7 +213,7 @@ export default function RoleFitCompute() {
                   )}
                   {result.blueprint_code && (
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-[var(--text-faint)]">Blueprint</span>
+                      <span className="text-xs text-[var(--text-faint)]">Assessment</span>
                       <span className="text-sm font-mono text-[var(--text-muted)]">{result.blueprint_code}</span>
                     </div>
                   )}

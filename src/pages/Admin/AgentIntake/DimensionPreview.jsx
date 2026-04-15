@@ -41,7 +41,7 @@ export function DimensionPreview({ proposal, onClose }) {
       >
         <header className="ai-dim-header">
           <h2 className="ai-dim-title" id="ai-dim-title">
-            Proposed Role Blueprint
+            Proposed Assessment
           </h2>
           <p className="ai-dim-confidence">
             Confidence&nbsp;

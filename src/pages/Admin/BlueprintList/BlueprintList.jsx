@@ -110,7 +110,7 @@ export default function BlueprintList() {
       const res = await api.get('/blueprints', { params });
       setBlueprints(res.data);
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to load blueprints');
+      setError(err.response?.data?.detail || 'Failed to load assessments');
     } finally {
       setLoading(false);
     }
@@ -147,9 +147,9 @@ export default function BlueprintList() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <PageHeader title="Role Blueprints" subtitle="Manage role blueprints, quality scores, and lifecycle status." glowColor="violet" />
+        <PageHeader title="Assessments" subtitle="Manage assessment templates, quality scores, and lifecycle status." glowColor="violet" />
         <Button onClick={() => navigate('/admin/blueprints/new')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400">
-          + New Blueprint
+          + New Assessment
         </Button>
       </div>
 
@@ -219,13 +219,13 @@ export default function BlueprintList() {
               {loading ? (
                 <TableRow>
                   <TableCell colSpan={12}>
-                    <LoadingSpinner text="Loading blueprints..." />
+                    <LoadingSpinner text="Loading assessments..." />
                   </TableCell>
                 </TableRow>
               ) : blueprints.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={12}>
-                    <EmptyState icon="\u25B3" title="No blueprints yet" description="Click 'New Blueprint' to get started." />
+                    <EmptyState icon="\u25B3" title="No assessments yet" description="Click 'New Assessment' to get started." />
                   </TableCell>
                 </TableRow>
               ) : (

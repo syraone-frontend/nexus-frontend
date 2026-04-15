@@ -69,7 +69,7 @@ export default function BlueprintHistory() {
 
   if (!bp) {
     return (
-      <div className="p-6 text-[var(--text-muted)]">Blueprint not found.</div>
+      <div className="p-6 text-[var(--text-muted)]">Assessment not found.</div>
     );
   }
 
@@ -80,7 +80,7 @@ export default function BlueprintHistory() {
         to="/admin/blueprints"
         className="inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
       >
-        ← Back to blueprints
+        ← Back to assessments
       </Link>
 
       {/* Page header */}

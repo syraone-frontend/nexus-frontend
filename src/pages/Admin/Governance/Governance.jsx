@@ -9,8 +9,8 @@ const LINKS = [
     icon: '\u2690',
   },
   {
-    title: 'Blueprints',
-    description: 'Manage scoring blueprints that define how constructs map to job requirements.',
+    title: 'Assessments',
+    description: 'Manage assessment templates that define how constructs map to job requirements.',
     path: '/admin/blueprints',
     icon: '\u2692',
   },
