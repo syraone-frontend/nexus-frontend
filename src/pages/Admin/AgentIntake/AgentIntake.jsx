@@ -79,12 +79,15 @@ export default function AgentIntake() {
     );
   }
 
-  // ── Finalized: swap in the Blueprint Summary view in place of the chat shell ──
+  // ── Finalized: swap in the Assessment Summary view in place of the chat shell ──
   if (session?.blueprint_id) {
     return (
       <BlueprintSummary
         blueprintId={session.blueprint_id}
         evidence={session.evidence ?? {}}
+        gateReport={session.gate_report ?? null}
+        approved={session.approved ?? null}
+        blueprint={session.blueprint ?? null}
       />
     );
   }
@@ -160,9 +163,9 @@ export default function AgentIntake() {
             className="ai-btn ai-btn-primary"
             disabled={!canFinalize || pending}
             onClick={finalize}
-            aria-label="Finalise blueprint and generate dimension proposals"
+            aria-label="Finalise assessment and generate dimension proposals"
           >
-            Finalise Blueprint
+            Finalise Assessment
           </button>
         </div>
       </footer>

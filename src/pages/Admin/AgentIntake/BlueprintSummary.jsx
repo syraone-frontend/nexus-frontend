@@ -5,32 +5,62 @@ import { INTAKE_CATEGORIES } from '@/constants/intakeCategories';
 import './BlueprintSummary.css';
 
 /**
- * BlueprintSummary — rich after-finalize view of the freshly-created draft
- * RoleBlueprint. Shows role header, evidence recap per category, proposed
- * dimensions, excluded dimensions, and next-action CTAs.
+ * BlueprintSummary — rich after-finalize view of the freshly-created
+ * assessment template. Shows role header, evidence recap per category,
+ * proposed dimensions, excluded dimensions, the auto-run gate verdict,
+ * and next-action CTAs.
+ *
+ * The finalize endpoint already auto-runs validity gates and (when they
+ * pass) auto-promotes the assessment template to `approved`. The summary
+ * therefore renders an action plan tuned to the gate verdict:
+ *
+ *   approved  → primary CTA "Assign to candidate"
+ *   blocked   → primary CTA "Open in editor", inline gate report
  *
  * Props:
- *   blueprintId  UUID of the draft blueprint created by finalize
- *   evidence     raw session.evidence dict (10 category keys)
- *
- * The gate-check is run on-demand (dry-run). After a passing report, the
- * admin can Approve to transition the blueprint to `under_review`.
+ *   blueprintId UUID of the assessment template created by finalize
+ *   evidence    raw session.evidence dict (10 category keys)
+ *   gateReport  serialised GateReport from finalize response
+ *   approved    boolean - true when gates passed and status is approved
+ *   blueprint   pre-fetched blueprint detail (optional, saves a round-trip)
  */
-export default function BlueprintSummary({ blueprintId, evidence = {} }) {
+export default function BlueprintSummary({
+  blueprintId,
+  evidence = {},
+  gateReport: initialGateReport = null,
+  approved: initialApproved = null,
+  blueprint: initialBlueprint = null,
+}) {
   const navigate = useNavigate();
-  const [blueprint, setBlueprint] = useState(null);
+  const [blueprint, setBlueprint] = useState(initialBlueprint);
   const [bpError, setBpError] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  const [gateReport, setGateReport] = useState(null);
-  const [gatePending, setGatePending] = useState(false);
-  const [gateError, setGateError] = useState(null);
+  const [loading, setLoading] = useState(!initialBlueprint);
 
   const [expandedEvidence, setExpandedEvidence] = useState({});
   const [showExcluded, setShowExcluded] = useState(false);
 
-  // Fetch blueprint detail (including dimensions)
+  // Inline base-form picker state
+  const [forms, setForms] = useState([]);
+  const [formsLoading, setFormsLoading] = useState(false);
+  const [formsError, setFormsError] = useState(null);
+  const [selectedFormId, setSelectedFormId] = useState(null);
+  const [showFormPicker, setShowFormPicker] = useState(false);
+
+  const gateReport = initialGateReport;
+  // Approved is true when the finalize response told us so explicitly, OR
+  // (fallback for stale callers) when the loaded blueprint is in approved status.
+  const approved =
+    typeof initialApproved === 'boolean'
+      ? initialApproved
+      : blueprint?.approval_status === 'approved';
+
+  // Fetch blueprint detail (only when finalize didn't include it)
   useEffect(() => {
+    if (initialBlueprint) {
+      setBlueprint(initialBlueprint);
+      setLoading(false);
+      return undefined;
+    }
     let cancelled = false;
     async function load() {
       if (!blueprintId) {
@@ -51,21 +81,45 @@ export default function BlueprintSummary({ blueprintId, evidence = {} }) {
     return () => {
       cancelled = true;
     };
-  }, [blueprintId]);
+  }, [blueprintId, initialBlueprint]);
 
-  const runGates = useCallback(async () => {
-    if (!blueprintId) return;
-    setGatePending(true);
-    setGateError(null);
+  // Fetch compatible base forms once the user opens the assign panel
+  const ensureForms = useCallback(async () => {
+    if (forms.length > 0 || formsLoading) return;
+    setFormsLoading(true);
+    setFormsError(null);
     try {
-      const res = await api.post(`/blueprints/${blueprintId}/gate-check`);
-      setGateReport(res.data);
+      const res = await api.get('/forms');
+      const list = Array.isArray(res.data) ? res.data : [];
+      setForms(list);
+      if (list.length > 0 && !selectedFormId) {
+        setSelectedFormId(list[0].id);
+      }
     } catch (e) {
-      setGateError(e);
+      setFormsError(e);
     } finally {
-      setGatePending(false);
+      setFormsLoading(false);
     }
-  }, [blueprintId]);
+  }, [forms.length, formsLoading, selectedFormId]);
+
+  const openAssignPanel = useCallback(async () => {
+    setShowFormPicker(true);
+    await ensureForms();
+  }, [ensureForms]);
+
+  const confirmAssign = useCallback(() => {
+    if (!selectedFormId || !blueprintId) return;
+    const params = new URLSearchParams({
+      form_id: selectedFormId,
+      blueprint_id: blueprintId,
+    });
+    navigate(`/admin/sessions?${params.toString()}`);
+  }, [selectedFormId, blueprintId, navigate]);
+
+  const openCustomize = useCallback(() => {
+    if (!blueprintId) return;
+    navigate(`/admin/blueprints/${blueprintId}/form`);
+  }, [blueprintId, navigate]);
 
   const openEditor = useCallback(() => {
     if (!blueprintId) return;
@@ -75,7 +129,7 @@ export default function BlueprintSummary({ blueprintId, evidence = {} }) {
   if (loading) {
     return (
       <div className="bps-shell bps-loading" aria-busy="true">
-        Loading blueprint&hellip;
+        Loading assessment&hellip;
       </div>
     );
   }
@@ -83,7 +137,7 @@ export default function BlueprintSummary({ blueprintId, evidence = {} }) {
   if (bpError || !blueprint) {
     return (
       <div className="bps-shell bps-error" role="alert">
-        Failed to load blueprint: {bpError?.message ?? 'unknown error'}
+        Failed to load assessment: {bpError?.message ?? 'unknown error'}
       </div>
     );
   }
@@ -96,7 +150,12 @@ export default function BlueprintSummary({ blueprintId, evidence = {} }) {
       ? `${Math.round(blueprint.confidence_score * 100)}%`
       : '—';
 
-  const customizeDisabled = blueprint.approval_status !== 'approved';
+  const tier = gateReport?.validity_tier ?? null;
+  const statusPillLabel = approved
+    ? tier === 'advisory_only'
+      ? 'Ready (advisory only)'
+      : 'Ready to assign'
+    : 'Review needed';
 
   return (
     <div className="bps-shell">
@@ -117,10 +176,11 @@ export default function BlueprintSummary({ blueprintId, evidence = {} }) {
           </div>
         </div>
         <span
-          className={`bps-badge bps-badge-${blueprint.approval_status}`}
-          aria-label={`Status ${blueprint.approval_status}`}
+          className={`bps-badge bps-badge-${approved ? 'approved' : 'draft'}`}
+          aria-label={`Status ${statusPillLabel}`}
+          data-testid="bps-status-pill"
         >
-          {blueprint.approval_status}
+          {statusPillLabel}
         </span>
       </section>
 
@@ -151,7 +211,7 @@ export default function BlueprintSummary({ blueprintId, evidence = {} }) {
                   aria-controls={`bps-ev-body-${cat.key}`}
                 >
                   <span className="bps-ev-caret" aria-hidden="true">
-                    {isOpen ? '▾' : '▸'}
+                    {isOpen ? '\u25BE' : '\u25B8'}
                   </span>
                   <span className="bps-ev-name">{cat.name}</span>
                   <span className="bps-ev-summary">
@@ -227,7 +287,7 @@ export default function BlueprintSummary({ blueprintId, evidence = {} }) {
               aria-expanded={showExcluded}
             >
               <span className="bps-ev-caret" aria-hidden="true">
-                {showExcluded ? '▾' : '▸'}
+                {showExcluded ? '\u25BE' : '\u25B8'}
               </span>
               <h2 id="bps-excl-heading">
                 Excluded dimensions ({excluded.length})
@@ -254,6 +314,7 @@ export default function BlueprintSummary({ blueprintId, evidence = {} }) {
         <section
           className="bps-section bps-gate-report"
           aria-labelledby="bps-gate-heading"
+          data-testid="bps-gate-report"
         >
           <header className="bps-section-head">
             <h2 id="bps-gate-heading">Validity gate report</h2>
@@ -271,7 +332,7 @@ export default function BlueprintSummary({ blueprintId, evidence = {} }) {
               <li key={c.name} className={c.passed ? 'pass' : 'fail'}>
                 <span className="bps-gate-name">{c.name}</span>
                 <span className="bps-gate-status">
-                  {c.passed ? '✓' : '✗'} {c.severity}
+                  {c.passed ? '\u2713' : '\u2717'} {c.severity}
                 </span>
                 {c.remediation && !c.passed && (
                   <span className="bps-gate-fix">{c.remediation}</span>
@@ -282,50 +343,110 @@ export default function BlueprintSummary({ blueprintId, evidence = {} }) {
         </section>
       )}
 
-      {gateError && (
-        <div className="bps-inline-error" role="alert">
-          Gate check failed: {gateError.message ?? String(gateError)}
-        </div>
+      {/* ── INLINE BASE-FORM PICKER (when assigning) ─────────── */}
+      {approved && showFormPicker && (
+        <section
+          className="bps-section bps-form-picker"
+          aria-labelledby="bps-pick-heading"
+          data-testid="bps-form-picker"
+        >
+          <header className="bps-section-head">
+            <h2 id="bps-pick-heading">Choose base form</h2>
+            <button
+              type="button"
+              className="bps-collapse-btn"
+              onClick={() => setShowFormPicker(false)}
+              aria-label="Cancel assigning"
+            >
+              Cancel
+            </button>
+          </header>
+          {formsLoading && <p className="bps-empty">Loading forms&hellip;</p>}
+          {formsError && (
+            <p className="bps-inline-error">
+              Failed to load forms: {formsError.message ?? 'unknown error'}
+            </p>
+          )}
+          {!formsLoading && !formsError && forms.length === 0 && (
+            <p className="bps-empty">
+              No published forms yet. Open the editor to attach one.
+            </p>
+          )}
+          {!formsLoading && forms.length > 0 && (
+            <div className="bps-form-picker-body">
+              <label
+                htmlFor="bps-form-select"
+                className="bps-form-picker-label"
+              >
+                Form
+              </label>
+              <select
+                id="bps-form-select"
+                className="bps-form-picker-select"
+                value={selectedFormId ?? ''}
+                onChange={(e) => setSelectedFormId(e.target.value)}
+                data-testid="bps-form-select"
+              >
+                {forms.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.name}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="bps-btn bps-btn-primary"
+                onClick={confirmAssign}
+                disabled={!selectedFormId}
+                data-testid="bps-confirm-assign"
+              >
+                Continue to assign
+              </button>
+            </div>
+          )}
+        </section>
       )}
 
       {/* ── NEXT ACTIONS ─────────────────────────────────────── */}
       <footer className="bps-actions" aria-label="Next actions">
-        <button
-          type="button"
-          className="bps-btn bps-btn-primary"
-          onClick={runGates}
-          disabled={gatePending}
-          data-testid="bps-run-gates"
-        >
-          {gatePending ? 'Running gates…' : 'Run validity gates'}
-        </button>
-        <button
-          type="button"
-          className="bps-btn bps-btn-ghost"
-          onClick={openEditor}
-          data-testid="bps-open-editor"
-        >
-          Open in editor
-        </button>
-        <span
-          className="bps-btn-wrap"
-          title={
-            customizeDisabled
-              ? 'Available after gates pass'
-              : 'Customize the assessment form'
-          }
-        >
+        {approved ? (
+          <>
+            <button
+              type="button"
+              className="bps-btn bps-btn-primary"
+              onClick={openAssignPanel}
+              data-testid="bps-assign-candidate"
+              disabled={showFormPicker}
+            >
+              Assign to candidate
+            </button>
+            <button
+              type="button"
+              className="bps-btn bps-btn-ghost"
+              onClick={openCustomize}
+              data-testid="bps-customize"
+            >
+              Customize questions first
+            </button>
+            <button
+              type="button"
+              className="bps-btn bps-btn-link"
+              onClick={openEditor}
+              data-testid="bps-open-editor"
+            >
+              Open in editor
+            </button>
+          </>
+        ) : (
           <button
             type="button"
-            className="bps-btn bps-btn-ghost"
-            disabled={customizeDisabled}
-            onClick={() =>
-              navigate(`/admin/blueprints/${blueprintId}/form`)
-            }
+            className="bps-btn bps-btn-primary"
+            onClick={openEditor}
+            data-testid="bps-open-editor"
           >
-            Customize form
+            Open in editor
           </button>
-        </span>
+        )}
       </footer>
     </div>
   );
@@ -349,13 +470,13 @@ function summariseEvidence(data) {
     }
   }
   if (flat.length === 0) return 'not captured';
-  return truncate(flat.join(' · '), 110);
+  return truncate(flat.join(' \u00B7 '), 110);
 }
 
 function truncate(str, max) {
   if (!str) return '';
   const s = String(str);
-  return s.length > max ? s.slice(0, max - 1) + '…' : s;
+  return s.length > max ? s.slice(0, max - 1) + '\u2026' : s;
 }
 
 function formatNumber(n, digits) {

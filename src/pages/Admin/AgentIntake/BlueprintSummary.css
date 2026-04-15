@@ -326,4 +326,40 @@
 .bps-btn-ghost {
   background: var(--bps-bg-elevated);
 }
+.bps-btn-link {
+  background: transparent;
+  border-color: transparent;
+  color: var(--bps-text-2);
+  padding: 10px 12px;
+}
+.bps-btn-link:hover:not(:disabled) {
+  color: var(--bps-accent);
+  border-color: transparent;
+  background: rgba(255,255,255,0.04);
+}
 .bps-btn-wrap { display: inline-flex; }
+
+/* ── Inline form picker ──────────────────────────────────── */
+.bps-form-picker-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.bps-form-picker-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bps-text-2);
+}
+.bps-form-picker-select {
+  flex: 1 1 240px;
+  background: var(--bps-bg-base);
+  color: var(--bps-text);
+  border: 1px solid var(--bps-border-mid);
+  border-radius: 3px;
+  padding: 8px 12px;
+  font: inherit;
+}
+.bps-badge.bps-badge-approved { color: var(--bps-green); }
