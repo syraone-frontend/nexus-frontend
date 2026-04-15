@@ -577,8 +577,11 @@ export default function BlueprintEditor() {
   const [selectedBaseFormId, setSelectedBaseFormId] = useState('');
   const [cloneLoading, setCloneLoading] = useState(false);
   const [cloneError, setCloneError] = useState(null);
+  // 'customize' (default) | 'assign' — which action the picker will perform
+  const [pickerMode, setPickerMode] = useState('customize');
 
-  const openBaseFormPicker = async () => {
+  const openBaseFormPicker = async (mode = 'customize') => {
+    setPickerMode(mode);
     setShowBaseFormPicker(true);
     setCloneError(null);
     if (baseForms.length > 0) return;
@@ -614,6 +617,19 @@ export default function BlueprintEditor() {
     } finally {
       setCloneLoading(false);
     }
+  };
+
+  // Assign-directly flow — skips customization; routes to Sessions with form_id prefilled
+  const confirmAssignDirectly = () => {
+    if (!selectedBaseFormId) {
+      setCloneError('Please select a base form');
+      return;
+    }
+    const params = new URLSearchParams({
+      form_id: selectedBaseFormId,
+      blueprint_id: id,
+    });
+    navigate(`/admin/sessions?${params.toString()}`);
   };
 
   // "Request Review" flow
@@ -1249,13 +1265,22 @@ export default function BlueprintEditor() {
                           </p>
                         </div>
                         {!showBaseFormPicker && (
-                          <button
-                            type="button"
-                            onClick={openBaseFormPicker}
-                            className="shrink-0 px-4 py-2 rounded text-sm font-medium bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
-                          >
-                            Customize form for this role
-                          </button>
+                          <div className="shrink-0 flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => openBaseFormPicker('customize')}
+                              className="px-4 py-2 rounded text-sm font-medium bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
+                            >
+                              Customize form for this role
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openBaseFormPicker('assign')}
+                              className="px-4 py-2 rounded text-sm font-medium border border-cyan-400/40 text-cyan-200 hover:bg-cyan-500/10"
+                            >
+                              Assign candidate directly
+                            </button>
+                          </div>
                         )}
                       </div>
 
@@ -1309,7 +1334,7 @@ export default function BlueprintEditor() {
                           <div className="flex gap-2">
                             <button
                               type="button"
-                              onClick={confirmCloneSessionForm}
+                              onClick={pickerMode === 'assign' ? confirmAssignDirectly : confirmCloneSessionForm}
                               disabled={cloneLoading || !selectedBaseFormId}
                               className={`px-4 py-2 rounded text-sm font-medium ${
                                 cloneLoading || !selectedBaseFormId
@@ -1317,7 +1342,9 @@ export default function BlueprintEditor() {
                                   : 'bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400'
                               }`}
                             >
-                              {cloneLoading ? 'Creating…' : 'Create session form'}
+                              {pickerMode === 'assign'
+                                ? 'Continue to assign'
+                                : (cloneLoading ? 'Creating…' : 'Create session form')}
                             </button>
                             <button
                               type="button"

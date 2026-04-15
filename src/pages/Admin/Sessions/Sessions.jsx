@@ -35,6 +35,9 @@ export default function Sessions() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const sessionFormId = searchParams.get('session_form_id');
+  const formId = searchParams.get('form_id');
+  const blueprintId = searchParams.get('blueprint_id');
+  const assignDirectMode = !sessionFormId && !!formId;
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -74,11 +77,16 @@ export default function Sessions() {
     }
     setAssigning(true);
     try {
-      const res = await api.post('/sessions/assign', {
+      const body = {
         candidate_email: assignEmail,
         use_case: assignUseCase,
-        session_form_id: sessionFormId,
-      });
+      };
+      if (sessionFormId) {
+        body.session_form_id = sessionFormId;
+      } else if (formId) {
+        body.form_id = formId;
+      }
+      const res = await api.post('/sessions/assign', body);
       setAssignSuccess(`Assigned to ${res.data?.candidate_email || assignEmail} (session ${(res.data?.id || '').slice(0, 8)}...)`);
       setAssignEmail('');
       loadSessions();
@@ -127,17 +135,26 @@ export default function Sessions() {
         </Button>
       </div>
 
-      {sessionFormId && (
+      {(sessionFormId || assignDirectMode) && (
         <div className="p-4 rounded-lg bg-cyan-400/5 border border-cyan-400/20 space-y-3 animate-fade-in">
           <div className="flex items-baseline justify-between gap-4">
             <div>
-              <div className="text-xs uppercase tracking-wider text-cyan-300/80">Using customized form</div>
+              <div className="text-xs uppercase tracking-wider text-cyan-300/80">
+                {assignDirectMode ? 'Assign default form from blueprint' : 'Using customized form'}
+              </div>
               <div className="text-sm text-[var(--text-primary)] font-medium mt-1">
-                {sessionFormMeta?.name || 'Customized session form'}
+                {assignDirectMode
+                  ? 'Default base form (no customization)'
+                  : (sessionFormMeta?.name || 'Customized session form')}
                 <span className="ml-2 font-mono text-xs text-[var(--text-faint)]">
-                  {sessionFormId.slice(0, 8)}...
+                  {(sessionFormId || formId).slice(0, 8)}...
                 </span>
               </div>
+              {assignDirectMode && blueprintId && (
+                <div className="text-xs text-[var(--text-muted)] mt-1">
+                  blueprint {blueprintId.slice(0, 8)}...
+                </div>
+              )}
               {sessionFormMeta?.items && (
                 <div className="text-xs text-[var(--text-muted)] mt-1">
                   {sessionFormMeta.items.length} items
@@ -182,7 +199,7 @@ export default function Sessions() {
               disabled={assigning || !assignEmail}
               className="bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/30"
             >
-              {assigning ? 'Assigning...' : 'Assign customized form'}
+              {assigning ? 'Assigning...' : (assignDirectMode ? 'Assign default form' : 'Assign customized form')}
             </Button>
           </form>
           {assignSuccess && (
