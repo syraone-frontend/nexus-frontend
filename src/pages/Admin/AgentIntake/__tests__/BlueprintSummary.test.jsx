@@ -212,4 +212,39 @@ describe('BlueprintSummary', () => {
     fireEvent.click(screen.getByTestId('bps-open-editor'));
     expect(mockNavigate).toHaveBeenCalledWith('/admin/blueprints/bp-uuid-123');
   });
+
+  test('approved + sessionFormId: primary CTA routes to configure page', async () => {
+    renderSummary({
+      gateReport: PASSING_GATE_REPORT,
+      approved: true,
+      blueprint: FAKE_BP,
+      sessionFormId: 'sf-uuid-xyz',
+    });
+    await screen.findByRole('heading', { level: 1, name: 'Senior Product Manager' });
+
+    const configureBtn = screen.getByTestId('bps-configure-assessment');
+    expect(configureBtn).toBeInTheDocument();
+    expect(screen.getByTestId('bps-assign-defaults')).toBeInTheDocument();
+    expect(screen.queryByTestId('bps-assign-candidate')).not.toBeInTheDocument();
+
+    fireEvent.click(configureBtn);
+    expect(mockNavigate).toHaveBeenCalledWith(
+      '/admin/session-forms/sf-uuid-xyz'
+    );
+  });
+
+  test('approved + sessionFormId: Use defaults routes to sessions with session_form_id', async () => {
+    renderSummary({
+      gateReport: PASSING_GATE_REPORT,
+      approved: true,
+      blueprint: FAKE_BP,
+      sessionFormId: 'sf-uuid-xyz',
+    });
+    await screen.findByRole('heading', { level: 1, name: 'Senior Product Manager' });
+
+    fireEvent.click(screen.getByTestId('bps-assign-defaults'));
+    expect(mockNavigate).toHaveBeenCalledWith(
+      '/admin/sessions?session_form_id=sf-uuid-xyz'
+    );
+  });
 });

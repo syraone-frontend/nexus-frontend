@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 
 vi.mock('@/api/sessionForms', () => ({
@@ -9,6 +9,7 @@ vi.mock('@/api/sessionForms', () => ({
   removeItem: vi.fn(),
   reorderItem: vi.fn(),
   authorCustomItem: vi.fn(),
+  updateDomainConfig: vi.fn(),
 }));
 
 vi.mock('@/services/api', () => ({
@@ -43,6 +44,8 @@ const draftBundle = {
   status: 'draft',
   blueprint_id: 'bp-1',
   blueprint_title: 'Sales Leadership v3',
+  target_counts: { D2: 2 },
+  domain_timers: { D2: 600 },
   items: [
     {
       id: 'i1',
@@ -94,18 +97,55 @@ describe('SessionFormEditor', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders only tabs that have items', async () => {
+  it('renders a DomainConfigCard for every domain with items or a target', async () => {
     sfApi.getSessionForm.mockResolvedValue(draftBundle);
     renderAt();
-    expect(await screen.findByRole('tab', { name: /D2 \(2\)/ })).toBeInTheDocument();
-    expect(screen.queryByRole('tab', { name: /D1/ })).toBeNull();
-    expect(screen.queryByRole('tab', { name: /D5/ })).toBeNull();
+    expect(await screen.findByTestId('dcc-D2')).toBeInTheDocument();
+    expect(screen.queryByTestId('dcc-D1')).toBeNull();
+    expect(screen.queryByTestId('dcc-D5')).toBeNull();
   });
 
-  it('renders empty state when bundle has no items', async () => {
-    sfApi.getSessionForm.mockResolvedValue({ ...draftBundle, items: [] });
+  it('renders all five DomainConfigCards when no items and no targets', async () => {
+    sfApi.getSessionForm.mockResolvedValue({
+      ...draftBundle,
+      items: [],
+      target_counts: {},
+      domain_timers: {},
+    });
     renderAt();
-    expect(await screen.findByText(/No items yet/i)).toBeInTheDocument();
+    for (const m of ['D1', 'D2', 'D3', 'D4', 'D5']) {
+      expect(await screen.findByTestId(`dcc-${m}`)).toBeInTheDocument();
+    }
+  });
+
+  it('renders totals derived from target counts and timers', async () => {
+    sfApi.getSessionForm.mockResolvedValue({
+      ...draftBundle,
+      target_counts: { D1: 5, D2: 3 },
+      domain_timers: { D1: 600, D2: 300 },
+      items: [
+        { id: 'x', item_text: 'a', module: 'D1', sequence_order: 0 },
+        { id: 'y', item_text: 'b', module: 'D2', sequence_order: 0 },
+      ],
+    });
+    renderAt();
+    const totals = await screen.findByTestId('sfe-domain-totals');
+    expect(totals).toHaveTextContent(/2\s*questions/);
+    expect(totals).toHaveTextContent(/15\s*min/);
+  });
+
+  it('calls updateDomainConfig when a card stepper is clicked', async () => {
+    sfApi.getSessionForm.mockResolvedValue(draftBundle);
+    sfApi.updateDomainConfig.mockResolvedValue({});
+    renderAt();
+    const plusBtn = await screen.findByLabelText(/Increase D2 question count/i);
+    fireEvent.click(plusBtn);
+    await waitFor(() =>
+      expect(sfApi.updateDomainConfig).toHaveBeenCalledWith('sf-1', {
+        module: 'D2',
+        target_count: 3,
+      })
+    );
   });
 
   it('renders an error when fetch fails', async () => {

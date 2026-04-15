@@ -67,3 +67,16 @@ export async function authorCustomItem(id, payload) {
   const res = await api.post(`/session-forms/${id}/custom-items`, payload);
   return res.data;
 }
+
+/**
+ * Update per-domain count and/or timer on a draft session form.
+ * @param {string} id
+ * @param {{module: string, target_count?: number, time_seconds?: number}} payload
+ */
+export async function updateDomainConfig(id, { module, target_count, time_seconds }) {
+  const body = { module };
+  if (target_count !== undefined && target_count !== null) body.target_count = target_count;
+  if (time_seconds !== undefined && time_seconds !== null) body.time_seconds = time_seconds;
+  const res = await api.patch(`/session-forms/${id}/domain-config`, body);
+  return res.data;
+}

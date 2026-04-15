@@ -88,6 +88,7 @@ export default function AgentIntake() {
         gateReport={session.gate_report ?? null}
         approved={session.approved ?? null}
         blueprint={session.blueprint ?? null}
+        sessionFormId={session.session_form_id ?? null}
       />
     );
   }

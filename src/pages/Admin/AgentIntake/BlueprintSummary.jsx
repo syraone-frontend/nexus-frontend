@@ -11,10 +11,15 @@ import './BlueprintSummary.css';
  * and next-action CTAs.
  *
  * The finalize endpoint already auto-runs validity gates and (when they
- * pass) auto-promotes the assessment template to `approved`. The summary
+ * pass) auto-promotes the assessment template to `approved`. When a
+ * compatible base form exists finalize also auto-creates a SessionForm
+ * with weight-derived defaults and returns `session_form_id`. The summary
  * therefore renders an action plan tuned to the gate verdict:
  *
- *   approved  → primary CTA "Assign to candidate"
+ *   approved + session_form_id → primary CTA "Configure assessment"
+ *                                 secondary "Use defaults · assign now"
+ *                                 tertiary "Open in editor"
+ *   approved, no session_form_id → fallback: base-form picker (legacy path)
  *   blocked   → primary CTA "Open in editor", inline gate report
  *
  * Props:
@@ -23,6 +28,7 @@ import './BlueprintSummary.css';
  *   gateReport  serialised GateReport from finalize response
  *   approved    boolean - true when gates passed and status is approved
  *   blueprint   pre-fetched blueprint detail (optional, saves a round-trip)
+ *   sessionFormId UUID of the auto-created SessionForm (or null)
  */
 export default function BlueprintSummary({
   blueprintId,
@@ -30,6 +36,7 @@ export default function BlueprintSummary({
   gateReport: initialGateReport = null,
   approved: initialApproved = null,
   blueprint: initialBlueprint = null,
+  sessionFormId = null,
 }) {
   const navigate = useNavigate();
   const [blueprint, setBlueprint] = useState(initialBlueprint);
@@ -125,6 +132,17 @@ export default function BlueprintSummary({
     if (!blueprintId) return;
     navigate(`/admin/blueprints/${blueprintId}`);
   }, [blueprintId, navigate]);
+
+  const openConfigure = useCallback(() => {
+    if (!sessionFormId) return;
+    navigate(`/admin/session-forms/${sessionFormId}`);
+  }, [sessionFormId, navigate]);
+
+  const assignWithDefaults = useCallback(() => {
+    if (!sessionFormId) return;
+    const params = new URLSearchParams({ session_form_id: sessionFormId });
+    navigate(`/admin/sessions?${params.toString()}`);
+  }, [sessionFormId, navigate]);
 
   if (loading) {
     return (
@@ -410,33 +428,62 @@ export default function BlueprintSummary({
       {/* ── NEXT ACTIONS ─────────────────────────────────────── */}
       <footer className="bps-actions" aria-label="Next actions">
         {approved ? (
-          <>
-            <button
-              type="button"
-              className="bps-btn bps-btn-primary"
-              onClick={openAssignPanel}
-              data-testid="bps-assign-candidate"
-              disabled={showFormPicker}
-            >
-              Assign to candidate
-            </button>
-            <button
-              type="button"
-              className="bps-btn bps-btn-ghost"
-              onClick={openCustomize}
-              data-testid="bps-customize"
-            >
-              Customize questions first
-            </button>
-            <button
-              type="button"
-              className="bps-btn bps-btn-link"
-              onClick={openEditor}
-              data-testid="bps-open-editor"
-            >
-              Open in editor
-            </button>
-          </>
+          sessionFormId ? (
+            <>
+              <button
+                type="button"
+                className="bps-btn bps-btn-primary"
+                onClick={openConfigure}
+                data-testid="bps-configure-assessment"
+              >
+                Configure assessment
+              </button>
+              <button
+                type="button"
+                className="bps-btn bps-btn-ghost"
+                onClick={assignWithDefaults}
+                data-testid="bps-assign-defaults"
+              >
+                Use defaults · assign now
+              </button>
+              <button
+                type="button"
+                className="bps-btn bps-btn-link"
+                onClick={openEditor}
+                data-testid="bps-open-editor"
+              >
+                Open in editor
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="bps-btn bps-btn-primary"
+                onClick={openAssignPanel}
+                data-testid="bps-assign-candidate"
+                disabled={showFormPicker}
+              >
+                Assign to candidate
+              </button>
+              <button
+                type="button"
+                className="bps-btn bps-btn-ghost"
+                onClick={openCustomize}
+                data-testid="bps-customize"
+              >
+                Customize questions first
+              </button>
+              <button
+                type="button"
+                className="bps-btn bps-btn-link"
+                onClick={openEditor}
+                data-testid="bps-open-editor"
+              >
+                Open in editor
+              </button>
+            </>
+          )
         ) : (
           <button
             type="button"

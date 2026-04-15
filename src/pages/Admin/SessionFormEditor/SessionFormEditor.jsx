@@ -6,10 +6,12 @@ import {
   removeItem,
   reorderItem,
   authorCustomItem,
+  updateDomainConfig,
 } from '@/api/sessionForms';
 import ItemList from './ItemList';
 import AddFromBankDialog from './AddFromBankDialog';
 import CustomItemAuthor from './CustomItemAuthor';
+import DomainConfigCard from './DomainConfigCard';
 import './SessionFormEditor.css';
 
 const MODULES = ['D1', 'D2', 'D3', 'D4', 'D5'];
@@ -28,7 +30,7 @@ export default function SessionFormEditor() {
   const [bundle, setBundle] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [activeTab, setActiveTab] = useState(null);
+  const [expandedModule, setExpandedModule] = useState(null);
   const [showBank, setShowBank] = useState(false);
   const [showCustom, setShowCustom] = useState(false);
   const [replaceTarget, setReplaceTarget] = useState(null);
@@ -53,8 +55,10 @@ export default function SessionFormEditor() {
 
   const items = bundle?.items || [];
   const isLocked = (bundle?.status || '').toLowerCase() === 'locked';
+  const targetCounts = bundle?.target_counts || {};
+  const domainTimers = bundle?.domain_timers || {};
 
-  // Group items by module → keep only modules with ≥1 item for tabs.
+  // Group items by module
   const grouped = useMemo(() => {
     const g = {};
     for (const m of MODULES) g[m] = [];
@@ -71,18 +75,43 @@ export default function SessionFormEditor() {
     return g;
   }, [items]);
 
-  const visibleTabs = useMemo(
-    () => MODULES.filter((m) => grouped[m].length > 0),
-    [grouped]
-  );
-
-  // Initialize active tab once items load
-  useEffect(() => {
-    if (!activeTab && visibleTabs.length) setActiveTab(visibleTabs[0]);
-    if (activeTab && !visibleTabs.includes(activeTab) && visibleTabs.length) {
-      setActiveTab(visibleTabs[0]);
+  // The domains we want to show as cards: union of MODULES that either have
+  // items or have a target_count entry (so newly-seeded forms surface empty
+  // domains too when the admin grew them via the config).
+  const cardModules = useMemo(() => {
+    const seen = new Set();
+    for (const m of MODULES) {
+      if (grouped[m].length > 0 || targetCounts[m] !== undefined) {
+        seen.add(m);
+      }
     }
-  }, [visibleTabs, activeTab]);
+    // Fall back to showing all five when no config data is available so the
+    // admin can grow any domain from zero.
+    if (seen.size === 0) return MODULES;
+    return MODULES.filter((m) => seen.has(m));
+  }, [grouped, targetCounts]);
+
+  const totals = useMemo(() => {
+    const totalQuestions = items.length;
+    const totalSeconds = MODULES.reduce(
+      (acc, m) => acc + (Number(domainTimers[m]) || 0),
+      0
+    );
+    return {
+      totalQuestions,
+      totalMinutes: Math.round(totalSeconds / 60),
+    };
+  }, [items.length, domainTimers]);
+
+  const handleDomainConfigChange = async (module, patch) => {
+    if (isLocked) return;
+    try {
+      await updateDomainConfig(id, { module, ...patch });
+      await refetch();
+    } catch (e) {
+      setError(e?.message || 'Failed to update domain configuration.');
+    }
+  };
 
   const handleRemove = async (item) => {
     if (isLocked) return;
@@ -111,7 +140,6 @@ export default function SessionFormEditor() {
   };
 
   const handleAddBankRows = async (rows) => {
-    // If replacing, remove the target first
     if (replaceTarget) {
       try {
         await removeItem(id, replaceTarget.id);
@@ -192,28 +220,97 @@ export default function SessionFormEditor() {
         </div>
       )}
 
-      {/* Tabs */}
-      {visibleTabs.length > 0 && (
-        <div className="sfe-tabs" role="tablist">
-          {visibleTabs.map((m) => (
-            <button
-              key={m}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === m}
-              className={
-                'sfe-tab' + (activeTab === m ? ' sfe-tab--active' : '')
-              }
-              onClick={() => setActiveTab(m)}
-            >
-              {m} ({grouped[m].length})
-            </button>
-          ))}
+      {/* Domain configuration cards */}
+      <div className="sfe-domain-config-header">
+        <span className="sfe-domain-config-header-title">
+          Per-domain configuration
+        </span>
+        <div
+          className="sfe-domain-config-totals"
+          data-testid="sfe-domain-totals"
+        >
+          <span className="sfe-domain-config-total">
+            <strong>{totals.totalQuestions}</strong>questions
+          </span>
+          <span className="sfe-domain-config-total">
+            <strong>{totals.totalMinutes}</strong>min total
+          </span>
+        </div>
+      </div>
+
+      <div className="sfe-domain-config-grid">
+        {cardModules.map((m) => {
+          const moduleItems = grouped[m] || [];
+          const expanded = expandedModule === m;
+          return (
+            <React.Fragment key={m}>
+              <DomainConfigCard
+                module={m}
+                count={
+                  targetCounts[m] !== undefined
+                    ? Number(targetCounts[m])
+                    : moduleItems.length
+                }
+                timeSeconds={Number(domainTimers[m]) || 0}
+                disabled={isLocked}
+                onChange={(patch) => handleDomainConfigChange(m, patch)}
+                expanded={expanded}
+                onToggle={() =>
+                  setExpandedModule((prev) => (prev === m ? null : m))
+                }
+              />
+            </React.Fragment>
+          );
+        })}
+      </div>
+
+      {/* Expanded item list for the active card */}
+      {expandedModule && (
+        <div
+          className="sfe-expanded-items"
+          data-testid={`sfe-expanded-${expandedModule}`}
+        >
+          {(grouped[expandedModule] || []).length === 0 ? (
+            <div className="sfe-empty">
+              <h3 className="sfe-empty-title">
+                No items in {expandedModule} yet
+              </h3>
+              <p className="sfe-empty-desc">
+                Add questions from the bank or write a custom question.
+              </p>
+              <div className="sfe-empty-actions">
+                <button
+                  type="button"
+                  className="sfe-btn sfe-btn--primary"
+                  disabled={isLocked}
+                  onClick={() => setShowBank(true)}
+                >
+                  Add from bank
+                </button>
+                <button
+                  type="button"
+                  className="sfe-btn"
+                  disabled={isLocked}
+                  onClick={() => setShowCustom(true)}
+                >
+                  Write custom question
+                </button>
+              </div>
+            </div>
+          ) : (
+            <ItemList
+              items={grouped[expandedModule] || []}
+              disabled={isLocked}
+              onRemove={handleRemove}
+              onMove={handleMove}
+              onReplace={handleReplace}
+            />
+          )}
         </div>
       )}
 
-      {/* Body */}
-      {totalCount === 0 ? (
+      {/* Empty-state when the form has zero items and no targets set yet */}
+      {totalCount === 0 && cardModules.length === 0 && (
         <div className="sfe-empty">
           <h3 className="sfe-empty-title">No items yet</h3>
           <p className="sfe-empty-desc">
@@ -238,16 +335,6 @@ export default function SessionFormEditor() {
             </button>
           </div>
         </div>
-      ) : (
-        activeTab && (
-          <ItemList
-            items={grouped[activeTab] || []}
-            disabled={isLocked}
-            onRemove={handleRemove}
-            onMove={handleMove}
-            onReplace={handleReplace}
-          />
-        )
       )}
 
       {/* Footer */}
@@ -278,15 +365,16 @@ export default function SessionFormEditor() {
           className="sfe-btn sfe-btn--primary"
           disabled={totalCount === 0}
           onClick={handleProceed}
+          data-testid="sfe-assign-btn"
         >
-          Looks good — proceed to assign
+          Assign to candidate
         </button>
       </div>
 
       {/* Dialogs */}
       <AddFromBankDialog
         open={showBank}
-        defaultModule={activeTab || 'D1'}
+        defaultModule={expandedModule || cardModules[0] || 'D1'}
         onClose={() => {
           setShowBank(false);
           setReplaceTarget(null);
@@ -295,7 +383,7 @@ export default function SessionFormEditor() {
       />
       <CustomItemAuthor
         open={showCustom}
-        defaultModule={activeTab || 'D1'}
+        defaultModule={expandedModule || cardModules[0] || 'D1'}
         onClose={() => setShowCustom(false)}
         onSubmit={handleCustomSubmit}
       />
