@@ -107,6 +107,90 @@
   letter-spacing: 0.05em;
 }
 
+/* ───────────────────── COVERAGE GAP BANNER (AMBER WARNING) ───────────────────── */
+/* Shown when clone-from-blueprint could not satisfy one or more required
+ * blueprint dimensions from the bank. Reuses the amber/warning token used
+ * by the draft status badge (#fbbf24) for visual consistency. */
+.sfe-coverage-gap-banner {
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  background: rgba(251, 191, 36, 0.06);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  border-left-width: 3px;
+  border-radius: 3px;
+  color: var(--ai-text-primary, #e8e8f0);
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+.sfe-coverage-gap-banner-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.sfe-coverage-gap-banner-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(251, 191, 36, 0.15);
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  color: #fbbf24;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.sfe-coverage-gap-banner-msg {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ai-text-primary, #e8e8f0);
+}
+
+.sfe-coverage-gap-banner-msg strong {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  color: #fbbf24;
+}
+
+.sfe-coverage-gap-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6875rem;
+  color: var(--ai-text-secondary, #8e8ea8);
+  margin-top: 4px;
+}
+
+.sfe-coverage-gap-table th {
+  text-align: left;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ai-text-tertiary, #4e4e66);
+  padding: 6px 10px;
+  border-bottom: 1px solid rgba(251, 191, 36, 0.2);
+}
+
+.sfe-coverage-gap-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: var(--ai-text-primary, #e8e8f0);
+}
+
+.sfe-coverage-gap-table tr:last-child td {
+  border-bottom: none;
+}
+
+.sfe-coverage-gap-table td:first-child {
+  color: #fbbf24;
+}
+
 /* ───────────────────── TABS ───────────────────── */
 .sfe-tabs {
   display: flex;

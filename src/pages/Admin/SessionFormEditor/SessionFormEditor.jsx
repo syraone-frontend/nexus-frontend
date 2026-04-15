@@ -57,6 +57,9 @@ export default function SessionFormEditor() {
   const isLocked = (bundle?.status || '').toLowerCase() === 'locked';
   const targetCounts = bundle?.target_counts || {};
   const domainTimers = bundle?.domain_timers || {};
+  const coverageGaps = Array.isArray(bundle?.coverage_gaps)
+    ? bundle.coverage_gaps
+    : [];
 
   // Group items by module
   const grouped = useMemo(() => {
@@ -217,6 +220,57 @@ export default function SessionFormEditor() {
       {isLocked && (
         <div className="sfe-locked-banner" role="status">
           This form is locked and assigned. No further edits.
+        </div>
+      )}
+
+      {/* Coverage gap warning — surfaced when the clone-from-blueprint
+          seeder could not satisfy one or more required blueprint dimensions
+          from the bank. Role-Fit scoring silently drops under-covered
+          dimensions, so we surface this prominently. */}
+      {coverageGaps.length > 0 && (
+        <div
+          className="sfe-coverage-gap-banner"
+          role="alert"
+          data-testid="sfe-coverage-gap-banner"
+        >
+          <div className="sfe-coverage-gap-banner-head">
+            <span className="sfe-coverage-gap-banner-icon" aria-hidden="true">
+              !
+            </span>
+            <div className="sfe-coverage-gap-banner-msg">
+              <strong>
+                This assessment is missing items for {coverageGaps.length}{' '}
+                required dimension{coverageGaps.length === 1 ? '' : 's'}.
+              </strong>
+              <span>
+                {' '}
+                Role-Fit accuracy will be reduced. Review the gaps below.
+              </span>
+            </div>
+          </div>
+          <table
+            className="sfe-coverage-gap-table"
+            data-testid="sfe-coverage-gap-table"
+          >
+            <thead>
+              <tr>
+                <th>Dimension</th>
+                <th>Requested</th>
+                <th>Actual</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody>
+              {coverageGaps.map((g) => (
+                <tr key={g.dimension_id}>
+                  <td>{g.dimension_id}</td>
+                  <td>{g.requested}</td>
+                  <td>{g.actual}</td>
+                  <td>{g.reason || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
 

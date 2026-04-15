@@ -153,4 +153,35 @@ describe('SessionFormEditor', () => {
     renderAt();
     expect(await screen.findByText(/boom/i)).toBeInTheDocument();
   });
+
+  it('renders amber coverage-gap banner and table when coverage_gaps is non-empty', async () => {
+    sfApi.getSessionForm.mockResolvedValue({
+      ...draftBundle,
+      coverage_gaps: [
+        { dimension_id: 'D3-LD', requested: 3, actual: 0, reason: 'no_bank_items' },
+        { dimension_id: 'D4-CO', requested: 4, actual: 2, reason: 'insufficient_bank_items' },
+      ],
+    });
+    renderAt();
+
+    // Banner visible with required-dim count in the message.
+    const banner = await screen.findByTestId('sfe-coverage-gap-banner');
+    expect(banner).toBeInTheDocument();
+    expect(banner).toHaveTextContent(/missing items for 2 required dimensions/i);
+    expect(banner).toHaveTextContent(/role-fit accuracy will be reduced/i);
+
+    // Table surfaces every gap row.
+    const table = screen.getByTestId('sfe-coverage-gap-table');
+    expect(table).toHaveTextContent('D3-LD');
+    expect(table).toHaveTextContent('D4-CO');
+    expect(table).toHaveTextContent('no_bank_items');
+    expect(table).toHaveTextContent('insufficient_bank_items');
+  });
+
+  it('does not render coverage-gap banner when coverage_gaps is empty or missing', async () => {
+    sfApi.getSessionForm.mockResolvedValue({ ...draftBundle, coverage_gaps: [] });
+    renderAt();
+    await screen.findByText('Q2 Sales Form'); // wait for render
+    expect(screen.queryByTestId('sfe-coverage-gap-banner')).toBeNull();
+  });
 });
