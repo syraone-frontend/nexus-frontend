@@ -57,8 +57,8 @@ const STATUS_COLORS = {
 
 const BQ_COLORS = {
   blocked: 'bg-rose-400/10 text-rose-400',
-  exploratory: 'bg-amber-400/10 text-amber-400',
-  operational: 'bg-emerald-400/10 text-emerald-400',
+  advisory_only: 'bg-amber-400/10 text-amber-400',
+  selection_ready: 'bg-emerald-400/10 text-emerald-400',
 };
 
 function StatusBadge({ status }) {
@@ -72,7 +72,7 @@ function StatusBadge({ status }) {
 
 function BQBadge({ score }) {
   if (score == null) return <span className="text-xs text-[var(--text-mute2)]">--</span>;
-  const gate = score < 0.70 ? 'blocked' : score < 0.85 ? 'exploratory' : 'operational';
+  const gate = score < 0.70 ? 'blocked' : score < 0.85 ? 'advisory_only' : 'selection_ready';
   const band = bqBand(score);
   return (
     <span className="inline-flex items-center gap-1.5">
