@@ -20,7 +20,7 @@ import './AgentIntake.css';
  * Routing and sidebar integration: Task 13.
  */
 export default function AgentIntake() {
-  const { session, error, pending, start, postTurn, finalize } = useIntakeSession();
+  const { session, error, pending, start, postTurn, finalize, fetchSuggestions } = useIntakeSession();
   const startedRef = useRef(false);
   const [showPreview, setShowPreview] = useState(false);
 
@@ -38,6 +38,17 @@ export default function AgentIntake() {
       setShowPreview(true);
     }
   }, [session?.translation_output]);
+
+  // Auto-fetch per-step suggestions once role title is captured. The backend
+  // caches them on the session so this only triggers a real LLM call once
+  // per intake.
+  const roleTitle = session?.evidence?.role_identity?.role_title;
+  const hasSuggestions = session?.suggestions && Object.keys(session.suggestions).length > 0;
+  useEffect(() => {
+    if (roleTitle && !hasSuggestions) {
+      fetchSuggestions();
+    }
+  }, [roleTitle, hasSuggestions, fetchSuggestions]);
 
   // Finalize is enabled only during the translation stage while session is in progress
   const canFinalize =

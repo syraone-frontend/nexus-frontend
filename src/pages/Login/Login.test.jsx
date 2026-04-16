@@ -37,9 +37,9 @@ beforeEach(() => {
 describe('Login page', () => {
   it('renders email + password fields and submit button', () => {
     renderLogin();
-    expect(screen.getByLabelText(/email/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /sign in/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/operator email/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/access key/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /enter platform/i })).toBeInTheDocument();
   });
 
   it('submits credentials and navigates to /dashboard on success', async () => {
@@ -47,9 +47,9 @@ describe('Login page', () => {
     login.mockResolvedValueOnce(undefined);
     renderLogin();
 
-    await user.type(screen.getByLabelText(/email/i), 'admin@nexus.com');
-    await user.type(screen.getByLabelText(/password/i), 'hunter2');
-    await user.click(screen.getByRole('button', { name: /sign in/i }));
+    await user.type(screen.getByLabelText(/operator email/i), 'admin@nexus.com');
+    await user.type(screen.getByLabelText(/access key/i), 'hunter2');
+    await user.click(screen.getByRole('button', { name: /enter platform/i }));
 
     expect(login).toHaveBeenCalledWith('admin@nexus.com', 'hunter2');
     expect(navigate).toHaveBeenCalledWith('/dashboard');
@@ -60,9 +60,9 @@ describe('Login page', () => {
     login.mockRejectedValueOnce(new Error('bad'));
     renderLogin();
 
-    await user.type(screen.getByLabelText(/email/i), 'a@b.c');
-    await user.type(screen.getByLabelText(/password/i), 'wrong');
-    await user.click(screen.getByRole('button', { name: /sign in/i }));
+    await user.type(screen.getByLabelText(/operator email/i), 'a@b.c');
+    await user.type(screen.getByLabelText(/access key/i), 'wrong');
+    await user.click(screen.getByRole('button', { name: /enter platform/i }));
 
     expect(login).toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();

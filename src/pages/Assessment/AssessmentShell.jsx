@@ -219,6 +219,7 @@ export default function AssessmentShell() {
       <div className="min-h-screen bg-[var(--surface-base)]">
         <ConsentScreen
           useCase={session?.use_case || 'selection'}
+          candidateName={session?.candidate_first_name || session?.candidate_full_name || ''}
           onConsent={handleConsent}
           isSubmitting={consentSubmitting}
         />
@@ -247,7 +248,9 @@ export default function AssessmentShell() {
       {/* Top bar */}
       <header className="sticky top-0 z-10 bg-[var(--surface-base)]/80 backdrop-blur-xl border-b border-[var(--divider)] px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <h1 className="text-sm font-semibold text-[var(--text-primary)]">Nexus Assessment</h1>
+          <h1 className="text-sm font-semibold text-[var(--text-primary)]">
+            {session?.candidate_first_name ? `Hi ${session.candidate_first_name} — ` : ''}Nexus Assessment
+          </h1>
           {moduleInfo && (
             <Badge variant="secondary">
               Module {moduleInfo.index + 1} of {moduleInfo.total}

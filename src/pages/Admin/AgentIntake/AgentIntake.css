@@ -382,6 +382,53 @@
 }
 
 /* ─────────────────────────────────────────────────────────────────────
+   SUGGESTION CARD (above composer)
+───────────────────────────────────────────────────────────────────── */
+.ai-suggestion-wrap {
+  padding: var(--ai-sp-3) var(--ai-sp-6) 0;
+  background: var(--ai-bg-surface);
+  flex-shrink: 0;
+}
+.ai-suggestion-label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ai-text-tertiary, var(--ai-text-secondary));
+  margin-bottom: 6px;
+}
+.ai-suggestion-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px dashed rgba(34, 211, 238, 0.4);
+  background: rgba(34, 211, 238, 0.05);
+  color: var(--ai-text-primary);
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.ai-suggestion-card:hover:not(:disabled) {
+  background: rgba(34, 211, 238, 0.1);
+  border-color: rgba(34, 211, 238, 0.7);
+}
+.ai-suggestion-card:disabled { opacity: 0.5; cursor: wait; }
+.ai-suggestion-text { flex: 1; }
+.ai-suggestion-cta {
+  flex-shrink: 0;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgb(34, 211, 238);
+  margin-top: 2px;
+}
+
+/* ─────────────────────────────────────────────────────────────────────
    COMPOSER
 ───────────────────────────────────────────────────────────────────── */
 .ai-composer-wrap {

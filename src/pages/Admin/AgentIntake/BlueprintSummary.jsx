@@ -1,8 +1,87 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '@/services/api';
 import { INTAKE_CATEGORIES } from '@/constants/intakeCategories';
 import './BlueprintSummary.css';
+
+function humanizeKey(k) {
+  return String(k).replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function labelOf(item) {
+  if (item == null) return '';
+  if (typeof item === 'string' || typeof item === 'number' || typeof item === 'boolean') return String(item);
+  if (Array.isArray(item)) return item.map(labelOf).filter(Boolean).join(', ');
+  if (typeof item === 'object') {
+    return (
+      item.name ||
+      item.label ||
+      item.title ||
+      item.duty ||
+      item.description ||
+      item.text ||
+      item.value ||
+      ''
+    );
+  }
+  return '';
+}
+
+function ReadableEvidence({ data }) {
+  if (!data || (typeof data === 'object' && !Array.isArray(data) && Object.keys(data).length === 0)) {
+    return <div className="bps-ev-empty">No data captured.</div>;
+  }
+  if (typeof data !== 'object') {
+    return <div className="bps-ev-plain">{String(data)}</div>;
+  }
+  if (Array.isArray(data)) {
+    return (
+      <ul className="bps-ev-bullets">
+        {data.map((item, i) => (
+          <li key={i}>
+            {typeof item === 'object' && item !== null ? (
+              <ReadableEvidence data={item} />
+            ) : (
+              String(item)
+            )}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  return (
+    <dl className="bps-ev-dl">
+      {Object.entries(data).map(([k, v]) => {
+        if (v === null || v === undefined || (typeof v === 'string' && !v.trim())) return null;
+        if (Array.isArray(v) && v.length === 0) return null;
+        const isPrimitive = typeof v !== 'object';
+        const primaryLabel = !isPrimitive ? labelOf(v) : null;
+        return (
+          <Fragment key={k}>
+            <dt>{humanizeKey(k)}</dt>
+            <dd>
+              {isPrimitive ? (
+                String(v)
+              ) : Array.isArray(v) ? (
+                <ul className="bps-ev-bullets">
+                  {v.map((it, i) => (
+                    <li key={i}>
+                      {typeof it === 'object' && it !== null ? labelOf(it) || <ReadableEvidence data={it} /> : String(it)}
+                    </li>
+                  ))}
+                </ul>
+              ) : primaryLabel ? (
+                primaryLabel
+              ) : (
+                <ReadableEvidence data={v} />
+              )}
+            </dd>
+          </Fragment>
+        );
+      })}
+    </dl>
+  );
+}
 
 /**
  * BlueprintSummary — rich after-finalize view of the freshly-created
@@ -237,12 +316,12 @@ export default function BlueprintSummary({
                   </span>
                 </button>
                 {isOpen && (
-                  <pre
+                  <div
                     id={`bps-ev-body-${cat.key}`}
-                    className="bps-ev-json"
+                    className="bps-ev-body"
                   >
-                    {JSON.stringify(data ?? {}, null, 2)}
-                  </pre>
+                    <ReadableEvidence data={data} />
+                  </div>
                 )}
               </li>
             );

@@ -6,6 +6,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '@/services/api';
+import { toast } from '@/store/toastStore';
 
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -121,12 +122,29 @@ export default function BlueprintList() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter, roleLevelFilter]);
 
+  const handleAssign = async (id) => {
+    try {
+      const res = await api.get(`/blueprints/${id}/latest-session-form`);
+      const params = new URLSearchParams();
+      if (res.data.session_form_id) params.set('session_form_id', res.data.session_form_id);
+      else if (res.data.base_form_id) params.set('form_id', res.data.base_form_id);
+      params.set('blueprint_id', id);
+      navigate(`/admin/sessions?${params.toString()}`);
+    } catch (err) {
+      toast.error(
+        err.response?.data?.detail || 'No form for this blueprint yet. Create one via the Assessment Agent or finish the intake flow.',
+        { title: 'Cannot assign' }
+      );
+    }
+  };
+
   const handleAction = async (id, action) => {
     try {
       await api.post(`/blueprints/${id}/${action}`);
+      toast.success(`Blueprint ${action.replace('-', ' ')} succeeded`);
       fetchBlueprints();
     } catch (err) {
-      alert(err.response?.data?.detail || `Failed to ${action}`);
+      toast.error(err.response?.data?.detail || `Failed to ${action.replace('-', ' ')}`, { title: 'Action failed' });
     }
   };
 
@@ -148,8 +166,8 @@ export default function BlueprintList() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <PageHeader title="Assessments" subtitle="Manage assessment templates, quality scores, and lifecycle status." glowColor="violet" />
-        <Button onClick={() => navigate('/admin/blueprints/new')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400">
-          + New Assessment
+        <Button onClick={() => navigate('/admin/agent-intake')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400">
+          + Create Assessment
         </Button>
       </div>
 
@@ -225,7 +243,7 @@ export default function BlueprintList() {
               ) : blueprints.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={12}>
-                    <EmptyState icon="\u25B3" title="No assessments yet" description="Click 'New Assessment' to get started." />
+                    <EmptyState icon="\u25B3" title="No assessments yet" description="Click 'Create Assessment' to build one with the agent." />
                   </TableCell>
                 </TableRow>
               ) : (
@@ -296,6 +314,16 @@ export default function BlueprintList() {
                             onClick={() => handleAction(bp.id, 'deprecate')}
                           >
                             Deprecate
+                          </Button>
+                        )}
+                        {['approved', 'validated'].includes(bp.approval_status) && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={(e) => { e.stopPropagation(); handleAssign(bp.id); }}
+                            className="border-cyan-400/40 text-cyan-300 hover:bg-cyan-400/10"
+                          >
+                            Assign
                           </Button>
                         )}
                         <Link

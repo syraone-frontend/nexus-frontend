@@ -110,6 +110,28 @@ export function ChatPane({ session, pending, onSubmit }) {
         )}
       </div>
 
+      {/* Suggestion chip for the current step (one-click paste) */}
+      {(() => {
+        const stage = session?.current_stage;
+        const sug = stage && session?.suggestions?.[stage];
+        if (!sug || stage === 'role_identity') return null;
+        return (
+          <div className="ai-suggestion-wrap">
+            <div className="ai-suggestion-label">Suggested answer for {currentCategory?.name || stage}</div>
+            <button
+              type="button"
+              className="ai-suggestion-card"
+              onClick={() => setDraft(sug)}
+              disabled={pending}
+              title="Click to paste — you can edit before sending"
+            >
+              <span className="ai-suggestion-text">{sug}</span>
+              <span className="ai-suggestion-cta">Use this →</span>
+            </button>
+          </div>
+        );
+      })()}
+
       {/* Composer */}
       <div className="ai-composer-wrap">
         <label htmlFor="ai-composer-input" className="ai-visually-hidden">

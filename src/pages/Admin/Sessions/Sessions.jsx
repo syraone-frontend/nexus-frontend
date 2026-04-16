@@ -50,6 +50,11 @@ export default function Sessions() {
   const [assigning, setAssigning] = useState(false);
   const [assignSuccess, setAssignSuccess] = useState('');
   const [assignError, setAssignError] = useState('');
+  const [userList, setUserList] = useState([]);
+  const [selectedEmails, setSelectedEmails] = useState([]);
+  const [assignResults, setAssignResults] = useState([]);
+  const [userSearch, setUserSearch] = useState('');
+  const [forceAllDomains, setForceAllDomains] = useState(true);
 
   useEffect(() => {
     loadSessions();
@@ -71,30 +76,46 @@ export default function Sessions() {
     e?.preventDefault?.();
     setAssignError('');
     setAssignSuccess('');
-    if (!assignEmail) {
-      setAssignError('Candidate email is required');
+    setAssignResults([]);
+    const extras = assignEmail.split(/[,\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
+    const targets = Array.from(new Set([...selectedEmails, ...extras]));
+    if (targets.length === 0) {
+      setAssignError('Select at least one user or enter an email');
       return;
     }
     setAssigning(true);
-    try {
-      const body = {
-        candidate_email: assignEmail,
-        use_case: assignUseCase,
-      };
-      if (sessionFormId) {
-        body.session_form_id = sessionFormId;
-      } else if (formId) {
-        body.form_id = formId;
+    const results = [];
+    for (const email of targets) {
+      try {
+        const body = { candidate_email: email, use_case: assignUseCase, force_all_domains: forceAllDomains };
+        if (sessionFormId) body.session_form_id = sessionFormId;
+        else if (formId) body.form_id = formId;
+        if (blueprintId) body.role_blueprint_id = blueprintId;
+        const res = await api.post('/sessions/assign', body);
+        results.push({ email, ok: true, session_id: res.data?.id || '' });
+      } catch (err) {
+        results.push({ email, ok: false, error: err.response?.data?.detail || err.message });
       }
-      const res = await api.post('/sessions/assign', body);
-      setAssignSuccess(`Assigned to ${res.data?.candidate_email || assignEmail} (session ${(res.data?.id || '').slice(0, 8)}...)`);
-      setAssignEmail('');
-      loadSessions();
-    } catch (err) {
-      setAssignError(err.response?.data?.detail || err.message || 'Assign failed');
-    } finally {
-      setAssigning(false);
     }
+    setAssignResults(results);
+    const okCount = results.filter(r => r.ok).length;
+    if (okCount > 0) setAssignSuccess(`Assigned to ${okCount} user(s)`);
+    setAssignEmail('');
+    setSelectedEmails([]);
+    setAssigning(false);
+    loadSessions();
+  }
+
+  useEffect(() => {
+    if (!(sessionFormId || formId)) return;
+    api.get('/admin/users')
+      .then(res => setUserList((res.data || []).filter(u => u.role === 'candidate' || u.role === 'user')))
+      .catch(() => setUserList([]));
+  }, [sessionFormId, formId]);
+
+  function toggleSelectedEmail(email) {
+    const e = email.toLowerCase();
+    setSelectedEmails(prev => prev.includes(e) ? prev.filter(x => x !== e) : [...prev, e]);
   }
 
   async function loadSessions() {
@@ -136,7 +157,8 @@ export default function Sessions() {
       </div>
 
       {(sessionFormId || assignDirectMode) && (
-        <div className="p-4 rounded-lg bg-cyan-400/5 border border-cyan-400/20 space-y-3 animate-fade-in">
+        <div className="p-5 rounded-lg bg-[var(--surface-raised)] border-2 border-cyan-400/60 shadow-[0_0_24px_rgba(34,211,238,0.15)] space-y-3">
+          <div className="text-base font-semibold text-cyan-300">Assign this assessment to users</div>
           <div className="flex items-baseline justify-between gap-4">
             <div>
               <div className="text-xs uppercase tracking-wider text-cyan-300/80">
@@ -171,42 +193,115 @@ export default function Sessions() {
               Cancel
             </button>
           </div>
-          <form onSubmit={handleAssignSessionForm} className="flex flex-wrap items-end gap-3">
-            <div className="flex-1 min-w-[240px]">
-              <label className="block text-xs text-[var(--text-faint)] mb-1">Candidate email</label>
-              <input
-                type="email"
-                value={assignEmail}
-                onChange={(e) => setAssignEmail(e.target.value)}
-                placeholder="candidate@company.com"
-                className="w-full px-3 py-2 rounded bg-[var(--surface-raised)] border border-[var(--divider-strong)] text-sm text-[var(--text-secondary)] outline-none focus:border-cyan-400/50"
-                required
-              />
-            </div>
+          <form onSubmit={handleAssignSessionForm} className="space-y-3">
             <div>
-              <label className="block text-xs text-[var(--text-faint)] mb-1">Use case</label>
-              <select
-                value={assignUseCase}
-                onChange={(e) => setAssignUseCase(e.target.value)}
-                className="px-3 py-2 rounded bg-[var(--surface-raised)] border border-[var(--divider-strong)] text-sm text-[var(--text-secondary)] outline-none"
-              >
-                <option value="developmental">Developmental</option>
-                <option value="hiring_support_validated_blueprint">Hiring Support</option>
-              </select>
+              <label className="block text-xs text-[var(--text-faint)] mb-1">
+                Select users ({selectedEmails.length} selected)
+              </label>
+              <input
+                type="text"
+                value={userSearch}
+                onChange={(e) => setUserSearch(e.target.value)}
+                placeholder="Search by name or email…"
+                className="w-full px-3 py-2 mb-2 rounded bg-[var(--surface-raised)] border border-[var(--divider-strong)] text-sm text-[var(--text-secondary)] outline-none focus:border-cyan-400/50"
+              />
+              {userList === null ? null : userList.length === 0 ? (
+                <div className="text-xs text-[var(--text-faint)] px-3 py-2 rounded border border-[var(--divider)]">
+                  No candidate users found. Use the additional emails field below.
+                </div>
+              ) : (
+                <div className="max-h-48 overflow-y-auto rounded border border-[var(--divider)] divide-y divide-[var(--divider)]">
+                  {userList
+                    .filter((u) => {
+                      const q = userSearch.trim().toLowerCase();
+                      if (!q) return true;
+                      return (u.email || '').toLowerCase().includes(q) || (u.full_name || '').toLowerCase().includes(q);
+                    })
+                    .map((u) => {
+                    const checked = selectedEmails.includes(u.email.toLowerCase());
+                    return (
+                      <label
+                        key={u.id}
+                        className={`flex items-center gap-3 px-3 py-2 cursor-pointer text-sm ${checked ? 'bg-cyan-400/10' : 'hover:bg-[var(--surface-raised)]'}`}
+                      >
+                        <input type="checkbox" checked={checked} onChange={() => toggleSelectedEmail(u.email)} />
+                        <div className="flex-1">
+                          <div className="text-[var(--text-primary)]">{u.full_name || u.email}</div>
+                          <div className="text-xs text-[var(--text-faint)]">{u.email}</div>
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
             </div>
-            <Button
-              type="submit"
-              disabled={assigning || !assignEmail}
-              className="bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/30"
-            >
-              {assigning ? 'Assigning...' : (assignDirectMode ? 'Assign default form' : 'Assign customized form')}
-            </Button>
+
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="flex-1 min-w-[240px]">
+                <label className="block text-xs text-[var(--text-faint)] mb-1">Additional emails (comma/space separated)</label>
+                <input
+                  type="text"
+                  value={assignEmail}
+                  onChange={(e) => setAssignEmail(e.target.value)}
+                  placeholder="alice@co.com, bob@co.com"
+                  className="w-full px-3 py-2 rounded bg-[var(--surface-raised)] border border-[var(--divider-strong)] text-sm text-[var(--text-secondary)] outline-none focus:border-cyan-400/50"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-[var(--text-faint)] mb-1">Use case</label>
+                <select
+                  value={assignUseCase}
+                  onChange={(e) => setAssignUseCase(e.target.value)}
+                  className="px-3 py-2 rounded bg-[var(--surface-raised)] border border-[var(--divider-strong)] text-sm text-[var(--text-secondary)] outline-none"
+                >
+                  <option value="developmental">Developmental</option>
+                  <option value="hiring_support_validated_blueprint">Hiring Support</option>
+                  <option value="coaching">Coaching</option>
+                  <option value="succession_planning">Succession Planning</option>
+                  <option value="team_development">Team Development</option>
+                  <option value="self_reflection">Self Reflection</option>
+                  <option value="onboarding">Onboarding</option>
+                  <option value="promotion_readiness">Promotion Readiness</option>
+                </select>
+              </div>
+              <Button
+                type="submit"
+                disabled={assigning || (selectedEmails.length === 0 && !assignEmail.trim())}
+                className="bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/30"
+              >
+                {assigning ? 'Assigning…' : `Assign to ${selectedEmails.length + assignEmail.split(/[,\s]+/).filter(Boolean).length} user(s)`}
+              </Button>
+            </div>
+
+            <label className="flex items-start gap-3 p-3 rounded border border-[var(--divider)] cursor-pointer hover:bg-[var(--surface-base)]">
+              <input
+                type="checkbox"
+                checked={forceAllDomains}
+                onChange={(e) => setForceAllDomains(e.target.checked)}
+                className="mt-0.5"
+              />
+              <div>
+                <div className="text-sm text-[var(--text-primary)] font-medium">Cover all 5 domains</div>
+                <div className="text-xs text-[var(--text-faint)] mt-0.5">
+                  Walk D1–D5 in the assessment even if the blueprint focused on a subset. Uncheck for a focused walk.
+                </div>
+              </div>
+            </label>
           </form>
           {assignSuccess && (
             <div className="text-xs text-emerald-400">{assignSuccess}</div>
           )}
           {assignError && (
             <div className="text-xs text-rose-400">{assignError}</div>
+          )}
+          {assignResults.length > 0 && (
+            <div className="space-y-1 pt-1">
+              {assignResults.map((r, i) => (
+                <div key={i} className={`text-xs px-2 py-1 rounded ${r.ok ? 'text-emerald-400 bg-emerald-400/5' : 'text-rose-400 bg-rose-400/5'}`}>
+                  {r.ok ? `✓ ${r.email} → session ${r.session_id.slice(0,8)}…` : `✗ ${r.email}: ${r.error}`}
+                </div>
+              ))}
+            </div>
           )}
         </div>
       )}

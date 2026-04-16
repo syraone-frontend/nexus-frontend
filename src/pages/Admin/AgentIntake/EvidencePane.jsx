@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { INTAKE_CATEGORIES } from '@/constants/intakeCategories';
 
 /**
@@ -87,19 +88,39 @@ function renderKV(obj) {
     return true;
   });
 
+  const labelOfItem = (item) => {
+    if (item == null) return '';
+    if (typeof item === 'string' || typeof item === 'number') return String(item);
+    if (typeof item === 'object') {
+      return (
+        item.name ||
+        item.label ||
+        item.title ||
+        item.duty ||
+        item.description ||
+        item.text ||
+        item.value ||
+        JSON.stringify(item)
+      );
+    }
+    return String(item);
+  };
+
   return entries.map(([key, value]) => {
     let display;
     if (Array.isArray(value)) {
-      const slice = value.slice(0, 3);
+      const slice = value.slice(0, 3).map(labelOfItem).filter(Boolean);
       display = slice.join(', ') + (value.length > 3 ? '\u2026' : '');
+    } else if (value && typeof value === 'object') {
+      display = labelOfItem(value);
     } else {
       display = String(value);
     }
     return (
-      <>
-        <span key={`k-${key}`} className="ai-ev-key">{key.replace(/_/g, '\u202F')}</span>
-        <span key={`v-${key}`} className="ai-ev-val">{display}</span>
-      </>
+      <Fragment key={key}>
+        <span className="ai-ev-key">{key.replace(/_/g, '\u202F')}</span>
+        <span className="ai-ev-val">{display}</span>
+      </Fragment>
     );
   });
 }

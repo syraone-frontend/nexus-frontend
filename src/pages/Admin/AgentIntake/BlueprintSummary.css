@@ -185,6 +185,47 @@
   border-radius: 3px;
 }
 
+.bps-ev-body {
+  padding: 10px 14px 14px 34px;
+  font-size: 0.875rem;
+  color: var(--bps-text-2);
+}
+.bps-ev-empty {
+  color: var(--bps-text-3, #94a3b8);
+  font-style: italic;
+}
+.bps-ev-plain { white-space: pre-wrap; }
+.bps-ev-dl {
+  display: grid;
+  grid-template-columns: minmax(140px, max-content) 1fr;
+  column-gap: 18px;
+  row-gap: 8px;
+  margin: 0;
+}
+.bps-ev-dl dt {
+  color: var(--bps-text-3, #94a3b8);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  align-self: start;
+  padding-top: 2px;
+}
+.bps-ev-dl dd {
+  margin: 0;
+  color: var(--bps-text-1, #e5e7eb);
+}
+.bps-ev-bullets {
+  list-style: disc;
+  margin: 0;
+  padding-left: 18px;
+}
+.bps-ev-bullets li + li { margin-top: 4px; }
+.bps-ev-bullets .bps-ev-dl {
+  margin-top: 4px;
+  grid-template-columns: minmax(110px, max-content) 1fr;
+  row-gap: 4px;
+}
+
 /* ── Dimensions table ────────────────────────────────────── */
 .bps-dim-table {
   width: 100%;

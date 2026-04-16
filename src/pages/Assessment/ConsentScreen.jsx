@@ -43,15 +43,22 @@ By proceeding, you consent to your responses being collected and processed for t
   },
 };
 
-export default function ConsentScreen({ useCase, onConsent, isSubmitting }) {
+export default function ConsentScreen({ useCase, candidateName, onConsent, isSubmitting }) {
   const [accepted, setAccepted] = useState(false);
   const consent = CONSENT_TEXT[useCase] || CONSENT_TEXT.default;
+  const greeting = candidateName ? `Hi ${candidateName},` : 'Welcome,';
 
   return (
     <div className="max-w-2xl mx-auto py-8 px-4">
       <Card className="bg-transparent border-[var(--divider)]">
         <CardHeader>
+          <div className="text-sm uppercase tracking-wider text-cyan-300/80 mb-2">{greeting}</div>
           <CardTitle className="text-xl text-[var(--text-primary)]">{consent.title}</CardTitle>
+          {candidateName && (
+            <p className="mt-2 text-sm text-[var(--text-muted)]">
+              The questions ahead are about <span className="text-[var(--text-primary)] font-medium">you</span> — answer based on how you actually behave, not how you'd like to.
+            </p>
+          )}
         </CardHeader>
         <CardContent>
           <div className="prose prose-sm max-w-none">

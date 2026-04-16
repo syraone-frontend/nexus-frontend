@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
+import Toaster from '@/components/common/Toaster';
 import { useAuth } from '@/hooks/useAuth';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -866,6 +867,7 @@ export default function AppLayout() {
           <Outlet />
         </div>
       </main>
+      <Toaster />
     </div>
   );
 }
