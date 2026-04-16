@@ -13,6 +13,13 @@ describe('api client', () => {
     vi.unstubAllEnvs();
   });
 
+  it('trims surrounding whitespace from VITE_API_URL', async () => {
+    vi.stubEnv('VITE_API_URL', 'https://prod.example.com/api/v1\n');
+    const { default: api } = await import('./api.js');
+    expect(api.defaults.baseURL).toBe('https://prod.example.com/api/v1');
+    vi.unstubAllEnvs();
+  });
+
   it('falls back to localhost when env is missing', async () => {
     vi.stubEnv('VITE_API_URL', '');
     const { default: api } = await import('./api.js');
