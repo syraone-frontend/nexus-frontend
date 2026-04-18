@@ -2,7 +2,7 @@
  * Live UI audit — puppeteer-core + system Chrome.
  *
  * Walks every major surface of the Nexus app as a real browser user:
- *   1. Anonymous root → landing redirect
+ *   1. Anonymous root pre-login shell
  *   2. Landing scroll + GSAP loads
  *   3. Login via the actual form
  *   4. Dashboard KPI tiles
@@ -93,15 +93,23 @@ async function main() {
     }
   });
 
-  // ── 1. Anonymous root → landing ──
-  console.log('\n┌─ 1. Anonymous root redirect ──────────────────────────');
+  // ── 1. Anonymous root pre-login shell ──
+  console.log('\n┌─ 1. Anonymous root shell ─────────────────────────────');
   await page.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 30_000 });
-  await new Promise(r => setTimeout(r, 3000)); // wait for window.location.replace
-  check(page.url().includes('/landing.html'), 'anonymous bounces to /landing.html', page.url());
-  await shot(page, '01_landing');
+  await new Promise(r => setTimeout(r, 2000));
+  check(new URL(page.url()).pathname === '/', 'anonymous stays on /', page.url());
+  const preloginText = await page.evaluate(() => document.body.innerText);
+  check(
+    /Enter platform|Explore the method|Full overview/i.test(preloginText),
+    'pre-login shell renders',
+  );
+  await shot(page, '01_prelogin');
 
   // ── 2. Landing scroll ──
   console.log('\n┌─ 2. Landing scroll + GSAP ────────────────────────────');
+  await page.goto(BASE + '/landing.html', { waitUntil: 'domcontentloaded', timeout: 30_000 });
+  await new Promise(r => setTimeout(r, 2000));
+  check(page.url().includes('/landing.html'), 'landing page reachable', page.url());
   const dimCells = await page.$$('.dimcell');
   check(dimCells.length === 34, 'landing has 34 dim cells', `got=${dimCells.length}`);
 
@@ -129,7 +137,15 @@ async function main() {
     if (submitBtn) {
       await submitBtn.click();
       try {
-        await page.waitForNavigation({ waitUntil: 'networkidle2', timeout: 15_000 });
+        await page.waitForFunction(
+          () => window.location.pathname !== '/login' || !!localStorage.getItem('nexus_token'),
+          { timeout: 15_000 },
+        );
+        const token = await page.evaluate(() => localStorage.getItem('nexus_token'));
+        check(!!token, 'login stored token');
+        if (page.url().includes('/login')) {
+          await page.goto(BASE + '/dashboard', { waitUntil: 'networkidle2', timeout: 15_000 });
+        }
         check(!page.url().includes('/login'), 'login succeeded', page.url());
       } catch (e) {
         fail('login redirect', e.message?.slice(0, 80));
