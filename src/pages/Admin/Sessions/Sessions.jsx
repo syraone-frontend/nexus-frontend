@@ -42,6 +42,7 @@ export default function Sessions() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [scoreSuccess, setScoreSuccess] = useState('');
+  const [reportBusyKey, setReportBusyKey] = useState('');
 
   // Customized-form assign banner state (E-10)
   const [sessionFormMeta, setSessionFormMeta] = useState(null);
@@ -138,6 +139,68 @@ export default function Sessions() {
       setScoreSuccess(`Scoring triggered for session ${sessionId.slice(0, 8)}... — Run ID: ${(res.data?.id || res.data?.run_id || 'N/A').toString().slice(0, 8)}`);
     } catch (err) {
       setError(err.response?.data?.detail || 'Scoring failed');
+    }
+  }
+
+  async function fetchReportsForSession(sessionId) {
+    const res = await api.get(`/reports/session/${sessionId}`);
+    return Array.isArray(res.data) ? res.data : [];
+  }
+
+  async function ensureAdminReport(sessionId) {
+    let sessionReports = await fetchReportsForSession(sessionId);
+    let adminReport = sessionReports.find((report) => report.audience_type === 'admin');
+
+    if (!adminReport) {
+      await api.post(`/reports/generate/${sessionId}?audiences=candidate&audiences=admin`);
+      sessionReports = await fetchReportsForSession(sessionId);
+      adminReport = sessionReports.find((report) => report.audience_type === 'admin');
+    }
+
+    if (!adminReport) {
+      throw new Error('Admin report is not available for this session yet.');
+    }
+
+    return adminReport;
+  }
+
+  async function downloadReportPdf(reportId) {
+    const resp = await api.get(`/reports/${reportId}/pdf`, { responseType: 'blob' });
+    const url = window.URL.createObjectURL(new Blob([resp.data]));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `nexus-report-${reportId.slice(0, 8)}.pdf`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.URL.revokeObjectURL(url);
+  }
+
+  async function handleOpenAdminReport(sessionId) {
+    const busyKey = `${sessionId}:view-admin`;
+    setReportBusyKey(busyKey);
+    setError('');
+    try {
+      await ensureAdminReport(sessionId);
+      navigate(`/reports/${sessionId}/admin`);
+    } catch (err) {
+      setError(err.response?.data?.detail || err.message || 'Failed to open admin report');
+    } finally {
+      setReportBusyKey('');
+    }
+  }
+
+  async function handleDownloadAdminReport(sessionId) {
+    const busyKey = `${sessionId}:download-admin`;
+    setReportBusyKey(busyKey);
+    setError('');
+    try {
+      const adminReport = await ensureAdminReport(sessionId);
+      await downloadReportPdf(adminReport.id);
+    } catch (err) {
+      setError(err.response?.data?.detail || err.message || 'Failed to download admin report');
+    } finally {
+      setReportBusyKey('');
     }
   }
 
@@ -381,10 +444,20 @@ export default function Sessions() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => navigate(`/reports/${s.id}/candidate`)}
+                            onClick={() => handleOpenAdminReport(s.id)}
+                            disabled={reportBusyKey === `${s.id}:view-admin` || reportBusyKey === `${s.id}:download-admin`}
                             className="text-xs text-cyan-400/70 hover:text-cyan-300 hover:bg-cyan-500/10 h-7 px-2"
                           >
-                            Scores
+                            {reportBusyKey === `${s.id}:view-admin` ? 'Opening…' : 'Admin Report'}
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleDownloadAdminReport(s.id)}
+                            disabled={reportBusyKey === `${s.id}:view-admin` || reportBusyKey === `${s.id}:download-admin`}
+                            className="text-xs text-emerald-400/70 hover:text-emerald-300 hover:bg-emerald-500/10 h-7 px-2"
+                          >
+                            {reportBusyKey === `${s.id}:download-admin` ? 'Preparing…' : 'Admin PDF'}
                           </Button>
                           <Button
                             variant="ghost"

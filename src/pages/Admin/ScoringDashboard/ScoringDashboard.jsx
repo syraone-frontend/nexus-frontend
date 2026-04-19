@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '@/services/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -60,6 +61,7 @@ function truncateUuid(uuid) {
 }
 
 export default function ScoringDashboard() {
+  const navigate = useNavigate();
   const [triggerSessionId, setTriggerSessionId] = useState('');
   const [triggerLoading, setTriggerLoading] = useState(false);
   const [runResult, setRunResult] = useState(null);
@@ -69,6 +71,9 @@ export default function ScoringDashboard() {
   const [scoresLoading, setScoresLoading] = useState(false);
   const [scoresData, setScoresData] = useState(null);
   const [scoresError, setScoresError] = useState('');
+  const [availableReports, setAvailableReports] = useState([]);
+  const [reportActionLoading, setReportActionLoading] = useState('');
+  const [reportActionError, setReportActionError] = useState('');
 
   const [expandedDimensions, setExpandedDimensions] = useState(new Set());
 
@@ -92,13 +97,104 @@ export default function ScoringDashboard() {
     setScoresLoading(true);
     setScoresError('');
     setScoresData(null);
+    setAvailableReports([]);
+    setReportActionError('');
     try {
-      const res = await api.get(`/scoring/sessions/${viewSessionId.trim()}/scores`);
-      setScoresData(res.data);
+      const sessionId = viewSessionId.trim();
+      const [scoresRes, reportsRes] = await Promise.all([
+        api.get(`/scoring/sessions/${sessionId}/scores`),
+        api.get(`/reports/session/${sessionId}`).catch(() => ({ data: [] })),
+      ]);
+      setScoresData(scoresRes.data);
+      setAvailableReports(Array.isArray(reportsRes.data) ? reportsRes.data : []);
     } catch (err) {
       setScoresError(err.response?.data?.detail || err.message || 'Failed to load scores');
     } finally {
       setScoresLoading(false);
+    }
+  }
+
+  async function fetchReportsForSession(sessionId) {
+    const res = await api.get(`/reports/session/${sessionId}`);
+    const sessionReports = Array.isArray(res.data) ? res.data : [];
+    setAvailableReports(sessionReports);
+    return sessionReports;
+  }
+
+  async function ensureAdminReport(sessionId) {
+    let sessionReports = availableReports;
+    if (!Array.isArray(sessionReports) || sessionReports.length === 0) {
+      sessionReports = await fetchReportsForSession(sessionId);
+    }
+
+    let adminReport = sessionReports.find((report) => report.audience_type === 'admin');
+    if (!adminReport) {
+      await api.post(`/reports/generate/${sessionId}?audiences=candidate&audiences=admin`);
+      sessionReports = await fetchReportsForSession(sessionId);
+      adminReport = sessionReports.find((report) => report.audience_type === 'admin');
+    }
+
+    if (!adminReport) {
+      throw new Error('Admin report is not available for this session yet.');
+    }
+
+    return adminReport;
+  }
+
+  async function downloadReportPdf(reportId) {
+    const resp = await api.get(`/reports/${reportId}/pdf`, { responseType: 'blob' });
+    const url = window.URL.createObjectURL(new Blob([resp.data]));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `nexus-report-${reportId.slice(0, 8)}.pdf`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.URL.revokeObjectURL(url);
+  }
+
+  async function handleViewAdminReport() {
+    const sessionId = viewSessionId.trim();
+    if (!sessionId) return;
+    setReportActionLoading('view');
+    setReportActionError('');
+    try {
+      await ensureAdminReport(sessionId);
+      navigate(`/reports/${sessionId}/admin`);
+    } catch (err) {
+      setReportActionError(err.response?.data?.detail || err.message || 'Failed to open admin report');
+    } finally {
+      setReportActionLoading('');
+    }
+  }
+
+  async function handleDownloadAdminReport() {
+    const sessionId = viewSessionId.trim();
+    if (!sessionId) return;
+    setReportActionLoading('download');
+    setReportActionError('');
+    try {
+      const adminReport = await ensureAdminReport(sessionId);
+      await downloadReportPdf(adminReport.id);
+    } catch (err) {
+      setReportActionError(err.response?.data?.detail || err.message || 'Failed to download admin report');
+    } finally {
+      setReportActionLoading('');
+    }
+  }
+
+  async function handleGenerateReports() {
+    const sessionId = viewSessionId.trim();
+    if (!sessionId) return;
+    setReportActionLoading('generate');
+    setReportActionError('');
+    try {
+      await api.post(`/reports/generate/${sessionId}?audiences=candidate&audiences=admin`);
+      await fetchReportsForSession(sessionId);
+    } catch (err) {
+      setReportActionError(err.response?.data?.detail || err.message || 'Failed to generate reports');
+    } finally {
+      setReportActionLoading('');
     }
   }
 
@@ -237,6 +333,51 @@ export default function ScoringDashboard() {
               )}
             </div>
           )}
+
+          <Card className="bg-transparent border-[var(--divider)]">
+            <CardHeader>
+              <CardTitle className="text-[var(--text-primary)]">Report Actions</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  onClick={handleViewAdminReport}
+                  disabled={!viewSessionId.trim() || !!reportActionLoading}
+                  className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
+                >
+                  {reportActionLoading === 'view' ? 'Opening…' : 'View Admin Report'}
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={handleDownloadAdminReport}
+                  disabled={!viewSessionId.trim() || !!reportActionLoading}
+                  className="border-emerald-400/30 text-emerald-300 hover:bg-emerald-500/10"
+                >
+                  {reportActionLoading === 'download' ? 'Preparing…' : 'Download Admin PDF'}
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={handleGenerateReports}
+                  disabled={!viewSessionId.trim() || !!reportActionLoading}
+                  className="border-[var(--divider)] text-[var(--text-faint)] hover:text-[var(--text-primary)]"
+                >
+                  {reportActionLoading === 'generate' ? 'Generating…' : 'Generate / Refresh Reports'}
+                </Button>
+              </div>
+
+              {availableReports.length > 0 && (
+                <div className="text-xs text-[var(--text-faint)]">
+                  Available reports: {availableReports.map((report) => report.audience_type).join(', ')}
+                </div>
+              )}
+
+              {reportActionError && (
+                <div className="rounded-md bg-rose-400/10 border border-rose-400/20 p-3 text-sm text-rose-400">
+                  {reportActionError}
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
           <Tabs defaultValue="domains">
             <TabsList>
