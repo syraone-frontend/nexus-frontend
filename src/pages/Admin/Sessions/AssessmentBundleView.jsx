@@ -3,6 +3,112 @@
  * Full styled report is owned by Salma and coming in Phase D2.
  */
 
+const SKIP_REASON_LABELS = {
+  no_blueprint: "No role blueprint is assigned to this session.",
+  blueprint_not_approved: "The assigned blueprint has not been approved yet.",
+};
+
+function RoleFitSkipped({ reason }) {
+  const label = SKIP_REASON_LABELS[reason] ?? `Role-Fit did not run (${reason}).`;
+  return <p className="abv-muted">{label}</p>;
+}
+
+const FIT_BAND_META = {
+  "Strong Fit":      { color: "#22c55e", verdict: "Recommended — candidate meets or exceeds all key role targets." },
+  "Good Fit":        { color: "#84cc16", verdict: "Suitable — candidate meets most role targets with minor gaps." },
+  "Conditional Fit": { color: "#f59e0b", verdict: "Conditional — candidate meets some targets; gaps should be addressed in interview." },
+  "Weak Fit":        { color: "#ef4444", verdict: "Not recommended — significant gaps across key role dimensions." },
+};
+
+function RoleFitResult({ role_fit }) {
+  const score = role_fit.overall_fit_score;
+  const band  = role_fit.fit_band;
+  const meta  = band ? (FIT_BAND_META[band] ?? null) : null;
+
+  // Split dimensions by fit score: >= 0.7 = strength, < 0.7 = gap
+  const FIT_THRESHOLD = 0.7;
+  const above = (role_fit.dimensions ?? []).filter((d) => (d.fit ?? 0) >= FIT_THRESHOLD);
+  const below = (role_fit.dimensions ?? []).filter((d) => (d.fit ?? 0) < FIT_THRESHOLD);
+
+  return (
+    <>
+      {/* Verdict banner */}
+      <div className="abv-rf-verdict" style={{ borderLeftColor: meta?.color ?? "#6b7280" }}>
+        <div className="abv-rf-verdict-top">
+          <span className="abv-rf-title">{role_fit.blueprint_title ?? "Role Blueprint"}</span>
+          <div className="abv-rf-badges">
+            {band && (
+              <span className="abv-badge abv-badge--fit" style={{ background: meta?.color ?? "#6b7280" }}>
+                {band}
+              </span>
+            )}
+            {score != null && (
+              <span className="abv-mono abv-rf-overall">
+                {(score * 100).toFixed(0)}% fit
+              </span>
+            )}
+          </div>
+        </div>
+        {meta && <p className="abv-rf-verdict-text">{meta.verdict}</p>}
+      </div>
+
+      {/* Why narrative */}
+      {(above.length > 0 || below.length > 0) && (
+        <div className="abv-rf-narrative">
+          {above.length > 0 && (
+            <p className="abv-rf-narrative-row abv-rf-narrative--above">
+              <strong>Strengths ({above.length}):</strong>{" "}
+              {above.map((d) => d.dimension_id).join(", ")}
+            </p>
+          )}
+          {below.length > 0 && (
+            <p className="abv-rf-narrative-row abv-rf-narrative--below">
+              <strong>Gaps ({below.length}):</strong>{" "}
+              {below.map((d) => d.dimension_id).join(", ")}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Dimensions table */}
+      {role_fit.dimensions && role_fit.dimensions.length > 0 && (
+        <table className="abv-table">
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>Fit %</th>
+              <th>Result</th>
+              <th>Weight</th>
+            </tr>
+          </thead>
+          <tbody>
+            {role_fit.dimensions.map((d) => {
+              const fitPct = d.fit != null ? d.fit * 100 : null;
+              const isStrength = (d.fit ?? 0) >= FIT_THRESHOLD;
+              return (
+                <tr key={d.dimension_id}>
+                  <td className="abv-mono">{d.dimension_id}</td>
+                  <td className="abv-mono" style={{ color: isStrength ? "#22c55e" : "#ef4444" }}>
+                    {fitPct != null ? fitPct.toFixed(0) + "%" : "—"}
+                  </td>
+                  <td className="abv-mono" style={{ color: isStrength ? "#22c55e" : "#ef4444" }}>
+                    {isStrength ? "✓ meets target" : "✗ below target"}
+                  </td>
+                  <td className="abv-mono">{d.weight != null ? d.weight.toFixed(2) : "—"}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+
+      {role_fit.confidence && (
+        <p className="abv-muted abv-rf-confidence">Confidence: {role_fit.confidence}</p>
+      )}
+    </>
+  );
+}
+
 export default function AssessmentBundleView({ bundle }) {
   if (!bundle) return null;
 
@@ -143,49 +249,9 @@ export default function AssessmentBundleView({ bundle }) {
         <summary className="abv-summary">Role-Fit</summary>
         <div className="abv-section-body">
           {role_fit == null ? (
-            <p className="abv-muted">
-              Role-Fit did not run. Reason: {skipReason("role_fit")}.
-            </p>
+            <RoleFitSkipped reason={skipReason("role_fit")} />
           ) : (
-            <>
-              <div className="abv-rf-header">
-                <span className="abv-rf-title">{role_fit.blueprint_title ?? "—"}</span>
-                <span className="abv-mono abv-rf-overall">
-                  Overall fit: {role_fit.overall_fit_score != null ? role_fit.overall_fit_score.toFixed(2) : "—"}
-                </span>
-                {role_fit.fit_band && (
-                  <span className="abv-badge abv-badge--fit">{role_fit.fit_band}</span>
-                )}
-                {role_fit.validity_tier && (
-                  <span className="abv-badge abv-badge--validity">{role_fit.validity_tier}</span>
-                )}
-              </div>
-
-              {role_fit.dimensions && role_fit.dimensions.length > 0 && (
-                <table className="abv-table">
-                  <thead>
-                    <tr>
-                      <th>Dimension</th>
-                      <th>Candidate</th>
-                      <th>Target</th>
-                      <th>Fit</th>
-                      <th>Weight</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {role_fit.dimensions.map((d) => (
-                      <tr key={d.dimension_id}>
-                        <td className="abv-mono">{d.dimension_id}</td>
-                        <td className="abv-mono">{d.candidate != null ? d.candidate.toFixed(3) : "—"}</td>
-                        <td className="abv-mono">{d.target != null ? d.target.toFixed(3) : "—"}</td>
-                        <td className="abv-mono">{d.fit != null ? d.fit.toFixed(3) : "—"}</td>
-                        <td className="abv-mono">{d.weight != null ? d.weight.toFixed(3) : "—"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </>
+            <RoleFitResult role_fit={role_fit} />
           )}
         </div>
       </details>
