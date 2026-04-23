@@ -42,13 +42,15 @@
   --easeOut: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* ── Liquid glass (light) ── */
-  --glass-bg: rgba(255,255,255,0.45);
-  --glass-tint: rgba(24,184,172,0.05);
-  --glass-lip: rgba(255,255,255,0.9);
+  --glass-bg: rgba(255,255,255,0.32);
+  --glass-tint: rgba(24,184,172,0.08);
+  --glass-lip: rgba(255,255,255,0.95);
   --glass-lip-bright: rgba(255,255,255,1);
-  --glass-border: rgba(21,34,51,0.08);
-  --glass-inner-shadow: rgba(21,34,51,0.08);
-  --glass-hover-tint: rgba(24,184,172,0.08);
+  --glass-border: rgba(21,34,51,0.06);
+  --glass-inner-shadow: rgba(21,34,51,0.10);
+  --glass-hover-tint: rgba(24,184,172,0.10);
+  --glass-sheen: rgba(255,255,255,0.7);
+  --glass-glint: rgba(255,255,255,0.85);
   --glass-outer-1: 0 24px 60px -22px rgba(21,34,51,0.22);
   --glass-outer-2: 0 6px 16px -6px rgba(21,34,51,0.14);
 
@@ -105,13 +107,15 @@ html.dark .cinematic-admin-report {
   --shadow-strong: 0 18px 50px -10px rgba(0,0,0,0.7);
 
   /* ── Liquid glass (dark) ── */
-  --glass-bg: rgba(14,19,28,0.48);
-  --glass-tint: rgba(91,233,211,0.06);
-  --glass-lip: rgba(255,255,255,0.18);
-  --glass-lip-bright: rgba(255,255,255,0.35);
-  --glass-border: rgba(255,255,255,0.08);
-  --glass-inner-shadow: rgba(0,0,0,0.55);
-  --glass-hover-tint: rgba(91,233,211,0.12);
+  --glass-bg: rgba(14,19,28,0.28);
+  --glass-tint: rgba(91,233,211,0.10);
+  --glass-lip: rgba(255,255,255,0.28);
+  --glass-lip-bright: rgba(255,255,255,0.5);
+  --glass-border: rgba(255,255,255,0.12);
+  --glass-inner-shadow: rgba(0,0,0,0.65);
+  --glass-hover-tint: rgba(91,233,211,0.18);
+  --glass-sheen: rgba(255,255,255,0.08);
+  --glass-glint: rgba(255,255,255,0.12);
   --glass-outer-1: 0 28px 70px -24px rgba(0,0,0,0.75);
   --glass-outer-2: 0 6px 16px -6px rgba(0,0,0,0.55);
 }
@@ -124,8 +128,12 @@ html.dark .cinematic-admin-report {
 }
 .cinematic-admin-report .atmos-gradient {
   position: absolute; inset: 0;
-  background: radial-gradient(700px circle at var(--mx, 50%) var(--my, 30%),
-    rgba(91,233,211,0.07), transparent 50%);
+  background:
+    radial-gradient(700px circle at var(--mx, 50%) var(--my, 30%),
+      rgba(91,233,211,0.07), transparent 50%),
+    radial-gradient(60% 55% at 85% 15%, rgba(91,233,211,0.06), transparent 60%),
+    radial-gradient(55% 50% at 10% 75%, rgba(91,233,211,0.045), transparent 60%),
+    radial-gradient(70% 55% at 50% 50%, rgba(24,184,172,0.025), transparent 65%);
   transition: background 0.4s var(--easeOut);
 }
 .cinematic-admin-report .atmos-scan {
@@ -918,23 +926,37 @@ html.dark .cinematic-admin-report {
 .cinematic-admin-report .gov-card,
 .cinematic-admin-report .dim-chart {
   background:
+    /* diagonal specular sweep — bright band at ~115deg */
     linear-gradient(
-      162deg,
-      rgba(255, 255, 255, 0.06) 0%,
-      rgba(255, 255, 255, 0.018) 18%,
-      transparent 55%,
-      rgba(0, 0, 0, 0.08) 100%
+      115deg,
+      transparent 0%,
+      transparent 38%,
+      var(--glass-sheen) 50%,
+      transparent 62%,
+      transparent 100%
     ),
-    radial-gradient(130% 90% at 18% 0%, var(--glass-tint) 0%, transparent 55%),
+    /* top-left corner glint */
+    radial-gradient(55% 40% at 0% 0%, var(--glass-glint) 0%, transparent 55%),
+    /* top-to-bottom subtle fade (lip → shadow) */
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.06) 0%,
+      rgba(255, 255, 255, 0.015) 18%,
+      transparent 55%,
+      rgba(0, 0, 0, 0.12) 100%
+    ),
+    /* colored tint bleed from bottom-right */
+    radial-gradient(130% 95% at 100% 100%, var(--glass-tint) 0%, transparent 55%),
+    /* base translucent layer */
     var(--glass-bg);
-  backdrop-filter: blur(28px) saturate(170%);
-  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
   border-color: var(--glass-border);
   box-shadow:
     inset 0 1px 0 var(--glass-lip),
     inset 0 -1px 1px var(--glass-inner-shadow),
-    inset 1px 0 0 rgba(255, 255, 255, 0.03),
-    inset -1px 0 0 rgba(0, 0, 0, 0.2),
+    inset 1px 0 0 rgba(255, 255, 255, 0.06),
+    inset -1px 0 0 rgba(0, 0, 0, 0.22),
     var(--glass-outer-1),
     var(--glass-outer-2);
 }
