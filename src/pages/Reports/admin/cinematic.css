@@ -1,7 +1,63 @@
 /* admin/cinematic.css — scoped theme for the cinematic admin report */
 
 .cinematic-admin-report {
+  color-scheme: light;
+  --bg: #edf3f6;
+  --bg-top: #f8fbfc;
+  --bg-bottom: #edf3f6;
+  --panel: rgba(255,255,255,0.82);
+  --panel-2: #f7fafc;
+  --panel-3: #e8eff3;
+  --line: rgba(21,34,51,0.10);
+  --line-2: rgba(21,34,51,0.16);
+  --line-strong: rgba(21,34,51,0.24);
+  --ink-1: #152233;
+  --ink-2: #34495e;
+  --ink-3: #65778b;
+  --ink-4: #90a0af;
+  --teal: #18b8ac;
+  --teal-soft: rgba(24,184,172,0.12);
+  --teal-glow: rgba(24,184,172,0.24);
+  --teal-bright: #90ece1;
+  --gold: #c68a31;
+  --rust: #cf6a48;
+  --green: #2f9b69;
+  --accent-ink: #06201d;
+  --hero-top: rgba(255,255,255,0.94);
+  --hero-bottom: rgba(235,244,247,0.98);
+  --hero-glow: rgba(24,184,172,0.10);
+  --scan-line: rgba(21,34,51,0.035);
+  --bar-bg: rgba(21,34,51,0.08);
+  --bar-shine: rgba(255,255,255,0.55);
+  --gridline: rgba(21,34,51,0.16);
+  --gridline-accent: rgba(24,184,172,0.26);
+  --tooltip-bg: rgba(255,255,255,0.94);
+  --menu-bg: rgba(255,255,255,0.98);
+  --ticker-bg: rgba(237,243,246,0.88);
+  --console-bg: rgba(255,255,255,0.94);
+  --surface-soft: rgba(255,255,255,0.52);
+  --surface-muted: rgba(255,255,255,0.38);
+  --shadow-soft: 0 18px 50px -20px rgba(26,43,59,0.16);
+  --shadow-strong: 0 18px 50px -12px rgba(26,43,59,0.22);
+  --easeOut: cubic-bezier(0.16, 1, 0.3, 1);
+
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+  color: var(--ink-1);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+  position: relative;
+  min-height: 100vh;
+  padding: 32px 40px 24px;
+  overflow-x: hidden;
+}
+
+html.dark .cinematic-admin-report {
+  color-scheme: dark;
   --bg: #06080d;
+  --bg-top: #06080d;
+  --bg-bottom: #06080d;
   --panel: #0a0e16;
   --panel-2: #0e131c;
   --panel-3: #11161f;
@@ -15,21 +71,27 @@
   --teal: #5be9d3;
   --teal-soft: rgba(91,233,211,0.12);
   --teal-glow: rgba(91,233,211,0.35);
+  --teal-bright: #b9f5e8;
   --gold: #f4c772;
   --rust: #e07a5f;
   --green: #7ddd9d;
-  --easeOut: cubic-bezier(0.16, 1, 0.3, 1);
-
-  background: var(--bg);
-  color: var(--ink-1);
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
-  font-weight: 300;
-  -webkit-font-smoothing: antialiased;
-  line-height: 1.5;
-  position: relative;
-  min-height: 100vh;
-  padding: 32px 40px 24px;
-  overflow-x: hidden;
+  --accent-ink: #06080d;
+  --hero-top: #0c1119;
+  --hero-bottom: #0a0e16;
+  --hero-glow: rgba(91,233,211,0.12);
+  --scan-line: rgba(255,255,255,0.012);
+  --bar-bg: rgba(255,255,255,0.04);
+  --bar-shine: rgba(255,255,255,0.4);
+  --gridline: rgba(255,255,255,0.10);
+  --gridline-accent: rgba(91,233,211,0.25);
+  --tooltip-bg: rgba(14,19,28,0.96);
+  --menu-bg: rgba(10,14,22,0.98);
+  --ticker-bg: rgba(6,8,13,0.85);
+  --console-bg: rgba(14,19,28,0.96);
+  --surface-soft: rgba(255,255,255,0.02);
+  --surface-muted: rgba(255,255,255,0.015);
+  --shadow-soft: 0 18px 50px -20px rgba(0,0,0,0.55);
+  --shadow-strong: 0 18px 50px -10px rgba(0,0,0,0.7);
 }
 
 .cinematic-admin-report * { box-sizing: border-box; }
@@ -48,7 +110,7 @@
   position: absolute; inset: 0;
   background: repeating-linear-gradient(0deg,
     transparent 0px, transparent 3px,
-    rgba(255,255,255,0.012) 3px, rgba(255,255,255,0.012) 4px);
+    var(--scan-line) 3px, var(--scan-line) 4px);
   mix-blend-mode: overlay;
 }
 .cinematic-admin-report .atmos-particles {
@@ -58,6 +120,127 @@
 .cinematic-admin-report .stage {
   position: relative; z-index: 3;
   max-width: 1280px; margin: 0 auto;
+}
+
+.cinematic-admin-report .report-actions {
+  margin-bottom: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cinematic-admin-report .report-btn {
+  border-radius: 8px;
+  padding: 9px 18px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.2s var(--easeOut), border-color 0.2s var(--easeOut),
+    background 0.2s var(--easeOut), color 0.2s var(--easeOut), box-shadow 0.2s var(--easeOut);
+}
+
+.cinematic-admin-report .report-btn:disabled {
+  cursor: wait;
+}
+
+.cinematic-admin-report .report-btn-secondary {
+  background: var(--surface-soft);
+  border: 1px solid var(--line-2);
+  color: var(--ink-2);
+  box-shadow: var(--shadow-soft);
+}
+
+.cinematic-admin-report .report-btn-secondary:hover {
+  border-color: var(--teal-soft);
+  color: var(--ink-1);
+  transform: translateY(-1px);
+}
+
+.cinematic-admin-report .report-btn-primary {
+  background: linear-gradient(135deg, var(--teal), var(--teal-bright));
+  border: 1px solid var(--teal-soft);
+  color: var(--accent-ink);
+  font-weight: 500;
+  box-shadow: 0 0 20px var(--teal-glow);
+}
+
+.cinematic-admin-report .report-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 0 24px var(--teal-glow);
+}
+
+.cinematic-admin-report .report-btn-primary:disabled,
+.cinematic-admin-report .report-btn-primary.is-loading {
+  background: var(--teal-soft);
+  color: var(--teal);
+  box-shadow: none;
+}
+
+.cinematic-admin-report .pdf-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 280px;
+  background: var(--menu-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  padding: 6px;
+  z-index: 25;
+  box-shadow: var(--shadow-strong);
+}
+
+.cinematic-admin-report .pdf-menu-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: var(--ink-2);
+  padding: 10px 12px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background 0.2s var(--easeOut), color 0.2s var(--easeOut);
+}
+
+.cinematic-admin-report .pdf-menu-item.primary {
+  color: var(--ink-1);
+  letter-spacing: 0.1em;
+}
+
+.cinematic-admin-report .pdf-menu-item:hover {
+  background: var(--teal-soft);
+}
+
+.cinematic-admin-report .pdf-menu-tag {
+  font-size: 9px;
+  color: var(--teal);
+  letter-spacing: 0.14em;
+}
+
+.cinematic-admin-report .pdf-menu-sep {
+  height: 1px;
+  background: var(--line);
+  margin: 4px 4px;
+}
+
+.cinematic-admin-report .pdf-menu-empty {
+  padding: 8px 12px;
+  font-size: 10px;
+  color: var(--ink-3);
+  font-family: 'IBM Plex Mono', monospace;
+  letter-spacing: 0.08em;
 }
 
 /* ── REVEAL primitive ────────────────────────────────────────── */
@@ -71,7 +254,7 @@
 
 /* ── HERO ────────────────────────────────────────────────────── */
 .cinematic-admin-report .hero {
-  background: linear-gradient(180deg, #0c1119 0%, #0a0e16 100%);
+  background: linear-gradient(180deg, var(--hero-top) 0%, var(--hero-bottom) 100%);
   border: 1px solid var(--line);
   border-radius: 18px;
   padding: 40px 44px 36px;
@@ -82,7 +265,7 @@
 .cinematic-admin-report .hero::before {
   content: ''; position: absolute; top: -100px; right: -100px;
   width: 520px; height: 520px;
-  background: radial-gradient(circle, rgba(91,233,211,0.12) 0%, transparent 60%);
+  background: radial-gradient(circle, var(--hero-glow) 0%, transparent 60%);
   pointer-events: none;
   animation: hero-pulse 8s ease-in-out infinite;
 }
@@ -121,7 +304,7 @@
 }
 .cinematic-admin-report .hero-title em {
   color: var(--teal); font-style: normal;
-  background: linear-gradient(90deg, var(--teal) 0%, #b9f5e8 50%, var(--teal) 100%);
+  background: linear-gradient(90deg, var(--teal) 0%, var(--teal-bright) 50%, var(--teal) 100%);
   background-size: 200% 100%;
   -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -162,7 +345,7 @@
 }
 .cinematic-admin-report .hero-bar {
   margin-top: 18px; height: 6px; border-radius: 4px;
-  background: rgba(255,255,255,0.04); overflow: hidden;
+  background: var(--bar-bg); overflow: hidden;
   display: flex; align-items: stretch;
 }
 .cinematic-admin-report .hero-bar > div {
@@ -173,7 +356,7 @@
 }
 .cinematic-admin-report .hero-bar > div::after {
   content: ''; position: absolute; inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  background: linear-gradient(90deg, transparent, var(--bar-shine), transparent);
   transform: translateX(-100%);
   animation: bar-shimmer 3s ease-in-out infinite;
 }
@@ -195,6 +378,9 @@
 .cinematic-admin-report .hero-legend > span { display: flex; align-items: center; gap: 7px; transition: color 0.2s var(--easeOut); }
 .cinematic-admin-report .hero-legend > span:hover { color: var(--ink-1); }
 .cinematic-admin-report .hero-legend .swatch { width: 8px; height: 8px; border-radius: 1px; display: inline-block; transition: box-shadow 0.3s var(--easeOut); }
+.cinematic-admin-report .hero-legend .swatch-strong { background: var(--green); color: var(--green); }
+.cinematic-admin-report .hero-legend .swatch-mod { background: var(--gold); color: var(--gold); }
+.cinematic-admin-report .hero-legend .swatch-dev { background: var(--rust); color: var(--rust); }
 .cinematic-admin-report .hero-legend > span:hover .swatch { box-shadow: 0 0 12px currentColor; }
 .cinematic-admin-report .hero-legend .meta-right { margin-left: auto; }
 
@@ -401,7 +587,7 @@
 .cinematic-admin-report .dim-row:hover .name { color: var(--ink-1); }
 .cinematic-admin-report .dim-row .name .id { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--ink-4); letter-spacing: 0.10em; }
 .cinematic-admin-report .dim-row .bar {
-  height: 5px; background: rgba(255,255,255,0.04); border-radius: 3px;
+  height: 5px; background: var(--bar-bg); border-radius: 3px;
   position: relative; overflow: visible;
 }
 .cinematic-admin-report .dim-row .bar .fill {
@@ -415,8 +601,8 @@
 .cinematic-admin-report .dim-row .bar .gridlines {
   position: absolute; left: 0; top: 0; right: 0; bottom: 0;
   background: linear-gradient(90deg,
-    transparent 0, transparent calc(40% - 1px), rgba(255,255,255,0.10) 40%, rgba(255,255,255,0.10) calc(40% + 1px), transparent calc(40% + 1px),
-    transparent calc(65% - 1px), rgba(91,233,211,0.25) 65%, rgba(91,233,211,0.25) calc(65% + 1px), transparent calc(65% + 1px));
+    transparent 0, transparent calc(40% - 1px), var(--gridline) 40%, var(--gridline) calc(40% + 1px), transparent calc(40% + 1px),
+    transparent calc(65% - 1px), var(--gridline-accent) 65%, var(--gridline-accent) calc(65% + 1px), transparent calc(65% + 1px));
   pointer-events: none;
 }
 .cinematic-admin-report .dim-row .val {
@@ -427,7 +613,7 @@
 /* ── TOOLTIP (shared) ────────────────────────────────────────── */
 .cinematic-admin-report .dim-tooltip {
   position: fixed;
-  background: rgba(14,19,28,0.96); backdrop-filter: blur(8px);
+  background: var(--tooltip-bg); backdrop-filter: blur(8px);
   border: 1px solid var(--line-strong); border-radius: 6px;
   padding: 10px 12px;
   font-family: 'IBM Plex Mono', monospace; font-size: 10px;
@@ -437,7 +623,7 @@
   transition: opacity 0.18s, transform 0.18s;
   z-index: 50;
   min-width: 200px;
-  box-shadow: 0 18px 50px -10px rgba(0,0,0,0.7);
+  box-shadow: var(--shadow-strong);
 }
 .cinematic-admin-report .dim-tooltip.show { opacity: 1; transform: translateY(0); }
 .cinematic-admin-report .dim-tooltip .tt-name {
@@ -480,7 +666,7 @@
 .cinematic-admin-report .sg-card:hover {
   transform: perspective(800px) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)) translateY(-4px);
   border-color: currentColor;
-  box-shadow: 0 12px 36px -12px rgba(0,0,0,0.6), 0 0 0 1px currentColor inset;
+  box-shadow: var(--shadow-soft), 0 0 0 1px currentColor inset;
 }
 .cinematic-admin-report .sg-card:hover::before { opacity: 0.10; }
 .cinematic-admin-report .sg-card .rank { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.18em; color: var(--ink-4); }
@@ -535,7 +721,11 @@
   background: linear-gradient(90deg, transparent, var(--teal), transparent);
   opacity: 0; transition: opacity 0.5s var(--easeOut);
 }
-.cinematic-admin-report .dom-card:hover { transform: perspective(900px) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)) translateY(-3px); border-color: var(--teal-soft); box-shadow: 0 18px 50px -20px rgba(0,0,0,0.7); }
+.cinematic-admin-report .dom-card:hover {
+  transform: perspective(900px) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)) translateY(-3px);
+  border-color: var(--teal-soft);
+  box-shadow: var(--shadow-soft);
+}
 .cinematic-admin-report .dom-card:hover::before, .cinematic-admin-report .dom-card.linked-glow::before { opacity: 0.7; }
 .cinematic-admin-report .dom-card-head { display: flex; align-items: baseline; justify-content: space-between; }
 .cinematic-admin-report .dom-card-head .left { display: flex; flex-direction: column; gap: 4px; }
@@ -543,7 +733,7 @@
 .cinematic-admin-report .dom-card-head .name { font-family: 'Instrument Serif', serif; font-size: 22px; color: var(--ink-1); letter-spacing: -0.2px; }
 .cinematic-admin-report .dom-card-head .right { text-align: right; display: flex; align-items: baseline; gap: 8px; }
 .cinematic-admin-report .dom-card-head .right .v { font-family: 'IBM Plex Mono', monospace; font-size: 38px; color: var(--ink-1); line-height: 1; letter-spacing: -1.5px; font-variant-numeric: tabular-nums; transition: text-shadow 0.4s var(--easeOut); }
-.cinematic-admin-report .dom-card:hover .right .v, .cinematic-admin-report .dom-card.linked-glow .right .v { text-shadow: 0 0 16px rgba(255,255,255,0.4); }
+.cinematic-admin-report .dom-card:hover .right .v, .cinematic-admin-report .dom-card.linked-glow .right .v { text-shadow: 0 0 16px var(--teal-glow); }
 .cinematic-admin-report .dom-card-head .right .band { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.2em; }
 .cinematic-admin-report .band-strong { color: var(--green); }
 .cinematic-admin-report .band-mod    { color: var(--gold); }
@@ -561,11 +751,15 @@
 .cinematic-admin-report .dom-mini-row .name { font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--ink-2); display: flex; align-items: baseline; gap: 8px; transition: color 0.18s var(--easeOut); }
 .cinematic-admin-report .dom-mini-row:hover .name { color: var(--ink-1); }
 .cinematic-admin-report .dom-mini-row .name .id { font-family: 'IBM Plex Mono', monospace; font-size: 8.5px; color: var(--ink-4); letter-spacing: 0.1em; }
-.cinematic-admin-report .dom-mini-row .bar { height: 4px; background: rgba(255,255,255,0.04); border-radius: 2px; position: relative; overflow: hidden; }
+.cinematic-admin-report .dom-mini-row .bar { height: 4px; background: var(--bar-bg); border-radius: 2px; position: relative; overflow: hidden; }
 .cinematic-admin-report .dom-mini-row .bar .fill {
   position: absolute; left: 0; top: 0; height: 100%; border-radius: 2px;
   width: 0; transition: width 1.0s var(--easeOut), filter 0.3s var(--easeOut);
 }
+.cinematic-admin-report .dom-mini-row .bar .fill.strong { background: var(--green); }
+.cinematic-admin-report .dom-mini-row .bar .fill.mod { background: var(--gold); }
+.cinematic-admin-report .dom-mini-row .bar .fill.dev { background: var(--rust); }
+.cinematic-admin-report .dom-mini-row .bar .fill.unknown { background: var(--ink-4); }
 .cinematic-admin-report .dom-mini-row:hover .bar .fill { filter: brightness(1.3); }
 .cinematic-admin-report .dom-mini-row .v { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-1); text-align: right; font-variant-numeric: tabular-nums; }
 .cinematic-admin-report .dom-card-foot {
@@ -629,7 +823,7 @@
 /* ── DISCLAIMERS ─────────────────────────────────────────────── */
 .cinematic-admin-report .disclaimers {
   margin-top: 26px;
-  background: rgba(255,255,255,0.015);
+  background: var(--surface-muted);
   border: 1px solid var(--line); border-radius: 8px;
   padding: 18px 22px;
   display: flex; gap: 18px;
@@ -644,7 +838,7 @@
 /* ── STICKY TICKER ───────────────────────────────────────────── */
 .cinematic-admin-report .ticker {
   position: fixed; top: 0; left: 0; right: 0; height: 36px;
-  background: rgba(6,8,13,0.85); backdrop-filter: blur(12px);
+  background: var(--ticker-bg); backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
   z-index: 30;
   display: flex; align-items: center; padding: 0 24px;
@@ -661,13 +855,13 @@
 @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 .cinematic-admin-report .ticker .progress { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 .cinematic-admin-report .ticker .pbar {
-  width: 200px; height: 2px; background: rgba(255,255,255,0.06); border-radius: 1px;
+  width: 200px; height: 2px; background: var(--line); border-radius: 1px;
   overflow: hidden; position: relative;
 }
 .cinematic-admin-report .ticker .pbar::after {
   content: ''; position: absolute; left: 0; top: 0; bottom: 0;
   width: var(--pct, 0%);
-  background: linear-gradient(90deg, var(--teal), #b9f5e8);
+  background: linear-gradient(90deg, var(--teal), var(--teal-bright));
   transition: width 0.2s linear;
   box-shadow: 0 0 8px var(--teal-glow);
 }
@@ -675,7 +869,7 @@
 /* ── EASTER EGG console ──────────────────────────────────────── */
 .cinematic-admin-report .easter-console {
   position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
-  background: rgba(14,19,28,0.96); backdrop-filter: blur(12px);
+  background: var(--console-bg); backdrop-filter: blur(12px);
   border: 1px solid var(--teal-soft); border-radius: 10px;
   padding: 12px 20px;
   font-family: 'IBM Plex Mono', monospace; font-size: 11px;

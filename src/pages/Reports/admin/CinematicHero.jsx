@@ -101,9 +101,9 @@ export default function CinematicHero({
             <div className="seg-dev"    data-flex={bands.developing || 0} style={{ flex: 0 }} />
           </div>
           <div className="hero-legend">
-            <span><i className="swatch" style={{ background: '#7ddd9d', color: '#7ddd9d' }} />{strongShown} STRONG</span>
-            <span><i className="swatch" style={{ background: '#f4c772', color: '#f4c772' }} />{modShown} MODERATE</span>
-            <span><i className="swatch" style={{ background: '#e07a5f', color: '#e07a5f' }} />{devShown} DEVELOPING</span>
+            <span><i className="swatch swatch-strong" />{strongShown} STRONG</span>
+            <span><i className="swatch swatch-mod" />{modShown} MODERATE</span>
+            <span><i className="swatch swatch-dev" />{devShown} DEVELOPING</span>
             <span className="meta-right">{total} DIMS · WEIGHTED</span>
           </div>
         </div>

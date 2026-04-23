@@ -150,21 +150,11 @@ export default function CinematicAdminReport({ report }) {
       />
 
       <div className="stage">
-        <div style={{ marginBottom: 28, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        <div className="report-actions">
           <button
             type="button"
             onClick={() => navigate('/reports')}
-            style={{
-              background: 'transparent',
-              border: '1px solid rgba(255,255,255,0.10)',
-              color: '#cfd4dc',
-              padding: '8px 14px',
-              borderRadius: 6,
-              fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: 11,
-              letterSpacing: '0.12em',
-              cursor: 'pointer',
-            }}
+            className="report-btn report-btn-secondary"
           >
             ← ALL REPORTS
           </button>
@@ -174,63 +164,25 @@ export default function CinematicAdminReport({ report }) {
               type="button"
               disabled={pdfLoading || !report?.id}
               onClick={() => setPdfMenuOpen((v) => !v)}
-              style={{
-                background: pdfLoading ? 'rgba(91,233,211,0.10)' : 'linear-gradient(135deg, #5be9d3, #3ac4b0)',
-                border: '1px solid rgba(91,233,211,0.4)',
-                color: pdfLoading ? '#5be9d3' : '#06080d',
-                padding: '9px 18px',
-                borderRadius: 6,
-                fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 11,
-                letterSpacing: '0.12em',
-                fontWeight: 500,
-                cursor: pdfLoading ? 'wait' : 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                boxShadow: pdfLoading ? 'none' : '0 0 20px rgba(91,233,211,0.3)',
-                transition: 'all 0.2s ease',
-              }}
+              className={'report-btn report-btn-primary' + (pdfLoading ? ' is-loading' : '')}
             >
               {pdfLoading ? 'PREPARING…' : '↓ DOWNLOAD PDF'}
-              <span style={{ fontSize: 9, opacity: 0.7 }}>{pdfMenuOpen ? '▲' : '▼'}</span>
+              <span className="pdf-menu-tag" style={{ opacity: 0.7 }}>{pdfMenuOpen ? '▲' : '▼'}</span>
             </button>
 
             {pdfMenuOpen && !pdfLoading && (
-              <div
-                style={{
-                  position: 'absolute',
-                  top: 'calc(100% + 6px)',
-                  right: 0,
-                  minWidth: 280,
-                  background: 'rgba(10,14,22,0.98)',
-                  backdropFilter: 'blur(12px)',
-                  border: '1px solid rgba(255,255,255,0.10)',
-                  borderRadius: 8,
-                  padding: 6,
-                  zIndex: 25,
-                  boxShadow: '0 18px 50px -10px rgba(0,0,0,0.7)',
-                }}
-              >
+              <div className="pdf-menu">
                 <button
                   type="button"
                   onClick={() => downloadPdf(null)}
-                  style={{
-                    width: '100%', textAlign: 'left', background: 'transparent',
-                    border: 'none', color: '#f4f6fa', padding: '10px 12px',
-                    fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, letterSpacing: '0.1em',
-                    borderRadius: 4, cursor: 'pointer', display: 'flex',
-                    justifyContent: 'space-between', alignItems: 'center',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(91,233,211,0.08)')}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                  className="pdf-menu-item primary"
                 >
                   <span>FULL REPORT</span>
-                  <span style={{ fontSize: 9, color: '#5be9d3', letterSpacing: '0.14em' }}>ALL DOMAINS</span>
+                  <span className="pdf-menu-tag">ALL DOMAINS</span>
                 </button>
 
                 {pdfDomains.length > 0 && (
-                  <div style={{ height: 1, background: 'rgba(255,255,255,0.06)', margin: '4px 4px' }} />
+                  <div className="pdf-menu-sep" />
                 )}
 
                 {pdfDomains.map((d) => (
@@ -238,23 +190,15 @@ export default function CinematicAdminReport({ report }) {
                     key={d.id}
                     type="button"
                     onClick={() => downloadPdf(d.id)}
-                    style={{
-                      width: '100%', textAlign: 'left', background: 'transparent',
-                      border: 'none', color: '#cfd4dc', padding: '10px 12px',
-                      fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, letterSpacing: '0.08em',
-                      borderRadius: 4, cursor: 'pointer', display: 'flex',
-                      justifyContent: 'space-between', alignItems: 'center',
-                    }}
-                    onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(91,233,211,0.08)')}
-                    onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                    className="pdf-menu-item"
                   >
                     <span>{d.label}</span>
-                    <span style={{ fontSize: 9, color: '#5be9d3', letterSpacing: '0.14em' }}>{d.id}</span>
+                    <span className="pdf-menu-tag">{d.id}</span>
                   </button>
                 ))}
 
                 {pdfDomains.length === 0 && (
-                  <div style={{ padding: '8px 12px', fontSize: 10, color: '#8b94a3', fontFamily: "'IBM Plex Mono', monospace", letterSpacing: '0.08em' }}>
+                  <div className="pdf-menu-empty">
                     NO PER-DOMAIN OPTIONS AVAILABLE
                   </div>
                 )}

@@ -4,8 +4,8 @@ import { groupByDomain, bandClass, bandLabel, useCountUp, useReveal, prefersRedu
 
 function MiniRow({ dim, idx, revealed }) {
   const v = useCountUp(dim.standardized_score, { trigger: revealed, duration: 1000 + idx * 60 });
-  const colorMap = { strong: '#7ddd9d', mod: '#f4c772', dev: '#e07a5f', unknown: '#5a6271' };
   const ref = useRef(null);
+  const band = bandClass(dim.standardized_score);
   useEffect(() => {
     if (!revealed) return;
     const fill = ref.current;
@@ -21,7 +21,7 @@ function MiniRow({ dim, idx, revealed }) {
         {dimName(dim)}
       </span>
       <span className="bar">
-        <span ref={ref} className="fill" style={{ background: colorMap[bandClass(dim.standardized_score)] }} />
+        <span ref={ref} className={'fill ' + band} />
       </span>
       <span className="v">{v}</span>
     </div>
