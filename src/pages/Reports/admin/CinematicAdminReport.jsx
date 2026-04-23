@@ -35,6 +35,8 @@ export default function CinematicAdminReport({ report }) {
   const [linkedDomain, setLinkedDomain] = useState(null);
   const [easterMsg, setEasterMsg] = useState(null);
   const [pdfLoading, setPdfLoading] = useState(false);
+  const [pdfMenuOpen, setPdfMenuOpen] = useState(false);
+  const [pdfDomains, setPdfDomains] = useState([]);
   const easterTimerRef = useRef(null);
 
   const visibleDims = useMemo(() => getVisibleDims(report?.layer_b?.dimensions), [report]);
@@ -65,6 +67,47 @@ export default function CinematicAdminReport({ report }) {
     document.addEventListener('mousemove', onMove);
     return () => document.removeEventListener('mousemove', onMove);
   }, []);
+
+  // Load per-domain PDF options once the report is available
+  useEffect(() => {
+    if (!report?.id) return;
+    api.get(`/reports/${report.id}/pdf/domains`)
+      .then((r) => setPdfDomains(r.data?.domains || []))
+      .catch(() => setPdfDomains([]));
+  }, [report?.id]);
+
+  // Close the PDF menu on outside click
+  useEffect(() => {
+    if (!pdfMenuOpen) return;
+    const onClick = (e) => {
+      if (!e.target.closest('.pdf-menu-wrapper')) setPdfMenuOpen(false);
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, [pdfMenuOpen]);
+
+  async function downloadPdf(domainId = null) {
+    if (!report?.id) return;
+    setPdfLoading(true);
+    setPdfMenuOpen(false);
+    try {
+      const qs = domainId ? `?domain=${encodeURIComponent(domainId)}` : '';
+      const resp = await api.get(`/reports/${report.id}/pdf${qs}`, { responseType: 'blob' });
+      const url = window.URL.createObjectURL(new Blob([resp.data], { type: 'application/pdf' }));
+      const a = document.createElement('a');
+      a.href = url;
+      const suffix = domainId ? `-${domainId.toLowerCase()}` : '';
+      a.download = `nexus-report-admin${suffix}-${(sessionId || 'session').slice(0, 8)}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      alert('PDF download failed: ' + (err.response?.data?.detail || err.message));
+    } finally {
+      setPdfLoading(false);
+    }
+  }
 
   // Easter egg
   useEffect(() => {
@@ -124,48 +167,98 @@ export default function CinematicAdminReport({ report }) {
             ← ALL REPORTS
           </button>
 
-          <button
-            type="button"
-            disabled={pdfLoading || !report?.id}
-            onClick={async () => {
-              if (!report?.id) return;
-              setPdfLoading(true);
-              try {
-                const resp = await api.get(`/reports/${report.id}/pdf`, { responseType: 'blob' });
-                const url = window.URL.createObjectURL(new Blob([resp.data], { type: 'application/pdf' }));
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `nexus-report-admin-${(sessionId || 'session').slice(0, 8)}.pdf`;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                window.URL.revokeObjectURL(url);
-              } catch (err) {
-                alert('PDF download failed: ' + (err.response?.data?.detail || err.message));
-              } finally {
-                setPdfLoading(false);
-              }
-            }}
-            style={{
-              background: pdfLoading ? 'rgba(91,233,211,0.10)' : 'linear-gradient(135deg, #5be9d3, #3ac4b0)',
-              border: '1px solid rgba(91,233,211,0.4)',
-              color: pdfLoading ? '#5be9d3' : '#06080d',
-              padding: '9px 18px',
-              borderRadius: 6,
-              fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: 11,
-              letterSpacing: '0.12em',
-              fontWeight: 500,
-              cursor: pdfLoading ? 'wait' : 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              boxShadow: pdfLoading ? 'none' : '0 0 20px rgba(91,233,211,0.3)',
-              transition: 'all 0.2s ease',
-            }}
-          >
-            {pdfLoading ? 'PREPARING…' : '↓ DOWNLOAD PDF'}
-          </button>
+          <div className="pdf-menu-wrapper" style={{ position: 'relative' }}>
+            <button
+              type="button"
+              disabled={pdfLoading || !report?.id}
+              onClick={() => setPdfMenuOpen((v) => !v)}
+              style={{
+                background: pdfLoading ? 'rgba(91,233,211,0.10)' : 'linear-gradient(135deg, #5be9d3, #3ac4b0)',
+                border: '1px solid rgba(91,233,211,0.4)',
+                color: pdfLoading ? '#5be9d3' : '#06080d',
+                padding: '9px 18px',
+                borderRadius: 6,
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: 11,
+                letterSpacing: '0.12em',
+                fontWeight: 500,
+                cursor: pdfLoading ? 'wait' : 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                boxShadow: pdfLoading ? 'none' : '0 0 20px rgba(91,233,211,0.3)',
+                transition: 'all 0.2s ease',
+              }}
+            >
+              {pdfLoading ? 'PREPARING…' : '↓ DOWNLOAD PDF'}
+              <span style={{ fontSize: 9, opacity: 0.7 }}>{pdfMenuOpen ? '▲' : '▼'}</span>
+            </button>
+
+            {pdfMenuOpen && !pdfLoading && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 'calc(100% + 6px)',
+                  right: 0,
+                  minWidth: 280,
+                  background: 'rgba(10,14,22,0.98)',
+                  backdropFilter: 'blur(12px)',
+                  border: '1px solid rgba(255,255,255,0.10)',
+                  borderRadius: 8,
+                  padding: 6,
+                  zIndex: 25,
+                  boxShadow: '0 18px 50px -10px rgba(0,0,0,0.7)',
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => downloadPdf(null)}
+                  style={{
+                    width: '100%', textAlign: 'left', background: 'transparent',
+                    border: 'none', color: '#f4f6fa', padding: '10px 12px',
+                    fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, letterSpacing: '0.1em',
+                    borderRadius: 4, cursor: 'pointer', display: 'flex',
+                    justifyContent: 'space-between', alignItems: 'center',
+                  }}
+                  onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(91,233,211,0.08)')}
+                  onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                >
+                  <span>FULL REPORT</span>
+                  <span style={{ fontSize: 9, color: '#5be9d3', letterSpacing: '0.14em' }}>ALL DOMAINS</span>
+                </button>
+
+                {pdfDomains.length > 0 && (
+                  <div style={{ height: 1, background: 'rgba(255,255,255,0.06)', margin: '4px 4px' }} />
+                )}
+
+                {pdfDomains.map((d) => (
+                  <button
+                    key={d.id}
+                    type="button"
+                    onClick={() => downloadPdf(d.id)}
+                    style={{
+                      width: '100%', textAlign: 'left', background: 'transparent',
+                      border: 'none', color: '#cfd4dc', padding: '10px 12px',
+                      fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, letterSpacing: '0.08em',
+                      borderRadius: 4, cursor: 'pointer', display: 'flex',
+                      justifyContent: 'space-between', alignItems: 'center',
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(91,233,211,0.08)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                  >
+                    <span>{d.label}</span>
+                    <span style={{ fontSize: 9, color: '#5be9d3', letterSpacing: '0.14em' }}>{d.id}</span>
+                  </button>
+                ))}
+
+                {pdfDomains.length === 0 && (
+                  <div style={{ padding: '8px 12px', fontSize: 10, color: '#8b94a3', fontFamily: "'IBM Plex Mono', monospace", letterSpacing: '0.08em' }}>
+                    NO PER-DOMAIN OPTIONS AVAILABLE
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
         <CinematicHero
