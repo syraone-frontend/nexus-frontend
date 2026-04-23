@@ -226,16 +226,32 @@ export function prefersReducedMotion() {
 
 // ── Hooks ──────────────────────────────────────────────────────
 
-/** Fire `cb()` once when `ref.current` enters the viewport (threshold default 0.18). */
-export function useReveal(ref, cb, { threshold = 0.18, once = true } = {}) {
+/** Fire `cb()` once when `ref.current` enters the viewport (threshold default 0.18).
+ *  Includes a small fallback timeout so sections never stay invisible if
+ *  the observer misses during route transitions, restored scroll positions,
+ *  or browser quirks. */
+export function useReveal(ref, cb, { threshold = 0.18, once = true, fallbackMs = 250 } = {}) {
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
+    let revealed = false;
+
+    const reveal = (target = node) => {
+      if (once && revealed) return;
+      revealed = true;
+      cb(target);
+    };
+
+    if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
+      reveal();
+      return;
+    }
+
     const obs = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
           if (e.isIntersecting) {
-            cb(e.target);
+            reveal(e.target);
             if (once) obs.unobserve(e.target);
           }
         });
@@ -243,8 +259,17 @@ export function useReveal(ref, cb, { threshold = 0.18, once = true } = {}) {
       { threshold }
     );
     obs.observe(node);
-    return () => obs.disconnect();
-  }, [ref, cb, threshold, once]);
+
+    const timer = window.setTimeout(() => {
+      reveal();
+      if (once) obs.unobserve(node);
+    }, fallbackMs);
+
+    return () => {
+      window.clearTimeout(timer);
+      obs.disconnect();
+    };
+  }, [ref, cb, threshold, once, fallbackMs]);
 }
 
 /** Animated count-up. Returns the current displayed value. */
