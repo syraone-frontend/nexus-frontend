@@ -1,0 +1,604 @@
+/* admin/cinematic.css — scoped theme for the cinematic admin report */
+
+.cinematic-admin-report {
+  --bg: #06080d;
+  --panel: #0a0e16;
+  --panel-2: #0e131c;
+  --panel-3: #11161f;
+  --line: rgba(255,255,255,0.06);
+  --line-2: rgba(255,255,255,0.10);
+  --line-strong: rgba(255,255,255,0.18);
+  --ink-1: #f4f6fa;
+  --ink-2: #cfd4dc;
+  --ink-3: #8b94a3;
+  --ink-4: #5a6271;
+  --teal: #5be9d3;
+  --teal-soft: rgba(91,233,211,0.12);
+  --teal-glow: rgba(91,233,211,0.35);
+  --gold: #f4c772;
+  --rust: #e07a5f;
+  --green: #7ddd9d;
+  --easeOut: cubic-bezier(0.16, 1, 0.3, 1);
+
+  background: var(--bg);
+  color: var(--ink-1);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+  position: relative;
+  min-height: 100vh;
+  padding: 32px 40px 96px;
+  overflow-x: hidden;
+}
+
+.cinematic-admin-report * { box-sizing: border-box; }
+
+/* ── ATMOSPHERE: cursor-tracked gradient + scan + particles ─── */
+.cinematic-admin-report .atmos {
+  position: fixed; inset: 0; pointer-events: none; z-index: 1;
+}
+.cinematic-admin-report .atmos-gradient {
+  position: absolute; inset: 0;
+  background: radial-gradient(700px circle at var(--mx, 50%) var(--my, 30%),
+    rgba(91,233,211,0.07), transparent 50%);
+  transition: background 0.4s var(--easeOut);
+}
+.cinematic-admin-report .atmos-scan {
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg,
+    transparent 0px, transparent 3px,
+    rgba(255,255,255,0.012) 3px, rgba(255,255,255,0.012) 4px);
+  mix-blend-mode: overlay;
+}
+.cinematic-admin-report .atmos-particles {
+  position: absolute; inset: 0; opacity: 0.5;
+}
+
+.cinematic-admin-report .stage {
+  position: relative; z-index: 3;
+  max-width: 1280px; margin: 0 auto;
+}
+
+/* ── REVEAL primitive ────────────────────────────────────────── */
+.cinematic-admin-report [data-anim] {
+  opacity: 0; transform: translateY(16px);
+  transition: opacity 900ms var(--easeOut), transform 900ms var(--easeOut);
+}
+.cinematic-admin-report [data-anim].in {
+  opacity: 1; transform: translateY(0);
+}
+
+/* ── HERO ────────────────────────────────────────────────────── */
+.cinematic-admin-report .hero {
+  background: linear-gradient(180deg, #0c1119 0%, #0a0e16 100%);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 40px 44px 36px;
+  margin-bottom: 64px;
+  position: relative; overflow: hidden;
+  perspective: 1000px;
+}
+.cinematic-admin-report .hero::before {
+  content: ''; position: absolute; top: -100px; right: -100px;
+  width: 520px; height: 520px;
+  background: radial-gradient(circle, rgba(91,233,211,0.12) 0%, transparent 60%);
+  pointer-events: none;
+  animation: hero-pulse 8s ease-in-out infinite;
+}
+@keyframes hero-pulse {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50%       { opacity: 1; transform: scale(1.05); }
+}
+.cinematic-admin-report .hero::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--teal), transparent);
+  opacity: 0.4;
+  animation: scan-glide 6s ease-in-out infinite;
+}
+@keyframes scan-glide {
+  0%, 100% { opacity: 0.4; left: -20%; right: 80%; }
+  50%      { opacity: 0.9; left: 80%; right: -20%; }
+}
+.cinematic-admin-report .hero-top {
+  display: flex; justify-content: space-between; align-items: baseline;
+  border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 28px;
+}
+.cinematic-admin-report .eyebrow {
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.22em;
+  color: var(--teal);
+}
+.cinematic-admin-report .eyebrow .dot { color: var(--ink-3); margin: 0 8px; }
+.cinematic-admin-report .hero-id {
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink-3);
+  letter-spacing: 0.12em;
+}
+.cinematic-admin-report .hero-title {
+  font-family: 'Instrument Serif', serif; font-size: 64px; line-height: 1.0;
+  letter-spacing: -1.2px; margin-bottom: 32px; font-weight: 400;
+  transition: transform 0.6s var(--easeOut);
+  will-change: transform;
+}
+.cinematic-admin-report .hero-title em {
+  color: var(--teal); font-style: normal;
+  background: linear-gradient(90deg, var(--teal) 0%, #b9f5e8 50%, var(--teal) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+.cinematic-admin-report .hero-grid {
+  display: grid; grid-template-columns: 1.5fr 1fr; gap: 56px; align-items: start;
+}
+.cinematic-admin-report .hero-score {
+  display: flex; align-items: baseline; gap: 14px;
+  border-bottom: 1px solid var(--teal-soft); padding-bottom: 12px;
+  transition: transform 0.6s var(--easeOut);
+  will-change: transform;
+}
+.cinematic-admin-report .hero-num {
+  font-family: 'IBM Plex Mono', monospace; font-size: 132px; font-weight: 200;
+  color: var(--ink-1); line-height: 0.85; letter-spacing: -5px;
+  font-variant-numeric: tabular-nums;
+  transition: text-shadow 0.6s var(--easeOut);
+}
+.cinematic-admin-report .hero-num.glitch { animation: glitch 0.32s steps(2); }
+@keyframes glitch {
+  0%   { transform: translate(0,0); text-shadow: 0 0 0 transparent; }
+  25%  { transform: translate(-2px,0); text-shadow: 2px 0 var(--rust), -2px 0 var(--teal); }
+  50%  { transform: translate(2px,-1px); text-shadow: -2px 0 var(--rust), 2px 0 var(--teal); }
+  75%  { transform: translate(-1px,1px); text-shadow: 1px 0 var(--gold); }
+  100% { transform: translate(0,0); text-shadow: 0 0 32px var(--teal-glow); }
+}
+.cinematic-admin-report .hero-score:hover .hero-num { text-shadow: 0 0 32px var(--teal-glow); }
+.cinematic-admin-report .hero-score-lab {
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-3);
+  letter-spacing: 0.18em; padding-bottom: 8px;
+}
+.cinematic-admin-report .hero-score-lab .strong-tag {
+  color: var(--green); display: block; margin-top: 4px; font-size: 12px;
+}
+.cinematic-admin-report .hero-bar {
+  margin-top: 18px; height: 6px; border-radius: 4px;
+  background: rgba(255,255,255,0.04); overflow: hidden;
+  display: flex; align-items: stretch;
+}
+.cinematic-admin-report .hero-bar > div {
+  transition: flex 1.2s var(--easeOut), filter 0.3s var(--easeOut), opacity 0.3s var(--easeOut);
+  opacity: 0.85;
+  flex: 0;
+  position: relative; overflow: hidden;
+}
+.cinematic-admin-report .hero-bar > div::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  transform: translateX(-100%);
+  animation: bar-shimmer 3s ease-in-out infinite;
+}
+@keyframes bar-shimmer {
+  0%, 100% { transform: translateX(-100%); }
+  50%      { transform: translateX(100%); }
+}
+.cinematic-admin-report .hero-bar:hover > div { opacity: 0.55; }
+.cinematic-admin-report .hero-bar > div:hover { opacity: 1; filter: brightness(1.4); }
+.cinematic-admin-report .seg-strong { background: var(--green); }
+.cinematic-admin-report .seg-mod    { background: var(--gold); }
+.cinematic-admin-report .seg-dev    { background: var(--rust); }
+
+.cinematic-admin-report .hero-legend {
+  display: flex; gap: 22px; margin-top: 12px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink-3);
+  letter-spacing: 0.10em; align-items: center;
+}
+.cinematic-admin-report .hero-legend > span { display: flex; align-items: center; gap: 7px; transition: color 0.2s var(--easeOut); }
+.cinematic-admin-report .hero-legend > span:hover { color: var(--ink-1); }
+.cinematic-admin-report .hero-legend .swatch { width: 8px; height: 8px; border-radius: 1px; display: inline-block; transition: box-shadow 0.3s var(--easeOut); }
+.cinematic-admin-report .hero-legend > span:hover .swatch { box-shadow: 0 0 12px currentColor; }
+.cinematic-admin-report .hero-legend .meta-right { margin-left: auto; }
+
+.cinematic-admin-report .hero-meta { display: flex; flex-direction: column; }
+.cinematic-admin-report .hero-meta .row {
+  display: flex; justify-content: space-between;
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+  color: var(--ink-3); letter-spacing: 0.05em;
+  border-bottom: 1px dotted var(--line-2); padding: 11px 4px;
+  transition: background 0.25s var(--easeOut), padding-left 0.25s var(--easeOut);
+  position: relative;
+}
+.cinematic-admin-report .hero-meta .row::before {
+  content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%) scaleY(0);
+  width: 2px; height: 60%; background: var(--teal);
+  transition: transform 0.25s var(--easeOut);
+}
+.cinematic-admin-report .hero-meta .row:hover { background: rgba(91,233,211,0.04); padding-left: 14px; }
+.cinematic-admin-report .hero-meta .row:hover::before { transform: translateY(-50%) scaleY(1); }
+.cinematic-admin-report .hero-meta .row strong { color: var(--ink-1); font-weight: 400; }
+.cinematic-admin-report .hero-meta .row.status strong { color: var(--teal); }
+
+/* ── LAYOUT + NAV RAIL ───────────────────────────────────────── */
+.cinematic-admin-report .layout {
+  display: grid; grid-template-columns: 200px 1fr; gap: 56px; align-items: start;
+}
+.cinematic-admin-report .nav-rail {
+  position: sticky; top: 60px;
+  border-left: 1px solid var(--line); padding-left: 24px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.cinematic-admin-report .nav-rail a {
+  text-decoration: none; color: var(--ink-3);
+  font-family: 'IBM Plex Mono', monospace; font-size: 10.5px;
+  letter-spacing: 0.16em; padding: 6px 0;
+  display: flex; align-items: baseline; gap: 10px;
+  transition: color 0.18s var(--easeOut), padding-left 0.18s var(--easeOut);
+  position: relative;
+}
+.cinematic-admin-report .nav-rail a .num { font-size: 9px; color: var(--ink-4); width: 22px; transition: color 0.18s var(--easeOut); }
+.cinematic-admin-report .nav-rail a::before {
+  content: ''; position: absolute; left: -25px; top: 50%; transform: translateY(-50%);
+  width: 1px; height: 0; background: var(--teal);
+  box-shadow: 0 0 12px var(--teal-glow);
+  transition: height 0.32s var(--easeOut);
+}
+.cinematic-admin-report .nav-rail a.active { color: var(--teal); padding-left: 4px; }
+.cinematic-admin-report .nav-rail a.active .num { color: var(--teal); }
+.cinematic-admin-report .nav-rail a.active::before { height: 24px; }
+.cinematic-admin-report .nav-rail a:hover { color: var(--ink-1); padding-left: 4px; }
+
+.cinematic-admin-report .main { display: flex; flex-direction: column; gap: 96px; }
+
+.cinematic-admin-report .section-head { margin-bottom: 36px; }
+.cinematic-admin-report .section-num {
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.22em;
+  color: var(--teal); margin-bottom: 12px; display: flex; align-items: center; gap: 12px;
+}
+.cinematic-admin-report .section-num::before {
+  content: ''; width: 24px; height: 1px; background: var(--teal);
+  transition: width 0.6s var(--easeOut);
+}
+.cinematic-admin-report [data-anim].in .section-num::before { width: 64px; }
+.cinematic-admin-report .section-title {
+  font-family: 'Instrument Serif', serif; font-size: 44px; line-height: 1.05;
+  letter-spacing: -0.6px; margin-bottom: 12px; font-weight: 400;
+}
+.cinematic-admin-report .section-blurb { color: var(--ink-3); font-size: 14px; max-width: 640px; line-height: 1.6; }
+
+/* ── SUMMARY (placeholder text-only section) ─────────────────── */
+.cinematic-admin-report .summary-card {
+  background: var(--panel); border: 1px solid var(--line);
+  border-left: 2px solid var(--teal); border-radius: 6px;
+  padding: 32px 36px;
+  transition: border-left-width 0.4s var(--easeOut), padding-left 0.4s var(--easeOut),
+    box-shadow 0.4s var(--easeOut);
+}
+.cinematic-admin-report .summary-card:hover {
+  border-left-width: 4px; padding-left: 38px;
+  box-shadow: -8px 0 32px rgba(91,233,211,0.10);
+}
+.cinematic-admin-report .summary-card .quote-tag {
+  font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.25em;
+  color: var(--teal); margin-bottom: 14px;
+}
+.cinematic-admin-report .summary-card .quote {
+  font-family: 'Instrument Serif', serif; font-size: 26px; line-height: 1.4;
+  color: var(--ink-1); font-weight: 400; letter-spacing: -0.2px;
+}
+.cinematic-admin-report .summary-card .quote em {
+  color: var(--teal); font-style: italic;
+  transition: text-shadow 0.4s var(--easeOut);
+}
+.cinematic-admin-report .summary-card:hover .quote em { text-shadow: 0 0 12px var(--teal-glow); }
+
+/* ── DIM CHART ───────────────────────────────────────────────── */
+.cinematic-admin-report .dim-chart {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  padding: 30px 34px; transition: border-color 0.4s var(--easeOut); position: relative;
+}
+.cinematic-admin-report .dim-chart:hover { border-color: var(--line-2); }
+.cinematic-admin-report .dim-domain-block { margin-bottom: 30px; transition: opacity 0.3s var(--easeOut); }
+.cinematic-admin-report .dim-domain-block:last-child { margin-bottom: 0; }
+.cinematic-admin-report .dim-chart.has-hover .dim-domain-block:not(.is-hover) { opacity: 0.35; }
+.cinematic-admin-report .dim-domain-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 16px;
+}
+.cinematic-admin-report .dim-domain-head .dh-left { display: flex; align-items: baseline; gap: 12px; }
+.cinematic-admin-report .dim-domain-head .dh-id { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.18em; color: var(--teal); min-width: 28px; }
+.cinematic-admin-report .dim-domain-head .dh-name { font-family: 'Instrument Serif', serif; font-size: 19px; color: var(--ink-1); }
+.cinematic-admin-report .dim-domain-head .dh-mean { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-3); letter-spacing: 0.10em; }
+.cinematic-admin-report .dim-domain-head .dh-mean strong { color: var(--ink-1); margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+.cinematic-admin-report .dim-row {
+  display: grid; grid-template-columns: 200px 1fr 50px; gap: 16px;
+  align-items: center; padding: 6px 8px;
+  border-radius: 4px;
+  transition: background 0.2s var(--easeOut);
+}
+.cinematic-admin-report .dim-row:hover { background: rgba(91,233,211,0.06); }
+.cinematic-admin-report .dim-row .name {
+  font-family: 'IBM Plex Sans', sans-serif; font-size: 12.5px;
+  color: var(--ink-2); display: flex; align-items: baseline; gap: 8px;
+  transition: color 0.18s var(--easeOut);
+}
+.cinematic-admin-report .dim-row:hover .name { color: var(--ink-1); }
+.cinematic-admin-report .dim-row .name .id { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--ink-4); letter-spacing: 0.10em; }
+.cinematic-admin-report .dim-row .bar {
+  height: 5px; background: rgba(255,255,255,0.04); border-radius: 3px;
+  position: relative; overflow: visible;
+}
+.cinematic-admin-report .dim-row .bar .fill {
+  position: absolute; left: 0; top: 0; height: 100%; border-radius: 3px;
+  width: 0; transition: width 1.2s var(--easeOut), box-shadow 0.3s var(--easeOut);
+}
+.cinematic-admin-report .dim-row:hover .bar .fill { box-shadow: 0 0 14px currentColor; }
+.cinematic-admin-report .dim-row .bar .fill.strong { background: var(--green); color: var(--green); }
+.cinematic-admin-report .dim-row .bar .fill.mod    { background: var(--gold); color: var(--gold); }
+.cinematic-admin-report .dim-row .bar .fill.dev    { background: var(--rust); color: var(--rust); }
+.cinematic-admin-report .dim-row .bar .gridlines {
+  position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+  background: linear-gradient(90deg,
+    transparent 0, transparent calc(40% - 1px), rgba(255,255,255,0.10) 40%, rgba(255,255,255,0.10) calc(40% + 1px), transparent calc(40% + 1px),
+    transparent calc(65% - 1px), rgba(91,233,211,0.25) 65%, rgba(91,233,211,0.25) calc(65% + 1px), transparent calc(65% + 1px));
+  pointer-events: none;
+}
+.cinematic-admin-report .dim-row .val {
+  font-family: 'IBM Plex Mono', monospace; font-size: 12px; text-align: right;
+  color: var(--ink-1); font-variant-numeric: tabular-nums;
+}
+
+/* ── TOOLTIP (shared) ────────────────────────────────────────── */
+.cinematic-admin-report .dim-tooltip {
+  position: fixed;
+  background: rgba(14,19,28,0.96); backdrop-filter: blur(8px);
+  border: 1px solid var(--line-strong); border-radius: 6px;
+  padding: 10px 12px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+  color: var(--ink-2); letter-spacing: 0.05em;
+  pointer-events: none;
+  opacity: 0; transform: translateY(4px);
+  transition: opacity 0.18s, transform 0.18s;
+  z-index: 50;
+  min-width: 200px;
+  box-shadow: 0 18px 50px -10px rgba(0,0,0,0.7);
+}
+.cinematic-admin-report .dim-tooltip.show { opacity: 1; transform: translateY(0); }
+.cinematic-admin-report .dim-tooltip .tt-name {
+  color: var(--ink-1); font-family: 'IBM Plex Sans', sans-serif; font-weight: 500;
+  margin-bottom: 6px; font-size: 12px; letter-spacing: 0;
+}
+.cinematic-admin-report .dim-tooltip .tt-row {
+  display: flex; justify-content: space-between; padding: 3px 0;
+  border-top: 1px dotted var(--line);
+}
+.cinematic-admin-report .dim-tooltip .tt-row span:last-child { color: var(--ink-1); }
+
+/* ── SG cards (Strengths / Growth) ──────────────────────────── */
+.cinematic-admin-report .sg-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px;
+}
+.cinematic-admin-report .sg-card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  padding: 20px 18px; display: flex; flex-direction: column; gap: 10px;
+  min-height: 160px;
+  transition: transform 0.4s var(--easeOut), border-color 0.4s var(--easeOut),
+              box-shadow 0.4s var(--easeOut);
+  position: relative; overflow: hidden;
+  will-change: transform;
+}
+.cinematic-admin-report .sg-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at var(--tx, 50%) var(--ty, 0%), currentColor 0%, transparent 60%);
+  opacity: 0; transition: opacity 0.4s var(--easeOut);
+  pointer-events: none;
+}
+.cinematic-admin-report .sg-card:hover {
+  transform: perspective(800px) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)) translateY(-4px);
+  border-color: currentColor;
+  box-shadow: 0 12px 36px -12px rgba(0,0,0,0.6), 0 0 0 1px currentColor inset;
+}
+.cinematic-admin-report .sg-card:hover::before { opacity: 0.10; }
+.cinematic-admin-report .sg-card .rank { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.18em; color: var(--ink-4); }
+.cinematic-admin-report .sg-card .score {
+  font-family: 'IBM Plex Mono', monospace; font-size: 32px; font-weight: 300;
+  line-height: 1; letter-spacing: -1px;
+  font-variant-numeric: tabular-nums; transition: transform 0.4s var(--easeOut);
+  transform-origin: left; color: currentColor;
+}
+.cinematic-admin-report .sg-card:hover .score { transform: scale(1.10); }
+.cinematic-admin-report .sg-card.strong { color: var(--green); }
+.cinematic-admin-report .sg-card.dev    { color: var(--rust); }
+.cinematic-admin-report .sg-card.mod    { color: var(--gold); }
+.cinematic-admin-report .sg-card .name { font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; color: var(--ink-1); margin-top: auto; line-height: 1.3; }
+.cinematic-admin-report .sg-card .id { font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--ink-4); letter-spacing: 0.12em; }
+
+.cinematic-admin-report .ripple {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  transform: scale(0); opacity: 0.4;
+  animation: ripple 0.7s var(--easeOut) forwards;
+}
+@keyframes ripple { to { transform: scale(3); opacity: 0; } }
+
+/* ── DOMAIN cards ────────────────────────────────────────────── */
+.cinematic-admin-report .dom-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px;
+}
+.cinematic-admin-report .dom-card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  padding: 26px 28px; display: flex; flex-direction: column; gap: 18px;
+  transition: transform 0.5s var(--easeOut), border-color 0.5s var(--easeOut),
+              box-shadow 0.5s var(--easeOut);
+  position: relative; overflow: hidden;
+  will-change: transform;
+}
+.cinematic-admin-report .dom-card.linked-glow {
+  border-color: var(--teal);
+  box-shadow: 0 0 24px var(--teal-glow), 0 0 0 1px var(--teal-soft) inset;
+  transform: translateY(-3px);
+}
+.cinematic-admin-report .dom-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--teal), transparent);
+  opacity: 0; transition: opacity 0.5s var(--easeOut);
+}
+.cinematic-admin-report .dom-card:hover { transform: perspective(900px) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)) translateY(-3px); border-color: var(--teal-soft); box-shadow: 0 18px 50px -20px rgba(0,0,0,0.7); }
+.cinematic-admin-report .dom-card:hover::before, .cinematic-admin-report .dom-card.linked-glow::before { opacity: 0.7; }
+.cinematic-admin-report .dom-card-head { display: flex; align-items: baseline; justify-content: space-between; }
+.cinematic-admin-report .dom-card-head .left { display: flex; flex-direction: column; gap: 4px; }
+.cinematic-admin-report .dom-card-head .id { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--teal); letter-spacing: 0.18em; }
+.cinematic-admin-report .dom-card-head .name { font-family: 'Instrument Serif', serif; font-size: 22px; color: var(--ink-1); letter-spacing: -0.2px; }
+.cinematic-admin-report .dom-card-head .right { text-align: right; display: flex; align-items: baseline; gap: 8px; }
+.cinematic-admin-report .dom-card-head .right .v { font-family: 'IBM Plex Mono', monospace; font-size: 38px; color: var(--ink-1); line-height: 1; letter-spacing: -1.5px; font-variant-numeric: tabular-nums; transition: text-shadow 0.4s var(--easeOut); }
+.cinematic-admin-report .dom-card:hover .right .v, .cinematic-admin-report .dom-card.linked-glow .right .v { text-shadow: 0 0 16px rgba(255,255,255,0.4); }
+.cinematic-admin-report .dom-card-head .right .band { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.2em; }
+.cinematic-admin-report .band-strong { color: var(--green); }
+.cinematic-admin-report .band-mod    { color: var(--gold); }
+.cinematic-admin-report .band-dev    { color: var(--rust); }
+
+.cinematic-admin-report .dom-mini { display: flex; flex-direction: column; gap: 6px; }
+.cinematic-admin-report .dom-mini-row {
+  display: grid; grid-template-columns: 1fr 80px 38px; gap: 12px;
+  align-items: center;
+  border-top: 1px solid var(--line); padding-top: 7px;
+  transition: padding-left 0.18s var(--easeOut);
+}
+.cinematic-admin-report .dom-mini-row:first-child { border-top: none; padding-top: 0; }
+.cinematic-admin-report .dom-mini-row:hover { padding-left: 4px; }
+.cinematic-admin-report .dom-mini-row .name { font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--ink-2); display: flex; align-items: baseline; gap: 8px; transition: color 0.18s var(--easeOut); }
+.cinematic-admin-report .dom-mini-row:hover .name { color: var(--ink-1); }
+.cinematic-admin-report .dom-mini-row .name .id { font-family: 'IBM Plex Mono', monospace; font-size: 8.5px; color: var(--ink-4); letter-spacing: 0.1em; }
+.cinematic-admin-report .dom-mini-row .bar { height: 4px; background: rgba(255,255,255,0.04); border-radius: 2px; position: relative; overflow: hidden; }
+.cinematic-admin-report .dom-mini-row .bar .fill {
+  position: absolute; left: 0; top: 0; height: 100%; border-radius: 2px;
+  width: 0; transition: width 1.0s var(--easeOut), filter 0.3s var(--easeOut);
+}
+.cinematic-admin-report .dom-mini-row:hover .bar .fill { filter: brightness(1.3); }
+.cinematic-admin-report .dom-mini-row .v { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-1); text-align: right; font-variant-numeric: tabular-nums; }
+.cinematic-admin-report .dom-card-foot {
+  display: flex; justify-content: space-between;
+  border-top: 1px dotted var(--line-2); padding-top: 12px; margin-top: 4px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--ink-4);
+  letter-spacing: 0.12em;
+}
+.cinematic-admin-report .dom-card-foot strong { color: var(--ink-2); margin-left: 4px; }
+
+/* ── GOVERNANCE ─────────────────────────────────────────────── */
+.cinematic-admin-report .gov-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 16px; }
+.cinematic-admin-report .gov-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; transition: transform 0.4s var(--easeOut), border-color 0.4s var(--easeOut); }
+.cinematic-admin-report .gov-card:hover { transform: translateY(-2px); border-color: var(--line-2); }
+.cinematic-admin-report .gov-card .title {
+  font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.2em;
+  color: var(--ink-3); margin-bottom: 18px;
+  display: flex; align-items: center; gap: 8px;
+}
+.cinematic-admin-report .gov-card .title::before {
+  content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--teal);
+  box-shadow: 0 0 8px var(--teal-glow);
+  animation: pulse-dot 2.4s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 8px var(--teal-glow); transform: scale(1); }
+  50%       { box-shadow: 0 0 14px var(--teal-glow); transform: scale(1.15); }
+}
+.cinematic-admin-report .gov-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 9px 4px; border-bottom: 1px dotted var(--line-2);
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+  transition: padding-left 0.2s var(--easeOut), background 0.2s var(--easeOut);
+  border-radius: 3px; position: relative;
+}
+.cinematic-admin-report .gov-row::before {
+  content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%) scaleY(0);
+  width: 2px; height: 70%; background: var(--teal);
+  transition: transform 0.2s var(--easeOut);
+}
+.cinematic-admin-report .gov-row:last-child { border-bottom: none; }
+.cinematic-admin-report .gov-row:hover { background: rgba(91,233,211,0.05); padding-left: 12px; }
+.cinematic-admin-report .gov-row:hover::before { transform: translateY(-50%) scaleY(1); }
+.cinematic-admin-report .gov-row .k { color: var(--ink-3); letter-spacing: 0.06em; }
+.cinematic-admin-report .gov-row .v { color: var(--ink-1); }
+.cinematic-admin-report .gov-row .v.green { color: var(--green); }
+.cinematic-admin-report .gov-row .v.gold  { color: var(--gold); }
+.cinematic-admin-report .gov-row .v.teal  { color: var(--teal); }
+.cinematic-admin-report .gov-status-pill {
+  display: inline-block; padding: 4px 10px; border-radius: 4px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.18em;
+  background: rgba(125,221,157,0.12); color: var(--green);
+  border: 1px solid rgba(125,221,157,0.30);
+  transition: background 0.3s var(--easeOut), box-shadow 0.3s var(--easeOut);
+}
+.cinematic-admin-report .gov-status-pill:hover {
+  background: rgba(125,221,157,0.20);
+  box-shadow: 0 0 16px rgba(125,221,157,0.30);
+}
+
+/* ── DISCLAIMERS ─────────────────────────────────────────────── */
+.cinematic-admin-report .disclaimers {
+  margin-top: 26px;
+  background: rgba(255,255,255,0.015);
+  border: 1px solid var(--line); border-radius: 8px;
+  padding: 18px 22px;
+  display: flex; gap: 18px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink-4);
+  letter-spacing: 0.06em;
+  flex-wrap: wrap;
+}
+.cinematic-admin-report .disclaimers > span { color: var(--ink-3); transition: color 0.18s var(--easeOut); }
+.cinematic-admin-report .disclaimers > span:hover { color: var(--ink-1); }
+.cinematic-admin-report .disclaimers strong { color: var(--ink-2); margin-right: 4px; }
+
+/* ── STICKY TICKER ───────────────────────────────────────────── */
+.cinematic-admin-report .ticker {
+  position: fixed; top: 0; left: 0; right: 0; height: 36px;
+  background: rgba(6,8,13,0.85); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  z-index: 30;
+  display: flex; align-items: center; padding: 0 24px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+  color: var(--ink-3); letter-spacing: 0.16em;
+  transform: translateY(-100%);
+  transition: transform 0.4s var(--easeOut);
+}
+.cinematic-admin-report .ticker.show { transform: translateY(0); }
+.cinematic-admin-report .ticker .now { color: var(--teal); margin-right: 16px; }
+.cinematic-admin-report .ticker .now::before {
+  content: '●'; margin-right: 6px; animation: blink 1.6s ease-in-out infinite;
+}
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+.cinematic-admin-report .ticker .progress { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.cinematic-admin-report .ticker .pbar {
+  width: 200px; height: 2px; background: rgba(255,255,255,0.06); border-radius: 1px;
+  overflow: hidden; position: relative;
+}
+.cinematic-admin-report .ticker .pbar::after {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+  width: var(--pct, 0%);
+  background: linear-gradient(90deg, var(--teal), #b9f5e8);
+  transition: width 0.2s linear;
+  box-shadow: 0 0 8px var(--teal-glow);
+}
+
+/* ── EASTER EGG console ──────────────────────────────────────── */
+.cinematic-admin-report .easter-console {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: rgba(14,19,28,0.96); backdrop-filter: blur(12px);
+  border: 1px solid var(--teal-soft); border-radius: 10px;
+  padding: 12px 20px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+  color: var(--teal); letter-spacing: 0.12em;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s var(--easeOut), transform 0.3s var(--easeOut);
+  z-index: 40;
+  box-shadow: 0 0 32px var(--teal-glow);
+}
+.cinematic-admin-report .easter-console.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── PREFERS REDUCED MOTION ─────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .cinematic-admin-report,
+  .cinematic-admin-report * {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+  .cinematic-admin-report .atmos-particles { display: none !important; }
+}

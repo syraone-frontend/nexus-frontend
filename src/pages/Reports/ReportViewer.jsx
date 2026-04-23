@@ -17,6 +17,7 @@ import api from '@/services/api';
 import { useAuth } from '@/hooks/useAuth';
 
 import './report-theme.css';
+import CinematicAdminReport from './admin/CinematicAdminReport';
 
 // ══════════════════════════════════════════════════════════════════
 // UTILITIES
@@ -1220,6 +1221,10 @@ export default function ReportViewer() {
   }
 
   if (!report) return null;
+
+  if (!loading && !error && report && audience === 'admin') {
+    return <CinematicAdminReport report={report} />;
+  }
 
   const navSections = [
     { id: 'sec-summary', label: 'Summary' },

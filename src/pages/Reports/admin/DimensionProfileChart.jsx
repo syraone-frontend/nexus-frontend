@@ -1,0 +1,107 @@
+// admin/DimensionProfileChart.jsx — Section 02 — all visible dims as horizontal bars
+import { useEffect, useRef, useState } from 'react';
+import { groupByDomain, bandClass, useReveal, prefersReducedMotion, domainLabel } from './util';
+
+export default function DimensionProfileChart({ visibleDims, onDomainHover }) {
+  const ref = useRef(null);
+  const tooltipRef = useRef(null);
+  const [revealed, setRevealed] = useState(false);
+  const [hoverDomain, setHoverDomain] = useState(null);
+  useReveal(ref, () => setRevealed(true));
+
+  // Animate bar widths once revealed (staggered)
+  useEffect(() => {
+    if (!revealed) return;
+    const fills = ref.current?.querySelectorAll('.fill[data-w]');
+    fills?.forEach((bar, i) => {
+      const w = parseFloat(bar.dataset.w) || 0;
+      setTimeout(() => { bar.style.width = w + '%'; }, 80 + i * 35);
+    });
+  }, [revealed]);
+
+  const groups = groupByDomain(visibleDims);
+
+  function showTip(e, dim) {
+    const tt = tooltipRef.current;
+    if (!tt) return;
+    tt.querySelector('.tt-name').textContent = dim.name || dim.dimension_id;
+    tt.querySelector('.tt-score').textContent = Math.round(dim.standardized_score);
+    tt.querySelector('.tt-se').textContent = dim.standard_error != null ? dim.standard_error.toFixed(2) : '—';
+    tt.querySelector('.tt-items').textContent = dim.item_count != null ? dim.item_count : '—';
+    tt.querySelector('.tt-conf').textContent = dim.confidence_band || '—';
+    tt.classList.add('show');
+    moveTip(e);
+  }
+  function moveTip(e) {
+    const tt = tooltipRef.current;
+    if (!tt) return;
+    const x = Math.min(window.innerWidth - 220, e.clientX + 16);
+    tt.style.left = x + 'px';
+    tt.style.top = (e.clientY - 10) + 'px';
+  }
+  function hideTip() {
+    tooltipRef.current?.classList.remove('show');
+  }
+
+  return (
+    <section id="sec-dims" data-name="DIMENSIONS" data-anim ref={ref} className={revealed ? 'in' : ''}>
+      <div className="section-head">
+        <div className="section-num">SECTION 02 · BIG CHART</div>
+        <div className="section-title">Dimension Profile</div>
+        <div className="section-blurb">
+          All measured dimensions on the same standardized 0–100 scale, grouped by domain. Reference lines at <strong style={{ color: 'var(--ink-2)' }}>40</strong> (developing/moderate threshold) and <strong style={{ color: 'var(--teal)' }}>65</strong> (moderate/strong threshold).
+        </div>
+      </div>
+
+      <div className={'dim-chart' + (hoverDomain ? ' has-hover' : '')}>
+        {groups.length === 0 && (
+          <div style={{ color: 'var(--ink-3)', fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, padding: 24, textAlign: 'center' }}>
+            INSUFFICIENT DATA — no visible dimensions for this session.
+          </div>
+        )}
+        {groups.map((g) => (
+          <div
+            key={g.id}
+            className={'dim-domain-block' + (hoverDomain === g.id ? ' is-hover' : '')}
+            data-domain={g.id}
+          >
+            <div className="dim-domain-head">
+              <div className="dh-left">
+                <span className="dh-id">{g.id}</span>
+                <span className="dh-name">{g.label}</span>
+              </div>
+              <div className="dh-mean">DOMAIN MEAN<strong>{g.mean}</strong></div>
+            </div>
+            {g.dims.map((d) => (
+              <div
+                key={d.dimension_id}
+                className="dim-row"
+                onMouseEnter={(e) => { setHoverDomain(g.id); onDomainHover?.(g.id); showTip(e, d); }}
+                onMouseMove={moveTip}
+                onMouseLeave={() => { setHoverDomain(null); onDomainHover?.(null); hideTip(); }}
+              >
+                <span className="name">
+                  <span className="id">{d.dimension_id?.split('-')[1] || ''}</span>
+                  {d.name || d.dimension_id}
+                </span>
+                <div className="bar">
+                  <div className="gridlines" />
+                  <div className={'fill ' + bandClass(d.standardized_score)} data-w={d.standardized_score || 0} />
+                </div>
+                <span className="val">{Math.round(d.standardized_score || 0)}</span>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <div ref={tooltipRef} className="dim-tooltip">
+        <div className="tt-name">—</div>
+        <div className="tt-row"><span>SCORE</span><span className="tt-score">—</span></div>
+        <div className="tt-row"><span>STANDARD ERROR</span><span className="tt-se">—</span></div>
+        <div className="tt-row"><span>ITEMS</span><span className="tt-items">—</span></div>
+        <div className="tt-row"><span>CONFIDENCE</span><span className="tt-conf">—</span></div>
+      </div>
+    </section>
+  );
+}
