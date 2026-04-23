@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import api from '@/services/api';
 import './cinematic.css';
 import Particles from './Particles';
 import StickyTicker from './StickyTicker';
@@ -33,6 +34,7 @@ export default function CinematicAdminReport({ report }) {
   const navigate = useNavigate();
   const [linkedDomain, setLinkedDomain] = useState(null);
   const [easterMsg, setEasterMsg] = useState(null);
+  const [pdfLoading, setPdfLoading] = useState(false);
   const easterTimerRef = useRef(null);
 
   const visibleDims = useMemo(() => getVisibleDims(report?.layer_b?.dimensions), [report]);
@@ -103,7 +105,7 @@ export default function CinematicAdminReport({ report }) {
       />
 
       <div className="stage">
-        <div style={{ marginBottom: 28 }}>
+        <div style={{ marginBottom: 28, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           <button
             type="button"
             onClick={() => navigate('/reports')}
@@ -120,6 +122,49 @@ export default function CinematicAdminReport({ report }) {
             }}
           >
             ← ALL REPORTS
+          </button>
+
+          <button
+            type="button"
+            disabled={pdfLoading || !report?.id}
+            onClick={async () => {
+              if (!report?.id) return;
+              setPdfLoading(true);
+              try {
+                const resp = await api.get(`/reports/${report.id}/pdf`, { responseType: 'blob' });
+                const url = window.URL.createObjectURL(new Blob([resp.data], { type: 'application/pdf' }));
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `nexus-report-admin-${(sessionId || 'session').slice(0, 8)}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                window.URL.revokeObjectURL(url);
+              } catch (err) {
+                alert('PDF download failed: ' + (err.response?.data?.detail || err.message));
+              } finally {
+                setPdfLoading(false);
+              }
+            }}
+            style={{
+              background: pdfLoading ? 'rgba(91,233,211,0.10)' : 'linear-gradient(135deg, #5be9d3, #3ac4b0)',
+              border: '1px solid rgba(91,233,211,0.4)',
+              color: pdfLoading ? '#5be9d3' : '#06080d',
+              padding: '9px 18px',
+              borderRadius: 6,
+              fontFamily: "'IBM Plex Mono', monospace",
+              fontSize: 11,
+              letterSpacing: '0.12em',
+              fontWeight: 500,
+              cursor: pdfLoading ? 'wait' : 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              boxShadow: pdfLoading ? 'none' : '0 0 20px rgba(91,233,211,0.3)',
+              transition: 'all 0.2s ease',
+            }}
+          >
+            {pdfLoading ? 'PREPARING…' : '↓ DOWNLOAD PDF'}
           </button>
         </div>
 
