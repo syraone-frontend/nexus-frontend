@@ -108,7 +108,7 @@ export default function DimensionProfileChart({ visibleDims, onDomainHover }) {
       </div>
 
       {createPortal(
-        <div className="cinematic-admin-report">
+        <div className="cinematic-admin-report" style={{ display: 'contents' }}>
           <div ref={tooltipRef} className="dim-tooltip">
             <div className="tt-name">—</div>
             <div className="tt-desc"></div>
