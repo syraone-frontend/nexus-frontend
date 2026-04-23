@@ -27,8 +27,6 @@ export default function DimensionProfileChart({ visibleDims, onDomainHover }) {
     tt.querySelector('.tt-name').textContent = dimName(dim);
     tt.querySelector('.tt-desc').textContent = dimDesc(dim) || '';
     tt.querySelector('.tt-score').textContent = Math.round(dim.standardized_score);
-    tt.querySelector('.tt-se').textContent = dim.standard_error != null ? dim.standard_error.toFixed(2) : '—';
-    tt.querySelector('.tt-items').textContent = dim.item_count != null ? dim.item_count : '—';
     tt.querySelector('.tt-conf').textContent = dim.confidence_band || '—';
     tt.classList.add('show');
     moveTip(e);
@@ -100,8 +98,6 @@ export default function DimensionProfileChart({ visibleDims, onDomainHover }) {
         <div className="tt-name">—</div>
         <div className="tt-desc"></div>
         <div className="tt-row"><span>SCORE</span><span className="tt-score">—</span></div>
-        <div className="tt-row"><span>STANDARD ERROR</span><span className="tt-se">—</span></div>
-        <div className="tt-row"><span>ITEMS</span><span className="tt-items">—</span></div>
         <div className="tt-row"><span>CONFIDENCE</span><span className="tt-conf">—</span></div>
       </div>
     </section>

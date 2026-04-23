@@ -17,10 +17,6 @@ export default function GovernancePanel({ report }) {
   const policyVersion = report?.reporting_policy_version || '—';
   const scoringVersion = layerE.scoring_version || report?.layer_a?.scoring_version || '—';
 
-  // Average SE across visible dims
-  const seVals = dimensions.filter(d => d.output_state !== 'HIDDEN' && d.standard_error != null).map(d => d.standard_error);
-  const avgSe = seVals.length ? (seVals.reduce((a, b) => a + b, 0) / seVals.length).toFixed(2) : '—';
-
   // Methods used (deduped)
   const methods = Array.from(new Set(dimensions.map(d => d.scoring_method).filter(Boolean)));
   const methodLabel = methods.length ? methods.join(' / ') : '—';
@@ -47,7 +43,6 @@ export default function GovernancePanel({ report }) {
           <div className="gov-row"><span className="k">METHOD</span><span className="v teal">{methodLabel}</span></div>
           <div className="gov-row"><span className="k">VERSION</span><span className="v">{scoringVersion}</span></div>
           <div className="gov-row"><span className="k">DIMENSIONS</span><span className="v">{visible} / {dimensions.length}</span></div>
-          <div className="gov-row"><span className="k">AVG SE</span><span className="v">{avgSe}</span></div>
         </div>
         <div className="gov-card">
           <div className="title">POLICY</div>
@@ -60,7 +55,7 @@ export default function GovernancePanel({ report }) {
       <div className="disclaimers">
         <span><strong>SCALES</strong>0–100 standardized</span>
         <span><strong>BANDS</strong>≥65 STRONG · 40–64 MODERATE · &lt;40 DEVELOPING</span>
-        <span><strong>CONFIDENCE</strong>SE ≤ 0.25 HIGH · ≤ 0.35 MOD · ≤ 0.45 LOW</span>
+        <span><strong>CONFIDENCE</strong>HIGH · MODERATE · LOW</span>
         <span><strong>FRAMEWORK</strong>NEXUS v1</span>
       </div>
     </section>

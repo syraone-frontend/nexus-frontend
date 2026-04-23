@@ -75,9 +75,7 @@ function DomCard({ group, linkedDomain }) {
         {group.dims.map((d, i) => <MiniRow key={d.dimension_id} dim={d} idx={i} revealed={revealed} />)}
       </div>
       <div className="dom-card-foot">
-        <span>ITEMS<strong>{group.itemCount || '—'}</strong></span>
-        <span>DIMS<strong>{group.dims.length}</strong></span>
-        <span>AVG SE<strong>{group.avgSe || '—'}</strong></span>
+        <span>DIMENSIONS<strong>{group.dims.length}</strong></span>
       </div>
     </div>
   );
