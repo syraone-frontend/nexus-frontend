@@ -19,9 +19,9 @@
   --teal-soft: rgba(24,184,172,0.12);
   --teal-glow: rgba(24,184,172,0.24);
   --teal-bright: #90ece1;
-  --gold: #c68a31;
-  --rust: #cf6a48;
-  --green: #2f9b69;
+  --gold: #d98500;
+  --rust: #e24a2a;
+  --green: #0a9d58;
   --accent-ink: #06201d;
   --hero-top: rgba(255,255,255,0.94);
   --hero-bottom: rgba(235,244,247,0.98);
@@ -85,9 +85,9 @@ html.dark .cinematic-admin-report {
   --teal-soft: rgba(91,233,211,0.12);
   --teal-glow: rgba(91,233,211,0.35);
   --teal-bright: #b9f5e8;
-  --gold: #f4c772;
-  --rust: #e07a5f;
-  --green: #7ddd9d;
+  --gold: #ffb020;
+  --rust: #ff5849;
+  --green: #10d477;
   --accent-ink: #06080d;
   --hero-top: #0c1119;
   --hero-bottom: #0a0e16;
@@ -374,13 +374,16 @@ html.dark .cinematic-admin-report {
   color: var(--green); display: block; margin-top: 4px; font-size: 12px;
 }
 .cinematic-admin-report .hero-bar {
-  margin-top: 18px; height: 6px; border-radius: 4px;
+  margin-top: 18px; height: 10px; border-radius: 5px;
   background: var(--bar-bg); overflow: hidden;
   display: flex; align-items: stretch;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.06),
+    inset 0 0 0 1px rgba(0,0,0,0.25);
 }
 .cinematic-admin-report .hero-bar > div {
   transition: flex 1.2s var(--easeOut), filter 0.3s var(--easeOut), opacity 0.3s var(--easeOut);
-  opacity: 0.85;
+  opacity: 1;
   flex: 0;
   position: relative; overflow: hidden;
 }
@@ -511,9 +514,9 @@ html.dark .cinematic-admin-report {
   display: flex; flex-direction: column; gap: 18px;
   border-left-color: var(--teal);
 }
-.cinematic-admin-report .summary-card.interp-strong { border-left-color: #7ddd9d; }
-.cinematic-admin-report .summary-card.interp-moderate { border-left-color: #f4c772; }
-.cinematic-admin-report .summary-card.interp-developing { border-left-color: #e07a5f; }
+.cinematic-admin-report .summary-card.interp-strong { border-left-color: var(--green); }
+.cinematic-admin-report .summary-card.interp-moderate { border-left-color: var(--gold); }
+.cinematic-admin-report .summary-card.interp-developing { border-left-color: var(--rust); }
 .cinematic-admin-report .summary-card.interp-insufficient { border-left-color: var(--ink-4); }
 
 .cinematic-admin-report .interp-head {
@@ -529,9 +532,9 @@ html.dark .cinematic-admin-report {
   font-size: 72px; line-height: 0.9; letter-spacing: -2px;
   font-variant-numeric: tabular-nums;
 }
-.cinematic-admin-report .interp-strong .interp-score .big { color: #7ddd9d; }
-.cinematic-admin-report .interp-moderate .interp-score .big { color: #f4c772; }
-.cinematic-admin-report .interp-developing .interp-score .big { color: #e07a5f; }
+.cinematic-admin-report .interp-strong .interp-score .big { color: var(--green); }
+.cinematic-admin-report .interp-moderate .interp-score .big { color: var(--gold); }
+.cinematic-admin-report .interp-developing .interp-score .big { color: var(--rust); }
 .cinematic-admin-report .interp-score .scale {
   font-family: 'IBM Plex Mono', monospace; font-size: 11px;
   color: var(--ink-3); letter-spacing: 0.12em;
@@ -579,9 +582,9 @@ html.dark .cinematic-admin-report {
   letter-spacing: 0.15em; padding: 4px 10px; border-radius: 999px;
   border: 1px solid var(--line-strong);
 }
-.cinematic-admin-report .interp-legend .chip-strong { color: #7ddd9d; border-color: rgba(125,221,157,0.3); }
-.cinematic-admin-report .interp-legend .chip-mod    { color: #f4c772; border-color: rgba(244,199,114,0.3); }
-.cinematic-admin-report .interp-legend .chip-dev    { color: #e07a5f; border-color: rgba(224,122,95,0.3); }
+.cinematic-admin-report .interp-legend .chip-strong { color: var(--green); border-color: rgba(16,212,119,0.4); }
+.cinematic-admin-report .interp-legend .chip-mod    { color: var(--gold); border-color: rgba(255,176,32,0.4); }
+.cinematic-admin-report .interp-legend .chip-dev    { color: var(--rust); border-color: rgba(255,88,73,0.4); }
 
 /* ── DIM CHART ───────────────────────────────────────────────── */
 .cinematic-admin-report .dim-chart {
@@ -841,13 +844,13 @@ html.dark .cinematic-admin-report {
 .cinematic-admin-report .gov-status-pill {
   display: inline-block; padding: 4px 10px; border-radius: 4px;
   font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.18em;
-  background: rgba(125,221,157,0.12); color: var(--green);
-  border: 1px solid rgba(125,221,157,0.30);
+  background: rgba(16,212,119,0.14); color: var(--green);
+  border: 1px solid rgba(16,212,119,0.40);
   transition: background 0.3s var(--easeOut), box-shadow 0.3s var(--easeOut);
 }
 .cinematic-admin-report .gov-status-pill:hover {
-  background: rgba(125,221,157,0.20);
-  box-shadow: 0 0 16px rgba(125,221,157,0.30);
+  background: rgba(16,212,119,0.22);
+  box-shadow: 0 0 16px rgba(16,212,119,0.35);
 }
 
 /* ── DISCLAIMERS ─────────────────────────────────────────────── */
