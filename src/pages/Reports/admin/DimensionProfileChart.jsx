@@ -34,9 +34,21 @@ export default function DimensionProfileChart({ visibleDims, onDomainHover }) {
   function moveTip(e) {
     const tt = tooltipRef.current;
     if (!tt) return;
-    const x = Math.min(window.innerWidth - 220, e.clientX + 16);
+    const rect = tt.getBoundingClientRect();
+    const pad = 12;
+    const offset = 16;
+    let x = e.clientX + offset;
+    if (x + rect.width + pad > window.innerWidth) {
+      x = e.clientX - rect.width - offset;
+    }
+    if (x < pad) x = pad;
+    let y = e.clientY - 10;
+    if (y + rect.height + pad > window.innerHeight) {
+      y = window.innerHeight - rect.height - pad;
+    }
+    if (y < pad) y = pad;
     tt.style.left = x + 'px';
-    tt.style.top = (e.clientY - 10) + 'px';
+    tt.style.top = y + 'px';
   }
   function hideTip() {
     tooltipRef.current?.classList.remove('show');
