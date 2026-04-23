@@ -42,6 +42,72 @@ export function domainLabel(id) {
   return DOMAIN_LABELS[id] || id;
 }
 
+/** Canonical display names + short descriptions for every dimension in the
+ * Nexus bank. Names are sourced from nexus_master_bank.csv (the authoritative
+ * item bank) — not from the backend's DIMENSION_DISPLAY map, which is
+ * partially out of sync (e.g., bank says "Exploratory Openness" for D1-EO
+ * but the backend map says "Emotional Orientation"). Descriptions are
+ * one-sentence tooltips describing what the dimension measures. */
+export const DIM_DISPLAY = {
+  // D1 — Character & Work Style
+  'D1-CE':  { name: 'Conscientious Execution',   desc: 'Thorough follow-through on tasks and commitments.' },
+  'D1-EO':  { name: 'Exploratory Openness',      desc: 'Curiosity toward new ideas, methods, and perspectives.' },
+  'D1-ES':  { name: 'Emotional Steadiness',      desc: 'Consistency of emotional responses under pressure.' },
+  'D1-IN':  { name: 'Integrity Orientation',     desc: 'Adherence to ethical principles and honest conduct.' },
+  'D1-IO':  { name: 'Interpersonal Orientation', desc: 'Warmth and attentiveness to others in work relationships.' },
+  'D1-SA':  { name: 'Social Assertiveness',      desc: 'Confidence in expressing views and taking interpersonal initiative.' },
+
+  // D2 — Thinking & Problem Solving
+  'D2-AR':  { name: 'Abstract Reasoning',        desc: 'Pattern recognition and logical problem-solving.' },
+  'D2-DC':  { name: 'Decision Complexity',       desc: 'Handling multi-factor, ambiguous decisions.' },
+  'D2-LA':  { name: 'Learning Agility',          desc: 'Speed and effectiveness of acquiring new skills.' },
+  'D2-NR':  { name: 'Numerical Reasoning',       desc: 'Comfort and skill with quantitative information.' },
+  'D2-SST': { name: 'Strategic Systems Thinking',desc: 'Seeing connections across complex, systemic situations.' },
+  'D2-VR':  { name: 'Verbal Reasoning',          desc: 'Comprehension and nuanced use of language.' },
+
+  // D3 — Drivers & Motivation
+  'D3-AD':  { name: 'Achievement Drive',         desc: 'Internal push toward goal attainment and excellence.' },
+  'D3-AF':  { name: 'Affiliation Drive',         desc: 'Need for close, supportive work relationships.' },
+  'D3-AUD': { name: 'Autonomy Drive',            desc: 'Preference for independent control over one’s work.' },
+  'D3-ID':  { name: 'Influence Drive',           desc: 'Motivation to shape outcomes and affect others.' },
+  'D3-LD':  { name: 'Learning Drive',            desc: 'Intrinsic motivation to acquire new knowledge.' },
+  'D3-PU':  { name: 'Purpose Drive',             desc: 'Sense of meaning and direction in professional work.' },
+  'D3-RO':  { name: 'Reward Orientation',        desc: 'Importance of external recognition and tangible rewards.' },
+  'D3-SD':  { name: 'Security Drive',            desc: 'Preference for stability and predictability.' },
+
+  // D4 — Emotional Intelligence
+  'D4-RC':  { name: 'Resilience Capacity',       desc: 'Recovery from setbacks and adverse events.' },
+  'D4-RM':  { name: 'Relationship Management',   desc: 'Skill in navigating and sustaining relationships.' },
+  'D4-SA':  { name: 'Self-Awareness',            desc: 'Accurate insight into one’s own emotions and patterns.' },
+  'D4-SO':  { name: 'Social Awareness',          desc: 'Reading others’ emotions and interpersonal dynamics.' },
+  'D4-SR':  { name: 'Self-Regulation',           desc: 'Managing impulses and emotional responses deliberately.' },
+  'D4-TC':  { name: 'Team Collaboration Style',  desc: 'Effectiveness and comfort in collaborative work.' },
+
+  // D5 — Workplace Effectiveness
+  'D5-AD':  { name: 'Adaptability',              desc: 'Adjusting behaviour to changing situations and demands.' },
+  'D5-CC':  { name: 'Culture Contribution',      desc: 'Active shaping of team and organisational culture.' },
+  'D5-CI':  { name: 'Communication & Influence', desc: 'Clarity of expression and ability to persuade others.' },
+  'D5-ED':  { name: 'Execution Discipline',      desc: 'Self-regulation and rigour under competing demands.' },
+  'D5-JDQ': { name: 'Judgment & Decision Quality', desc: 'Soundness of choices under uncertainty and constraints.' },
+  'D5-LE':  { name: 'Leadership Expression',     desc: 'Direction-setting and motivating others toward shared goals.' },
+  'D5-TC':  { name: 'Team Contribution',         desc: 'Adding value to team outcomes beyond individual tasks.' },
+  'D5-WS':  { name: 'Work Style',                desc: 'Characteristic approach to organising and executing work.' },
+};
+
+/** Resolve a dimension's display name. Prefers canonical map over backend name,
+ *  falls back to whatever the backend sent, then the raw ID. */
+export function dimName(dim) {
+  if (!dim) return '';
+  const id = dim.dimension_id;
+  return DIM_DISPLAY[id]?.name || dim.name || id || '';
+}
+
+/** Resolve a dimension's short description for tooltips. */
+export function dimDesc(dim) {
+  if (!dim) return '';
+  return DIM_DISPLAY[dim.dimension_id]?.desc || dim.description || dim.explanation || '';
+}
+
 /** Group visible dims by domain_id; preserves insertion order; computes mean per domain. */
 export function groupByDomain(visibleDims) {
   const map = new Map();

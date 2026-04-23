@@ -1,6 +1,6 @@
 // admin/DimensionProfileChart.jsx — Section 02 — all visible dims as horizontal bars
 import { useEffect, useRef, useState } from 'react';
-import { groupByDomain, bandClass, useReveal, prefersReducedMotion, domainLabel } from './util';
+import { groupByDomain, bandClass, useReveal, prefersReducedMotion, domainLabel, dimName, dimDesc } from './util';
 
 export default function DimensionProfileChart({ visibleDims, onDomainHover }) {
   const ref = useRef(null);
@@ -24,7 +24,8 @@ export default function DimensionProfileChart({ visibleDims, onDomainHover }) {
   function showTip(e, dim) {
     const tt = tooltipRef.current;
     if (!tt) return;
-    tt.querySelector('.tt-name').textContent = dim.name || dim.dimension_id;
+    tt.querySelector('.tt-name').textContent = dimName(dim);
+    tt.querySelector('.tt-desc').textContent = dimDesc(dim) || '';
     tt.querySelector('.tt-score').textContent = Math.round(dim.standardized_score);
     tt.querySelector('.tt-se').textContent = dim.standard_error != null ? dim.standard_error.toFixed(2) : '—';
     tt.querySelector('.tt-items').textContent = dim.item_count != null ? dim.item_count : '—';
@@ -82,7 +83,7 @@ export default function DimensionProfileChart({ visibleDims, onDomainHover }) {
               >
                 <span className="name">
                   <span className="id">{d.dimension_id?.split('-')[1] || ''}</span>
-                  {d.name || d.dimension_id}
+                  {dimName(d)}
                 </span>
                 <div className="bar">
                   <div className="gridlines" />
@@ -97,6 +98,7 @@ export default function DimensionProfileChart({ visibleDims, onDomainHover }) {
 
       <div ref={tooltipRef} className="dim-tooltip">
         <div className="tt-name">—</div>
+        <div className="tt-desc"></div>
         <div className="tt-row"><span>SCORE</span><span className="tt-score">—</span></div>
         <div className="tt-row"><span>STANDARD ERROR</span><span className="tt-se">—</span></div>
         <div className="tt-row"><span>ITEMS</span><span className="tt-items">—</span></div>

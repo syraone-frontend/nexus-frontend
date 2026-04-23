@@ -365,8 +365,16 @@
 .cinematic-admin-report .dim-tooltip.show { opacity: 1; transform: translateY(0); }
 .cinematic-admin-report .dim-tooltip .tt-name {
   color: var(--ink-1); font-family: 'IBM Plex Sans', sans-serif; font-weight: 500;
-  margin-bottom: 6px; font-size: 12px; letter-spacing: 0;
+  margin-bottom: 4px; font-size: 12px; letter-spacing: 0;
 }
+.cinematic-admin-report .dim-tooltip .tt-desc {
+  color: var(--ink-2); font-family: 'IBM Plex Sans', sans-serif; font-weight: 300;
+  font-size: 11px; line-height: 1.45; letter-spacing: 0;
+  margin-bottom: 8px; padding-bottom: 6px;
+  border-bottom: 1px dotted var(--line);
+  max-width: 260px;
+}
+.cinematic-admin-report .dim-tooltip .tt-desc:empty { display: none; }
 .cinematic-admin-report .dim-tooltip .tt-row {
   display: flex; justify-content: space-between; padding: 3px 0;
   border-top: 1px dotted var(--line);
@@ -411,6 +419,15 @@
 .cinematic-admin-report .sg-card.mod    { color: var(--gold); }
 .cinematic-admin-report .sg-card .name { font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; color: var(--ink-1); margin-top: auto; line-height: 1.3; }
 .cinematic-admin-report .sg-card .id { font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--ink-4); letter-spacing: 0.12em; }
+.cinematic-admin-report .sg-card .desc {
+  font-family: 'IBM Plex Sans', sans-serif; font-size: 10.5px; color: var(--ink-3);
+  line-height: 1.4; margin-top: 6px; font-weight: 300;
+  max-height: 0; opacity: 0; overflow: hidden;
+  transition: max-height 0.35s var(--easeOut), opacity 0.3s var(--easeOut), margin-top 0.3s var(--easeOut);
+}
+.cinematic-admin-report .sg-card:hover .desc {
+  max-height: 80px; opacity: 1; margin-top: 6px;
+}
 
 .cinematic-admin-report .ripple {
   position: absolute; border-radius: 50%; pointer-events: none;

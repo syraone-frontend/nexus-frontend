@@ -1,6 +1,6 @@
 // admin/StrengthsGrowthGrid.jsx — Sections 03 / 04 — top or bottom 5 cards
 import { useEffect, useRef, useState } from 'react';
-import { useCountUp, useReveal, bandClass, prefersReducedMotion, topN, bottomN } from './util';
+import { useCountUp, useReveal, bandClass, prefersReducedMotion, topN, bottomN, dimName, dimDesc } from './util';
 
 function TiltCard({ idx, dim }) {
   const ref = useRef(null);
@@ -46,13 +46,15 @@ function TiltCard({ idx, dim }) {
     };
   }, []);
 
+  const desc = dimDesc(dim);
   return (
-    <div ref={ref} className={cls}>
+    <div ref={ref} className={cls} title={desc}>
       <div className="rank">RANK {String(idx + 1).padStart(2, '0')}</div>
       <div className="score">{score}</div>
       <div>
         <div className="id">{dim.dimension_id}</div>
-        <div className="name">{dim.name || dim.dimension_id}</div>
+        <div className="name">{dimName(dim)}</div>
+        {desc && <div className="desc">{desc}</div>}
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 // admin/DomainBreakdownGrid.jsx — Section 05 — per-domain cards with mini bar charts
 import { useEffect, useRef, useState } from 'react';
-import { groupByDomain, bandClass, bandLabel, useCountUp, useReveal, prefersReducedMotion } from './util';
+import { groupByDomain, bandClass, bandLabel, useCountUp, useReveal, prefersReducedMotion, dimName, dimDesc } from './util';
 
 function MiniRow({ dim, idx, revealed }) {
   const v = useCountUp(dim.standardized_score, { trigger: revealed, duration: 1000 + idx * 60 });
@@ -13,11 +13,12 @@ function MiniRow({ dim, idx, revealed }) {
     setTimeout(() => { fill.style.width = (dim.standardized_score || 0) + '%'; }, 80 + idx * 40);
   }, [revealed, dim.standardized_score, idx]);
 
+  const desc = dimDesc(dim);
   return (
-    <div className="dom-mini-row">
+    <div className="dom-mini-row" title={desc}>
       <span className="name">
         <span className="id">{dim.dimension_id?.split('-')[1] || ''}</span>
-        {dim.name || dim.dimension_id}
+        {dimName(dim)}
       </span>
       <span className="bar">
         <span ref={ref} className="fill" style={{ background: colorMap[bandClass(dim.standardized_score)] }} />
