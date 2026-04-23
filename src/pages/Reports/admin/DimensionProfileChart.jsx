@@ -1,5 +1,6 @@
 // admin/DimensionProfileChart.jsx — Section 02 — all visible dims as horizontal bars
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { groupByDomain, bandClass, useReveal, prefersReducedMotion, domainLabel, dimName, dimDesc } from './util';
 
 export default function DimensionProfileChart({ visibleDims, onDomainHover }) {
@@ -106,12 +107,17 @@ export default function DimensionProfileChart({ visibleDims, onDomainHover }) {
         ))}
       </div>
 
-      <div ref={tooltipRef} className="dim-tooltip">
-        <div className="tt-name">—</div>
-        <div className="tt-desc"></div>
-        <div className="tt-row"><span>SCORE</span><span className="tt-score">—</span></div>
-        <div className="tt-row"><span>CONFIDENCE</span><span className="tt-conf">—</span></div>
-      </div>
+      {createPortal(
+        <div className="cinematic-admin-report">
+          <div ref={tooltipRef} className="dim-tooltip">
+            <div className="tt-name">—</div>
+            <div className="tt-desc"></div>
+            <div className="tt-row"><span>SCORE</span><span className="tt-score">—</span></div>
+            <div className="tt-row"><span>CONFIDENCE</span><span className="tt-conf">—</span></div>
+          </div>
+        </div>,
+        document.body
+      )}
     </section>
   );
 }
