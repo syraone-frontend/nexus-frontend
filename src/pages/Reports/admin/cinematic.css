@@ -290,6 +290,83 @@
 }
 .cinematic-admin-report .summary-card:hover .quote em { text-shadow: 0 0 12px var(--teal-glow); }
 
+/* ── Interpretation block (What This Score Means) ────────────── */
+.cinematic-admin-report .summary-card.interp {
+  display: flex; flex-direction: column; gap: 18px;
+  border-left-color: var(--teal);
+}
+.cinematic-admin-report .summary-card.interp-strong { border-left-color: #7ddd9d; }
+.cinematic-admin-report .summary-card.interp-moderate { border-left-color: #f4c772; }
+.cinematic-admin-report .summary-card.interp-developing { border-left-color: #e07a5f; }
+.cinematic-admin-report .summary-card.interp-insufficient { border-left-color: var(--ink-4); }
+
+.cinematic-admin-report .interp-head {
+  display: flex; align-items: center; gap: 28px;
+  padding-bottom: 18px; border-bottom: 1px dotted var(--line);
+}
+.cinematic-admin-report .interp-score {
+  font-family: 'Instrument Serif', serif;
+  display: flex; align-items: baseline; gap: 6px;
+  color: var(--ink-1);
+}
+.cinematic-admin-report .interp-score .big {
+  font-size: 72px; line-height: 0.9; letter-spacing: -2px;
+  font-variant-numeric: tabular-nums;
+}
+.cinematic-admin-report .interp-strong .interp-score .big { color: #7ddd9d; }
+.cinematic-admin-report .interp-moderate .interp-score .big { color: #f4c772; }
+.cinematic-admin-report .interp-developing .interp-score .big { color: #e07a5f; }
+.cinematic-admin-report .interp-score .scale {
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+  color: var(--ink-3); letter-spacing: 0.12em;
+}
+.cinematic-admin-report .interp-title { display: flex; flex-direction: column; gap: 6px; }
+.cinematic-admin-report .interp-headline {
+  font-family: 'Instrument Serif', serif; font-size: 28px; line-height: 1.15;
+  color: var(--ink-1); letter-spacing: -0.3px;
+}
+
+.cinematic-admin-report .interp-body {
+  font-family: 'IBM Plex Sans', sans-serif; font-size: 15px; line-height: 1.65;
+  color: var(--ink-2); margin: 0; font-weight: 300;
+}
+.cinematic-admin-report .interp-pattern {
+  font-family: 'IBM Plex Sans', sans-serif; font-size: 13.5px; line-height: 1.6;
+  color: var(--ink-3); margin: 0; font-style: italic;
+  padding-left: 14px; border-left: 2px solid var(--line-strong);
+}
+
+.cinematic-admin-report .interp-lead {
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  padding: 10px 14px; background: rgba(91,233,211,0.04);
+  border: 1px solid rgba(91,233,211,0.14); border-radius: 6px;
+}
+.cinematic-admin-report .interp-lead .lbl {
+  font-family: 'IBM Plex Mono', monospace; font-size: 9px;
+  letter-spacing: 0.25em; color: var(--teal);
+}
+.cinematic-admin-report .interp-lead strong {
+  font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; color: var(--ink-1);
+  font-weight: 500; flex: 1;
+}
+.cinematic-admin-report .interp-lead .v {
+  font-family: 'IBM Plex Mono', monospace; font-size: 16px; color: var(--ink-1);
+  font-variant-numeric: tabular-nums; font-weight: 500;
+}
+
+.cinematic-admin-report .interp-legend {
+  display: flex; gap: 10px; flex-wrap: wrap;
+  padding-top: 6px;
+}
+.cinematic-admin-report .interp-legend .chip {
+  font-family: 'IBM Plex Mono', monospace; font-size: 9px;
+  letter-spacing: 0.15em; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--line-strong);
+}
+.cinematic-admin-report .interp-legend .chip-strong { color: #7ddd9d; border-color: rgba(125,221,157,0.3); }
+.cinematic-admin-report .interp-legend .chip-mod    { color: #f4c772; border-color: rgba(244,199,114,0.3); }
+.cinematic-admin-report .interp-legend .chip-dev    { color: #e07a5f; border-color: rgba(224,122,95,0.3); }
+
 /* ── DIM CHART ───────────────────────────────────────────────── */
 .cinematic-admin-report .dim-chart {
   background: var(--panel); border: 1px solid var(--line); border-radius: 14px;

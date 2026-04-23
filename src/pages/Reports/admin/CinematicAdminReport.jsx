@@ -11,7 +11,7 @@ import DimensionProfileChart from './DimensionProfileChart';
 import StrengthsGrowthGrid from './StrengthsGrowthGrid';
 import DomainBreakdownGrid from './DomainBreakdownGrid';
 import GovernancePanel from './GovernancePanel';
-import { getVisibleDims, computeBands, computeComposite, useScrollSpy } from './util';
+import { getVisibleDims, computeBands, computeComposite, useScrollSpy, interpretComposite, topN, dimName } from './util';
 
 const SECTIONS = [
   { id: 'sec-summary',     num: '01', label: 'SUMMARY' },
@@ -42,6 +42,8 @@ export default function CinematicAdminReport({ report }) {
   const visibleDims = useMemo(() => getVisibleDims(report?.layer_b?.dimensions), [report]);
   const bands = useMemo(() => computeBands(visibleDims), [visibleDims]);
   const composite = useMemo(() => computeComposite(visibleDims), [visibleDims]);
+  const interp = useMemo(() => interpretComposite(composite, bands, visibleDims), [composite, bands, visibleDims]);
+  const leadStrength = useMemo(() => topN(visibleDims, 1)[0] || null, [visibleDims]);
 
   const subjectName = report?.layer_a?.subject_name || report?.subject_name || 'Subject';
   const useCase = report?.use_case || report?.layer_a?.purpose || '';
@@ -291,17 +293,37 @@ export default function CinematicAdminReport({ report }) {
             <section id="sec-summary" data-name="SUMMARY" data-anim className="in">
               <div className="section-head">
                 <div className="section-num">SECTION 01</div>
-                <div className="section-title">Executive Summary</div>
+                <div className="section-title">What This Score Means</div>
                 <div className="section-blurb">
-                  A composite narrative of this profile, assembled from the highest-salience dimensions and contextualized by the assessment policy engine.
+                  A plain-language read on the composite, the profile shape, and what stands out.
                 </div>
               </div>
-              <div className="summary-card">
-                <div className="quote-tag">PROFILE NARRATIVE</div>
-                <div className="quote">
-                  {visibleDims.length > 0
-                    ? <>This profile shows a composite of <em>{composite}</em> across {visibleDims.length} measured dimensions, with {bands.strong} strong, {bands.moderate} moderate, and {bands.developing} developing.</>
-                    : <em>Insufficient data — no visible dimensions for this session.</em>}
+              <div className={'summary-card interp interp-' + interp.band}>
+                <div className="interp-head">
+                  <div className="interp-score">
+                    <span className="big">{composite}</span>
+                    <span className="scale">/ 100</span>
+                  </div>
+                  <div className="interp-title">
+                    <div className="quote-tag">COMPOSITE · {interp.band.toUpperCase()}</div>
+                    <div className="interp-headline">{interp.headline}</div>
+                  </div>
+                </div>
+                <p className="interp-body">{interp.paragraph}</p>
+                {interp.pattern && (
+                  <p className="interp-pattern">{interp.pattern}</p>
+                )}
+                {leadStrength && (
+                  <div className="interp-lead">
+                    <span className="lbl">HIGHEST DIMENSION</span>
+                    <strong>{dimName(leadStrength)}</strong>
+                    <span className="v">{Math.round(leadStrength.standardized_score)}</span>
+                  </div>
+                )}
+                <div className="interp-legend">
+                  <span className="chip chip-strong">≥ 65 STRONG</span>
+                  <span className="chip chip-mod">40 – 64 MODERATE</span>
+                  <span className="chip chip-dev">&lt; 40 DEVELOPING</span>
                 </div>
               </div>
             </section>

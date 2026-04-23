@@ -133,6 +133,60 @@ export function groupByDomain(visibleDims) {
   });
 }
 
+/** Human-readable interpretation of the composite score + distribution.
+ *  Returns { band, headline, paragraph, pattern } suitable for rendering
+ *  in the Executive Summary. No jargon, no SE talk — plain English. */
+export function interpretComposite(composite, bands, visibleDims) {
+  if (!visibleDims || visibleDims.length === 0) {
+    return {
+      band: 'insufficient',
+      headline: 'Insufficient data for a reliable profile',
+      paragraph:
+        'Not enough dimensions met the visibility threshold to produce a meaningful composite. This usually means the session ended before enough non-omitted responses were collected.',
+      pattern: null,
+    };
+  }
+
+  let band, headline, paragraph;
+  if (composite >= 65) {
+    band = 'strong';
+    headline = 'Strong overall profile';
+    paragraph =
+      'A composite in this range reflects consistent performance across most measured traits. The candidate is operating at or above typical benchmarks on the majority of dimensions, suggesting broad readiness and a well-rounded fit against the assessment model.';
+  } else if (composite >= 40) {
+    band = 'moderate';
+    headline = 'Moderate, mixed profile';
+    paragraph =
+      'A composite in this range indicates a profile with defined strengths alongside clear development areas. Expect notable peaks and troughs across dimensions — strong performance in some traits balanced by softer scores in others worth examining.';
+  } else if (composite > 0) {
+    band = 'developing';
+    headline = 'Developing profile with growth opportunities';
+    paragraph =
+      'A composite in this range suggests the candidate is below typical benchmarks across most measured traits. Specific strengths may exist, but overall performance points to broader development needs before a confident role-fit call.';
+  } else {
+    band = 'insufficient';
+    headline = 'Insufficient data for a reliable profile';
+    paragraph = 'The measured dimensions produced a composite of zero — see the dimension profile to understand which traits lacked signal.';
+  }
+
+  // Distribution pattern insight
+  const total = visibleDims.length;
+  const strongRatio = bands.strong / total;
+  const devRatio = bands.developing / total;
+  let pattern = null;
+  if (strongRatio >= 0.6) {
+    pattern = 'The profile is top-heavy — most dimensions land in the strong band, with limited spread in the middle.';
+  } else if (devRatio >= 0.6) {
+    pattern = 'The profile is weighted toward the developing band — growth signals outnumber established strengths.';
+  } else if (bands.moderate / total >= 0.6) {
+    pattern = 'The profile is tightly clustered in the moderate band — few extreme peaks or troughs to anchor the narrative.';
+  } else if (bands.strong > 0 && bands.developing > 0) {
+    pattern = `A split profile: ${bands.strong} dimensions sit in the strong band while ${bands.developing} sit in the developing band — examine both poles when interpreting fit.`;
+  }
+
+  return { band, headline, paragraph, pattern };
+}
+
 export function bandClass(score) {
   if (score == null) return 'unknown';
   if (score >= 65) return 'strong';
