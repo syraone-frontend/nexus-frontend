@@ -463,6 +463,7 @@ export default function AppLayout() {
   const location = useLocation();
   const role = user?.role || 'candidate';
   const isAdmin = role === 'admin';
+  const isReportRoute = location.pathname.startsWith('/reports/');
 
   const [openGroups, setOpenGroups] = useState(() => {
     const initial = new Set();
@@ -777,7 +778,7 @@ export default function AppLayout() {
           flex: 1,
           display: 'flex',
           flexDirection: 'column',
-          minHeight: '100vh',
+          minHeight: isReportRoute ? 0 : '100vh',
           position: 'relative',
         }}
       >
@@ -863,7 +864,15 @@ export default function AppLayout() {
         </header>
 
         {/* Page content */}
-        <div id="main-content" style={{ flex: 1, padding: 32, position: 'relative', zIndex: 1 }}>
+        <div
+          id="main-content"
+          style={{
+            flex: isReportRoute ? '0 0 auto' : 1,
+            padding: isReportRoute ? '32px 32px 0' : 32,
+            position: 'relative',
+            zIndex: 1,
+          }}
+        >
           <Outlet />
         </div>
       </main>
