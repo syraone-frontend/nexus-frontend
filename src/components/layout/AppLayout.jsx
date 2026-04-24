@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import Toaster from '@/components/common/Toaster';
 import { useAuth } from '@/hooks/useAuth';
@@ -491,6 +491,18 @@ export default function AppLayout() {
     return initial;
   });
 
+  // Mobile navigation: sidebar collapses below 960px and slides in on toggle.
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  // Close the mobile nav whenever the route changes.
+  useEffect(() => { setMobileNavOpen(false); }, [location.pathname]);
+  // Lock body scroll when the mobile drawer is open.
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, [mobileNavOpen]);
+
   const toggleGroup = useCallback((code) => {
     setOpenGroups((prev) => {
       const next = new Set(prev);
@@ -504,6 +516,44 @@ export default function AppLayout() {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', background: 'var(--nr-bg)', position: 'relative' }}>
+      {/* ── Responsive behavior (scoped) ── */}
+      <style>{`
+        @media (max-width: 960px) {
+          aside[aria-label="Primary"] {
+            position: fixed !important;
+            left: 0; top: 0;
+            height: 100dvh !important;
+            transform: translateX(${mobileNavOpen ? '0' : '-105%'});
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 60 !important;
+            box-shadow: ${mobileNavOpen ? '24px 0 60px rgba(0,0,0,0.25)' : 'none'};
+          }
+          main > header { padding-left: 68px !important; }
+          .mobile-menu-btn { display: inline-flex !important; }
+          .mobile-nav-overlay { display: ${mobileNavOpen ? 'block' : 'none'}; }
+          main [style*="padding: 32px 40px"],
+          main [style*="padding: 40px 48px"] { padding: 20px !important; }
+          main .glass-card, main [class*="grid-cols-"] {
+            grid-template-columns: minmax(0, 1fr) !important;
+          }
+        }
+        .mobile-menu-btn { display: none; }
+      `}</style>
+
+      {mobileNavOpen && (
+        <div
+          className="mobile-nav-overlay"
+          onClick={() => setMobileNavOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.4)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 55,
+          }}
+        />
+      )}
+
       {/* Skip-to-content link */}
       <a
         href="#main-content"
@@ -810,6 +860,47 @@ export default function AppLayout() {
             boxShadow: '0 10px 22px -18px rgba(var(--nr-sh-dark), 0.35)',
           }}
         >
+          {/* Mobile menu toggle — hidden on desktop via the style block above */}
+          <button
+            type="button"
+            className="mobile-menu-btn"
+            aria-label={mobileNavOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileNavOpen}
+            onClick={() => setMobileNavOpen((v) => !v)}
+            style={{
+              position: 'fixed',
+              top: 12,
+              left: 12,
+              width: 44,
+              height: 44,
+              borderRadius: 12,
+              background: 'var(--nr-bg)',
+              border: 'none',
+              boxShadow: 'var(--nr-raised-sm)',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              zIndex: 70,
+              color: 'var(--nr-fg)',
+              padding: 0,
+            }}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              {mobileNavOpen ? (
+                <>
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </>
+              ) : (
+                <>
+                  <line x1="3" y1="6" x2="21" y2="6" />
+                  <line x1="3" y1="12" x2="21" y2="12" />
+                  <line x1="3" y1="18" x2="21" y2="18" />
+                </>
+              )}
+            </svg>
+          </button>
+
           <div
             style={{
               display: 'inline-flex',

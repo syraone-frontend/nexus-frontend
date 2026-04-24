@@ -1,8 +1,7 @@
-// Share Report — generate a viewable share link for an existing report
-// V1: client-side token (signed-base64) embedded in the URL. The recipient
-// hits /shared/:token which verifies + reveals a read-only report.
-// Real implementation should use server-side token issuance + revocation;
-// this is the demoable shape until that endpoint exists.
+// Share Report — generate a viewable share link via server-side tokens.
+// Tokens are issued + revocable by POST/DELETE /api/v1/shares.
+// Public resolve endpoint: GET /api/v1/shares/resolve/{token} — no auth.
+// Recipients hit /shared/{token} to read the resolved session report.
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '@/services/api';
@@ -12,19 +11,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 
-function makeToken(payload) {
-  const json = JSON.stringify(payload);
-  return btoa(json).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+function urlFor(token) {
+  return `${window.location.origin}/shared/${token}`;
 }
-
-function decodeToken(t) {
-  try {
-    const fixed = t.replace(/-/g, '+').replace(/_/g, '/');
-    return JSON.parse(atob(fixed + '==='.slice(0, (4 - fixed.length % 4) % 4)));
-  } catch { return null; }
-}
-
-function shareKey(sid) { return `nx-share-${sid}`; }
 
 export default function ShareReport() {
   const { sessionId } = useParams();
@@ -33,37 +22,51 @@ export default function ShareReport() {
   const [audience, setAudience] = useState('hiring_manager');
   const [expiryDays, setExpiryDays] = useState('14');
   const [recipientEmail, setRecipientEmail] = useState('');
-  const [shares, setShares] = useState(() => sessionId ? JSON.parse(localStorage.getItem(shareKey(sessionId)) || '[]') : []);
+  const [shares, setShares] = useState([]);
   const [copied, setCopied] = useState(null);
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     if (sessionId) return;
     api.get('/reports').then(r => setReports(Array.isArray(r.data) ? r.data : (r.data?.reports || []))).catch(() => {});
   }, [sessionId]);
 
-  function generate() {
+  useEffect(() => {
     if (!picked) return;
-    const expiresAt = expiryDays === 'never' ? null : Date.now() + (Number(expiryDays) * 24 * 60 * 60 * 1000);
-    const token = makeToken({
-      sid: picked,
-      aud: audience,
-      exp: expiresAt,
-      to: recipientEmail || null,
-      iat: Date.now(),
-    });
-    const url = `${window.location.origin}/shared/${token}`;
-    const link = { token, url, audience, recipientEmail, createdAt: Date.now(), expiresAt };
-    const next = [...shares, link];
-    setShares(next);
-    localStorage.setItem(shareKey(picked), JSON.stringify(next));
-    setRecipientEmail('');
+    api.get(`/shares/session/${picked}`).then(r => {
+      setShares(Array.isArray(r.data) ? r.data : []);
+    }).catch(() => setShares([]));
+  }, [picked]);
+
+  async function generate() {
+    if (!picked) return;
+    setSubmitting(true);
+    setError('');
+    try {
+      const body = {
+        session_id: picked,
+        audience,
+        recipient_email: recipientEmail || null,
+        expires_in_days: expiryDays === 'never' ? null : Number(expiryDays),
+      };
+      const r = await api.post('/shares', body);
+      setShares([r.data, ...shares]);
+      setRecipientEmail('');
+    } catch (e) {
+      setError(e.response?.data?.detail || 'Failed to generate share link.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
-  function revoke(token) {
-    const next = shares.filter(s => s.token !== token);
-    setShares(next);
-    localStorage.setItem(shareKey(picked), JSON.stringify(next));
+  async function revoke(id) {
+    try {
+      await api.delete(`/shares/${id}`);
+      setShares(shares.map(s => s.id === id ? { ...s, is_active: false, revoked_at: new Date().toISOString() } : s));
+    } catch (e) {
+      setError(e.response?.data?.detail || 'Failed to revoke.');
+    }
   }
 
   function copy(url) {
@@ -73,8 +76,8 @@ export default function ShareReport() {
   }
 
   function expiryLabel(s) {
-    if (!s.expiresAt) return 'Never expires';
-    const ms = s.expiresAt - Date.now();
+    if (!s.expires_at) return 'Never expires';
+    const ms = new Date(s.expires_at).getTime() - Date.now();
     if (ms <= 0) return 'EXPIRED';
     const days = Math.floor(ms / (24 * 60 * 60 * 1000));
     return days === 0 ? `Expires in ${Math.floor(ms / (60 * 60 * 1000))}h` : `Expires in ${days}d`;
@@ -109,8 +112,8 @@ export default function ShareReport() {
     <div className="space-y-8 max-w-3xl">
       <PageHeader title="Share Report" subtitle="Generate a read-only share link with optional expiry. The recipient does not need to log in." glowColor="amber" />
 
-      <div className="bg-amber-400/[0.05] border border-amber-400/20 rounded-lg p-4 text-xs text-[var(--text-secondary)]">
-        <strong className="text-amber-400">v1 client-side tokens.</strong> Share links are signed locally and decoded by the receiving page. For production-grade sharing (revocable on server, audit-logged, tied to specific recipient identity), a <code className="font-mono text-[var(--text-primary)]">/shares</code> backend endpoint is needed.
+      <div className="bg-emerald-400/[0.05] border border-emerald-400/20 rounded-lg p-4 text-xs text-[var(--text-secondary)]">
+        <strong className="text-emerald-400">Server-issued tokens.</strong> Each link is stored server-side, revocable instantly, and access is logged. Anyone with the link reads the report; binding to a specific recipient email is advisory — the API does not enforce sender/recipient identity.
       </div>
 
       <Card className="bg-transparent border-white/[0.08]">
@@ -166,7 +169,9 @@ export default function ShareReport() {
             />
           </div>
 
-          <Button onClick={generate} className="bg-amber-400 text-black hover:bg-amber-300">Generate share link →</Button>
+          <Button onClick={generate} disabled={submitting} className="bg-amber-400 text-black hover:bg-amber-300">
+            {submitting ? 'Generating…' : 'Generate share link →'}
+          </Button>
         </CardContent>
       </Card>
 
@@ -174,63 +179,79 @@ export default function ShareReport() {
         <h2 className="text-sm text-[var(--text-faint)] uppercase tracking-[0.18em] mb-3 font-mono">Active links ({shares.length})</h2>
         {shares.length === 0 && <p className="text-xs text-[var(--text-faint)]">No share links generated yet.</p>}
         <div className="space-y-3">
-          {shares.map(s => (
-            <Card key={s.token} className="bg-transparent border-white/[0.08]">
-              <CardContent className="p-4 space-y-3">
-                <div className="flex items-center gap-3 flex-wrap">
-                  <Badge variant="outline" className="border-white/10 text-[10px] font-mono">{s.audience.toUpperCase().replace(/_/g, ' ')}</Badge>
-                  <span className="text-[10px] text-[var(--text-faint)] tracking-widest font-mono">
-                    {expiryLabel(s)}
-                  </span>
-                  {s.recipientEmail && <span className="text-[10px] text-[var(--text-secondary)]">→ {s.recipientEmail}</span>}
-                  <Button onClick={() => revoke(s.token)} variant="ghost" size="sm" className="ml-auto text-rose-400 hover:text-rose-300">Revoke</Button>
-                </div>
-                <div className="flex items-center gap-2">
-                  <code className="flex-1 text-[11px] font-mono text-[var(--text-secondary)] bg-white/[0.02] border border-white/[0.06] rounded p-2 break-all">
-                    {s.url}
-                  </code>
-                  <Button onClick={() => copy(s.url)} variant="outline" size="sm" className="shrink-0">
-                    {copied === s.url ? '✓ Copied' : 'Copy'}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+          {shares.map(s => {
+            const shareUrl = urlFor(s.token);
+            return (
+              <Card key={s.id} className="bg-transparent border-white/[0.08]">
+                <CardContent className="p-4 space-y-3">
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <Badge variant="outline" className="border-white/10 text-[10px] font-mono">{s.audience.toUpperCase().replace(/_/g, ' ')}</Badge>
+                    <span className={`text-[10px] tracking-widest font-mono ${s.is_active ? 'text-[var(--text-faint)]' : 'text-rose-400'}`}>
+                      {s.is_active ? expiryLabel(s) : (s.revoked_at ? 'REVOKED' : 'EXPIRED')}
+                    </span>
+                    {s.recipient_email && <span className="text-[10px] text-[var(--text-secondary)]">→ {s.recipient_email}</span>}
+                    {s.access_count > 0 && (
+                      <span className="text-[10px] text-emerald-400 tracking-widest font-mono">· {s.access_count} OPEN{s.access_count === 1 ? '' : 'S'}</span>
+                    )}
+                    {s.is_active && (
+                      <Button onClick={() => revoke(s.id)} variant="ghost" size="sm" className="ml-auto text-rose-400 hover:text-rose-300">Revoke</Button>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <code className={`flex-1 text-[11px] font-mono bg-white/[0.02] border border-white/[0.06] rounded p-2 break-all ${s.is_active ? 'text-[var(--text-secondary)]' : 'text-[var(--text-faint)] line-through'}`}>
+                      {shareUrl}
+                    </code>
+                    {s.is_active && (
+                      <Button onClick={() => copy(shareUrl)} variant="outline" size="sm" className="shrink-0">
+                        {copied === shareUrl ? '✓ Copied' : 'Copy'}
+                      </Button>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       </section>
     </div>
   );
 }
 
-// Companion route: read-only viewer for shared links
+// Companion route: read-only viewer for shared links.
+// Calls /shares/resolve/{token} (public, no auth) to validate the token
+// and get (session_id, audience); then fetches the report payload.
 export function SharedReportViewer() {
   const { token } = useParams();
+  const [resolved, setResolved] = useState(null);
   const [report, setReport] = useState(null);
   const [error, setError] = useState('');
-
-  const decoded = useMemo(() => decodeToken(token), [token]);
-  const valid = decoded && (!decoded.exp || decoded.exp > Date.now());
+  const [expired, setExpired] = useState(false);
 
   useEffect(() => {
-    if (!valid) return;
-    api.get(`/reports/${decoded.sid}/${decoded.aud || 'admin'}`)
-      .then(r => setReport(r.data))
-      .catch(e => setError(e.response?.data?.detail || 'Could not load shared report.'));
-  }, [valid, decoded?.sid, decoded?.aud]);
+    api.get(`/shares/resolve/${token}`)
+      .then((r) => {
+        setResolved(r.data);
+        return api.get(`/reports/${r.data.session_id}/${r.data.audience || 'admin'}`);
+      })
+      .then((r) => {
+        if (r) setReport(r.data);
+      })
+      .catch((e) => {
+        if (e.response?.status === 410) {
+          setExpired(true);
+        } else {
+          setError(e.response?.data?.detail || 'Could not load shared report.');
+        }
+      });
+  }, [token]);
 
-  if (!decoded) return (
-    <div className="min-h-screen flex items-center justify-center">
-      <div className="text-center text-sm text-rose-400">Invalid share link.</div>
-    </div>
-  );
-
-  if (decoded.exp && decoded.exp <= Date.now()) return (
+  if (expired) return (
     <div className="min-h-screen flex items-center justify-center p-8">
       <Card className="bg-transparent border-rose-400/30 max-w-md">
         <CardContent className="p-8 text-center space-y-3">
           <div className="text-rose-400 text-4xl">⨯</div>
-          <h1 className="text-xl text-[var(--text-primary)]">Link expired</h1>
-          <p className="text-sm text-[var(--text-secondary)]">This share link expired on {new Date(decoded.exp).toLocaleString()}.</p>
+          <h1 className="text-xl text-[var(--text-primary)]">Link no longer valid</h1>
+          <p className="text-sm text-[var(--text-secondary)]">This share link has been revoked or has expired.</p>
           <p className="text-xs text-[var(--text-faint)]">Ask the sender to generate a new one.</p>
         </CardContent>
       </Card>
@@ -239,20 +260,20 @@ export function SharedReportViewer() {
 
   return (
     <div className="min-h-screen p-8 space-y-6 max-w-5xl mx-auto">
-      <div className="bg-amber-400/[0.05] border border-amber-400/20 rounded-lg p-3 text-xs text-[var(--text-secondary)] flex items-center gap-3">
-        <span className="text-amber-400">◆</span>
-        Shared read-only view — audience: <strong className="text-amber-400">{decoded.aud}</strong>{decoded.exp ? ` · expires ${new Date(decoded.exp).toLocaleDateString()}` : ''}
-      </div>
+      {resolved && (
+        <div className="bg-amber-400/[0.05] border border-amber-400/20 rounded-lg p-3 text-xs text-[var(--text-secondary)] flex items-center gap-3">
+          <span className="text-amber-400">◆</span>
+          Shared read-only view — audience: <strong className="text-amber-400">{resolved.audience}</strong>
+          {resolved.expires_at && ` · expires ${new Date(resolved.expires_at).toLocaleDateString()}`}
+        </div>
+      )}
       {error && <p className="text-sm text-rose-400">{error}</p>}
-      {!report && !error && <p className="text-sm text-[var(--text-faint)]">Loading…</p>}
+      {!report && !error && !expired && <p className="text-sm text-[var(--text-faint)]">Loading…</p>}
       {report && (
         <pre className="text-xs text-[var(--text-secondary)] whitespace-pre-wrap break-words bg-white/[0.02] border border-white/[0.06] rounded p-4 max-h-[70vh] overflow-auto font-mono">
           {JSON.stringify(report, null, 2)}
         </pre>
       )}
-      <p className="text-[10px] text-[var(--text-faint)] tracking-wider font-mono">
-        v1 viewer renders raw report JSON · production share-viewer should render the same audience-specific report layout
-      </p>
     </div>
   );
 }

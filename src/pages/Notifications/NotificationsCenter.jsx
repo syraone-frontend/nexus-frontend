@@ -1,6 +1,7 @@
 // Notifications Center — feed of platform events
-// V1: pulls from /admin/insight-feed if available, falls back to mock data.
-// Real backend wiring: /api/v1/notifications endpoint pending.
+// Backend: GET/POST/DELETE /api/v1/notifications (server-persisted,
+// with read-state and soft-dismiss).  Falls back to mock events if the
+// endpoint returns empty (fresh install / no producers running yet).
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '@/services/api';
@@ -42,54 +43,80 @@ const MOCK_EVENTS = [
 
 export default function NotificationsCenter() {
   const [events, setEvents] = useState(null);
+  const [usingMock, setUsingMock] = useState(false);
   const [error, setError] = useState('');
   const [filter, setFilter] = useState('all');
   const [unreadOnly, setUnreadOnly] = useState(false);
-  const [readIds, setReadIds] = useState(() => new Set(JSON.parse(localStorage.getItem('nx-noti-read') || '[]')));
 
-  useEffect(() => {
-    api.get('/admin/insight-feed').then(r => {
-      const apiEvents = Array.isArray(r.data?.events) ? r.data.events : (Array.isArray(r.data) ? r.data : []);
-      if (apiEvents.length) {
-        setEvents(apiEvents.map((e, i) => ({
-          id: e.id || `api-${i}`,
-          kind: e.kind || e.type || 'default',
-          title: e.title || e.message || 'Event',
-          detail: e.detail || e.description || '',
-          ts: e.created_at || e.ts || e.timestamp,
-          sessionId: e.session_id,
-        })));
-      } else {
+  async function refresh() {
+    try {
+      const r = await api.get('/notifications');
+      const rows = Array.isArray(r.data) ? r.data : [];
+      if (rows.length === 0) {
         setEvents(MOCK_EVENTS);
+        setUsingMock(true);
+      } else {
+        setEvents(rows.map(n => ({
+          id: n.id,
+          kind: n.kind,
+          title: n.title,
+          detail: n.detail,
+          ts: n.created_at,
+          sessionId: n.session_id,
+          read_at: n.read_at,
+        })));
+        setUsingMock(false);
       }
-    }).catch(() => {
+    } catch (e) {
       setEvents(MOCK_EVENTS);
-    });
-  }, []);
+      setUsingMock(true);
+      setError(e.response?.status >= 500 ? 'Server error loading notifications — showing samples' : '');
+    }
+  }
+
+  useEffect(() => { refresh(); }, []);
 
   const visible = useMemo(() => {
     if (!events) return null;
     let out = events;
     if (filter !== 'all') out = out.filter(e => e.kind === filter);
-    if (unreadOnly) out = out.filter(e => !readIds.has(e.id));
+    if (unreadOnly) out = out.filter(e => !e.read_at);
     return out;
-  }, [events, filter, unreadOnly, readIds]);
+  }, [events, filter, unreadOnly]);
 
-  function markRead(id) {
-    const next = new Set(readIds);
-    next.add(id);
-    setReadIds(next);
-    localStorage.setItem('nx-noti-read', JSON.stringify([...next]));
+  async function markRead(id) {
+    if (usingMock) {
+      // Mock events have no server-side counterpart; store read-state in local ONLY.
+      setEvents(events.map(e => e.id === id ? { ...e, read_at: new Date().toISOString() } : e));
+      return;
+    }
+    try {
+      await api.post(`/notifications/${id}/read`);
+      setEvents(events.map(e => e.id === id ? { ...e, read_at: new Date().toISOString() } : e));
+    } catch { /* silently swallow */ }
   }
-  function markAllRead() {
-    if (!events) return;
-    const next = new Set(events.map(e => e.id));
-    setReadIds(next);
-    localStorage.setItem('nx-noti-read', JSON.stringify([...next]));
+
+  async function markAllRead() {
+    if (usingMock) {
+      const now = new Date().toISOString();
+      setEvents(events.map(e => ({ ...e, read_at: now })));
+      return;
+    }
+    try {
+      await api.post('/notifications/mark-all-read');
+      await refresh();
+    } catch { /* silently swallow */ }
   }
-  function clearRead() {
-    setReadIds(new Set());
-    localStorage.setItem('nx-noti-read', '[]');
+
+  async function dismiss(id) {
+    if (usingMock) {
+      setEvents(events.filter(e => e.id !== id));
+      return;
+    }
+    try {
+      await api.delete(`/notifications/${id}`);
+      setEvents(events.filter(e => e.id !== id));
+    } catch { /* silently swallow */ }
   }
 
   const kindCounts = useMemo(() => {
@@ -99,7 +126,7 @@ export default function NotificationsCenter() {
     return c;
   }, [events]);
 
-  const unreadCount = events ? events.filter(e => !readIds.has(e.id)).length : 0;
+  const unreadCount = events ? events.filter(e => !e.read_at).length : 0;
 
   return (
     <div className="space-y-6 max-w-4xl">
@@ -109,9 +136,15 @@ export default function NotificationsCenter() {
         glowColor="amber"
       />
 
+      {usingMock && (
+        <div className="bg-amber-400/[0.05] border border-amber-400/20 rounded-lg p-3 text-xs text-[var(--text-secondary)]">
+          <strong className="text-amber-400">Sample events shown.</strong> No platform notifications have been recorded yet. Real events appear here as the scoring pipeline, gate evaluator, and QC producers fire.
+        </div>
+      )}
+
       <div className="flex items-center gap-3 flex-wrap">
         <Button variant="outline" size="sm" onClick={markAllRead} disabled={unreadCount === 0}>Mark all read</Button>
-        <Button variant="ghost" size="sm" onClick={clearRead}>Reset</Button>
+        <Button variant="outline" size="sm" onClick={refresh}>Refresh</Button>
         <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)] ml-auto">
           <input type="checkbox" checked={unreadOnly} onChange={(e) => setUnreadOnly(e.target.checked)} className="accent-amber-400" />
           Unread only
@@ -142,7 +175,7 @@ export default function NotificationsCenter() {
       <div className="space-y-2">
         {visible && visible.map(e => {
           const meta = KIND_META[e.kind] || KIND_META.default;
-          const isRead = readIds.has(e.id);
+          const isRead = !!e.read_at;
           return (
             <Card
               key={e.id}
@@ -159,15 +192,23 @@ export default function NotificationsCenter() {
                     <span className="text-[10px] text-[var(--text-faint)] font-mono shrink-0">{timeAgo(e.ts)}</span>
                   </div>
                   {e.detail && <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">{e.detail}</p>}
-                  {e.sessionId && (
-                    <Link
-                      to={`/reports/${e.sessionId}/admin`}
-                      onClick={(ev) => ev.stopPropagation()}
-                      className="text-[10px] text-amber-400 hover:text-amber-300 tracking-widest uppercase mt-2 inline-block font-mono"
+                  <div className="flex items-center gap-3 mt-2">
+                    {e.sessionId && (
+                      <Link
+                        to={`/reports/${e.sessionId}/admin`}
+                        onClick={(ev) => ev.stopPropagation()}
+                        className="text-[10px] text-amber-400 hover:text-amber-300 tracking-widest uppercase font-mono"
+                      >
+                        Open report →
+                      </Link>
+                    )}
+                    <button
+                      onClick={(ev) => { ev.stopPropagation(); dismiss(e.id); }}
+                      className="text-[10px] text-[var(--text-faint)] hover:text-rose-400 tracking-widest uppercase font-mono ml-auto"
                     >
-                      Open report →
-                    </Link>
-                  )}
+                      Dismiss
+                    </button>
+                  </div>
                 </div>
                 {!isRead && <span className="w-2 h-2 rounded-full bg-amber-400 mt-2 shrink-0" aria-label="unread" />}
               </CardContent>

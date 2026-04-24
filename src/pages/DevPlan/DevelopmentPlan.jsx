@@ -1,6 +1,7 @@
 // Development Plan — turn a candidate's lowest 3 dimensions into a
 // concrete, saveable growth plan with suggested actions per dimension.
-// V1 saves to localStorage; backend endpoint pending.
+// Backend: POST/GET /api/v1/dev-plans (per-user, per-session upsert).
+// Falls through to session-local edits if no user is authenticated.
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '@/services/api';
@@ -62,23 +63,54 @@ const ACTIONS = {
   'D5-WS': ['Test a different work rhythm for 2 weeks (deep-work blocks, etc.)', 'Pair with someone whose work style differs', 'Audit your calendar for 1 week; prune anti-patterns'],
 };
 
-function devPlanKey(sid) { return `nx-devplan-${sid}`; }
-
 export default function DevelopmentPlan() {
   const { sessionId } = useParams();
   const [report, setReport] = useState(null);
   const [reports, setReports] = useState(null);
   const [error, setError] = useState('');
-  const [plan, setPlan] = useState(() => sessionId ? JSON.parse(localStorage.getItem(devPlanKey(sessionId)) || 'null') || {} : {});
+  const [plan, setPlan] = useState({});
+  const [planId, setPlanId] = useState(null);
   const [horizon, setHorizon] = useState('90');
+  const [saveState, setSaveState] = useState('idle'); // idle | saving | saved | error
+  const [saveTimer, setSaveTimer] = useState(null);
 
   useEffect(() => {
     if (!sessionId) {
       api.get('/reports').then(r => setReports(Array.isArray(r.data) ? r.data : (r.data?.reports || []))).catch(() => {});
       return;
     }
+    // Load the session's report + any existing plan for the current user.
     api.get(`/reports/${sessionId}/admin`).then(r => setReport(r.data)).catch(e => setError(e.response?.data?.detail || 'Could not load report.'));
+    api.get(`/dev-plans/mine/${sessionId}`).then(r => {
+      if (r.data) {
+        setPlan(r.data.entries || {});
+        setHorizon(String(r.data.horizon_days || 90));
+        setPlanId(r.data.id);
+      }
+    }).catch(() => { /* no existing plan */ });
   }, [sessionId]);
+
+  // Debounced autosave — every change schedules a POST 800ms later.
+  function scheduleSave(nextPlan, nextHorizon) {
+    if (!sessionId) return;
+    if (saveTimer) clearTimeout(saveTimer);
+    setSaveState('saving');
+    const t = setTimeout(async () => {
+      try {
+        const r = await api.post('/dev-plans', {
+          session_id: sessionId,
+          horizon_days: Number(nextHorizon || horizon),
+          entries: nextPlan,
+        });
+        setPlanId(r.data.id);
+        setSaveState('saved');
+        setTimeout(() => setSaveState('idle'), 1200);
+      } catch (e) {
+        setSaveState('error');
+      }
+    }, 800);
+    setSaveTimer(t);
+  }
 
   const visibleDims = useMemo(() => {
     if (!report) return [];
@@ -97,7 +129,7 @@ export default function DevelopmentPlan() {
       next[dimId] = next[dimId] || { actions: [], notes: '' };
       const list = next[dimId].actions;
       next[dimId].actions = list.includes(action) ? list.filter(a => a !== action) : [...list, action];
-      localStorage.setItem(devPlanKey(sessionId), JSON.stringify(next));
+      scheduleSave(next, horizon);
       return next;
     });
   }
@@ -106,9 +138,13 @@ export default function DevelopmentPlan() {
       const next = { ...prev };
       next[dimId] = next[dimId] || { actions: [], notes: '' };
       next[dimId].notes = notes;
-      localStorage.setItem(devPlanKey(sessionId), JSON.stringify(next));
+      scheduleSave(next, horizon);
       return next;
     });
+  }
+  function updateHorizon(h) {
+    setHorizon(h);
+    scheduleSave(plan, h);
   }
 
   const subject = report?.layer_a?.subject_name || 'Candidate';
@@ -160,10 +196,17 @@ export default function DevelopmentPlan() {
       <div className="flex items-center gap-4">
         <Button onClick={exportPlan} variant="outline" size="sm">↓ Export as .txt</Button>
         <Link to={`/reports/${sessionId}/admin`} className="text-xs text-amber-400 hover:text-amber-300 tracking-wider uppercase font-mono">← Back to report</Link>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-3">
+          <span className={`text-[10px] font-mono tracking-widest transition-opacity ${saveState === 'idle' ? 'opacity-0' : 'opacity-100'} ${
+            saveState === 'saving' ? 'text-[var(--text-faint)]' :
+            saveState === 'saved' ? 'text-emerald-400' :
+            saveState === 'error' ? 'text-rose-400' : 'text-[var(--text-faint)]'
+          }`}>
+            {saveState === 'saving' ? 'SAVING…' : saveState === 'saved' ? '✓ SAVED' : saveState === 'error' ? 'SAVE FAILED' : ''}
+          </span>
           <span className="text-xs text-[var(--text-faint)]">Horizon:</span>
           {['30', '60', '90'].map(h => (
-            <button key={h} onClick={() => setHorizon(h)} className={`text-[10px] px-2.5 py-1 rounded-full border tracking-widest font-mono ${horizon === h ? 'bg-amber-400/15 border-amber-400/40 text-amber-400' : 'border-white/10 text-[var(--text-faint)]'}`}>
+            <button key={h} onClick={() => updateHorizon(h)} className={`text-[10px] px-2.5 py-1 rounded-full border tracking-widest font-mono ${horizon === h ? 'bg-amber-400/15 border-amber-400/40 text-amber-400' : 'border-white/10 text-[var(--text-faint)]'}`}>
               {h}D
             </button>
           ))}
