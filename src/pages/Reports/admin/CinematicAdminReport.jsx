@@ -32,7 +32,7 @@ const EASTER_MESSAGES = [
   'CINEMATIC · SCIENTIFIC INSTRUMENT',
 ];
 
-export default function CinematicAdminReport({ report }) {
+export default function CinematicAdminReport({ report, embedded = false }) {
   const navigate = useNavigate();
   const [linkedDomain, setLinkedDomain] = useState(null);
   const [easterMsg, setEasterMsg] = useState(null);
@@ -161,13 +161,15 @@ export default function CinematicAdminReport({ report }) {
 
       <div className="stage">
         <div className="report-actions">
-          <button
-            type="button"
-            onClick={() => navigate('/reports')}
-            className="report-btn report-btn-secondary"
-          >
-            ← ALL REPORTS
-          </button>
+          {!embedded && (
+            <button
+              type="button"
+              onClick={() => navigate('/reports')}
+              className="report-btn report-btn-secondary"
+            >
+              ← ALL REPORTS
+            </button>
+          )}
 
           <div className="pdf-menu-wrapper" style={{ position: 'relative' }}>
             <button

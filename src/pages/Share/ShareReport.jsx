@@ -2,7 +2,7 @@
 // Tokens are issued + revocable by POST/DELETE /api/v1/shares.
 // Public resolve endpoint: GET /api/v1/shares/resolve/{token} — no auth.
 // Recipients hit /shared/{token} to read the resolved session report.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, lazy, Suspense } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '@/services/api';
 import PageHeader from '@/components/common/PageHeader';
@@ -10,6 +10,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+
+// Lazy-import the cinematic report so the admin-view bundle only loads
+// when someone actually opens a shared link.
+const CinematicAdminReport = lazy(() => import('@/pages/Reports/admin/CinematicAdminReport'));
 
 function urlFor(token) {
   return `${window.location.origin}/shared/${token}`;
@@ -258,22 +262,68 @@ export function SharedReportViewer() {
     </div>
   );
 
+  // Shared-view banner: pinned to top, informs the viewer they're on a
+  // read-only link and surfaces expiry if present.
+  const banner = resolved && (
+    <div
+      style={{
+        position: 'sticky', top: 0, zIndex: 40,
+        background: 'rgba(11, 26, 51, 0.92)',
+        backdropFilter: 'blur(12px)',
+        borderBottom: '1px solid rgba(255,255,255,0.10)',
+        padding: '10px 20px',
+        fontFamily: "'IBM Plex Mono', monospace",
+        fontSize: 11,
+        color: '#cfd4dc',
+        letterSpacing: '0.1em',
+        display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap',
+      }}
+    >
+      <span style={{ color: '#5be9d3' }}>◆</span>
+      <span>SHARED READ-ONLY VIEW</span>
+      <span style={{ opacity: 0.4 }}>·</span>
+      <span>AUDIENCE: <strong style={{ color: '#5be9d3' }}>{resolved.audience.toUpperCase().replace(/_/g, ' ')}</strong></span>
+      {resolved.expires_at && (
+        <>
+          <span style={{ opacity: 0.4 }}>·</span>
+          <span>EXPIRES {new Date(resolved.expires_at).toLocaleDateString()}</span>
+        </>
+      )}
+    </div>
+  );
+
+  if (error) return (
+    <div className="min-h-screen flex items-center justify-center p-8">
+      <Card className="bg-transparent border-rose-400/30 max-w-md">
+        <CardContent className="p-8 text-center space-y-3">
+          <div className="text-rose-400 text-4xl">!</div>
+          <h1 className="text-xl text-[var(--text-primary)]">Could not load report</h1>
+          <p className="text-sm text-[var(--text-secondary)]">{error}</p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+
+  if (!report) return (
+    <>
+      {banner}
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <p className="text-sm text-[var(--text-faint)]">Loading report…</p>
+      </div>
+    </>
+  );
+
+  // Render the same cinematic admin report the platform uses internally —
+  // the CinematicAdminReport component is pure (takes a report prop and
+  // renders; no auth dependencies). For non-admin audiences we still use
+  // the same layout — the backend already suppresses restricted fields
+  // per audience before the shared-view viewer ever receives the data.
   return (
-    <div className="min-h-screen p-8 space-y-6 max-w-5xl mx-auto">
-      {resolved && (
-        <div className="bg-amber-400/[0.05] border border-amber-400/20 rounded-lg p-3 text-xs text-[var(--text-secondary)] flex items-center gap-3">
-          <span className="text-amber-400">◆</span>
-          Shared read-only view — audience: <strong className="text-amber-400">{resolved.audience}</strong>
-          {resolved.expires_at && ` · expires ${new Date(resolved.expires_at).toLocaleDateString()}`}
-        </div>
-      )}
-      {error && <p className="text-sm text-rose-400">{error}</p>}
-      {!report && !error && !expired && <p className="text-sm text-[var(--text-faint)]">Loading…</p>}
-      {report && (
-        <pre className="text-xs text-[var(--text-secondary)] whitespace-pre-wrap break-words bg-white/[0.02] border border-white/[0.06] rounded p-4 max-h-[70vh] overflow-auto font-mono">
-          {JSON.stringify(report, null, 2)}
-        </pre>
-      )}
+    <div style={{ background: '#06080d', minHeight: '100vh' }}>
+      {banner}
+      <Suspense fallback={<div style={{ padding: 48, color: '#cfd4dc', fontFamily: 'monospace' }}>Loading…</div>}>
+        <CinematicAdminReport report={report} embedded />
+      </Suspense>
     </div>
   );
 }
