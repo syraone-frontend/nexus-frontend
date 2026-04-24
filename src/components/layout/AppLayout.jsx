@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import Toaster from '@/components/common/Toaster';
+import NotificationBell from '@/components/common/NotificationBell';
 import { useAuth } from '@/hooks/useAuth';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -965,6 +966,7 @@ export default function AppLayout() {
                 boxShadow: '0 0 0 3px rgba(77, 212, 197, 0.2), 0 0 8px var(--nr-primary)',
               }}
             />
+            <NotificationBell />
             <ThemeToggle />
           </div>
         </header>
