@@ -71,6 +71,7 @@ const DevelopmentPlan = lazy(() => import('@/pages/DevPlan/DevelopmentPlan'));
 const CohortAnalytics = lazy(() => import('@/pages/Cohort/CohortAnalytics'));
 const ShareReport = lazy(() => import('@/pages/Share/ShareReport'));
 const SharedReportViewer = lazy(() => import('@/pages/Share/ShareReport').then(m => ({ default: m.SharedReportViewer })));
+const AuditTrail = lazy(() => import('@/pages/Admin/AuditTrail/AuditTrail'));
 
 export default function AppRoutes() {
   return (
@@ -136,6 +137,7 @@ export default function AppRoutes() {
             <Route path="/cohort" element={<CohortAnalytics />} />
             <Route path="/share" element={<ShareReport />} />
             <Route path="/share/:sessionId" element={<ShareReport />} />
+            <Route path="/admin/audit" element={<AuditTrail />} />
           </Route>
 
           {/* Public read-only shared-report viewer — no auth required */}

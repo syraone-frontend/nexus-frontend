@@ -37,6 +37,7 @@ const ADMIN_NAV = [
       { label: 'AI Coach', path: '/coach' },
       { label: 'Control Grid', path: '/admin/control-grid' },
       { label: 'Users', path: '/admin/users' },
+      { label: 'Audit Trail', path: '/admin/audit' },
       { label: 'Context Override', path: '/admin/context-form' },
       { label: 'Domain 6 Override', path: '/admin/domain6' },
       { label: 'Role-Fit Override', path: '/admin/role-fit' },
