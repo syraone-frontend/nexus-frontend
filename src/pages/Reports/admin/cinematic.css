@@ -870,15 +870,19 @@ html.dark .cinematic-admin-report {
 
 /* ── STICKY TICKER ───────────────────────────────────────────── */
 .cinematic-admin-report .ticker {
-  position: fixed; top: 0; left: 0; right: 0; height: 36px;
+  position: fixed; top: 0; left: 248px; right: 0; height: 36px;
   background: var(--ticker-bg); backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
+  border-left: 1px solid var(--line);
   z-index: 30;
   display: flex; align-items: center; padding: 0 24px;
   font-family: 'IBM Plex Mono', monospace; font-size: 10px;
   color: var(--ink-3); letter-spacing: 0.16em;
   transform: translateY(-100%);
   transition: transform 0.4s var(--easeOut);
+}
+@media (max-width: 900px) {
+  .cinematic-admin-report .ticker { left: 0; border-left: none; }
 }
 .cinematic-admin-report .ticker.show { transform: translateY(0); }
 .cinematic-admin-report .ticker .now { color: var(--teal); margin-right: 16px; }
@@ -1035,6 +1039,138 @@ html:not(.dark) .cinematic-admin-report .dom-mini-row .bar {
     inset 0 1px 0 var(--glass-lip),
     inset 0 -1px 1px var(--glass-inner-shadow),
     var(--glass-outer-1);
+}
+
+/* ═════════════════════════════════════════════════════════════════
+   DOMAIN 6 · Contextual Alignment & Decision Influence
+   ─────────────────────────────────────────────────────────────────
+   Two large primary-index cards (CAI + DII) on top, then a
+   compact six-row grid for the secondary indices with bars.
+   PDRI is a risk score and gets band coloring inverted.
+   ═════════════════════════════════════════════════════════════════ */
+.cinematic-admin-report .d6-primaries {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  margin-bottom: 18px;
+}
+.cinematic-admin-report .d6-primary {
+  position: relative;
+  padding: 24px 26px;
+  display: flex; flex-direction: column; gap: 12px;
+  border: 1px solid var(--glass-border); border-radius: 18px;
+  background:
+    linear-gradient(115deg, transparent 0%, transparent 38%, var(--glass-sheen) 50%, transparent 62%, transparent 100%),
+    radial-gradient(55% 40% at 0% 0%, var(--glass-glint) 0%, transparent 55%),
+    linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.015) 18%, transparent 55%, rgba(0,0,0,0.12) 100%),
+    radial-gradient(130% 95% at 100% 100%, var(--glass-tint) 0%, transparent 55%),
+    var(--glass-bg);
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  box-shadow:
+    inset 0 1px 0 var(--glass-lip),
+    inset 0 -1px 1px var(--glass-inner-shadow),
+    inset 1px 0 0 rgba(255,255,255,0.06),
+    inset -1px 0 0 rgba(0,0,0,0.22),
+    var(--glass-outer-1),
+    var(--glass-outer-2);
+  transform-style: preserve-3d;
+  transform: perspective(900px) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg));
+  transition: transform 0.4s var(--easeOut), border-color 0.4s var(--easeOut);
+  will-change: transform;
+}
+.cinematic-admin-report .d6-primary.strong { border-color: rgba(16,212,119,0.30); }
+.cinematic-admin-report .d6-primary.mod    { border-color: rgba(255,176,32,0.30); }
+.cinematic-admin-report .d6-primary.dev    { border-color: rgba(255,88,73,0.30); }
+
+.cinematic-admin-report .d6-primary-tag {
+  font-family: 'IBM Plex Mono', monospace; font-size: 9.5px;
+  letter-spacing: 0.22em; color: var(--teal);
+}
+.cinematic-admin-report .d6-primary-name {
+  font-family: 'Instrument Serif', serif; font-size: 22px;
+  color: var(--ink-1); letter-spacing: -0.2px; line-height: 1.15;
+}
+.cinematic-admin-report .d6-primary-score {
+  display: flex; align-items: baseline; gap: 8px;
+}
+.cinematic-admin-report .d6-primary-score .big {
+  font-family: 'Instrument Serif', serif; font-size: 56px; line-height: 0.9;
+  letter-spacing: -1.5px; font-variant-numeric: tabular-nums;
+}
+.cinematic-admin-report .d6-primary.strong .d6-primary-score .big { color: var(--green); }
+.cinematic-admin-report .d6-primary.mod    .d6-primary-score .big { color: var(--gold); }
+.cinematic-admin-report .d6-primary.dev    .d6-primary-score .big { color: var(--rust); }
+.cinematic-admin-report .d6-primary-score .lab {
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+  color: var(--ink-3); letter-spacing: 0.12em;
+}
+.cinematic-admin-report .d6-primary-desc {
+  font-family: 'IBM Plex Sans', sans-serif; font-size: 12.5px;
+  color: var(--ink-3); line-height: 1.5; font-weight: 300;
+}
+
+.cinematic-admin-report .d6-secondaries {
+  padding: 22px 26px;
+  border: 1px solid var(--glass-border); border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.04) 0%, transparent 35%, rgba(0,0,0,0.10) 100%),
+    var(--glass-bg);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 var(--glass-lip),
+    inset 0 -1px 1px var(--glass-inner-shadow),
+    var(--glass-outer-1);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.cinematic-admin-report .d6-sec-head {
+  font-family: 'IBM Plex Mono', monospace; font-size: 9.5px;
+  letter-spacing: 0.22em; color: var(--ink-4);
+  padding-bottom: 6px;
+  border-bottom: 1px dotted var(--line);
+}
+.cinematic-admin-report .d6-sec-row {
+  display: grid; grid-template-columns: 220px 1fr 38px;
+  align-items: center; gap: 14px;
+  padding: 6px 0;
+  transition: padding-left 0.18s var(--easeOut);
+}
+.cinematic-admin-report .d6-sec-row:hover { padding-left: 4px; }
+.cinematic-admin-report .d6-sec-meta {
+  display: flex; align-items: baseline; gap: 8px;
+}
+.cinematic-admin-report .d6-sec-meta .code {
+  font-family: 'IBM Plex Mono', monospace; font-size: 9px;
+  letter-spacing: 0.14em; color: var(--ink-4);
+  width: 36px;
+}
+.cinematic-admin-report .d6-sec-meta .name {
+  font-family: 'IBM Plex Sans', sans-serif; font-size: 13px;
+  color: var(--ink-1); flex: 1;
+}
+.cinematic-admin-report .d6-sec-meta .risk-tag {
+  font-family: 'IBM Plex Mono', monospace; font-size: 8.5px;
+  color: var(--rust); letter-spacing: 0.18em;
+  border: 1px solid rgba(255,88,73,0.4); border-radius: 999px;
+  padding: 2px 6px;
+}
+.cinematic-admin-report .d6-sec-bar {
+  height: 6px; background: rgba(0,0,0,0.22); border-radius: 3px;
+  overflow: hidden; position: relative;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.cinematic-admin-report .d6-sec-bar .fill {
+  position: absolute; left: 0; top: 0; height: 100%; border-radius: 3px;
+  width: 0; transition: width 1.0s var(--easeOut), filter 0.3s var(--easeOut);
+}
+.cinematic-admin-report .d6-sec-bar .fill.strong  { background: var(--green); }
+.cinematic-admin-report .d6-sec-bar .fill.mod     { background: var(--gold); }
+.cinematic-admin-report .d6-sec-bar .fill.dev     { background: var(--rust); }
+.cinematic-admin-report .d6-sec-bar .fill.unknown { background: var(--ink-4); }
+.cinematic-admin-report .d6-sec-row:hover .fill { filter: brightness(1.25); }
+.cinematic-admin-report .d6-sec-v {
+  font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+  color: var(--ink-1); text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── PREFERS REDUCED MOTION ─────────────────────────────────── */

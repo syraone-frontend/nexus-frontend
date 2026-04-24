@@ -135,8 +135,20 @@ export function groupByDomain(visibleDims) {
 
 /** Human-readable interpretation of the composite score + distribution.
  *  Returns { band, headline, paragraph, pattern } suitable for rendering
- *  in the Executive Summary. No jargon, no SE talk — plain English. */
-export function interpretComposite(composite, bands, visibleDims) {
+ *  in the Executive Summary. No jargon, no SE talk — plain English.
+ *
+ *  Personalization: if subjectName is a non-empty string that's not
+ *  "Subject", the narrative uses their first name. If topStrength is
+ *  provided, its name anchors the strong-band narrative. */
+export function interpretComposite(composite, bands, visibleDims, opts = {}) {
+  const { subjectName, topStrength, bottomWatch } = opts;
+  const first = (subjectName && subjectName !== 'Subject')
+    ? String(subjectName).trim().split(/\s+/)[0]
+    : null;
+  const subj = first || 'This candidate';
+  const theyAre = first ? `${first} is` : 'The candidate is';
+  const theyShow = first ? `${first} shows` : 'The profile shows';
+
   if (!visibleDims || visibleDims.length === 0) {
     return {
       band: 'insufficient',
@@ -147,26 +159,37 @@ export function interpretComposite(composite, bands, visibleDims) {
     };
   }
 
+  const topName = topStrength ? (DIM_DISPLAY[topStrength.dimension_id]?.name || topStrength.name || topStrength.dimension_id) : null;
+  const topScore = topStrength ? Math.round(topStrength.standardized_score) : null;
+  const watchName = bottomWatch ? (DIM_DISPLAY[bottomWatch.dimension_id]?.name || bottomWatch.name || bottomWatch.dimension_id) : null;
+
   let band, headline, paragraph;
   if (composite >= 65) {
     band = 'strong';
-    headline = 'Strong overall profile';
+    headline = first ? `${first} — strong overall profile` : 'Strong overall profile';
     paragraph =
-      'A composite in this range reflects consistent performance across most measured traits. The candidate is operating at or above typical benchmarks on the majority of dimensions, suggesting broad readiness and a well-rounded fit against the assessment model.';
+      `${theyAre} operating at or above typical benchmarks across most measured traits, with consistent performance suggesting broad readiness against the assessment model.` +
+      (topName ? ` The standout signal is ${topName} at ${topScore}, anchoring the profile's strengths.` : '');
   } else if (composite >= 40) {
     band = 'moderate';
-    headline = 'Moderate, mixed profile';
+    headline = first ? `${first} — moderate, mixed profile` : 'Moderate, mixed profile';
     paragraph =
-      'A composite in this range indicates a profile with defined strengths alongside clear development areas. Expect notable peaks and troughs across dimensions — strong performance in some traits balanced by softer scores in others worth examining.';
+      `${theyShow} defined strengths alongside clear development areas. Expect notable peaks and troughs — strong performance in some traits balanced by softer scores in others worth examining.` +
+      (topName && watchName
+        ? ` ${topName} leads at ${topScore}; ${watchName} is the primary watchpoint.`
+        : topName
+          ? ` The clearest strength is ${topName} at ${topScore}.`
+          : '');
   } else if (composite > 0) {
     band = 'developing';
-    headline = 'Developing profile with growth opportunities';
+    headline = first ? `${first} — developing profile with growth opportunities` : 'Developing profile with growth opportunities';
     paragraph =
-      'A composite in this range suggests the candidate is below typical benchmarks across most measured traits. Specific strengths may exist, but overall performance points to broader development needs before a confident role-fit call.';
+      `${theyAre} below typical benchmarks across most measured traits. Specific strengths may exist, but overall performance points to broader development needs before a confident role-fit call.` +
+      (topName ? ` Even here, ${topName} stands out at ${topScore} — a foothold to build from.` : '');
   } else {
     band = 'insufficient';
     headline = 'Insufficient data for a reliable profile';
-    paragraph = 'The measured dimensions produced a composite of zero — see the dimension profile to understand which traits lacked signal.';
+    paragraph = `The measured dimensions produced a composite of zero for ${subj.toLowerCase()} — see the dimension profile to understand which traits lacked signal.`;
   }
 
   // Distribution pattern insight
@@ -175,13 +198,13 @@ export function interpretComposite(composite, bands, visibleDims) {
   const devRatio = bands.developing / total;
   let pattern = null;
   if (strongRatio >= 0.6) {
-    pattern = 'The profile is top-heavy — most dimensions land in the strong band, with limited spread in the middle.';
+    pattern = `${theyShow} a top-heavy profile — most dimensions land in the strong band, with limited spread in the middle.`;
   } else if (devRatio >= 0.6) {
-    pattern = 'The profile is weighted toward the developing band — growth signals outnumber established strengths.';
+    pattern = `${theyShow} a profile weighted toward the developing band — growth signals outnumber established strengths.`;
   } else if (bands.moderate / total >= 0.6) {
-    pattern = 'The profile is tightly clustered in the moderate band — few extreme peaks or troughs to anchor the narrative.';
+    pattern = `${theyShow} a profile tightly clustered in the moderate band — few extreme peaks or troughs to anchor the narrative.`;
   } else if (bands.strong > 0 && bands.developing > 0) {
-    pattern = `A split profile: ${bands.strong} dimensions sit in the strong band while ${bands.developing} sit in the developing band — examine both poles when interpreting fit.`;
+    pattern = `A split profile: ${bands.strong} dimensions in the strong band, ${bands.developing} in developing — examine both poles when interpreting fit.`;
   }
 
   return { band, headline, paragraph, pattern };

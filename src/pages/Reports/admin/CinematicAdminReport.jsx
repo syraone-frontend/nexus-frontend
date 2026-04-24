@@ -11,7 +11,8 @@ import DimensionProfileChart from './DimensionProfileChart';
 import StrengthsGrowthGrid from './StrengthsGrowthGrid';
 import DomainBreakdownGrid from './DomainBreakdownGrid';
 import GovernancePanel from './GovernancePanel';
-import { getVisibleDims, computeBands, computeComposite, useScrollSpy, interpretComposite, topN, dimName } from './util';
+import Domain6Panel from './Domain6Panel';
+import { getVisibleDims, computeBands, computeComposite, useScrollSpy, interpretComposite, topN, bottomN, dimName } from './util';
 
 const SECTIONS = [
   { id: 'sec-summary',     num: '01', label: 'SUMMARY' },
@@ -19,6 +20,7 @@ const SECTIONS = [
   { id: 'sec-strengths',   num: '03', label: 'STRENGTHS' },
   { id: 'sec-growth',      num: '04', label: 'GROWTH' },
   { id: 'sec-domains',     num: '05', label: 'DOMAINS' },
+  { id: 'sec-d6',          num: '06', label: 'DOMAIN 6' },
   { id: 'sec-governance',  num: '07', label: 'GOVERNANCE' },
 ];
 
@@ -42,10 +44,18 @@ export default function CinematicAdminReport({ report }) {
   const visibleDims = useMemo(() => getVisibleDims(report?.layer_b?.dimensions), [report]);
   const bands = useMemo(() => computeBands(visibleDims), [visibleDims]);
   const composite = useMemo(() => computeComposite(visibleDims), [visibleDims]);
-  const interp = useMemo(() => interpretComposite(composite, bands, visibleDims), [composite, bands, visibleDims]);
   const leadStrength = useMemo(() => topN(visibleDims, 1)[0] || null, [visibleDims]);
+  const bottomWatch = useMemo(() => bottomN(visibleDims, 1)[0] || null, [visibleDims]);
 
   const subjectName = report?.layer_a?.subject_name || report?.subject_name || 'Subject';
+  const interp = useMemo(
+    () => interpretComposite(composite, bands, visibleDims, {
+      subjectName,
+      topStrength: leadStrength,
+      bottomWatch,
+    }),
+    [composite, bands, visibleDims, subjectName, leadStrength, bottomWatch],
+  );
   const useCase = report?.use_case || report?.layer_a?.purpose || '';
   const sessionId = report?.session_id;
   const scoringVersion = report?.layer_a?.scoring_version || '—';
@@ -276,6 +286,7 @@ export default function CinematicAdminReport({ report }) {
             <StrengthsGrowthGrid kind="strengths" visibleDims={visibleDims} />
             <StrengthsGrowthGrid kind="growth" visibleDims={visibleDims} />
             <DomainBreakdownGrid visibleDims={visibleDims} linkedDomain={linkedDomain} />
+            <Domain6Panel domain6={report?.domain6} />
             <GovernancePanel report={report} />
           </div>
         </div>
