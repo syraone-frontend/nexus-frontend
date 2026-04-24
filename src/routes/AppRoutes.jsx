@@ -61,6 +61,16 @@ const BlueprintEndorsement = lazy(() => import('@/pages/Reviewer/BlueprintEndors
 const AgentIntake = lazy(() => import('@/pages/Admin/AgentIntake/AgentIntake'));
 const SessionDetail = lazy(() => import('@/pages/Admin/Sessions/SessionDetail'));
 const SessionFormEditor = lazy(() => import('@/pages/Admin/SessionFormEditor/SessionFormEditor'));
+const HelpCenter = lazy(() => import('@/pages/Help/HelpCenter'));
+const NormsViewer = lazy(() => import('@/pages/Norms/NormsViewer'));
+const NotificationsCenter = lazy(() => import('@/pages/Notifications/NotificationsCenter'));
+const OnboardingWizard = lazy(() => import('@/pages/Onboarding/OnboardingWizard'));
+const CompareCandidates = lazy(() => import('@/pages/Compare/CompareCandidates'));
+const InterviewGuide = lazy(() => import('@/pages/InterviewGuide/InterviewGuide'));
+const DevelopmentPlan = lazy(() => import('@/pages/DevPlan/DevelopmentPlan'));
+const CohortAnalytics = lazy(() => import('@/pages/Cohort/CohortAnalytics'));
+const ShareReport = lazy(() => import('@/pages/Share/ShareReport'));
+const SharedReportViewer = lazy(() => import('@/pages/Share/ShareReport').then(m => ({ default: m.SharedReportViewer })));
 
 export default function AppRoutes() {
   return (
@@ -114,7 +124,22 @@ export default function AppRoutes() {
             <Route path="/admin/control-grid" element={<ControlGrid />} />
             <Route path="/admin/agent-intake" element={<AgentIntake />} />
             <Route path="/role-fit/:sessionId/:blueprintId" element={<RoleFitSection />} />
+            <Route path="/help" element={<HelpCenter />} />
+            <Route path="/norms" element={<NormsViewer />} />
+            <Route path="/notifications" element={<NotificationsCenter />} />
+            <Route path="/onboarding" element={<OnboardingWizard />} />
+            <Route path="/compare" element={<CompareCandidates />} />
+            <Route path="/interview-guide" element={<InterviewGuide />} />
+            <Route path="/interview-guide/:sessionId" element={<InterviewGuide />} />
+            <Route path="/dev-plan" element={<DevelopmentPlan />} />
+            <Route path="/dev-plan/:sessionId" element={<DevelopmentPlan />} />
+            <Route path="/cohort" element={<CohortAnalytics />} />
+            <Route path="/share" element={<ShareReport />} />
+            <Route path="/share/:sessionId" element={<ShareReport />} />
           </Route>
+
+          {/* Public read-only shared-report viewer — no auth required */}
+          <Route path="/shared/:token" element={<SharedReportViewer />} />
 
           {/* Reviewer route — outside admin-only wrapper; any authenticated user can be a reviewer */}
           <Route path="/reviewer/blueprints/:id" element={

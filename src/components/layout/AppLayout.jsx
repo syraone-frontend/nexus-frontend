@@ -15,9 +15,21 @@ const ADMIN_NAV = [
   { type: 'link', label: 'Dashboard', path: '/dashboard', code: '03' },
   { type: 'link', label: 'Reports', path: '/reports', code: '04' },
 
+  // ── Insights — decision-support layer on top of reports ──
+  {
+    type: 'group', label: 'Insights', code: '05',
+    children: [
+      { label: 'Compare Candidates', path: '/compare' },
+      { label: 'Interview Guide', path: '/interview-guide' },
+      { label: 'Development Plan', path: '/dev-plan' },
+      { label: 'Cohort Analytics', path: '/cohort' },
+      { label: 'Share Report', path: '/share' },
+    ],
+  },
+
   // ── Advanced (collapsed by default) ──
   {
-    type: 'group', label: 'Advanced', code: '05', muted: true,
+    type: 'group', label: 'Advanced', code: '06', muted: true,
     children: [
       { label: 'Assessments', path: '/admin/blueprints' },
       { label: 'QC Review', path: '/admin/qc' },
@@ -29,7 +41,15 @@ const ADMIN_NAV = [
     ],
   },
   {
-    type: 'group', label: 'Manual Override', code: '06', muted: true,
+    type: 'group', label: 'Reference', code: '07', muted: true,
+    children: [
+      { label: 'Norms & Benchmarks', path: '/norms' },
+      { label: 'Help Center', path: '/help' },
+      { label: 'Onboarding', path: '/onboarding' },
+    ],
+  },
+  {
+    type: 'group', label: 'Manual Override', code: '08', muted: true,
     children: [
       { label: 'Context', path: '/admin/context-form' },
       { label: 'Domain 6', path: '/admin/domain6' },
@@ -43,6 +63,7 @@ const ADMIN_NAV = [
 ];
 
 const ADMIN_BOTTOM = [
+  { label: 'Notifications', path: '/notifications' },
   { label: 'Settings', path: '/settings' },
   { label: 'Profile', path: '/profile' },
 ];

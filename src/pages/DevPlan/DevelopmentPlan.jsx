@@ -1,0 +1,225 @@
+// Development Plan — turn a candidate's lowest 3 dimensions into a
+// concrete, saveable growth plan with suggested actions per dimension.
+// V1 saves to localStorage; backend endpoint pending.
+import { useEffect, useMemo, useState } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import api from '@/services/api';
+import PageHeader from '@/components/common/PageHeader';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+
+const DIM_NAME = {
+  'D1-CE': 'Conscientious Execution', 'D1-EO': 'Exploratory Openness', 'D1-ES': 'Emotional Steadiness',
+  'D1-IN': 'Integrity Orientation', 'D1-IO': 'Interpersonal Orientation', 'D1-SA': 'Social Assertiveness',
+  'D2-AR': 'Abstract Reasoning', 'D2-DC': 'Decision Complexity', 'D2-LA': 'Learning Agility',
+  'D2-NR': 'Numerical Reasoning', 'D2-SST': 'Strategic Systems Thinking', 'D2-VR': 'Verbal Reasoning',
+  'D3-AD': 'Achievement Drive', 'D3-AF': 'Affiliation Drive', 'D3-AUD': 'Autonomy Drive',
+  'D3-ID': 'Influence Drive', 'D3-LD': 'Learning Drive', 'D3-PU': 'Purpose Drive',
+  'D3-RO': 'Reward Orientation', 'D3-SD': 'Security Drive',
+  'D4-RC': 'Resilience Capacity', 'D4-RM': 'Relationship Management', 'D4-SA': 'Self-Awareness',
+  'D4-SO': 'Social Awareness', 'D4-SR': 'Self-Regulation', 'D4-TC': 'Team Collaboration',
+  'D5-AD': 'Adaptability', 'D5-CC': 'Culture Contribution', 'D5-CI': 'Communication & Influence',
+  'D5-ED': 'Execution Discipline', 'D5-JDQ': 'Judgment & Decision Quality',
+  'D5-LE': 'Leadership Expression', 'D5-TC': 'Team Contribution', 'D5-WS': 'Work Style',
+};
+
+// Suggested actions per dimension — short menu of evidence-based interventions
+const ACTIONS = {
+  'D1-CE': ['Adopt a weekly commitments review', 'Batch similar tasks into focused blocks', 'Track slippage in a visible log for a month'],
+  'D1-EO': ['Read one paper per week outside your field', 'Run a small experiment on a settled team practice', 'Interview 3 people in adjacent disciplines about their workflows'],
+  'D1-ES': ['Protect 30 min of morning stillness for 3 weeks', 'Name-the-emotion practice after difficult meetings', 'Physical grounding routine before escalated calls'],
+  'D1-IN': ['Write 3 ethical judgement calls from your month; re-examine them', 'Seek a mentor known for integrity; debrief one hard call', 'Disclose one conflict of interest you’ve been avoiding'],
+  'D1-IO': ['Schedule 1:1s with 3 colleagues outside your immediate team', 'Close every 1:1 with a 2-minute check-in on them first', 'Volunteer for a cross-functional ritual'],
+  'D1-SA': ['Toastmasters / internal speaking practice, 4 sessions', 'In every meeting, state one contrary opinion', 'Ask for the room in at least one meeting per week'],
+  'D2-AR': ['Work through one structured problem-solving framework weekly', 'Pair with a strong reasoner on a real project', 'Practice first-principles decomposition on recurring decisions'],
+  'D2-DC': ['Document decision trees for 3 real decisions', 'Force yourself to list 3 downsides before committing', 'Post-mortem each major call within 2 weeks'],
+  'D2-LA': ['Set a 30-day learning sprint with a public artefact', 'Actively seek feedback mid-sprint, not only after', 'Teach what you learned to a peer within 2 weeks'],
+  'D2-NR': ['One data-literacy course over 6 weeks', 'Rebuild one report from the raw numbers yourself', 'Question one number presented to you in every meeting'],
+  'D2-SST':['Draw system maps for 3 recurring issues', 'Trace an upstream cause 3 hops back before responding', 'Find a systems-thinking mentor and debrief monthly'],
+  'D2-VR': ['Write more — one substantive internal memo per month', 'Read aloud tricky sentences before sending', 'Take one communication course focused on precision'],
+  'D3-AD': ['Set a quarterly stretch goal your manager wouldn’t set for you', 'Commit publicly to a peer accountability partner', 'Track leading indicators, not lagging ones'],
+  'D3-AF': ['Invest in 2 deep workplace friendships this quarter', 'Protect social rituals instead of skipping them', 'Mentor one person — affiliation through giving'],
+  'D3-AUD':['Negotiate one area where you have full latitude', 'Start a side-project where you own end-to-end', 'Identify and escalate a bottleneck to your autonomy'],
+  'D3-ID': ['Seek one cross-functional outcome to move in 90 days', 'Map who the real decision-makers are for your work', 'Practice making asks, not suggestions'],
+  'D3-LD': ['Block weekly learning time on the calendar — protect it', 'Join one technical deep-dive outside your core skill', 'Commit to publishing one reflection per month'],
+  'D3-PU': ['Write a working "why" statement for your current role', 'Talk to 3 people whose work you admire; compare what drives them', 'Align one week’s calendar against your purpose'],
+  'D3-RO': ['Decouple self-worth from recognition for a month — journal reactions', 'Ask for feedback on process, not outcome', 'Work once without telling anyone what you did'],
+  'D3-SD': ['Try one small controlled risk weekly', 'Maintain an emergency fund / runway so risk is cheaper', 'Shadow someone working in a more volatile role'],
+  'D4-RC': ['Daily 10-min reflective practice for 30 days', 'Identify and use 3 personal recovery rituals', 'Protect sleep as the #1 resilience lever'],
+  'D4-RM': ['Repair one frayed workplace relationship this quarter', 'Use LARA framework in charged conversations', 'Ask for relationship feedback from a peer you trust'],
+  'D4-SA': ['Keep an emotions journal for 30 days', 'Schedule 360° feedback with 5 colleagues', 'Name the feeling before the action every morning'],
+  'D4-SO': ['Observe meetings silently for first 10 min before contributing', 'Practice reading micro-expressions in low-stakes settings', 'Debrief with a peer after tough meetings'],
+  'D4-SR': ['Pause-then-respond protocol for escalated messages (4h rule)', 'Breathwork before difficult conversations', 'Identify your top 3 triggers and pre-commit responses'],
+  'D4-TC': ['Volunteer for one team effort where you play a supporting role', 'Explicitly credit collaborators in public moments', 'Hold one project retrospective this quarter'],
+  'D5-AD': ['Take on an assignment outside your comfort zone for 30 days', 'Practice shipping incomplete work and iterating', 'Shadow someone operating in high-change environments'],
+  'D5-CC': ['Start a new ritual in your team (DRI: you)', 'Document an unwritten norm and propose an improvement', 'Onboard the next new hire personally'],
+  'D5-CI': ['One presentation / written memo per month', 'Record yourself and review the recording', 'Peer-review your most important comms before sending'],
+  'D5-ED': ['Adopt a single source of truth for your commitments', 'Review + re-prioritize every Monday morning', 'Disable one notification channel this week'],
+  'D5-JDQ':['Write a one-pager for every significant call — include dissenting views', 'Seek pre-mortems on decisions before committing', 'Track decision-quality not just outcome'],
+  'D5-LE': ['Run one team offsite / direction-setting session', 'Practice narrative leadership — craft a 90-day story', 'Decide one call publicly and own the outcome'],
+  'D5-TC': ['Adopt a "team-first" ritual (e.g. handoff docs)', 'Take on one task that benefits others more than you', 'Build one new team workflow that persists beyond you'],
+  'D5-WS': ['Test a different work rhythm for 2 weeks (deep-work blocks, etc.)', 'Pair with someone whose work style differs', 'Audit your calendar for 1 week; prune anti-patterns'],
+};
+
+function devPlanKey(sid) { return `nx-devplan-${sid}`; }
+
+export default function DevelopmentPlan() {
+  const { sessionId } = useParams();
+  const [report, setReport] = useState(null);
+  const [reports, setReports] = useState(null);
+  const [error, setError] = useState('');
+  const [plan, setPlan] = useState(() => sessionId ? JSON.parse(localStorage.getItem(devPlanKey(sessionId)) || 'null') || {} : {});
+  const [horizon, setHorizon] = useState('90');
+
+  useEffect(() => {
+    if (!sessionId) {
+      api.get('/reports').then(r => setReports(Array.isArray(r.data) ? r.data : (r.data?.reports || []))).catch(() => {});
+      return;
+    }
+    api.get(`/reports/${sessionId}/admin`).then(r => setReport(r.data)).catch(e => setError(e.response?.data?.detail || 'Could not load report.'));
+  }, [sessionId]);
+
+  const visibleDims = useMemo(() => {
+    if (!report) return [];
+    const dims = report.layer_b?.dimensions || [];
+    return dims.filter(d => d.output_state !== 'HIDDEN' && d.standardized_score != null);
+  }, [report]);
+
+  const focusAreas = useMemo(() => {
+    if (!visibleDims.length) return [];
+    return [...visibleDims].sort((a, b) => a.standardized_score - b.standardized_score).slice(0, 3);
+  }, [visibleDims]);
+
+  function togglePicked(dimId, action) {
+    setPlan((prev) => {
+      const next = { ...prev };
+      next[dimId] = next[dimId] || { actions: [], notes: '' };
+      const list = next[dimId].actions;
+      next[dimId].actions = list.includes(action) ? list.filter(a => a !== action) : [...list, action];
+      localStorage.setItem(devPlanKey(sessionId), JSON.stringify(next));
+      return next;
+    });
+  }
+  function setNotes(dimId, notes) {
+    setPlan((prev) => {
+      const next = { ...prev };
+      next[dimId] = next[dimId] || { actions: [], notes: '' };
+      next[dimId].notes = notes;
+      localStorage.setItem(devPlanKey(sessionId), JSON.stringify(next));
+      return next;
+    });
+  }
+
+  const subject = report?.layer_a?.subject_name || 'Candidate';
+
+  function exportPlan() {
+    const lines = [`Development Plan — ${subject}`, `Session: ${sessionId}`, `Horizon: ${horizon} days`, `Generated: ${new Date().toISOString()}`, ''];
+    for (const d of focusAreas) {
+      const entry = plan[d.dimension_id] || { actions: [], notes: '' };
+      lines.push(`◆ ${DIM_NAME[d.dimension_id] || d.dimension_id} — score ${Math.round(d.standardized_score)}`);
+      entry.actions.forEach(a => lines.push(`  [ ] ${a}`));
+      if (entry.notes) lines.push(`  Notes: ${entry.notes}`);
+      lines.push('');
+    }
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `dev-plan-${(sessionId || 'session').slice(0, 8)}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  if (!sessionId) {
+    return (
+      <div className="space-y-8 max-w-4xl">
+        <PageHeader title="Development Plan" subtitle="Pick a candidate to build a growth plan from their lowest-scoring dimensions." glowColor="amber" />
+        {reports === null && <p className="text-sm text-[var(--text-faint)]">Loading…</p>}
+        {reports && reports.length === 0 && <p className="text-sm text-[var(--text-faint)]">No reports yet.</p>}
+        {reports && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {reports.slice(0, 40).map(r => (
+              <Link key={r.session_id} to={`/dev-plan/${r.session_id}`} className="glass-card p-4 hover-float block">
+                <div className="text-sm text-[var(--text-primary)]">{r.subject_name || '—'}</div>
+                <div className="text-[10px] text-[var(--text-faint)] font-mono tracking-wider uppercase mt-1">
+                  {(r.use_case || '').replace(/_/g, ' ')} · {r.session_id.slice(0, 8)}
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-8 max-w-4xl">
+      <PageHeader title={`Development Plan — ${subject}`} subtitle="Pick interventions per focus area. Plan saves locally; export when ready to share." glowColor="amber" />
+
+      <div className="flex items-center gap-4">
+        <Button onClick={exportPlan} variant="outline" size="sm">↓ Export as .txt</Button>
+        <Link to={`/reports/${sessionId}/admin`} className="text-xs text-amber-400 hover:text-amber-300 tracking-wider uppercase font-mono">← Back to report</Link>
+        <div className="ml-auto flex items-center gap-2">
+          <span className="text-xs text-[var(--text-faint)]">Horizon:</span>
+          {['30', '60', '90'].map(h => (
+            <button key={h} onClick={() => setHorizon(h)} className={`text-[10px] px-2.5 py-1 rounded-full border tracking-widest font-mono ${horizon === h ? 'bg-amber-400/15 border-amber-400/40 text-amber-400' : 'border-white/10 text-[var(--text-faint)]'}`}>
+              {h}D
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {error && <p className="text-xs text-rose-400">{error}</p>}
+      {!report && !error && <p className="text-sm text-[var(--text-faint)]">Loading report…</p>}
+
+      {focusAreas.length > 0 && focusAreas.map(d => {
+        const entry = plan[d.dimension_id] || { actions: [], notes: '' };
+        const available = ACTIONS[d.dimension_id] || [];
+        return (
+          <Card key={d.dimension_id} className="bg-transparent border-white/[0.08]">
+            <CardContent className="p-6 space-y-4">
+              <div className="flex items-center gap-3 pb-3 border-b border-white/[0.06]">
+                <Badge variant="outline" className="border-rose-400/40 text-rose-400 font-mono text-[10px]">{d.dimension_id}</Badge>
+                <span className="text-base font-medium text-[var(--text-primary)] flex-1">{DIM_NAME[d.dimension_id] || d.dimension_id}</span>
+                <span className="text-2xl font-mono text-rose-400">{Math.round(d.standardized_score)}</span>
+                <span className="text-[10px] text-[var(--text-faint)]">/ 100</span>
+              </div>
+
+              <div className="space-y-2">
+                <p className="text-xs text-[var(--text-faint)] uppercase tracking-widest">Suggested interventions</p>
+                {available.map(action => {
+                  const picked = entry.actions.includes(action);
+                  return (
+                    <label key={action} className={`flex items-start gap-3 p-3 rounded border cursor-pointer transition-colors ${picked ? 'border-emerald-400/40 bg-emerald-400/[0.04]' : 'border-white/[0.06] hover:border-white/[0.12]'}`}>
+                      <input
+                        type="checkbox"
+                        checked={picked}
+                        onChange={() => togglePicked(d.dimension_id, action)}
+                        className="mt-0.5 accent-emerald-400"
+                      />
+                      <span className={`text-sm leading-relaxed flex-1 ${picked ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>
+                        {action}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+
+              <div className="space-y-2">
+                <p className="text-xs text-[var(--text-faint)] uppercase tracking-widest">Notes</p>
+                <textarea
+                  rows={2}
+                  value={entry.notes}
+                  onChange={(e) => setNotes(d.dimension_id, e.target.value)}
+                  placeholder="Timeline, success measure, support needed…"
+                  className="w-full p-3 rounded border border-white/[0.06] bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-amber-400/40"
+                />
+              </div>
+            </CardContent>
+          </Card>
+        );
+      })}
+    </div>
+  );
+}
