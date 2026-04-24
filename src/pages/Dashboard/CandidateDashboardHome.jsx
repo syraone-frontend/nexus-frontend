@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import api from '@/services/api';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
+import PageHeader from '@/components/common/PageHeader';
 
 export default function CandidateDashboardHome() {
   const { user } = useAuth();
@@ -21,17 +22,11 @@ export default function CandidateDashboardHome() {
 
   return (
     <div className="space-y-8">
-      {/* Welcome */}
-      <div className="relative">
-        <div className="absolute -top-20 -left-20 w-64 h-64 bg-[#2DB4A5]/[0.07] rounded-full blur-[100px] pointer-events-none" />
-        <div className="relative">
-          <p className="text-xs text-[var(--text-faint)] uppercase tracking-[0.3em] mb-2">Candidate Portal</p>
-          <h1 className="text-3xl font-bold text-[var(--text-primary)] tracking-tight">
-            Welcome, <span className="text-[#2DB4A5]">{user?.full_name}</span>
-          </h1>
-          <p className="text-sm text-[var(--text-faint)] mt-2">Your assessment overview and quick actions</p>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="Candidate Portal"
+        title={`Welcome, ${user?.full_name || ''}`.trim()}
+        subtitle="Your assigned assessments and completed reports."
+      />
 
       {/* Summary cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
