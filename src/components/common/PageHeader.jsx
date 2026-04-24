@@ -1,18 +1,29 @@
-export default function PageHeader({ title, subtitle, glowColor = "gold" }) {
-  const colorMap = {
-    gold: "bg-[#2DB4A5]/[0.07]",
-    cyan: "bg-[#2DB4A5]/[0.07]",
-    emerald: "bg-[#2DB4A5]/[0.07]",
-    violet: "bg-[#2DB4A5]/[0.07]",
-    amber: "bg-[#2DB4A5]/[0.07]",
-    rose: "bg-rose-500/[0.07]",
-  };
+export default function PageHeader({ title, subtitle, glowColor = "gold", eyebrow }) {
+  // All glows unified to a single teal — the platform accent.
+  // glowColor prop kept for API-compat but ignored (any value maps to teal).
+  void glowColor;
   return (
-    <div className="relative mb-6">
-      <div className={`absolute -top-20 -left-20 w-64 h-64 ${colorMap[glowColor] || colorMap.gold} rounded-full blur-[100px] pointer-events-none`} />
+    <div className="relative mb-8">
+      <div className="absolute -top-20 -left-20 w-64 h-64 bg-[#2DB4A5]/[0.08] rounded-full blur-[100px] pointer-events-none" />
       <div className="relative">
-        <h1 className="text-2xl font-bold text-[var(--text-primary)] tracking-tight">{title}</h1>
-        {subtitle && <p className="text-sm text-[var(--text-faint)] mt-1">{subtitle}</p>}
+        {eyebrow && (
+          <p className="text-[10px] text-[#2DB4A5] uppercase tracking-[0.28em] mb-2 font-mono">{eyebrow}</p>
+        )}
+        <h1
+          className="text-[var(--text-primary)] tracking-tight"
+          style={{
+            fontFamily: "'Instrument Serif', Georgia, serif",
+            fontSize: '2.25rem',
+            fontWeight: 400,
+            letterSpacing: '-0.02em',
+            lineHeight: 1.1,
+          }}
+        >
+          {title}
+        </h1>
+        {subtitle && (
+          <p className="text-sm text-[var(--text-faint)] mt-2 max-w-3xl leading-relaxed">{subtitle}</p>
+        )}
       </div>
     </div>
   );

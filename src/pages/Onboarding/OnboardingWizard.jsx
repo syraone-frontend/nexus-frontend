@@ -13,8 +13,8 @@ import { Label } from '@/components/ui/label';
 const STEPS = [
   { key: 'welcome',    title: 'Welcome to Nexus',         lead: 'A 4-step walkthrough to get your first assessment live.' },
   { key: 'org',        title: '1 · Organisation basics',  lead: 'Name your workspace so reports carry your branding.' },
-  { key: 'reviewers',  title: '2 · Invite reviewers',     lead: 'Blueprint quality depends on reviewer agreement. Invite at least 2.' },
-  { key: 'blueprint',  title: '3 · First role blueprint', lead: 'Describe the role you hire for most. We’ll use this to score role-fit.' },
+  { key: 'reviewers',  title: '2 · Invite reviewers',     lead: 'Assessment quality depends on reviewer agreement. Invite at least 2.' },
+  { key: 'blueprint',  title: '3 · First role assessment', lead: 'Describe the role you hire for most. We’ll use this to score role-fit.' },
   { key: 'session',    title: '4 · Send the first assessment', lead: 'Pick a candidate email. They’ll get a link to take the assessment.' },
   { key: 'done',       title: 'You’re set',               lead: 'Your first session is underway. Here’s where to go next.' },
 ];

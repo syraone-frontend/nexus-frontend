@@ -23,21 +23,23 @@ const ADMIN_NAV = [
       { label: 'Interview Guide', path: '/interview-guide' },
       { label: 'Development Plan', path: '/dev-plan' },
       { label: 'Cohort Analytics', path: '/cohort' },
-      { label: 'Share Report', path: '/share' },
     ],
   },
 
-  // ── Advanced (collapsed by default) ──
+  // ── Advanced (collapsed by default) — includes compute manual overrides ──
   {
     type: 'group', label: 'Advanced', code: '06', muted: true,
     children: [
-      { label: 'Assessments', path: '/admin/blueprints' },
+      { label: 'Blueprints', path: '/admin/blueprints' },
       { label: 'QC Review', path: '/admin/qc' },
       { label: 'Scoring', path: '/admin/scoring' },
       { label: 'Analytics', path: '/admin/analytics' },
       { label: 'AI Coach', path: '/coach' },
       { label: 'Control Grid', path: '/admin/control-grid' },
       { label: 'Users', path: '/admin/users' },
+      { label: 'Context Override', path: '/admin/context-form' },
+      { label: 'Domain 6 Override', path: '/admin/domain6' },
+      { label: 'Role-Fit Override', path: '/admin/role-fit' },
     ],
   },
   {
@@ -45,15 +47,6 @@ const ADMIN_NAV = [
     children: [
       { label: 'Norms & Benchmarks', path: '/norms' },
       { label: 'Help Center', path: '/help' },
-      { label: 'Onboarding', path: '/onboarding' },
-    ],
-  },
-  {
-    type: 'group', label: 'Manual Override', code: '08', muted: true,
-    children: [
-      { label: 'Context', path: '/admin/context-form' },
-      { label: 'Domain 6', path: '/admin/domain6' },
-      { label: 'Role-Fit', path: '/admin/role-fit' },
     ],
   },
   // Legacy "Assessment Agent" intake (pre-agent flow) — hidden from sidebar
