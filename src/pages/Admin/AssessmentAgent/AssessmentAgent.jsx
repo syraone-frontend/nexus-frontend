@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import api from '@/services/api';
+import api from '@/lib/http';
 
 const GOLD = '#2DB4A5';
 const JOB_LEVELS = [

@@ -1,4 +1,4 @@
-import api from '@/services/api';
+import api from '@/lib/http';
 
 /**
  * Create a session-form derived from a base form for a given blueprint.

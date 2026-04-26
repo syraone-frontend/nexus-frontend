@@ -1,7 +1,7 @@
 // /home/rashash/assesment/assesment/frontend/src/pages/Reviewer/BlueprintEndorsement/BlueprintEndorsement.jsx
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
-import api from "@/services/api";
+import api from "@/lib/http";
 
 const VOTE_LABEL = { endorse: "Endorse", reject: "Reject", abstain: "Abstain" };
 

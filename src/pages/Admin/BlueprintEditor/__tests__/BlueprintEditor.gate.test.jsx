@@ -41,7 +41,7 @@ const mockBlueprintData = {
   approval_status: 'draft',
 };
 
-vi.mock('@/services/api', () => {
+vi.mock('@/lib/http', () => {
   const get = vi.fn().mockImplementation((url) => {
     if (url.includes('/reviewers')) return Promise.resolve({ data: [] });
     if (url.includes('/agreement')) return Promise.resolve({ data: null });

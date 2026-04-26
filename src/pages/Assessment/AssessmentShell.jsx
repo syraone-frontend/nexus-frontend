@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import api from '@/services/api';
+import api from '@/lib/http';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import ItemRenderer from '@/components/assessment/ItemRenderer';

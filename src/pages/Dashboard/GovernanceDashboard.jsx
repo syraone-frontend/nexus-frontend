@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import api, { API_ROOT_URL } from '@/services/api';
+import api, { API_ROOT_URL } from '@/lib/http';
 
 /* ── Static governance configuration ── */
 const V1_RULES = [

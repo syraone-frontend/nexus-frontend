@@ -3,7 +3,7 @@
 // report data, and renders a comparison chart + strength/gap callouts.
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import api from '@/services/api';
+import api from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';

@@ -5,7 +5,7 @@
 
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import api from '@/services/api';
+import api from '@/lib/http';
 import { gateCheck } from '@/api/blueprints';
 import { createSessionForm } from '@/api/sessionForms';
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import api from '@/services/api';
+import api from '@/lib/http';
 
 const DOMAINS = ['', 'D1', 'D2', 'D3', 'D4', 'D5'];
 const PAGE_SIZE = 25;

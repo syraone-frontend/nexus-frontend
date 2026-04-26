@@ -2,7 +2,7 @@
 // Pulls all reports, lets user filter by use_case + date, and shows
 // distribution per dimension, top strengths/gaps, and team composition.
 import { useEffect, useMemo, useState } from 'react';
-import api from '@/services/api';
+import api from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';

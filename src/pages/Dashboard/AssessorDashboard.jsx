@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import api from '@/services/api';
+import api from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
 
 function timeAgo(ts) {

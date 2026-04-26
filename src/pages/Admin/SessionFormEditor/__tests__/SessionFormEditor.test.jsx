@@ -12,7 +12,7 @@ vi.mock('@/api/sessionForms', () => ({
   updateDomainConfig: vi.fn(),
 }));
 
-vi.mock('@/services/api', () => ({
+vi.mock('@/lib/http', () => ({
   default: {
     get: vi.fn().mockResolvedValue({ data: [] }),
     post: vi.fn().mockResolvedValue({ data: {} }),

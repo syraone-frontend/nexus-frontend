@@ -1,7 +1,7 @@
 // Audit Trail browser — every mutation flows through AuditMiddleware
 // and lands in the audit_events table. This page is the read-side.
 import { useEffect, useMemo, useState } from 'react';
-import api from '@/services/api';
+import api from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';

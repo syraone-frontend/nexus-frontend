@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '@/services/api';
+import api from '@/lib/http';
 import { INTAKE_CATEGORIES } from '@/constants/intakeCategories';
 import './BlueprintSummary.css';
 

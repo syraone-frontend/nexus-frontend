@@ -1,4 +1,4 @@
-import api from '@/services/api';
+import api from '@/lib/http';
 
 /**
  * Fetch the pipeline status for an assessment session.

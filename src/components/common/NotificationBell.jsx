@@ -2,7 +2,7 @@
 // opens a compact dropdown with the latest 5 events on click.
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import api from '@/services/api';
+import api from '@/lib/http';
 
 const KIND_ICON = {
   session_completed: '✓',

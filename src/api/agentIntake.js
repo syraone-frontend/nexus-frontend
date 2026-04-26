@@ -1,4 +1,4 @@
-import api from '@/services/api';
+import api from '@/lib/http';
 
 const BASE = '/agent-intake/sessions';
 

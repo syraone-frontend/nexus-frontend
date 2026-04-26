@@ -1,4 +1,4 @@
-import api from '@/services/api';
+import api from '@/lib/http';
 
 /**
  * Run the verification gate check for a blueprint.

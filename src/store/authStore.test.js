@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 // Mock the api module before importing the store
-vi.mock('../services/api', () => ({
+vi.mock('../lib/http', () => ({
   default: {
     post: vi.fn(),
     get: vi.fn(),
@@ -31,7 +31,7 @@ describe('authStore', () => {
 
   it('login sets token + user on success', async () => {
     vi.resetModules();
-    const { default: api } = await import('../services/api');
+    const { default: api } = await import('../lib/http');
     const { default: useAuthStore } = await import('./authStore.js');
 
     api.post.mockResolvedValueOnce({ data: { access_token: 'tok-abc' } });
@@ -49,7 +49,7 @@ describe('authStore', () => {
 
   it('login surfaces error on failure and rethrows', async () => {
     vi.resetModules();
-    const { default: api } = await import('../services/api');
+    const { default: api } = await import('../lib/http');
     const { default: useAuthStore } = await import('./authStore.js');
 
     api.post.mockRejectedValueOnce({ response: { data: { detail: 'Bad creds' } } });
@@ -82,7 +82,7 @@ describe('authStore', () => {
   it('fetchUser clears token when request fails', async () => {
     vi.resetModules();
     localStorage.setItem('nexus_token', 'bad-tok');
-    const { default: api } = await import('../services/api');
+    const { default: api } = await import('../lib/http');
     const { default: useAuthStore } = await import('./authStore.js');
 
     api.get.mockRejectedValueOnce(new Error('401'));

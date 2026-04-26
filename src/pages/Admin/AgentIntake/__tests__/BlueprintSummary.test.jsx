@@ -7,7 +7,7 @@ const mockGet = vi.fn();
 const mockPost = vi.fn();
 const mockNavigate = vi.fn();
 
-vi.mock('@/services/api', () => ({
+vi.mock('@/lib/http', () => ({
   default: {
     get: (...a) => mockGet(...a),
     post: (...a) => mockPost(...a),

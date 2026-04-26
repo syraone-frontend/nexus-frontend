@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import api from '@/services/api';
+import api from '@/lib/http';
 
 const MODULES = ['D1', 'D2', 'D3', 'D4', 'D5'];
 const OPTION_KEYS = ['option_a', 'option_b', 'option_c', 'option_d', 'option_e'];

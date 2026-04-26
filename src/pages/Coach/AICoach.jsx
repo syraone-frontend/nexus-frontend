@@ -5,7 +5,7 @@
  */
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import api from '@/services/api';
+import api from '@/lib/http';
 
 const SUGGESTED_QUESTIONS = [
   'What are my strengths?',

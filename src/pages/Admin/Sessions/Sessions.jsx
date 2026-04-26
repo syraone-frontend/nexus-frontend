@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
-import api from '@/services/api';
+import api from '@/lib/http';
 import { getSessionForm } from '@/api/sessionForms';
 import { Button } from '@/components/ui/button';
 import {

@@ -5,7 +5,7 @@
 
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import api from '@/services/api';
+import api from '@/lib/http';
 import { toast } from '@/store/toastStore';
 
 import { Button } from '@/components/ui/button';

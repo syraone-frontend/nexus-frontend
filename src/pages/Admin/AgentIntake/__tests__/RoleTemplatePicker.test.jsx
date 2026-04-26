@@ -5,7 +5,7 @@ import { vi, describe, test, expect, beforeEach } from 'vitest';
 const mockGet = vi.fn();
 const mockPost = vi.fn();
 
-vi.mock('@/services/api', () => ({
+vi.mock('@/lib/http', () => ({
   default: {
     get: (...a) => mockGet(...a),
     post: (...a) => mockPost(...a),

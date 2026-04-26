@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import api from '@/services/api';
+import api from '@/lib/http';
 
 /**
  * RoleTemplatePicker — optional "Use a role template" link that opens a
