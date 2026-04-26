@@ -474,7 +474,9 @@ function DimensionCell({ d, salience, selected, onSelect }) {
         <span className="nr-cell-score">
           {isDowngraded ? '—' : Math.round(score)}
         </span>
-        <span className="nr-label" style={{ color: band.c }}>{band.label}</span>
+        <span className="nr-label" style={{ color: band.c }}>
+          {isDowngraded ? 'Caution' : band.label}
+        </span>
       </div>
       <div className="nr-cell-bar">
         <div
