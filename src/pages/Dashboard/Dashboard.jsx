@@ -642,22 +642,21 @@ export default function Dashboard() {
     }));
   })();
 
-  // Completion funnel from sessions
+  // Completion funnel — cumulative counts across the real session lifecycle.
+  // Real SessionStatus values: not_started, in_progress, paused, completed.
+  // "Scored" is not a session status — derive it from /analytics/pipeline-status
+  // (Scoring Complete stage). "Started" means the candidate began answering, so
+  // in_progress + paused + completed all count toward Started.
   const funnelData = (() => {
     if (!allSessions || !Array.isArray(allSessions) || allSessions.length === 0) return null;
     const total = allSessions.length;
-    const statusCounts = { created: 0, started: 0, completed: 0, scored: 0 };
-    allSessions.forEach(s => {
-      const st = (s.status || '').toLowerCase();
-      if (st === 'created' || st === 'started' || st === 'completed' || st === 'scored') statusCounts[st]++;
-      // Cumulative: started includes completed & scored, etc.
-      if (st === 'started' || st === 'completed' || st === 'scored') statusCounts.started = (statusCounts.started || 0);
-      if (st === 'completed' || st === 'scored') statusCounts.completed = (statusCounts.completed || 0);
-    });
-    // Count cumulatively
-    const started = allSessions.filter(s => ['started', 'completed', 'scored'].includes((s.status || '').toLowerCase())).length;
-    const completed = allSessions.filter(s => ['completed', 'scored'].includes((s.status || '').toLowerCase())).length;
-    const scored = allSessions.filter(s => (s.status || '').toLowerCase() === 'scored').length;
+    const statusOf = s => (s.status || '').toLowerCase();
+    const started = allSessions.filter(s =>
+      ['in_progress', 'paused', 'completed'].includes(statusOf(s))
+    ).length;
+    const completed = allSessions.filter(s => statusOf(s) === 'completed').length;
+    const scoredStage = pipelineStatus?.stages?.find(st => st.name === 'Scoring Complete');
+    const scored = scoredStage ? (scoredStage.count || 0) : 0;
 
     const colors = ['#2DB4A5', '#4DD4C5', '#1A968A', '#0F6B65'];
     return [
