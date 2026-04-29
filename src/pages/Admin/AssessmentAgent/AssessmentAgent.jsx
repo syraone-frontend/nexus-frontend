@@ -114,7 +114,7 @@ export default function AssessmentAgent() {
   return (
     <div style={{ padding: '32px 40px', maxWidth: 1200 }}>
       <h1 style={{ fontSize: 24, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>Assessment Agent</h1>
-      <p style={{ color: 'var(--text-faint)', fontSize: 14, marginBottom: 32 }}>Create a personalized assessment. The agent selects optimal questions from 543 items across 34 dimensions.</p>
+      <p style={{ color: 'var(--text-faint)', fontSize: 14, marginBottom: 32 }}>Create a personalized assessment. The agent selects optimal questions from the calibrated item bank across all measured Nexus dimensions (D1–D5) plus the derived Domain 6 fit/influence layer.</p>
 
       {!result ? (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, maxWidth: 800 }}>
@@ -148,8 +148,8 @@ export default function AssessmentAgent() {
                 onChange={(e) => handleChange('force_all_domains', e.target.checked)}
               />
               <div>
-                <div style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 500 }}>Cover all 5 domains</div>
-                <div style={{ color: 'var(--text-faint)', fontSize: 12 }}>Walk D1–D5 in the assessment even if the blueprint focuses on a subset.</div>
+                <div style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 500 }}>Cover all measured domains (D1–D5)</div>
+                <div style={{ color: 'var(--text-faint)', fontSize: 12 }}>Walk every measured domain even if the blueprint focuses on a subset. Domain 6 (role fit) is derived afterwards.</div>
               </div>
             </label>
           </div>
@@ -173,7 +173,7 @@ export default function AssessmentAgent() {
                 </div>
               ))}
             </div>
-            <h3 style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 12 }}>Dimension Coverage (34 dimensions)</h3>
+            <h3 style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 12 }}>Dimension Coverage ({Object.keys(result.coverage_report.dimensions || {}).length} dimensions)</h3>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 8 }}>
               {Object.entries(result.coverage_report.dimensions || {}).sort(([,a],[,b]) => b.effective_signals - a.effective_signals).map(([dimId, dim]) => (
                 <div key={dimId} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderRadius: 6, background: 'var(--surface-sunken)' }}>

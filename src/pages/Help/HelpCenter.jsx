@@ -114,6 +114,9 @@ export default function HelpCenter() {
 
   const totalDimMatches = Object.values(filteredDims).reduce((a, x) => a + x.length, 0);
   const totalConceptMatches = filteredConcepts.length;
+  // Total counts derived from the glossary so they stay in sync with the data.
+  const totalDims = Object.values(DIMENSION_GLOSSARY).reduce((a, x) => a + x.length, 0);
+  const totalConcepts = SCORING_CONCEPTS.length;
 
   return (
     <div className="space-y-8 max-w-5xl">
@@ -126,7 +129,7 @@ export default function HelpCenter() {
       <div className="glass-card p-5">
         <Input
           type="search"
-          placeholder="Search 34 dimensions + 11 scoring concepts…"
+          placeholder={`Search ${totalDims} dimensions + ${totalConcepts} scoring concepts…`}
           value={q}
           onChange={(e) => setQ(e.target.value)}
           className="bg-transparent border-white/[0.08] text-base"

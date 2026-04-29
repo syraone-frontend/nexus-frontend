@@ -124,8 +124,9 @@ export default function PreLogin() {
           </motion.h1>
 
           <motion.p {...FADE(0.5)} className="prelogin-body">
-            34 dimensions of human capability measured under 2PL IRT &amp; GGUM.
-            214 calibrated items across 17 intelligence engines.
+            34 measured dimensions (D1–D5) under 2PL IRT &amp; GGUM, plus a derived
+            Domain 6 contextual-alignment layer. 214 calibrated items across 17
+            intelligence engines.
           </motion.p>
 
           {/* Tech pills */}

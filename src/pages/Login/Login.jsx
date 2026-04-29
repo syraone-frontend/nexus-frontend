@@ -87,8 +87,8 @@ export default function Login() {
           </motion.h1>
 
           <motion.p {...FADE(0.4)} className="login-sub">
-            34 dimensions · 17 intelligence engines ·<br />
-            214 calibrated items · one instrument.
+            34 dimensions across D1–D5 · Domain 6 fit/influence layer ·<br />
+            17 intelligence engines · 214 calibrated items · one instrument.
           </motion.p>
 
           <motion.div {...FADE(0.55)} className="login-credits">

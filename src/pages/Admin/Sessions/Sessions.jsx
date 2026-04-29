@@ -344,9 +344,9 @@ export default function Sessions() {
                 className="mt-0.5"
               />
               <div>
-                <div className="text-sm text-[var(--text-primary)] font-medium">Cover all 5 domains</div>
+                <div className="text-sm text-[var(--text-primary)] font-medium">Cover all measured domains (D1–D5)</div>
                 <div className="text-xs text-[var(--text-faint)] mt-0.5">
-                  Walk D1–D5 in the assessment even if the blueprint focused on a subset. Uncheck for a focused walk.
+                  Walk every measured domain even if the blueprint focused on a subset. Domain 6 (role fit) is derived afterwards. Uncheck for a focused walk.
                 </div>
               </div>
             </label>
