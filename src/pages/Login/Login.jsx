@@ -20,7 +20,7 @@ export default function Login() {
   const { login, isLoading, error } = useAuth()
   const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
-  const { t } = useTranslation('auth')
+  const { t, i18n } = useTranslation('auth')
 
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 1000)
@@ -37,8 +37,9 @@ export default function Login() {
     }
   }
 
-  const timeLabel = now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
-  const dateLabel = now.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: '2-digit' })
+  const localeTag = i18n.language?.startsWith('ar') ? 'ar' : 'en'
+  const timeLabel = now.toLocaleTimeString(localeTag, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
+  const dateLabel = now.toLocaleDateString(localeTag, { year: 'numeric', month: 'short', day: '2-digit' })
 
   return (
     <div className="login-root" data-theme={theme}>
@@ -52,7 +53,7 @@ export default function Login() {
         <div className="login-topbar-meta">
           <span className="login-meta-item">{dateLabel.toUpperCase()}</span>
           <span className="login-meta-sep">·</span>
-          <span className="login-meta-item login-meta-time">{timeLabel} UTC</span>
+          <span className="login-meta-item login-meta-time">{timeLabel} {t('login.topbar.utc')}</span>
           <span className="login-meta-sep">·</span>
           <span className="login-meta-item">{t('login.topbar.geo')}</span>
           <button
@@ -233,11 +234,11 @@ export default function Login() {
           --input-bg: rgba(10,9,8,0.6);
           --input-bg-focus: rgba(26,25,24,0.8);
           --fg: #f4efe6;
-          --fg-2: #c4bdb1;
-          --fg-3: #9a9388;
-          --fg-4: #756d62;
-          --fg-5: #5a544a;
-          --fg-6: #3a3530;
+          --fg-2: #d4cdc1;
+          --fg-3: #b8b0a5;
+          --fg-4: #a09786;
+          --fg-5: #948c80;
+          --fg-6: #7a7268;
           --accent: #c9905a;
           --accent-rgb: 201,144,90;
           --rule: rgba(201,144,90,0.08);
@@ -274,10 +275,10 @@ export default function Login() {
           --input-bg-focus: #ffffff;
           --fg: #2a221a;
           --fg-2: #4a3f33;
-          --fg-3: #6a5e4f;
-          --fg-4: #867a6a;
-          --fg-5: #a69a88;
-          --fg-6: #c4b8a2;
+          --fg-3: #5e5244;
+          --fg-4: #756752;
+          --fg-5: #8a7d68;
+          --fg-6: #a09686;
           --accent: #a86a2c;
           --accent-rgb: 168,106,44;
           --rule: rgba(168,106,44,0.12);
@@ -335,20 +336,26 @@ export default function Login() {
         }
         .login-brand-sub {
           font-family: 'IBM Plex Mono', monospace;
-          font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase;
-          color: var(--fg-5);
-          border-left: 1px solid var(--rule-2);
-          padding-left: 10px; margin-left: 4px;
+          font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase;
+          color: var(--fg-2);
+          border-inline-start: 1px solid var(--rule-3);
+          padding-inline-start: 10px; margin-inline-start: 4px;
+        }
+        [dir="rtl"] .login-brand-sub {
+          font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+          font-size: 12.5px;
+          letter-spacing: 0;
+          text-transform: none;
         }
         .login-topbar-meta {
           display: flex; align-items: center; gap: 10px;
           font-family: 'IBM Plex Mono', monospace;
-          font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
-          color: var(--fg-4);
+          font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+          color: var(--fg-3);
         }
-        .login-meta-item { color: var(--fg-3); }
+        .login-meta-item { color: var(--fg-2); }
         .login-meta-time { color: var(--accent); font-variant-numeric: tabular-nums; }
-        .login-meta-sep { opacity: 0.4; }
+        .login-meta-sep { opacity: 0.6; }
 
         /* Theme toggle — small accent-bordered circular button */
         .login-theme-toggle {
@@ -415,8 +422,16 @@ export default function Login() {
         .login-sub {
           margin-top: 20px;
           font-family: 'IBM Plex Mono', monospace;
-          font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase;
-          color: var(--fg-4); line-height: 1.9;
+          font-size: 11.5px; letter-spacing: 0.16em; text-transform: uppercase;
+          color: var(--fg-3); line-height: 1.9;
+        }
+        [dir="rtl"] .login-sub {
+          font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+          font-size: 14px;
+          letter-spacing: 0;
+          text-transform: none;
+          line-height: 1.85;
+          color: var(--fg-3);
         }
 
         .login-credits {
@@ -429,10 +444,16 @@ export default function Login() {
         .login-credit-row {
           display: flex; justify-content: space-between;
           font-family: 'IBM Plex Mono', monospace;
-          font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+          font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
         }
-        .login-credit-label { color: var(--fg-5); }
-        .login-credit-val { color: var(--fg-2); }
+        .login-credit-label { color: var(--fg-3); }
+        .login-credit-val { color: var(--fg); }
+        [dir="rtl"] .login-credit-row {
+          font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+          font-size: 13px;
+          letter-spacing: 0;
+          text-transform: none;
+        }
 
         .login-marquee {
           margin-top: 36px;
@@ -445,9 +466,15 @@ export default function Login() {
         .login-marquee-track {
           display: inline-block; white-space: nowrap;
           font-family: 'IBM Plex Mono', monospace;
-          font-size: 9px; letter-spacing: 0.28em;
-          color: var(--fg-6);
+          font-size: 10px; letter-spacing: 0.26em;
+          color: var(--fg-4);
           animation: loginMarquee 60s linear infinite;
+        }
+        [dir="rtl"] .login-marquee-track {
+          font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+          font-size: 12px;
+          letter-spacing: 0.05em;
+          color: var(--fg-3);
         }
         @keyframes loginMarquee {
           from { transform: translateX(0); }
@@ -656,8 +683,14 @@ export default function Login() {
           border-top: 1px solid var(--rule);
           display: flex; justify-content: space-between;
           font-family: 'IBM Plex Mono', monospace;
-          font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase;
-          color: var(--fg-5);
+          font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+          color: var(--fg-3);
+        }
+        [dir="rtl"] .login-card-foot {
+          font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+          font-size: 12px;
+          letter-spacing: 0;
+          text-transform: none;
         }
 
         /* Footer */
@@ -667,8 +700,15 @@ export default function Login() {
           padding: 14px 32px;
           border-top: 1px solid var(--rule);
           font-family: 'IBM Plex Mono', monospace;
-          font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase;
-          color: var(--fg-6);
+          font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+          color: var(--fg-4);
+        }
+        [dir="rtl"] .login-footer {
+          font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+          font-size: 12px;
+          letter-spacing: 0;
+          text-transform: none;
+          color: var(--fg-3);
         }
 
         @media (max-width: 900px) {
