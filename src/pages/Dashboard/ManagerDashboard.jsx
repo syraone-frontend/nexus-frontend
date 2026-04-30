@@ -1,20 +1,18 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import api, { API_ROOT_URL } from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
+import { formatRelativeTime } from '@/utils/formatRelativeTime';
 
-function timeAgo(ts) {
-  if (!ts) return '';
-  const t = new Date(ts).getTime();
-  const s = Math.floor((Date.now() - t) / 1000);
-  if (s < 60) return `${s}s ago`;
-  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-  return `${Math.floor(s / 86400)}d ago`;
+function snakeToCamel(s) {
+  if (!s || typeof s !== 'string') return s;
+  return s.replace(/_([a-z])/g, (_, ch) => ch.toUpperCase());
 }
 
 export default function ManagerDashboard() {
+  const { t } = useTranslation(['dashboard', 'glossary', 'common']);
   const { user } = useAuth();
   const [systemHealth, setSystemHealth] = useState(null);
   const [blueprints, setBlueprints] = useState([]);
@@ -82,53 +80,53 @@ export default function ManagerDashboard() {
   return (
     <div className="space-y-8 max-w-6xl">
       <PageHeader
-        eyebrow="Manager Portal"
-        title={`Welcome, ${user?.full_name || 'Manager'}`}
-        subtitle="Platform status, assessment pipeline, and recent events."
+        eyebrow={t('manager.eyebrow')}
+        title={t('manager.welcome', { name: user?.full_name || t('manager.fallbackName') })}
+        subtitle={t('manager.subtitle')}
       />
 
       {/* Top stat strip */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <StatCard
-          label="Platform"
+          label={t('manager.stats.platform')}
           value={
             systemHealth === null
               ? '—'
-              : healthOk ? 'Operational' : 'Degraded'
+              : healthOk ? t('manager.stats.operational') : t('manager.stats.degraded')
           }
-          sub={systemHealth ? `v${systemHealth.version || '0.1.0'}` : 'checking…'}
+          sub={systemHealth ? t('manager.stats.version', { version: systemHealth.version || '0.1.0' }) : t('manager.stats.checking')}
           color={healthOk ? 'emerald' : systemHealth ? 'rose' : 'faint'}
         />
         <StatCard
-          label="Blueprints"
+          label={t('manager.stats.blueprints')}
           value={metrics.bpTotal}
-          sub={`${metrics.bpApproved} approved · ${metrics.bpDraft} drafting`}
+          sub={t('manager.stats.blueprintsSub', { approved: metrics.bpApproved, drafting: metrics.bpDraft })}
           color="teal"
         />
         <StatCard
-          label="Sessions in progress"
+          label={t('manager.stats.sessionsInProgress')}
           value={metrics.sessionsInProgress}
-          sub={`${metrics.sessionsCompleted} completed`}
+          sub={t('manager.stats.sessionsCompletedSub', { count: metrics.sessionsCompleted })}
           color="amber"
         />
         <StatCard
-          label="Reports"
+          label={t('manager.stats.reports')}
           value={metrics.reportsTotal}
-          sub={`${metrics.recentReports} in last 7 days`}
+          sub={t('manager.stats.reportsRecent', { count: metrics.recentReports })}
           color="teal"
         />
       </div>
 
       {/* Workflow strip */}
       <div className="glass-card p-5">
-        <h3 className="text-[10px] text-[var(--text-faint)] uppercase tracking-[0.22em] font-mono mb-5">Assessment Workflow</h3>
+        <h3 className="text-[10px] text-[var(--text-faint)] uppercase tracking-[0.22em] font-mono mb-5">{t('manager.workflow')}</h3>
         <div className="flex items-start gap-2 overflow-x-auto pb-1">
           {[
-            { step: '01', label: 'Blueprint Created', value: metrics.bpTotal, to: '/admin/blueprints' },
-            { step: '02', label: 'Candidate Assessed', value: metrics.sessionsCompleted, to: '/admin/sessions' },
-            { step: '03', label: 'Scores Generated', value: metrics.reportsTotal, to: '/reports' },
-            { step: '04', label: 'Role-Fit Computed', value: metrics.reportsTotal, to: '/admin/role-fit' },
-            { step: '05', label: 'Report Delivered', value: metrics.reportsTotal, to: '/reports' },
+            { step: '01', label: t('manager.workflowSteps.blueprintCreated'), value: metrics.bpTotal, to: '/admin/blueprints' },
+            { step: '02', label: t('manager.workflowSteps.candidateAssessed'), value: metrics.sessionsCompleted, to: '/admin/sessions' },
+            { step: '03', label: t('manager.workflowSteps.scoresGenerated'), value: metrics.reportsTotal, to: '/reports' },
+            { step: '04', label: t('manager.workflowSteps.roleFitComputed'), value: metrics.reportsTotal, to: '/admin/role-fit' },
+            { step: '05', label: t('manager.workflowSteps.reportDelivered'), value: metrics.reportsTotal, to: '/reports' },
           ].map((s, i) => (
             <div key={s.step} className="flex items-start gap-3 min-w-[160px]">
               {i > 0 && <div className="h-px flex-1 bg-white/[0.06] mt-4" style={{ minWidth: 12 }} />}
@@ -151,22 +149,22 @@ export default function ManagerDashboard() {
         {/* Recent reports */}
         <div>
           <div className="flex items-baseline justify-between mb-3">
-            <h3 className="text-[10px] text-[var(--text-faint)] uppercase tracking-[0.22em] font-mono">Recent reports</h3>
-            <Link to="/reports" className="text-[10px] text-teal-400 hover:text-teal-300 uppercase tracking-widest font-mono">All →</Link>
+            <h3 className="text-[10px] text-[var(--text-faint)] uppercase tracking-[0.22em] font-mono">{t('manager.recentReports')}</h3>
+            <Link to="/reports" className="text-[10px] text-teal-400 hover:text-teal-300 uppercase tracking-widest font-mono">{t('manager.all')}</Link>
           </div>
           <div className="space-y-2">
-            {loading && <p className="text-xs text-[var(--text-faint)]">Loading…</p>}
-            {!loading && reports.length === 0 && <p className="text-xs text-[var(--text-faint)]">No reports yet.</p>}
+            {loading && <p className="text-xs text-[var(--text-faint)]">{t('manager.loading')}</p>}
+            {!loading && reports.length === 0 && <p className="text-xs text-[var(--text-faint)]">{t('manager.noReports')}</p>}
             {reports.slice(0, 5).map(r => (
               <Link key={r.session_id} to={`/reports/${r.session_id}/admin`} className="glass-card p-3 block hover-float">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-sm text-[var(--text-primary)] truncate">{r.subject_name || '—'}</span>
+                  <span className="text-sm text-[var(--text-primary)] truncate">{r.subject_name || t('manager.fallbackSubject')}</span>
                   <span className="text-[10px] text-[var(--text-faint)] tracking-wider font-mono shrink-0">
-                    {r.use_case ? r.use_case.replace(/_/g, ' ').toUpperCase() : ''}
+                    {r.use_case ? t(`glossary:useCase.${snakeToCamel(r.use_case)}`, { defaultValue: r.use_case.replace(/_/g, ' ') }).toUpperCase() : ''}
                   </span>
                 </div>
                 <div className="text-[10px] text-[var(--text-faint)] font-mono mt-1">
-                  {r.session_id?.slice(0, 8)}{r.created_at ? ` · ${timeAgo(r.created_at)}` : ''}
+                  {r.session_id?.slice(0, 8)}{r.created_at ? ` · ${formatRelativeTime(r.created_at, t)}` : ''}
                 </div>
               </Link>
             ))}
@@ -176,17 +174,17 @@ export default function ManagerDashboard() {
         {/* Recent activity */}
         <div>
           <div className="flex items-baseline justify-between mb-3">
-            <h3 className="text-[10px] text-[var(--text-faint)] uppercase tracking-[0.22em] font-mono">Recent activity</h3>
-            <Link to="/notifications" className="text-[10px] text-teal-400 hover:text-teal-300 uppercase tracking-widest font-mono">All →</Link>
+            <h3 className="text-[10px] text-[var(--text-faint)] uppercase tracking-[0.22em] font-mono">{t('manager.recentActivity')}</h3>
+            <Link to="/notifications" className="text-[10px] text-teal-400 hover:text-teal-300 uppercase tracking-widest font-mono">{t('manager.all')}</Link>
           </div>
           <div className="space-y-2">
-            {loading && <p className="text-xs text-[var(--text-faint)]">Loading…</p>}
-            {!loading && notifications.length === 0 && <p className="text-xs text-[var(--text-faint)]">No activity yet — it will populate as scoring runs and reviews happen.</p>}
+            {loading && <p className="text-xs text-[var(--text-faint)]">{t('manager.loading')}</p>}
+            {!loading && notifications.length === 0 && <p className="text-xs text-[var(--text-faint)]">{t('manager.noActivity')}</p>}
             {notifications.slice(0, 5).map(n => (
               <div key={n.id} className="glass-card p-3">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="text-sm text-[var(--text-primary)]">{n.title}</span>
-                  <span className="text-[10px] text-[var(--text-faint)] tracking-wider font-mono shrink-0">{timeAgo(n.created_at)}</span>
+                  <span className="text-[10px] text-[var(--text-faint)] tracking-wider font-mono shrink-0">{formatRelativeTime(n.created_at, t)}</span>
                 </div>
                 {n.detail && <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">{n.detail}</p>}
               </div>

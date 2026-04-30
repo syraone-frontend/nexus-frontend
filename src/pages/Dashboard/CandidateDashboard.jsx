@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -8,15 +9,23 @@ import PageHeader from '@/components/common/PageHeader';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import EmptyState from '@/components/common/EmptyState';
 
-const STATUS_STYLES = {
-  not_started: { label: 'Not Started', variant: 'secondary' },
-  in_progress: { label: 'In Progress', variant: 'default' },
-  paused: { label: 'Paused', variant: 'outline' },
-  completed: { label: 'Completed', variant: 'secondary' },
-  abandoned: { label: 'Abandoned', variant: 'destructive' },
+// Backend session.status is snake_case (e.g. "in_progress", "not_started")
+// while the glossary keys are camelCase. Normalize for `glossary:sessionStatus.*`.
+function snakeToCamel(s) {
+  if (!s || typeof s !== 'string') return s;
+  return s.replace(/_([a-z])/g, (_, ch) => ch.toUpperCase());
+}
+
+const STATUS_VARIANTS = {
+  not_started: 'secondary',
+  in_progress: 'default',
+  paused: 'outline',
+  completed: 'secondary',
+  abandoned: 'destructive',
 };
 
 export default function CandidateDashboard() {
+  const { t, i18n } = useTranslation(['dashboard', 'glossary']);
   const navigate = useNavigate();
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -28,17 +37,18 @@ export default function CandidateDashboard() {
         const resp = await api.get('/sessions/my/sessions');
         setSessions(resp.data || []);
       } catch (err) {
-        setError(err.response?.data?.detail || 'Failed to load sessions');
+        setError(err.response?.data?.detail || t('candidate.loadError'));
       } finally {
         setLoading(false);
       }
     }
     loadSessions();
-  }, []);
+  }, [t]);
 
   const formatDate = (dateStr) => {
     if (!dateStr) return '—';
-    return new Date(dateStr).toLocaleDateString('en-US', {
+    const localeTag = i18n.language === 'ar' ? 'ar-EG' : 'en-US';
+    return new Date(dateStr).toLocaleDateString(localeTag, {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
@@ -56,7 +66,7 @@ export default function CandidateDashboard() {
   };
 
   if (loading) {
-    return <LoadingSpinner text="Loading your assessments..." />;
+    return <LoadingSpinner text={t('candidate.loading')} />;
   }
 
   if (error) {
@@ -66,7 +76,7 @@ export default function CandidateDashboard() {
           {error}
         </div>
         <Button variant="outline" onClick={() => window.location.reload()} className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent">
-          Retry
+          {t('candidate.retry')}
         </Button>
       </div>
     );
@@ -74,21 +84,21 @@ export default function CandidateDashboard() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="My Assessments" subtitle="Track your assessment progress and view results." glowColor="emerald" />
+      <PageHeader title={t('candidate.title')} subtitle={t('candidate.subtitle')} glowColor="emerald" />
 
       {/* Available Assessments placeholder */}
       {sessions.length === 0 && (
         <Card className="bg-transparent border-[var(--divider)]">
           <CardHeader className="border-b border-[var(--divider)]">
-            <CardTitle className="text-[var(--text-primary)] text-base">Available Assessments</CardTitle>
+            <CardTitle className="text-[var(--text-primary)] text-base">{t('candidate.availableTitle')}</CardTitle>
           </CardHeader>
           <CardContent className="py-8">
             <div className="flex flex-col items-center text-center">
               <div className="w-12 h-12 rounded-xl bg-transparent border border-[var(--divider)] flex items-center justify-center mb-3">
-                <span className="text-xl text-[var(--text-mute2)]">{"\u25C8"}</span>
+                <span className="text-xl text-[var(--text-mute2)]">{"◈"}</span>
               </div>
               <p className="text-sm text-[var(--text-faint)] max-w-md">
-                Assessments will appear here when assigned by your administrator.
+                {t('candidate.availableHelp')}
               </p>
             </div>
           </CardContent>
@@ -96,13 +106,18 @@ export default function CandidateDashboard() {
       )}
 
       {sessions.length === 0 ? (
-        <EmptyState icon="\u25C8" title="No assessments yet" description="No assessments assigned yet. Contact your administrator to get started." />
+        <EmptyState icon="◈" title={t('candidate.emptyTitle')} description={t('candidate.emptyDescription')} />
       ) : (
         <div className="grid gap-4">
           {sessions.map((session) => {
-            const status = STATUS_STYLES[session.status] || STATUS_STYLES.not_started;
+            const rawStatus = session.status || 'not_started';
+            const variant = STATUS_VARIANTS[rawStatus] || 'secondary';
+            const statusLabel = t(`glossary:sessionStatus.${snakeToCamel(rawStatus)}`, { defaultValue: rawStatus });
+            const useCaseLabel = session.use_case
+              ? t(`glossary:useCase.${snakeToCamel(session.use_case)}`, { defaultValue: session.use_case })
+              : null;
             const percent = getCompletionPercent(session);
-            const canResume = ['in_progress', 'paused', 'not_started'].includes(session.status);
+            const canResume = ['in_progress', 'paused', 'not_started'].includes(rawStatus);
 
             return (
               <Card key={session.id || session.session_id}>
@@ -111,16 +126,16 @@ export default function CandidateDashboard() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
                         <h3 className="font-medium text-sm truncate">
-                          {session.form_name || session.use_case || 'Assessment'}
+                          {session.form_name || useCaseLabel || t('candidate.fallbackName')}
                         </h3>
-                        <Badge variant={status.variant}>{status.label}</Badge>
+                        <Badge variant={variant}>{statusLabel}</Badge>
                       </div>
                       <p className="text-xs text-muted-foreground mb-2">
-                        {session.use_case && (
-                          <span className="capitalize">{session.use_case}</span>
+                        {useCaseLabel && (
+                          <span>{useCaseLabel}</span>
                         )}
                         {session.started_at && (
-                          <span> — Started {formatDate(session.started_at)}</span>
+                          <span> — {t('candidate.startedAt', { date: formatDate(session.started_at) })}</span>
                         )}
                       </p>
                       {/* Progress bar */}
@@ -140,16 +155,16 @@ export default function CandidateDashboard() {
                           size="sm"
                           onClick={() => navigate(`/assessment/${session.id || session.session_id}`)}
                         >
-                          {session.status === 'not_started' ? 'Start' : 'Resume'}
+                          {rawStatus === 'not_started' ? t('candidate.actions.start') : t('candidate.actions.resume')}
                         </Button>
                       )}
-                      {session.status === 'completed' && (
+                      {rawStatus === 'completed' && (
                         <Button
                           variant="outline"
                           size="sm"
                           onClick={() => navigate(`/reports/${session.id || session.session_id}`)}
                         >
-                          View Report
+                          {t('candidate.actions.viewReport')}
                         </Button>
                       )}
                     </div>
