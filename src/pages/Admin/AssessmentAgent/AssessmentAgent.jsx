@@ -1,26 +1,28 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 
 const GOLD = '#2DB4A5';
 const JOB_LEVELS = [
-  { value: 'all_levels', label: 'All Levels' },
-  { value: 'professional_plus', label: 'Professional+' },
-  { value: 'manager_plus', label: 'Manager+' },
-  { value: 'senior_plus', label: 'Senior+' },
+  { value: 'all_levels', labelKey: 'allLevels' },
+  { value: 'professional_plus', labelKey: 'professionalPlus' },
+  { value: 'manager_plus', labelKey: 'managerPlus' },
+  { value: 'senior_plus', labelKey: 'seniorPlus' },
 ];
 const USE_CASES = [
-  { value: 'developmental', label: 'Developmental' },
-  { value: 'hiring_support_validated_blueprint', label: 'Hiring Support' },
-  { value: 'coaching', label: 'Coaching' },
-  { value: 'succession_planning', label: 'Succession Planning' },
-  { value: 'team_development', label: 'Team Development' },
-  { value: 'self_reflection', label: 'Self Reflection' },
-  { value: 'onboarding', label: 'Onboarding' },
-  { value: 'promotion_readiness', label: 'Promotion Readiness' },
+  { value: 'developmental', labelKey: 'developmental' },
+  { value: 'hiring_support_validated_blueprint', labelKey: 'hiringSupport' },
+  { value: 'coaching', labelKey: 'coaching' },
+  { value: 'succession_planning', labelKey: 'successionPlanning' },
+  { value: 'team_development', labelKey: 'teamDevelopment' },
+  { value: 'self_reflection', labelKey: 'selfReflection' },
+  { value: 'onboarding', labelKey: 'onboarding' },
+  { value: 'promotion_readiness', labelKey: 'promotionReadiness' },
 ];
 const STATUS_COLORS = { STRONG: '#22c55e', SUFFICIENT: '#3b82f6', MIN_PARTIAL: '#f59e0b', UNDERCOVERED: '#ef4444' };
 
 export default function AssessmentAgent() {
+  const { t } = useTranslation('admin');
   const [issueTags, setIssueTags] = useState([]);
   const [form, setForm] = useState({
     assessment_name: '', candidate_name: '', candidate_email: '', gender: 'male', age: '',
@@ -70,7 +72,7 @@ export default function AssessmentAgent() {
     const extras = extraEmails.split(/[,\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
     const targets = Array.from(new Set([...selectedEmails, ...extras]));
     if (targets.length === 0) {
-      setError('Select at least one user or enter an email');
+      setError(t('assessmentAgent.errors.selectAtLeastOne'));
       return;
     }
     setAssigning(true); setError(null);
@@ -103,7 +105,7 @@ export default function AssessmentAgent() {
       const res = await api.post('/assessment-agent/create', { ...form, age: parseInt(form.age) || 0 });
       setResult(res.data);
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to create assessment');
+      setError(err.response?.data?.detail || t('assessmentAgent.errors.createFailed'));
     }
     setLoading(false);
   };
@@ -111,24 +113,66 @@ export default function AssessmentAgent() {
   const inp = { width: '100%', padding: '8px 12px', borderRadius: 6, background: 'var(--surface-raised)', border: '1px solid var(--divider-strong)', color: 'var(--text-secondary)', fontSize: 14, outline: 'none' };
   const lbl = { display: 'block', marginBottom: 4, color: 'var(--text-muted)', fontSize: 13, fontWeight: 500 };
 
+  const okCount = assignResults.filter(r => r.ok).length;
+
   return (
     <div style={{ padding: '32px 40px', maxWidth: 1200 }}>
-      <h1 style={{ fontSize: 24, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>Assessment Agent</h1>
-      <p style={{ color: 'var(--text-faint)', fontSize: 14, marginBottom: 32 }}>Create a personalized assessment. The agent selects optimal questions from the calibrated item bank across all measured Nexus dimensions (D1–D5) plus the derived Domain 6 fit/influence layer.</p>
+      <h1 style={{ fontSize: 24, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>
+        {t('assessmentAgent.title')}
+      </h1>
+      <p style={{ color: 'var(--text-faint)', fontSize: 14, marginBottom: 32 }}>
+        {t('assessmentAgent.subtitle')}
+      </p>
 
       {!result ? (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, maxWidth: 800 }}>
-          <div style={{ gridColumn: 'span 2' }}><label style={lbl}>Assessment Name</label><input style={inp} value={form.assessment_name} onChange={e => handleChange('assessment_name', e.target.value)} placeholder="e.g., Q2 Sales Leadership Assessment (optional — auto-generated if blank)" /></div>
-          <div><label style={lbl}>Candidate Name</label><input style={inp} value={form.candidate_name} onChange={e => handleChange('candidate_name', e.target.value)} placeholder="Mohamed Youssef" /></div>
-          <div><label style={lbl}>Candidate Email</label><input style={inp} value={form.candidate_email} onChange={e => handleChange('candidate_email', e.target.value)} placeholder="candidate@company.com" /></div>
-          <div><label style={lbl}>Gender</label><select style={inp} value={form.gender} onChange={e => handleChange('gender', e.target.value)}><option value="male">Male</option><option value="female">Female</option></select></div>
-          <div><label style={lbl}>Age</label><input style={inp} type="number" value={form.age} onChange={e => handleChange('age', e.target.value)} placeholder="30" /></div>
-          <div><label style={lbl}>Role Title</label><input style={inp} value={form.role_title} onChange={e => handleChange('role_title', e.target.value)} placeholder="Sales Manager" /></div>
-          <div><label style={lbl}>Job Level</label><select style={inp} value={form.job_level} onChange={e => handleChange('job_level', e.target.value)}>{JOB_LEVELS.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}</select></div>
-          <div style={{ gridColumn: 'span 2' }}><label style={lbl}>Use Case</label><select style={inp} value={form.use_case} onChange={e => handleChange('use_case', e.target.value)}>{USE_CASES.map(u => <option key={u.value} value={u.value}>{u.label}</option>)}</select></div>
           <div style={{ gridColumn: 'span 2' }}>
-            <label style={lbl}>Issues / Concerns</label>
+            <label style={lbl}>{t('assessmentAgent.fields.assessmentName')}</label>
+            <input style={inp} value={form.assessment_name} onChange={e => handleChange('assessment_name', e.target.value)} placeholder={t('assessmentAgent.fields.assessmentNamePlaceholder')} />
+          </div>
+          <div>
+            <label style={lbl}>{t('assessmentAgent.fields.candidateName')}</label>
+            <input style={inp} value={form.candidate_name} onChange={e => handleChange('candidate_name', e.target.value)} placeholder={t('assessmentAgent.fields.candidateNamePlaceholder')} />
+          </div>
+          <div>
+            <label style={lbl}>{t('assessmentAgent.fields.candidateEmail')}</label>
+            <input style={inp} value={form.candidate_email} onChange={e => handleChange('candidate_email', e.target.value)} placeholder={t('assessmentAgent.fields.candidateEmailPlaceholder')} />
+          </div>
+          <div>
+            <label style={lbl}>{t('assessmentAgent.fields.gender')}</label>
+            <select style={inp} value={form.gender} onChange={e => handleChange('gender', e.target.value)}>
+              <option value="male">{t('assessmentAgent.fields.genderMale')}</option>
+              <option value="female">{t('assessmentAgent.fields.genderFemale')}</option>
+            </select>
+          </div>
+          <div>
+            <label style={lbl}>{t('assessmentAgent.fields.age')}</label>
+            <input style={inp} type="number" value={form.age} onChange={e => handleChange('age', e.target.value)} placeholder={t('assessmentAgent.fields.agePlaceholder')} />
+          </div>
+          <div>
+            <label style={lbl}>{t('assessmentAgent.fields.roleTitle')}</label>
+            <input style={inp} value={form.role_title} onChange={e => handleChange('role_title', e.target.value)} placeholder={t('assessmentAgent.fields.roleTitlePlaceholder')} />
+          </div>
+          <div>
+            <label style={lbl}>{t('assessmentAgent.fields.jobLevel')}</label>
+            <select style={inp} value={form.job_level} onChange={e => handleChange('job_level', e.target.value)}>
+              {JOB_LEVELS.map(l => (
+                <option key={l.value} value={l.value}>{t(`assessmentAgent.jobLevels.${l.labelKey}`)}</option>
+              ))}
+            </select>
+          </div>
+          <div style={{ gridColumn: 'span 2' }}>
+            <label style={lbl}>{t('assessmentAgent.fields.useCase')}</label>
+            <select style={inp} value={form.use_case} onChange={e => handleChange('use_case', e.target.value)}>
+              {USE_CASES.map(u => (
+                <option key={u.value} value={u.value}>{t(`assessmentAgent.useCases.${u.labelKey}`)}</option>
+              ))}
+            </select>
+          </div>
+          <div style={{ gridColumn: 'span 2' }}>
+            <label style={lbl}>{t('assessmentAgent.fields.issuesConcerns')}</label>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+              {/* TODO(i18n): backend-supplied issue tag labels — leave for a backend i18n pass. */}
               {issueTags.map(tag => (
                 <button key={tag.key} onClick={() => toggleTag(tag.key)} style={{
                   padding: '6px 14px', borderRadius: 20, fontSize: 13, cursor: 'pointer',
@@ -138,7 +182,7 @@ export default function AssessmentAgent() {
                 }}>{tag.label}</button>
               ))}
             </div>
-            <input style={inp} value={form.issue_free_text} onChange={e => handleChange('issue_free_text', e.target.value)} placeholder="Additional context: e.g., struggles with team conflict under pressure" />
+            <input style={inp} value={form.issue_free_text} onChange={e => handleChange('issue_free_text', e.target.value)} placeholder={t('assessmentAgent.fields.issueFreeTextPlaceholder')} />
           </div>
           <div style={{ gridColumn: 'span 2' }}>
             <label style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 12, borderRadius: 8, border: '1px solid var(--divider-strong)', background: 'var(--surface-raised)', cursor: 'pointer' }}>
@@ -148,8 +192,12 @@ export default function AssessmentAgent() {
                 onChange={(e) => handleChange('force_all_domains', e.target.checked)}
               />
               <div>
-                <div style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 500 }}>Cover all measured domains (D1–D5)</div>
-                <div style={{ color: 'var(--text-faint)', fontSize: 12 }}>Walk every measured domain even if the blueprint focuses on a subset. Domain 6 (role fit) is derived afterwards.</div>
+                <div style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 500 }}>
+                  {t('assessmentAgent.fields.forceAllDomainsLabel')}
+                </div>
+                <div style={{ color: 'var(--text-faint)', fontSize: 12 }}>
+                  {t('assessmentAgent.fields.forceAllDomainsHelp')}
+                </div>
               </div>
             </label>
           </div>
@@ -157,24 +205,34 @@ export default function AssessmentAgent() {
             <button onClick={handleCreate} disabled={loading || !form.candidate_name || !form.role_title} style={{
               padding: '10px 28px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer',
               background: GOLD, color: 'var(--surface-base)', border: 'none', opacity: loading || !form.candidate_name || !form.role_title ? 0.5 : 1,
-            }}>{loading ? 'Creating Assessment...' : 'Generate Assessment'}</button>
+            }}>{loading ? t('assessmentAgent.actions.generating') : t('assessmentAgent.actions.generate')}</button>
           </div>
           {error && <div style={{ gridColumn: 'span 2', color: '#ef4444', fontSize: 13, padding: 12, background: 'rgba(239,68,68,0.1)', borderRadius: 8 }}>{error}</div>}
         </div>
       ) : (
         <div>
           <div style={{ background: 'var(--surface-raised)', borderRadius: 12, padding: 24, marginBottom: 24, border: '1px solid var(--divider)' }}>
-            <h2 style={{ fontSize: 18, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 16 }}>Coverage Report</h2>
+            <h2 style={{ fontSize: 18, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 16 }}>
+              {t('assessmentAgent.coverage.heading')}
+            </h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16, marginBottom: 20 }}>
-              {[{ label: 'Total Items', value: result.coverage_report.total_items }, { label: 'Behavioral', value: result.coverage_report.behavioral_count }, { label: 'Cognitive', value: result.coverage_report.cognitive_count }, { label: 'Stop Reason', value: result.coverage_report.stop_reason?.replace(/_/g, ' ') }].map(m => (
+              {[
+                { label: t('assessmentAgent.coverage.totalItems'), value: result.coverage_report.total_items },
+                { label: t('assessmentAgent.coverage.behavioral'), value: result.coverage_report.behavioral_count },
+                { label: t('assessmentAgent.coverage.cognitive'), value: result.coverage_report.cognitive_count },
+                { label: t('assessmentAgent.coverage.stopReason'), value: result.coverage_report.stop_reason?.replace(/_/g, ' ') },
+              ].map(m => (
                 <div key={m.label} style={{ background: 'var(--surface-sunken)', borderRadius: 8, padding: 16, textAlign: 'center' }}>
                   <div style={{ color: 'var(--text-faint)', fontSize: 12, marginBottom: 4 }}>{m.label}</div>
                   <div style={{ color: 'var(--text-primary)', fontSize: 20, fontWeight: 700 }}>{m.value}</div>
                 </div>
               ))}
             </div>
-            <h3 style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 12 }}>Dimension Coverage ({Object.keys(result.coverage_report.dimensions || {}).length} dimensions)</h3>
+            <h3 style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 12 }}>
+              {t('assessmentAgent.coverage.dimensionCoverage', { count: Object.keys(result.coverage_report.dimensions || {}).length })}
+            </h3>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 8 }}>
+              {/* TODO(i18n): per-dimension coverage rows use backend dim IDs — wire to glossary:dimension.name in a later pass. */}
               {Object.entries(result.coverage_report.dimensions || {}).sort(([,a],[,b]) => b.effective_signals - a.effective_signals).map(([dimId, dim]) => (
                 <div key={dimId} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderRadius: 6, background: 'var(--surface-sunken)' }}>
                   <span style={{ color: 'var(--text-muted)', fontSize: 12, fontFamily: 'monospace', minWidth: 52 }}>{dimId}</span>
@@ -187,9 +245,13 @@ export default function AssessmentAgent() {
             </div>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 24 }}>
-            {[{ title: 'By Domain', data: result.items_summary?.by_domain }, { title: 'By Method', data: result.items_summary?.by_method }].map(({ title, data }) => (
+            {[
+              { title: t('assessmentAgent.coverage.byDomain'), data: result.items_summary?.by_domain },
+              { title: t('assessmentAgent.coverage.byMethod'), data: result.items_summary?.by_method },
+            ].map(({ title, data }) => (
               <div key={title} style={{ background: 'var(--surface-raised)', borderRadius: 12, padding: 20, border: '1px solid var(--divider)' }}>
                 <h3 style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 12 }}>{title}</h3>
+                {/* TODO(i18n): summary keys are backend tokens (snake_case) — humanize via glossary in a later pass. */}
                 {Object.entries(data || {}).map(([k, v]) => (
                   <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', color: 'var(--text-secondary)', fontSize: 13 }}>
                     <span>{k.replace(/_/g, ' ')}</span><span style={{ fontWeight: 600 }}>{v}</span>
@@ -202,9 +264,9 @@ export default function AssessmentAgent() {
             <button onClick={openAssignModal} disabled={assigning} style={{
               padding: '10px 28px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer',
               background: GOLD, color: 'var(--surface-base)', border: 'none', opacity: assigning ? 0.5 : 1,
-            }}>{assignResults.length > 0 ? `Assigned to ${assignResults.filter(r => r.ok).length} user(s) — Assign to more` : 'Approve & Assign to Users'}</button>
-            <button onClick={() => { setResult(null); setAssigned(null); }} style={{ padding: '10px 28px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer', background: 'var(--surface-raised)', color: 'var(--text-muted)', border: '1px solid var(--divider-strong)' }}>Regenerate</button>
-            <button onClick={() => { setResult(null); setAssigned(null); setForm({ assessment_name: '', candidate_name: '', candidate_email: '', gender: 'male', age: '', role_title: '', job_level: 'all_levels', use_case: 'developmental', issue_tags: [], issue_free_text: '', force_all_domains: false }); }} style={{ padding: '10px 28px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer', background: 'var(--surface-raised)', color: 'var(--text-muted)', border: '1px solid var(--divider-strong)' }}>New Assessment</button>
+            }}>{assignResults.length > 0 ? t('assessmentAgent.actions.assignedToMore', { count: okCount }) : t('assessmentAgent.actions.approveAndAssign')}</button>
+            <button onClick={() => { setResult(null); setAssigned(null); }} style={{ padding: '10px 28px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer', background: 'var(--surface-raised)', color: 'var(--text-muted)', border: '1px solid var(--divider-strong)' }}>{t('assessmentAgent.actions.regenerate')}</button>
+            <button onClick={() => { setResult(null); setAssigned(null); setForm({ assessment_name: '', candidate_name: '', candidate_email: '', gender: 'male', age: '', role_title: '', job_level: 'all_levels', use_case: 'developmental', issue_tags: [], issue_free_text: '', force_all_domains: false }); }} style={{ padding: '10px 28px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer', background: 'var(--surface-raised)', color: 'var(--text-muted)', border: '1px solid var(--divider-strong)' }}>{t('assessmentAgent.actions.newAssessment')}</button>
           </div>
           {error && <div style={{ color: '#ef4444', fontSize: 13, padding: 12, background: 'rgba(239,68,68,0.1)', borderRadius: 8, marginTop: 12 }}>{error}</div>}
         </div>
@@ -219,23 +281,29 @@ export default function AssessmentAgent() {
             background: 'var(--surface-raised)', border: '1px solid var(--divider-strong)',
             borderRadius: 12, padding: 24, width: 560, maxHeight: '85vh', display: 'flex', flexDirection: 'column',
           }}>
-            <h2 style={{ fontSize: 18, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4 }}>Assign assessment to users</h2>
+            <h2 style={{ fontSize: 18, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4 }}>
+              {t('assessmentAgent.assignModal.heading')}
+            </h2>
             <p style={{ color: 'var(--text-faint)', fontSize: 13, marginBottom: 16 }}>
-              Each selected user gets their own session for this assessment.
+              {t('assessmentAgent.assignModal.description')}
             </p>
 
             <div style={{ flex: 1, overflowY: 'auto', marginBottom: 16 }}>
-              <label style={{ ...lbl, marginTop: 4 }}>Existing users</label>
+              <label style={{ ...lbl, marginTop: 4 }}>{t('assessmentAgent.assignModal.existingUsers')}</label>
               <input
                 style={{ ...inp, marginBottom: 8 }}
                 value={userSearch}
                 onChange={(e) => setUserSearch(e.target.value)}
-                placeholder="Search by name or email…"
+                placeholder={t('assessmentAgent.assignModal.searchPlaceholder')}
               />
               {usersLoading ? (
-                <div style={{ color: 'var(--text-faint)', fontSize: 13, padding: 12 }}>Loading users…</div>
+                <div style={{ color: 'var(--text-faint)', fontSize: 13, padding: 12 }}>
+                  {t('assessmentAgent.assignModal.loadingUsers')}
+                </div>
               ) : users.length === 0 ? (
-                <div style={{ color: 'var(--text-faint)', fontSize: 13, padding: 12 }}>No candidate users found.</div>
+                <div style={{ color: 'var(--text-faint)', fontSize: 13, padding: 12 }}>
+                  {t('assessmentAgent.assignModal.noCandidates')}
+                </div>
               ) : (
                 <div style={{ border: '1px solid var(--divider)', borderRadius: 8, maxHeight: 240, overflowY: 'auto' }}>
                   {users
@@ -263,20 +331,22 @@ export default function AssessmentAgent() {
                 </div>
               )}
 
-              <label style={{ ...lbl, marginTop: 16 }}>Additional emails (comma or space separated)</label>
+              <label style={{ ...lbl, marginTop: 16 }}>{t('assessmentAgent.assignModal.additionalEmails')}</label>
               <input style={inp} value={extraEmails} onChange={e => setExtraEmails(e.target.value)}
-                placeholder="alice@co.com, bob@co.com" />
+                placeholder={t('assessmentAgent.assignModal.additionalEmailsPlaceholder')} />
 
               {assignResults.length > 0 && (
                 <div style={{ marginTop: 16 }}>
-                  <div style={{ ...lbl }}>Results</div>
+                  <div style={{ ...lbl }}>{t('assessmentAgent.assignModal.results')}</div>
                   {assignResults.map((r, i) => (
                     <div key={i} style={{
                       fontSize: 12, padding: '6px 10px', borderRadius: 6, marginBottom: 4,
                       background: r.ok ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)',
                       color: r.ok ? '#22c55e' : '#ef4444',
                     }}>
-                      {r.ok ? `✓ ${r.email} → session ${r.session_id.slice(0,8)}…` : `✗ ${r.email}: ${r.error}`}
+                      {r.ok
+                        ? t('assessmentAgent.assignModal.resultOk', { email: r.email, sessionId: r.session_id.slice(0, 8) })
+                        : t('assessmentAgent.assignModal.resultFail', { email: r.email, error: r.error })}
                     </div>
                   ))}
                 </div>
@@ -287,11 +357,15 @@ export default function AssessmentAgent() {
               <button onClick={() => setAssignModalOpen(false)} disabled={assigning} style={{
                 padding: '8px 18px', borderRadius: 8, fontWeight: 500, fontSize: 13, cursor: 'pointer',
                 background: 'transparent', color: 'var(--text-muted)', border: '1px solid var(--divider-strong)',
-              }}>Close</button>
+              }}>{t('assessmentAgent.actions.close')}</button>
               <button onClick={handleAssignMany} disabled={assigning} style={{
                 padding: '8px 18px', borderRadius: 8, fontWeight: 600, fontSize: 13, cursor: 'pointer',
                 background: GOLD, color: 'var(--surface-base)', border: 'none', opacity: assigning ? 0.5 : 1,
-              }}>{assigning ? 'Assigning…' : `Assign to ${selectedEmails.length + extraEmails.split(/[,\s]+/).filter(Boolean).length} user(s)`}</button>
+              }}>
+                {assigning
+                  ? t('assessmentAgent.actions.assigning')
+                  : t('assessmentAgent.actions.assignTo', { count: selectedEmails.length + extraEmails.split(/[,\s]+/).filter(Boolean).length })}
+              </button>
             </div>
           </div>
         </div>

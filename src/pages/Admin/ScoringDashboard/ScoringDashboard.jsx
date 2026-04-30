@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -61,6 +62,7 @@ function truncateUuid(uuid) {
 }
 
 export default function ScoringDashboard() {
+  const { t } = useTranslation('admin');
   const navigate = useNavigate();
   const [triggerSessionId, setTriggerSessionId] = useState('');
   const [triggerLoading, setTriggerLoading] = useState(false);
@@ -86,7 +88,7 @@ export default function ScoringDashboard() {
       const res = await api.post(`/scoring/trigger/${triggerSessionId.trim()}`);
       setRunResult(res.data);
     } catch (err) {
-      setTriggerError(err.response?.data?.detail || err.message || 'Failed to trigger scoring');
+      setTriggerError(err.response?.data?.detail || err.message || t('scoring.errors.triggerFailed'));
     } finally {
       setTriggerLoading(false);
     }
@@ -108,7 +110,7 @@ export default function ScoringDashboard() {
       setScoresData(scoresRes.data);
       setAvailableReports(Array.isArray(reportsRes.data) ? reportsRes.data : []);
     } catch (err) {
-      setScoresError(err.response?.data?.detail || err.message || 'Failed to load scores');
+      setScoresError(err.response?.data?.detail || err.message || t('scoring.errors.loadFailed'));
     } finally {
       setScoresLoading(false);
     }
@@ -135,7 +137,7 @@ export default function ScoringDashboard() {
     }
 
     if (!adminReport) {
-      throw new Error('Admin report is not available for this session yet.');
+      throw new Error(t('scoring.errors.adminReportNotAvailable'));
     }
 
     return adminReport;
@@ -162,7 +164,7 @@ export default function ScoringDashboard() {
       await ensureAdminReport(sessionId);
       navigate(`/reports/${sessionId}/admin`);
     } catch (err) {
-      setReportActionError(err.response?.data?.detail || err.message || 'Failed to open admin report');
+      setReportActionError(err.response?.data?.detail || err.message || t('scoring.errors.openAdminReportFailed'));
     } finally {
       setReportActionLoading('');
     }
@@ -177,7 +179,7 @@ export default function ScoringDashboard() {
       const adminReport = await ensureAdminReport(sessionId);
       await downloadReportPdf(adminReport.id);
     } catch (err) {
-      setReportActionError(err.response?.data?.detail || err.message || 'Failed to download admin report');
+      setReportActionError(err.response?.data?.detail || err.message || t('scoring.errors.downloadAdminReportFailed'));
     } finally {
       setReportActionLoading('');
     }
@@ -192,7 +194,7 @@ export default function ScoringDashboard() {
       await api.post(`/reports/generate/${sessionId}?audiences=candidate&audiences=admin`);
       await fetchReportsForSession(sessionId);
     } catch (err) {
-      setReportActionError(err.response?.data?.detail || err.message || 'Failed to generate reports');
+      setReportActionError(err.response?.data?.detail || err.message || t('scoring.errors.generateReportsFailed'));
     } finally {
       setReportActionLoading('');
     }
@@ -209,20 +211,20 @@ export default function ScoringDashboard() {
 
   return (
     <div className="space-y-8 max-w-6xl">
-      <PageHeader title="Scoring Dashboard" subtitle="Admin diagnostic tool for scoring runs and score inspection." glowColor="emerald" />
+      <PageHeader title={t('scoring.title')} subtitle={t('scoring.subtitle')} glowColor="emerald" />
 
       {/* Section 1: Trigger Scoring */}
       <Card className="bg-transparent border-[var(--divider)]">
         <CardHeader>
-          <CardTitle className="text-[var(--text-primary)]">Trigger Scoring</CardTitle>
+          <CardTitle className="text-[var(--text-primary)]">{t('scoring.trigger.heading')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-end gap-3">
             <div className="flex-1 max-w-md space-y-1.5">
-              <Label htmlFor="trigger-session-id" className="text-[var(--text-muted)]">Session ID</Label>
+              <Label htmlFor="trigger-session-id" className="text-[var(--text-muted)]">{t('scoring.trigger.sessionIdLabel')}</Label>
               <Input
                 id="trigger-session-id"
-                placeholder="Enter session UUID..."
+                placeholder={t('scoring.trigger.sessionIdPlaceholder')}
                 value={triggerSessionId}
                 onChange={(e) => setTriggerSessionId(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleTriggerScoring()}
@@ -230,7 +232,7 @@ export default function ScoringDashboard() {
               />
             </div>
             <Button onClick={handleTriggerScoring} disabled={triggerLoading || !triggerSessionId.trim()} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400">
-              {triggerLoading ? 'Running...' : 'Run Scoring'}
+              {triggerLoading ? t('scoring.trigger.running') : t('scoring.trigger.run')}
             </Button>
           </div>
 
@@ -242,37 +244,37 @@ export default function ScoringDashboard() {
 
           {runResult && (
             <div className="p-3 rounded-lg bg-emerald-400/10 border border-emerald-400/20 text-sm text-emerald-400 animate-fade-in mb-4">
-              Scoring run completed — Run ID: {runResult.id || runResult.run_id}
+              {t('scoring.trigger.runComplete', { runId: runResult.id || runResult.run_id })}
             </div>
           )}
 
           {runResult && (
             <div className="rounded-md bg-transparent border border-[var(--divider)] p-4 space-y-2">
               <div className="flex items-center gap-3">
-                <span className="text-sm font-medium text-[var(--text-muted)]">Run ID:</span>
+                <span className="text-sm font-medium text-[var(--text-muted)]">{t('scoring.trigger.runIdLabel')}</span>
                 <code className="text-sm bg-transparent px-2 py-0.5 rounded border border-[var(--divider)] text-cyan-400">{runResult.id || runResult.run_id}</code>
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-sm font-medium text-[var(--text-muted)]">Status:</span>
+                <span className="text-sm font-medium text-[var(--text-muted)]">{t('scoring.trigger.statusLabel')}</span>
                 <Badge variant={runResult.status === 'completed' ? 'default' : 'destructive'}>
                   {runResult.status}
                 </Badge>
               </div>
               {runResult.scoring_version && (
                 <div className="flex items-center gap-3">
-                  <span className="text-sm font-medium text-[var(--text-muted)]">Version:</span>
+                  <span className="text-sm font-medium text-[var(--text-muted)]">{t('scoring.trigger.versionLabel')}</span>
                   <span className="text-sm text-[var(--text-faint)]">{runResult.scoring_version}</span>
                 </div>
               )}
               {runResult.started_at && (
                 <div className="flex items-center gap-3">
-                  <span className="text-sm font-medium text-[var(--text-muted)]">Started:</span>
+                  <span className="text-sm font-medium text-[var(--text-muted)]">{t('scoring.trigger.startedLabel')}</span>
                   <span className="text-sm text-[var(--text-faint)]">{new Date(runResult.started_at).toLocaleString()}</span>
                 </div>
               )}
               {runResult.completed_at && (
                 <div className="flex items-center gap-3">
-                  <span className="text-sm font-medium text-[var(--text-muted)]">Completed:</span>
+                  <span className="text-sm font-medium text-[var(--text-muted)]">{t('scoring.trigger.completedLabel')}</span>
                   <span className="text-sm text-[var(--text-faint)]">{new Date(runResult.completed_at).toLocaleString()}</span>
                 </div>
               )}
@@ -286,15 +288,15 @@ export default function ScoringDashboard() {
       {/* Section 2: View Scores */}
       <Card className="bg-transparent border-[var(--divider)]">
         <CardHeader>
-          <CardTitle className="text-[var(--text-primary)]">View Scores</CardTitle>
+          <CardTitle className="text-[var(--text-primary)]">{t('scoring.view.heading')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-end gap-3">
             <div className="flex-1 max-w-md space-y-1.5">
-              <Label htmlFor="view-session-id" className="text-[var(--text-muted)]">Session ID</Label>
+              <Label htmlFor="view-session-id" className="text-[var(--text-muted)]">{t('scoring.view.sessionIdLabel')}</Label>
               <Input
                 id="view-session-id"
-                placeholder="Enter session UUID..."
+                placeholder={t('scoring.view.sessionIdPlaceholder')}
                 value={viewSessionId}
                 onChange={(e) => setViewSessionId(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleLoadScores()}
@@ -302,7 +304,7 @@ export default function ScoringDashboard() {
               />
             </div>
             <Button onClick={handleLoadScores} disabled={scoresLoading || !viewSessionId.trim()} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400">
-              {scoresLoading ? 'Loading...' : 'Load Scores'}
+              {scoresLoading ? t('scoring.view.loading') : t('scoring.view.load')}
             </Button>
           </div>
 
@@ -316,7 +318,7 @@ export default function ScoringDashboard() {
 
       {/* Empty state when no data loaded */}
       {!scoresData && !scoresError && !runResult && !triggerError && (
-        <EmptyState icon="\u25CE" title="No data loaded" description="Enter a session ID above to trigger scoring or view existing scores." />
+        <EmptyState icon="\u25CE" title={t('scoring.empty.title')} description={t('scoring.empty.description')} />
       )}
 
       {/* Score Results */}
@@ -324,7 +326,7 @@ export default function ScoringDashboard() {
         <div className="space-y-4">
           {scoresData.scoring_run && (
             <div className="flex items-center gap-4 text-sm text-[var(--text-faint)]">
-              <span>Run: <code className="bg-transparent px-1.5 py-0.5 rounded text-xs text-cyan-400">{truncateUuid(scoresData.scoring_run.id)}</code></span>
+              <span>{t('scoring.runMeta.runLabel')} <code className="bg-transparent px-1.5 py-0.5 rounded text-xs text-cyan-400">{truncateUuid(scoresData.scoring_run.id)}</code></span>
               <Badge variant={scoresData.scoring_run.status === 'completed' ? 'default' : 'destructive'}>
                 {scoresData.scoring_run.status}
               </Badge>
@@ -336,7 +338,7 @@ export default function ScoringDashboard() {
 
           <Card className="bg-transparent border-[var(--divider)]">
             <CardHeader>
-              <CardTitle className="text-[var(--text-primary)]">Report Actions</CardTitle>
+              <CardTitle className="text-[var(--text-primary)]">{t('scoring.reportActions.heading')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex flex-wrap items-center gap-3">
@@ -345,7 +347,7 @@ export default function ScoringDashboard() {
                   disabled={!viewSessionId.trim() || !!reportActionLoading}
                   className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
                 >
-                  {reportActionLoading === 'view' ? 'Opening…' : 'View Admin Report'}
+                  {reportActionLoading === 'view' ? t('scoring.reportActions.opening') : t('scoring.reportActions.viewAdmin')}
                 </Button>
                 <Button
                   variant="outline"
@@ -353,7 +355,7 @@ export default function ScoringDashboard() {
                   disabled={!viewSessionId.trim() || !!reportActionLoading}
                   className="border-emerald-400/30 text-emerald-300 hover:bg-emerald-500/10"
                 >
-                  {reportActionLoading === 'download' ? 'Preparing…' : 'Download Admin PDF'}
+                  {reportActionLoading === 'download' ? t('scoring.reportActions.preparing') : t('scoring.reportActions.downloadPdf')}
                 </Button>
                 <Button
                   variant="outline"
@@ -361,13 +363,13 @@ export default function ScoringDashboard() {
                   disabled={!viewSessionId.trim() || !!reportActionLoading}
                   className="border-[var(--divider)] text-[var(--text-faint)] hover:text-[var(--text-primary)]"
                 >
-                  {reportActionLoading === 'generate' ? 'Generating…' : 'Generate / Refresh Reports'}
+                  {reportActionLoading === 'generate' ? t('scoring.reportActions.generating') : t('scoring.reportActions.generate')}
                 </Button>
               </div>
 
               {availableReports.length > 0 && (
                 <div className="text-xs text-[var(--text-faint)]">
-                  Available reports: {availableReports.map((report) => report.audience_type).join(', ')}
+                  {t('scoring.reportActions.availableReports', { audiences: availableReports.map((report) => report.audience_type).join(', ') })}
                 </div>
               )}
 
@@ -381,9 +383,9 @@ export default function ScoringDashboard() {
 
           <Tabs defaultValue="domains">
             <TabsList>
-              <TabsTrigger value="domains">Domain Scores ({scoresData.domain_scores?.length || 0})</TabsTrigger>
-              <TabsTrigger value="dimensions">Dimension Scores ({scoresData.dimension_scores?.length || 0})</TabsTrigger>
-              <TabsTrigger value="items">Item Scores ({scoresData.item_scores?.length || 0})</TabsTrigger>
+              <TabsTrigger value="domains">{t('scoring.tabs.domains', { count: scoresData.domain_scores?.length || 0 })}</TabsTrigger>
+              <TabsTrigger value="dimensions">{t('scoring.tabs.dimensions', { count: scoresData.dimension_scores?.length || 0 })}</TabsTrigger>
+              <TabsTrigger value="items">{t('scoring.tabs.items', { count: scoresData.item_scores?.length || 0 })}</TabsTrigger>
             </TabsList>
 
             {/* Tab 1: Domain Scores */}
@@ -404,7 +406,7 @@ export default function ScoringDashboard() {
                         {typeof domain.raw_score === 'number' ? domain.raw_score.toFixed(2) : '\u2014'}
                       </div>
                       <div className="text-sm text-[var(--text-faint)]">
-                        {domain.dimension_count || domain.dimensions_included?.length || 0} dimensions included
+                        {t('scoring.domains.dimensionsIncluded', { count: domain.dimension_count || domain.dimensions_included?.length || 0 })}
                       </div>
                       {domain.dimensions_included && domain.dimensions_included.length > 0 && (
                         <div className="flex flex-wrap gap-1">
@@ -419,7 +421,7 @@ export default function ScoringDashboard() {
                   </Card>
                 ))}
                 {(!scoresData.domain_scores || scoresData.domain_scores.length === 0) && (
-                  <p className="text-sm text-[var(--text-faint)] col-span-full py-8 text-center">No domain scores available.</p>
+                  <p className="text-sm text-[var(--text-faint)] col-span-full py-8 text-center">{t('scoring.domains.empty')}</p>
                 )}
               </div>
             </TabsContent>
@@ -430,14 +432,14 @@ export default function ScoringDashboard() {
                 <Table>
                   <TableHeader>
                     <TableRow className="border-[var(--divider)] hover:bg-transparent">
-                      <TableHead className="text-[var(--text-muted)]">Dimension ID</TableHead>
-                      <TableHead className="text-[var(--text-muted)]">Domain</TableHead>
-                      <TableHead className="text-right text-[var(--text-muted)]">Raw Score</TableHead>
-                      <TableHead className="text-right text-[var(--text-muted)]">Std Error</TableHead>
-                      <TableHead className="text-[var(--text-muted)]">Confidence</TableHead>
-                      <TableHead className="text-right text-[var(--text-muted)]">Items</TableHead>
-                      <TableHead className="text-[var(--text-muted)]">MV Flag</TableHead>
-                      <TableHead className="text-[var(--text-muted)]">Facets</TableHead>
+                      <TableHead className="text-[var(--text-muted)]">{t('scoring.dimensions.table.dimensionId')}</TableHead>
+                      <TableHead className="text-[var(--text-muted)]">{t('scoring.dimensions.table.domain')}</TableHead>
+                      <TableHead className="text-right text-[var(--text-muted)]">{t('scoring.dimensions.table.rawScore')}</TableHead>
+                      <TableHead className="text-right text-[var(--text-muted)]">{t('scoring.dimensions.table.stdError')}</TableHead>
+                      <TableHead className="text-[var(--text-muted)]">{t('scoring.dimensions.table.confidence')}</TableHead>
+                      <TableHead className="text-right text-[var(--text-muted)]">{t('scoring.dimensions.table.items')}</TableHead>
+                      <TableHead className="text-[var(--text-muted)]">{t('scoring.dimensions.table.mvFlag')}</TableHead>
+                      <TableHead className="text-[var(--text-muted)]">{t('scoring.dimensions.table.facets')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -468,7 +470,7 @@ export default function ScoringDashboard() {
                                   onClick={() => toggleDimensionExpand(dim.dimension_id)}
                                   className="text-xs text-cyan-400 hover:text-cyan-300 underline transition-colors"
                                 >
-                                  {isExpanded ? 'Hide' : `${facetEntries.length} facets`}
+                                  {isExpanded ? t('scoring.dimensions.hide') : t('scoring.dimensions.facetsCount', { count: facetEntries.length })}
                                 </button>
                               ) : (
                                 <span className="text-xs text-[var(--text-mute2)]">\u2014</span>
@@ -492,7 +494,7 @@ export default function ScoringDashboard() {
                     {(!scoresData.dimension_scores || scoresData.dimension_scores.length === 0) && (
                       <TableRow>
                         <TableCell colSpan={8} className="text-center py-8 text-[var(--text-faint)]">
-                          No dimension scores available.
+                          {t('scoring.dimensions.empty')}
                         </TableCell>
                       </TableRow>
                     )}
@@ -507,11 +509,11 @@ export default function ScoringDashboard() {
                 <Table>
                   <TableHeader>
                     <TableRow className="border-[var(--divider)] hover:bg-transparent">
-                      <TableHead className="text-[var(--text-muted)]">Item ID</TableHead>
-                      <TableHead className="text-right text-[var(--text-muted)]">Raw Value</TableHead>
-                      <TableHead className="text-right text-[var(--text-muted)]">Scored Value</TableHead>
-                      <TableHead className="text-[var(--text-muted)]">Reverse Scored</TableHead>
-                      <TableHead className="text-[var(--text-muted)]">Method Type</TableHead>
+                      <TableHead className="text-[var(--text-muted)]">{t('scoring.items.table.itemId')}</TableHead>
+                      <TableHead className="text-right text-[var(--text-muted)]">{t('scoring.items.table.rawValue')}</TableHead>
+                      <TableHead className="text-right text-[var(--text-muted)]">{t('scoring.items.table.scoredValue')}</TableHead>
+                      <TableHead className="text-[var(--text-muted)]">{t('scoring.items.table.reverseScored')}</TableHead>
+                      <TableHead className="text-[var(--text-muted)]">{t('scoring.items.table.methodType')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -525,7 +527,7 @@ export default function ScoringDashboard() {
                         <TableCell>
                           {item.reverse_scored ? (
                             <span className="inline-flex items-center rounded-full bg-violet-400/10 text-violet-400 px-2 py-0.5 text-xs font-medium">
-                              Reversed
+                              {t('scoring.items.reversed')}
                             </span>
                           ) : (
                             <span className="text-xs text-[var(--text-mute2)]">\u2014</span>
@@ -541,7 +543,7 @@ export default function ScoringDashboard() {
                     {(!scoresData.item_scores || scoresData.item_scores.length === 0) && (
                       <TableRow>
                         <TableCell colSpan={5} className="text-center py-8 text-[var(--text-faint)]">
-                          No item scores available.
+                          {t('scoring.items.empty')}
                         </TableCell>
                       </TableRow>
                     )}

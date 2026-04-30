@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,13 +12,13 @@ import PageHeader from '@/components/common/PageHeader';
 import EmptyState from '@/components/common/EmptyState';
 import { ManualOverrideBanner } from '@/components/ManualOverrideBanner';
 
-const SECONDARY_INDEX_LABELS = {
-  social_perceptiveness: 'Social Perceptiveness',
-  relational_strategy: 'Relational Strategy',
-  interpersonal_resilience: 'Interpersonal Resilience',
-  social_confidence: 'Social Confidence',
-  empathic_accuracy: 'Empathic Accuracy',
-  network_leverage: 'Network Leverage',
+const SECONDARY_INDEX_KEYS = {
+  social_perceptiveness: 'socialPerceptiveness',
+  relational_strategy: 'relationalStrategy',
+  interpersonal_resilience: 'interpersonalResilience',
+  social_confidence: 'socialConfidence',
+  empathic_accuracy: 'empathicAccuracy',
+  network_leverage: 'networkLeverage',
 };
 
 function ScoreBand({ band }) {
@@ -50,6 +51,7 @@ function ConfidenceBadge({ level }) {
 }
 
 export default function DomainSixCompute() {
+  const { t } = useTranslation('admin');
   const [sessionId, setSessionId] = useState('');
   const [contextId, setContextId] = useState('');
   const [computing, setComputing] = useState(false);
@@ -68,7 +70,7 @@ export default function DomainSixCompute() {
       const res = await api.post(`/scoring/sessions/${sid}/domain6`, params);
       setResult(res.data);
     } catch (err) {
-      setError(err.response?.data?.detail || err.message || 'Domain 6 computation failed');
+      setError(err.response?.data?.detail || err.message || t('domainSixCompute.errors.computeFailed'));
     } finally {
       setComputing(false);
     }
@@ -77,23 +79,23 @@ export default function DomainSixCompute() {
   return (
     <div className="space-y-8 max-w-5xl">
       <ManualOverrideBanner engine="domain6" />
-      <PageHeader title="Domain 6 Compute" subtitle="Compute the Composite Adaptive Index (CAI) and secondary indices for Domain 6 — Social & Relational Intelligence." glowColor="emerald" />
+      <PageHeader title={t('domainSixCompute.title')} subtitle={t('domainSixCompute.subtitle')} glowColor="emerald" />
 
       {/* Input Card */}
       <Card className="bg-transparent border-[var(--divider)]">
         <CardHeader className="border-b border-[var(--divider)]">
           <CardTitle className="text-[var(--text-primary)] flex items-center gap-2">
             <span className="text-[var(--text-faint)]">&#9673;</span>
-            Compute Parameters
+            {t('domainSixCompute.params.heading')}
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-6 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="space-y-1.5">
-              <Label htmlFor="d6-session" className="text-[var(--text-muted)]">Session ID</Label>
+              <Label htmlFor="d6-session" className="text-[var(--text-muted)]">{t('domainSixCompute.params.sessionIdLabel')}</Label>
               <Input
                 id="d6-session"
-                placeholder="Enter completed session UUID..."
+                placeholder={t('domainSixCompute.params.sessionIdPlaceholder')}
                 value={sessionId}
                 onChange={(e) => setSessionId(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleCompute()}
@@ -102,19 +104,19 @@ export default function DomainSixCompute() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="d6-context" className="text-[var(--text-muted)]">
-                Context ID <span className="text-[var(--text-mute2)]">(optional)</span>
+                {t('domainSixCompute.params.contextIdLabel')} <span className="text-[var(--text-mute2)]">{t('domainSixCompute.params.contextOptional')}</span>
               </Label>
               <Input
                 id="d6-context"
-                placeholder="Enter context UUID or leave blank..."
+                placeholder={t('domainSixCompute.params.contextIdPlaceholder')}
                 value={contextId}
                 onChange={(e) => setContextId(e.target.value)}
                 className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
               />
               <p className="text-xs text-[var(--text-mute2)]">
-                No context yet?{' '}
+                {t('domainSixCompute.params.noContextHint')}{' '}
                 <Link to="/admin/context-form" className="text-cyan-400 hover:text-cyan-300 underline">
-                  Create one here
+                  {t('domainSixCompute.params.createOne')}
                 </Link>
               </p>
             </div>
@@ -126,7 +128,7 @@ export default function DomainSixCompute() {
               disabled={computing || !sessionId.trim()}
               className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
             >
-              {computing ? 'Computing...' : 'Compute Domain 6'}
+              {computing ? t('domainSixCompute.params.computing') : t('domainSixCompute.params.compute')}
             </Button>
           </div>
 
@@ -145,7 +147,7 @@ export default function DomainSixCompute() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Card className="bg-transparent border-[var(--divider)] hover:border-cyan-400/20 hover:bg-cyan-400/5 transition-all duration-300">
               <CardContent className="pt-6 text-center">
-                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-2">CAI Score</p>
+                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-2">{t('domainSixCompute.scores.caiScore')}</p>
                 <p className="text-4xl font-bold font-mono text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">
                   {result.cai_score != null ? result.cai_score.toFixed(2) : '--'}
                 </p>
@@ -157,21 +159,21 @@ export default function DomainSixCompute() {
 
             <Card className="bg-transparent border-[var(--divider)] hover:border-violet-400/20 hover:bg-violet-400/5 transition-all duration-300">
               <CardContent className="pt-6 text-center">
-                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-2">DII Score</p>
+                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-2">{t('domainSixCompute.scores.diiScore')}</p>
                 <p className="text-4xl font-bold font-mono text-violet-400">
                   {result.dii_score != null ? result.dii_score.toFixed(2) : '--'}
                 </p>
-                <p className="text-xs text-[var(--text-faint)] mt-2">Developmental Integration Index</p>
+                <p className="text-xs text-[var(--text-faint)] mt-2">{t('domainSixCompute.scores.diiSubtitle')}</p>
               </CardContent>
             </Card>
 
             <Card className="bg-transparent border-[var(--divider)] hover:border-amber-400/20 hover:bg-amber-400/5 transition-all duration-300">
               <CardContent className="pt-6 text-center">
-                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-2">Confidence</p>
+                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-2">{t('domainSixCompute.scores.confidence')}</p>
                 <div className="flex items-center justify-center mt-2">
                   <ConfidenceBadge level={result.confidence_level || result.confidence_band} />
                 </div>
-                <p className="text-xs text-[var(--text-mute2)] mt-3">Data quality assessment</p>
+                <p className="text-xs text-[var(--text-mute2)] mt-3">{t('domainSixCompute.scores.confidenceSubtitle')}</p>
               </CardContent>
             </Card>
           </div>
@@ -179,32 +181,36 @@ export default function DomainSixCompute() {
           {/* Secondary Indices */}
           <Card className="bg-transparent border-[var(--divider)]">
             <CardHeader className="border-b border-[var(--divider)]">
-              <CardTitle className="text-[var(--text-primary)] text-base">Secondary Indices</CardTitle>
+              <CardTitle className="text-[var(--text-primary)] text-base">{t('domainSixCompute.secondary.heading')}</CardTitle>
             </CardHeader>
             <CardContent className="pt-6">
               {result.secondary_indices && Object.keys(result.secondary_indices).length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {Object.entries(result.secondary_indices).map(([key, value], idx) => (
-                    <div
-                      key={key}
-                      className="rounded-xl border border-[var(--divider)] bg-transparent p-4 hover:bg-transparent transition-all duration-200"
-                      style={{ animationDelay: `${idx * 60}ms` }}
-                    >
-                      <p className="text-xs text-[var(--text-faint)] mb-1">
-                        {SECONDARY_INDEX_LABELS[key] || key.replace(/_/g, ' ')}
-                      </p>
-                      <p className="text-2xl font-bold font-mono text-[var(--text-primary)]">
-                        {typeof value === 'number' ? value.toFixed(2) : typeof value === 'object' && value?.score != null ? value.score.toFixed(2) : '--'}
-                      </p>
-                    </div>
-                  ))}
+                  {Object.entries(result.secondary_indices).map(([key, value], idx) => {
+                    const labelKey = SECONDARY_INDEX_KEYS[key];
+                    const label = labelKey
+                      ? t(`domainSixCompute.secondary.labels.${labelKey}`)
+                      : key.replace(/_/g, ' ');
+                    return (
+                      <div
+                        key={key}
+                        className="rounded-xl border border-[var(--divider)] bg-transparent p-4 hover:bg-transparent transition-all duration-200"
+                        style={{ animationDelay: `${idx * 60}ms` }}
+                      >
+                        <p className="text-xs text-[var(--text-faint)] mb-1">{label}</p>
+                        <p className="text-2xl font-bold font-mono text-[var(--text-primary)]">
+                          {typeof value === 'number' ? value.toFixed(2) : typeof value === 'object' && value?.score != null ? value.score.toFixed(2) : '--'}
+                        </p>
+                      </div>
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center py-12 text-center">
                   <div className="w-16 h-16 rounded-2xl bg-transparent border border-[var(--divider)] flex items-center justify-center mb-4">
                     <span className="text-2xl text-[var(--text-mute2)]">&#9673;</span>
                   </div>
-                  <p className="text-sm text-[var(--text-faint)]">No secondary indices returned.</p>
+                  <p className="text-sm text-[var(--text-faint)]">{t('domainSixCompute.secondary.empty')}</p>
                 </div>
               )}
             </CardContent>
@@ -213,7 +219,7 @@ export default function DomainSixCompute() {
           {/* Raw Response */}
           <details className="group">
             <summary className="cursor-pointer text-xs text-[var(--text-mute2)] hover:text-[var(--text-faint)] transition-colors">
-              Show raw response
+              {t('domainSixCompute.rawResponse')}
             </summary>
             <pre className="mt-3 rounded-lg bg-transparent border border-[var(--divider)] p-4 text-xs text-[var(--text-faint)] overflow-auto max-h-64 font-mono">
               {JSON.stringify(result, null, 2)}
@@ -224,7 +230,7 @@ export default function DomainSixCompute() {
 
       {/* Empty state when no result */}
       {!result && !error && (
-        <EmptyState icon="\u25C9" title="No results yet" description="Enter a completed session ID above to compute Domain 6 scores. Optionally provide a context for contextual weighting." />
+        <EmptyState icon="\u25C9" title={t('domainSixCompute.empty.title')} description={t('domainSixCompute.empty.description')} />
       )}
     </div>
   );

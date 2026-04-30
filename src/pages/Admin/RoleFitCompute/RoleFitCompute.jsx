@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -52,6 +53,7 @@ function FitBar({ label, score, max = 1 }) {
 }
 
 export default function RoleFitCompute() {
+  const { t } = useTranslation('admin');
   const [sessionId, setSessionId] = useState('');
   const [blueprints, setBlueprints] = useState([]);
   const [selectedBlueprint, setSelectedBlueprint] = useState('');
@@ -91,7 +93,7 @@ export default function RoleFitCompute() {
       const res = await api.post(`/role-fit/${sid}/${bid}`);
       setResult(res.data);
     } catch (err) {
-      setError(err.response?.data?.detail || err.message || 'Role-fit computation failed');
+      setError(err.response?.data?.detail || err.message || t('roleFitCompute.errors.computeFailed'));
     } finally {
       setComputing(false);
     }
@@ -100,34 +102,34 @@ export default function RoleFitCompute() {
   return (
     <div className="space-y-8 max-w-5xl">
       <ManualOverrideBanner engine="rolefit" />
-      <PageHeader title="Role-Fit Compute" subtitle="Match a candidate's assessment scores against a role blueprint to compute fit scores." glowColor="cyan" />
+      <PageHeader title={t('roleFitCompute.title')} subtitle={t('roleFitCompute.subtitle')} glowColor="cyan" />
 
       {/* Input Card */}
       <Card className="bg-transparent border-[var(--divider)]">
         <CardHeader className="border-b border-[var(--divider)]">
           <CardTitle className="text-[var(--text-primary)] flex items-center gap-2">
             <span className="text-[var(--text-faint)]">&#9672;</span>
-            Compute Parameters
+            {t('roleFitCompute.params.heading')}
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-6 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="space-y-1.5">
-              <Label htmlFor="rf-session" className="text-[var(--text-muted)]">Session ID</Label>
+              <Label htmlFor="rf-session" className="text-[var(--text-muted)]">{t('roleFitCompute.params.sessionIdLabel')}</Label>
               <Input
                 id="rf-session"
-                placeholder="Enter scored session UUID..."
+                placeholder={t('roleFitCompute.params.sessionIdPlaceholder')}
                 value={sessionId}
                 onChange={(e) => setSessionId(e.target.value)}
                 className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[var(--text-muted)]">Assessment</Label>
+              <Label className="text-[var(--text-muted)]">{t('roleFitCompute.params.assessmentLabel')}</Label>
               {blueprints.length > 0 ? (
                 <Select value={selectedBlueprint} onValueChange={setSelectedBlueprint}>
                   <SelectTrigger className="bg-transparent border-[var(--divider)]">
-                    <SelectValue placeholder="Select an assessment..." />
+                    <SelectValue placeholder={t('roleFitCompute.params.selectAssessment')} />
                   </SelectTrigger>
                   <SelectContent>
                     {blueprints.map((bp) => (
@@ -139,7 +141,7 @@ export default function RoleFitCompute() {
                 </Select>
               ) : (
                 <Input
-                  placeholder={loadingBp ? 'Loading blueprints...' : 'Enter blueprint ID...'}
+                  placeholder={loadingBp ? t('roleFitCompute.params.loadingBlueprints') : t('roleFitCompute.params.blueprintIdPlaceholder')}
                   value={selectedBlueprint}
                   onChange={(e) => setSelectedBlueprint(e.target.value)}
                   disabled={loadingBp}
@@ -155,7 +157,7 @@ export default function RoleFitCompute() {
               disabled={computing || !sessionId.trim() || !selectedBlueprint.trim()}
               className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
             >
-              {computing ? 'Computing...' : 'Compute Role-Fit'}
+              {computing ? t('roleFitCompute.params.computing') : t('roleFitCompute.params.compute')}
             </Button>
           </div>
 
@@ -177,9 +179,9 @@ export default function RoleFitCompute() {
                 <div className="flex items-start gap-3">
                   <span className="text-rose-400 text-lg">&#9888;</span>
                   <div>
-                    <p className="text-sm font-medium text-rose-400">Prerequisites Not Met</p>
+                    <p className="text-sm font-medium text-rose-400">{t('roleFitCompute.prerequisites.heading')}</p>
                     <p className="text-xs text-rose-400/70 mt-1">
-                      {result.prerequisite_reason || 'One or more prerequisite conditions were not satisfied.'}
+                      {result.prerequisite_reason || t('roleFitCompute.prerequisites.default')}
                     </p>
                   </div>
                 </div>
@@ -191,7 +193,7 @@ export default function RoleFitCompute() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Card className="bg-transparent border-[var(--divider)] hover:border-cyan-400/20 hover:bg-cyan-400/5 transition-all duration-300">
               <CardContent className="pt-6 text-center">
-                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-2">Overall Fit Score</p>
+                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-2">{t('roleFitCompute.overall.heading')}</p>
                 <p className="text-5xl font-bold font-mono text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">
                   {result.overall_fit_score != null ? result.overall_fit_score.toFixed(2) : result.fit_score != null ? result.fit_score.toFixed(2) : '--'}
                 </p>
@@ -203,23 +205,23 @@ export default function RoleFitCompute() {
 
             <Card className="bg-transparent border-[var(--divider)]">
               <CardContent className="pt-6">
-                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-4">Fit Details</p>
+                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-4">{t('roleFitCompute.overall.detailsHeading')}</p>
                 <div className="space-y-3">
                   {result.role_title && (
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-[var(--text-faint)]">Role</span>
+                      <span className="text-xs text-[var(--text-faint)]">{t('roleFitCompute.overall.role')}</span>
                       <span className="text-sm text-[var(--text-secondary)]">{result.role_title}</span>
                     </div>
                   )}
                   {result.blueprint_code && (
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-[var(--text-faint)]">Assessment</span>
+                      <span className="text-xs text-[var(--text-faint)]">{t('roleFitCompute.overall.assessment')}</span>
                       <span className="text-sm font-mono text-[var(--text-muted)]">{result.blueprint_code}</span>
                     </div>
                   )}
                   {result.dimensions_matched != null && (
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-[var(--text-faint)]">Dimensions Matched</span>
+                      <span className="text-xs text-[var(--text-faint)]">{t('roleFitCompute.overall.dimensionsMatched')}</span>
                       <span className="text-sm font-mono text-[var(--text-muted)]">{result.dimensions_matched}</span>
                     </div>
                   )}
@@ -232,7 +234,7 @@ export default function RoleFitCompute() {
           {result.dimension_fits && Object.keys(result.dimension_fits).length > 0 && (
             <Card className="bg-transparent border-[var(--divider)]">
               <CardHeader className="border-b border-[var(--divider)]">
-                <CardTitle className="text-[var(--text-primary)] text-base">Per-Dimension Fit</CardTitle>
+                <CardTitle className="text-[var(--text-primary)] text-base">{t('roleFitCompute.perDimension.heading')}</CardTitle>
               </CardHeader>
               <CardContent className="pt-6 space-y-4">
                 {Object.entries(result.dimension_fits).map(([dim, data]) => {
@@ -246,7 +248,7 @@ export default function RoleFitCompute() {
           {/* Raw Response */}
           <details className="group">
             <summary className="cursor-pointer text-xs text-[var(--text-mute2)] hover:text-[var(--text-faint)] transition-colors">
-              Show raw response
+              {t('roleFitCompute.rawResponse')}
             </summary>
             <pre className="mt-3 rounded-lg bg-transparent border border-[var(--divider)] p-4 text-xs text-[var(--text-faint)] overflow-auto max-h-64 font-mono">
               {JSON.stringify(result, null, 2)}
@@ -257,7 +259,7 @@ export default function RoleFitCompute() {
 
       {/* Empty state */}
       {!result && !error && (
-        <EmptyState icon="\u25C8" title="No results yet" description="Select a scored session and a validated role blueprint above, then click Compute to generate the role-fit analysis." />
+        <EmptyState icon="\u25C8" title={t('roleFitCompute.empty.title')} description={t('roleFitCompute.empty.description')} />
       )}
     </div>
   );

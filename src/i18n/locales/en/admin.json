@@ -708,6 +708,380 @@
       "activeSessionDot": "Active session"
     }
   },
+  "scoring": {
+    "title": "Scoring Dashboard",
+    "subtitle": "Admin diagnostic tool for scoring runs and score inspection.",
+    "trigger": {
+      "heading": "Trigger Scoring",
+      "sessionIdLabel": "Session ID",
+      "sessionIdPlaceholder": "Enter session UUID...",
+      "run": "Run Scoring",
+      "running": "Running...",
+      "runComplete": "Scoring run completed — Run ID: {{runId}}",
+      "runIdLabel": "Run ID:",
+      "statusLabel": "Status:",
+      "versionLabel": "Version:",
+      "startedLabel": "Started:",
+      "completedLabel": "Completed:"
+    },
+    "view": {
+      "heading": "View Scores",
+      "sessionIdLabel": "Session ID",
+      "sessionIdPlaceholder": "Enter session UUID...",
+      "load": "Load Scores",
+      "loading": "Loading..."
+    },
+    "empty": {
+      "title": "No data loaded",
+      "description": "Enter a session ID above to trigger scoring or view existing scores."
+    },
+    "runMeta": {
+      "runLabel": "Run:"
+    },
+    "reportActions": {
+      "heading": "Report Actions",
+      "viewAdmin": "View Admin Report",
+      "opening": "Opening…",
+      "downloadPdf": "Download Admin PDF",
+      "preparing": "Preparing…",
+      "generate": "Generate / Refresh Reports",
+      "generating": "Generating…",
+      "availableReports": "Available reports: {{audiences}}"
+    },
+    "tabs": {
+      "domains": "Domain Scores ({{count}})",
+      "dimensions": "Dimension Scores ({{count}})",
+      "items": "Item Scores ({{count}})"
+    },
+    "domains": {
+      "dimensionsIncluded": "{{count}} dimensions included",
+      "empty": "No domain scores available."
+    },
+    "dimensions": {
+      "table": {
+        "dimensionId": "Dimension ID",
+        "domain": "Domain",
+        "rawScore": "Raw Score",
+        "stdError": "Std Error",
+        "confidence": "Confidence",
+        "items": "Items",
+        "mvFlag": "MV Flag",
+        "facets": "Facets"
+      },
+      "facetsCount": "{{count}} facets",
+      "hide": "Hide",
+      "empty": "No dimension scores available."
+    },
+    "items": {
+      "table": {
+        "itemId": "Item ID",
+        "rawValue": "Raw Value",
+        "scoredValue": "Scored Value",
+        "reverseScored": "Reverse Scored",
+        "methodType": "Method Type"
+      },
+      "reversed": "Reversed",
+      "empty": "No item scores available."
+    },
+    "errors": {
+      "triggerFailed": "Failed to trigger scoring",
+      "loadFailed": "Failed to load scores",
+      "openAdminReportFailed": "Failed to open admin report",
+      "downloadAdminReportFailed": "Failed to download admin report",
+      "generateReportsFailed": "Failed to generate reports",
+      "adminReportNotAvailable": "Admin report is not available for this session yet."
+    }
+  },
+  "qc": {
+    "title": "QC Review",
+    "subtitle": "Inspect governance state, QC flags, and dimension output resolution for a scoring session.",
+    "loadCard": {
+      "heading": "Load Governance",
+      "sessionIdLabel": "Session ID",
+      "sessionIdPlaceholder": "Enter session UUID...",
+      "load": "Load Governance",
+      "loading": "Loading..."
+    },
+    "empty": {
+      "title": "No session loaded",
+      "description": "Enter a session ID to review quality control flags and governance state."
+    },
+    "stats": {
+      "validity": "Session Validity",
+      "qcFlagCount": "QC Flag Count",
+      "flagSingular": "flag",
+      "flagPlural": "flags",
+      "flagsDetected": "{{label}} detected"
+    },
+    "dimensionsCard": {
+      "heading": "Dimension Governance",
+      "table": {
+        "dimensionId": "Dimension ID",
+        "rqLevel": "RQ Level",
+        "outputState": "Output State"
+      },
+      "empty": "No dimension data available."
+    },
+    "errors": {
+      "loadFailed": "Failed to load governance data"
+    }
+  },
+  "auditTrail": {
+    "title": "Audit Trail",
+    "subtitle": "Every mutation logged by AuditMiddleware. Filter by action, severity, and time window.",
+    "filters": {
+      "since": "Since",
+      "severity": "Severity",
+      "action": "Action",
+      "allActions": "All actions",
+      "allSeverities": "ALL",
+      "reset": "Reset"
+    },
+    "since": {
+      "1H": "1H",
+      "6H": "6H",
+      "24H": "24H",
+      "7D": "7D",
+      "30D": "30D"
+    },
+    "severity": {
+      "info": "INFO",
+      "warning": "WARNING",
+      "error": "ERROR",
+      "critical": "CRITICAL"
+    },
+    "status": {
+      "loading": "LOADING…",
+      "totalCount": "{{count}} total"
+    },
+    "table": {
+      "when": "When",
+      "action": "Action",
+      "resource": "Resource",
+      "severity": "Severity",
+      "http": "HTTP",
+      "loading": "Loading…",
+      "empty": "No events match the current filters."
+    },
+    "details": {
+      "eventId": "event id",
+      "requestId": "request id",
+      "userId": "user id",
+      "ip": "ip",
+      "timestampUtc": "timestamp (utc)",
+      "details": "details"
+    },
+    "timeAgo": {
+      "seconds": "{{n}}s ago",
+      "minutes": "{{n}}m ago",
+      "hours": "{{n}}h ago",
+      "days": "{{n}}d ago"
+    },
+    "pagination": {
+      "range": "{{from}}–{{to}} of {{total}}",
+      "previous": "← Previous",
+      "next": "Next →"
+    },
+    "errors": {
+      "loadFailed": "Could not load audit events"
+    }
+  },
+  "governance": {
+    "title": "Governance Overview",
+    "subtitle": "Platform governance tools, quality controls, and compliance information.",
+    "links": {
+      "qcReview": {
+        "title": "QC Review",
+        "description": "Review governance flags, validity indicators, and response quality for scored sessions."
+      },
+      "assessments": {
+        "title": "Assessments",
+        "description": "Manage assessment templates that define how constructs map to job requirements."
+      },
+      "scoringDashboard": {
+        "title": "Scoring Dashboard",
+        "description": "Trigger scoring runs and review domain/facet-level results."
+      },
+      "analytics": {
+        "title": "Analytics",
+        "description": "Platform-wide analytics, item statistics, and reliability metrics."
+      }
+    },
+    "useCaseRestrictions": {
+      "heading": "V1 Use-Case Restrictions",
+      "developmentalLabel": "Developmental",
+      "developmentalDescription": "Full access to all domain scores, facet breakdowns, and narrative feedback. No cut-score gating.",
+      "hiringLabel": "Hiring Support (Validated Blueprint)",
+      "hiringDescription": "Scores are gated through a validated blueprint. Role-fit indicators require an approved blueprint with established validity evidence."
+    },
+    "platformStatus": {
+      "heading": "Platform Governance Status",
+      "consentTracking": "Consent tracking",
+      "counterbalancing": "Counterbalancing",
+      "responseQcFlags": "Response QC flags",
+      "auditLogging": "Audit logging",
+      "active": "Active"
+    }
+  },
+  "assessmentAgent": {
+    "title": "Assessment Agent",
+    "subtitle": "Create a personalized assessment. The agent selects optimal questions from the calibrated item bank across all measured Nexus dimensions (D1–D5) plus the derived Domain 6 fit/influence layer.",
+    "fields": {
+      "assessmentName": "Assessment Name",
+      "assessmentNamePlaceholder": "e.g., Q2 Sales Leadership Assessment (optional — auto-generated if blank)",
+      "candidateName": "Candidate Name",
+      "candidateNamePlaceholder": "Mohamed Youssef",
+      "candidateEmail": "Candidate Email",
+      "candidateEmailPlaceholder": "candidate@company.com",
+      "gender": "Gender",
+      "genderMale": "Male",
+      "genderFemale": "Female",
+      "age": "Age",
+      "agePlaceholder": "30",
+      "roleTitle": "Role Title",
+      "roleTitlePlaceholder": "Sales Manager",
+      "jobLevel": "Job Level",
+      "useCase": "Use Case",
+      "issuesConcerns": "Issues / Concerns",
+      "issueFreeTextPlaceholder": "Additional context: e.g., struggles with team conflict under pressure",
+      "forceAllDomainsLabel": "Cover all measured domains (D1–D5)",
+      "forceAllDomainsHelp": "Walk every measured domain even if the blueprint focuses on a subset. Domain 6 (role fit) is derived afterwards."
+    },
+    "jobLevels": {
+      "allLevels": "All Levels",
+      "professionalPlus": "Professional+",
+      "managerPlus": "Manager+",
+      "seniorPlus": "Senior+"
+    },
+    "useCases": {
+      "developmental": "Developmental",
+      "hiringSupport": "Hiring Support",
+      "coaching": "Coaching",
+      "successionPlanning": "Succession Planning",
+      "teamDevelopment": "Team Development",
+      "selfReflection": "Self Reflection",
+      "onboarding": "Onboarding",
+      "promotionReadiness": "Promotion Readiness"
+    },
+    "actions": {
+      "generate": "Generate Assessment",
+      "generating": "Creating Assessment...",
+      "approveAndAssign": "Approve & Assign to Users",
+      "assignedToMore": "Assigned to {{count}} user(s) — Assign to more",
+      "regenerate": "Regenerate",
+      "newAssessment": "New Assessment",
+      "close": "Close",
+      "assignTo": "Assign to {{count}} user(s)",
+      "assigning": "Assigning…"
+    },
+    "coverage": {
+      "heading": "Coverage Report",
+      "totalItems": "Total Items",
+      "behavioral": "Behavioral",
+      "cognitive": "Cognitive",
+      "stopReason": "Stop Reason",
+      "dimensionCoverage": "Dimension Coverage ({{count}} dimensions)",
+      "byDomain": "By Domain",
+      "byMethod": "By Method"
+    },
+    "assignModal": {
+      "heading": "Assign assessment to users",
+      "description": "Each selected user gets their own session for this assessment.",
+      "existingUsers": "Existing users",
+      "searchPlaceholder": "Search by name or email…",
+      "loadingUsers": "Loading users…",
+      "noCandidates": "No candidate users found.",
+      "additionalEmails": "Additional emails (comma or space separated)",
+      "additionalEmailsPlaceholder": "alice@co.com, bob@co.com",
+      "results": "Results",
+      "resultOk": "✓ {{email}} → session {{sessionId}}…",
+      "resultFail": "✗ {{email}}: {{error}}"
+    },
+    "errors": {
+      "createFailed": "Failed to create assessment",
+      "selectAtLeastOne": "Select at least one user or enter an email"
+    }
+  },
+  "domainSixCompute": {
+    "title": "Domain 6 Compute",
+    "subtitle": "Compute the Composite Adaptive Index (CAI) and secondary indices for Domain 6 — Social & Relational Intelligence.",
+    "params": {
+      "heading": "Compute Parameters",
+      "sessionIdLabel": "Session ID",
+      "sessionIdPlaceholder": "Enter completed session UUID...",
+      "contextIdLabel": "Context ID",
+      "contextOptional": "(optional)",
+      "contextIdPlaceholder": "Enter context UUID or leave blank...",
+      "noContextHint": "No context yet?",
+      "createOne": "Create one here",
+      "compute": "Compute Domain 6",
+      "computing": "Computing..."
+    },
+    "scores": {
+      "caiScore": "CAI Score",
+      "diiScore": "DII Score",
+      "diiSubtitle": "Developmental Integration Index",
+      "confidence": "Confidence",
+      "confidenceSubtitle": "Data quality assessment"
+    },
+    "secondary": {
+      "heading": "Secondary Indices",
+      "empty": "No secondary indices returned.",
+      "labels": {
+        "socialPerceptiveness": "Social Perceptiveness",
+        "relationalStrategy": "Relational Strategy",
+        "interpersonalResilience": "Interpersonal Resilience",
+        "socialConfidence": "Social Confidence",
+        "empathicAccuracy": "Empathic Accuracy",
+        "networkLeverage": "Network Leverage"
+      }
+    },
+    "rawResponse": "Show raw response",
+    "empty": {
+      "title": "No results yet",
+      "description": "Enter a completed session ID above to compute Domain 6 scores. Optionally provide a context for contextual weighting."
+    },
+    "errors": {
+      "computeFailed": "Domain 6 computation failed"
+    }
+  },
+  "roleFitCompute": {
+    "title": "Role-Fit Compute",
+    "subtitle": "Match a candidate's assessment scores against a role blueprint to compute fit scores.",
+    "params": {
+      "heading": "Compute Parameters",
+      "sessionIdLabel": "Session ID",
+      "sessionIdPlaceholder": "Enter scored session UUID...",
+      "assessmentLabel": "Assessment",
+      "selectAssessment": "Select an assessment...",
+      "loadingBlueprints": "Loading blueprints...",
+      "blueprintIdPlaceholder": "Enter blueprint ID...",
+      "compute": "Compute Role-Fit",
+      "computing": "Computing..."
+    },
+    "prerequisites": {
+      "heading": "Prerequisites Not Met",
+      "default": "One or more prerequisite conditions were not satisfied."
+    },
+    "overall": {
+      "heading": "Overall Fit Score",
+      "detailsHeading": "Fit Details",
+      "role": "Role",
+      "assessment": "Assessment",
+      "dimensionsMatched": "Dimensions Matched"
+    },
+    "perDimension": {
+      "heading": "Per-Dimension Fit"
+    },
+    "rawResponse": "Show raw response",
+    "empty": {
+      "title": "No results yet",
+      "description": "Select a scored session and a validated role blueprint above, then click Compute to generate the role-fit analysis."
+    },
+    "errors": {
+      "computeFailed": "Role-fit computation failed"
+    }
+  },
   "agentIntake": {
     "loading": "Initialising session…",
     "sessionLoadFailed": "Failed to start session: {{message}}",

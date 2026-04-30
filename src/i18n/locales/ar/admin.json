@@ -716,6 +716,380 @@
       "activeSessionDot": "جلسة نشطة"
     }
   },
+  "scoring": {
+    "title": "لوحة التسجيل",
+    "subtitle": "أداة تشخيصية للمشرف لعمليات التسجيل ومراجعة الدرجات.",
+    "trigger": {
+      "heading": "تشغيل التسجيل",
+      "sessionIdLabel": "معرّف الجلسة",
+      "sessionIdPlaceholder": "أدخل UUID الجلسة...",
+      "run": "تشغيل التسجيل",
+      "running": "جارٍ التشغيل...",
+      "runComplete": "اكتملت عملية التسجيل — معرّف التشغيل: {{runId}}",
+      "runIdLabel": "معرّف التشغيل:",
+      "statusLabel": "الحالة:",
+      "versionLabel": "الإصدار:",
+      "startedLabel": "وقت البدء:",
+      "completedLabel": "وقت الاكتمال:"
+    },
+    "view": {
+      "heading": "عرض الدرجات",
+      "sessionIdLabel": "معرّف الجلسة",
+      "sessionIdPlaceholder": "أدخل UUID الجلسة...",
+      "load": "تحميل الدرجات",
+      "loading": "جارٍ التحميل..."
+    },
+    "empty": {
+      "title": "لا توجد بيانات محمَّلة",
+      "description": "أدخل معرّف جلسة أعلاه لتشغيل التسجيل أو عرض الدرجات الموجودة."
+    },
+    "runMeta": {
+      "runLabel": "التشغيل:"
+    },
+    "reportActions": {
+      "heading": "إجراءات التقارير",
+      "viewAdmin": "عرض تقرير المشرف",
+      "opening": "جارٍ الفتح…",
+      "downloadPdf": "تنزيل PDF المشرف",
+      "preparing": "جارٍ التحضير…",
+      "generate": "إنشاء / تحديث التقارير",
+      "generating": "جارٍ الإنشاء…",
+      "availableReports": "التقارير المتاحة: {{audiences}}"
+    },
+    "tabs": {
+      "domains": "درجات المجالات ({{count}})",
+      "dimensions": "درجات الأبعاد ({{count}})",
+      "items": "درجات العناصر ({{count}})"
+    },
+    "domains": {
+      "dimensionsIncluded": "تم تضمين {{count}} بُعدًا",
+      "empty": "لا توجد درجات مجالات متاحة."
+    },
+    "dimensions": {
+      "table": {
+        "dimensionId": "معرّف البُعد",
+        "domain": "المجال",
+        "rawScore": "الدرجة الخام",
+        "stdError": "الخطأ المعياري",
+        "confidence": "الثقة",
+        "items": "العناصر",
+        "mvFlag": "علامة MV",
+        "facets": "الأوجه"
+      },
+      "facetsCount": "{{count}} وجه",
+      "hide": "إخفاء",
+      "empty": "لا توجد درجات أبعاد متاحة."
+    },
+    "items": {
+      "table": {
+        "itemId": "معرّف العنصر",
+        "rawValue": "القيمة الخام",
+        "scoredValue": "القيمة المسجَّلة",
+        "reverseScored": "تم عكس التسجيل",
+        "methodType": "نوع الأسلوب"
+      },
+      "reversed": "معكوس",
+      "empty": "لا توجد درجات عناصر متاحة."
+    },
+    "errors": {
+      "triggerFailed": "فشل تشغيل التسجيل",
+      "loadFailed": "فشل تحميل الدرجات",
+      "openAdminReportFailed": "فشل فتح تقرير المشرف",
+      "downloadAdminReportFailed": "فشل تنزيل تقرير المشرف",
+      "generateReportsFailed": "فشل إنشاء التقارير",
+      "adminReportNotAvailable": "تقرير المشرف غير متاح لهذه الجلسة بعد."
+    }
+  },
+  "qc": {
+    "title": "مراجعة ضبط الجودة",
+    "subtitle": "افحص حالة الحوكمة وعلامات ضبط الجودة وحلّ مخرجات الأبعاد لجلسة تسجيل.",
+    "loadCard": {
+      "heading": "تحميل الحوكمة",
+      "sessionIdLabel": "معرّف الجلسة",
+      "sessionIdPlaceholder": "أدخل UUID الجلسة...",
+      "load": "تحميل الحوكمة",
+      "loading": "جارٍ التحميل..."
+    },
+    "empty": {
+      "title": "لم يتم تحميل أي جلسة",
+      "description": "أدخل معرّف جلسة لمراجعة علامات ضبط الجودة وحالة الحوكمة."
+    },
+    "stats": {
+      "validity": "صلاحية الجلسة",
+      "qcFlagCount": "عدد علامات ضبط الجودة",
+      "flagSingular": "علامة",
+      "flagPlural": "علامات",
+      "flagsDetected": "{{label}} تم رصدها"
+    },
+    "dimensionsCard": {
+      "heading": "حوكمة الأبعاد",
+      "table": {
+        "dimensionId": "معرّف البُعد",
+        "rqLevel": "مستوى RQ",
+        "outputState": "حالة المخرجات"
+      },
+      "empty": "لا توجد بيانات أبعاد متاحة."
+    },
+    "errors": {
+      "loadFailed": "فشل تحميل بيانات الحوكمة"
+    }
+  },
+  "auditTrail": {
+    "title": "سجل التدقيق",
+    "subtitle": "كل تعديل يُسجّل بواسطة AuditMiddleware. تصفية حسب الإجراء والخطورة والإطار الزمني.",
+    "filters": {
+      "since": "منذ",
+      "severity": "الخطورة",
+      "action": "الإجراء",
+      "allActions": "جميع الإجراءات",
+      "allSeverities": "الكل",
+      "reset": "إعادة تعيين"
+    },
+    "since": {
+      "1H": "ساعة",
+      "6H": "٦ ساعات",
+      "24H": "٢٤ ساعة",
+      "7D": "٧ أيام",
+      "30D": "٣٠ يومًا"
+    },
+    "severity": {
+      "info": "معلومات",
+      "warning": "تحذير",
+      "error": "خطأ",
+      "critical": "حرِج"
+    },
+    "status": {
+      "loading": "جارٍ التحميل…",
+      "totalCount": "{{count}} إجمالًا"
+    },
+    "table": {
+      "when": "متى",
+      "action": "الإجراء",
+      "resource": "المورد",
+      "severity": "الخطورة",
+      "http": "HTTP",
+      "loading": "جارٍ التحميل…",
+      "empty": "لا توجد أحداث تطابق التصفية الحالية."
+    },
+    "details": {
+      "eventId": "معرّف الحدث",
+      "requestId": "معرّف الطلب",
+      "userId": "معرّف المستخدم",
+      "ip": "IP",
+      "timestampUtc": "الطابع الزمني (UTC)",
+      "details": "التفاصيل"
+    },
+    "timeAgo": {
+      "seconds": "منذ {{n}} ث",
+      "minutes": "منذ {{n}} د",
+      "hours": "منذ {{n}} س",
+      "days": "منذ {{n}} ي"
+    },
+    "pagination": {
+      "range": "{{from}}–{{to}} من {{total}}",
+      "previous": "← السابق",
+      "next": "التالي →"
+    },
+    "errors": {
+      "loadFailed": "تعذّر تحميل أحداث التدقيق"
+    }
+  },
+  "governance": {
+    "title": "نظرة عامة على الحوكمة",
+    "subtitle": "أدوات حوكمة المنصة وضوابط الجودة ومعلومات الامتثال.",
+    "links": {
+      "qcReview": {
+        "title": "مراجعة ضبط الجودة",
+        "description": "مراجعة علامات الحوكمة ومؤشرات الصلاحية وجودة الاستجابة للجلسات المسجَّلة."
+      },
+      "assessments": {
+        "title": "التقييمات",
+        "description": "إدارة قوالب التقييم التي تحدّد كيفية ربط البنى بمتطلبات الوظيفة."
+      },
+      "scoringDashboard": {
+        "title": "لوحة التسجيل",
+        "description": "تشغيل عمليات التسجيل ومراجعة النتائج على مستوى المجال والوجه."
+      },
+      "analytics": {
+        "title": "التحليلات",
+        "description": "تحليلات على مستوى المنصة وإحصائيات العناصر ومقاييس الموثوقية."
+      }
+    },
+    "useCaseRestrictions": {
+      "heading": "قيود حالات الاستخدام للإصدار V1",
+      "developmentalLabel": "تطويرية",
+      "developmentalDescription": "وصول كامل إلى جميع درجات المجال وتفصيل الأوجه والتعليقات السردية. لا توجد عتبات حدّية.",
+      "hiringLabel": "دعم التوظيف (مخطط مُحقَّق منه)",
+      "hiringDescription": "تخضع الدرجات لمخطط مُحقَّق منه. تتطلب مؤشرات ملاءمة الدور مخططًا معتمدًا مع أدلة صلاحية موثَّقة."
+    },
+    "platformStatus": {
+      "heading": "حالة حوكمة المنصة",
+      "consentTracking": "تتبع الموافقة",
+      "counterbalancing": "الموازنة المضادة",
+      "responseQcFlags": "علامات ضبط جودة الاستجابة",
+      "auditLogging": "تسجيل التدقيق",
+      "active": "نشط"
+    }
+  },
+  "assessmentAgent": {
+    "title": "وكيل التقييم",
+    "subtitle": "أنشئ تقييمًا مخصَّصًا. يختار الوكيل الأسئلة المثلى من بنك العناصر المعاير عبر جميع أبعاد Nexus المُقاسة (D1–D5) إضافةً إلى طبقة الملاءمة/التأثير المشتقة في المجال 6.",
+    "fields": {
+      "assessmentName": "اسم التقييم",
+      "assessmentNamePlaceholder": "مثال: تقييم قيادة المبيعات Q2 (اختياري — يُولَّد تلقائيًا إذا تُرك فارغًا)",
+      "candidateName": "اسم المرشح",
+      "candidateNamePlaceholder": "محمد يوسف",
+      "candidateEmail": "البريد الإلكتروني للمرشح",
+      "candidateEmailPlaceholder": "candidate@company.com",
+      "gender": "النوع",
+      "genderMale": "ذكر",
+      "genderFemale": "أنثى",
+      "age": "العمر",
+      "agePlaceholder": "30",
+      "roleTitle": "المسمى الوظيفي",
+      "roleTitlePlaceholder": "مدير مبيعات",
+      "jobLevel": "المستوى الوظيفي",
+      "useCase": "حالة الاستخدام",
+      "issuesConcerns": "القضايا / المخاوف",
+      "issueFreeTextPlaceholder": "سياق إضافي: مثال، يواجه صعوبة في صراع الفريق تحت الضغط",
+      "forceAllDomainsLabel": "تغطية جميع المجالات المُقاسة (D1–D5)",
+      "forceAllDomainsHelp": "اعرض جميع المجالات المُقاسة حتى لو ركّز المخطط على جزء منها. المجال 6 (ملاءمة الدور) يُشتقّ لاحقًا."
+    },
+    "jobLevels": {
+      "allLevels": "جميع المستويات",
+      "professionalPlus": "محترف+",
+      "managerPlus": "مدير+",
+      "seniorPlus": "أول+"
+    },
+    "useCases": {
+      "developmental": "تطويرية",
+      "hiringSupport": "دعم التوظيف",
+      "coaching": "التدريب",
+      "successionPlanning": "تخطيط التعاقب",
+      "teamDevelopment": "تطوير الفريق",
+      "selfReflection": "التأمل الذاتي",
+      "onboarding": "التهيئة",
+      "promotionReadiness": "الاستعداد للترقية"
+    },
+    "actions": {
+      "generate": "إنشاء التقييم",
+      "generating": "جارٍ إنشاء التقييم...",
+      "approveAndAssign": "اعتماد وتعيين للمستخدمين",
+      "assignedToMore": "تم التعيين إلى {{count}} مستخدم — تعيين لمزيد",
+      "regenerate": "إعادة الإنشاء",
+      "newAssessment": "تقييم جديد",
+      "close": "إغلاق",
+      "assignTo": "تعيين إلى {{count}} مستخدم",
+      "assigning": "جارٍ التعيين…"
+    },
+    "coverage": {
+      "heading": "تقرير التغطية",
+      "totalItems": "إجمالي العناصر",
+      "behavioral": "سلوكي",
+      "cognitive": "معرفي",
+      "stopReason": "سبب التوقف",
+      "dimensionCoverage": "تغطية الأبعاد ({{count}} بُعدًا)",
+      "byDomain": "حسب المجال",
+      "byMethod": "حسب الأسلوب"
+    },
+    "assignModal": {
+      "heading": "تعيين التقييم لمستخدمين",
+      "description": "كل مستخدم مختار يحصل على جلسته الخاصة لهذا التقييم.",
+      "existingUsers": "المستخدمون الحاليون",
+      "searchPlaceholder": "ابحث بالاسم أو البريد الإلكتروني…",
+      "loadingUsers": "جارٍ تحميل المستخدمين…",
+      "noCandidates": "لا يوجد مرشحون.",
+      "additionalEmails": "بريد إلكتروني إضافي (مفصول بفواصل أو مسافات)",
+      "additionalEmailsPlaceholder": "alice@co.com, bob@co.com",
+      "results": "النتائج",
+      "resultOk": "✓ {{email}} ← الجلسة {{sessionId}}…",
+      "resultFail": "✗ {{email}}: {{error}}"
+    },
+    "errors": {
+      "createFailed": "فشل إنشاء التقييم",
+      "selectAtLeastOne": "اختر مستخدمًا واحدًا على الأقل أو أدخل بريدًا إلكترونيًا"
+    }
+  },
+  "domainSixCompute": {
+    "title": "احتساب المجال 6",
+    "subtitle": "احتساب مؤشر التكيّف المركّب (CAI) والمؤشرات الثانوية للمجال 6 — الذكاء الاجتماعي والعلاقاتي.",
+    "params": {
+      "heading": "معايير الاحتساب",
+      "sessionIdLabel": "معرّف الجلسة",
+      "sessionIdPlaceholder": "أدخل UUID جلسة مكتملة...",
+      "contextIdLabel": "معرّف السياق",
+      "contextOptional": "(اختياري)",
+      "contextIdPlaceholder": "أدخل UUID السياق أو اتركه فارغًا...",
+      "noContextHint": "لا يوجد سياق بعد؟",
+      "createOne": "أنشئ واحدًا هنا",
+      "compute": "احتساب المجال 6",
+      "computing": "جارٍ الاحتساب..."
+    },
+    "scores": {
+      "caiScore": "درجة CAI",
+      "diiScore": "درجة DII",
+      "diiSubtitle": "مؤشر التكامل التطويري",
+      "confidence": "الثقة",
+      "confidenceSubtitle": "تقييم جودة البيانات"
+    },
+    "secondary": {
+      "heading": "المؤشرات الثانوية",
+      "empty": "لم تُرجع أي مؤشرات ثانوية.",
+      "labels": {
+        "socialPerceptiveness": "الإدراك الاجتماعي",
+        "relationalStrategy": "الاستراتيجية العلاقاتية",
+        "interpersonalResilience": "المرونة الشخصية",
+        "socialConfidence": "الثقة الاجتماعية",
+        "empathicAccuracy": "دقة التعاطف",
+        "networkLeverage": "الاستفادة من الشبكة"
+      }
+    },
+    "rawResponse": "إظهار الاستجابة الخام",
+    "empty": {
+      "title": "لا توجد نتائج بعد",
+      "description": "أدخل معرّف جلسة مكتملة أعلاه لاحتساب درجات المجال 6. يمكنك اختياريًا توفير سياق للترجيح السياقي."
+    },
+    "errors": {
+      "computeFailed": "فشل احتساب المجال 6"
+    }
+  },
+  "roleFitCompute": {
+    "title": "احتساب ملاءمة الدور",
+    "subtitle": "طابِق درجات تقييم المرشح مع مخطط الدور لاحتساب درجات الملاءمة.",
+    "params": {
+      "heading": "معايير الاحتساب",
+      "sessionIdLabel": "معرّف الجلسة",
+      "sessionIdPlaceholder": "أدخل UUID جلسة مسجَّلة...",
+      "assessmentLabel": "التقييم",
+      "selectAssessment": "اختر تقييمًا...",
+      "loadingBlueprints": "جارٍ تحميل المخططات...",
+      "blueprintIdPlaceholder": "أدخل معرّف المخطط...",
+      "compute": "احتساب الملاءمة",
+      "computing": "جارٍ الاحتساب..."
+    },
+    "prerequisites": {
+      "heading": "الشروط المسبقة غير مستوفاة",
+      "default": "لم يتم استيفاء شرط أو أكثر من الشروط المسبقة."
+    },
+    "overall": {
+      "heading": "درجة الملاءمة الإجمالية",
+      "detailsHeading": "تفاصيل الملاءمة",
+      "role": "الدور",
+      "assessment": "التقييم",
+      "dimensionsMatched": "الأبعاد المطابقة"
+    },
+    "perDimension": {
+      "heading": "الملاءمة لكل بُعد"
+    },
+    "rawResponse": "إظهار الاستجابة الخام",
+    "empty": {
+      "title": "لا توجد نتائج بعد",
+      "description": "اختر جلسة مسجَّلة ومخطط دور مُحقَّق منه أعلاه، ثم اضغط احتساب لإنشاء تحليل ملاءمة الدور."
+    },
+    "errors": {
+      "computeFailed": "فشل احتساب ملاءمة الدور"
+    }
+  },
   "agentIntake": {
     "loading": "جارٍ تهيئة الجلسة…",
     "sessionLoadFailed": "تعذّر بدء الجلسة: {{message}}",

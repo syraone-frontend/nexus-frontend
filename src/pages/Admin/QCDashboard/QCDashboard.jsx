@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,6 +22,7 @@ import PageHeader from '@/components/common/PageHeader';
 import EmptyState from '@/components/common/EmptyState';
 
 export default function QCDashboard() {
+  const { t } = useTranslation('admin');
   const [sessionId, setSessionId] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -36,7 +38,7 @@ export default function QCDashboard() {
       const res = await api.get(`/scoring/sessions/${id}/governance`);
       setGovernance(res.data);
     } catch (err) {
-      setError(err.response?.data?.detail || err.message || 'Failed to load governance data');
+      setError(err.response?.data?.detail || err.message || t('qc.errors.loadFailed'));
     } finally {
       setLoading(false);
     }
@@ -59,19 +61,19 @@ export default function QCDashboard() {
 
   return (
     <div className="space-y-8 max-w-5xl">
-      <PageHeader title="QC Review" subtitle="Inspect governance state, QC flags, and dimension output resolution for a scoring session." glowColor="amber" />
+      <PageHeader title={t('qc.title')} subtitle={t('qc.subtitle')} glowColor="amber" />
 
       <Card className="bg-transparent border-[var(--divider)]">
         <CardHeader>
-          <CardTitle className="text-[var(--text-primary)]">Load Governance</CardTitle>
+          <CardTitle className="text-[var(--text-primary)]">{t('qc.loadCard.heading')}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-end gap-3">
             <div className="flex-1 max-w-md space-y-1.5">
-              <Label htmlFor="gov-session-id" className="text-[var(--text-muted)]">Session ID</Label>
+              <Label htmlFor="gov-session-id" className="text-[var(--text-muted)]">{t('qc.loadCard.sessionIdLabel')}</Label>
               <Input
                 id="gov-session-id"
-                placeholder="Enter session UUID..."
+                placeholder={t('qc.loadCard.sessionIdPlaceholder')}
                 value={sessionId}
                 onChange={(e) => setSessionId(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleLoad()}
@@ -83,7 +85,7 @@ export default function QCDashboard() {
               disabled={loading || !sessionId.trim()}
               className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
             >
-              {loading ? 'Loading...' : 'Load Governance'}
+              {loading ? t('qc.loadCard.loading') : t('qc.loadCard.load')}
             </Button>
           </div>
 
@@ -97,7 +99,7 @@ export default function QCDashboard() {
 
       {/* Empty state when no data loaded */}
       {!governance && !error && (
-        <EmptyState icon="\u2298" title="No session loaded" description="Enter a session ID to review quality control flags and governance state." />
+        <EmptyState icon="\u2298" title={t('qc.empty.title')} description={t('qc.empty.description')} />
       )}
 
       {governance && (
@@ -106,7 +108,7 @@ export default function QCDashboard() {
             <Card className="bg-transparent border-[var(--divider)]">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium text-[var(--text-faint)] uppercase tracking-wide">
-                  Session Validity
+                  {t('qc.stats.validity')}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -122,7 +124,7 @@ export default function QCDashboard() {
             <Card className="bg-transparent border-[var(--divider)]">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium text-[var(--text-faint)] uppercase tracking-wide">
-                  QC Flag Count
+                  {t('qc.stats.qcFlagCount')}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -139,7 +141,11 @@ export default function QCDashboard() {
                     {governance.qc_flag_count ?? 0}
                   </span>
                   <span className="text-sm text-[var(--text-faint)]">
-                    {governance.qc_flag_count === 1 ? 'flag' : 'flags'} detected
+                    {t('qc.stats.flagsDetected', {
+                      label: governance.qc_flag_count === 1
+                        ? t('qc.stats.flagSingular')
+                        : t('qc.stats.flagPlural'),
+                    })}
                   </span>
                 </div>
               </CardContent>
@@ -148,16 +154,16 @@ export default function QCDashboard() {
 
           <Card className="bg-transparent border-[var(--divider)]">
             <CardHeader>
-              <CardTitle className="text-[var(--text-primary)]">Dimension Governance</CardTitle>
+              <CardTitle className="text-[var(--text-primary)]">{t('qc.dimensionsCard.heading')}</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               <div className="rounded-b-lg overflow-auto">
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-transparent border-[var(--divider)]">
-                      <TableHead className="pl-6 text-[var(--text-muted)]">Dimension ID</TableHead>
-                      <TableHead className="text-[var(--text-muted)]">RQ Level</TableHead>
-                      <TableHead className="text-[var(--text-muted)]">Output State</TableHead>
+                      <TableHead className="pl-6 text-[var(--text-muted)]">{t('qc.dimensionsCard.table.dimensionId')}</TableHead>
+                      <TableHead className="text-[var(--text-muted)]">{t('qc.dimensionsCard.table.rqLevel')}</TableHead>
+                      <TableHead className="text-[var(--text-muted)]">{t('qc.dimensionsCard.table.outputState')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -187,7 +193,7 @@ export default function QCDashboard() {
                     ) : (
                       <TableRow>
                         <TableCell colSpan={3} className="text-center py-8 text-[var(--text-faint)]">
-                          No dimension data available.
+                          {t('qc.dimensionsCard.empty')}
                         </TableCell>
                       </TableRow>
                     )}
