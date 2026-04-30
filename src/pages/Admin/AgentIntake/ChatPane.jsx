@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { INTAKE_CATEGORIES } from '@/constants/intakeCategories';
+import { useIntakeCategories } from '@/constants/intakeCategories';
 
 /**
  * ChatPane — center column of the Agent Intake flow.
@@ -14,6 +14,7 @@ import { INTAKE_CATEGORIES } from '@/constants/intakeCategories';
 export function ChatPane({ session, pending, onSubmit }) {
   const [draft, setDraft] = useState('');
   const transcriptRef = useRef(null);
+  const intakeCategories = useIntakeCategories();
 
   // Auto-scroll transcript to bottom when new turns arrive or pending changes
   useEffect(() => {
@@ -22,7 +23,7 @@ export function ChatPane({ session, pending, onSubmit }) {
     }
   }, [session?.turns?.length, pending]);
 
-  const currentCategory = INTAKE_CATEGORIES.find(
+  const currentCategory = intakeCategories.find(
     (c) => c.key === session?.current_stage
   );
 

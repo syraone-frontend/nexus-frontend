@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '@/lib/http';
-import { INTAKE_CATEGORIES } from '@/constants/intakeCategories';
+import { useIntakeCategories } from '@/constants/intakeCategories';
 import './BlueprintSummary.css';
 
 function humanizeKey(k) {
@@ -118,6 +118,7 @@ export default function BlueprintSummary({
   sessionFormId = null,
 }) {
   const navigate = useNavigate();
+  const intakeCategories = useIntakeCategories();
   const [blueprint, setBlueprint] = useState(initialBlueprint);
   const [bpError, setBpError] = useState(null);
   const [loading, setLoading] = useState(!initialBlueprint);
@@ -286,11 +287,11 @@ export default function BlueprintSummary({
         <header className="bps-section-head">
           <h2 id="bps-ev-heading">Evidence recap</h2>
           <span className="bps-section-meta">
-            {INTAKE_CATEGORIES.length} categories captured
+            {intakeCategories.length} categories captured
           </span>
         </header>
         <ul className="bps-ev-list">
-          {INTAKE_CATEGORIES.map((cat) => {
+          {intakeCategories.map((cat) => {
             const data = evidence?.[cat.key] ?? null;
             const isOpen = !!expandedEvidence[cat.key];
             return (

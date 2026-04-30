@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import api, { API_ROOT_URL } from '@/lib/http';
 import {
@@ -46,72 +47,59 @@ const QC_TYPE_COLORS = {
 };
 
 const DOMAIN_COLORS = { D1: '#2DB4A5', D2: '#4DD4C5', D3: '#1A968A', D4: '#0F6B65', D5: '#4DD4C5' };
-const DOMAIN_LABELS = {
-  D1: 'Character & Work Style',
-  D2: 'Thinking & Problem Solving',
-  D3: 'Drivers & Motivation',
-  D4: 'Emotional Intelligence',
-  D5: 'Workplace Effectiveness',
+
+/* ── i18n key maps: source-of-truth API codes → glossary lookup keys.
+   Labels themselves come from `useTranslation('glossary')` inside the
+   component so they re-render on language change. ── */
+
+// dimension_id (e.g. "D1-CE") → camelCase suffix used in glossary
+const DIMENSION_I18N_KEYS = {
+  'D1-CE': 'd1Ce',  'D1-EO': 'd1Eo',  'D1-ES': 'd1Es',  'D1-IN': 'd1In',
+  'D1-IO': 'd1Io',  'D1-SA': 'd1Sa',
+  'D2-AR': 'd2Ar',  'D2-DC': 'd2Dc',  'D2-LA': 'd2La',  'D2-NR': 'd2Nr',
+  'D2-SST': 'd2Sst', 'D2-VR': 'd2Vr',
+  'D3-AD': 'd3Ad',  'D3-AF': 'd3Af',  'D3-AUD': 'd3Aud', 'D3-ID': 'd3Id',
+  'D3-LD': 'd3Ld',  'D3-PU': 'd3Pu',  'D3-RO': 'd3Ro',   'D3-SD': 'd3Sd',
+  'D4-RC': 'd4Rc',  'D4-RM': 'd4Rm',  'D4-SA': 'd4Sa',   'D4-SO': 'd4So',
+  'D4-SR': 'd4Sr',  'D4-TC': 'd4Tc',
+  'D5-AD': 'd5Ad',  'D5-CC': 'd5Cc',  'D5-CI': 'd5Ci',   'D5-ED': 'd5Ed',
+  'D5-JDQ': 'd5Jdq', 'D5-LE': 'd5Le', 'D5-TC': 'd5Tc',  'D5-WS': 'd5Ws',
 };
 
-const METHOD_LABELS = {
-  likert: 'Rating Scale',
-  contextual_self_report: 'Self-Report',
-  cognitive_multiple_choice: 'Cognitive MCQ',
-  forced_choice: 'Forced Choice',
-  sjt: 'Situational Judgment',
+// snake_case API value → camelCase glossary suffix for method.* keys
+const METHOD_I18N_KEYS = {
+  likert: 'likert',
+  contextual_self_report: 'contextualSelfReport',
+  cognitive_multiple_choice: 'cognitiveMultipleChoice',
+  forced_choice: 'forcedChoice',
+  sjt: 'sjt',
 };
 
-const GOVERNANCE_LABELS = {
-  production: 'Production',
-  pilot: 'Pilot',
-  research: 'Research',
-  draft: 'Draft',
-  retired: 'Retired',
+// snake_case API value → camelCase glossary suffix for blueprintStatus.*
+const BLUEPRINT_STATUS_I18N_KEYS = {
+  approved: 'approved',
+  validated: 'validated',
+  under_review: 'underReview',
+  draft: 'draft',
+  rejected: 'rejected',
 };
 
-const BLUEPRINT_STATUS_LABELS = {
-  approved: 'Approved',
-  validated: 'Validated',
-  under_review: 'Under Review',
-  draft: 'Draft',
-  rejected: 'Rejected',
+// snake_case API value → camelCase glossary suffix for sessionStatus.*
+const SESSION_STATUS_I18N_KEYS = {
+  completed: 'completed',
+  in_progress: 'inProgress',
+  not_started: 'notStarted',
+  paused: 'paused',
+  expired: 'expired',
+  voided: 'voided',
 };
 
-const DIMENSION_NAMES = {
-  'D1-CE': 'Conscientious Execution', 'D1-EO': 'Emotional Openness',
-  'D1-ES': 'Emotional Steadiness', 'D1-IN': 'Integrity',
-  'D1-IO': 'Interpersonal Orientation', 'D1-SA': 'Social Assertiveness',
-  'D2-AR': 'Abstract Reasoning', 'D2-DC': 'Decision Calibration',
-  'D2-LA': 'Learning Agility', 'D2-NR': 'Numerical Reasoning',
-  'D2-SST': 'Systems Thinking', 'D2-VR': 'Verbal Reasoning',
-  'D3-AD': 'Achievement Drive', 'D3-AF': 'Affiliation Drive',
-  'D3-AUD': 'Autonomy Drive', 'D3-ID': 'Influence Drive',
-  'D3-LD': 'Leadership Drive', 'D3-PU': 'Purpose Drive',
-  'D3-RO': 'Recognition Orientation', 'D3-SD': 'Security Drive',
-  'D4-RC': 'Resilience & Coping', 'D4-RM': 'Relationship Management',
-  'D4-SA': 'Self-Awareness', 'D4-SO': 'Social Orientation',
-  'D4-SR': 'Self-Regulation', 'D4-TC': 'Trust & Care',
-  'D5-AD': 'Adaptability', 'D5-CC': 'Customer Care',
-  'D5-CI': 'Cross-functional Influence', 'D5-ED': 'Execution Discipline',
-  'D5-JDQ': 'Judgment Quality', 'D5-LE': 'Learning Engagement',
-  'D5-TC': 'Team Cohesion', 'D5-WS': 'Workplace Safety',
-};
-
-const USE_CASE_LABELS = {
-  developmental: 'Development',
-  hiring_support_validated_blueprint: 'Hiring',
-  selection_support: 'Selection',
-  coaching: 'Coaching',
-};
-
-const SESSION_STATUS_LABELS = {
-  completed: 'Completed',
-  in_progress: 'In Progress',
-  not_started: 'Not Started',
-  paused: 'Paused',
-  expired: 'Expired',
-  voided: 'Voided',
+// snake_case API value → camelCase glossary suffix for useCase.*
+const USE_CASE_I18N_KEYS = {
+  developmental: 'developmental',
+  hiring_support_validated_blueprint: 'hiringSupportValidatedBlueprint',
+  selection_support: 'selectionSupport',
+  coaching: 'coaching',
 };
 
 /* ── Stat icons (simple SVG) ── */
@@ -457,7 +445,58 @@ function timeAgo(dateStr) {
 
 export default function Dashboard() {
   useScrollReveal(); // wire IntersectionObserver to all .animate-fade-in
+  const { t } = useTranslation('glossary');
   const { user } = useAuth();
+
+  // Resolve user-facing labels from the glossary namespace. Falls back to
+  // the raw API code if the value is unknown (preserves current behavior of
+  // `LABELS[raw] || raw.replace(...)`).
+  const domainLabel = (code) => {
+    const k = String(code || '').toLowerCase(); // "D1" → "d1"
+    const tr = t(`domain.${k}`);
+    return tr === `domain.${k}` ? code : tr;
+  };
+  const dimensionLabel = (code) => {
+    const i18nKey = DIMENSION_I18N_KEYS[code];
+    if (!i18nKey) return code;
+    const tr = t(`dimension.name.${i18nKey}`);
+    return tr === `dimension.name.${i18nKey}` ? code : tr;
+  };
+  const methodLabel = (raw) => {
+    const i18nKey = METHOD_I18N_KEYS[raw];
+    if (!i18nKey) return String(raw || '').replace(/_/g, ' ');
+    const tr = t(`method.${i18nKey}`);
+    return tr === `method.${i18nKey}` ? raw : tr;
+  };
+  const governanceLabel = (raw) => {
+    const tr = t(`governance.${raw}`);
+    return tr === `governance.${raw}` ? String(raw || '').replace(/_/g, ' ') : tr;
+  };
+  const blueprintStatusLabel = (raw) => {
+    const i18nKey = BLUEPRINT_STATUS_I18N_KEYS[raw];
+    if (!i18nKey) {
+      return String(raw || '').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    }
+    const tr = t(`blueprintStatus.${i18nKey}`);
+    return tr === `blueprintStatus.${i18nKey}` ? raw : tr;
+  };
+  const sessionStatusLabel = (raw) => {
+    const i18nKey = SESSION_STATUS_I18N_KEYS[raw];
+    if (!i18nKey) return raw || 'unknown';
+    const tr = t(`sessionStatus.${i18nKey}`);
+    return tr === `sessionStatus.${i18nKey}` ? raw : tr;
+  };
+  const useCaseLabel = (raw) => {
+    const i18nKey = USE_CASE_I18N_KEYS[raw];
+    if (!i18nKey) return String(raw || '').replace(/_/g, ' ');
+    const tr = t(`useCase.${i18nKey}`);
+    return tr === `useCase.${i18nKey}` ? raw : tr;
+  };
+  const confidenceLabel = (raw) => {
+    const tr = t(`confidence.${String(raw || '').toLowerCase()}`);
+    return tr.startsWith('confidence.') ? raw : tr;
+  };
+
   const [overview, setOverview] = useState(null);
   const [itemBank, setItemBank] = useState(null);
   const [allSessions, setAllSessions] = useState(null);
@@ -557,7 +596,7 @@ export default function Dashboard() {
       // Normalize to 0-100 scale (assuming scores are on 1-5 scale)
       const normalized = Math.min(100, Math.round((avg / 5) * 100));
       return {
-        domain: DOMAIN_LABELS[domain] || domain,
+        domain: domainLabel(domain),
         score: normalized,
         color: DOMAIN_COLORS[domain] || '#2DB4A5',
       };
@@ -571,7 +610,7 @@ export default function Dashboard() {
     const total = entries.reduce((s, [, v]) => s + v, 0);
     if (total === 0) return null;
     return entries.map(([name, value]) => ({
-      name,
+      name: confidenceLabel(name),
       value: Math.round((value / total) * 100),
       color: CONFIDENCE_COLORS[name] || '#2DB4A5',
     }));
@@ -593,7 +632,7 @@ export default function Dashboard() {
     const methodMap = {};
     itemStats.forEach(item => {
       const raw = item.method_family || 'other';
-      const method = METHOD_LABELS[raw] || raw.replace(/_/g, ' ');
+      const method = methodLabel(raw);
       methodMap[method] = (methodMap[method] || 0) + 1;
     });
     return Object.entries(methodMap)
@@ -607,7 +646,7 @@ export default function Dashboard() {
     const stateMap = {};
     itemStats.forEach(item => {
       const raw = item.bank_state || 'unknown';
-      const state = GOVERNANCE_LABELS[raw] || raw.replace(/_/g, ' ');
+      const state = governanceLabel(raw);
       stateMap[state] = (stateMap[state] || 0) + 1;
     });
     return Object.entries(stateMap)
@@ -625,7 +664,7 @@ export default function Dashboard() {
       statusMap[raw] = (statusMap[raw] || 0) + 1;
     });
     return Object.entries(statusMap).map(([raw, count]) => ({
-      status: BLUEPRINT_STATUS_LABELS[raw] || raw.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+      status: blueprintStatusLabel(raw),
       count,
       color: statusColors[raw.toLowerCase()] || '#2DB4A5',
     }));
@@ -636,9 +675,9 @@ export default function Dashboard() {
     if (!dimDistributions || !Array.isArray(dimDistributions) || dimDistributions.length === 0) return null;
     return dimDistributions.map(dim => ({
       id: dim.dimension_id,
-      label: DIMENSION_NAMES[dim.dimension_id] || dim.dimension_id,
+      label: dimensionLabel(dim.dimension_id),
       score: dim.mean != null ? Number(dim.mean.toFixed(1)) : 0,
-      domain: DOMAIN_LABELS[dim.domain_id] || dim.domain_id,
+      domain: domainLabel(dim.domain_id),
     }));
   })();
 
@@ -675,8 +714,8 @@ export default function Dashboard() {
       .sort((a, b) => new Date(b.last_activity || b.started_at || b.completed_at || 0) - new Date(a.last_activity || a.started_at || a.completed_at || 0))
       .slice(0, 5)
       .map(s => ({
-        text: `Session #${String(s.id).slice(0, 8)} — ${SESSION_STATUS_LABELS[s.status] || s.status || 'unknown'}`,
-        detail: USE_CASE_LABELS[s.use_case] || (s.use_case || '').replace(/_/g, ' '),
+        text: `Session #${String(s.id).slice(0, 8)} — ${sessionStatusLabel(s.status)}`,
+        detail: useCaseLabel(s.use_case),
         time: timeAgo(s.last_activity || s.started_at || s.completed_at),
         color: statusColors[(s.status || '').toLowerCase()] || '#2DB4A5',
       }));

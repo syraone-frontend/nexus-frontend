@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
@@ -25,14 +26,20 @@ import PageHeader from '@/components/common/PageHeader';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import EmptyState from '@/components/common/EmptyState';
 
-const ROLES = [
-  { value: 'admin', label: 'Admin', description: 'Full platform access. Manages users, item banks, forms, scoring, reports, and governance.' },
-  { value: 'candidate', label: 'Candidate', description: 'Takes assessments and views own reports.' },
-  { value: 'assessor', label: 'Assessor', description: 'Administers sessions, reviews scores and QC flags.' },
-  { value: 'manager', label: 'Manager', description: 'Views reports and manages role blueprints for their team.' },
-  { value: 'governance', label: 'Governance', description: 'Reviews blueprints, governance rules, and QC policies.' },
-  { value: 'analytics', label: 'Analytics', description: 'Access to analytics dashboards and aggregate data.' },
-];
+/** Stable role values — labels and descriptions come from glossary i18n. */
+const ROLE_VALUES = ['admin', 'candidate', 'assessor', 'manager', 'governance', 'analytics'];
+
+/**
+ * React hook returning the role definitions with localized label + description.
+ */
+function useRoles() {
+  const { t } = useTranslation('glossary');
+  return ROLE_VALUES.map((value) => ({
+    value,
+    label: t(`role.name.${value}`),
+    description: t(`role.description.${value}`),
+  }));
+}
 
 const ROLE_BADGE_COLORS = {
   admin: 'bg-cyan-400/10 text-cyan-400 border-cyan-400/20',
@@ -45,6 +52,7 @@ const ROLE_BADGE_COLORS = {
 
 export default function UserManagement() {
   const { user: currentUser } = useAuth();
+  const roles = useRoles();
   const [formData, setFormData] = useState({
     email: '',
     full_name: '',
@@ -208,7 +216,7 @@ export default function UserManagement() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {ROLES.map((r) => (
+                    {roles.map((r) => (
                       <SelectItem key={r.value} value={r.value}>
                         {r.label}
                       </SelectItem>
@@ -301,7 +309,7 @@ export default function UserManagement() {
         </CardHeader>
         <CardContent className="pt-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {ROLES.map((role) => (
+            {roles.map((role) => (
               <div
                 key={role.value}
                 className="rounded-xl border border-[var(--divider)] bg-transparent p-4 hover:bg-transparent hover:border-[var(--divider)] transition-all duration-200"

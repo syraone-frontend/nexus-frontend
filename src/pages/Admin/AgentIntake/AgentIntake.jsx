@@ -4,7 +4,7 @@ import { ChatPane } from './ChatPane';
 import { EvidencePane } from './EvidencePane';
 import { DimensionPreview } from './DimensionPreview';
 import BlueprintSummary from './BlueprintSummary';
-import { INTAKE_CATEGORIES } from '@/constants/intakeCategories';
+import { useIntakeCategories } from '@/constants/intakeCategories';
 import './AgentIntake.css';
 
 /**
@@ -23,6 +23,7 @@ export default function AgentIntake() {
   const { session, error, pending, start, postTurn, finalize, fetchSuggestions } = useIntakeSession();
   const startedRef = useRef(false);
   const [showPreview, setShowPreview] = useState(false);
+  const intakeCategories = useIntakeCategories();
 
   // Auto-start on mount — guarded against React 18 StrictMode double-invoke
   useEffect(() => {
@@ -115,7 +116,7 @@ export default function AgentIntake() {
           </nav>
         </header>
         <nav className="ai-stepper" aria-label="Evidence Categories">
-          {INTAKE_CATEGORIES.map((cat) => {
+          {intakeCategories.map((cat) => {
             const status = stepStatus(cat.key);
             return (
               <div

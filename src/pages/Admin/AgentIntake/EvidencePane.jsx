@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { INTAKE_CATEGORIES } from '@/constants/intakeCategories';
+import { useIntakeCategories } from '@/constants/intakeCategories';
 
 /**
  * EvidencePane — right rail of the Agent Intake flow.
@@ -16,7 +16,8 @@ import { INTAKE_CATEGORIES } from '@/constants/intakeCategories';
  * Styling classes are defined in AgentIntake.css (scoped under .ai-shell).
  */
 export function EvidencePane({ evidence = {}, currentStage }) {
-  const captured = INTAKE_CATEGORIES.filter(
+  const intakeCategories = useIntakeCategories();
+  const captured = intakeCategories.filter(
     (c) => c.key !== currentStage && isPopulated(evidence[c.key])
   ).length;
 
@@ -27,7 +28,7 @@ export function EvidencePane({ evidence = {}, currentStage }) {
         <span className="ai-evidence-count">{captured}&nbsp;/&nbsp;10 complete</span>
       </header>
       <div className="ai-evidence-list" role="list">
-        {INTAKE_CATEGORIES.map((cat) => {
+        {intakeCategories.map((cat) => {
           const catEvidence = evidence[cat.key];
           const isInProgress = cat.key === currentStage;
           const isCaptured = !isInProgress && isPopulated(catEvidence);
