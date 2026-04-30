@@ -1,1 +1,11 @@
-{}
+{
+  "timeAgo": {
+    "justNow": "just now",
+    "minutes_one": "{{count}} min ago",
+    "minutes_other": "{{count}} min ago",
+    "hours_one": "{{count}} hr ago",
+    "hours_other": "{{count}} hrs ago",
+    "days_one": "{{count}}d ago",
+    "days_other": "{{count}}d ago"
+  }
+}

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import api, { API_ROOT_URL } from '@/lib/http';
 import {
@@ -9,19 +9,36 @@ import {
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { ScrollReveal, StaggerGroup, StaggerItem, ScrollProgress } from '@/components/common/ScrollReveal';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
+import { formatRelativeTime } from '@/utils/formatRelativeTime';
 
-/* ── Pipeline Stages (static configuration) ── */
+/* ── Pipeline Stages (static configuration). `nameKey` resolves through the
+   dashboard namespace so labels translate. Fallback `name` keeps the file
+   self-describing if i18n is unavailable. ── */
 const pipelineStages = [
-  { name: 'Response', status: 'active' },
-  { name: 'Item Scoring', status: 'active' },
-  { name: 'Aggregation', status: 'active' },
-  { name: 'Standardization', status: 'active' },
-  { name: 'QC', status: 'active' },
-  { name: 'Governance', status: 'active' },
-  { name: 'Domain 6', status: 'partial' },
-  { name: 'Role-Fit', status: 'active' },
-  { name: 'Reporting', status: 'active' },
+  { name: 'Response', nameKey: 'pipeline.stage.response', status: 'active' },
+  { name: 'Item Scoring', nameKey: 'pipeline.stage.itemScoring', status: 'active' },
+  { name: 'Aggregation', nameKey: 'pipeline.stage.aggregation', status: 'active' },
+  { name: 'Standardization', nameKey: 'pipeline.stage.standardization', status: 'active' },
+  { name: 'QC', nameKey: 'pipeline.stage.qc', status: 'active' },
+  { name: 'Governance', nameKey: 'pipeline.stage.governance', status: 'active' },
+  { name: 'Domain 6', nameKey: 'pipeline.stage.domain6', status: 'partial' },
+  { name: 'Role-Fit', nameKey: 'pipeline.stage.roleFit', status: 'active' },
+  { name: 'Reporting', nameKey: 'pipeline.stage.reporting', status: 'active' },
 ];
+
+/* Map raw pipeline stage names from the API to dashboard-namespace i18n keys. */
+const PIPELINE_STAGE_I18N_KEYS = {
+  'Response': 'pipeline.stage.response',
+  'Item Scoring': 'pipeline.stage.itemScoring',
+  'Aggregation': 'pipeline.stage.aggregation',
+  'Standardization': 'pipeline.stage.standardization',
+  'QC': 'pipeline.stage.qc',
+  'Governance': 'pipeline.stage.governance',
+  'Domain 6': 'pipeline.stage.domain6',
+  'Role-Fit': 'pipeline.stage.roleFit',
+  'Reporting': 'pipeline.stage.reporting',
+  'Scoring Complete': 'pipeline.stage.scoringComplete',
+};
 
 /* ── Stat card accent colors (gold palette) ── */
 const STAT_ACCENTS = [
@@ -210,7 +227,7 @@ function PlatformKpi({ label, value, trend, accent }) {
   );
 }
 
-function DistributionDonut({ title, data, palette, labelMap = {} }) {
+function DistributionDonut({ title, data, palette, labelMap = {}, emptyLabel = 'No data' }) {
   const chartData = Object.entries(data || {}).map(([key, value], i) => ({
     name: labelMap[key] || key.replace(/_/g, ' '),
     value,
@@ -232,7 +249,7 @@ function DistributionDonut({ title, data, palette, labelMap = {} }) {
           fontSize: 12,
         }}
       >
-        No data
+        {emptyLabel}
       </div>
     );
   }
@@ -297,7 +314,7 @@ function DistributionDonut({ title, data, palette, labelMap = {} }) {
   );
 }
 
-function RoleBar({ role, count, percentage }) {
+function RoleBar({ role, label, count, percentage }) {
   const colors = {
     admin: '#2DB4A5',
     analytics: '#4DD4C5',
@@ -309,7 +326,7 @@ function RoleBar({ role, count, percentage }) {
   const color = colors[role] || 'var(--text-faint)';
   return (
     <div className="flex items-center gap-3">
-      <div className="w-24 text-xs text-[var(--text-secondary)] font-medium capitalize">{role}</div>
+      <div className="w-24 text-xs text-[var(--text-secondary)] font-medium capitalize">{label || role}</div>
       <div
         style={{
           flex: 1,
@@ -345,7 +362,7 @@ function RoleBar({ role, count, percentage }) {
   );
 }
 
-function QualityBlock({ title, data, palette }) {
+function QualityBlock({ title, data, palette, emptyLabel = 'No signal' }) {
   const entries = Object.entries(data || {}).sort((a, b) => b[1] - a[1]);
   const total = entries.reduce((s, e) => s + e[1], 0);
   return (
@@ -364,7 +381,7 @@ function QualityBlock({ title, data, palette }) {
         {title}
       </div>
       {total === 0 ? (
-        <div className="text-xs text-[var(--text-mute2)] py-4">No signal</div>
+        <div className="text-xs text-[var(--text-mute2)] py-4">{emptyLabel}</div>
       ) : (
         <div className="space-y-3">
           {entries.map(([key, value]) => {
@@ -430,22 +447,10 @@ function groupSessionsByDay(sessions) {
   return result;
 }
 
-/* ── Helper: format time ago ── */
-function timeAgo(dateStr) {
-  if (!dateStr) return '';
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return 'just now';
-  if (mins < 60) return `${mins} min ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs} hr ago`;
-  const days = Math.floor(hrs / 24);
-  return `${days}d ago`;
-}
-
 export default function Dashboard() {
   useScrollReveal(); // wire IntersectionObserver to all .animate-fade-in
   const { t } = useTranslation('glossary');
+  const { t: td } = useTranslation('dashboard');
   const { user } = useAuth();
 
   // Resolve user-facing labels from the glossary namespace. Falls back to
@@ -495,6 +500,16 @@ export default function Dashboard() {
   const confidenceLabel = (raw) => {
     const tr = t(`confidence.${String(raw || '').toLowerCase()}`);
     return tr.startsWith('confidence.') ? raw : tr;
+  };
+  const roleLabel = (raw) => {
+    const tr = t(`role.name.${String(raw || '').toLowerCase()}`);
+    return tr.startsWith('role.name.') ? raw : tr;
+  };
+  const pipelineStageLabel = (raw) => {
+    const i18nKey = PIPELINE_STAGE_I18N_KEYS[raw];
+    if (!i18nKey) return raw;
+    const tr = td(i18nKey);
+    return tr === i18nKey ? raw : tr;
   };
 
   const [overview, setOverview] = useState(null);
@@ -550,27 +565,33 @@ export default function Dashboard() {
   // Stat cards
   const stats = [
     {
-      label: 'Total Sessions',
+      label: td('stats.totalSessions'),
       value: sessions?.total_sessions ?? 0,
-      subtitle: sessions ? `${Object.keys(sessions.by_status || {}).length} statuses` : 'Loading...',
+      subtitle: sessions
+        ? td('stats.subtitle.statusesTracked', { count: Object.keys(sessions.by_status || {}).length })
+        : td('stats.subtitle.loading'),
       icon: StatIcons[0],
     },
     {
-      label: 'Item Bank',
+      label: td('stats.itemBank'),
       value: bankItems,
-      subtitle: Array.isArray(itemBank) && itemBank.length > 0 ? `${itemBank[0]?.name || 'Bank'} active` : 'No banks yet',
+      subtitle: Array.isArray(itemBank) && itemBank.length > 0
+        ? td('stats.subtitle.bankActive', { name: itemBank[0]?.name || 'Bank' })
+        : td('stats.subtitle.noBanks'),
       icon: StatIcons[1],
     },
     {
-      label: 'QC Flags',
+      label: td('stats.qcFlags'),
       value: qc?.total_flags ?? 0,
-      subtitle: qc ? `${Object.keys(qc.by_type || {}).length} types tracked` : 'Loading...',
+      subtitle: qc
+        ? td('stats.subtitle.typesTracked', { count: Object.keys(qc.by_type || {}).length })
+        : td('stats.subtitle.loading'),
       icon: StatIcons[2],
     },
     {
-      label: 'Completion Rate',
+      label: td('stats.completionRate'),
       value: sessions ? `${((sessions.avg_completion_ratio ?? 0) * 100).toFixed(1)}%` : '0%',
-      subtitle: 'Across all sessions',
+      subtitle: td('stats.subtitle.acrossSessions'),
       isPercent: true,
       icon: StatIcons[3],
     },
@@ -699,10 +720,10 @@ export default function Dashboard() {
 
     const colors = ['#2DB4A5', '#4DD4C5', '#1A968A', '#0F6B65'];
     return [
-      { stage: 'Created', pct: 100, color: colors[0] },
-      { stage: 'Started', pct: total > 0 ? Math.round((started / total) * 100) : 0, color: colors[1] },
-      { stage: 'Completed', pct: total > 0 ? Math.round((completed / total) * 100) : 0, color: colors[2] },
-      { stage: 'Scored', pct: total > 0 ? Math.round((scored / total) * 100) : 0, color: colors[3] },
+      { stage: td('funnel.created'), pct: 100, color: colors[0] },
+      { stage: td('funnel.started'), pct: total > 0 ? Math.round((started / total) * 100) : 0, color: colors[1] },
+      { stage: td('funnel.completed'), pct: total > 0 ? Math.round((completed / total) * 100) : 0, color: colors[2] },
+      { stage: td('funnel.scored'), pct: total > 0 ? Math.round((scored / total) * 100) : 0, color: colors[3] },
     ];
   })();
 
@@ -714,19 +735,26 @@ export default function Dashboard() {
       .sort((a, b) => new Date(b.last_activity || b.started_at || b.completed_at || 0) - new Date(a.last_activity || a.started_at || a.completed_at || 0))
       .slice(0, 5)
       .map(s => ({
-        text: `Session #${String(s.id).slice(0, 8)} — ${sessionStatusLabel(s.status)}`,
+        text: td('session.format', {
+          id: String(s.id).slice(0, 8),
+          status: sessionStatusLabel(s.status),
+        }),
         detail: useCaseLabel(s.use_case),
-        time: timeAgo(s.last_activity || s.started_at || s.completed_at),
+        time: formatRelativeTime(s.last_activity || s.started_at || s.completed_at, td),
         color: statusColors[(s.status || '').toLowerCase()] || '#2DB4A5',
       }));
   })();
 
   // System health
   const systemHealthItems = [
-    { name: 'API Server', status: systemHealth === 'ok' ? 'Connected' : systemHealth === 'error' ? 'Error' : 'Checking...', color: systemHealth === 'ok' ? '#34d399' : systemHealth === 'error' ? '#fb7185' : '#2DB4A5' },
-    { name: 'Audit System', status: 'Active', color: '#34d399', note: 'SEV-1 Protected' },
-    { name: 'Governance', status: 'V1 Active', color: '#2DB4A5' },
-    { name: 'API Version', status: '0.1.0', color: '#4DD4C5' },
+    {
+      name: td('health.apiServer'),
+      status: systemHealth === 'ok' ? td('health.connected') : systemHealth === 'error' ? td('health.error') : td('health.checking'),
+      color: systemHealth === 'ok' ? '#34d399' : systemHealth === 'error' ? '#fb7185' : '#2DB4A5',
+    },
+    { name: td('health.auditSystem'), status: td('health.active'), color: '#34d399', note: td('health.sev1Protected') },
+    { name: td('health.governance'), status: td('health.v1Active'), color: '#2DB4A5' },
+    { name: td('health.apiVersion'), status: '0.1.0', color: '#4DD4C5' },
   ];
 
   return (
@@ -740,17 +768,22 @@ export default function Dashboard() {
 
         <div className="relative flex items-end justify-between">
           <div>
-            <p className="text-xs text-[var(--text-faint)] uppercase tracking-[0.3em] mb-2">Command Center</p>
+            <p className="text-xs text-[var(--text-faint)] uppercase tracking-[0.3em] mb-2">{td('hero.eyebrow')}</p>
             <h1 className="text-3xl font-bold text-[var(--text-primary)] tracking-tight">
-              Welcome back, <span className="text-[#2DB4A5]">{user?.full_name}</span>
+              <Trans
+                i18nKey="hero.welcome"
+                ns="dashboard"
+                values={{ name: user?.full_name || '' }}
+                components={{ span: <span className="text-[#2DB4A5]" /> }}
+              />
             </h1>
-            <p className="text-sm text-[var(--text-faint)] mt-2">Nexus Assessment Platform — Neural Intelligence Dashboard</p>
+            <p className="text-sm text-[var(--text-faint)] mt-2">{td('hero.subtitle')}</p>
           </div>
           <div className="flex items-center gap-4">
             <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full border ${systemHealth === 'ok' ? 'bg-emerald-400/10 border-emerald-400/20' : systemHealth === 'error' ? 'bg-rose-400/10 border-rose-400/20' : 'bg-[#2DB4A5]/10 border-[#2DB4A5]/20'}`}>
               <span className={`w-2 h-2 rounded-full animate-glow-pulse ${systemHealth === 'ok' ? 'bg-emerald-400' : systemHealth === 'error' ? 'bg-rose-400' : 'bg-[#2DB4A5]'}`} style={{color: systemHealth === 'ok' ? '#34d399' : systemHealth === 'error' ? '#fb7185' : '#2DB4A5'}} />
               <span className={`text-sm font-medium ${systemHealth === 'ok' ? 'text-emerald-400' : systemHealth === 'error' ? 'text-rose-400' : 'text-[#2DB4A5]'}`}>
-                {systemHealth === 'ok' ? 'All Systems Operational' : systemHealth === 'error' ? 'System Issue Detected' : 'Checking...'}
+                {systemHealth === 'ok' ? td('system.operational') : systemHealth === 'error' ? td('system.issue') : td('system.checking')}
               </span>
             </div>
             <span className="text-xs text-[var(--text-mute2)] font-mono">v0.1.0</span>
@@ -758,7 +791,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {loading && <LoadingSpinner text="Loading dashboard data..." />}
+      {loading && <LoadingSpinner text={td('loading')} />}
 
       {/* ── Stat Cards with Left Accent ── */}
       <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" gap={0.09}>
@@ -795,49 +828,51 @@ export default function Dashboard() {
         <>
           {/* ── A. Report Intelligence ── */}
           <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '350ms' }}>
-            <SectionHeader>Report Intelligence</SectionHeader>
+            <SectionHeader>{td('sections.reportIntelligence')}</SectionHeader>
             <div className="grid grid-cols-4 gap-4 mb-6">
               <PlatformKpi
-                label="Total Reports"
+                label={td('reports.totalReports')}
                 value={platform.reports.total}
-                trend={`+${platform.reports.last_7_days} last 7d`}
+                trend={td('reports.trend.last7d', { count: platform.reports.last_7_days })}
                 accent="#2DB4A5"
               />
               <PlatformKpi
-                label="Avg Composite"
+                label={td('reports.avgComposite')}
                 value={platform.reports.avg_composite ?? '—'}
-                trend="across all dimensions"
+                trend={td('reports.trend.acrossDimensions')}
                 accent="#4DD4C5"
               />
               <PlatformKpi
-                label="Auto-Release Rate"
+                label={td('reports.autoReleaseRate')}
                 value={`${platform.reports.auto_release_rate}%`}
-                trend={`${platform.reports.auto_release_count} auto-released`}
+                trend={td('reports.trend.autoReleased', { count: platform.reports.auto_release_count })}
                 accent="#1A968A"
               />
               <PlatformKpi
-                label="Awaiting Review"
+                label={td('reports.awaitingReview')}
                 value={platform.reports.by_release?.restricted_pending_review ?? 0}
-                trend="held for review"
+                trend={td('reports.trend.heldForReview')}
                 accent="#D29333"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <DistributionDonut
-                title="Validity Distribution"
+                title={td('reports.validityDistribution')}
                 data={platform.reports.by_validity}
                 palette={['#2DA87B', '#D29333', '#C94D49', 'var(--text-faint)']}
+                emptyLabel={td('empty.noData')}
               />
               <DistributionDonut
-                title="Release Decision"
+                title={td('reports.releaseDecision')}
                 data={platform.reports.by_release}
                 palette={['#2DB4A5', '#D29333', '#C94D49', '#1A968A']}
+                emptyLabel={td('empty.noData')}
                 labelMap={{
-                  auto_release: 'Auto Release',
-                  auto_release_with_caution: 'Auto (with caution)',
-                  restricted_pending_review: 'Pending Review',
-                  hold_for_review: 'Hold',
+                  auto_release: td('reports.release.autoRelease'),
+                  auto_release_with_caution: td('reports.release.autoReleaseWithCaution'),
+                  restricted_pending_review: td('reports.release.pendingReview'),
+                  hold_for_review: td('reports.release.hold'),
                 }}
               />
             </div>
@@ -845,39 +880,39 @@ export default function Dashboard() {
 
           {/* ── B. User Cohort & Growth ── */}
           <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '380ms' }}>
-            <SectionHeader>User Cohort &amp; Growth</SectionHeader>
+            <SectionHeader>{td('sections.userCohort')}</SectionHeader>
             <div className="grid grid-cols-4 gap-4 mb-6">
               <PlatformKpi
-                label="Total Users"
+                label={td('users.totalUsers')}
                 value={platform.users.total}
-                trend={`${Object.keys(platform.users.by_role).length} roles`}
+                trend={td('users.trend.roles', { count: Object.keys(platform.users.by_role).length })}
                 accent="#2DB4A5"
               />
               <PlatformKpi
-                label="New (7d)"
+                label={td('users.new7d')}
                 value={platform.users.new_last_7_days}
-                trend="past week"
+                trend={td('users.trend.pastWeek')}
                 accent="#4DD4C5"
               />
               <PlatformKpi
-                label="New (30d)"
+                label={td('users.new30d')}
                 value={platform.users.new_last_30_days}
-                trend="past month"
+                trend={td('users.trend.pastMonth')}
                 accent="#1A968A"
               />
               <PlatformKpi
-                label="Candidate Share"
+                label={td('users.candidateShare')}
                 value={`${Math.round(
                   ((platform.users.by_role?.candidate || 0) / (platform.users.total || 1)) * 100
                 )}%`}
-                trend="of total users"
+                trend={td('users.trend.ofTotal')}
                 accent="#2DA87B"
               />
             </div>
 
             <div>
               <div className="text-[10px] font-mono uppercase tracking-widest text-[var(--text-faint)] mb-3">
-                Distribution by Role
+                {td('users.distributionByRole')}
               </div>
               <div className="space-y-2">
                 {Object.entries(platform.users.by_role)
@@ -885,7 +920,7 @@ export default function Dashboard() {
                   .map(([role, count]) => {
                     const pct = (count / (platform.users.total || 1)) * 100;
                     return (
-                      <RoleBar key={role} role={role} count={count} percentage={pct} />
+                      <RoleBar key={role} role={role} label={roleLabel(role)} count={count} percentage={pct} />
                     );
                   })}
               </div>
@@ -894,12 +929,13 @@ export default function Dashboard() {
 
           {/* ── C. Quality Signals Grid ── */}
           <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '410ms' }}>
-            <SectionHeader>Quality Signals</SectionHeader>
+            <SectionHeader>{td('sections.qualitySignals')}</SectionHeader>
 
             <div className="grid grid-cols-3 gap-4">
               <QualityBlock
-                title="Missing-Value Flags"
+                title={td('quality.missingValueFlags')}
                 data={platform.quality.mv_flags}
+                emptyLabel={td('quality.noSignal')}
                 palette={{
                   MV_CLEAN: '#2DA87B',
                   MV_CAUTION: '#D29333',
@@ -908,8 +944,9 @@ export default function Dashboard() {
                 }}
               />
               <QualityBlock
-                title="Response Quality Level"
+                title={td('quality.responseQualityLevel')}
                 data={platform.quality.rq_levels}
+                emptyLabel={td('quality.noSignal')}
                 palette={{
                   'RQ-0': '#2DA87B',
                   'RQ-1': '#4DD4C5',
@@ -934,7 +971,7 @@ export default function Dashboard() {
                   className="text-[10px] font-mono uppercase tracking-widest mb-2"
                   style={{ color: 'var(--text-muted)' }}
                 >
-                  Avg Standard Error
+                  {td('quality.avgStandardError')}
                 </div>
                 <div
                   style={{
@@ -948,7 +985,7 @@ export default function Dashboard() {
                   {platform.quality.avg_standard_error ?? '—'}
                 </div>
                 <div className="text-xs text-[var(--text-faint)] mt-2 text-center">
-                  across {Object.values(platform.quality.mv_flags).reduce((a, b) => a + b, 0)} dimension scores
+                  {td('quality.acrossDimensionScores', { count: Object.values(platform.quality.mv_flags).reduce((a, b) => a + b, 0) })}
                 </div>
                 <div
                   className="mt-4 text-[9px] font-mono uppercase tracking-wider"
@@ -962,10 +999,10 @@ export default function Dashboard() {
                   }}
                 >
                   {(platform.quality.avg_standard_error ?? 1) < 0.3
-                    ? '● HIGH PRECISION'
+                    ? td('quality.precision.high')
                     : (platform.quality.avg_standard_error ?? 1) < 0.5
-                    ? '● MODERATE PRECISION'
-                    : '● LIMITED PRECISION'}
+                    ? td('quality.precision.moderate')
+                    : td('quality.precision.limited')}
                 </div>
               </div>
             </div>
@@ -975,7 +1012,7 @@ export default function Dashboard() {
 
       {/* ── Session Activity Chart ── */}
       <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '450ms' }}>
-        <SectionHeader>Session Activity</SectionHeader>
+        <SectionHeader>{td('sections.sessionActivity')}</SectionHeader>
         {sessionChartData ? (
           <ResponsiveContainer width="100%" height={220}>
             <AreaChart data={sessionChartData}>
@@ -992,7 +1029,7 @@ export default function Dashboard() {
             </AreaChart>
           </ResponsiveContainer>
         ) : (
-          <p className="text-sm text-[var(--text-faint)] py-8 text-center">No session data available</p>
+          <p className="text-sm text-[var(--text-faint)] py-8 text-center">{td('empty.noSessionData')}</p>
         )}
       </div>
 
@@ -1000,7 +1037,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Domain Scores */}
         <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '500ms' }}>
-          <SectionHeader>Domain Performance</SectionHeader>
+          <SectionHeader>{td('sections.domainPerformance')}</SectionHeader>
           {domainPerformance && domainPerformance.length > 0 ? (
             <div className="space-y-5">
               {domainPerformance.map((d) => (
@@ -1021,13 +1058,13 @@ export default function Dashboard() {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-[var(--text-faint)] py-8 text-center">No scored sessions yet</p>
+            <p className="text-sm text-[var(--text-faint)] py-8 text-center">{td('empty.noScoredSessions')}</p>
           )}
         </div>
 
         {/* Confidence Distribution Donut */}
         <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '600ms' }}>
-          <SectionHeader>Confidence Distribution</SectionHeader>
+          <SectionHeader>{td('sections.confidenceDistribution')}</SectionHeader>
           {confidenceData ? (
             <div className="flex items-center gap-6">
               <div className="w-40 h-40 flex-shrink-0">
@@ -1060,7 +1097,7 @@ export default function Dashboard() {
               </div>
             </div>
           ) : (
-            <p className="text-sm text-[var(--text-faint)] py-8 text-center">No confidence data available</p>
+            <p className="text-sm text-[var(--text-faint)] py-8 text-center">{td('empty.noConfidenceData')}</p>
           )}
         </div>
       </div>
@@ -1069,7 +1106,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* QC Health */}
         <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '700ms' }}>
-          <SectionHeader>QC Health</SectionHeader>
+          <SectionHeader>{td('sections.qcHealth')}</SectionHeader>
           {qcHealthData ? (
             <div className="space-y-3">
               {qcHealthData.map((item) => (
@@ -1085,19 +1122,19 @@ export default function Dashboard() {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-[var(--text-faint)] py-4 text-center">No QC flags recorded</p>
+            <p className="text-sm text-[var(--text-faint)] py-4 text-center">{td('empty.noQcFlags')}</p>
           )}
         </div>
 
         {/* Quick Actions */}
         <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '800ms' }}>
-          <SectionHeader>Quick Actions</SectionHeader>
+          <SectionHeader>{td('sections.quickActions')}</SectionHeader>
           <div className="space-y-2">
             {[
-              { label: 'Upload Item Bank', desc: 'Import CSV assessment items', path: '/admin/item-banks' },
-              { label: 'Create Form', desc: 'Assemble assessment form', path: '/admin/forms' },
-              { label: 'View Reports', desc: 'Access generated reports', path: '/reports' },
-              { label: 'Scoring', desc: 'Score assessment sessions', path: '/admin/scoring' },
+              { label: td('actions.uploadItemBank.label'), desc: td('actions.uploadItemBank.desc'), path: '/admin/item-banks' },
+              { label: td('actions.createForm.label'), desc: td('actions.createForm.desc'), path: '/admin/forms' },
+              { label: td('actions.viewReports.label'), desc: td('actions.viewReports.desc'), path: '/reports' },
+              { label: td('actions.scoring.label'), desc: td('actions.scoring.desc'), path: '/admin/scoring' },
             ].map((action) => (
               <a
                 key={action.label}
@@ -1117,7 +1154,7 @@ export default function Dashboard() {
 
       {/* ── Recent Activity ── */}
       <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '900ms' }}>
-        <SectionHeader>Recent Activity</SectionHeader>
+        <SectionHeader>{td('sections.recentActivity')}</SectionHeader>
         {recentActivity ? (
           <div className="space-y-0">
             {recentActivity.map((item, i) => (
@@ -1134,7 +1171,7 @@ export default function Dashboard() {
             ))}
           </div>
         ) : (
-          <p className="text-sm text-[var(--text-faint)] py-4 text-center">No recent activity</p>
+          <p className="text-sm text-[var(--text-faint)] py-4 text-center">{td('empty.noRecentActivity')}</p>
         )}
       </div>
 
@@ -1142,12 +1179,15 @@ export default function Dashboard() {
       <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '1000ms' }}>
         <div className="flex items-center gap-3 mb-6">
           <div className="w-1 h-5 rounded-full bg-gradient-to-b from-[#2DB4A5] to-transparent" />
-          <h2 className="text-sm text-[#2DB4A5] uppercase tracking-[0.2em]">Scoring Pipeline</h2>
+          <h2 className="text-sm text-[#2DB4A5] uppercase tracking-[0.2em]">{td('sections.scoringPipeline')}</h2>
           <div className="flex-1 h-px bg-gradient-to-r from-white/[0.06] to-transparent" />
           <span className="text-xs text-[#2DB4A5] font-mono">
             {pipelineStatus
-              ? `${pipelineStatus.totals.completed}/${pipelineStatus.totals.scoring_runs} COMPLETE`
-              : 'LOADING'}
+              ? td('pipeline.completeProgress', {
+                  completed: pipelineStatus.totals.completed,
+                  total: pipelineStatus.totals.scoring_runs,
+                })
+              : td('pipeline.loadingShort')}
           </span>
         </div>
 
@@ -1173,7 +1213,7 @@ export default function Dashboard() {
                     boxShadow: `0 0 8px ${statusColor}80`,
                   }}
                 />
-                <span className="text-[10px] text-[var(--text-faint)] text-center leading-tight">{stage.name}</span>
+                <span className="text-[10px] text-[var(--text-faint)] text-center leading-tight">{pipelineStageLabel(stage.name)}</span>
                 {isReal && (
                   <span
                     className="text-[13px] font-bold font-mono"
@@ -1193,10 +1233,20 @@ export default function Dashboard() {
             style={{ borderTop: '1px solid var(--divider)' }}
           >
             <span style={{ color: 'var(--text-faint)' }}>
-              Last 24h: <strong style={{ color: 'var(--text-primary)' }}>{pipelineStatus.totals.runs_last_24h}</strong> runs
+              <Trans
+                i18nKey="pipeline.last24h"
+                ns="dashboard"
+                values={{ count: pipelineStatus.totals.runs_last_24h }}
+                components={{ strong: <strong style={{ color: 'var(--text-primary)' }} /> }}
+              />
             </span>
             <span style={{ color: 'var(--text-faint)' }}>
-              Error rate: <strong style={{ color: pipelineStatus.totals.error_rate_pct < 5 ? '#2DA87B' : pipelineStatus.totals.error_rate_pct < 15 ? '#D29333' : '#C94D49' }}>{pipelineStatus.totals.error_rate_pct}%</strong>
+              <Trans
+                i18nKey="pipeline.errorRate"
+                ns="dashboard"
+                values={{ rate: pipelineStatus.totals.error_rate_pct }}
+                components={{ strong: <strong style={{ color: pipelineStatus.totals.error_rate_pct < 5 ? '#2DA87B' : pipelineStatus.totals.error_rate_pct < 15 ? '#D29333' : '#C94D49' }} /> }}
+              />
             </span>
           </div>
         )}
@@ -1206,7 +1256,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {itemMethodData && itemMethodData.length > 0 && (
           <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '1100ms' }}>
-            <SectionHeader>Item Method Distribution</SectionHeader>
+            <SectionHeader>{td('sections.itemMethodDistribution')}</SectionHeader>
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={itemMethodData} layout="vertical" margin={{ left: 20 }}>
                 <defs>
@@ -1226,7 +1276,7 @@ export default function Dashboard() {
 
         {governanceStateData && governanceStateData.length > 0 && (
           <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '1200ms' }}>
-            <SectionHeader>Bank Governance State</SectionHeader>
+            <SectionHeader>{td('sections.bankGovernanceState')}</SectionHeader>
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={governanceStateData} layout="vertical" margin={{ left: 20 }}>
                 <defs>
@@ -1248,7 +1298,7 @@ export default function Dashboard() {
       {/* ── Role-Fit Summary ── */}
       {blueprintSummary && blueprintSummary.length > 0 && (
         <div className="glass-card p-6 animate-fade-in hover-float" style={{ animationDelay: '1300ms' }}>
-          <SectionHeader>Active Assessments</SectionHeader>
+          <SectionHeader>{td('sections.activeAssessments')}</SectionHeader>
           <div className="space-y-3">
             {blueprintSummary.map((bp) => (
               <div key={bp.status} className="flex items-center justify-between py-2 border-b border-[var(--divider)] last:border-0">
@@ -1261,7 +1311,7 @@ export default function Dashboard() {
             ))}
             <div className="pt-2 border-t border-[var(--divider)]">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-[var(--text-faint)]">Total Assessments</span>
+                <span className="text-sm text-[var(--text-faint)]">{td('assessments.total')}</span>
                 <span className="text-lg font-bold font-mono text-[#2DB4A5]">
                   {blueprintSummary.reduce((a, b) => a + b.count, 0)}
                 </span>
@@ -1273,7 +1323,7 @@ export default function Dashboard() {
 
       {/* ── System Health Grid (real data from /pipeline-status) ── */}
       <div className="animate-fade-in" style={{ animationDelay: '1500ms' }}>
-        <SectionHeader>System Health</SectionHeader>
+        <SectionHeader>{td('sections.systemHealth')}</SectionHeader>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {(pipelineStatus?.health || systemHealthItems).map((sys) => {
             const accentColor =
@@ -1311,7 +1361,7 @@ export default function Dashboard() {
       {/* ── Dimension Heatmap ── */}
       {dimensionHeatmap && dimensionHeatmap.length > 0 && (
         <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '1600ms' }}>
-          <SectionHeader>Dimension Heatmap</SectionHeader>
+          <SectionHeader>{td('sections.dimensionHeatmap')}</SectionHeader>
           {[...new Set(dimensionHeatmap.map(d => d.domain))].map((domain) => (
             <div key={domain} className="mb-5 last:mb-0">
               <p className="text-xs text-[var(--text-muted)] mb-2">{domain}</p>
@@ -1337,7 +1387,7 @@ export default function Dashboard() {
       {/* ── Assessment Completion Funnel ── */}
       {funnelData && (
         <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '1700ms' }}>
-          <SectionHeader>Assessment Completion Funnel</SectionHeader>
+          <SectionHeader>{td('sections.completionFunnel')}</SectionHeader>
           <div className="space-y-3">
             {funnelData.map((step, i) => (
               <div key={step.stage} className="flex items-center gap-4">

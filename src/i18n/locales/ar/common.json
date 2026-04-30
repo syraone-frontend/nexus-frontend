@@ -1,1 +1,21 @@
-{}
+{
+  "timeAgo": {
+    "justNow": "الآن",
+    "minutes_zero": "أقل من دقيقة",
+    "minutes_one": "منذ دقيقة",
+    "minutes_two": "منذ دقيقتين",
+    "minutes_few": "منذ {{count}} دقائق",
+    "minutes_many": "منذ {{count}} دقيقة",
+    "minutes_other": "منذ {{count}} دقيقة",
+    "hours_one": "منذ ساعة",
+    "hours_two": "منذ ساعتين",
+    "hours_few": "منذ {{count}} ساعات",
+    "hours_many": "منذ {{count}} ساعة",
+    "hours_other": "منذ {{count}} ساعة",
+    "days_one": "منذ يوم",
+    "days_two": "منذ يومين",
+    "days_few": "منذ {{count}} أيام",
+    "days_many": "منذ {{count}} يومًا",
+    "days_other": "منذ {{count}} يومًا"
+  }
+}

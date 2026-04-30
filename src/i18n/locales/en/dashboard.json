@@ -1,1 +1,158 @@
-{}
+{
+  "hero": {
+    "eyebrow": "Command Center",
+    "welcome": "Welcome back, <span>{{name}}</span>",
+    "subtitle": "Nexus Assessment Platform — Neural Intelligence Dashboard"
+  },
+  "system": {
+    "operational": "All Systems Operational",
+    "issue": "System Issue Detected",
+    "checking": "Checking..."
+  },
+  "loading": "Loading dashboard data...",
+  "stats": {
+    "totalSessions": "Total Sessions",
+    "itemBank": "Item Bank",
+    "qcFlags": "QC Flags",
+    "completionRate": "Completion Rate",
+    "subtitle": {
+      "statusesTracked": "{{count}} statuses",
+      "loading": "Loading...",
+      "bankActive": "{{name}} active",
+      "noBanks": "No banks yet",
+      "typesTracked": "{{count}} types tracked",
+      "acrossSessions": "Across all sessions"
+    }
+  },
+  "sections": {
+    "reportIntelligence": "Report Intelligence",
+    "userCohort": "User Cohort & Growth",
+    "qualitySignals": "Quality Signals",
+    "sessionActivity": "Session Activity",
+    "domainPerformance": "Domain Performance",
+    "confidenceDistribution": "Confidence Distribution",
+    "qcHealth": "QC Health",
+    "quickActions": "Quick Actions",
+    "recentActivity": "Recent Activity",
+    "scoringPipeline": "Scoring Pipeline",
+    "itemMethodDistribution": "Item Method Distribution",
+    "bankGovernanceState": "Bank Governance State",
+    "activeAssessments": "Active Assessments",
+    "systemHealth": "System Health",
+    "dimensionHeatmap": "Dimension Heatmap",
+    "completionFunnel": "Assessment Completion Funnel"
+  },
+  "reports": {
+    "totalReports": "Total Reports",
+    "avgComposite": "Avg Composite",
+    "autoReleaseRate": "Auto-Release Rate",
+    "awaitingReview": "Awaiting Review",
+    "trend": {
+      "last7d": "+{{count}} last 7d",
+      "acrossDimensions": "across all dimensions",
+      "autoReleased": "{{count}} auto-released",
+      "heldForReview": "held for review"
+    },
+    "validityDistribution": "Validity Distribution",
+    "releaseDecision": "Release Decision",
+    "release": {
+      "autoRelease": "Auto Release",
+      "autoReleaseWithCaution": "Auto (with caution)",
+      "pendingReview": "Pending Review",
+      "hold": "Hold"
+    }
+  },
+  "users": {
+    "totalUsers": "Total Users",
+    "new7d": "New (7d)",
+    "new30d": "New (30d)",
+    "candidateShare": "Candidate Share",
+    "trend": {
+      "roles": "{{count}} roles",
+      "pastWeek": "past week",
+      "pastMonth": "past month",
+      "ofTotal": "of total users"
+    },
+    "distributionByRole": "Distribution by Role"
+  },
+  "quality": {
+    "missingValueFlags": "Missing-Value Flags",
+    "responseQualityLevel": "Response Quality Level",
+    "avgStandardError": "Avg Standard Error",
+    "acrossDimensionScores": "across {{count}} dimension scores",
+    "precision": {
+      "high": "● HIGH PRECISION",
+      "moderate": "● MODERATE PRECISION",
+      "limited": "● LIMITED PRECISION"
+    },
+    "noSignal": "No signal"
+  },
+  "empty": {
+    "noData": "No data",
+    "noSessionData": "No session data available",
+    "noScoredSessions": "No scored sessions yet",
+    "noConfidenceData": "No confidence data available",
+    "noQcFlags": "No QC flags recorded",
+    "noRecentActivity": "No recent activity"
+  },
+  "actions": {
+    "uploadItemBank": {
+      "label": "Upload Item Bank",
+      "desc": "Import CSV assessment items"
+    },
+    "createForm": {
+      "label": "Create Form",
+      "desc": "Assemble assessment form"
+    },
+    "viewReports": {
+      "label": "View Reports",
+      "desc": "Access generated reports"
+    },
+    "scoring": {
+      "label": "Scoring",
+      "desc": "Score assessment sessions"
+    }
+  },
+  "session": {
+    "format": "Session #{{id}} — {{status}}"
+  },
+  "pipeline": {
+    "stage": {
+      "response": "Response",
+      "itemScoring": "Item Scoring",
+      "aggregation": "Aggregation",
+      "standardization": "Standardization",
+      "qc": "QC",
+      "governance": "Governance",
+      "domain6": "Domain 6",
+      "roleFit": "Role-Fit",
+      "reporting": "Reporting",
+      "scoringComplete": "Scoring Complete"
+    },
+    "completeProgress": "{{completed}}/{{total}} COMPLETE",
+    "loadingShort": "LOADING",
+    "last24h": "Last 24h: <strong>{{count}}</strong> runs",
+    "errorRate": "Error rate: <strong>{{rate}}%</strong>"
+  },
+  "funnel": {
+    "created": "Created",
+    "started": "Started",
+    "completed": "Completed",
+    "scored": "Scored"
+  },
+  "assessments": {
+    "total": "Total Assessments"
+  },
+  "health": {
+    "apiServer": "API Server",
+    "connected": "Connected",
+    "error": "Error",
+    "checking": "Checking...",
+    "auditSystem": "Audit System",
+    "active": "Active",
+    "sev1Protected": "SEV-1 Protected",
+    "governance": "Governance",
+    "v1Active": "V1 Active",
+    "apiVersion": "API Version"
+  }
+}

@@ -1,1 +1,158 @@
-{}
+{
+  "hero": {
+    "eyebrow": "مركز التحكم",
+    "welcome": "مرحبًا بعودتك، <span>{{name}}</span>",
+    "subtitle": "منصة Nexus للتقييم — لوحة الذكاء العصبي"
+  },
+  "system": {
+    "operational": "جميع الأنظمة تعمل بكفاءة",
+    "issue": "تم اكتشاف مشكلة في النظام",
+    "checking": "جارٍ الفحص..."
+  },
+  "loading": "جارٍ تحميل بيانات اللوحة...",
+  "stats": {
+    "totalSessions": "إجمالي الجلسات",
+    "itemBank": "بنك الأسئلة",
+    "qcFlags": "علامات الجودة",
+    "completionRate": "معدل الإكمال",
+    "subtitle": {
+      "statusesTracked": "{{count}} حالة",
+      "loading": "جارٍ التحميل...",
+      "bankActive": "{{name}} نشط",
+      "noBanks": "لا توجد بنوك بعد",
+      "typesTracked": "{{count}} نوع متتبَّع",
+      "acrossSessions": "عبر جميع الجلسات"
+    }
+  },
+  "sections": {
+    "reportIntelligence": "ذكاء التقارير",
+    "userCohort": "المستخدمون والنمو",
+    "qualitySignals": "إشارات الجودة",
+    "sessionActivity": "نشاط الجلسات",
+    "domainPerformance": "أداء المجالات",
+    "confidenceDistribution": "توزيع الثقة",
+    "qcHealth": "صحة ضبط الجودة",
+    "quickActions": "إجراءات سريعة",
+    "recentActivity": "النشاط الأخير",
+    "scoringPipeline": "خط أنابيب التقييم",
+    "itemMethodDistribution": "توزيع طرق الأسئلة",
+    "bankGovernanceState": "حالة حوكمة البنك",
+    "activeAssessments": "التقييمات النشطة",
+    "systemHealth": "صحة النظام",
+    "dimensionHeatmap": "خريطة حرارية للأبعاد",
+    "completionFunnel": "قمع إكمال التقييم"
+  },
+  "reports": {
+    "totalReports": "إجمالي التقارير",
+    "avgComposite": "متوسط الدرجة المركّبة",
+    "autoReleaseRate": "معدل الإصدار التلقائي",
+    "awaitingReview": "بانتظار المراجعة",
+    "trend": {
+      "last7d": "+{{count}} في آخر ٧ أيام",
+      "acrossDimensions": "عبر جميع الأبعاد",
+      "autoReleased": "{{count}} تم إصدارها تلقائيًا",
+      "heldForReview": "محتجزة للمراجعة"
+    },
+    "validityDistribution": "توزيع الصلاحية",
+    "releaseDecision": "قرار الإصدار",
+    "release": {
+      "autoRelease": "إصدار تلقائي",
+      "autoReleaseWithCaution": "تلقائي (مع تحفظ)",
+      "pendingReview": "قيد المراجعة",
+      "hold": "تعليق"
+    }
+  },
+  "users": {
+    "totalUsers": "إجمالي المستخدمين",
+    "new7d": "الجدد (٧ أيام)",
+    "new30d": "الجدد (٣٠ يومًا)",
+    "candidateShare": "نسبة المرشحين",
+    "trend": {
+      "roles": "{{count}} دور",
+      "pastWeek": "الأسبوع الماضي",
+      "pastMonth": "الشهر الماضي",
+      "ofTotal": "من إجمالي المستخدمين"
+    },
+    "distributionByRole": "التوزيع حسب الدور"
+  },
+  "quality": {
+    "missingValueFlags": "علامات القيم المفقودة",
+    "responseQualityLevel": "مستوى جودة الاستجابة",
+    "avgStandardError": "متوسط الخطأ المعياري",
+    "acrossDimensionScores": "عبر {{count}} درجة للأبعاد",
+    "precision": {
+      "high": "● دقة عالية",
+      "moderate": "● دقة متوسطة",
+      "limited": "● دقة محدودة"
+    },
+    "noSignal": "لا توجد إشارة"
+  },
+  "empty": {
+    "noData": "لا توجد بيانات",
+    "noSessionData": "لا توجد بيانات جلسات متاحة",
+    "noScoredSessions": "لا توجد جلسات مصنّفة بعد",
+    "noConfidenceData": "لا توجد بيانات ثقة متاحة",
+    "noQcFlags": "لا توجد علامات جودة مسجَّلة",
+    "noRecentActivity": "لا يوجد نشاط حديث"
+  },
+  "actions": {
+    "uploadItemBank": {
+      "label": "رفع بنك الأسئلة",
+      "desc": "استيراد أسئلة التقييم بصيغة CSV"
+    },
+    "createForm": {
+      "label": "إنشاء نموذج",
+      "desc": "تجميع نموذج تقييم"
+    },
+    "viewReports": {
+      "label": "عرض التقارير",
+      "desc": "الوصول إلى التقارير المُنشأة"
+    },
+    "scoring": {
+      "label": "التقييم",
+      "desc": "تقييم جلسات الاختبار"
+    }
+  },
+  "session": {
+    "format": "الجلسة رقم {{id}} — {{status}}"
+  },
+  "pipeline": {
+    "stage": {
+      "response": "الاستجابة",
+      "itemScoring": "تقييم الأسئلة",
+      "aggregation": "التجميع",
+      "standardization": "التوحيد",
+      "qc": "ضبط الجودة",
+      "governance": "الحوكمة",
+      "domain6": "المجال السادس",
+      "roleFit": "ملاءمة الدور",
+      "reporting": "التقارير",
+      "scoringComplete": "اكتمل التقييم"
+    },
+    "completeProgress": "{{completed}}/{{total}} مكتمل",
+    "loadingShort": "جارٍ التحميل",
+    "last24h": "آخر ٢٤ ساعة: <strong>{{count}}</strong> تشغيل",
+    "errorRate": "معدل الأخطاء: <strong>{{rate}}%</strong>"
+  },
+  "funnel": {
+    "created": "تم الإنشاء",
+    "started": "تم البدء",
+    "completed": "اكتمل",
+    "scored": "تم التقييم"
+  },
+  "assessments": {
+    "total": "إجمالي التقييمات"
+  },
+  "health": {
+    "apiServer": "خادم API",
+    "connected": "متصل",
+    "error": "خطأ",
+    "checking": "جارٍ الفحص...",
+    "auditSystem": "نظام التدقيق",
+    "active": "نشط",
+    "sev1Protected": "محمي SEV-1",
+    "governance": "الحوكمة",
+    "v1Active": "الإصدار الأول نشط",
+    "apiVersion": "إصدار API"
+  }
+}
