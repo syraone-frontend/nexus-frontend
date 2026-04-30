@@ -1,1 +1,260 @@
-{}
+{
+  "domain": {
+    "d1": "Character & Work Style",
+    "d2": "Thinking & Problem Solving",
+    "d3": "Drivers & Motivation",
+    "d4": "Emotional Intelligence",
+    "d5": "Workplace Effectiveness"
+  },
+  "domainGroup": {
+    "d1": "D1 — Character & Work Style",
+    "d2": "D2 — Thinking & Problem Solving",
+    "d3": "D3 — Drivers & Motivation",
+    "d4": "D4 — Emotional Intelligence",
+    "d5": "D5 — Workplace Effectiveness",
+    "d6": "D6 — Contextual Alignment & Decision Influence"
+  },
+  "dimension": {
+    "name": {
+      "d1Ce": "Conscientious Execution",
+      "d1Eo": "Emotional Openness",
+      "d1Es": "Emotional Steadiness",
+      "d1In": "Integrity",
+      "d1Io": "Interpersonal Orientation",
+      "d1Sa": "Social Assertiveness",
+      "d2Ar": "Abstract Reasoning",
+      "d2Dc": "Decision Calibration",
+      "d2La": "Learning Agility",
+      "d2Nr": "Numerical Reasoning",
+      "d2Sst": "Systems Thinking",
+      "d2Vr": "Verbal Reasoning",
+      "d3Ad": "Achievement Drive",
+      "d3Af": "Affiliation Drive",
+      "d3Aud": "Autonomy Drive",
+      "d3Id": "Influence Drive",
+      "d3Ld": "Leadership Drive",
+      "d3Pu": "Purpose Drive",
+      "d3Ro": "Recognition Orientation",
+      "d3Sd": "Security Drive",
+      "d4Rc": "Resilience & Coping",
+      "d4Rm": "Relationship Management",
+      "d4Sa": "Self-Awareness",
+      "d4So": "Social Orientation",
+      "d4Sr": "Self-Regulation",
+      "d4Tc": "Trust & Care",
+      "d5Ad": "Adaptability",
+      "d5Cc": "Customer Care",
+      "d5Ci": "Cross-functional Influence",
+      "d5Ed": "Execution Discipline",
+      "d5Jdq": "Judgment Quality",
+      "d5Le": "Learning Engagement",
+      "d5Tc": "Team Cohesion",
+      "d5Ws": "Workplace Safety"
+    },
+    "helpCenterName": {
+      "d1Ce": "Conscientious Execution",
+      "d1Eo": "Exploratory Openness",
+      "d1Es": "Emotional Steadiness",
+      "d1In": "Integrity Orientation",
+      "d1Io": "Interpersonal Orientation",
+      "d1Sa": "Social Assertiveness",
+      "d2Ar": "Abstract Reasoning",
+      "d2Dc": "Decision Complexity",
+      "d2La": "Learning Agility",
+      "d2Nr": "Numerical Reasoning",
+      "d2Sst": "Strategic Systems Thinking",
+      "d2Vr": "Verbal Reasoning",
+      "d3Ad": "Achievement Drive",
+      "d3Af": "Affiliation Drive",
+      "d3Aud": "Autonomy Drive",
+      "d3Id": "Influence Drive",
+      "d3Ld": "Learning Drive",
+      "d3Pu": "Purpose Drive",
+      "d3Ro": "Reward Orientation",
+      "d3Sd": "Security Drive",
+      "d4Rc": "Resilience Capacity",
+      "d4Rm": "Relationship Management",
+      "d4Sa": "Self-Awareness",
+      "d4So": "Social Awareness",
+      "d4Sr": "Self-Regulation",
+      "d4Tc": "Team Collaboration Style",
+      "d5Ad": "Adaptability",
+      "d5Cc": "Culture Contribution",
+      "d5Ci": "Communication & Influence",
+      "d5Ed": "Execution Discipline",
+      "d5Jdq": "Judgment & Decision Quality",
+      "d5Le": "Leadership Expression",
+      "d5Tc": "Team Contribution",
+      "d5Ws": "Work Style",
+      "d6Cai": "Contextual Alignment Index (CAI)",
+      "d6Dii": "Decision Influence Index (DII)",
+      "d6Afi": "Ambiguity Fit Index (AFI)",
+      "d6Ecfi": "Execution-Context Fit Index (ECFI)",
+      "d6Sii": "Stakeholder-Influence Index (SII)",
+      "d6Ddi": "Decision Discipline Index (DDI)",
+      "d6Pdri": "Pressure Distortion Risk Index (PDRI)",
+      "d6Ecsi": "Ethical Constraint Stability Index (ECSI)"
+    },
+    "definition": {
+      "d1Ce": "Thorough follow-through on tasks and commitments. Predicts reliability under steady workload and rule-following in structured environments.",
+      "d1Eo": "Curiosity toward new ideas, methods, and perspectives. Predicts adaptability and willingness to challenge inherited practice.",
+      "d1Es": "Consistency of emotional response under pressure. Predicts composure during ambiguity, escalations, and conflict.",
+      "d1In": "Adherence to ethical principles and honest conduct. Foundational signal for trust-critical roles.",
+      "d1Io": "Warmth and attentiveness to others in work relationships. Drives collaborative tone.",
+      "d1Sa": "Confidence expressing views and taking initiative interpersonally. Predicts visibility in group settings.",
+      "d2Ar": "Pattern recognition + logical problem-solving. Cornerstone cognitive measure.",
+      "d2Dc": "Handling multi-factor, ambiguous decisions where no clear right answer exists.",
+      "d2La": "Speed and effectiveness of acquiring new skills. Predicts ramp-up in unfamiliar territory.",
+      "d2Nr": "Comfort and skill with quantitative information.",
+      "d2Sst": "Seeing connections across complex, systemic situations. Predicts strategic-level contribution.",
+      "d2Vr": "Comprehension and nuanced use of language.",
+      "d3Ad": "Internal push toward goal attainment and excellence.",
+      "d3Af": "Need for close, supportive work relationships.",
+      "d3Aud": "Preference for independent control over one’s work.",
+      "d3Id": "Motivation to shape outcomes and affect others.",
+      "d3Ld": "Intrinsic motivation to acquire new knowledge.",
+      "d3Pu": "Sense of meaning and direction in professional work.",
+      "d3Ro": "Importance of external recognition and tangible rewards.",
+      "d3Sd": "Preference for stability and predictability.",
+      "d4Rc": "Recovery from setbacks and adverse events.",
+      "d4Rm": "Skill in navigating and sustaining work relationships.",
+      "d4Sa": "Accurate insight into one’s own emotions and patterns.",
+      "d4So": "Reading others’ emotions and interpersonal dynamics.",
+      "d4Sr": "Managing impulses and emotional responses deliberately.",
+      "d4Tc": "Effectiveness and comfort in collaborative work.",
+      "d5Ad": "Adjusting behaviour to changing situations and demands.",
+      "d5Cc": "Active shaping of team and organisational culture.",
+      "d5Ci": "Clarity of expression and ability to persuade others.",
+      "d5Ed": "Self-regulation and rigour under competing demands.",
+      "d5Jdq": "Soundness of choices under uncertainty and constraints.",
+      "d5Le": "Direction-setting and motivating others toward shared goals.",
+      "d5Tc": "Adding value to team outcomes beyond individual tasks.",
+      "d5Ws": "Characteristic approach to organising and executing work.",
+      "d6Cai": "Overall match between the person profile and the role context.",
+      "d6Dii": "How the profile is likely to shape decision behaviour in this context.",
+      "d6Afi": "Fit for uncertain, shifting, or weakly structured environments.",
+      "d6Ecfi": "Fit for structured delivery, compliance, and disciplined execution.",
+      "d6Sii": "Likely judgment pattern under social pressure and stakeholder complexity.",
+      "d6Ddi": "Expected consistency, evidence use, and control in decisions.",
+      "d6Pdri": "Risk that stress, urgency, or emotional load will distort judgment. Higher is worse.",
+      "d6Ecsi": "Likelihood of maintaining boundaries and integrity under pressure."
+    }
+  },
+  "method": {
+    "likert": "Rating Scale",
+    "contextualSelfReport": "Self-Report",
+    "cognitiveMultipleChoice": "Cognitive MCQ",
+    "forcedChoice": "Forced Choice",
+    "sjt": "Situational Judgment"
+  },
+  "governance": {
+    "production": "Production",
+    "pilot": "Pilot",
+    "research": "Research",
+    "draft": "Draft",
+    "retired": "Retired"
+  },
+  "blueprintStatus": {
+    "approved": "Approved",
+    "validated": "Validated",
+    "underReview": "Under Review",
+    "draft": "Draft",
+    "rejected": "Rejected"
+  },
+  "sessionStatus": {
+    "completed": "Completed",
+    "inProgress": "In Progress",
+    "notStarted": "Not Started",
+    "paused": "Paused",
+    "expired": "Expired",
+    "voided": "Voided"
+  },
+  "useCase": {
+    "developmental": "Development",
+    "hiringSupportValidatedBlueprint": "Hiring",
+    "selectionSupport": "Selection",
+    "coaching": "Coaching"
+  },
+  "confidence": {
+    "high": "HIGH",
+    "moderate": "MODERATE",
+    "low": "LOW",
+    "unacceptable": "UNACCEPTABLE"
+  },
+  "intakeCategory": {
+    "roleIdentity": "Role Identity",
+    "jobPurpose": "Job Purpose",
+    "keyDuties": "Key Duties",
+    "decisionScope": "Decision Scope",
+    "stakeholderEnvironment": "Stakeholder Environment",
+    "seniority": "Seniority",
+    "context": "Context",
+    "successIndicators": "Success Indicators",
+    "failureRisks": "Failure Risks",
+    "nonNegotiables": "Non-Negotiables"
+  },
+  "role": {
+    "name": {
+      "admin": "Admin",
+      "candidate": "Candidate",
+      "assessor": "Assessor",
+      "manager": "Manager",
+      "governance": "Governance",
+      "analytics": "Analytics"
+    },
+    "description": {
+      "admin": "Full platform access. Manages users, item banks, forms, scoring, reports, and governance.",
+      "candidate": "Takes assessments and views own reports.",
+      "assessor": "Administers sessions, reviews scores and QC flags.",
+      "manager": "Views reports and manages role blueprints for their team.",
+      "governance": "Reviews blueprints, governance rules, and QC policies.",
+      "analytics": "Access to analytics dashboards and aggregate data."
+    }
+  },
+  "scoringConcept": {
+    "standardizedScore": {
+      "title": "Standardized Score",
+      "body": "Every dimension is reported on a 0–100 scale, where 50 is the population midpoint. The scale is built so that scores in the same band are roughly comparable across dimensions, even though they were measured by different instruments under the hood."
+    },
+    "confidenceBand": {
+      "title": "Confidence Band",
+      "body": "How precisely we measured this dimension on this candidate. HIGH means the measurement is well-anchored by enough items; MODERATE / LOW means we have signal but less precision; UNACCEPTABLE means the measurement is not trustworthy and the dimension is suppressed."
+    },
+    "strongModerateDeveloping": {
+      "title": "Strong / Moderate / Developing",
+      "body": "A score ≥ 65 lands in the strong band, 40–64 in moderate, and < 40 in developing. These are reporting bands, not pass/fail gates."
+    },
+    "compositeScore": {
+      "title": "Composite Score",
+      "body": "The mean of all visible dimension scores. It is a quick summary of overall profile elevation, not a single competency."
+    },
+    "phiThetaStandardization": {
+      "title": "Φ(θ)·100 Standardization",
+      "body": "For dimensions scored via item-response theory, the latent ability θ is converted to a 0–100 scale using the standard normal CDF (Φ). This makes IRT and CTT scores live on the same axis."
+    },
+    "ggum": {
+      "title": "GGUM (Generalized Graded Unfolding Model)",
+      "body": "An ideal-point IRT model used for personality / preference dimensions where extreme responses on either side carry information. We use it because Likert items often violate the monotonic assumption that 2PL/3PL IRT requires."
+    },
+    "twoPlIrt": {
+      "title": "2PL IRT",
+      "body": "A two-parameter logistic IRT model (item difficulty + discrimination) used for cognitive items where each item has a clear right answer."
+    },
+    "blueprintQuality": {
+      "title": "Blueprint Quality (BQ)",
+      "body": "A score 0–1 measuring how well a role blueprint is constructed: evidence quality, content coverage, sample size, weighting consistency, and reviewer agreement. Selection-grade decisions require BQ above the gate threshold."
+    },
+    "roleFitScore": {
+      "title": "Role-Fit Score",
+      "body": "Weighted similarity between a candidate’s standardized dimension scores and a blueprint’s target profile. Reported alongside a confidence band and gate status."
+    },
+    "visibilityGate": {
+      "title": "Visibility Gate",
+      "body": "A dimension may be HIDDEN, VISIBLE_WITH_CAUTION, DOWNGRADED, or VISIBLE depending on its measurement quality and policy. Hidden dimensions are not displayed in any user-facing report."
+    },
+    "auditCircuitBreaker": {
+      "title": "Audit Circuit Breaker",
+      "body": "If the audit log fails to write, the API returns 503 across the board until /health is hit successfully — protecting against unobservable mutations."
+    }
+  }
+}
