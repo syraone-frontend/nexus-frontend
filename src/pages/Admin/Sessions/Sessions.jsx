@@ -114,7 +114,7 @@ export default function Sessions() {
     }
     setAssignResults(results);
     const okCount = results.filter(r => r.ok).length;
-    if (okCount > 0) setAssignSuccess(`Assigned to ${okCount} user(s)`);
+    if (okCount > 0) setAssignSuccess(t('sessions.assignPanel.successCount', { count: okCount }));
     setAssignEmail('');
     setSelectedEmails([]);
     setAssigning(false);
@@ -140,7 +140,7 @@ export default function Sessions() {
       const res = await api.get('/sessions/admin/all');
       setSessions(res.data);
     } catch (err) {
-      setError(err.response?.data?.detail || err.message || 'Failed to load sessions');
+      setError(err.response?.data?.detail || err.message || t('sessions.errors.loadFailed'));
     } finally {
       setLoading(false);
     }
@@ -150,9 +150,12 @@ export default function Sessions() {
     setScoreSuccess('');
     try {
       const res = await api.post(`/scoring/sessions/${sessionId}/score`);
-      setScoreSuccess(`Scoring triggered for session ${sessionId.slice(0, 8)}... — Run ID: ${(res.data?.id || res.data?.run_id || 'N/A').toString().slice(0, 8)}`);
+      setScoreSuccess(t('sessions.scoring.triggered', {
+        sessionId: sessionId.slice(0, 8),
+        runId: (res.data?.id || res.data?.run_id || 'N/A').toString().slice(0, 8),
+      }));
     } catch (err) {
-      setError(err.response?.data?.detail || 'Scoring failed');
+      setError(err.response?.data?.detail || t('sessions.errors.scoringFailed'));
     }
   }
 
@@ -172,7 +175,7 @@ export default function Sessions() {
     }
 
     if (!adminReport) {
-      throw new Error('Admin report is not available for this session yet.');
+      throw new Error(t('sessions.errors.adminReportNotAvailable'));
     }
 
     return adminReport;
@@ -198,7 +201,7 @@ export default function Sessions() {
       await ensureAdminReport(sessionId);
       navigate(`/reports/${sessionId}/admin`);
     } catch (err) {
-      setError(err.response?.data?.detail || err.message || 'Failed to open admin report');
+      setError(err.response?.data?.detail || err.message || t('sessions.errors.openAdminReportFailed'));
     } finally {
       setReportBusyKey('');
     }
@@ -212,7 +215,7 @@ export default function Sessions() {
       const adminReport = await ensureAdminReport(sessionId);
       await downloadReportPdf(adminReport.id);
     } catch (err) {
-      setError(err.response?.data?.detail || err.message || 'Failed to download admin report');
+      setError(err.response?.data?.detail || err.message || t('sessions.errors.downloadAdminReportFailed'));
     } finally {
       setReportBusyKey('');
     }
@@ -221,7 +224,6 @@ export default function Sessions() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        {/* TODO(i18n): The customized-form assign panel below is still hardcoded — page chrome (header, table, action buttons) is translated. */}
         <PageHeader title={t('sessions.title')} subtitle={t('sessions.subtitle', { count: sessions.length })} glowColor="violet" />
         <Button
           variant="outline"
@@ -236,30 +238,30 @@ export default function Sessions() {
 
       {(sessionFormId || assignDirectMode) && (
         <div className="p-5 rounded-lg bg-[var(--surface-raised)] border-2 border-cyan-400/60 shadow-[0_0_24px_rgba(34,211,238,0.15)] space-y-3">
-          <div className="text-base font-semibold text-cyan-300">Assign this assessment to users</div>
+          <div className="text-base font-semibold text-cyan-300">{t('sessions.assignPanel.heading')}</div>
           <div className="flex items-baseline justify-between gap-4">
             <div>
               <div className="text-xs uppercase tracking-wider text-cyan-300/80">
-                {assignDirectMode ? 'Assign default form from assessment' : 'Using customized form'}
+                {assignDirectMode ? t('sessions.assignPanel.directLabel') : t('sessions.assignPanel.customizedLabel')}
               </div>
               <div className="text-sm text-[var(--text-primary)] font-medium mt-1">
                 {assignDirectMode
-                  ? 'Default base form (no customization)'
-                  : (sessionFormMeta?.name || 'Customized session form')}
+                  ? t('sessions.assignPanel.defaultFormName')
+                  : (sessionFormMeta?.name || t('sessions.assignPanel.customizedFormName'))}
                 <span className="ml-2 font-mono text-xs text-[var(--text-faint)]">
                   {(sessionFormId || formId).slice(0, 8)}...
                 </span>
               </div>
               {assignDirectMode && blueprintId && (
                 <div className="text-xs text-[var(--text-muted)] mt-1">
-                  assessment {blueprintId.slice(0, 8)}...
+                  {t('sessions.assignPanel.assessmentRef', { id: blueprintId.slice(0, 8) })}
                 </div>
               )}
               {sessionFormMeta?.items && (
                 <div className="text-xs text-[var(--text-muted)] mt-1">
-                  {sessionFormMeta.items.length} items
-                  {sessionFormMeta.blueprint_id ? ` · assessment ${String(sessionFormMeta.blueprint_id).slice(0, 8)}...` : ''}
-                  {sessionFormMeta.locked_at ? ' · locked' : ''}
+                  {t('sessions.assignPanel.itemsCount', { count: sessionFormMeta.items.length })}
+                  {sessionFormMeta.blueprint_id ? ` · ${t('sessions.assignPanel.assessmentRef', { id: String(sessionFormMeta.blueprint_id).slice(0, 8) })}` : ''}
+                  {sessionFormMeta.locked_at ? t('sessions.assignPanel.lockedSuffix') : ''}
                 </div>
               )}
             </div>
@@ -268,13 +270,13 @@ export default function Sessions() {
               onClick={() => navigate('/admin/sessions', { replace: true })}
               className="text-xs text-[var(--text-faint)] hover:text-[var(--text-primary)] underline-offset-2 hover:underline"
             >
-              Cancel
+              {t('sessions.assignPanel.cancel')}
             </button>
           </div>
           <form onSubmit={handleAssignSessionForm} className="space-y-3">
             <div>
               <label className="block text-xs text-[var(--text-faint)] mb-1">
-                Select users ({selectedEmails.length} selected)
+                {t('sessions.assignPanel.selectUsersLabel', { count: selectedEmails.length })}
               </label>
               <input
                 type="text"
@@ -285,7 +287,7 @@ export default function Sessions() {
               />
               {userList === null ? null : userList.length === 0 ? (
                 <div className="text-xs text-[var(--text-faint)] px-3 py-2 rounded border border-[var(--divider)]">
-                  No candidate users found. Use the additional emails field below.
+                  {t('sessions.assignPanel.noCandidates')}
                 </div>
               ) : (
                 <div className="max-h-48 overflow-y-auto rounded border border-[var(--divider)] divide-y divide-[var(--divider)]">
@@ -316,7 +318,7 @@ export default function Sessions() {
 
             <div className="flex flex-wrap items-end gap-3">
               <div className="flex-1 min-w-[240px]">
-                <label className="block text-xs text-[var(--text-faint)] mb-1">Additional emails (comma/space separated)</label>
+                <label className="block text-xs text-[var(--text-faint)] mb-1">{t('sessions.assignPanel.additionalEmailsLabel')}</label>
                 <input
                   type="text"
                   value={assignEmail}
@@ -326,20 +328,20 @@ export default function Sessions() {
                 />
               </div>
               <div>
-                <label className="block text-xs text-[var(--text-faint)] mb-1">Use case</label>
+                <label className="block text-xs text-[var(--text-faint)] mb-1">{t('sessions.assignPanel.useCaseLabel')}</label>
                 <select
                   value={assignUseCase}
                   onChange={(e) => setAssignUseCase(e.target.value)}
                   className="px-3 py-2 rounded bg-[var(--surface-raised)] border border-[var(--divider-strong)] text-sm text-[var(--text-secondary)] outline-none"
                 >
-                  <option value="developmental">Developmental</option>
-                  <option value="hiring_support_validated_blueprint">Hiring Support</option>
-                  <option value="coaching">Coaching</option>
-                  <option value="succession_planning">Succession Planning</option>
-                  <option value="team_development">Team Development</option>
-                  <option value="self_reflection">Self Reflection</option>
-                  <option value="onboarding">Onboarding</option>
-                  <option value="promotion_readiness">Promotion Readiness</option>
+                  <option value="developmental">{t('sessions.assignPanel.useCase.developmental')}</option>
+                  <option value="hiring_support_validated_blueprint">{t('sessions.assignPanel.useCase.hiringSupport')}</option>
+                  <option value="coaching">{t('sessions.assignPanel.useCase.coaching')}</option>
+                  <option value="succession_planning">{t('sessions.assignPanel.useCase.successionPlanning')}</option>
+                  <option value="team_development">{t('sessions.assignPanel.useCase.teamDevelopment')}</option>
+                  <option value="self_reflection">{t('sessions.assignPanel.useCase.selfReflection')}</option>
+                  <option value="onboarding">{t('sessions.assignPanel.useCase.onboarding')}</option>
+                  <option value="promotion_readiness">{t('sessions.assignPanel.useCase.promotionReadiness')}</option>
                 </select>
               </div>
               <Button
@@ -347,7 +349,9 @@ export default function Sessions() {
                 disabled={assigning || (selectedEmails.length === 0 && !assignEmail.trim())}
                 className="bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/30"
               >
-                {assigning ? 'Assigning…' : `Assign to ${selectedEmails.length + assignEmail.split(/[,\s]+/).filter(Boolean).length} user(s)`}
+                {assigning
+                  ? t('sessions.assignPanel.submitting')
+                  : t('sessions.assignPanel.submit', { count: selectedEmails.length + assignEmail.split(/[,\s]+/).filter(Boolean).length })}
               </Button>
             </div>
 
@@ -359,9 +363,9 @@ export default function Sessions() {
                 className="mt-0.5"
               />
               <div>
-                <div className="text-sm text-[var(--text-primary)] font-medium">Cover all measured domains (D1–D5)</div>
+                <div className="text-sm text-[var(--text-primary)] font-medium">{t('sessions.assignPanel.forceAllDomainsLabel')}</div>
                 <div className="text-xs text-[var(--text-faint)] mt-0.5">
-                  Walk every measured domain even if the blueprint focused on a subset. Domain 6 (role fit) is derived afterwards. Uncheck for a focused walk.
+                  {t('sessions.assignPanel.forceAllDomainsHelp')}
                 </div>
               </div>
             </label>
@@ -376,7 +380,9 @@ export default function Sessions() {
             <div className="space-y-1 pt-1">
               {assignResults.map((r, i) => (
                 <div key={i} className={`text-xs px-2 py-1 rounded ${r.ok ? 'text-emerald-400 bg-emerald-400/5' : 'text-rose-400 bg-rose-400/5'}`}>
-                  {r.ok ? `✓ ${r.email} → session ${r.session_id.slice(0,8)}…` : `✗ ${r.email}: ${r.error}`}
+                  {r.ok
+                    ? t('sessions.assignPanel.resultOk', { email: r.email, sessionId: r.session_id.slice(0, 8) })
+                    : t('sessions.assignPanel.resultFail', { email: r.email, error: r.error })}
                 </div>
               ))}
             </div>

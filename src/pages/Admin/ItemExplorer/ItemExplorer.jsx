@@ -117,7 +117,6 @@ export default function ItemExplorer() {
 
   return (
     <div className="space-y-6">
-      {/* TODO(i18n): Filter labels, table headers, and item details remain in English. */}
       <PageHeader title={t('itemExplorer.title')} subtitle={t('itemExplorer.subtitle')} glowColor="cyan" />
 
       {/* Bank selector */}
@@ -126,11 +125,11 @@ export default function ItemExplorer() {
           <div className="flex flex-wrap gap-4 items-end">
             <div className="w-64">
               <label className="text-sm font-medium mb-1 block text-[var(--text-muted)]">
-                Item Bank
+                {t('itemExplorer.filters.itemBank')}
               </label>
               <Select value={selectedBank} onValueChange={setSelectedBank}>
                 <SelectTrigger className="bg-transparent border-[var(--divider)]">
-                  <SelectValue placeholder="Select a bank" />
+                  <SelectValue placeholder={t('itemExplorer.filters.selectBank')} />
                 </SelectTrigger>
                 <SelectContent>
                   {banks.map((bank) => (
@@ -143,10 +142,10 @@ export default function ItemExplorer() {
             </div>
 
             <div className="w-36">
-              <label className="text-sm font-medium mb-1 block text-[var(--text-muted)]">Domain</label>
+              <label className="text-sm font-medium mb-1 block text-[var(--text-muted)]">{t('itemExplorer.filters.domain')}</label>
               <Select value={domain} onValueChange={setDomain}>
                 <SelectTrigger className="bg-transparent border-[var(--divider)]">
-                  <SelectValue placeholder="All" />
+                  <SelectValue placeholder={t('itemExplorer.filters.all')} />
                 </SelectTrigger>
                 <SelectContent>
                   {DOMAINS.map((d) => (
@@ -160,16 +159,16 @@ export default function ItemExplorer() {
 
             <div className="w-36">
               <label className="text-sm font-medium mb-1 block text-[var(--text-muted)]">
-                Bank State
+                {t('itemExplorer.filters.bankState')}
               </label>
               <Select value={bankState} onValueChange={setBankState}>
                 <SelectTrigger className="bg-transparent border-[var(--divider)]">
-                  <SelectValue placeholder="All" />
+                  <SelectValue placeholder={t('itemExplorer.filters.all')} />
                 </SelectTrigger>
                 <SelectContent>
                   {BANK_STATES.map((s) => (
                     <SelectItem key={s} value={s}>
-                      {s}
+                      {t(`itemExplorer.bankState.${s}`, { defaultValue: s })}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -178,16 +177,16 @@ export default function ItemExplorer() {
 
             <div className="w-36">
               <label className="text-sm font-medium mb-1 block text-[var(--text-muted)]">
-                Use Status
+                {t('itemExplorer.filters.useStatus')}
               </label>
               <Select value={useStatus} onValueChange={setUseStatus}>
                 <SelectTrigger className="bg-transparent border-[var(--divider)]">
-                  <SelectValue placeholder="All" />
+                  <SelectValue placeholder={t('itemExplorer.filters.all')} />
                 </SelectTrigger>
                 <SelectContent>
                   {USE_STATUSES.map((s) => (
                     <SelectItem key={s} value={s}>
-                      {s}
+                      {t(`itemExplorer.useStatus.${s}`, { defaultValue: s })}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -195,7 +194,7 @@ export default function ItemExplorer() {
             </div>
 
             <Button variant="outline" size="sm" onClick={clearFilters} className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent">
-              Clear Filters
+              {t('itemExplorer.filters.clear')}
             </Button>
           </div>
         </CardContent>
@@ -205,8 +204,8 @@ export default function ItemExplorer() {
       {!selectedBank && (
         <EmptyState
           icon="\u25C7"
-          title="No bank selected"
-          description="Select an item bank above to explore items."
+          title={t('itemExplorer.empty.noBankTitle')}
+          description={t('itemExplorer.empty.noBankDescription')}
         />
       )}
 
@@ -215,30 +214,32 @@ export default function ItemExplorer() {
         <Card className="bg-transparent border-[var(--divider)]">
           <CardHeader>
             <CardTitle className="text-[var(--text-primary)]">
-              Items {items.length > 0 && `(${items.length} loaded)`}
+              {items.length > 0
+                ? t('itemExplorer.items.headingWithCount', { count: items.length })
+                : t('itemExplorer.items.heading')}
             </CardTitle>
           </CardHeader>
           <CardContent>
             {loading && items.length === 0 ? (
-              <LoadingSpinner text="Loading items..." />
+              <LoadingSpinner text={t('itemExplorer.items.loading')} />
             ) : items.length === 0 ? (
-              <EmptyState icon="\u2205" title="No items found" description="Try adjusting your filters." />
+              <EmptyState icon="\u2205" title={t('itemExplorer.empty.noItemsTitle')} description={t('itemExplorer.empty.noItemsDescription')} />
             ) : (
               <>
                 <div className="rounded-md border border-[var(--divider)]">
                   <Table>
                     <TableHeader>
                       <TableRow className="border-[var(--divider)] hover:bg-transparent">
-                        <TableHead className="w-32 text-[var(--text-muted)]">Code</TableHead>
-                        <TableHead className="w-16 text-[var(--text-muted)]">Domain</TableHead>
-                        <TableHead className="text-[var(--text-muted)]">Dimension</TableHead>
-                        <TableHead className="text-[var(--text-muted)]">Method</TableHead>
+                        <TableHead className="w-32 text-[var(--text-muted)]">{t('itemExplorer.table.code')}</TableHead>
+                        <TableHead className="w-16 text-[var(--text-muted)]">{t('itemExplorer.table.domain')}</TableHead>
+                        <TableHead className="text-[var(--text-muted)]">{t('itemExplorer.table.dimension')}</TableHead>
+                        <TableHead className="text-[var(--text-muted)]">{t('itemExplorer.table.method')}</TableHead>
                         <TableHead className="min-w-[200px] text-[var(--text-muted)]">
-                          Item Text
+                          {t('itemExplorer.table.itemText')}
                         </TableHead>
-                        <TableHead className="w-16 text-[var(--text-muted)]">Rev</TableHead>
-                        <TableHead className="w-28 text-[var(--text-muted)]">State</TableHead>
-                        <TableHead className="w-28 text-[var(--text-muted)]">Review</TableHead>
+                        <TableHead className="w-16 text-[var(--text-muted)]">{t('itemExplorer.table.rev')}</TableHead>
+                        <TableHead className="w-28 text-[var(--text-muted)]">{t('itemExplorer.table.state')}</TableHead>
+                        <TableHead className="w-28 text-[var(--text-muted)]">{t('itemExplorer.table.review')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -269,7 +270,7 @@ export default function ItemExplorer() {
                           </TableCell>
                           <TableCell>
                             <Badge variant={stateBadgeVariant(item.bank_state)}>
-                              {item.bank_state}
+                              {t(`itemExplorer.bankState.${item.bank_state}`, { defaultValue: item.bank_state })}
                             </Badge>
                           </TableCell>
                           <TableCell>
@@ -295,7 +296,7 @@ export default function ItemExplorer() {
                       disabled={loading}
                       className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent"
                     >
-                      {loading ? 'Loading...' : 'Load More'}
+                      {loading ? t('itemExplorer.items.loadingMore') : t('itemExplorer.items.loadMore')}
                     </Button>
                   </div>
                 )}

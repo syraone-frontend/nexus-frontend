@@ -387,24 +387,232 @@
       "status": "Status",
       "useCase": "Use Case",
       "sessionId": "Session ID"
+    },
+    "errors": {
+      "loadFailed": "Failed to load sessions",
+      "scoringFailed": "Scoring failed",
+      "openAdminReportFailed": "Failed to open admin report",
+      "downloadAdminReportFailed": "Failed to download admin report",
+      "adminReportNotAvailable": "Admin report is not available for this session yet."
+    },
+    "scoring": {
+      "triggered": "Scoring triggered for session {{sessionId}}... — Run ID: {{runId}}"
+    },
+    "assignPanel": {
+      "heading": "Assign this assessment to users",
+      "directLabel": "Assign default form from assessment",
+      "customizedLabel": "Using customized form",
+      "defaultFormName": "Default base form (no customization)",
+      "customizedFormName": "Customized session form",
+      "assessmentRef": "assessment {{id}}...",
+      "itemsCount": "{{count}} items",
+      "lockedSuffix": " · locked",
+      "cancel": "Cancel",
+      "selectUsersLabel": "Select users ({{count}} selected)",
+      "noCandidates": "No candidate users found. Use the additional emails field below.",
+      "additionalEmailsLabel": "Additional emails (comma/space separated)",
+      "useCaseLabel": "Use case",
+      "useCase": {
+        "developmental": "Developmental",
+        "hiringSupport": "Hiring Support",
+        "coaching": "Coaching",
+        "successionPlanning": "Succession Planning",
+        "teamDevelopment": "Team Development",
+        "selfReflection": "Self Reflection",
+        "onboarding": "Onboarding",
+        "promotionReadiness": "Promotion Readiness"
+      },
+      "submit": "Assign to {{count}} user(s)",
+      "submitting": "Assigning…",
+      "forceAllDomainsLabel": "Cover all measured domains (D1–D5)",
+      "forceAllDomainsHelp": "Walk every measured domain even if the blueprint focused on a subset. Domain 6 (role fit) is derived afterwards. Uncheck for a focused walk.",
+      "successCount": "Assigned to {{count}} user(s)",
+      "resultOk": "✓ {{email}} → session {{sessionId}}…",
+      "resultFail": "✗ {{email}}: {{error}}"
     }
   },
   "assessmentManagement": {
     "title": "Assessment Management",
-    "subtitle": "Configure, monitor, and govern role-fit blueprints and pipelines."
+    "subtitle": "Configure, monitor, and govern role-fit blueprints and pipelines.",
+    "administration": "Administration",
+    "loading": "Loading assessments...",
+    "stats": {
+      "total": "Total",
+      "completed": "Completed",
+      "inProgress": "In Progress",
+      "pending": "Pending"
+    },
+    "filters": {
+      "all": "All",
+      "completed": "Completed",
+      "inProgress": "In Progress",
+      "paused": "Paused",
+      "notStarted": "Not Started",
+      "searchPlaceholder": "Search by name, email, or session ID...",
+      "resultsCount": "{{count}} results"
+    },
+    "useCase": {
+      "developmental": "Developmental",
+      "hiringSupport": "Hiring Support"
+    },
+    "session": {
+      "unknownUser": "Unknown User",
+      "sessionId": "Session ID",
+      "items": "Items",
+      "condition": "Condition",
+      "moduleOrder": "Module Order {{condition}}",
+      "completed": "Completed"
+    },
+    "reports": {
+      "heading": "Reports",
+      "loading": "Loading reports...",
+      "noReportsCompleted": "No reports generated yet.",
+      "noReportsPending": "Assessment not yet completed — reports will be available after completion and scoring.",
+      "generate": "Generate Reports",
+      "generating": "Generating...",
+      "scoreAndGenerate": "Score & Generate Reports",
+      "scoring": "Scoring & Generating...",
+      "audienceReport": "{{audience}} Report",
+      "view": "View",
+      "pdfTrigger": "PDF",
+      "fullReport": "Full Report",
+      "perDomain": "Per Domain",
+      "noDomains": "No domains",
+      "loadingDomains": "Loading...",
+      "downloadFailed": "PDF download failed"
+    },
+    "noResults": "No assessments match your filters."
   },
   "itemBankUpload": {
     "title": "Item Bank Upload",
-    "subtitle": "Bulk-upload calibrated assessment items from a CSV bundle."
+    "subtitle": "Bulk-upload calibrated assessment items from a CSV bundle.",
+    "uploadCsv": "Upload CSV",
+    "fields": {
+      "bankNameLabel": "Bank Name",
+      "bankNamePlaceholder": "e.g., Nexus Master Bank v1.0",
+      "csvFileLabel": "CSV File"
+    },
+    "dropzone": {
+      "selectedFile": "Selected: {{name}} ({{size}} KB)",
+      "dropOrBrowse": "Drag & drop a CSV file here, or click to browse",
+      "csvOnly": "Only .csv files are accepted"
+    },
+    "actions": {
+      "upload": "Upload Bank",
+      "uploading": "Uploading..."
+    },
+    "errors": {
+      "uploadFailed": "Upload failed",
+      "errorLabel": "Error: {{message}}",
+      "errorsTitle": "Errors"
+    },
+    "result": {
+      "success": "Item bank uploaded successfully — {{count}} valid items imported.",
+      "totalItems": "Total Items",
+      "validItems": "Valid Items",
+      "rejected": "Rejected",
+      "difFlagged": "DIF Flagged",
+      "warningsTitle": "Warnings (DIF Items)"
+    }
   },
   "itemExplorer": {
     "title": "Item Explorer",
-    "subtitle": "Browse, search, and inspect individual assessment items."
+    "subtitle": "Browse, search, and inspect individual assessment items.",
+    "filters": {
+      "itemBank": "Item Bank",
+      "selectBank": "Select a bank",
+      "domain": "Domain",
+      "bankState": "Bank State",
+      "useStatus": "Use Status",
+      "all": "All",
+      "clear": "Clear Filters"
+    },
+    "bankState": {
+      "production": "Production",
+      "pilot": "Pilot",
+      "research": "Research"
+    },
+    "useStatus": {
+      "active": "Active",
+      "retired": "Retired",
+      "new": "New"
+    },
+    "empty": {
+      "noBankTitle": "No bank selected",
+      "noBankDescription": "Select an item bank above to explore items.",
+      "noItemsTitle": "No items found",
+      "noItemsDescription": "Try adjusting your filters."
+    },
+    "items": {
+      "heading": "Items",
+      "headingWithCount": "Items ({{count}} loaded)",
+      "loading": "Loading items...",
+      "loadMore": "Load More",
+      "loadingMore": "Loading..."
+    },
+    "table": {
+      "code": "Code",
+      "domain": "Domain",
+      "dimension": "Dimension",
+      "method": "Method",
+      "itemText": "Item Text",
+      "rev": "Rev",
+      "state": "State",
+      "review": "Review"
+    }
   },
   "blueprintList": {
     "title": "Blueprints",
     "subtitle": "Role specifications scored candidates are evaluated against.",
     "newBlueprint": "New Blueprint",
+    "filters": {
+      "statusLabel": "Status:",
+      "levelLabel": "Level:",
+      "all": "All",
+      "allLevels": "All levels",
+      "searchPlaceholder": "Search title or code…"
+    },
+    "status": {
+      "draft": "Draft",
+      "underReview": "Under Review",
+      "approved": "Approved",
+      "validated": "Validated",
+      "deprecated": "Deprecated",
+      "archived": "Archived"
+    },
+    "table": {
+      "roleTitle": "Role Title",
+      "code": "Code",
+      "jobFamily": "Job Family",
+      "level": "Level",
+      "version": "Version",
+      "status": "Status",
+      "bqScore": "BQ Score",
+      "validity": "Validity",
+      "revalidation": "Revalidation",
+      "dimensions": "Dimensions",
+      "actions": "Actions",
+      "loading": "Loading assessments...",
+      "emptyTitle": "No assessments yet",
+      "emptyDescription": "Click 'Create Assessment' to build one with the agent."
+    },
+    "bq": {
+      "weak": "Weak",
+      "adequate": "Adequate",
+      "strong": "Strong"
+    },
+    "revalidation": {
+      "overdueDays": "overdue {{days}}d",
+      "dueInDays": "due in {{days}}d"
+    },
+    "actions": {
+      "submit": "Submit",
+      "approve": "Approve",
+      "validate": "Validate",
+      "deprecate": "Deprecate",
+      "assign": "Assign",
+      "history": "History"
+    },
     "errors": {
       "loadFailed": "Failed to load assessments"
     },
@@ -418,7 +626,28 @@
   },
   "blueprintHistory": {
     "title": "Blueprint History",
-    "subtitle": "Version trail and revision history for this blueprint."
+    "subtitle": "Version trail and revision history for this blueprint.",
+    "loading": "Loading audit trail…",
+    "errorPrefix": "Error: {{message}}",
+    "notFound": "Assessment not found.",
+    "backToList": "← Back to assessments",
+    "headerSubtitle": "{{code}} · v{{version}} · current state: {{state}}",
+    "auditTrail": {
+      "heading": "Audit Trail",
+      "eventCount": "({{count}} events)",
+      "empty": "No audit rows recorded yet.",
+      "actorLabel": "Actor:",
+      "bqAtTransition": "BQ at transition:",
+      "initialState": "(initial)"
+    },
+    "state": {
+      "draft": "draft",
+      "underReview": "under review",
+      "approved": "approved",
+      "validated": "validated",
+      "deprecated": "deprecated",
+      "archived": "archived"
+    }
   },
   "customItemAuthor": {
     "validation": {

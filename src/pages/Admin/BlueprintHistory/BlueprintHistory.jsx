@@ -22,18 +22,30 @@ const STATE_COLORS = {
   archived:     'text-zinc-500',
 };
 
-function StateLabel({ state }) {
+const STATE_LABEL_KEYS = {
+  draft: 'draft',
+  under_review: 'underReview',
+  approved: 'approved',
+  validated: 'validated',
+  deprecated: 'deprecated',
+  archived: 'archived',
+};
+
+function StateLabel({ state, t }) {
   const color = STATE_COLORS[state] || 'text-zinc-400';
+  const key = STATE_LABEL_KEYS[state];
+  const label = state
+    ? (key ? t(`blueprintHistory.state.${key}`) : state.replace('_', ' '))
+    : t('blueprintHistory.auditTrail.initialState');
   return (
-    <span className={`font-semibold capitalize ${color}`}>
-      {state ? state.replace('_', ' ') : '(initial)'}
+    <span className={`font-semibold ${color}`}>
+      {label}
     </span>
   );
 }
 
 export default function BlueprintHistory() {
   const { t } = useTranslation('admin');
-  // TODO(i18n): Audit trail body strings, state labels, and back-link copy still hardcoded.
   const { id } = useParams();
   const [bp, setBp] = useState(null);
   const [audit, setAudit] = useState([]);
@@ -58,13 +70,13 @@ export default function BlueprintHistory() {
     load();
   }, [id]);
 
-  if (loading) return <LoadingSpinner text="Loading audit trail…" />;
+  if (loading) return <LoadingSpinner text={t('blueprintHistory.loading')} />;
 
   if (error) {
     return (
       <div className="p-6">
         <Card className="bg-rose-400/10 border-rose-400/20">
-          <CardContent className="py-4 text-sm text-rose-400">Error: {error}</CardContent>
+          <CardContent className="py-4 text-sm text-rose-400">{t('blueprintHistory.errorPrefix', { message: error })}</CardContent>
         </Card>
       </div>
     );
@@ -72,9 +84,14 @@ export default function BlueprintHistory() {
 
   if (!bp) {
     return (
-      <div className="p-6 text-[var(--text-muted)]">Assessment not found.</div>
+      <div className="p-6 text-[var(--text-muted)]">{t('blueprintHistory.notFound')}</div>
     );
   }
+
+  const stateKey = STATE_LABEL_KEYS[bp.approval_status];
+  const stateLabel = stateKey
+    ? t(`blueprintHistory.state.${stateKey}`)
+    : (bp.approval_status || '').replace('_', ' ');
 
   return (
     <div className="space-y-6">
@@ -83,14 +100,18 @@ export default function BlueprintHistory() {
         to="/admin/blueprints"
         className="inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
       >
-        ← Back to assessments
+        {t('blueprintHistory.backToList')}
       </Link>
 
       {/* Page header */}
       <div>
         <PageHeader
           title={bp.role_title}
-          subtitle={`${bp.blueprint_code} · v${bp.blueprint_version} · current state: ${(bp.approval_status || '').replace('_', ' ')}`}
+          subtitle={t('blueprintHistory.headerSubtitle', {
+            code: bp.blueprint_code,
+            version: bp.blueprint_version,
+            state: stateLabel,
+          })}
           glowColor="violet"
         />
       </div>
@@ -98,14 +119,14 @@ export default function BlueprintHistory() {
       {/* Audit trail */}
       <div>
         <h2 className="text-base font-semibold text-[var(--text-primary)] mb-3">
-          Audit Trail
-          <span className="ml-2 text-sm font-normal text-[var(--text-muted)]">({audit.length} events)</span>
+          {t('blueprintHistory.auditTrail.heading')}
+          <span className="ml-2 text-sm font-normal text-[var(--text-muted)]">{t('blueprintHistory.auditTrail.eventCount', { count: audit.length })}</span>
         </h2>
 
         {audit.length === 0 ? (
           <Card className="bg-transparent border-[var(--divider)]">
             <CardContent className="py-6 text-sm text-[var(--text-muted)] text-center">
-              No audit rows recorded yet.
+              {t('blueprintHistory.auditTrail.empty')}
             </CardContent>
           </Card>
         ) : (
@@ -118,9 +139,9 @@ export default function BlueprintHistory() {
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2 text-sm">
                         <span className="text-xs text-[var(--text-faint)] font-mono mr-1">#{audit.length - idx}</span>
-                        <StateLabel state={a.from_state} />
+                        <StateLabel state={a.from_state} t={t} />
                         <span className="text-[var(--text-faint)]">→</span>
-                        <StateLabel state={a.to_state} />
+                        <StateLabel state={a.to_state} t={t} />
                       </div>
                       <div className="text-xs text-[var(--text-faint)]">
                         {new Date(a.created_at).toLocaleString()}
@@ -130,11 +151,11 @@ export default function BlueprintHistory() {
                     {/* Meta row: actor + BQ */}
                     <div className="flex items-center gap-4 text-xs text-[var(--text-muted)] mb-2">
                       <span>
-                        Actor: <code className="font-mono text-[var(--text-primary)] bg-white/5 px-1 rounded">{a.actor_id}</code>
+                        {t('blueprintHistory.auditTrail.actorLabel')} <code className="font-mono text-[var(--text-primary)] bg-white/5 px-1 rounded">{a.actor_id}</code>
                       </span>
                       {a.bq_at_transition != null && (
                         <span>
-                          BQ at transition:{' '}
+                          {t('blueprintHistory.auditTrail.bqAtTransition')}{' '}
                           <strong className="text-[var(--text-primary)]">{a.bq_at_transition.toFixed(3)}</strong>
                         </span>
                       )}

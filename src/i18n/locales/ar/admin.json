@@ -395,24 +395,232 @@
       "status": "الحالة",
       "useCase": "حالة الاستخدام",
       "sessionId": "معرّف الجلسة"
+    },
+    "errors": {
+      "loadFailed": "فشل تحميل الجلسات",
+      "scoringFailed": "فشل التسجيل",
+      "openAdminReportFailed": "فشل فتح تقرير المشرف",
+      "downloadAdminReportFailed": "فشل تنزيل تقرير المشرف",
+      "adminReportNotAvailable": "تقرير المشرف غير متاح لهذه الجلسة بعد."
+    },
+    "scoring": {
+      "triggered": "تم بدء التسجيل للجلسة {{sessionId}}... — معرّف التشغيل: {{runId}}"
+    },
+    "assignPanel": {
+      "heading": "تعيين هذا التقييم لمستخدمين",
+      "directLabel": "تعيين النموذج الافتراضي من التقييم",
+      "customizedLabel": "استخدام نموذج مخصَّص",
+      "defaultFormName": "النموذج الأساسي الافتراضي (بدون تخصيص)",
+      "customizedFormName": "نموذج جلسة مخصَّص",
+      "assessmentRef": "تقييم {{id}}...",
+      "itemsCount": "{{count}} عنصر",
+      "lockedSuffix": " · مقفل",
+      "cancel": "إلغاء",
+      "selectUsersLabel": "اختر المستخدمين ({{count}} مختار)",
+      "noCandidates": "لا يوجد مرشحون. استخدم حقل البريد الإلكتروني الإضافي أدناه.",
+      "additionalEmailsLabel": "بريد إلكتروني إضافي (مفصول بفواصل أو مسافات)",
+      "useCaseLabel": "حالة الاستخدام",
+      "useCase": {
+        "developmental": "تطويرية",
+        "hiringSupport": "دعم التوظيف",
+        "coaching": "التدريب",
+        "successionPlanning": "تخطيط التعاقب",
+        "teamDevelopment": "تطوير الفريق",
+        "selfReflection": "التأمل الذاتي",
+        "onboarding": "التهيئة",
+        "promotionReadiness": "الاستعداد للترقية"
+      },
+      "submit": "تعيين إلى {{count}} مستخدم",
+      "submitting": "جارٍ التعيين…",
+      "forceAllDomainsLabel": "تغطية جميع المجالات المُقاسة (D1–D5)",
+      "forceAllDomainsHelp": "اعرض جميع المجالات المُقاسة حتى لو ركّز المخطط على جزء منها. المجال 6 (الملاءمة الوظيفية) يُشتقّ لاحقًا. أزل التحديد للحصول على مسار مركَّز.",
+      "successCount": "تم التعيين إلى {{count}} مستخدم",
+      "resultOk": "✓ {{email}} ← الجلسة {{sessionId}}…",
+      "resultFail": "✗ {{email}}: {{error}}"
     }
   },
   "assessmentManagement": {
     "title": "إدارة التقييم",
-    "subtitle": "تكوين ومراقبة وحوكمة مخططات الملاءمة الوظيفية وخطوط الإنتاج."
+    "subtitle": "تكوين ومراقبة وحوكمة مخططات الملاءمة الوظيفية وخطوط الإنتاج.",
+    "administration": "الإدارة",
+    "loading": "جارٍ تحميل التقييمات...",
+    "stats": {
+      "total": "الإجمالي",
+      "completed": "مكتملة",
+      "inProgress": "قيد التنفيذ",
+      "pending": "قيد الانتظار"
+    },
+    "filters": {
+      "all": "الكل",
+      "completed": "مكتملة",
+      "inProgress": "قيد التنفيذ",
+      "paused": "متوقفة مؤقتًا",
+      "notStarted": "لم تبدأ",
+      "searchPlaceholder": "ابحث بالاسم أو البريد الإلكتروني أو معرّف الجلسة...",
+      "resultsCount": "{{count}} نتيجة"
+    },
+    "useCase": {
+      "developmental": "تطويرية",
+      "hiringSupport": "دعم التوظيف"
+    },
+    "session": {
+      "unknownUser": "مستخدم غير معروف",
+      "sessionId": "معرّف الجلسة",
+      "items": "العناصر",
+      "condition": "الحالة",
+      "moduleOrder": "ترتيب الوحدات {{condition}}",
+      "completed": "تاريخ الإكمال"
+    },
+    "reports": {
+      "heading": "التقارير",
+      "loading": "جارٍ تحميل التقارير...",
+      "noReportsCompleted": "لم يتم إنشاء تقارير بعد.",
+      "noReportsPending": "التقييم لم يكتمل بعد — ستتوفر التقارير بعد الإكمال والتقييم.",
+      "generate": "إنشاء التقارير",
+      "generating": "جارٍ الإنشاء...",
+      "scoreAndGenerate": "تسجيل النقاط وإنشاء التقارير",
+      "scoring": "جارٍ التسجيل والإنشاء...",
+      "audienceReport": "تقرير {{audience}}",
+      "view": "عرض",
+      "pdfTrigger": "PDF",
+      "fullReport": "التقرير الكامل",
+      "perDomain": "حسب المجال",
+      "noDomains": "لا توجد مجالات",
+      "loadingDomains": "جارٍ التحميل...",
+      "downloadFailed": "فشل تنزيل ملف PDF"
+    },
+    "noResults": "لا توجد تقييمات تطابق التصفية."
   },
   "itemBankUpload": {
     "title": "رفع بنك الأسئلة",
-    "subtitle": "رفع جماعي لعناصر التقييم المعايرة من حزمة CSV."
+    "subtitle": "رفع جماعي لعناصر التقييم المعايرة من حزمة CSV.",
+    "uploadCsv": "رفع ملف CSV",
+    "fields": {
+      "bankNameLabel": "اسم البنك",
+      "bankNamePlaceholder": "مثال: بنك Nexus الرئيسي v1.0",
+      "csvFileLabel": "ملف CSV"
+    },
+    "dropzone": {
+      "selectedFile": "المختار: {{name}} ({{size}} كيلوبايت)",
+      "dropOrBrowse": "اسحب وأفلت ملف CSV هنا، أو انقر للتصفّح",
+      "csvOnly": "تُقبل ملفات .csv فقط"
+    },
+    "actions": {
+      "upload": "رفع البنك",
+      "uploading": "جارٍ الرفع..."
+    },
+    "errors": {
+      "uploadFailed": "فشل الرفع",
+      "errorLabel": "خطأ: {{message}}",
+      "errorsTitle": "أخطاء"
+    },
+    "result": {
+      "success": "تم رفع بنك الأسئلة بنجاح — تم استيراد {{count}} عنصرًا صالحًا.",
+      "totalItems": "إجمالي العناصر",
+      "validItems": "العناصر الصالحة",
+      "rejected": "المرفوضة",
+      "difFlagged": "موسومة بـ DIF",
+      "warningsTitle": "تحذيرات (عناصر DIF)"
+    }
   },
   "itemExplorer": {
     "title": "مستكشف العناصر",
-    "subtitle": "تصفح وبحث وفحص عناصر التقييم الفردية."
+    "subtitle": "تصفح وبحث وفحص عناصر التقييم الفردية.",
+    "filters": {
+      "itemBank": "بنك الأسئلة",
+      "selectBank": "اختر بنكًا",
+      "domain": "المجال",
+      "bankState": "حالة البنك",
+      "useStatus": "حالة الاستخدام",
+      "all": "الكل",
+      "clear": "مسح التصفية"
+    },
+    "bankState": {
+      "production": "إنتاج",
+      "pilot": "تجريبي",
+      "research": "بحث"
+    },
+    "useStatus": {
+      "active": "نشط",
+      "retired": "متقاعد",
+      "new": "جديد"
+    },
+    "empty": {
+      "noBankTitle": "لم يتم اختيار بنك",
+      "noBankDescription": "اختر بنك أسئلة من الأعلى لاستكشاف عناصره.",
+      "noItemsTitle": "لا توجد عناصر",
+      "noItemsDescription": "حاول تعديل التصفية."
+    },
+    "items": {
+      "heading": "العناصر",
+      "headingWithCount": "العناصر ({{count}} مُحمَّل)",
+      "loading": "جارٍ تحميل العناصر...",
+      "loadMore": "تحميل المزيد",
+      "loadingMore": "جارٍ التحميل..."
+    },
+    "table": {
+      "code": "الرمز",
+      "domain": "المجال",
+      "dimension": "البُعد",
+      "method": "الأسلوب",
+      "itemText": "نص العنصر",
+      "rev": "عكسي",
+      "state": "الحالة",
+      "review": "المراجعة"
+    }
   },
   "blueprintList": {
     "title": "المخططات",
     "subtitle": "مواصفات الأدوار التي يتم تقييم المرشحين على أساسها.",
     "newBlueprint": "مخطط جديد",
+    "filters": {
+      "statusLabel": "الحالة:",
+      "levelLabel": "المستوى:",
+      "all": "الكل",
+      "allLevels": "جميع المستويات",
+      "searchPlaceholder": "ابحث بالعنوان أو الرمز…"
+    },
+    "status": {
+      "draft": "مسوّدة",
+      "underReview": "قيد المراجعة",
+      "approved": "معتمد",
+      "validated": "مُحقَّق منه",
+      "deprecated": "متقادم",
+      "archived": "مؤرشف"
+    },
+    "table": {
+      "roleTitle": "المسمى الوظيفي",
+      "code": "الرمز",
+      "jobFamily": "عائلة الوظيفة",
+      "level": "المستوى",
+      "version": "الإصدار",
+      "status": "الحالة",
+      "bqScore": "درجة BQ",
+      "validity": "الصلاحية",
+      "revalidation": "إعادة التحقق",
+      "dimensions": "الأبعاد",
+      "actions": "الإجراءات",
+      "loading": "جارٍ تحميل التقييمات...",
+      "emptyTitle": "لا توجد تقييمات بعد",
+      "emptyDescription": "اضغط على \"إنشاء تقييم\" لبناء واحد عبر الوكيل."
+    },
+    "bq": {
+      "weak": "ضعيف",
+      "adequate": "كافٍ",
+      "strong": "قوي"
+    },
+    "revalidation": {
+      "overdueDays": "متأخر {{days}} يوم",
+      "dueInDays": "متبقٍ {{days}} يوم"
+    },
+    "actions": {
+      "submit": "إرسال",
+      "approve": "اعتماد",
+      "validate": "تحقق",
+      "deprecate": "إلغاء الصلاحية",
+      "assign": "تعيين",
+      "history": "السجل"
+    },
     "errors": {
       "loadFailed": "فشل تحميل التقييمات"
     },
@@ -426,7 +634,28 @@
   },
   "blueprintHistory": {
     "title": "سجل المخطط",
-    "subtitle": "سجل النسخ والمراجعات لهذا المخطط."
+    "subtitle": "سجل النسخ والمراجعات لهذا المخطط.",
+    "loading": "جارٍ تحميل سجل التدقيق…",
+    "errorPrefix": "خطأ: {{message}}",
+    "notFound": "التقييم غير موجود.",
+    "backToList": "← العودة إلى التقييمات",
+    "headerSubtitle": "{{code}} · v{{version}} · الحالة الحالية: {{state}}",
+    "auditTrail": {
+      "heading": "سجل التدقيق",
+      "eventCount": "({{count}} حدث)",
+      "empty": "لم تُسجَّل أي صفوف تدقيق بعد.",
+      "actorLabel": "المنفّذ:",
+      "bqAtTransition": "BQ عند الانتقال:",
+      "initialState": "(الحالة الأولية)"
+    },
+    "state": {
+      "draft": "مسوّدة",
+      "underReview": "قيد المراجعة",
+      "approved": "معتمد",
+      "validated": "مُحقَّق منه",
+      "deprecated": "متقادم",
+      "archived": "مؤرشف"
+    }
   },
   "customItemAuthor": {
     "validation": {

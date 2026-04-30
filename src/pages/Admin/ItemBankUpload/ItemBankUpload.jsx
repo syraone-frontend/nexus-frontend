@@ -35,7 +35,7 @@ export default function ItemBankUpload() {
       );
       setResult(data);
     } catch (err) {
-      setError(err.response?.data?.detail || 'Upload failed');
+      setError(err.response?.data?.detail || t('itemBankUpload.errors.uploadFailed'));
     } finally {
       setUploading(false);
     }
@@ -52,29 +52,28 @@ export default function ItemBankUpload() {
 
   return (
     <div className="space-y-6">
-      {/* TODO(i18n): Form fields, validation copy, and result panel still in English. */}
       <PageHeader title={t('itemBankUpload.title')} subtitle={t('itemBankUpload.subtitle')} glowColor="cyan" />
 
       <Card className="bg-transparent border-[var(--divider)]">
         <CardHeader>
-          <CardTitle className="text-[var(--text-primary)]">Upload CSV</CardTitle>
+          <CardTitle className="text-[var(--text-primary)]">{t('itemBankUpload.uploadCsv')}</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleUpload} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="bankName" className="text-[var(--text-muted)]">Bank Name</Label>
+              <Label htmlFor="bankName" className="text-[var(--text-muted)]">{t('itemBankUpload.fields.bankNameLabel')}</Label>
               <Input
                 id="bankName"
                 value={bankName}
                 onChange={(e) => setBankName(e.target.value)}
-                placeholder="e.g., Nexus Master Bank v1.0"
+                placeholder={t('itemBankUpload.fields.bankNamePlaceholder')}
                 required
                 className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
               />
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[var(--text-muted)]">CSV File</Label>
+              <Label className="text-[var(--text-muted)]">{t('itemBankUpload.fields.csvFileLabel')}</Label>
               <div
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -91,16 +90,15 @@ export default function ItemBankUpload() {
               >
                 {file ? (
                   <p className="text-sm text-[var(--text-secondary)]">
-                    Selected: <span className="font-medium text-cyan-400">{file.name}</span>{' '}
-                    ({(file.size / 1024).toFixed(1)} KB)
+                    {t('itemBankUpload.dropzone.selectedFile', { name: file.name, size: (file.size / 1024).toFixed(1) })}
                   </p>
                 ) : (
                   <div>
                     <p className="text-sm text-[var(--text-faint)]">
-                      Drag & drop a CSV file here, or click to browse
+                      {t('itemBankUpload.dropzone.dropOrBrowse')}
                     </p>
                     <p className="text-xs text-[var(--text-mute2)] mt-1">
-                      Only .csv files are accepted
+                      {t('itemBankUpload.dropzone.csvOnly')}
                     </p>
                   </div>
                 )}
@@ -115,7 +113,7 @@ export default function ItemBankUpload() {
             </div>
 
             <Button type="submit" disabled={uploading || !file || !bankName} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400">
-              {uploading ? 'Uploading...' : 'Upload Bank'}
+              {uploading ? t('itemBankUpload.actions.uploading') : t('itemBankUpload.actions.upload')}
             </Button>
           </form>
         </CardContent>
@@ -123,13 +121,13 @@ export default function ItemBankUpload() {
 
       {error && (
         <div className="p-3 rounded-lg bg-rose-400/10 border border-rose-400/20 text-sm text-rose-400">
-          Error: {typeof error === 'string' ? error : JSON.stringify(error)}
+          {t('itemBankUpload.errors.errorLabel', { message: typeof error === 'string' ? error : JSON.stringify(error) })}
         </div>
       )}
 
       {result && (
         <div className="p-3 rounded-lg bg-emerald-400/10 border border-emerald-400/20 text-sm text-emerald-400 animate-fade-in">
-          Item bank uploaded successfully — {result.valid_items} valid items imported.
+          {t('itemBankUpload.result.success', { count: result.valid_items })}
         </div>
       )}
 
@@ -137,13 +135,13 @@ export default function ItemBankUpload() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <Card className="bg-transparent border-[var(--divider)] hover:border-[var(--divider)] transition-all duration-200">
             <CardContent className="pt-6">
-              <p className="text-sm text-[var(--text-faint)]">Total Items</p>
+              <p className="text-sm text-[var(--text-faint)]">{t('itemBankUpload.result.totalItems')}</p>
               <p className="text-2xl font-bold text-[var(--text-primary)]">{result.total_items}</p>
             </CardContent>
           </Card>
           <Card className="bg-transparent border-[var(--divider)] hover:border-[var(--divider)] transition-all duration-200">
             <CardContent className="pt-6">
-              <p className="text-sm text-[var(--text-faint)]">Valid Items</p>
+              <p className="text-sm text-[var(--text-faint)]">{t('itemBankUpload.result.validItems')}</p>
               <p className="text-2xl font-bold text-emerald-400">
                 {result.valid_items}
               </p>
@@ -151,7 +149,7 @@ export default function ItemBankUpload() {
           </Card>
           <Card className="bg-transparent border-[var(--divider)] hover:border-[var(--divider)] transition-all duration-200">
             <CardContent className="pt-6">
-              <p className="text-sm text-[var(--text-faint)]">Rejected</p>
+              <p className="text-sm text-[var(--text-faint)]">{t('itemBankUpload.result.rejected')}</p>
               <p className="text-2xl font-bold text-rose-400">
                 {result.rejected_items}
               </p>
@@ -159,7 +157,7 @@ export default function ItemBankUpload() {
           </Card>
           <Card className="bg-transparent border-[var(--divider)] hover:border-[var(--divider)] transition-all duration-200">
             <CardContent className="pt-6">
-              <p className="text-sm text-[var(--text-faint)]">DIF Flagged</p>
+              <p className="text-sm text-[var(--text-faint)]">{t('itemBankUpload.result.difFlagged')}</p>
               <p className="text-2xl font-bold text-amber-400">
                 {result.dif_flagged_items}
               </p>
@@ -171,7 +169,7 @@ export default function ItemBankUpload() {
       {result?.errors?.length > 0 && (
         <Card className="bg-transparent border-[var(--divider)]">
           <CardHeader>
-            <CardTitle className="text-rose-400">Errors</CardTitle>
+            <CardTitle className="text-rose-400">{t('itemBankUpload.errors.errorsTitle')}</CardTitle>
           </CardHeader>
           <CardContent>
             <ul className="space-y-1 text-sm text-rose-400">
@@ -187,7 +185,7 @@ export default function ItemBankUpload() {
         <Card className="bg-transparent border-[var(--divider)]">
           <CardHeader>
             <CardTitle className="text-amber-400">
-              Warnings (DIF Items)
+              {t('itemBankUpload.result.warningsTitle')}
             </CardTitle>
           </CardHeader>
           <CardContent>

@@ -12,15 +12,7 @@ import LoadingSpinner from '@/components/common/LoadingSpinner';
 const GOLD = '#2DB4A5';
 const CARD_BG = 'var(--surface-base)';
 
-const DOMAIN_LABELS = {
-  D1: 'Character & Work Style',
-  D2: 'Thinking & Problem Solving',
-  D3: 'Drivers & Motivation',
-  D4: 'Emotional Intelligence',
-  D5: 'Workplace Effectiveness',
-};
-
-function PdfDropdown({ reportId, onDownload }) {
+function PdfDropdown({ reportId, onDownload, t }) {
   const [open, setOpen] = useState(false);
   const [domains, setDomains] = useState(null);
 
@@ -38,7 +30,7 @@ function PdfDropdown({ reportId, onDownload }) {
         className="text-xs border-[#2DB4A5]/20 hover:bg-[#2DB4A5]/10"
         style={{ color: GOLD }}
         onClick={() => setOpen(!open)}>
-        PDF ▾
+        {t('assessmentManagement.reports.pdfTrigger')} ▾
       </Button>
       {open && (
         <div
@@ -59,16 +51,16 @@ function PdfDropdown({ reportId, onDownload }) {
             }}
             onMouseOver={e => e.target.style.background = 'rgba(45,180,165,0.1)'}
             onMouseOut={e => e.target.style.background = 'none'}>
-            Full Report
+            {t('assessmentManagement.reports.fullReport')}
           </button>
           <div style={{ height: 1, background: 'var(--divider, rgba(255,255,255,0.08))', margin: '2px 0' }} />
           <div style={{ padding: '4px 14px 2px', fontSize: 9, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-faint, #555)' }}>
-            Per Domain
+            {t('assessmentManagement.reports.perDomain')}
           </div>
           {domains === null ? (
-            <div style={{ padding: '6px 14px', fontSize: 11, color: 'var(--text-faint, #555)' }}>Loading...</div>
+            <div style={{ padding: '6px 14px', fontSize: 11, color: 'var(--text-faint, #555)' }}>{t('assessmentManagement.reports.loadingDomains')}</div>
           ) : domains.length === 0 ? (
-            <div style={{ padding: '6px 14px', fontSize: 11, color: 'var(--text-faint, #555)' }}>No domains</div>
+            <div style={{ padding: '6px 14px', fontSize: 11, color: 'var(--text-faint, #555)' }}>{t('assessmentManagement.reports.noDomains')}</div>
           ) : domains.map(d => (
             <button key={d.id} onClick={() => { onDownload(reportId, d.id); setOpen(false); }}
               style={{
@@ -96,30 +88,37 @@ const STATUS_STYLES = {
   not_started: { bg: 'bg-slate-400/10', text: 'text-[var(--text-faint)]', border: 'border-slate-400/20', dot: 'bg-slate-400' },
 };
 
-function StatusPill({ status }) {
+// Map snake_case session.status -> camelCase glossary key.
+function statusKey(status) {
+  if (!status) return 'notStarted';
+  return status.replace(/_([a-z])/g, (_, ch) => ch.toUpperCase());
+}
+
+function StatusPill({ status, t }) {
   const s = STATUS_STYLES[status] || STATUS_STYLES.not_started;
+  const label = t(`glossary:sessionStatus.${statusKey(status)}`, { defaultValue: (status || '').replace('_', ' ') });
   return (
     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider border ${s.bg} ${s.text} ${s.border}`}>
       <span className={`w-1.5 h-1.5 rounded-full ${s.dot}`} />
-      {status?.replace('_', ' ')}
+      {label}
     </span>
   );
 }
 
-function timeAgo(dateStr) {
+function timeAgo(dateStr, tCommon) {
   if (!dateStr) return '';
   const diff = Date.now() - new Date(dateStr).getTime();
   const mins = Math.floor(diff / 60000);
-  if (mins < 1) return 'just now';
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1) return tCommon('timeAgo.justNow');
+  if (mins < 60) return tCommon('timeAgo.minutesAgo', { count: mins });
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
+  if (hrs < 24) return tCommon('timeAgo.hoursAgo', { count: hrs });
   const days = Math.floor(hrs / 24);
-  return `${days}d ago`;
+  return tCommon('timeAgo.daysAgo', { count: days });
 }
 
 export default function AssessmentManagement() {
-  const { t } = useTranslation('admin');
+  const { t } = useTranslation(['admin', 'common', 'glossary']);
   const navigate = useNavigate();
   const [sessions, setSessions] = useState([]);
   const [users, setUsers] = useState({});
@@ -215,7 +214,7 @@ export default function AssessmentManagement() {
       a.remove();
       window.URL.revokeObjectURL(url);
     } catch {
-      alert('PDF download failed');
+      alert(t('assessmentManagement.reports.downloadFailed'));
     }
   }
 
@@ -243,7 +242,7 @@ export default function AssessmentManagement() {
     pending: sessions.filter(s => s.status === 'not_started').length,
   };
 
-  if (loading) return <LoadingSpinner text="Loading assessments..." />;
+  if (loading) return <LoadingSpinner text={t('assessmentManagement.loading')} />;
 
   return (
     <div className="space-y-6 max-w-6xl">
@@ -251,8 +250,7 @@ export default function AssessmentManagement() {
       <div className="relative">
         <div className="absolute -top-20 -left-20 w-64 h-64 rounded-full blur-[100px] pointer-events-none" style={{ backgroundColor: `${GOLD}12` }} />
         <div className="relative">
-          <p className="text-xs uppercase tracking-[0.3em] mb-2" style={{ color: GOLD }}>Administration</p>
-          {/* TODO(i18n): Stats labels, filters, and inline actions in this page remain English. */}
+          <p className="text-xs uppercase tracking-[0.3em] mb-2" style={{ color: GOLD }}>{t('assessmentManagement.administration')}</p>
           <h1 className="text-3xl font-bold text-[var(--text-primary)] tracking-tight">{t('assessmentManagement.title')}</h1>
           <p className="text-sm text-[var(--text-faint)] mt-2">{t('assessmentManagement.subtitle')}</p>
         </div>
@@ -261,12 +259,12 @@ export default function AssessmentManagement() {
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
-          { label: 'Total', value: stats.total, color: GOLD },
-          { label: 'Completed', value: stats.completed, color: '#34d399' },
-          { label: 'In Progress', value: stats.in_progress, color: '#fbbf24' },
-          { label: 'Pending', value: stats.pending, color: '#94a3b8' },
+          { key: 'total', label: t('assessmentManagement.stats.total'), value: stats.total, color: GOLD },
+          { key: 'completed', label: t('assessmentManagement.stats.completed'), value: stats.completed, color: '#34d399' },
+          { key: 'inProgress', label: t('assessmentManagement.stats.inProgress'), value: stats.in_progress, color: '#fbbf24' },
+          { key: 'pending', label: t('assessmentManagement.stats.pending'), value: stats.pending, color: '#94a3b8' },
         ].map(stat => (
-          <div key={stat.label} className="rounded-lg p-4 border border-[var(--divider)]" style={{ backgroundColor: CARD_BG }}>
+          <div key={stat.key} className="rounded-lg p-4 border border-[var(--divider)]" style={{ backgroundColor: CARD_BG }}>
             <p className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">{stat.label}</p>
             <p className="text-2xl font-bold font-mono mt-1" style={{ color: stat.color }}>{stat.value}</p>
           </div>
@@ -276,24 +274,30 @@ export default function AssessmentManagement() {
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex rounded-lg border border-[var(--divider)] overflow-hidden">
-          {['all', 'completed', 'in_progress', 'paused', 'not_started'].map(f => (
-            <button key={f} onClick={() => setFilter(f)}
-              className={`px-3 py-1.5 text-xs font-medium capitalize transition-colors ${
-                filter === f ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)] hover:text-[var(--text-faint)]'
+          {[
+            { value: 'all', labelKey: 'all' },
+            { value: 'completed', labelKey: 'completed' },
+            { value: 'in_progress', labelKey: 'inProgress' },
+            { value: 'paused', labelKey: 'paused' },
+            { value: 'not_started', labelKey: 'notStarted' },
+          ].map(f => (
+            <button key={f.value} onClick={() => setFilter(f.value)}
+              className={`px-3 py-1.5 text-xs font-medium transition-colors ${
+                filter === f.value ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)] hover:text-[var(--text-faint)]'
               }`}
-              style={filter === f ? { backgroundColor: GOLD + '20', color: GOLD } : {}}>
-              {f.replace('_', ' ')}
+              style={filter === f.value ? { backgroundColor: GOLD + '20', color: GOLD } : {}}>
+              {t(`assessmentManagement.filters.${f.labelKey}`)}
             </button>
           ))}
         </div>
         <input
           type="text"
-          placeholder="Search by name, email, or session ID..."
+          placeholder={t('assessmentManagement.filters.searchPlaceholder')}
           value={search}
           onChange={e => setSearch(e.target.value)}
           className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-[var(--divider)] bg-[var(--surface-base)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#2DB4A5]/30 focus:outline-none"
         />
-        <span className="text-xs text-[var(--text-muted)]">{filtered.length} results</span>
+        <span className="text-xs text-[var(--text-muted)]">{t('assessmentManagement.filters.resultsCount', { count: filtered.length })}</span>
       </div>
 
       {/* Session List */}
@@ -324,7 +328,7 @@ export default function AssessmentManagement() {
                       {(user?.full_name || '?')[0].toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-[var(--text-primary)] truncate">{user?.full_name || 'Unknown User'}</p>
+                      <p className="text-sm font-medium text-[var(--text-primary)] truncate">{user?.full_name || t('assessmentManagement.session.unknownUser')}</p>
                       <p className="text-xs text-[var(--text-muted)] truncate">{user?.email || session.user_id.slice(0, 8)}</p>
                     </div>
                   </div>
@@ -332,7 +336,9 @@ export default function AssessmentManagement() {
 
                 {/* Use case */}
                 <span className="hidden md:inline-flex px-2 py-0.5 rounded text-[10px] font-medium border border-[var(--divider)] text-[var(--text-faint)]">
-                  {session.use_case === 'developmental' ? 'Developmental' : 'Hiring Support'}
+                  {session.use_case === 'developmental'
+                    ? t('assessmentManagement.useCase.developmental')
+                    : t('assessmentManagement.useCase.hiringSupport')}
                 </span>
 
                 {/* Progress */}
@@ -347,11 +353,11 @@ export default function AssessmentManagement() {
                 </div>
 
                 {/* Status */}
-                <StatusPill status={session.status} />
+                <StatusPill status={session.status} t={t} />
 
                 {/* Time */}
                 <span className="hidden lg:inline text-xs text-[var(--text-muted)] w-16 text-right">
-                  {timeAgo(session.last_activity || session.completed_at || session.started_at)}
+                  {timeAgo(session.last_activity || session.completed_at || session.started_at, (k, opts) => t(`common:${k}`, opts))}
                 </span>
               </button>
 
@@ -361,44 +367,44 @@ export default function AssessmentManagement() {
                   {/* Session details */}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
                     <div>
-                      <p className="text-[var(--text-muted)] uppercase tracking-wider mb-1">Session ID</p>
+                      <p className="text-[var(--text-muted)] uppercase tracking-wider mb-1">{t('assessmentManagement.session.sessionId')}</p>
                       <p className="font-mono text-[var(--text-faint)]">{session.id.slice(0, 12)}...</p>
                     </div>
                     <div>
-                      <p className="text-[var(--text-muted)] uppercase tracking-wider mb-1">Items</p>
+                      <p className="text-[var(--text-muted)] uppercase tracking-wider mb-1">{t('assessmentManagement.session.items')}</p>
                       <p className="text-[var(--text-primary)]">{session.answered_items} / {session.total_items}</p>
                     </div>
                     <div>
-                      <p className="text-[var(--text-muted)] uppercase tracking-wider mb-1">Condition</p>
-                      <p className="text-[var(--text-primary)]">Module Order {session.counterbalance_condition}</p>
+                      <p className="text-[var(--text-muted)] uppercase tracking-wider mb-1">{t('assessmentManagement.session.condition')}</p>
+                      <p className="text-[var(--text-primary)]">{t('assessmentManagement.session.moduleOrder', { condition: session.counterbalance_condition })}</p>
                     </div>
                     <div>
-                      <p className="text-[var(--text-muted)] uppercase tracking-wider mb-1">Completed</p>
+                      <p className="text-[var(--text-muted)] uppercase tracking-wider mb-1">{t('assessmentManagement.session.completed')}</p>
                       <p className="text-[var(--text-primary)]">{session.completed_at ? new Date(session.completed_at).toLocaleString() : '—'}</p>
                     </div>
                   </div>
 
                   {/* Reports section */}
                   <div>
-                    <p className="text-[10px] uppercase tracking-[0.2em] font-semibold mb-3" style={{ color: GOLD }}>Reports</p>
+                    <p className="text-[10px] uppercase tracking-[0.2em] font-semibold mb-3" style={{ color: GOLD }}>{t('assessmentManagement.reports.heading')}</p>
 
                     {isLoadingReports && (
-                      <p className="text-xs text-[var(--text-muted)] animate-pulse">Loading reports...</p>
+                      <p className="text-xs text-[var(--text-muted)] animate-pulse">{t('assessmentManagement.reports.loading')}</p>
                     )}
 
                     {!isLoadingReports && sessionReports.length === 0 && session.status === 'completed' && (
                       <div className="flex items-center gap-3">
-                        <p className="text-xs text-[var(--text-muted)]">No reports generated yet.</p>
+                        <p className="text-xs text-[var(--text-muted)]">{t('assessmentManagement.reports.noReportsCompleted')}</p>
                         <Button size="sm" onClick={() => handleGenerateReport(session.id)}
                           disabled={generatingReport === session.id}
                           className="text-xs" style={{ backgroundColor: GOLD, color: 'var(--surface-base)' }}>
-                          {generatingReport === session.id ? 'Generating...' : 'Generate Reports'}
+                          {generatingReport === session.id ? t('assessmentManagement.reports.generating') : t('assessmentManagement.reports.generate')}
                         </Button>
                       </div>
                     )}
 
                     {!isLoadingReports && sessionReports.length === 0 && session.status !== 'completed' && (
-                      <p className="text-xs text-[var(--text-muted)]">Assessment not yet completed — reports will be available after completion and scoring.</p>
+                      <p className="text-xs text-[var(--text-muted)]">{t('assessmentManagement.reports.noReportsPending')}</p>
                     )}
 
                     {sessionReports.length > 0 && (
@@ -412,7 +418,7 @@ export default function AssessmentManagement() {
                                 </svg>
                               </div>
                               <div>
-                                <p className="text-sm font-medium text-[var(--text-primary)] capitalize">{report.audience_type} Report</p>
+                                <p className="text-sm font-medium text-[var(--text-primary)] capitalize">{t('assessmentManagement.reports.audienceReport', { audience: report.audience_type })}</p>
                                 <p className="text-[10px] text-[var(--text-muted)]">
                                   {report.validity_state} · {report.generated_at ? new Date(report.generated_at).toLocaleString() : ''}
                                 </p>
@@ -422,9 +428,9 @@ export default function AssessmentManagement() {
                               <Button size="sm" variant="outline"
                                 className="text-xs border-[var(--divider)] text-[var(--text-faint)] hover:text-[var(--text-primary)]"
                                 onClick={() => navigate(`/reports/${session.id}/${report.audience_type}`)}>
-                                View
+                                {t('assessmentManagement.reports.view')}
                               </Button>
-                              <PdfDropdown reportId={report.id} onDownload={handleDownloadPdf} />
+                              <PdfDropdown reportId={report.id} onDownload={handleDownloadPdf} t={t} />
                             </div>
                           </div>
                         ))}
@@ -437,7 +443,7 @@ export default function AssessmentManagement() {
                         <Button size="sm" onClick={() => handleTriggerScoring(session.id)}
                           disabled={scoringSession === session.id}
                           className="text-xs" style={{ backgroundColor: GOLD, color: 'var(--surface-base)' }}>
-                          {scoringSession === session.id ? 'Scoring & Generating...' : 'Score & Generate Reports'}
+                          {scoringSession === session.id ? t('assessmentManagement.reports.scoring') : t('assessmentManagement.reports.scoreAndGenerate')}
                         </Button>
                       </div>
                     )}
@@ -450,7 +456,7 @@ export default function AssessmentManagement() {
 
         {filtered.length === 0 && (
           <div className="text-center py-12">
-            <p className="text-sm text-[var(--text-muted)]">No assessments match your filters.</p>
+            <p className="text-sm text-[var(--text-muted)]">{t('assessmentManagement.noResults')}</p>
           </div>
         )}
       </div>
