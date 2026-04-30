@@ -7,6 +7,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import api from '@/lib/http';
 
@@ -52,6 +53,7 @@ function AudienceCheckbox({ option, checked, onChange }) {
 // ── Candidate Reports View ──
 function CandidateReports() {
   const navigate = useNavigate();
+  const { t } = useTranslation('reports');
   const [sessions, setSessions] = useState([]);
   const [reports, setReports] = useState({});
   const [loading, setLoading] = useState(true);
@@ -81,20 +83,20 @@ function CandidateReports() {
     load();
   }, []);
 
-  if (loading) return <LoadingSpinner text="Loading your reports..." />;
+  if (loading) return <LoadingSpinner text={t('list.loading')} />;
 
   const sessionsWithReports = sessions.filter(s => reports[s.id]);
   const sessionsWaiting = sessions.filter(s => !reports[s.id]);
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Your Reports" subtitle="View your assessment results and development insights." />
+      <PageHeader title={t('list.heading')} subtitle={t('list.subtitle')} />
 
       {sessionsWithReports.length === 0 && sessionsWaiting.length === 0 && (
         <EmptyState
-          title="No reports yet"
-          description="Complete an assessment to receive your personalized report."
-          actionLabel="Go to Assessments"
+          title={t('list.empty.title')}
+          description={t('list.empty.description')}
+          actionLabel={t('list.empty.actionLabel')}
           onAction={() => navigate('/assessments')}
         />
       )}
@@ -109,8 +111,8 @@ function CandidateReports() {
                 </svg>
               </div>
               <div>
-                <p className="text-sm font-medium text-[var(--text-primary)]">{sessionsWaiting.length} assessment{sessionsWaiting.length > 1 ? 's' : ''} completed — report pending</p>
-                <p className="text-xs text-[var(--text-faint)]">Your report will be available once scoring is complete. Check back soon.</p>
+                <p className="text-sm font-medium text-[var(--text-primary)]">{t('list.pending.title', { count: sessionsWaiting.length })}</p>
+                <p className="text-xs text-[var(--text-faint)]">{t('list.pending.body')}</p>
               </div>
             </div>
           </CardContent>
@@ -133,9 +135,9 @@ function CandidateReports() {
                         </svg>
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-[var(--text-primary)]">Assessment Report</p>
+                        <p className="text-sm font-medium text-[var(--text-primary)]">{t('list.card.title')}</p>
                         <p className="text-xs text-[var(--text-faint)]">
-                          {session.use_case === 'developmental' ? 'Developmental Feedback' : 'Selection Support'}
+                          {session.use_case === 'developmental' ? t('list.card.useCase.developmental') : t('list.card.useCase.selection')}
                           {' · '}
                           {session.completed_at ? new Date(session.completed_at).toLocaleDateString() : ''}
                         </p>
@@ -144,7 +146,7 @@ function CandidateReports() {
                     <div className="flex items-center gap-3">
                       <ValidityBadge state={report.validity_state} />
                       <Button size="sm" className="bg-[#2DB4A5] text-white hover:bg-[#1A968A] font-semibold">
-                        View Report
+                        {t('list.card.viewReport')}
                       </Button>
                     </div>
                   </div>

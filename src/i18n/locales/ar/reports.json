@@ -1,1 +1,147 @@
-{}
+{
+  "list": {
+    "heading": "تقاريرك",
+    "subtitle": "اطلع على نتائج تقييمك ورؤى التطوير الخاصة بك.",
+    "loading": "جارٍ تحميل تقاريرك...",
+    "empty": {
+      "title": "لا توجد تقارير بعد",
+      "description": "أكمل تقييمًا لتلقي تقريرك الشخصي.",
+      "actionLabel": "الانتقال إلى التقييمات"
+    },
+    "pending": {
+      "title_one": "تم إكمال تقييم واحد — التقرير قيد الإعداد",
+      "title_other": "تم إكمال {{count}} تقييمات — التقرير قيد الإعداد",
+      "body": "سيكون تقريرك متاحًا بمجرد اكتمال احتساب الدرجات. يرجى المراجعة لاحقًا."
+    },
+    "card": {
+      "title": "تقرير التقييم",
+      "useCase": {
+        "developmental": "تغذية راجعة تطويرية",
+        "selection": "دعم الاختيار"
+      },
+      "viewReport": "عرض التقرير"
+    }
+  },
+  "viewer": {
+    "loading": "جارٍ إعداد تقريرك",
+    "error": {
+      "title": "خطأ",
+      "back": "← العودة إلى التقارير"
+    },
+    "topbar": {
+      "back": "← جميع التقارير",
+      "title": "تقييم نيكسوس",
+      "subtitle": "تقرير ذكاء · {{sessionId}}",
+      "downloadPdf": "تنزيل PDF",
+      "fullReport": "التقرير الكامل · جميع المجالات",
+      "perDomain": "حسب المجال"
+    },
+    "hero": {
+      "fallbackPurpose": "تقرير التقييم",
+      "fallbackTitle": "تقييم نيكسوس",
+      "fallbackTitleSuffix": "تقرير الذكاء",
+      "kv": {
+        "subject": "الموضوع",
+        "subjectFallback": "موضوع مجهول",
+        "generated": "تاريخ الإنشاء",
+        "session": "الجلسة",
+        "scoring": "نظام الدرجات",
+        "policy": "السياسة"
+      },
+      "stats": {
+        "strong": "قوي",
+        "moderate": "متوسط",
+        "developing": "قيد التطوير",
+        "totalDims": "إجمالي الأبعاد"
+      },
+      "composite": "المؤشر المركّب",
+      "weighted": "موزون · {{count}} بُعدًا"
+    },
+    "bands": {
+      "strong": "قوي",
+      "moderate": "متوسط",
+      "developing": "قيد التطوير",
+      "caution": "تنبيه",
+      "unknown": "—"
+    },
+    "validity": {
+      "unknown": "غير معروف"
+    },
+    "sections": {
+      "summary": {
+        "nav": "الملخص",
+        "eyebrow": "القسم 01",
+        "title": "الملخص التنفيذي",
+        "subtitle": "سرد مركّب لملفك، مُجمّع من أكثر الأبعاد بروزًا ومُؤطّر بمحرك سياسة التقييم.",
+        "narrativeLabel": "سرد الملف"
+      },
+      "dimensions": {
+        "nav": "الأبعاد",
+        "eyebrow": "القسم 02",
+        "title": "ملف الأبعاد",
+        "subtitle": "{{dimensions}} بُعدًا تم قياسها عبر {{domains}} مجالات. انقر على أي بُعد لفتح تفاصيله أدناه.",
+        "domainAverage": "متوسط المجال"
+      },
+      "strengths": {
+        "nav": "نقاط القوة",
+        "eyebrow": "القسم 03",
+        "title": "نقاط القوة المميزة",
+        "subtitle": "الأبعاد التي يُظهر فيها ملفك إشارة موثوقة وعالية الثقة. هذه هي ركائزك للاستفادة والتميز."
+      },
+      "growth": {
+        "nav": "النمو",
+        "eyebrow": "القسم 04",
+        "title": "محاور النمو",
+        "subtitle": "المجالات التي يُرجَّح أن يُحقّق فيها التطوير المُركَّز مكاسب قابلة للقياس في الفعالية والأداء."
+      },
+      "domains": {
+        "nav": "المجالات",
+        "eyebrow": "القسم 05",
+        "title": "تحليل المجالات",
+        "subtitle": "كل مجال يجمع الأبعاد ذات الصلة في سرد فوقي. هذه التجميعات تكشف الأنماط بين الأبعاد.",
+        "items": "العناصر"
+      },
+      "cautions": {
+        "nav": "التنبيهات",
+        "eyebrow": "القسم 06",
+        "title": "تنبيهات التفسير",
+        "subtitle": "اعتبارات قياس ينبغي أن تُلطّف طريقة قراءتك لنتائج محددة.",
+        "label": "⚠ تنبيه"
+      },
+      "disclaimers": {
+        "nav": "إخلاء المسؤولية",
+        "eyebrow": "ملحق",
+        "title": "إخلاء المسؤولية والحدود"
+      }
+    },
+    "legend": {
+      "strong": "قوي 65+",
+      "moderate": "متوسط 40–64",
+      "developing": "قيد التطوير < 40"
+    },
+    "drilldown": {
+      "fallbackDescription": "بُعد سيكومتري من نموذج تسجيل نيكسوس.",
+      "confLabel": "ثقة · {{value}}",
+      "confUnknown": "غير معروف",
+      "rqLabel": "RQ · {{value}}",
+      "rqDefault": "RQ-0",
+      "mvLabel": "MV · {{value}}",
+      "mvDefault": "MV_CLEAN",
+      "perHundred": "{{label}} · / 100",
+      "kpi": {
+        "scoreBand": "نطاق الدرجة",
+        "itemsObserved": "العناصر المرصودة",
+        "standardError": "الخطأ المعياري",
+        "rawScore": "الدرجة الخام"
+      },
+      "fallbackNarrativePrefix": "يقع هذا البُعد في النطاق ",
+      "fallbackNarrativeMid": " بثقة {{confidence}}.",
+      "confidenceFallback": "متوسطة"
+    },
+    "cell": {
+      "hidden": "مخفي",
+      "perHundred": "/ 100"
+    },
+    "clusterInsight": "يرتكز ملفك على {{strongest}} (بمتوسط {{strongestAvg}})، مع فرصة تطوير مُركَّزة في {{weakest}} (بمتوسط {{weakestAvg}})."
+  }
+}

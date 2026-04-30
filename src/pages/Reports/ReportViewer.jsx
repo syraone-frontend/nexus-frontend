@@ -13,6 +13,7 @@
 
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -32,10 +33,10 @@ function scoreBand(score) {
 
 function bandCSSVar(score) {
   const band = scoreBand(score);
-  if (band === 'high')     return { c: 'var(--nr-high)',     bg: 'var(--nr-high-bg)',     label: 'Strong' };
-  if (band === 'moderate') return { c: 'var(--nr-moderate)', bg: 'var(--nr-moderate-bg)', label: 'Moderate' };
-  if (band === 'low')      return { c: 'var(--nr-low)',      bg: 'var(--nr-low-bg)',      label: 'Developing' };
-  return { c: 'var(--nr-fg-mute2)', bg: 'var(--nr-bg-sunken)', label: '—' };
+  if (band === 'high')     return { c: 'var(--nr-high)',     bg: 'var(--nr-high-bg)',     bandKey: 'strong' };
+  if (band === 'moderate') return { c: 'var(--nr-moderate)', bg: 'var(--nr-moderate-bg)', bandKey: 'moderate' };
+  if (band === 'low')      return { c: 'var(--nr-low)',      bg: 'var(--nr-low-bg)',      bandKey: 'developing' };
+  return { c: 'var(--nr-fg-mute2)', bg: 'var(--nr-bg-sunken)', bandKey: 'unknown' };
 }
 
 function bandChipClass(band) {
@@ -52,8 +53,8 @@ function formatDate(iso) {
   } catch { return iso; }
 }
 
-function formatValidity(state) {
-  if (!state) return 'UNKNOWN';
+function formatValidity(state, unknownLabel = 'UNKNOWN') {
+  if (!state) return unknownLabel;
   return state.replace(/_/g, ' ');
 }
 
@@ -84,6 +85,7 @@ function Counter({ value, duration = 900, decimals = 0 }) {
 // ══════════════════════════════════════════════════════════════════
 
 function TopBar({ audience, onAudienceChange, onBack, onDownloadPdf, isAdmin, sessionId, pdfDomains }) {
+  const { t } = useTranslation('reports');
   const [showPdfMenu, setShowPdfMenu] = useState(false);
 
   const AUDIENCES = isAdmin
@@ -99,13 +101,13 @@ function TopBar({ audience, onAudienceChange, onBack, onDownloadPdf, isAdmin, se
     <header className="nr-topbar">
       <div className="nr-topbar-brand">
         <button className="nr-btn nr-btn-ghost" onClick={onBack} style={{ padding: '8px 12px' }}>
-          ← All Reports
+          {t('viewer.topbar.back')}
         </button>
         <div className="nr-divider-v" />
         <div className="nr-topbar-mark">N</div>
         <div>
-          <div className="nr-topbar-title">Nexus Assessment</div>
-          <div className="nr-topbar-sub">Intelligence Report · {sessionId?.slice(0, 8)}</div>
+          <div className="nr-topbar-title">{t('viewer.topbar.title')}</div>
+          <div className="nr-topbar-sub">{t('viewer.topbar.subtitle', { sessionId: sessionId?.slice(0, 8) })}</div>
         </div>
       </div>
 
@@ -128,15 +130,15 @@ function TopBar({ audience, onAudienceChange, onBack, onDownloadPdf, isAdmin, se
             className="nr-btn nr-btn-primary"
             onClick={() => pdfDomains?.length ? setShowPdfMenu(!showPdfMenu) : onDownloadPdf()}
           >
-            <DownloadIcon /> Download PDF {pdfDomains?.length ? '▾' : ''}
+            <DownloadIcon /> {t('viewer.topbar.downloadPdf')} {pdfDomains?.length ? '▾' : ''}
           </button>
           {showPdfMenu && pdfDomains?.length > 0 && (
             <div className="nr-pdf-menu" onMouseLeave={() => setShowPdfMenu(false)}>
               <button className="nr-pdf-menu-item nr-pdf-menu-full" onClick={() => { onDownloadPdf(); setShowPdfMenu(false); }}>
-                Full Report · All Domains
+                {t('viewer.topbar.fullReport')}
               </button>
               <div className="nr-pdf-menu-divider" />
-              <div className="nr-pdf-menu-label">Per Domain</div>
+              <div className="nr-pdf-menu-label">{t('viewer.topbar.perDomain')}</div>
               {pdfDomains.map(d => (
                 <button key={d.id} className="nr-pdf-menu-item" onClick={() => { onDownloadPdf(d.id); setShowPdfMenu(false); }}>
                   <span className="nr-pdf-menu-code">{d.id}</span> {d.label}
@@ -208,27 +210,28 @@ function ScoreRing({ value }) {
 }
 
 function Hero({ layerA, report, compositeScore, counts, user }) {
+  const { t } = useTranslation('reports');
   return (
     <section className="nr-hero nr-fade">
       <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 56, alignItems: 'center' }}>
         <div>
           <div className="nr-eyebrow">
-            {layerA?.purpose || 'Assessment Report'} · {formatValidity(layerA?.validity_state)}
+            {layerA?.purpose || t('viewer.hero.fallbackPurpose')} · {formatValidity(layerA?.validity_state, t('viewer.validity.unknown'))}
           </div>
           <h1 className="nr-display nr-display-xl" style={{ marginTop: 18, lineHeight: 0.95 }}>
-            {layerA?.title ? layerA.title.split('—')[0].trim() : 'Nexus Assessment'}
+            {layerA?.title ? layerA.title.split('—')[0].trim() : t('viewer.hero.fallbackTitle')}
             <br />
             <span className="nr-gradient-text">
-              {layerA?.title?.includes('—') ? layerA.title.split('—')[1].trim() : 'Intelligence Report'}
+              {layerA?.title?.includes('—') ? layerA.title.split('—')[1].trim() : t('viewer.hero.fallbackTitleSuffix')}
             </span>
           </h1>
 
           <div style={{ display: 'flex', gap: 24, marginTop: 28, flexWrap: 'wrap' }}>
-            <KV label="Subject" value={user?.full_name || 'Anonymous Subject'} />
-            <KV label="Generated" value={formatDate(report?.generated_at)} />
-            <KV label="Session" value={report?.session_id?.slice(0, 8) + '…'} mono />
-            <KV label="Scoring" value={layerA?.scoring_version || '1.0.0'} mono />
-            <KV label="Policy" value={layerA?.reporting_policy_version || 'rp_v1.0'} mono />
+            <KV label={t('viewer.hero.kv.subject')} value={user?.full_name || t('viewer.hero.kv.subjectFallback')} />
+            <KV label={t('viewer.hero.kv.generated')} value={formatDate(report?.generated_at)} />
+            <KV label={t('viewer.hero.kv.session')} value={report?.session_id?.slice(0, 8) + '…'} mono />
+            <KV label={t('viewer.hero.kv.scoring')} value={layerA?.scoring_version || '1.0.0'} mono />
+            <KV label={t('viewer.hero.kv.policy')} value={layerA?.reporting_policy_version || 'rp_v1.0'} mono />
           </div>
 
           <div style={{
@@ -237,18 +240,18 @@ function Hero({ layerA, report, compositeScore, counts, user }) {
             gap: 14,
             flexWrap: 'wrap',
           }}>
-            <MiniStat num={counts.strong} label="strong" color="var(--nr-high)" />
-            <MiniStat num={counts.moderate} label="moderate" color="var(--nr-moderate)" />
-            <MiniStat num={counts.low} label="developing" color="var(--nr-low)" />
-            <MiniStat num={counts.total} label="total dims" color="var(--nr-primary-dark)" />
+            <MiniStat num={counts.strong} label={t('viewer.hero.stats.strong')} color="var(--nr-high)" />
+            <MiniStat num={counts.moderate} label={t('viewer.hero.stats.moderate')} color="var(--nr-moderate)" />
+            <MiniStat num={counts.low} label={t('viewer.hero.stats.developing')} color="var(--nr-low)" />
+            <MiniStat num={counts.total} label={t('viewer.hero.stats.totalDims')} color="var(--nr-primary-dark)" />
           </div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
-          <div className="nr-label">Composite Index</div>
+          <div className="nr-label">{t('viewer.hero.composite')}</div>
           <ScoreRing value={compositeScore} />
           <div className="nr-label" style={{ textAlign: 'center', color: 'var(--nr-fg-muted)' }}>
-            Weighted · {counts.total} dims
+            {t('viewer.hero.weighted', { count: counts.total })}
           </div>
         </div>
       </div>
@@ -337,16 +340,16 @@ function NavRail({ sections, activeId, onJump }) {
 // ══════════════════════════════════════════════════════════════════
 
 function ExecutiveSummary({ summary, clusterInsight }) {
+  const { t } = useTranslation('reports');
   if (!summary && !clusterInsight) return null;
   return (
     <section id="sec-summary" className="nr-section nr-fade nr-delay-1">
       <div className="nr-section-head">
         <div>
-          <div className="nr-eyebrow">Section 01</div>
-          <h2 className="nr-section-title" style={{ marginTop: 8 }}>Executive Summary</h2>
+          <div className="nr-eyebrow">{t('viewer.sections.summary.eyebrow')}</div>
+          <h2 className="nr-section-title" style={{ marginTop: 8 }}>{t('viewer.sections.summary.title')}</h2>
           <p className="nr-section-sub">
-            A composite narrative of your profile, assembled from the highest-salience dimensions
-            and contextualized by the assessment policy engine.
+            {t('viewer.sections.summary.subtitle')}
           </p>
         </div>
       </div>
@@ -359,7 +362,7 @@ function ExecutiveSummary({ summary, clusterInsight }) {
 
       {summary && (
         <div className="nr-card" style={{ padding: '32px 36px' }}>
-          <div className="nr-label" style={{ marginBottom: 14 }}>Profile Narrative</div>
+          <div className="nr-label" style={{ marginBottom: 14 }}>{t('viewer.sections.summary.narrativeLabel')}</div>
           <p className="nr-body-lg" style={{ color: 'var(--nr-fg)' }}>
             {summary.text}
           </p>
@@ -374,6 +377,7 @@ function ExecutiveSummary({ summary, clusterInsight }) {
 // ══════════════════════════════════════════════════════════════════
 
 function DimensionGrid({ dimensions, salienceScores, selectedId, onSelect }) {
+  const { t } = useTranslation('reports');
   // Group by domain
   const byDomain = useMemo(() => {
     const groups = new Map();
@@ -389,11 +393,10 @@ function DimensionGrid({ dimensions, salienceScores, selectedId, onSelect }) {
     <section id="sec-dimensions" className="nr-section nr-fade nr-delay-2">
       <div className="nr-section-head">
         <div>
-          <div className="nr-eyebrow">Section 02</div>
-          <h2 className="nr-section-title" style={{ marginTop: 8 }}>Dimension Profile</h2>
+          <div className="nr-eyebrow">{t('viewer.sections.dimensions.eyebrow')}</div>
+          <h2 className="nr-section-title" style={{ marginTop: 8 }}>{t('viewer.sections.dimensions.title')}</h2>
           <p className="nr-section-sub">
-            {dimensions.length} measured dimensions across {byDomain.size} domains.
-            Click any dimension to open its drilldown below.
+            {t('viewer.sections.dimensions.subtitle', { dimensions: dimensions.length, domains: byDomain.size })}
           </p>
         </div>
         <Legend />
@@ -411,7 +414,7 @@ function DimensionGrid({ dimensions, salienceScores, selectedId, onSelect }) {
                   <h3 className="nr-display nr-display-sm">{domainLabel}</h3>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-                  <span className="nr-label">Domain Average</span>
+                  <span className="nr-label">{t('viewer.sections.dimensions.domainAverage')}</span>
                   <span className="nr-mono" style={{ fontSize: 18, fontWeight: 600, color: 'var(--nr-fg)' }}>
                     {Math.round(avg)}
                   </span>
@@ -437,6 +440,7 @@ function DimensionGrid({ dimensions, salienceScores, selectedId, onSelect }) {
 }
 
 function DimensionCell({ d, salience, selected, onSelect }) {
+  const { t } = useTranslation('reports');
   const score = d.standardized_score ?? 0;
   const band = bandCSSVar(score);
   const isCaution = d.output_state === 'VISIBLE_WITH_CAUTION' || d.caution;
@@ -451,7 +455,7 @@ function DimensionCell({ d, salience, selected, onSelect }) {
         </div>
         <div className="nr-cell-name" style={{ color: 'var(--nr-fg-muted)' }}>{d.name}</div>
         <div className="nr-cell-foot">
-          <span className="nr-label">Hidden</span>
+          <span className="nr-label">{t('viewer.cell.hidden')}</span>
         </div>
       </div>
     );
@@ -475,7 +479,7 @@ function DimensionCell({ d, salience, selected, onSelect }) {
           {isDowngraded ? '—' : Math.round(score)}
         </span>
         <span className="nr-label" style={{ color: band.c }}>
-          {isDowngraded ? 'Caution' : band.label}
+          {isDowngraded ? t('viewer.bands.caution') : t(`viewer.bands.${band.bandKey}`)}
         </span>
       </div>
       <div className="nr-cell-bar">
@@ -489,11 +493,12 @@ function DimensionCell({ d, salience, selected, onSelect }) {
 }
 
 function Legend() {
+  const { t } = useTranslation('reports');
   return (
     <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
-      <span className="nr-chip nr-chip-high nr-chip-dot">Strong 65+</span>
-      <span className="nr-chip nr-chip-mod nr-chip-dot">Moderate 40–64</span>
-      <span className="nr-chip nr-chip-low nr-chip-dot">Developing &lt; 40</span>
+      <span className="nr-chip nr-chip-high nr-chip-dot">{t('viewer.legend.strong')}</span>
+      <span className="nr-chip nr-chip-mod nr-chip-dot">{t('viewer.legend.moderate')}</span>
+      <span className="nr-chip nr-chip-low nr-chip-dot">{t('viewer.legend.developing')}</span>
     </div>
   );
 }
@@ -503,10 +508,12 @@ function Legend() {
 // ══════════════════════════════════════════════════════════════════
 
 function DimensionDrilldown({ dimension, narrative, isAdmin, facetDetail }) {
+  const { t } = useTranslation('reports');
   if (!dimension) return null;
 
   const score = dimension.standardized_score ?? 0;
   const band = bandCSSVar(score);
+  const bandLabel = t(`viewer.bands.${band.bandKey}`);
 
   return (
     <div id="sec-drill" className="nr-drill" style={{ '--drill-c': band.c }}>
@@ -517,14 +524,14 @@ function DimensionDrilldown({ dimension, narrative, isAdmin, facetDetail }) {
             {dimension.name}
           </h3>
           <p className="nr-body" style={{ marginTop: 8, maxWidth: 640 }}>
-            {dimension.description || 'A psychometric dimension from the Nexus scoring model.'}
+            {dimension.description || t('viewer.drilldown.fallbackDescription')}
           </p>
           <div className="nr-drill-meta">
             <span className={bandChipClass(dimension.confidence_band)}>
-              Conf · {dimension.confidence_band || 'UNKNOWN'}
+              {t('viewer.drilldown.confLabel', { value: dimension.confidence_band || t('viewer.drilldown.confUnknown') })}
             </span>
-            <span className="nr-chip">RQ · {dimension.rq_level || 'RQ-0'}</span>
-            <span className="nr-chip">MV · {dimension.mv_flag || 'MV_CLEAN'}</span>
+            <span className="nr-chip">{t('viewer.drilldown.rqLabel', { value: dimension.rq_level || t('viewer.drilldown.rqDefault') })}</span>
+            <span className="nr-chip">{t('viewer.drilldown.mvLabel', { value: dimension.mv_flag || t('viewer.drilldown.mvDefault') })}</span>
             {dimension.output_state && (
               <span className="nr-chip nr-chip-brand">{dimension.output_state}</span>
             )}
@@ -534,30 +541,30 @@ function DimensionDrilldown({ dimension, narrative, isAdmin, facetDetail }) {
           <div className="nr-display" style={{ fontSize: 78, lineHeight: 0.9, color: band.c }}>
             <Counter value={Math.round(score)} />
           </div>
-          <div className="nr-label" style={{ marginTop: 4 }}>{band.label} · / 100</div>
+          <div className="nr-label" style={{ marginTop: 4 }}>{t('viewer.drilldown.perHundred', { label: bandLabel })}</div>
         </div>
       </div>
 
       <div className="nr-drill-grid">
         <div className="nr-drill-kpi">
           <div className="nr-drill-kpi-val">{dimension.score_band || '—'}</div>
-          <div className="nr-drill-kpi-lbl">Score Band</div>
+          <div className="nr-drill-kpi-lbl">{t('viewer.drilldown.kpi.scoreBand')}</div>
         </div>
         <div className="nr-drill-kpi">
           <div className="nr-drill-kpi-val">{dimension.item_count ?? '—'}</div>
-          <div className="nr-drill-kpi-lbl">Items Observed</div>
+          <div className="nr-drill-kpi-lbl">{t('viewer.drilldown.kpi.itemsObserved')}</div>
         </div>
         <div className="nr-drill-kpi">
           <div className="nr-drill-kpi-val">
             {dimension.standard_error != null ? dimension.standard_error.toFixed(2) : '—'}
           </div>
-          <div className="nr-drill-kpi-lbl">Standard Error</div>
+          <div className="nr-drill-kpi-lbl">{t('viewer.drilldown.kpi.standardError')}</div>
         </div>
         <div className="nr-drill-kpi">
           <div className="nr-drill-kpi-val">
             {isAdmin && dimension.raw_score != null ? dimension.raw_score.toFixed(2) : '—'}
           </div>
-          <div className="nr-drill-kpi-lbl">Raw Score</div>
+          <div className="nr-drill-kpi-lbl">{t('viewer.drilldown.kpi.rawScore')}</div>
         </div>
       </div>
 
@@ -567,8 +574,9 @@ function DimensionDrilldown({ dimension, narrative, isAdmin, facetDetail }) {
         </blockquote>
       ) : (
         <p className="nr-body">
-          This dimension falls in the <strong style={{ color: band.c }}>{band.label.toLowerCase()}</strong> range
-          with {dimension.confidence_band?.toLowerCase() || 'moderate'} confidence.
+          {t('viewer.drilldown.fallbackNarrativePrefix')}
+          <strong style={{ color: band.c }}>{bandLabel.toLowerCase()}</strong>
+          {t('viewer.drilldown.fallbackNarrativeMid', { confidence: dimension.confidence_band?.toLowerCase() || t('viewer.drilldown.confidenceFallback') })}
           {dimension.explanation && ' ' + dimension.explanation}
         </p>
       )}
@@ -599,6 +607,7 @@ function DimensionDrilldown({ dimension, narrative, isAdmin, facetDetail }) {
 // ══════════════════════════════════════════════════════════════════
 
 function StrengthsSection({ narrativeBlocks, dimensions }) {
+  const { t } = useTranslation('reports');
   const strengths = narrativeBlocks.filter((n) => n.type === 'strength');
   if (strengths.length === 0) return null;
 
@@ -606,11 +615,10 @@ function StrengthsSection({ narrativeBlocks, dimensions }) {
     <section id="sec-strengths" className="nr-section nr-fade nr-delay-3">
       <div className="nr-section-head">
         <div>
-          <div className="nr-eyebrow">Section 03</div>
-          <h2 className="nr-section-title" style={{ marginTop: 8 }}>Signature Strengths</h2>
+          <div className="nr-eyebrow">{t('viewer.sections.strengths.eyebrow')}</div>
+          <h2 className="nr-section-title" style={{ marginTop: 8 }}>{t('viewer.sections.strengths.title')}</h2>
           <p className="nr-section-sub">
-            Dimensions where your profile shows reliable, high-confidence signal. These are your
-            anchors for leverage and differentiation.
+            {t('viewer.sections.strengths.subtitle')}
           </p>
         </div>
       </div>
@@ -632,6 +640,7 @@ function StrengthsSection({ narrativeBlocks, dimensions }) {
 }
 
 function GrowthSection({ narrativeBlocks, dimensions }) {
+  const { t } = useTranslation('reports');
   const growth = narrativeBlocks.filter((n) => n.type === 'growth_theme' || n.type === 'growth');
   if (growth.length === 0) return null;
 
@@ -639,11 +648,10 @@ function GrowthSection({ narrativeBlocks, dimensions }) {
     <section id="sec-growth" className="nr-section nr-fade nr-delay-3">
       <div className="nr-section-head">
         <div>
-          <div className="nr-eyebrow">Section 04</div>
-          <h2 className="nr-section-title" style={{ marginTop: 8 }}>Growth Themes</h2>
+          <div className="nr-eyebrow">{t('viewer.sections.growth.eyebrow')}</div>
+          <h2 className="nr-section-title" style={{ marginTop: 8 }}>{t('viewer.sections.growth.title')}</h2>
           <p className="nr-section-sub">
-            Areas where focused development is likely to yield measurable gains in effectiveness
-            and performance.
+            {t('viewer.sections.growth.subtitle')}
           </p>
         </div>
       </div>
@@ -710,6 +718,7 @@ function NarrativeCard({ block, dimensions, accent, index, icon }) {
 // ══════════════════════════════════════════════════════════════════
 
 function DomainBreakdown({ layerC, dimensions }) {
+  const { t } = useTranslation('reports');
   const summaries = layerC?.domain_summaries ?? [];
 
   const bySource = useMemo(() => {
@@ -728,11 +737,10 @@ function DomainBreakdown({ layerC, dimensions }) {
     <section id="sec-domains" className="nr-section nr-fade nr-delay-4">
       <div className="nr-section-head">
         <div>
-          <div className="nr-eyebrow">Section 05</div>
-          <h2 className="nr-section-title" style={{ marginTop: 8 }}>Domain Breakdown</h2>
+          <div className="nr-eyebrow">{t('viewer.sections.domains.eyebrow')}</div>
+          <h2 className="nr-section-title" style={{ marginTop: 8 }}>{t('viewer.sections.domains.title')}</h2>
           <p className="nr-section-sub">
-            Each domain clusters related dimensions into a meta-narrative. These roll-ups reveal
-            cross-dimensional patterns.
+            {t('viewer.sections.domains.subtitle')}
           </p>
         </div>
       </div>
@@ -753,7 +761,7 @@ function DomainBreakdown({ layerC, dimensions }) {
                 <span className="nr-display" style={{ fontSize: 44, color: band.c, lineHeight: 0.9 }}>
                   {Math.round(avg)}
                 </span>
-                <span className="nr-label">{band.label}</span>
+                <span className="nr-label">{t(`viewer.bands.${band.bandKey}`)}</span>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -776,7 +784,7 @@ function DomainBreakdown({ layerC, dimensions }) {
               </div>
 
               <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--nr-border-soft)', display: 'flex', justifyContent: 'space-between' }}>
-                <span className="nr-label">Items</span>
+                <span className="nr-label">{t('viewer.sections.domains.items')}</span>
                 <span className="nr-mono" style={{ fontSize: 11, color: 'var(--nr-fg-muted)' }}>
                   {dims.reduce((s, d) => s + (d.item_count || 0), 0)}
                 </span>
@@ -794,6 +802,7 @@ function DomainBreakdown({ layerC, dimensions }) {
 // ══════════════════════════════════════════════════════════════════
 
 function CautionsSection({ narrativeBlocks }) {
+  const { t } = useTranslation('reports');
   const cautions = narrativeBlocks.filter((n) => n.type === 'caution');
   if (cautions.length === 0) return null;
 
@@ -801,10 +810,10 @@ function CautionsSection({ narrativeBlocks }) {
     <section id="sec-cautions" className="nr-section nr-fade">
       <div className="nr-section-head">
         <div>
-          <div className="nr-eyebrow">Section 06</div>
-          <h2 className="nr-section-title" style={{ marginTop: 8 }}>Interpretation Cautions</h2>
+          <div className="nr-eyebrow">{t('viewer.sections.cautions.eyebrow')}</div>
+          <h2 className="nr-section-title" style={{ marginTop: 8 }}>{t('viewer.sections.cautions.title')}</h2>
           <p className="nr-section-sub">
-            Measurement considerations that should temper how you read specific results.
+            {t('viewer.sections.cautions.subtitle')}
           </p>
         </div>
       </div>
@@ -815,7 +824,7 @@ function CautionsSection({ narrativeBlocks }) {
             borderLeft: '3px solid var(--nr-caution)',
             background: 'var(--nr-caution-bg)',
           }}>
-            <div className="nr-label" style={{ color: 'var(--nr-caution)', marginBottom: 6 }}>⚠ Caution</div>
+            <div className="nr-label" style={{ color: 'var(--nr-caution)', marginBottom: 6 }}>{t('viewer.sections.cautions.label')}</div>
             <p className="nr-body-lg" style={{ color: 'var(--nr-fg)', lineHeight: 1.55 }}>{c.text}</p>
           </div>
         ))}
@@ -980,13 +989,14 @@ function FacetSection({ layerD, dimensions }) {
 // ══════════════════════════════════════════════════════════════════
 
 function DisclaimersSection({ disclaimers }) {
+  const { t } = useTranslation('reports');
   if (!disclaimers?.length) return null;
   return (
     <section id="sec-disclaimers" className="nr-section nr-fade">
       <div className="nr-section-head">
         <div>
-          <div className="nr-eyebrow">Appendix</div>
-          <h2 className="nr-section-title" style={{ marginTop: 8 }}>Disclaimers &amp; Limits</h2>
+          <div className="nr-eyebrow">{t('viewer.sections.disclaimers.eyebrow')}</div>
+          <h2 className="nr-section-title" style={{ marginTop: 8 }}>{t('viewer.sections.disclaimers.title')}</h2>
         </div>
       </div>
       <div className="nr-card-quiet" style={{ padding: 28 }}>
@@ -1047,6 +1057,7 @@ export default function ReportViewer() {
   const { sessionId, audience } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { t } = useTranslation('reports');
 
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -1141,8 +1152,13 @@ export default function ReportViewer() {
     }));
     const weakest = avgs.reduce((a, b) => (a.avg < b.avg ? a : b));
     const strongest = avgs.reduce((a, b) => (a.avg > b.avg ? a : b));
-    return `Your profile anchors on ${strongest.label.toLowerCase()} (average ${Math.round(strongest.avg)}), with focused development opportunity in ${weakest.label.toLowerCase()} (average ${Math.round(weakest.avg)}).`;
-  }, [visibleDims]);
+    return t('viewer.clusterInsight', {
+      strongest: strongest.label.toLowerCase(),
+      strongestAvg: Math.round(strongest.avg),
+      weakest: weakest.label.toLowerCase(),
+      weakestAvg: Math.round(weakest.avg),
+    });
+  }, [visibleDims, t]);
 
   const summaryBlock = narrativeBlocks.find((n) => n.type === 'summary');
 
@@ -1202,7 +1218,7 @@ export default function ReportViewer() {
       <div className="nexus-report">
         <div className="nr-loading">
           <div className="nr-spinner" />
-          <div className="nr-label">Preparing your report</div>
+          <div className="nr-label">{t('viewer.loading')}</div>
         </div>
       </div>
     );
@@ -1212,10 +1228,10 @@ export default function ReportViewer() {
     return (
       <div className="nexus-report">
         <div className="nr-error">
-          <div className="nr-label" style={{ marginBottom: 8 }}>Error</div>
+          <div className="nr-label" style={{ marginBottom: 8 }}>{t('viewer.error.title')}</div>
           <div style={{ fontSize: 15, marginBottom: 16 }}>{error}</div>
           <button className="nr-btn nr-btn-secondary" onClick={() => navigate('/reports')}>
-            ← Back to Reports
+            {t('viewer.error.back')}
           </button>
         </div>
       </div>
@@ -1229,15 +1245,15 @@ export default function ReportViewer() {
   }
 
   const navSections = [
-    { id: 'sec-summary', label: 'Summary' },
-    { id: 'sec-dimensions', label: 'Dimensions' },
-    { id: 'sec-strengths', label: 'Strengths' },
-    { id: 'sec-growth', label: 'Growth' },
-    { id: 'sec-domains', label: 'Domains' },
-    ...(narrativeBlocks.some((n) => n.type === 'caution') ? [{ id: 'sec-cautions', label: 'Cautions' }] : []),
+    { id: 'sec-summary', label: t('viewer.sections.summary.nav') },
+    { id: 'sec-dimensions', label: t('viewer.sections.dimensions.nav') },
+    { id: 'sec-strengths', label: t('viewer.sections.strengths.nav') },
+    { id: 'sec-growth', label: t('viewer.sections.growth.nav') },
+    { id: 'sec-domains', label: t('viewer.sections.domains.nav') },
+    ...(narrativeBlocks.some((n) => n.type === 'caution') ? [{ id: 'sec-cautions', label: t('viewer.sections.cautions.nav') }] : []),
     ...(isAdmin && report.layer_e ? [{ id: 'sec-governance', label: 'Governance' }] : []),
     ...(isAdmin && report.layer_d ? [{ id: 'sec-facets', label: 'Facets' }] : []),
-    { id: 'sec-disclaimers', label: 'Disclaimers' },
+    { id: 'sec-disclaimers', label: t('viewer.sections.disclaimers.nav') },
   ];
 
   return (

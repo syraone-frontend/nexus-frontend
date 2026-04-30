@@ -1,1 +1,147 @@
-{}
+{
+  "list": {
+    "heading": "Your Reports",
+    "subtitle": "View your assessment results and development insights.",
+    "loading": "Loading your reports...",
+    "empty": {
+      "title": "No reports yet",
+      "description": "Complete an assessment to receive your personalized report.",
+      "actionLabel": "Go to Assessments"
+    },
+    "pending": {
+      "title_one": "{{count}} assessment completed — report pending",
+      "title_other": "{{count}} assessments completed — report pending",
+      "body": "Your report will be available once scoring is complete. Check back soon."
+    },
+    "card": {
+      "title": "Assessment Report",
+      "useCase": {
+        "developmental": "Developmental Feedback",
+        "selection": "Selection Support"
+      },
+      "viewReport": "View Report"
+    }
+  },
+  "viewer": {
+    "loading": "Preparing your report",
+    "error": {
+      "title": "Error",
+      "back": "← Back to Reports"
+    },
+    "topbar": {
+      "back": "← All Reports",
+      "title": "Nexus Assessment",
+      "subtitle": "Intelligence Report · {{sessionId}}",
+      "downloadPdf": "Download PDF",
+      "fullReport": "Full Report · All Domains",
+      "perDomain": "Per Domain"
+    },
+    "hero": {
+      "fallbackPurpose": "Assessment Report",
+      "fallbackTitle": "Nexus Assessment",
+      "fallbackTitleSuffix": "Intelligence Report",
+      "kv": {
+        "subject": "Subject",
+        "subjectFallback": "Anonymous Subject",
+        "generated": "Generated",
+        "session": "Session",
+        "scoring": "Scoring",
+        "policy": "Policy"
+      },
+      "stats": {
+        "strong": "strong",
+        "moderate": "moderate",
+        "developing": "developing",
+        "totalDims": "total dims"
+      },
+      "composite": "Composite Index",
+      "weighted": "Weighted · {{count}} dims"
+    },
+    "bands": {
+      "strong": "Strong",
+      "moderate": "Moderate",
+      "developing": "Developing",
+      "caution": "Caution",
+      "unknown": "—"
+    },
+    "validity": {
+      "unknown": "UNKNOWN"
+    },
+    "sections": {
+      "summary": {
+        "nav": "Summary",
+        "eyebrow": "Section 01",
+        "title": "Executive Summary",
+        "subtitle": "A composite narrative of your profile, assembled from the highest-salience dimensions and contextualized by the assessment policy engine.",
+        "narrativeLabel": "Profile Narrative"
+      },
+      "dimensions": {
+        "nav": "Dimensions",
+        "eyebrow": "Section 02",
+        "title": "Dimension Profile",
+        "subtitle": "{{dimensions}} measured dimensions across {{domains}} domains. Click any dimension to open its drilldown below.",
+        "domainAverage": "Domain Average"
+      },
+      "strengths": {
+        "nav": "Strengths",
+        "eyebrow": "Section 03",
+        "title": "Signature Strengths",
+        "subtitle": "Dimensions where your profile shows reliable, high-confidence signal. These are your anchors for leverage and differentiation."
+      },
+      "growth": {
+        "nav": "Growth",
+        "eyebrow": "Section 04",
+        "title": "Growth Themes",
+        "subtitle": "Areas where focused development is likely to yield measurable gains in effectiveness and performance."
+      },
+      "domains": {
+        "nav": "Domains",
+        "eyebrow": "Section 05",
+        "title": "Domain Breakdown",
+        "subtitle": "Each domain clusters related dimensions into a meta-narrative. These roll-ups reveal cross-dimensional patterns.",
+        "items": "Items"
+      },
+      "cautions": {
+        "nav": "Cautions",
+        "eyebrow": "Section 06",
+        "title": "Interpretation Cautions",
+        "subtitle": "Measurement considerations that should temper how you read specific results.",
+        "label": "⚠ Caution"
+      },
+      "disclaimers": {
+        "nav": "Disclaimers",
+        "eyebrow": "Appendix",
+        "title": "Disclaimers & Limits"
+      }
+    },
+    "legend": {
+      "strong": "Strong 65+",
+      "moderate": "Moderate 40–64",
+      "developing": "Developing < 40"
+    },
+    "drilldown": {
+      "fallbackDescription": "A psychometric dimension from the Nexus scoring model.",
+      "confLabel": "Conf · {{value}}",
+      "confUnknown": "UNKNOWN",
+      "rqLabel": "RQ · {{value}}",
+      "rqDefault": "RQ-0",
+      "mvLabel": "MV · {{value}}",
+      "mvDefault": "MV_CLEAN",
+      "perHundred": "{{label}} · / 100",
+      "kpi": {
+        "scoreBand": "Score Band",
+        "itemsObserved": "Items Observed",
+        "standardError": "Standard Error",
+        "rawScore": "Raw Score"
+      },
+      "fallbackNarrativePrefix": "This dimension falls in the ",
+      "fallbackNarrativeMid": " range with {{confidence}} confidence.",
+      "confidenceFallback": "moderate"
+    },
+    "cell": {
+      "hidden": "Hidden",
+      "perHundred": "/ 100"
+    },
+    "clusterInsight": "Your profile anchors on {{strongest}} (average {{strongestAvg}}), with focused development opportunity in {{weakest}} (average {{weakestAvg}})."
+  }
+}
