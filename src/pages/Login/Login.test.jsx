@@ -3,6 +3,9 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 
+// Initialize i18n before importing Login so useTranslation has resources.
+import i18n from '@/i18n';
+
 // Mock react-router-dom navigate
 const navigate = vi.fn();
 vi.mock('react-router-dom', async () => {
@@ -32,6 +35,8 @@ beforeEach(() => {
   login.mockReset();
   authState.isLoading = false;
   authState.error = null;
+  // Tests assert on default English copy.
+  i18n.changeLanguage('en');
 });
 
 describe('Login page', () => {

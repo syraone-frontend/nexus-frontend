@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
@@ -19,6 +20,7 @@ export default function Login() {
   const { login, isLoading, error } = useAuth()
   const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
+  const { t } = useTranslation('auth')
 
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 1000)
@@ -44,20 +46,24 @@ export default function Login() {
       <header className="login-topbar">
         <button onClick={() => navigate('/')} className="login-brand-btn">
           <span className="login-dot" />
-          <span className="login-wordmark">Nexus</span>
-          <span className="login-brand-sub">Sign in · v1.0</span>
+          <span className="login-wordmark">{t('login.topbar.brandName')}</span>
+          <span className="login-brand-sub">{t('login.topbar.brandSub')}</span>
         </button>
         <div className="login-topbar-meta">
           <span className="login-meta-item">{dateLabel.toUpperCase()}</span>
           <span className="login-meta-sep">·</span>
           <span className="login-meta-item login-meta-time">{timeLabel} UTC</span>
           <span className="login-meta-sep">·</span>
-          <span className="login-meta-item">North 24°27′</span>
+          <span className="login-meta-item">{t('login.topbar.geo')}</span>
           <button
             className="login-theme-toggle"
             onClick={toggleTheme}
-            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-            title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            aria-label={t('login.topbar.themeToggleSwitchTo', {
+              mode: theme === 'dark' ? t('login.topbar.themeModeLight') : t('login.topbar.themeModeDark'),
+            })}
+            title={t('login.topbar.themeToggleSwitchTo', {
+              mode: theme === 'dark' ? t('login.topbar.themeModeLight') : t('login.topbar.themeModeDark'),
+            })}
           >
             {theme === 'dark' ? (
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -79,37 +85,37 @@ export default function Login() {
         <aside className="login-left">
           <motion.div {...FADE(0.1)} className="login-kicker">
             <span className="login-kicker-line" />
-            Observatory of Latent Capability
+            {t('login.left.kicker')}
           </motion.div>
 
           <motion.h1 {...FADE(0.25)} className="login-headline">
-            There is a science<br />
-            to who <em>you become.</em>
+            {t('login.left.headlineLine1')}<br />
+            {t('login.left.headlineLine2Pre')}<em>{t('login.left.headlineLine2Em')}</em>
           </motion.h1>
 
           <motion.p {...FADE(0.4)} className="login-sub">
-            34 dimensions across D1–D5 · Domain 6 fit/influence layer ·<br />
-            17 intelligence engines · 214 calibrated items · one instrument.
+            {t('login.left.subLine1')}<br />
+            {t('login.left.subLine2')}
           </motion.p>
 
           <motion.div {...FADE(0.55)} className="login-credits">
             <div className="login-credit-row">
-              <span className="login-credit-label">Method</span>
-              <span className="login-credit-val">girth · scipy · Henseler</span>
+              <span className="login-credit-label">{t('login.left.credits.methodLabel')}</span>
+              <span className="login-credit-val">{t('login.left.credits.methodValue')}</span>
             </div>
             <div className="login-credit-row">
-              <span className="login-credit-label">Release</span>
-              <span className="login-credit-val">Pilot v1.0 · 2026</span>
+              <span className="login-credit-label">{t('login.left.credits.releaseLabel')}</span>
+              <span className="login-credit-val">{t('login.left.credits.releaseValue')}</span>
             </div>
             <div className="login-credit-row">
-              <span className="login-credit-label">Governance</span>
-              <span className="login-credit-val">Section 3.3 · DV-01..06</span>
+              <span className="login-credit-label">{t('login.left.credits.governanceLabel')}</span>
+              <span className="login-credit-val">{t('login.left.credits.governanceValue')}</span>
             </div>
           </motion.div>
 
           <motion.div {...FADE(0.7)} className="login-marquee">
             <div className="login-marquee-track">
-              {'CONSCIENTIOUS EXECUTION · ABSTRACT REASONING · ACHIEVEMENT DRIVE · SELF-REGULATION · LEARNING AGILITY · DECISION CALIBRATION · INFLUENCE DRIVE · EMOTIONAL STEADINESS · '.repeat(3)}
+              {t('login.left.marquee').repeat(3)}
             </div>
           </motion.div>
         </aside>
@@ -129,11 +135,10 @@ export default function Login() {
             </div>
 
             <div className="login-card-head">
-              <span className="login-card-eyebrow">Authentication · Protocol N-001</span>
-              <h2 className="login-card-title">Enter your credentials</h2>
+              <span className="login-card-eyebrow">{t('login.card.eyebrow')}</span>
+              <h2 className="login-card-title">{t('login.card.title')}</h2>
               <p className="login-card-desc">
-                Access is restricted to verified operators.
-                Every session is logged against the audit trail.
+                {t('login.card.desc')}
               </p>
             </div>
 
@@ -153,7 +158,7 @@ export default function Login() {
               <label className="login-field">
                 <span className="login-field-label">
                   <span className="login-field-index">01</span>
-                  Operator email
+                  {t('login.form.emailLabel')}
                 </span>
                 <input
                   type="email"
@@ -161,7 +166,7 @@ export default function Login() {
                   onChange={(e) => setEmail(e.target.value)}
                   onFocus={() => setFocused('email')}
                   onBlur={() => setFocused(null)}
-                  placeholder="you@nexus.com"
+                  placeholder={t('login.form.emailPlaceholder')}
                   required
                   autoComplete="email"
                   className={`login-input ${focused === 'email' ? 'is-focused' : ''}`}
@@ -171,7 +176,7 @@ export default function Login() {
               <label className="login-field">
                 <span className="login-field-label">
                   <span className="login-field-index">02</span>
-                  Access key
+                  {t('login.form.passwordLabel')}
                 </span>
                 <input
                   type="password"
@@ -179,7 +184,7 @@ export default function Login() {
                   onChange={(e) => setPassword(e.target.value)}
                   onFocus={() => setFocused('password')}
                   onBlur={() => setFocused(null)}
-                  placeholder="••••••••••••"
+                  placeholder={t('login.form.passwordPlaceholder')}
                   required
                   autoComplete="current-password"
                   className={`login-input ${focused === 'password' ? 'is-focused' : ''}`}
@@ -192,7 +197,7 @@ export default function Login() {
                 className="login-submit"
               >
                 <span className="login-submit-label">
-                  {isLoading ? 'Authenticating…' : 'Enter platform'}
+                  {isLoading ? t('login.form.submitting') : t('login.form.submit')}
                 </span>
                 {!isLoading && (
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -204,16 +209,16 @@ export default function Login() {
             </form>
 
             <div className="login-card-foot">
-              <span>Encrypted · JWT HS256</span>
-              <span>Session 60min</span>
+              <span>{t('login.cardFoot.encryption')}</span>
+              <span>{t('login.cardFoot.session')}</span>
             </div>
           </motion.div>
         </section>
       </main>
 
       <footer className="login-footer">
-        <span>© 2026 Nexus Assessment Platform</span>
-        <span>2PL IRT (girth) · GGUM (scipy) · HTMT &amp; Fornell-Larcker</span>
+        <span>{t('login.footer.copyright')}</span>
+        <span>{t('login.footer.method')}</span>
       </footer>
 
       <style>{`
