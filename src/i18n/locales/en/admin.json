@@ -107,6 +107,26 @@
       "heading": "Role Reference"
     }
   },
+  "helpCenter": {
+    "heading": "Help Center",
+    "subtitle": "Plain-English glossary of every dimension and scoring concept used in the Nexus platform.",
+    "search": {
+      "placeholder": "Search {{dims}} dimensions + {{concepts}} scoring concepts…",
+      "dimMatches_one": "{{count}} dimension",
+      "dimMatches_other": "{{count}} dimensions",
+      "conceptMatches_one": "{{count}} concept",
+      "conceptMatches_other": "{{count}} concepts",
+      "matchSummary": "{{dimMatches}} · {{conceptMatches}} match \"{{query}}\""
+    },
+    "sections": {
+      "scoringConcepts": "Scoring Concepts",
+      "dimensions": "Dimensions"
+    },
+    "empty": {
+      "noConcepts": "No matching concepts.",
+      "noDimensions": "No matching dimensions."
+    }
+  },
   "blueprint": {
     "common": {
       "jobFamilyLabel": "Job Family",

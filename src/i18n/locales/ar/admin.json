@@ -107,6 +107,34 @@
       "heading": "مرجع الأدوار"
     }
   },
+  "helpCenter": {
+    "heading": "مركز المساعدة",
+    "subtitle": "معجم بلغة مبسّطة لكل بُعد ومفهوم تقييم مستخدم في منصة Nexus.",
+    "search": {
+      "placeholder": "ابحث في {{dims}} بُعدًا + {{concepts}} مفهوم تقييم…",
+      "dimMatches_zero": "لا أبعاد",
+      "dimMatches_one": "بُعد واحد",
+      "dimMatches_two": "بُعدان",
+      "dimMatches_few": "{{count}} أبعاد",
+      "dimMatches_many": "{{count}} بُعدًا",
+      "dimMatches_other": "{{count}} بُعد",
+      "conceptMatches_zero": "لا مفاهيم",
+      "conceptMatches_one": "مفهوم واحد",
+      "conceptMatches_two": "مفهومان",
+      "conceptMatches_few": "{{count}} مفاهيم",
+      "conceptMatches_many": "{{count}} مفهومًا",
+      "conceptMatches_other": "{{count}} مفهوم",
+      "matchSummary": "{{dimMatches}} · {{conceptMatches}} تطابق \"{{query}}\""
+    },
+    "sections": {
+      "scoringConcepts": "مفاهيم التقييم",
+      "dimensions": "الأبعاد"
+    },
+    "empty": {
+      "noConcepts": "لا توجد مفاهيم مطابقة.",
+      "noDimensions": "لا توجد أبعاد مطابقة."
+    }
+  },
   "blueprint": {
     "common": {
       "jobFamilyLabel": "عائلة الوظيفة",
