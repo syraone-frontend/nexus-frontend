@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import api, { API_ROOT_URL } from '@/lib/http';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -7,12 +8,12 @@ import { Separator } from '@/components/ui/separator';
 import PageHeader from '@/components/common/PageHeader';
 
 const ACTIVE_DOMAINS = [
-  { id: 'D1', label: 'Cognitive Architecture', status: 'active' },
-  { id: 'D2', label: 'Personality Architecture', status: 'active' },
-  { id: 'D3', label: 'Interview', status: 'phase_2' },
-  { id: 'D4', label: 'Situational Judgment', status: 'active' },
-  { id: 'D5', label: 'Assessment Centre', status: 'phase_2' },
-  { id: 'D6', label: 'Social & Relational Intelligence', status: 'active' },
+  { id: 'D1', status: 'active' },
+  { id: 'D2', status: 'active' },
+  { id: 'D3', status: 'phase_2' },
+  { id: 'D4', status: 'active' },
+  { id: 'D5', status: 'phase_2' },
+  { id: 'D6', status: 'active' },
 ];
 
 const USE_CASES = [
@@ -20,6 +21,7 @@ const USE_CASES = [
 ];
 
 export default function Settings() {
+  const { t } = useTranslation('admin');
   const [health, setHealth] = useState(null);
   const [healthLoading, setHealthLoading] = useState(true);
   const [healthError, setHealthError] = useState('');
@@ -42,7 +44,7 @@ export default function Settings() {
         const data = await res2.json();
         setHealth(data);
       } catch {
-        setHealthError('Could not reach health endpoint');
+        setHealthError(t('settings.platformHealth.couldNotReach'));
       }
     } finally {
       setHealthLoading(false);
@@ -51,14 +53,14 @@ export default function Settings() {
 
   return (
     <div className="space-y-8 max-w-4xl">
-      <PageHeader title="Platform Settings" subtitle="Platform configuration, health status, and documentation links." glowColor="amber" />
+      <PageHeader title={t('settings.heading')} subtitle={t('settings.subtitle')} glowColor="amber" />
 
       {/* Platform Health */}
       <Card className="bg-transparent border-[var(--divider)]">
         <CardHeader className="border-b border-[var(--divider)] flex flex-row items-center justify-between">
           <CardTitle className="text-[var(--text-primary)] flex items-center gap-2">
             <span className="text-[var(--text-faint)]">&#9672;</span>
-            Platform Health
+            {t('settings.platformHealth.heading')}
           </CardTitle>
           <Button
             variant="outline"
@@ -67,7 +69,7 @@ export default function Settings() {
             disabled={healthLoading}
             className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent"
           >
-            {healthLoading ? 'Checking...' : 'Refresh'}
+            {healthLoading ? t('settings.platformHealth.checking') : t('settings.platformHealth.refresh')}
           </Button>
         </CardHeader>
         <CardContent className="pt-6">
@@ -79,26 +81,26 @@ export default function Settings() {
           ) : healthLoading ? (
             <div className="flex items-center gap-3">
               <div className="w-3 h-3 rounded-full bg-amber-400 animate-pulse" />
-              <span className="text-sm text-[var(--text-faint)]">Checking platform health...</span>
+              <span className="text-sm text-[var(--text-faint)]">{t('settings.platformHealth.checkingFull')}</span>
             </div>
           ) : health ? (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
               <div>
-                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">API Status</p>
+                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">{t('settings.platformHealth.apiStatus')}</p>
                 <div className="flex items-center gap-2">
                   <span className={`w-2 h-2 rounded-full ${health.status === 'healthy' || health.status === 'ok' ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]' : 'bg-rose-400 shadow-[0_0_6px_rgba(251,113,133,0.6)]'}`} />
-                  <span className="text-sm text-[var(--text-secondary)] capitalize">{health.status || 'Unknown'}</span>
+                  <span className="text-sm text-[var(--text-secondary)] capitalize">{health.status || t('settings.platformHealth.unknown')}</span>
                 </div>
               </div>
               <div>
-                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">Database</p>
+                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">{t('settings.platformHealth.database')}</p>
                 <div className="flex items-center gap-2">
                   <span className={`w-2 h-2 rounded-full ${health.database === 'connected' || health.db_status === 'ok' ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]' : 'bg-amber-400'}`} />
-                  <span className="text-sm text-[var(--text-secondary)] capitalize">{health.database || health.db_status || 'N/A'}</span>
+                  <span className="text-sm text-[var(--text-secondary)] capitalize">{health.database || health.db_status || t('settings.platformHealth.notAvailable')}</span>
                 </div>
               </div>
               <div>
-                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">Version</p>
+                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">{t('settings.platformHealth.version')}</p>
                 <span className="text-sm font-mono text-[var(--text-muted)]">{health.version || health.api_version || 'V1'}</span>
               </div>
             </div>
@@ -111,13 +113,13 @@ export default function Settings() {
         <CardHeader className="border-b border-[var(--divider)]">
           <CardTitle className="text-[var(--text-primary)] flex items-center gap-2">
             <span className="text-[var(--text-faint)]">&#9881;</span>
-            V1 Configuration
+            {t('settings.v1Configuration.heading')}
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-6 space-y-6">
           {/* Active Domains */}
           <div>
-            <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-3">Assessment Domains</p>
+            <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-3">{t('settings.v1Configuration.assessmentDomains')}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {ACTIVE_DOMAINS.map((d) => (
                 <div
@@ -135,10 +137,10 @@ export default function Settings() {
                         ? 'bg-emerald-400/10 text-emerald-400'
                         : 'bg-transparent text-[var(--text-faint)]'
                     }`}>
-                      {d.status === 'active' ? 'Active' : 'Phase 2'}
+                      {d.status === 'active' ? t('settings.v1Configuration.active') : t('settings.v1Configuration.phase2')}
                     </span>
                   </div>
-                  <p className="text-xs text-[var(--text-faint)] mt-1">{d.label}</p>
+                  <p className="text-xs text-[var(--text-faint)] mt-1">{t(`settings.v1Configuration.domains.${d.id}`)}</p>
                 </div>
               ))}
             </div>
@@ -148,14 +150,14 @@ export default function Settings() {
 
           {/* Use Cases */}
           <div>
-            <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-3">Supported Use Cases</p>
+            <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-3">{t('settings.v1Configuration.supportedUseCases')}</p>
             <div className="flex flex-wrap gap-2">
               {USE_CASES.map((uc) => (
                 <span
                   key={uc}
                   className="inline-flex items-center rounded-lg border border-[var(--divider)] bg-transparent px-3 py-1.5 text-xs text-[var(--text-muted)] capitalize"
                 >
-                  {uc.replace(/_/g, ' ')}
+                  {t(`settings.v1Configuration.useCases.${uc}`)}
                 </span>
               ))}
             </div>
@@ -165,23 +167,23 @@ export default function Settings() {
 
           {/* Governance */}
           <div>
-            <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-3">Governance Rules</p>
+            <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-3">{t('settings.v1Configuration.governanceRules')}</p>
             <div className="space-y-2">
               <div className="flex items-center justify-between py-2 border-b border-[var(--divider)]">
-                <span className="text-sm text-[var(--text-faint)]">Minimum Completion Ratio</span>
+                <span className="text-sm text-[var(--text-faint)]">{t('settings.v1Configuration.minimumCompletionRatio')}</span>
                 <span className="text-sm font-mono text-[var(--text-muted)]">70%</span>
               </div>
               <div className="flex items-center justify-between py-2 border-b border-[var(--divider)]">
-                <span className="text-sm text-[var(--text-faint)]">Confidence Threshold</span>
-                <span className="text-sm font-mono text-[var(--text-muted)]">MODERATE</span>
+                <span className="text-sm text-[var(--text-faint)]">{t('settings.v1Configuration.confidenceThreshold')}</span>
+                <span className="text-sm font-mono text-[var(--text-muted)]">{t('settings.v1Configuration.moderate')}</span>
               </div>
               <div className="flex items-center justify-between py-2 border-b border-[var(--divider)]">
-                <span className="text-sm text-[var(--text-faint)]">Missing Value Policy</span>
-                <span className="text-sm text-[var(--text-muted)]">Flag + Mean Imputation</span>
+                <span className="text-sm text-[var(--text-faint)]">{t('settings.v1Configuration.missingValuePolicy')}</span>
+                <span className="text-sm text-[var(--text-muted)]">{t('settings.v1Configuration.flagMeanImputation')}</span>
               </div>
               <div className="flex items-center justify-between py-2">
-                <span className="text-sm text-[var(--text-faint)]">Output State Resolution</span>
-                <span className="text-sm text-[var(--text-muted)]">4-level (FULL / CAUTION / DOWNGRADED / BLOCKED)</span>
+                <span className="text-sm text-[var(--text-faint)]">{t('settings.v1Configuration.outputStateResolution')}</span>
+                <span className="text-sm text-[var(--text-muted)]">{t('settings.v1Configuration.fourLevelStates')}</span>
               </div>
             </div>
           </div>
@@ -193,26 +195,26 @@ export default function Settings() {
         <CardHeader className="border-b border-[var(--divider)]">
           <CardTitle className="text-[var(--text-primary)] flex items-center gap-2">
             <span className="text-[var(--text-faint)]">&#9641;</span>
-            Data Retention
+            {t('settings.dataRetention.heading')}
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-6">
           <div className="space-y-2">
             <div className="flex items-center justify-between py-2 border-b border-[var(--divider)]">
-              <span className="text-sm text-[var(--text-faint)]">Assessment Data</span>
-              <span className="text-sm text-[var(--text-muted)]">Retained indefinitely (V1)</span>
+              <span className="text-sm text-[var(--text-faint)]">{t('settings.dataRetention.assessmentData')}</span>
+              <span className="text-sm text-[var(--text-muted)]">{t('settings.dataRetention.assessmentDataValue')}</span>
             </div>
             <div className="flex items-center justify-between py-2 border-b border-[var(--divider)]">
-              <span className="text-sm text-[var(--text-faint)]">Scoring Runs</span>
-              <span className="text-sm text-[var(--text-muted)]">Full audit trail preserved</span>
+              <span className="text-sm text-[var(--text-faint)]">{t('settings.dataRetention.scoringRuns')}</span>
+              <span className="text-sm text-[var(--text-muted)]">{t('settings.dataRetention.scoringRunsValue')}</span>
             </div>
             <div className="flex items-center justify-between py-2 border-b border-[var(--divider)]">
-              <span className="text-sm text-[var(--text-faint)]">Reports</span>
-              <span className="text-sm text-[var(--text-muted)]">Immutable once generated</span>
+              <span className="text-sm text-[var(--text-faint)]">{t('settings.dataRetention.reports')}</span>
+              <span className="text-sm text-[var(--text-muted)]">{t('settings.dataRetention.reportsValue')}</span>
             </div>
             <div className="flex items-center justify-between py-2">
-              <span className="text-sm text-[var(--text-faint)]">Session Tokens</span>
-              <span className="text-sm text-[var(--text-muted)]">24h expiry</span>
+              <span className="text-sm text-[var(--text-faint)]">{t('settings.dataRetention.sessionTokens')}</span>
+              <span className="text-sm text-[var(--text-muted)]">{t('settings.dataRetention.sessionTokensValue')}</span>
             </div>
           </div>
         </CardContent>
@@ -223,12 +225,12 @@ export default function Settings() {
         <CardHeader className="border-b border-[var(--divider)]">
           <CardTitle className="text-[var(--text-primary)] flex items-center gap-2">
             <span className="text-[var(--text-faint)]">&#9776;</span>
-            API Documentation
+            {t('settings.apiDocumentation.heading')}
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-6">
           <p className="text-sm text-[var(--text-faint)] mb-4">
-            The Nexus platform exposes a full REST API documented via OpenAPI/Swagger.
+            {t('settings.apiDocumentation.description')}
           </p>
           <div className="flex gap-3">
             <a
@@ -237,7 +239,7 @@ export default function Settings() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-lg border border-cyan-400/20 bg-cyan-400/5 px-4 py-2.5 text-sm text-cyan-400 hover:bg-cyan-400/10 transition-colors"
             >
-              Swagger UI
+              {t('settings.apiDocumentation.swaggerUI')}
               <span className="text-cyan-400/50">&#8599;</span>
             </a>
             <a
@@ -246,7 +248,7 @@ export default function Settings() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-lg border border-[var(--divider)] bg-transparent px-4 py-2.5 text-sm text-[var(--text-muted)] hover:bg-transparent transition-colors"
             >
-              ReDoc
+              {t('settings.apiDocumentation.redoc')}
               <span className="text-[var(--text-faint)]">&#8599;</span>
             </a>
           </div>

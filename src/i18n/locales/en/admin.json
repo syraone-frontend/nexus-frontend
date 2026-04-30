@@ -1,1 +1,66 @@
-{}
+{
+  "settings": {
+    "heading": "Platform Settings",
+    "subtitle": "Platform configuration, health status, and documentation links.",
+    "platformHealth": {
+      "heading": "Platform Health",
+      "refresh": "Refresh",
+      "checking": "Checking...",
+      "checkingFull": "Checking platform health...",
+      "couldNotReach": "Could not reach health endpoint",
+      "apiStatus": "API Status",
+      "database": "Database",
+      "version": "Version",
+      "unknown": "Unknown",
+      "notAvailable": "N/A"
+    },
+    "v1Configuration": {
+      "heading": "V1 Configuration",
+      "assessmentDomains": "Assessment Domains",
+      "supportedUseCases": "Supported Use Cases",
+      "active": "Active",
+      "phase2": "Phase 2",
+      "governanceRules": "Governance Rules",
+      "minimumCompletionRatio": "Minimum Completion Ratio",
+      "confidenceThreshold": "Confidence Threshold",
+      "missingValuePolicy": "Missing Value Policy",
+      "outputStateResolution": "Output State Resolution",
+      "moderate": "MODERATE",
+      "flagMeanImputation": "Flag + Mean Imputation",
+      "fourLevelStates": "4-level (FULL / CAUTION / DOWNGRADED / BLOCKED)",
+      "domains": {
+        "D1": "Cognitive Architecture",
+        "D2": "Personality Architecture",
+        "D3": "Interview",
+        "D4": "Situational Judgment",
+        "D5": "Assessment Centre",
+        "D6": "Social & Relational Intelligence"
+      },
+      "useCases": {
+        "selection": "Selection",
+        "development": "Development",
+        "high_potential": "High Potential",
+        "succession": "Succession",
+        "team_composition": "Team Composition",
+        "coaching": "Coaching"
+      }
+    },
+    "dataRetention": {
+      "heading": "Data Retention",
+      "assessmentData": "Assessment Data",
+      "assessmentDataValue": "Retained indefinitely (V1)",
+      "scoringRuns": "Scoring Runs",
+      "scoringRunsValue": "Full audit trail preserved",
+      "reports": "Reports",
+      "reportsValue": "Immutable once generated",
+      "sessionTokens": "Session Tokens",
+      "sessionTokensValue": "24h expiry"
+    },
+    "apiDocumentation": {
+      "heading": "API Documentation",
+      "description": "The Nexus platform exposes a full REST API documented via OpenAPI/Swagger.",
+      "swaggerUI": "Swagger UI",
+      "redoc": "ReDoc"
+    }
+  }
+}

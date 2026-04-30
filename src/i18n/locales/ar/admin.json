@@ -1,1 +1,66 @@
-{}
+{
+  "settings": {
+    "heading": "إعدادات المنصة",
+    "subtitle": "تكوين المنصة وحالة التشغيل وروابط التوثيق.",
+    "platformHealth": {
+      "heading": "حالة المنصة",
+      "refresh": "تحديث",
+      "checking": "جارٍ التحقق...",
+      "checkingFull": "جارٍ التحقق من حالة المنصة...",
+      "couldNotReach": "تعذّر الوصول إلى نقطة فحص الحالة",
+      "apiStatus": "حالة الـAPI",
+      "database": "قاعدة البيانات",
+      "version": "الإصدار",
+      "unknown": "غير معروف",
+      "notAvailable": "غير متاح"
+    },
+    "v1Configuration": {
+      "heading": "تكوين الإصدار V1",
+      "assessmentDomains": "مجالات التقييم",
+      "supportedUseCases": "حالات الاستخدام المدعومة",
+      "active": "نشط",
+      "phase2": "المرحلة الثانية",
+      "governanceRules": "قواعد الحوكمة",
+      "minimumCompletionRatio": "الحد الأدنى لنسبة الإكمال",
+      "confidenceThreshold": "عتبة الثقة",
+      "missingValuePolicy": "سياسة القيم المفقودة",
+      "outputStateResolution": "تحديد حالة المخرجات",
+      "moderate": "متوسطة",
+      "flagMeanImputation": "وضع علامة + إسناد المتوسط",
+      "fourLevelStates": "أربعة مستويات (كاملة / تحذير / منخفضة / محجوبة)",
+      "domains": {
+        "D1": "البنية المعرفية",
+        "D2": "البنية الشخصية",
+        "D3": "المقابلة",
+        "D4": "الحكم الموقفي",
+        "D5": "مركز التقييم",
+        "D6": "الذكاء الاجتماعي والعلاقاتي"
+      },
+      "useCases": {
+        "selection": "الاختيار",
+        "development": "التطوير",
+        "high_potential": "الإمكانات العالية",
+        "succession": "التعاقب الوظيفي",
+        "team_composition": "تكوين الفريق",
+        "coaching": "التدريب"
+      }
+    },
+    "dataRetention": {
+      "heading": "الاحتفاظ بالبيانات",
+      "assessmentData": "بيانات التقييم",
+      "assessmentDataValue": "محفوظة بلا حد زمني (V1)",
+      "scoringRuns": "عمليات التقييم",
+      "scoringRunsValue": "سجل تدقيق كامل محفوظ",
+      "reports": "التقارير",
+      "reportsValue": "غير قابلة للتعديل بعد إنشائها",
+      "sessionTokens": "رموز الجلسة",
+      "sessionTokensValue": "تنتهي بعد 24 ساعة"
+    },
+    "apiDocumentation": {
+      "heading": "توثيق الـAPI",
+      "description": "تتيح منصة Nexus واجهة REST API كاملة موثّقة عبر OpenAPI/Swagger.",
+      "swaggerUI": "Swagger UI",
+      "redoc": "ReDoc"
+    }
+  }
+}
