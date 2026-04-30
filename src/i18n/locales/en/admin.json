@@ -106,5 +106,238 @@
     "roleReference": {
       "heading": "Role Reference"
     }
+  },
+  "blueprint": {
+    "common": {
+      "jobFamilyLabel": "Job Family",
+      "roleLevelLabel": "Role Level",
+      "roleTitleLabel": "Role Title",
+      "selectPlaceholder": "Select...",
+      "criticalOutcomesLabel": "Critical Outcomes",
+      "criticalTasksLabel": "Critical Tasks",
+      "contextFlagsHeading": "Context Flags",
+      "flag": {
+        "regulated": "Regulated Environment",
+        "regulatedShort": "Regulated environment",
+        "innovationHeavy": "Innovation Heavy",
+        "innovationHeavyShort": "Innovation heavy",
+        "highStakes": "High Stakes Decisions",
+        "highStakesShort": "High-stakes decisions",
+        "customerFacing": "Customer Facing",
+        "customerFacingShort": "Customer facing"
+      },
+      "cancel": "Cancel"
+    },
+    "quickEdit": {
+      "pageTitle": "Edit assessment",
+      "pageSubtitle": "Quick edit — single page. Changes save as a new version if the blueprint isn't a draft.",
+      "switchToAdvanced": "Switch to advanced editor",
+      "loading": "Loading blueprint…",
+      "sections": {
+        "roleBasics": "Role basics",
+        "whatMatters": "What matters in this role",
+        "contextFlags": "Context flags"
+      },
+      "roleTitleLabel": "Role title",
+      "roleTitlePlaceholder": "e.g., Senior Product Manager",
+      "jobFamilyLabel": "Job family",
+      "roleLevelLabel": "Role level",
+      "selectPlaceholder": "Select…",
+      "criticalOutcomesLabel": "Critical outcomes (one per line)",
+      "criticalOutcomesPlaceholder": "e.g., Ship quarterly launches on time\ne.g., Keep churn under 3%",
+      "criticalTasksLabel": "Critical tasks (one per line)",
+      "criticalTasksPlaceholder": "e.g., Prioritise roadmap\ne.g., Coach product leads",
+      "saveChanges": "Save changes",
+      "saving": "Saving…",
+      "validation": {
+        "roleTitleRequired": "Role title is required",
+        "roleLevelRequired": "Role level is required",
+        "jobFamilyRequired": "Job family is required"
+      },
+      "toast": {
+        "loadFailed": "Failed to load blueprint",
+        "loadFailedTitle": "Load failed",
+        "saved": "Blueprint saved",
+        "saveFailed": "Save failed",
+        "saveFailedTitle": "Save failed"
+      }
+    },
+    "editor": {
+      "newAssessment": "New Assessment",
+      "editAssessment": "Edit Assessment",
+      "stepIndicator": "Step {{current}} of {{total}}: {{label}}",
+      "steps": {
+        "roleIdentity": "Role Identity",
+        "outcomesTasks": "Outcomes & Tasks",
+        "evidenceSources": "Evidence Sources",
+        "dimensions": "Dimensions",
+        "weightsTargets": "Weights & Targets",
+        "contextFlags": "Context Flags",
+        "reviewSubmit": "Review & Submit"
+      },
+      "approvalStatus": {
+        "draft": "draft",
+        "underReview": "under review",
+        "approved": "approved",
+        "validated": "validated",
+        "deprecated": "deprecated",
+        "archived": "archived"
+      },
+      "gateErrorsTitle": "Cannot submit for review:",
+      "loadFailed": "Failed to load assessment",
+      "saveFailed": "Failed to save assessment",
+      "domains": {
+        "d1Personality": "D1 Personality",
+        "d2Cognitive": "D2 Cognitive",
+        "d4Leadership": "D4 Leadership"
+      },
+      "fields": {
+        "assessmentCodeLabel": "Assessment Code",
+        "assessmentCodePlaceholder": "e.g. ENG-SR-001",
+        "roleTitlePlaceholder": "e.g. Senior Software Engineer",
+        "criticalOutcomesHelp": "One outcome per line. What must this role achieve?",
+        "criticalOutcomesPlaceholder": "Deliver high-quality code on schedule\nMentor junior engineers\nDrive architectural decisions",
+        "criticalTasksLabel": "Critical Tasks (ranked)",
+        "criticalTasksHelp": "One task per line, in priority order.",
+        "criticalTasksPlaceholder": "Code review\nSystem design\nSprint planning\nTechnical documentation",
+        "evidenceSourcesLabel": "Evidence Sources",
+        "evidenceSourcesHelp": "One source per line. What data informs this assessment?",
+        "evidenceSourcesPlaceholder": "360-degree feedback\nTechnical assessment scores\nPerformance reviews\nSME interviews",
+        "confidenceScoreLabel": "SME Confidence Score (0-1)",
+        "confidenceScoreHelp": "How confident are SMEs in this assessment definition?",
+        "confidenceScorePlaceholder": "0.80"
+      },
+      "dimensions": {
+        "selectionHelp": "Select dimensions relevant to this role. {{count}} selected.",
+        "excludedHeading": "Explicitly Excluded Dimensions",
+        "excludedHelp": "Dimensions you have deliberately left out must have a written rationale (spec governance rule: no hidden logic).",
+        "excludedSelectPlaceholder": "Select dimension…",
+        "excludedRationalePlaceholder": "Why is this dimension excluded from this role?",
+        "removeExcluded": "Remove",
+        "addExcluded": "+ Add excluded dimension",
+        "weightsTargetsHelp": "Set weight, target level, and rationale for each selected dimension.",
+        "weightLabel": "Weight",
+        "targetLevelLabel": "Target Level",
+        "targetLevelPlaceholder": "e.g. 3.5",
+        "rationaleLabel": "Rationale",
+        "rationalePlaceholder": "Why this weight?",
+        "addressedHeader": "Critical demands this dimension addresses",
+        "rdSummary": "R_d = {{rd}} ({{total}} total)",
+        "lowRelevance": "Low relevance",
+        "outcomesHeader": "Outcomes:",
+        "tasksHeader": "Tasks:",
+        "noDemands": "No outcomes or tasks defined. Go to Step 2 to add them.",
+        "emptyDimensions": "No dimensions selected. Go back to step 4.",
+        "contextFlagsHelp": "Select context flags that apply to this role."
+      },
+      "versionChange": {
+        "heading": "Version Change (required for non-draft edits)",
+        "patch": "patch (bug fix / typo)",
+        "minor": "minor (added dimensions / adjusted weights)",
+        "major": "major (structural revision)",
+        "summaryPlaceholder": "Describe what changed and why…"
+      },
+      "review": {
+        "code": "Code",
+        "title": "Title",
+        "family": "Family",
+        "level": "Level",
+        "confidence": "Confidence",
+        "criticalOutcomes": "Critical Outcomes",
+        "criticalTasks": "Critical Tasks",
+        "evidenceSources": "Evidence Sources",
+        "dimensionsCount": "Dimensions ({{count}})",
+        "excludedDimensions": "Excluded Dimensions",
+        "noRationale": "(no rationale)",
+        "contextFlags": "Context Flags",
+        "noFlagsSelected": "None selected",
+        "missingValue": "--",
+        "weightShort": "w={{weight}}",
+        "targetShort": "target={{target}}"
+      },
+      "gates": {
+        "whyBlocked": "Why is Request Review blocked?",
+        "noEvidence": "No evidence sources",
+        "tooFewDimensionsOne": "Only {{count}} dimension selected (need 3+)",
+        "tooFewDimensionsOther": "Only {{count}} dimensions selected (need 3+)",
+        "noRationale": "Dimension {{dimId}} has no rationale",
+        "excludedNoRationale": "Excluded dimension {{dimId}} has no rationale",
+        "excludedUnsetLabel": "(unset)"
+      },
+      "verification": {
+        "heading": "Verification",
+        "saveFirst": "Save the draft before running a gate check.",
+        "runGateCheck": "Run gate check",
+        "running": "Running…"
+      },
+      "customizeForm": {
+        "heading": "Build a customized form",
+        "description": "Clone a base form for this approved assessment and tailor items per role.",
+        "customizeCta": "Customize form for this role",
+        "assignCta": "Assign candidate directly",
+        "baseFormLabel": "Base form",
+        "loadingForms": "Loading forms…",
+        "formUuidPlaceholder": "Paste base Form UUID",
+        "noFormsHint": "No global forms found. Paste a Form UUID:",
+        "noFormsPlaceholder": "base Form UUID",
+        "selectBaseFormError": "Please select a base form",
+        "createSessionFormFailed": "Failed to create session form",
+        "createSessionForm": "Create session form",
+        "creating": "Creating…",
+        "continueToAssign": "Continue to assign",
+        "cancel": "Cancel"
+      },
+      "actions": {
+        "back": "Back",
+        "cancel": "Cancel",
+        "next": "Next",
+        "saving": "Saving...",
+        "createAssessment": "Create Assessment",
+        "updateAssessment": "Update Assessment",
+        "requestReview": "Request Review",
+        "submitting": "Submitting…",
+        "fixFailingGates": "Fix failing gates before submitting"
+      },
+      "bq": {
+        "heading": "Blueprint Quality",
+        "recompute": "Recompute",
+        "evidenceCompleteness": "Evidence completeness",
+        "constructClarity": "Construct clarity",
+        "smeAgreement": "SME agreement",
+        "weightJustification": "Weight justification",
+        "roleSpecificity": "Role-level specificity",
+        "evidenceQualityV2": "Evidence Quality (v2)",
+        "advisory": "(advisory)",
+        "evidenceLetterE": "E"
+      },
+      "reviewers": {
+        "heading": "Reviewers",
+        "empty": "No reviewers invited yet.",
+        "invitePlaceholder": "User UUID to invite",
+        "inviteCta": "Invite",
+        "remove": "Remove",
+        "removeConfirm": "Remove this reviewer?",
+        "legacy": "(legacy)",
+        "status": {
+          "invited": "invited",
+          "submitted": "submitted",
+          "withdrawn": "withdrawn"
+        },
+        "evidenceQualityHeading": "Evidence Quality (E)",
+        "eComposite": "E_composite =",
+        "advisoryThreshold": "(advisory threshold not met)",
+        "meanAgreement": "Mean agreement (A̅):",
+        "reviewerCountOne": "({{count}} reviewer)",
+        "reviewerCountOther": "({{count}} reviewers)",
+        "table": {
+          "dimension": "Dimension",
+          "agreement": "A_d",
+          "relevance": "R_d",
+          "endorse": "Endorse",
+          "reject": "Reject",
+          "abstain": "Abstain"
+        }
+      }
+    }
   }
 }

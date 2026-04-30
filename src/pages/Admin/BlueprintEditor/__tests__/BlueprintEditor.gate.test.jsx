@@ -3,8 +3,11 @@
  * and the hint text is visible when the latest dry-run report is blocked.
  */
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { vi } from 'vitest';
+import { vi, beforeEach } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+
+// Initialize i18n before importing BlueprintEditor so useTranslation has resources.
+import i18n from '@/i18n';
 
 // ── Mock CSS-importing sub-components ──────────────────────────────────────
 vi.mock('@/pages/Admin/Blueprints/GateReportPanel', () => ({
@@ -85,6 +88,11 @@ async function goToReviewStep() {
   );
   fireEvent.click(stepBtn);
 }
+
+beforeEach(() => {
+  // Tests assert on default English copy.
+  i18n.changeLanguage('en');
+});
 
 test('Request Review is enabled when no gate report exists', async () => {
   renderEditor();

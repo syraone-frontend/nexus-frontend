@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import { toast } from '@/store/toastStore';
 import { Button } from '@/components/ui/button';
@@ -15,11 +16,11 @@ const JOB_FAMILIES = [
 const ROLE_LEVELS = [
   'IC', 'Professional', 'Manager', 'Senior Manager', 'Director', 'Executive',
 ];
-const CONTEXT_FLAGS = [
-  { key: 'regulated', label: 'Regulated environment' },
-  { key: 'innovation_heavy', label: 'Innovation heavy' },
-  { key: 'high_stakes', label: 'High-stakes decisions' },
-  { key: 'customer_facing', label: 'Customer facing' },
+const CONTEXT_FLAG_KEYS = [
+  { key: 'regulated', i18nKey: 'regulatedShort' },
+  { key: 'innovation_heavy', i18nKey: 'innovationHeavyShort' },
+  { key: 'high_stakes', i18nKey: 'highStakesShort' },
+  { key: 'customer_facing', i18nKey: 'customerFacingShort' },
 ];
 
 function joinList(val) {
@@ -29,7 +30,19 @@ function splitList(text) {
   return text.split('\n').map((s) => s.trim()).filter(Boolean);
 }
 
+/**
+ * Validate the quick-edit form. Pure function so it's trivial to test.
+ * Returns the first translation key that fails, or null if valid.
+ */
+function validateQuickEdit(form) {
+  if (!form.role_title.trim()) return 'admin:blueprint.quickEdit.validation.roleTitleRequired';
+  if (!form.role_level)        return 'admin:blueprint.quickEdit.validation.roleLevelRequired';
+  if (!form.job_family)        return 'admin:blueprint.quickEdit.validation.jobFamilyRequired';
+  return null;
+}
+
 export default function QuickBlueprintEdit() {
+  const { t } = useTranslation(['admin']);
   const params = useParams();
   const blueprintId = params.id || params.blueprintId;
   const navigate = useNavigate();
@@ -48,7 +61,6 @@ export default function QuickBlueprintEdit() {
     let cancelled = false;
     (async () => {
       setLoading(true);
-      setError('');
       try {
         const res = await api.get(`/blueprints/${blueprintId}`);
         if (cancelled) return;
@@ -67,22 +79,24 @@ export default function QuickBlueprintEdit() {
           },
         });
       } catch (err) {
-        toast.error(err.response?.data?.detail || 'Failed to load blueprint', { title: 'Load failed' });
+        toast.error(
+          err.response?.data?.detail || t('admin:blueprint.quickEdit.toast.loadFailed'),
+          { title: t('admin:blueprint.quickEdit.toast.loadFailedTitle') }
+        );
       } finally {
         if (!cancelled) setLoading(false);
       }
     })();
     return () => { cancelled = true; };
-  }, [blueprintId]);
+  }, [blueprintId, t]);
 
   const handleField = (k, v) => setForm((p) => ({ ...p, [k]: v }));
   const handleFlag = (k, v) =>
     setForm((p) => ({ ...p, context_flags: { ...p.context_flags, [k]: v } }));
 
   const handleSave = async () => {
-    if (!form.role_title.trim()) { toast.warning('Role title is required'); return; }
-    if (!form.role_level)        { toast.warning('Role level is required'); return; }
-    if (!form.job_family)        { toast.warning('Job family is required'); return; }
+    const validationKey = validateQuickEdit(form);
+    if (validationKey) { toast.warning(t(validationKey)); return; }
     setSaving(true);
     try {
       await api.put(`/blueprints/${blueprintId}`, {
@@ -93,61 +107,73 @@ export default function QuickBlueprintEdit() {
         critical_tasks: splitList(form.critical_tasks),
         context_flags: form.context_flags,
       });
-      toast.success('Blueprint saved');
+      toast.success(t('admin:blueprint.quickEdit.toast.saved'));
     } catch (err) {
       const detail = err.response?.data?.detail;
-      const msg = Array.isArray(detail) ? detail.map((d) => d.msg || JSON.stringify(d)).join('; ') : (detail || err.message || 'Save failed');
-      toast.error(msg, { title: 'Save failed' });
+      const fallback = t('admin:blueprint.quickEdit.toast.saveFailed');
+      const msg = Array.isArray(detail)
+        ? detail.map((d) => d.msg || JSON.stringify(d)).join('; ')
+        : (detail || err.message || fallback);
+      toast.error(msg, { title: t('admin:blueprint.quickEdit.toast.saveFailedTitle') });
     } finally {
       setSaving(false);
     }
   };
 
   if (loading) {
-    return <div className="p-8 text-[var(--text-muted)]">Loading blueprint…</div>;
+    return <div className="p-8 text-[var(--text-muted)]">{t('admin:blueprint.quickEdit.loading')}</div>;
   }
 
   return (
     <div className="p-8 max-w-3xl mx-auto space-y-6">
       <div className="flex items-start justify-between gap-4">
-        <PageHeader title="Edit assessment" subtitle="Quick edit — single page. Changes save as a new version if the blueprint isn't a draft." glowColor="cyan" />
+        <PageHeader
+          title={t('admin:blueprint.quickEdit.pageTitle')}
+          subtitle={t('admin:blueprint.quickEdit.pageSubtitle')}
+          glowColor="cyan"
+        />
         <button
           onClick={() => navigate(`/admin/blueprints/${blueprintId}/advanced`)}
           className="text-xs text-[var(--text-faint)] hover:text-[var(--text-primary)] underline underline-offset-4 shrink-0 mt-2"
         >
-          Switch to advanced editor
+          {t('admin:blueprint.quickEdit.switchToAdvanced')}
         </button>
       </div>
 
       <Card className="bg-[var(--surface-raised)] border-[var(--divider)]">
         <CardHeader>
-          <CardTitle>Role basics</CardTitle>
+          <CardTitle>{t('admin:blueprint.quickEdit.sections.roleBasics')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <Label htmlFor="role_title">Role title</Label>
-            <Input id="role_title" value={form.role_title} onChange={(e) => handleField('role_title', e.target.value)} placeholder="e.g., Senior Product Manager" />
+            <Label htmlFor="role_title">{t('admin:blueprint.quickEdit.roleTitleLabel')}</Label>
+            <Input
+              id="role_title"
+              value={form.role_title}
+              onChange={(e) => handleField('role_title', e.target.value)}
+              placeholder={t('admin:blueprint.quickEdit.roleTitlePlaceholder')}
+            />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Job family</Label>
+              <Label>{t('admin:blueprint.quickEdit.jobFamilyLabel')}</Label>
               <select
                 value={form.job_family}
                 onChange={(e) => handleField('job_family', e.target.value)}
                 className="w-full px-3 py-2 rounded bg-[var(--surface-base)] border border-[var(--divider-strong)] text-sm text-[var(--text-primary)] outline-none focus:border-cyan-400/50"
               >
-                <option value="">Select…</option>
+                <option value="">{t('admin:blueprint.quickEdit.selectPlaceholder')}</option>
                 {JOB_FAMILIES.map((f) => <option key={f} value={f}>{f}</option>)}
               </select>
             </div>
             <div>
-              <Label>Role level</Label>
+              <Label>{t('admin:blueprint.quickEdit.roleLevelLabel')}</Label>
               <select
                 value={form.role_level}
                 onChange={(e) => handleField('role_level', e.target.value)}
                 className="w-full px-3 py-2 rounded bg-[var(--surface-base)] border border-[var(--divider-strong)] text-sm text-[var(--text-primary)] outline-none focus:border-cyan-400/50"
               >
-                <option value="">Select…</option>
+                <option value="">{t('admin:blueprint.quickEdit.selectPlaceholder')}</option>
                 {ROLE_LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
               </select>
             </div>
@@ -157,26 +183,26 @@ export default function QuickBlueprintEdit() {
 
       <Card className="bg-[var(--surface-raised)] border-[var(--divider)]">
         <CardHeader>
-          <CardTitle>What matters in this role</CardTitle>
+          <CardTitle>{t('admin:blueprint.quickEdit.sections.whatMatters')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <Label>Critical outcomes (one per line)</Label>
+            <Label>{t('admin:blueprint.quickEdit.criticalOutcomesLabel')}</Label>
             <textarea
               rows={4}
               value={form.critical_outcomes}
               onChange={(e) => handleField('critical_outcomes', e.target.value)}
-              placeholder="e.g., Ship quarterly launches on time&#10;Keep churn under 3%"
+              placeholder={t('admin:blueprint.quickEdit.criticalOutcomesPlaceholder')}
               className="w-full px-3 py-2 rounded bg-[var(--surface-base)] border border-[var(--divider-strong)] text-sm text-[var(--text-primary)] outline-none focus:border-cyan-400/50"
             />
           </div>
           <div>
-            <Label>Critical tasks (one per line)</Label>
+            <Label>{t('admin:blueprint.quickEdit.criticalTasksLabel')}</Label>
             <textarea
               rows={4}
               value={form.critical_tasks}
               onChange={(e) => handleField('critical_tasks', e.target.value)}
-              placeholder="e.g., Prioritise roadmap&#10;Coach product leads"
+              placeholder={t('admin:blueprint.quickEdit.criticalTasksPlaceholder')}
               className="w-full px-3 py-2 rounded bg-[var(--surface-base)] border border-[var(--divider-strong)] text-sm text-[var(--text-primary)] outline-none focus:border-cyan-400/50"
             />
           </div>
@@ -185,18 +211,20 @@ export default function QuickBlueprintEdit() {
 
       <Card className="bg-[var(--surface-raised)] border-[var(--divider)]">
         <CardHeader>
-          <CardTitle>Context flags</CardTitle>
+          <CardTitle>{t('admin:blueprint.quickEdit.sections.contextFlags')}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 gap-3">
-            {CONTEXT_FLAGS.map((f) => (
+            {CONTEXT_FLAG_KEYS.map((f) => (
               <label key={f.key} className="flex items-center gap-3 p-3 rounded border border-[var(--divider)] cursor-pointer hover:bg-[var(--surface-base)]">
                 <input
                   type="checkbox"
                   checked={!!form.context_flags[f.key]}
                   onChange={(e) => handleFlag(f.key, e.target.checked)}
                 />
-                <span className="text-sm text-[var(--text-primary)]">{f.label}</span>
+                <span className="text-sm text-[var(--text-primary)]">
+                  {t(`admin:blueprint.common.flag.${f.i18nKey}`)}
+                </span>
               </label>
             ))}
           </div>
@@ -204,9 +232,15 @@ export default function QuickBlueprintEdit() {
       </Card>
 
       <div className="flex items-center justify-end gap-3 pt-2">
-        <Button variant="outline" onClick={() => navigate(-1)}>Cancel</Button>
-        <Button onClick={handleSave} disabled={saving} className="bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/30">
-          {saving ? 'Saving…' : 'Save changes'}
+        <Button variant="outline" onClick={() => navigate(-1)}>
+          {t('admin:blueprint.common.cancel')}
+        </Button>
+        <Button
+          onClick={handleSave}
+          disabled={saving}
+          className="bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/30"
+        >
+          {saving ? t('admin:blueprint.quickEdit.saving') : t('admin:blueprint.quickEdit.saveChanges')}
         </Button>
       </div>
     </div>

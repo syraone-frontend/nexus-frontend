@@ -106,5 +106,238 @@
     "roleReference": {
       "heading": "مرجع الأدوار"
     }
+  },
+  "blueprint": {
+    "common": {
+      "jobFamilyLabel": "عائلة الوظيفة",
+      "roleLevelLabel": "مستوى الدور",
+      "roleTitleLabel": "المسمى الوظيفي",
+      "selectPlaceholder": "اختر...",
+      "criticalOutcomesLabel": "المخرجات الحرجة",
+      "criticalTasksLabel": "المهام الحرجة",
+      "contextFlagsHeading": "علامات السياق",
+      "flag": {
+        "regulated": "بيئة منظَّمة",
+        "regulatedShort": "بيئة منظَّمة",
+        "innovationHeavy": "ابتكار مكثَّف",
+        "innovationHeavyShort": "ابتكار مكثَّف",
+        "highStakes": "قرارات عالية المخاطر",
+        "highStakesShort": "قرارات عالية المخاطر",
+        "customerFacing": "تواصل مع العملاء",
+        "customerFacingShort": "تواصل مع العملاء"
+      },
+      "cancel": "إلغاء"
+    },
+    "quickEdit": {
+      "pageTitle": "تعديل التقييم",
+      "pageSubtitle": "تعديل سريع — صفحة واحدة. يتم حفظ التغييرات كإصدار جديد إذا لم يكن المخطط مسوّدة.",
+      "switchToAdvanced": "التحويل إلى المحرر المتقدم",
+      "loading": "جارٍ تحميل المخطط…",
+      "sections": {
+        "roleBasics": "أساسيات الدور",
+        "whatMatters": "ما الذي يهم في هذا الدور",
+        "contextFlags": "علامات السياق"
+      },
+      "roleTitleLabel": "المسمى الوظيفي",
+      "roleTitlePlaceholder": "مثال: مدير منتجات أول",
+      "jobFamilyLabel": "عائلة الوظيفة",
+      "roleLevelLabel": "مستوى الدور",
+      "selectPlaceholder": "اختر…",
+      "criticalOutcomesLabel": "المخرجات الحرجة (مخرَج واحد لكل سطر)",
+      "criticalOutcomesPlaceholder": "مثال: إطلاق إصدارات ربع سنوية في الموعد\nمثال: الحفاظ على معدل التسرب أقل من ٣٪",
+      "criticalTasksLabel": "المهام الحرجة (مهمة واحدة لكل سطر)",
+      "criticalTasksPlaceholder": "مثال: ترتيب أولويات خارطة الطريق\nمثال: إرشاد قادة المنتجات",
+      "saveChanges": "حفظ التغييرات",
+      "saving": "جارٍ الحفظ…",
+      "validation": {
+        "roleTitleRequired": "المسمى الوظيفي مطلوب",
+        "roleLevelRequired": "مستوى الدور مطلوب",
+        "jobFamilyRequired": "عائلة الوظيفة مطلوبة"
+      },
+      "toast": {
+        "loadFailed": "فشل تحميل المخطط",
+        "loadFailedTitle": "فشل التحميل",
+        "saved": "تم حفظ المخطط",
+        "saveFailed": "فشل الحفظ",
+        "saveFailedTitle": "فشل الحفظ"
+      }
+    },
+    "editor": {
+      "newAssessment": "تقييم جديد",
+      "editAssessment": "تعديل التقييم",
+      "stepIndicator": "الخطوة {{current}} من {{total}}: {{label}}",
+      "steps": {
+        "roleIdentity": "هوية الدور",
+        "outcomesTasks": "المخرجات والمهام",
+        "evidenceSources": "مصادر الأدلة",
+        "dimensions": "الأبعاد",
+        "weightsTargets": "الأوزان والمستويات المستهدفة",
+        "contextFlags": "علامات السياق",
+        "reviewSubmit": "المراجعة والإرسال"
+      },
+      "approvalStatus": {
+        "draft": "مسوّدة",
+        "underReview": "قيد المراجعة",
+        "approved": "معتمد",
+        "validated": "مُحقَّق منه",
+        "deprecated": "متقادم",
+        "archived": "مؤرشف"
+      },
+      "gateErrorsTitle": "تعذّر الإرسال للمراجعة:",
+      "loadFailed": "فشل تحميل التقييم",
+      "saveFailed": "فشل حفظ التقييم",
+      "domains": {
+        "d1Personality": "D1 الشخصية",
+        "d2Cognitive": "D2 المعرفي",
+        "d4Leadership": "D4 القيادة"
+      },
+      "fields": {
+        "assessmentCodeLabel": "رمز التقييم",
+        "assessmentCodePlaceholder": "مثال: ENG-SR-001",
+        "roleTitlePlaceholder": "مثال: مهندس برمجيات أول",
+        "criticalOutcomesHelp": "مخرَج واحد لكل سطر. ما الذي يجب أن يحققه هذا الدور؟",
+        "criticalOutcomesPlaceholder": "تسليم كود عالي الجودة في الموعد\nإرشاد المهندسين المبتدئين\nقيادة القرارات المعمارية",
+        "criticalTasksLabel": "المهام الحرجة (مرتَّبة)",
+        "criticalTasksHelp": "مهمة واحدة لكل سطر، بترتيب الأولوية.",
+        "criticalTasksPlaceholder": "مراجعة الكود\nتصميم النظام\nتخطيط السبرنت\nتوثيق تقني",
+        "evidenceSourcesLabel": "مصادر الأدلة",
+        "evidenceSourcesHelp": "مصدر واحد لكل سطر. ما البيانات التي تستند إليها هذا التقييم؟",
+        "evidenceSourcesPlaceholder": "تقييم ٣٦٠ درجة\nنتائج التقييم التقني\nتقييمات الأداء\nمقابلات خبراء الموضوع",
+        "confidenceScoreLabel": "درجة ثقة خبراء الموضوع (٠ إلى ١)",
+        "confidenceScoreHelp": "ما مدى ثقة خبراء الموضوع في تعريف هذا التقييم؟",
+        "confidenceScorePlaceholder": "0.80"
+      },
+      "dimensions": {
+        "selectionHelp": "اختر الأبعاد ذات الصلة بهذا الدور. تم اختيار {{count}}.",
+        "excludedHeading": "الأبعاد المستثناة صراحةً",
+        "excludedHelp": "الأبعاد التي تركتَها متعمَّدًا يجب أن يكون لها مبرّر مكتوب (قاعدة حوكمة: لا منطق خفي).",
+        "excludedSelectPlaceholder": "اختر بُعدًا…",
+        "excludedRationalePlaceholder": "لماذا يُستثنى هذا البُعد من هذا الدور؟",
+        "removeExcluded": "إزالة",
+        "addExcluded": "+ إضافة بُعد مستثنى",
+        "weightsTargetsHelp": "حدّد الوزن والمستوى المستهدف والمبرّر لكل بُعد مختار.",
+        "weightLabel": "الوزن",
+        "targetLevelLabel": "المستوى المستهدف",
+        "targetLevelPlaceholder": "مثال: 3.5",
+        "rationaleLabel": "المبرّر",
+        "rationalePlaceholder": "لماذا هذا الوزن؟",
+        "addressedHeader": "المتطلبات الحرجة التي يعالجها هذا البُعد",
+        "rdSummary": "R_d = {{rd}} ({{total}} إجمالي)",
+        "lowRelevance": "صلة منخفضة",
+        "outcomesHeader": "المخرجات:",
+        "tasksHeader": "المهام:",
+        "noDemands": "لا توجد مخرجات أو مهام معرّفة. اذهب إلى الخطوة 2 لإضافتها.",
+        "emptyDimensions": "لم يتم اختيار أي بُعد. ارجع إلى الخطوة 4.",
+        "contextFlagsHelp": "اختر علامات السياق التي تنطبق على هذا الدور."
+      },
+      "versionChange": {
+        "heading": "تغيير الإصدار (مطلوب للتعديلات على غير المسوّدة)",
+        "patch": "تصحيح (إصلاح خطأ / تصحيح طباعة)",
+        "minor": "ثانوي (إضافة أبعاد / تعديل أوزان)",
+        "major": "رئيسي (مراجعة هيكلية)",
+        "summaryPlaceholder": "اشرح ما الذي تغيّر ولماذا…"
+      },
+      "review": {
+        "code": "الرمز",
+        "title": "المسمى",
+        "family": "العائلة",
+        "level": "المستوى",
+        "confidence": "الثقة",
+        "criticalOutcomes": "المخرجات الحرجة",
+        "criticalTasks": "المهام الحرجة",
+        "evidenceSources": "مصادر الأدلة",
+        "dimensionsCount": "الأبعاد ({{count}})",
+        "excludedDimensions": "الأبعاد المستثناة",
+        "noRationale": "(لا يوجد مبرّر)",
+        "contextFlags": "علامات السياق",
+        "noFlagsSelected": "لم يتم اختيار شيء",
+        "missingValue": "--",
+        "weightShort": "و={{weight}}",
+        "targetShort": "هدف={{target}}"
+      },
+      "gates": {
+        "whyBlocked": "لماذا تم حجب طلب المراجعة؟",
+        "noEvidence": "لا توجد مصادر أدلة",
+        "tooFewDimensionsOne": "تم اختيار {{count}} بُعد فقط (يلزم 3 أو أكثر)",
+        "tooFewDimensionsOther": "تم اختيار {{count}} أبعاد فقط (يلزم 3 أو أكثر)",
+        "noRationale": "البُعد {{dimId}} ليس له مبرّر",
+        "excludedNoRationale": "البُعد المستثنى {{dimId}} ليس له مبرّر",
+        "excludedUnsetLabel": "(غير محدد)"
+      },
+      "verification": {
+        "heading": "التحقق",
+        "saveFirst": "احفظ المسوّدة قبل تشغيل فحص البوابة.",
+        "runGateCheck": "تشغيل فحص البوابة",
+        "running": "جارٍ التشغيل…"
+      },
+      "customizeForm": {
+        "heading": "بناء نموذج مخصَّص",
+        "description": "استنسخ نموذجًا أساسيًا لهذا التقييم المعتمد وخصّص العناصر حسب الدور.",
+        "customizeCta": "تخصيص نموذج لهذا الدور",
+        "assignCta": "تعيين المرشح مباشرةً",
+        "baseFormLabel": "النموذج الأساسي",
+        "loadingForms": "جارٍ تحميل النماذج…",
+        "formUuidPlaceholder": "ألصق UUID النموذج الأساسي",
+        "noFormsHint": "لا توجد نماذج عامة. ألصق UUID النموذج:",
+        "noFormsPlaceholder": "UUID النموذج الأساسي",
+        "selectBaseFormError": "يرجى اختيار نموذج أساسي",
+        "createSessionFormFailed": "فشل إنشاء نموذج الجلسة",
+        "createSessionForm": "إنشاء نموذج الجلسة",
+        "creating": "جارٍ الإنشاء…",
+        "continueToAssign": "المتابعة إلى التعيين",
+        "cancel": "إلغاء"
+      },
+      "actions": {
+        "back": "رجوع",
+        "cancel": "إلغاء",
+        "next": "التالي",
+        "saving": "جارٍ الحفظ...",
+        "createAssessment": "إنشاء التقييم",
+        "updateAssessment": "تحديث التقييم",
+        "requestReview": "طلب المراجعة",
+        "submitting": "جارٍ الإرسال…",
+        "fixFailingGates": "أصلح البوابات الفاشلة قبل الإرسال"
+      },
+      "bq": {
+        "heading": "جودة المخطط",
+        "recompute": "إعادة الحساب",
+        "evidenceCompleteness": "اكتمال الأدلة",
+        "constructClarity": "وضوح البنية",
+        "smeAgreement": "اتفاق خبراء الموضوع",
+        "weightJustification": "تبرير الأوزان",
+        "roleSpecificity": "خصوصية مستوى الدور",
+        "evidenceQualityV2": "جودة الأدلة (الإصدار 2)",
+        "advisory": "(استشاري)",
+        "evidenceLetterE": "E"
+      },
+      "reviewers": {
+        "heading": "المراجعون",
+        "empty": "لم يتم دعوة أي مراجع بعد.",
+        "invitePlaceholder": "UUID المستخدم لدعوته",
+        "inviteCta": "دعوة",
+        "remove": "إزالة",
+        "removeConfirm": "هل تريد إزالة هذا المراجع؟",
+        "legacy": "(قديم)",
+        "status": {
+          "invited": "مدعو",
+          "submitted": "تم التقديم",
+          "withdrawn": "تم الانسحاب"
+        },
+        "evidenceQualityHeading": "جودة الأدلة (E)",
+        "eComposite": "E_composite =",
+        "advisoryThreshold": "(لم يتم بلوغ العتبة الاستشارية)",
+        "meanAgreement": "متوسط الاتفاق (A̅):",
+        "reviewerCountOne": "({{count}} مراجع)",
+        "reviewerCountOther": "({{count}} مراجعين)",
+        "table": {
+          "dimension": "البُعد",
+          "agreement": "A_d",
+          "relevance": "R_d",
+          "endorse": "تأييد",
+          "reject": "رفض",
+          "abstain": "امتناع"
+        }
+      }
+    }
   }
 }
