@@ -21,19 +21,31 @@ function truncateId(id) {
   return id ? id.slice(0, 8) + '...' : '—';
 }
 
-function formatDate(iso) {
+function formatDate(iso, lang) {
   if (!iso) return '—';
-  return new Date(iso).toLocaleDateString('en-US', {
+  // i18n.language can be a BCP-47 tag like "en-US" or just "ar"; pass it
+  // straight through to toLocaleString so Arabic renders Hijri-friendly
+  // numerals and right-to-left date components.
+  const localeTag = lang && lang.startsWith('ar') ? 'ar' : 'en-US';
+  return new Date(iso).toLocaleString(localeTag, {
     month: 'short',
-    day: 'numeric',
+    day: '2-digit',
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
   });
 }
 
+// Backend session.status values are snake_case (e.g. "in_progress",
+// "not_started") while the glossary keys are camelCase. Normalize so the
+// `glossary:sessionStatus.*` lookup can stay canonical.
+function snakeToCamel(s) {
+  if (!s || typeof s !== 'string') return s;
+  return s.replace(/_([a-z])/g, (_, ch) => ch.toUpperCase());
+}
+
 export default function Sessions() {
-  const { t } = useTranslation('admin');
+  const { t, i18n } = useTranslation(['admin', 'glossary']);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const sessionFormId = searchParams.get('session_form_id');
@@ -209,7 +221,7 @@ export default function Sessions() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        {/* TODO(i18n): Deeper Sessions controls (assign panel, columns, action buttons) still hardcoded — chrome translated. */}
+        {/* TODO(i18n): The customized-form assign panel below is still hardcoded — page chrome (header, table, action buttons) is translated. */}
         <PageHeader title={t('sessions.title')} subtitle={t('sessions.subtitle', { count: sessions.length })} glowColor="violet" />
         <Button
           variant="outline"
@@ -218,7 +230,7 @@ export default function Sessions() {
           disabled={loading}
           className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent"
         >
-          {loading ? 'Loading...' : 'Refresh'}
+          {loading ? t('sessions.loading') : t('sessions.actions.refresh')}
         </Button>
       </div>
 
@@ -387,13 +399,13 @@ export default function Sessions() {
         <Table>
           <TableHeader>
             <TableRow className="border-[var(--divider)] hover:bg-transparent">
-              <TableHead className="text-[var(--text-faint)]">Session ID</TableHead>
-              <TableHead className="text-[var(--text-faint)]">Use Case</TableHead>
-              <TableHead className="text-[var(--text-faint)]">Status</TableHead>
-              <TableHead className="text-[var(--text-faint)]">Completion</TableHead>
-              <TableHead className="text-[var(--text-faint)]">CB Condition</TableHead>
-              <TableHead className="text-[var(--text-faint)]">Created</TableHead>
-              <TableHead className="text-[var(--text-faint)] text-right">Actions</TableHead>
+              <TableHead className="text-[var(--text-faint)]">{t('sessions.table.sessionId')}</TableHead>
+              <TableHead className="text-[var(--text-faint)]">{t('sessions.table.useCase')}</TableHead>
+              <TableHead className="text-[var(--text-faint)]">{t('sessions.table.status')}</TableHead>
+              <TableHead className="text-[var(--text-faint)]">{t('sessions.table.completion')}</TableHead>
+              <TableHead className="text-[var(--text-faint)]">{t('sessions.table.cbCondition')}</TableHead>
+              <TableHead className="text-[var(--text-faint)]">{t('sessions.table.created')}</TableHead>
+              <TableHead className="text-[var(--text-faint)] text-right">{t('sessions.table.actions')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -416,10 +428,13 @@ export default function Sessions() {
                     {truncateId(s.id)}
                   </TableCell>
                   <TableCell className="text-sm text-[var(--text-secondary)]">
-                    {s.use_case}
+                    {t(`glossary:useCase.${snakeToCamel(s.use_case)}`, { defaultValue: s.use_case })}
                   </TableCell>
                   <TableCell>
-                    <StatusBadge status={s.status} />
+                    <StatusBadge
+                      status={s.status}
+                      label={t(`glossary:sessionStatus.${snakeToCamel(s.status)}`, { defaultValue: s.status })}
+                    />
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
@@ -438,7 +453,7 @@ export default function Sessions() {
                     {s.counterbalance_condition || '—'}
                   </TableCell>
                   <TableCell className="text-xs text-[var(--text-faint)]">
-                    {formatDate(s.started_at)}
+                    {formatDate(s.started_at, i18n.language)}
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">
@@ -451,7 +466,7 @@ export default function Sessions() {
                             disabled={reportBusyKey === `${s.id}:view-admin` || reportBusyKey === `${s.id}:download-admin`}
                             className="text-xs text-cyan-400/70 hover:text-cyan-300 hover:bg-cyan-500/10 h-7 px-2"
                           >
-                            {reportBusyKey === `${s.id}:view-admin` ? 'Opening…' : 'Admin Report'}
+                            {reportBusyKey === `${s.id}:view-admin` ? t('sessions.actions.opening') : t('sessions.actions.adminReport')}
                           </Button>
                           <Button
                             variant="ghost"
@@ -460,7 +475,7 @@ export default function Sessions() {
                             disabled={reportBusyKey === `${s.id}:view-admin` || reportBusyKey === `${s.id}:download-admin`}
                             className="text-xs text-emerald-400/70 hover:text-emerald-300 hover:bg-emerald-500/10 h-7 px-2"
                           >
-                            {reportBusyKey === `${s.id}:download-admin` ? 'Preparing…' : 'Admin PDF'}
+                            {reportBusyKey === `${s.id}:download-admin` ? t('sessions.actions.preparing') : t('sessions.actions.adminPdf')}
                           </Button>
                           <Button
                             variant="ghost"
@@ -468,7 +483,7 @@ export default function Sessions() {
                             onClick={() => navigate(`/admin/qc`)}
                             className="text-xs text-[var(--text-faint)] hover:text-[var(--text-primary)] hover:bg-transparent h-7 px-2"
                           >
-                            QC
+                            {t('sessions.actions.qc')}
                           </Button>
                         </>
                       )}
@@ -478,13 +493,13 @@ export default function Sessions() {
                         onClick={() => triggerScoring(s.id)}
                         className="text-xs text-amber-400/70 hover:text-amber-300 hover:bg-amber-500/10 h-7 px-2"
                       >
-                        Score
+                        {t('sessions.actions.score')}
                       </Button>
                       <Link
                         to={`/admin/sessions/${s.id}`}
                         className="text-xs text-[var(--text-faint)] hover:text-[var(--text-primary)] transition-colors h-7 px-2 flex items-center"
                       >
-                        View →
+                        {t('sessions.actions.view')}
                       </Link>
                     </div>
                   </TableCell>

@@ -527,7 +527,10 @@ export default function AppLayout() {
   const pageLabel = pageLabelKey
     ? t(`appLayout.nav.${pageLabelKey}`)
     : t('appLayout.defaultPageLabel');
-  const roleLabel = t('glossary:role.name.' + role, { defaultValue: role });
+  // Role badge label: prefer the translated glossary entry
+  // (e.g. ar: "مدير النظام") and fall back to the raw role string
+  // when an unexpected role slips through.
+  const roleLabel = t(`glossary:role.name.${role}`, { defaultValue: role });
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', background: 'var(--nr-bg)', position: 'relative' }}>

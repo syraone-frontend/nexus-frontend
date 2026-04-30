@@ -13,12 +13,15 @@ const STATUS_STYLES = {
   blocked: "bg-rose-400/10 text-rose-400 border-rose-400/20",
 };
 
-export default function StatusBadge({ status }) {
+export default function StatusBadge({ status, label }) {
   const style = STATUS_STYLES[status] || STATUS_STYLES.draft;
-  const label = (status || "unknown").replace(/_/g, " ");
+  // Callers may supply a pre-translated `label`; fall back to the
+  // raw status string with underscores → spaces for legacy use sites
+  // that haven't been migrated to i18n yet.
+  const display = label != null ? label : (status || "unknown").replace(/_/g, " ");
   return (
     <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${style}`}>
-      {label}
+      {display}
     </span>
   );
 }

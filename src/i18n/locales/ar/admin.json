@@ -376,7 +376,26 @@
     "emptyTitle": "لا توجد جلسات بعد",
     "emptyDescription": "تظهر الجلسات هنا عندما يبدأ المرشحون التقييمات.",
     "assignEmailPlaceholder": "alice@co.com, bob@co.com",
-    "selectAtLeastOne": "اختر مستخدمًا واحدًا على الأقل أو أدخل بريدًا إلكترونيًا"
+    "selectAtLeastOne": "اختر مستخدمًا واحدًا على الأقل أو أدخل بريدًا إلكترونيًا",
+    "actions": {
+      "refresh": "تحديث",
+      "view": "عرض ←",
+      "score": "تسجيل النقاط",
+      "qc": "ضبط الجودة",
+      "adminPdf": "PDF الإداري",
+      "adminReport": "تقرير المشرف",
+      "opening": "جارٍ الفتح…",
+      "preparing": "جارٍ التحضير…"
+    },
+    "table": {
+      "actions": "الإجراءات",
+      "created": "تاريخ الإنشاء",
+      "cbCondition": "شرط الحالة",
+      "completion": "الإكمال",
+      "status": "الحالة",
+      "useCase": "حالة الاستخدام",
+      "sessionId": "معرّف الجلسة"
+    }
   },
   "assessmentManagement": {
     "title": "إدارة التقييم",

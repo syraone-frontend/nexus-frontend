@@ -368,7 +368,26 @@
     "emptyTitle": "No sessions yet",
     "emptyDescription": "Sessions appear here when candidates begin assessments.",
     "assignEmailPlaceholder": "alice@co.com, bob@co.com",
-    "selectAtLeastOne": "Select at least one user or enter an email"
+    "selectAtLeastOne": "Select at least one user or enter an email",
+    "actions": {
+      "refresh": "Refresh",
+      "view": "View →",
+      "score": "Score",
+      "qc": "QC",
+      "adminPdf": "Admin PDF",
+      "adminReport": "Admin Report",
+      "opening": "Opening…",
+      "preparing": "Preparing…"
+    },
+    "table": {
+      "actions": "Actions",
+      "created": "Created",
+      "cbCondition": "CB Condition",
+      "completion": "Completion",
+      "status": "Status",
+      "useCase": "Use Case",
+      "sessionId": "Session ID"
+    }
   },
   "assessmentManagement": {
     "title": "Assessment Management",
