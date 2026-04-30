@@ -452,42 +452,376 @@
     "pickerTitle": "Share Report",
     "pickerSubtitle": "Pick a report to generate a share link.",
     "title": "Share Report",
-    "subtitle": "Generate a read-only share link with optional expiry. The recipient does not need to log in."
+    "subtitle": "Generate a read-only share link with optional expiry. The recipient does not need to log in.",
+    "loading": "Loading…",
+    "tokenInfo": "Server-issued tokens.",
+    "tokenInfoBody": "Each link is stored server-side, revocable instantly, and access is logged. Anyone with the link reads the report; binding to a specific recipient email is advisory — the API does not enforce sender/recipient identity.",
+    "fields": {
+      "session": "Session",
+      "audience": "Audience",
+      "expiresAfter": "Expires after",
+      "recipientEmail": "Bind to recipient email",
+      "optional": "(optional)",
+      "recipientPlaceholder": "manager@company.com"
+    },
+    "audience": {
+      "admin": "Admin",
+      "hiring_manager": "Hiring Manager",
+      "candidate": "Candidate",
+      "executive": "Executive"
+    },
+    "expiry": {
+      "never": "Never",
+      "days": "{{n}}D"
+    },
+    "actions": {
+      "generate": "Generate share link →",
+      "generating": "Generating…",
+      "copy": "Copy",
+      "copied": "✓ Copied",
+      "revoke": "Revoke"
+    },
+    "active": {
+      "title": "Active links ({{count}})",
+      "empty": "No share links generated yet.",
+      "neverExpires": "Never expires",
+      "expired": "EXPIRED",
+      "revoked": "REVOKED",
+      "expiresInDays": "Expires in {{n}}d",
+      "expiresInHours": "Expires in {{n}}h",
+      "openCount_one": "· {{count}} OPEN",
+      "openCount_other": "· {{count}} OPENS"
+    },
+    "errors": {
+      "generate": "Failed to generate share link.",
+      "revoke": "Failed to revoke."
+    },
+    "viewer": {
+      "expiredTitle": "Link no longer valid",
+      "expiredBody": "This share link has been revoked or has expired.",
+      "expiredHint": "Ask the sender to generate a new one.",
+      "errorTitle": "Could not load report",
+      "errorFallback": "Could not load shared report.",
+      "loading": "Loading report…",
+      "loadingShort": "Loading…",
+      "banner": {
+        "label": "SHARED READ-ONLY VIEW",
+        "audiencePrefix": "AUDIENCE:",
+        "expiresPrefix": "EXPIRES"
+      }
+    }
   },
   "interviewGuide": {
     "pickerTitle": "Interview Guide",
     "pickerSubtitle": "Pick a candidate to generate a behavioral interview guide tailored to their dimension profile.",
     "titleFor": "Interview Guide — {{subject}}",
-    "subtitle": "Probe the gaps. Validate the peaks. Listen for concrete examples in both directions."
+    "subtitle": "Probe the gaps. Validate the peaks. Listen for concrete examples in both directions.",
+    "subjectFallback": "Candidate",
+    "loadingReports": "Loading reports…",
+    "noReports": "No reports yet — complete an assessment first.",
+    "loadingReport": "Loading report…",
+    "noVisibleDims": "No visible dimensions — can’t build a guide.",
+    "actions": {
+      "downloadTxt": "↓ Download as .txt",
+      "backToReport": "← Back to report"
+    },
+    "validate": {
+      "heading": "◆ Validate Strengths",
+      "blurb": "High-scoring dimensions. Ask for evidence. Listen for concrete behaviour, specific timeframe, measurable outcome, and self-aware reflection.",
+      "lookForLabel": "Look for:",
+      "lookFor": "named people, dates, numbers, specific actions they personally took, and what they learned from it."
+    },
+    "probe": {
+      "heading": "⨯ Probe Development Areas",
+      "blurb": "Lowest-scoring dimensions. Probe for risk. Watch for rationalisation, blame externalisation, or the absence of a concrete example.",
+      "watchForLabel": "Watch for:",
+      "watchFor": "abstract generalities, shifting blame, no clear sense of what they personally did differently as a result."
+    },
+    "export": {
+      "title": "Interview Guide — {{subject}}",
+      "session": "Session: {{sessionId}}",
+      "generated": "Generated: {{date}}",
+      "validateHeading": "══ VALIDATE STRENGTHS ══",
+      "probeHeading": "══ PROBE DEVELOPMENT AREAS ══",
+      "scoreLine": "score {{score}} ({{band}})",
+      "questionPrefix": "Q:",
+      "rubricPrefix": "Rubric:",
+      "rubricBody": "Look for concrete behaviour, specific timeframe, measurable outcome, self-aware reflection.",
+      "watchPrefix": "Watch for:",
+      "watchBody": "rationalisation, blame externalisation, absence of concrete example.",
+      "customProbe": "Custom probe needed for {{dim}}"
+    },
+    "questionFallback": "Custom probe needed.",
+    "errors": {
+      "loadReport": "Could not load report."
+    }
   },
   "devPlan": {
     "pickerTitle": "Development Plan",
     "pickerSubtitle": "Pick a candidate to build a growth plan from their lowest-scoring dimensions.",
     "titleFor": "Development Plan — {{subject}}",
-    "subtitle": "Pick interventions per focus area. Plan saves locally; export when ready to share."
+    "subtitle": "Pick interventions per focus area. Plan saves locally; export when ready to share.",
+    "subjectFallback": "Candidate",
+    "loading": "Loading…",
+    "loadingReport": "Loading report…",
+    "noReports": "No reports yet.",
+    "errors": {
+      "loadReport": "Could not load report."
+    },
+    "actions": {
+      "exportTxt": "↓ Export as .txt",
+      "backToReport": "← Back to report"
+    },
+    "horizon": {
+      "label": "Horizon:",
+      "days": "{{n}}D"
+    },
+    "saveStatus": {
+      "saving": "SAVING…",
+      "saved": "✓ SAVED",
+      "error": "SAVE FAILED"
+    },
+    "card": {
+      "interventionsLabel": "Suggested interventions",
+      "notesLabel": "Notes",
+      "notesPlaceholder": "Timeline, success measure, support needed…"
+    },
+    "export": {
+      "title": "Development Plan — {{subject}}",
+      "session": "Session: {{sessionId}}",
+      "horizon": "Horizon: {{n}} days",
+      "generated": "Generated: {{date}}",
+      "scoreLine": "score {{score}}",
+      "notesPrefix": "Notes:"
+    }
   },
   "compare": {
     "title": "Compare Candidates",
-    "subtitle": "Side-by-side comparison of dimension scores across candidates."
+    "subtitle": "Side-by-side comparison of dimension scores across candidates.",
+    "errors": {
+      "loadReports": "Could not load reports.",
+      "loadReportPrefix": "Could not load report for {{id}}."
+    },
+    "search": {
+      "placeholderLoaded": "Search across {{count}} reports…",
+      "placeholderLoading": "Loading…",
+      "selectedBadge": "{{n}} / {{max}} selected",
+      "loading": "LOADING"
+    },
+    "composite": {
+      "unit": "/ 100 composite"
+    },
+    "gap": {
+      "label": "Biggest spread",
+      "body": "the selected candidates differ by {{spread}} points on this dimension. Examine it first when deciding between them."
+    },
+    "table": {
+      "dimension": "Dimension"
+    },
+    "selectMore": "Select one more candidate to begin comparing."
   },
   "cohort": {
     "title": "Cohort Analytics",
-    "subtitle": "Aggregate insights across a group of candidates."
+    "subtitle": "Aggregate insights across a group of candidates.",
+    "errors": {
+      "loadReports": "Could not load reports."
+    },
+    "loadingReports": "Loading reports…",
+    "hydrating": "Hydrating cohort data…",
+    "filters": {
+      "all": "All ({{count}})"
+    },
+    "stats": {
+      "cohortSize": "Cohort size",
+      "meanComposite": "Mean composite",
+      "dimensionsCovered": "Dimensions covered",
+      "compositeSpread": "Composite spread"
+    },
+    "sections": {
+      "topStrengths": "◆ Top 5 Cohort Strengths",
+      "topGaps": "⨯ Top 5 Cohort Gaps",
+      "compositeRanking": "Composite ranking"
+    },
+    "table": {
+      "rank": "#",
+      "candidate": "Candidate",
+      "composite": "Composite"
+    }
   },
   "norms": {
     "title": "Norms Viewer",
-    "subtitle": "Reference distributions and norm tables for assessment dimensions."
+    "subtitle": "Reference distributions and norm tables for assessment dimensions.",
+    "provisional": {
+      "label": "Provisional norms.",
+      "body": "The percentile tables on this page use a synthetic reference distribution (μ = 50, σ = 15 on the 0–100 scale). Replace with calibrated norms by dimension as soon as a real candidate sample is available — the API contract is designed to swap in per-dimension parameter tables without UI changes."
+    },
+    "lookup": {
+      "title": "Score → Percentile",
+      "scoreLabel": "Standardized score (0–100)",
+      "resultLabel": "Result",
+      "percentileSuffix": "th percentile",
+      "describeBefore": "A score of",
+      "describeAfter": "is higher than approximately"
+    },
+    "bands": {
+      "strong": "STRONG",
+      "moderate": "MODERATE",
+      "developing": "DEVELOPING"
+    },
+    "table": {
+      "title": "Per-Dimension Percentile Cuts",
+      "filterPlaceholder": "Filter dimensions…",
+      "dimension": "Dimension"
+    },
+    "footer": "Reference distribution: standard normal mu=50 sd=15 · same for every dimension in v1"
   },
   "coach": {
     "title": "AI Coach",
-    "subtitle": "Conversational coaching grounded in your assessment results."
+    "subtitle": "Conversational coaching grounded in your assessment results.",
+    "header": {
+      "subtitle": "Ask questions about your assessment. I read the engines and respond with your actual values."
+    },
+    "loadingReports": "Loading your reports…",
+    "noReports": "No reports available yet. Complete an assessment to chat with your coach.",
+    "intro": {
+      "title": "Ask me anything about your profile",
+      "subtitle": "I reference your actual engine data — not generic advice."
+    },
+    "thinking": "Thinking…",
+    "drewFromPrefix": "Drew from:",
+    "errorPrefix": "Sorry — I couldn't answer that",
+    "composer": {
+      "placeholder": "Ask about your profile…",
+      "send": "Send →"
+    },
+    "suggested": {
+      "strengths": "What are my strengths?",
+      "blindSpots": "What are my biggest blind spots?",
+      "nextDecision": "How should I approach my next decision?",
+      "leadership": "Am I ready for leadership?",
+      "burnout": "What is my burnout risk?",
+      "learning": "How do I learn best?",
+      "future": "What does my future look like in 12 months?"
+    }
   },
   "controlGrid": {
     "title": "Control Grid",
-    "subtitle": "Operations console for monitoring assessment pipelines."
+    "subtitle": "Operations console for monitoring assessment pipelines.",
+    "brand": {
+      "name": "Nexus",
+      "sub": "Intelligence Control Grid"
+    },
+    "session": {
+      "label": "Session",
+      "loading": "Loading sessions…",
+      "noSessions": "No completed sessions"
+    },
+    "meta": {
+      "run": "RUN",
+      "engine": "ENGINE",
+      "live": "LIVE"
+    },
+    "tiles": {
+      "composite": "Composite Index",
+      "compositeUnit": "/ 100",
+      "compositeCaption_one": "weighted across {{count}} dimension",
+      "compositeCaption_other": "weighted across {{count}} dimensions",
+      "highConfidence": "HIGH confidence",
+      "bands": "Dimension Bands",
+      "strong": "Strong",
+      "moderate": "Moderate",
+      "atRisk": "At Risk",
+      "validation": "Validation & Calibration",
+      "validity": "VALIDITY",
+      "qcFlags": "QC FLAGS",
+      "calibrated": "CALIBRATED"
+    },
+    "frame": {
+      "id": "DIMENSION GRID",
+      "items": "{{answered}}/{{total}} items",
+      "status": {
+        "loading": "LOADING",
+        "noRun": "NO RUN",
+        "active": "ACTIVE",
+        "idle": "IDLE"
+      }
+    },
+    "empty": {
+      "noRunTitle": "No scoring run found",
+      "noRunHint": "Pick a different session from the top bar.",
+      "noDimsTitle": "No dimension scores",
+      "noDimsBody": "This scoring run returned an empty dimension_scores array."
+    },
+    "groupCount_one": "{{count}} dim",
+    "groupCount_other": "{{count}} dims",
+    "drill": {
+      "emptyTitle": "No dimension selected",
+      "emptySub": "Select a dimension cell from the grid to inspect its facet scores, scoring method, and governance state.",
+      "scoreUnit": "/ 100",
+      "facets": "Facet Scores",
+      "noFacets": "No facet scores available",
+      "kv": {
+        "raw": "Raw",
+        "standardized": "Standardized",
+        "se": "SE",
+        "items": "Items",
+        "method": "Method",
+        "confidence": "Confidence",
+        "mvFlag": "MV Flag",
+        "rqLevel": "RQ Level",
+        "output": "Output"
+      }
+    },
+    "cell": {
+      "hidden": "HIDDEN"
+    },
+    "footer": {
+      "dashboard": "◂ DASHBOARD",
+      "calibratedAgainst": "CALIBRATED AGAINST {{count}} RESPONSES",
+      "calibrationNone": "CALIBRATION —",
+      "session": "SESSION {{idx}} OF {{total}}",
+      "sessionEmpty": "SESSION — OF —"
+    },
+    "domain": {
+      "fallback": "Domain"
+    }
   },
   "reviewer": {
     "title": "Blueprint Endorsement",
-    "subtitle": "Review and endorse role blueprints as a subject-matter expert."
+    "subtitle": "Review and endorse role blueprints as a subject-matter expert.",
+    "loading": "Loading…",
+    "home": "← Home",
+    "notInvited": "You are not invited to review this blueprint.",
+    "instructions": "For each dimension below, mark whether it is important for this role. Your endorsement is one-shot — once submitted, you cannot edit.",
+    "table": {
+      "dimension": "Dimension",
+      "vote": "Vote",
+      "rationale": "Rationale (optional)"
+    },
+    "vote": {
+      "endorse": "Endorse",
+      "reject": "Reject",
+      "abstain": "Abstain"
+    },
+    "actions": {
+      "submit": "Submit endorsement",
+      "withdraw": "Withdraw endorsement",
+      "withdrawConfirm": "Withdraw your endorsement? This cannot be undone."
+    },
+    "submitted": {
+      "thanks": "Your endorsement has been recorded. Thank you.",
+      "agreementHeading": "Aggregated Agreement",
+      "meanLabel": "Mean A̅:",
+      "reviewerCount_one": "({{count}} reviewer)",
+      "reviewerCount_other": "({{count}} reviewers)",
+      "waitingForOthers": "Aggregate view will appear once another reviewer submits."
+    },
+    "agreement": {
+      "dim": "Dim",
+      "ad": "A_d",
+      "endorse": "Endorse",
+      "reject": "Reject",
+      "abstain": "Abstain"
+    }
   }
 }

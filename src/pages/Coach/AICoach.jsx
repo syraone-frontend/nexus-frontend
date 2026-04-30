@@ -8,20 +8,20 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import api from '@/lib/http';
 
-const SUGGESTED_QUESTIONS = [
-  'What are my strengths?',
-  'What are my biggest blind spots?',
-  'How should I approach my next decision?',
-  'Am I ready for leadership?',
-  'What is my burnout risk?',
-  'How do I learn best?',
-  'What does my future look like in 12 months?',
+const SUGGESTED_QUESTION_KEYS = [
+  'strengths',
+  'blindSpots',
+  'nextDecision',
+  'leadership',
+  'burnout',
+  'learning',
+  'future',
 ];
 
 export default function AICoach() {
-  const { t } = useTranslation('reports');
-  // TODO(i18n): Suggested questions, chat affordances, and assistant copy remain in English.
+  const { t, i18n } = useTranslation('reports');
   const { user } = useAuth();
+  const SUGGESTED_QUESTIONS = SUGGESTED_QUESTION_KEYS.map((k) => t(`coach.suggested.${k}`));
   const [reports, setReports] = useState([]);
   const [reportId, setReportId] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -75,7 +75,7 @@ export default function AICoach() {
     } catch (err) {
       setMessages((m) => [...m, {
         role: 'coach',
-        text: `Sorry — I couldn't answer that (${err.response?.data?.detail || err.message}).`,
+        text: `${t('coach.errorPrefix')} (${err.response?.data?.detail || err.message}).`,
         error: true,
       }]);
     }
@@ -92,7 +92,7 @@ export default function AICoach() {
               {t('coach.title')}
             </h1>
             <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>
-              Ask questions about your assessment. I read the engines and respond with your actual values.
+              {t('coach.header.subtitle')}
             </p>
           </div>
           {reports.length > 0 && (
@@ -114,7 +114,7 @@ export default function AICoach() {
             >
               {reports.map((r) => (
                 <option key={r.id} value={r.id}>
-                  {r.audience_type} · {new Date(r.generated_at).toLocaleDateString()}
+                  {r.audience_type} · {new Date(r.generated_at).toLocaleDateString(i18n.language)}
                 </option>
               ))}
             </select>
@@ -130,11 +130,11 @@ export default function AICoach() {
       >
         {loadingReports ? (
           <div className="text-center py-12" style={{ color: 'var(--text-faint)' }}>
-            Loading your reports…
+            {t('coach.loadingReports')}
           </div>
         ) : reports.length === 0 ? (
           <div className="text-center py-12" style={{ color: 'var(--text-faint)' }}>
-            No reports available yet. Complete an assessment to chat with your coach.
+            {t('coach.noReports')}
           </div>
         ) : messages.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '24px 12px' }}>
@@ -156,10 +156,10 @@ export default function AICoach() {
               ⬡
             </div>
             <h2 className="text-lg font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
-              Ask me anything about your profile
+              {t('coach.intro.title')}
             </h2>
             <p className="text-sm mb-6" style={{ color: 'var(--text-muted)' }}>
-              I reference your actual engine data — not generic advice.
+              {t('coach.intro.subtitle')}
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', maxWidth: 720, margin: '0 auto' }}>
               {SUGGESTED_QUESTIONS.map((q, i) => (
@@ -214,7 +214,7 @@ export default function AICoach() {
                   {m.text.split('**').map((part, j) => (j % 2 === 1 ? <strong key={j}>{part}</strong> : part))}
                   {m.references && m.references.length > 0 && (
                     <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--divider)', fontSize: 10, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
-                      Drew from: {m.references.join(', ')}
+                      {t('coach.drewFromPrefix')} {m.references.join(', ')}
                     </div>
                   )}
                 </div>
@@ -223,7 +223,7 @@ export default function AICoach() {
             {loading && (
               <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
                 <div style={{ padding: '12px 18px', borderRadius: 18, background: 'var(--nr-bg)', boxShadow: 'var(--nr-raised-sm)', color: 'var(--text-faint)', fontSize: 13 }}>
-                  Thinking…
+                  {t('coach.thinking')}
                 </div>
               </div>
             )}
@@ -239,7 +239,7 @@ export default function AICoach() {
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && send()}
-            placeholder="Ask about your profile…"
+            placeholder={t('coach.composer.placeholder')}
             style={{
               flex: 1,
               background: 'var(--nr-bg)',
@@ -272,7 +272,7 @@ export default function AICoach() {
               transition: 'all 0.2s',
             }}
           >
-            Send →
+            {t('coach.composer.send')}
           </button>
         </div>
       )}

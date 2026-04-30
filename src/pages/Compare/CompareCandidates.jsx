@@ -14,24 +14,17 @@ import { Badge } from '@/components/ui/badge';
 const MAX_SELECTIONS = 5;
 const PALETTE = ['#5be9d3', '#f4c772', '#e07a5f', '#a78bfa', '#34d399'];
 
-const DIM_NAME = {
-  'D1-CE': 'Conscientious Execution', 'D1-EO': 'Exploratory Openness', 'D1-ES': 'Emotional Steadiness',
-  'D1-IN': 'Integrity Orientation', 'D1-IO': 'Interpersonal Orientation', 'D1-SA': 'Social Assertiveness',
-  'D2-AR': 'Abstract Reasoning', 'D2-DC': 'Decision Complexity', 'D2-LA': 'Learning Agility',
-  'D2-NR': 'Numerical Reasoning', 'D2-SST': 'Strategic Systems Thinking', 'D2-VR': 'Verbal Reasoning',
-  'D3-AD': 'Achievement Drive', 'D3-AF': 'Affiliation Drive', 'D3-AUD': 'Autonomy Drive',
-  'D3-ID': 'Influence Drive', 'D3-LD': 'Learning Drive', 'D3-PU': 'Purpose Drive',
-  'D3-RO': 'Reward Orientation', 'D3-SD': 'Security Drive',
-  'D4-RC': 'Resilience Capacity', 'D4-RM': 'Relationship Management', 'D4-SA': 'Self-Awareness',
-  'D4-SO': 'Social Awareness', 'D4-SR': 'Self-Regulation', 'D4-TC': 'Team Collaboration',
-  'D5-AD': 'Adaptability', 'D5-CC': 'Culture Contribution', 'D5-CI': 'Communication & Influence',
-  'D5-ED': 'Execution Discipline', 'D5-JDQ': 'Judgment & Decision Quality',
-  'D5-LE': 'Leadership Expression', 'D5-TC': 'Team Contribution', 'D5-WS': 'Work Style',
-};
+// Convert a dimension code like "D1-CE" -> "d1Ce" for glossary lookup.
+function dimToGlossaryKey(code) {
+  if (!code || typeof code !== 'string') return code;
+  const [domain, suffix] = code.split('-');
+  if (!suffix) return code;
+  return `${domain.toLowerCase()}${suffix.charAt(0).toUpperCase()}${suffix.slice(1).toLowerCase()}`;
+}
 
 export default function CompareCandidates() {
   const { t } = useTranslation('reports');
-  // TODO(i18n): Selection list, callouts, and dimension labels remain in English.
+  const dimLabel = (code) => t(`glossary:dimension.name.${dimToGlossaryKey(code)}`, { defaultValue: code });
   const [allReports, setAllReports] = useState(null);
   const [filter, setFilter] = useState('');
   const [selected, setSelected] = useState([]); // array of session_id
@@ -42,8 +35,8 @@ export default function CompareCandidates() {
   useEffect(() => {
     api.get('/reports').then(r => {
       setAllReports(Array.isArray(r.data) ? r.data : (r.data?.reports || []));
-    }).catch((e) => setError(e.response?.data?.detail || 'Could not load reports.'));
-  }, []);
+    }).catch((e) => setError(e.response?.data?.detail || t('compare.errors.loadReports')));
+  }, [t]);
 
   async function toggleSelect(sessionId) {
     if (selected.includes(sessionId)) {
@@ -58,7 +51,7 @@ export default function CompareCandidates() {
         const r = await api.get(`/reports/${sessionId}/admin`);
         setReportData((prev) => ({ ...prev, [sessionId]: r.data }));
       } catch {
-        setError(`Could not load report for ${sessionId.slice(0, 8)}.`);
+        setError(t('compare.errors.loadReportPrefix', { id: sessionId.slice(0, 8) }));
       } finally {
         setLoadingIds((s) => { const n = new Set(s); n.delete(sessionId); return n; });
       }
@@ -133,11 +126,11 @@ export default function CompareCandidates() {
               type="search"
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              placeholder={allReports ? `Search across ${allReports.length} reports…` : 'Loading…'}
+              placeholder={allReports ? t('compare.search.placeholderLoaded', { count: allReports.length }) : t('compare.search.placeholderLoading')}
               className="bg-transparent border-white/[0.08] flex-1"
             />
             <Badge variant="outline" className="border-white/10 font-mono">
-              {selected.length} / {MAX_SELECTIONS} selected
+              {t('compare.search.selectedBadge', { n: selected.length, max: MAX_SELECTIONS })}
             </Badge>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-80 overflow-y-auto pr-2">
@@ -163,7 +156,7 @@ export default function CompareCandidates() {
                         {(r.use_case || '').replace(/_/g, ' ')} · {r.session_id?.slice(0, 8)}
                       </div>
                     </div>
-                    {loadingIds.has(r.session_id) && <span className="text-[10px] text-amber-400 font-mono">LOADING</span>}
+                    {loadingIds.has(r.session_id) && <span className="text-[10px] text-amber-400 font-mono">{t('compare.search.loading')}</span>}
                   </div>
                 </button>
               );
@@ -187,7 +180,7 @@ export default function CompareCandidates() {
                     </div>
                     <div className="flex items-baseline gap-2">
                       <span className="text-3xl font-mono font-light text-[var(--text-primary)]">{c ?? '—'}</span>
-                      <span className="text-[10px] text-[var(--text-faint)]">/ 100 composite</span>
+                      <span className="text-[10px] text-[var(--text-faint)]">{t('compare.composite.unit')}</span>
                     </div>
                   </CardContent>
                 </Card>
@@ -198,7 +191,7 @@ export default function CompareCandidates() {
           {/* Gap insight */}
           {biggestGap && (
             <div className="bg-amber-400/[0.05] border border-amber-400/20 rounded-lg p-4 text-xs text-[var(--text-secondary)]">
-              <strong className="text-amber-400">Biggest spread</strong>: <strong className="text-[var(--text-primary)]">{DIM_NAME[biggestGap.dim] || biggestGap.dim}</strong> — the selected candidates differ by {biggestGap.spread} points on this dimension. Examine it first when deciding between them.
+              <strong className="text-amber-400">{t('compare.gap.label')}</strong>: <strong className="text-[var(--text-primary)]">{dimLabel(biggestGap.dim)}</strong> — {t('compare.gap.body', { spread: biggestGap.spread })}
             </div>
           )}
 
@@ -208,7 +201,7 @@ export default function CompareCandidates() {
               <table className="w-full text-xs">
                 <thead>
                   <tr className="border-b border-white/[0.06]">
-                    <th className="text-left px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono">Dimension</th>
+                    <th className="text-left px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono">{t('compare.table.dimension')}</th>
                     {selected.map((sid, idx) => (
                       <th key={sid} className="px-3 py-3 text-center font-mono">
                         <span className="flex items-center justify-center gap-2">
@@ -229,7 +222,7 @@ export default function CompareCandidates() {
                         <td className="px-4 py-3">
                           <div className="flex items-baseline gap-3">
                             <span className="text-[10px] text-[var(--text-faint)] w-12 shrink-0 font-mono">{d}</span>
-                            <span className="text-[var(--text-primary)]">{DIM_NAME[d] || d}</span>
+                            <span className="text-[var(--text-primary)]">{dimLabel(d)}</span>
                           </div>
                         </td>
                         {scores.map((v, i) => (
@@ -254,7 +247,7 @@ export default function CompareCandidates() {
       )}
 
       {selected.length === 1 && (
-        <p className="text-sm text-[var(--text-faint)] text-center py-8">Select one more candidate to begin comparing.</p>
+        <p className="text-sm text-[var(--text-faint)] text-center py-8">{t('compare.selectMore')}</p>
       )}
     </div>
   );

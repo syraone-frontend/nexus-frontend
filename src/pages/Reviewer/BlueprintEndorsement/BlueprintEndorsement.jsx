@@ -4,13 +4,10 @@ import { useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import api from "@/lib/http";
 
-const VOTE_LABEL = { endorse: "Endorse", reject: "Reject", abstain: "Abstain" };
+const VOTE_KEYS = ["endorse", "reject", "abstain"];
 
 export default function BlueprintEndorsement() {
   const { t } = useTranslation('reports');
-  // TODO(i18n): Reviewer voting UI, rationale fields, and dimension labels remain in English.
-  // Reading t() keeps the import marked as used so build stays clean.
-  void t;
   const { id } = useParams();
   const [bp, setBp] = useState(null);
   const [myReviewer, setMyReviewer] = useState(null);
@@ -38,7 +35,7 @@ export default function BlueprintEndorsement() {
         r => String(r.user_id) === myUserId && r.status !== "withdrawn"
       );
       if (!me) {
-        setError("You are not invited to review this blueprint.");
+        setError(t('reviewer.notInvited'));
         return;
       }
       setMyReviewer(me);
@@ -83,18 +80,18 @@ export default function BlueprintEndorsement() {
   }
 
   async function withdraw() {
-    if (!confirm("Withdraw your endorsement? This cannot be undone.")) return;
+    if (!confirm(t('reviewer.actions.withdrawConfirm'))) return;
     await api.post(`/reviewers/${myReviewer.id}/withdraw`);
     await load();
   }
 
-  if (!bp) return <div className="p-6 text-zinc-300">Loading…</div>;
+  if (!bp) return <div className="p-6 text-zinc-300">{t('reviewer.loading')}</div>;
 
   const dims = (bp.dimensions || []).filter(d => !d.excluded);
 
   return (
     <div className="p-6 max-w-3xl mx-auto text-zinc-200">
-      <Link to="/" className="text-sm text-zinc-400">← Home</Link>
+      <Link to="/" className="text-sm text-zinc-400">{t('reviewer.home')}</Link>
       <h1 className="text-2xl font-bold mt-2">{bp.role_title}</h1>
       <div className="text-sm text-zinc-400 mb-6">
         {bp.blueprint_code} · {bp.job_family} · {bp.role_level}
@@ -102,19 +99,18 @@ export default function BlueprintEndorsement() {
 
       {!myReviewer && (
         <div className="p-4 rounded bg-rose-900/40 border border-rose-700">
-          {error || "You are not invited to review this blueprint."}
+          {error || t('reviewer.notInvited')}
         </div>
       )}
 
       {myReviewer && !submitted && (
         <>
           <div className="mb-4 text-sm text-zinc-300">
-            For each dimension below, mark whether it is important for this role.
-            Your endorsement is one-shot — once submitted, you cannot edit.
+            {t('reviewer.instructions')}
           </div>
           <table className="w-full mb-4">
             <thead className="text-xs text-zinc-400 border-b border-zinc-700">
-              <tr><th className="text-left py-2">Dimension</th><th className="text-left">Vote</th><th className="text-left">Rationale (optional)</th></tr>
+              <tr><th className="text-left py-2">{t('reviewer.table.dimension')}</th><th className="text-left">{t('reviewer.table.vote')}</th><th className="text-left">{t('reviewer.table.rationale')}</th></tr>
             </thead>
             <tbody>
               {dims.map(d => (
@@ -126,7 +122,7 @@ export default function BlueprintEndorsement() {
                       onChange={e => setVote(d.dimension_id, "vote", e.target.value)}
                       className="bg-zinc-800 border border-zinc-700 rounded px-2 py-1 text-sm"
                     >
-                      {Object.entries(VOTE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                      {VOTE_KEYS.map((k) => <option key={k} value={k}>{t(`reviewer.vote.${k}`)}</option>)}
                     </select>
                   </td>
                   <td>
@@ -140,10 +136,10 @@ export default function BlueprintEndorsement() {
               ))}
             </tbody>
           </table>
-          {error && <div className="mb-3 text-rose-300 text-sm">{JSON.stringify(error)}</div>}
+          {error && <div className="mb-3 text-rose-300 text-sm">{typeof error === 'string' ? error : JSON.stringify(error)}</div>}
           <button onClick={submit}
                   className="px-4 py-2 rounded bg-emerald-700 hover:bg-emerald-600">
-            Submit endorsement
+            {t('reviewer.actions.submit')}
           </button>
         </>
       )}
@@ -151,18 +147,18 @@ export default function BlueprintEndorsement() {
       {submitted && (
         <>
           <div className="mb-4 p-3 rounded bg-emerald-900/40 border border-emerald-700">
-            Your endorsement has been recorded. Thank you.
+            {t('reviewer.submitted.thanks')}
           </div>
           {agreement && agreement.submitted_reviewer_count >= 2 ? (
             <>
-              <h2 className="text-lg font-semibold mb-2">Aggregated Agreement</h2>
+              <h2 className="text-lg font-semibold mb-2">{t('reviewer.submitted.agreementHeading')}</h2>
               <div className="text-sm text-zinc-400 mb-3">
-                Mean A̅: <strong>{agreement.mean_A?.toFixed(3)}</strong>
-                <span className="ml-2">({agreement.submitted_reviewer_count} reviewers)</span>
+                {t('reviewer.submitted.meanLabel')} <strong>{agreement.mean_A?.toFixed(3)}</strong>
+                <span className="ml-2">{t('reviewer.submitted.reviewerCount', { count: agreement.submitted_reviewer_count })}</span>
               </div>
               <table className="w-full text-sm">
                 <thead className="text-xs text-zinc-400 border-b border-zinc-700">
-                  <tr><th className="text-left">Dim</th><th>A_d</th><th>Endorse</th><th>Reject</th><th>Abstain</th></tr>
+                  <tr><th className="text-left">{t('reviewer.agreement.dim')}</th><th>{t('reviewer.agreement.ad')}</th><th>{t('reviewer.agreement.endorse')}</th><th>{t('reviewer.agreement.reject')}</th><th>{t('reviewer.agreement.abstain')}</th></tr>
                 </thead>
                 <tbody>
                   {Object.entries(agreement.per_dimension).map(([dim, b]) => (
@@ -178,11 +174,11 @@ export default function BlueprintEndorsement() {
               </table>
             </>
           ) : (
-            <p className="text-zinc-400 text-sm">Aggregate view will appear once another reviewer submits.</p>
+            <p className="text-zinc-400 text-sm">{t('reviewer.submitted.waitingForOthers')}</p>
           )}
           <button onClick={withdraw}
                   className="mt-6 px-3 py-1 rounded text-xs text-rose-300 border border-rose-700">
-            Withdraw endorsement
+            {t('reviewer.actions.withdraw')}
           </button>
         </>
       )}

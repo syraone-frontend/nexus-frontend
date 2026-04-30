@@ -51,20 +51,13 @@ const QUESTION_BANK = {
   'D5-WS': 'Describe how you actually organise your work week. What would someone who worked next to you for a month notice?',
 };
 
-const DIM_NAME = {
-  'D1-CE': 'Conscientious Execution', 'D1-EO': 'Exploratory Openness', 'D1-ES': 'Emotional Steadiness',
-  'D1-IN': 'Integrity Orientation', 'D1-IO': 'Interpersonal Orientation', 'D1-SA': 'Social Assertiveness',
-  'D2-AR': 'Abstract Reasoning', 'D2-DC': 'Decision Complexity', 'D2-LA': 'Learning Agility',
-  'D2-NR': 'Numerical Reasoning', 'D2-SST': 'Strategic Systems Thinking', 'D2-VR': 'Verbal Reasoning',
-  'D3-AD': 'Achievement Drive', 'D3-AF': 'Affiliation Drive', 'D3-AUD': 'Autonomy Drive',
-  'D3-ID': 'Influence Drive', 'D3-LD': 'Learning Drive', 'D3-PU': 'Purpose Drive',
-  'D3-RO': 'Reward Orientation', 'D3-SD': 'Security Drive',
-  'D4-RC': 'Resilience Capacity', 'D4-RM': 'Relationship Management', 'D4-SA': 'Self-Awareness',
-  'D4-SO': 'Social Awareness', 'D4-SR': 'Self-Regulation', 'D4-TC': 'Team Collaboration',
-  'D5-AD': 'Adaptability', 'D5-CC': 'Culture Contribution', 'D5-CI': 'Communication & Influence',
-  'D5-ED': 'Execution Discipline', 'D5-JDQ': 'Judgment & Decision Quality',
-  'D5-LE': 'Leadership Expression', 'D5-TC': 'Team Contribution', 'D5-WS': 'Work Style',
-};
+// Convert "D1-CE" -> "d1Ce" for glossary lookup.
+function dimToGlossaryKey(code) {
+  if (!code || typeof code !== 'string') return code;
+  const [domain, suffix] = code.split('-');
+  if (!suffix) return code;
+  return `${domain.toLowerCase()}${suffix.charAt(0).toUpperCase()}${suffix.slice(1).toLowerCase()}`;
+}
 
 function bandFor(s) {
   if (s >= 65) return 'strong';
@@ -73,8 +66,12 @@ function bandFor(s) {
 }
 
 export default function InterviewGuide() {
-  const { t } = useTranslation('reports');
-  // TODO(i18n): Question bank entries, rubrics, and inline guide controls remain in English.
+  const { t, i18n } = useTranslation('reports');
+  const dimLabel = (code) => t(`glossary:dimension.name.${dimToGlossaryKey(code)}`, { defaultValue: code });
+  const bandLabel = (band) => t(`viewer.bands.${band}`, { defaultValue: band });
+  // QUESTION_BANK strings remain in English source (interviewer-facing prompts).
+  // The Arabic build of this catalog is tracked separately — translating
+  // behavioral probes well requires native interview expertise.
   const { sessionId } = useParams();
   const [report, setReport] = useState(null);
   const [reports, setReports] = useState(null);
@@ -86,7 +83,8 @@ export default function InterviewGuide() {
       api.get('/reports').then(r => setReports(Array.isArray(r.data) ? r.data : (r.data?.reports || []))).catch(() => {});
       return;
     }
-    api.get(`/reports/${sessionId}/admin`).then(r => setReport(r.data)).catch(e => setError(e.response?.data?.detail || 'Could not load report.'));
+    api.get(`/reports/${sessionId}/admin`).then(r => setReport(r.data)).catch(e => setError(e.response?.data?.detail || t('interviewGuide.errors.loadReport')));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionId]);
 
   const visibleDims = useMemo(() => {
@@ -105,21 +103,28 @@ export default function InterviewGuide() {
     return [...visibleDims].sort((a, b) => b.standardized_score - a.standardized_score).slice(0, 3);
   }, [visibleDims]);
 
-  const subject = report?.layer_a?.subject_name || report?.subject_name || 'Candidate';
+  const subject = report?.layer_a?.subject_name || report?.subject_name || t('interviewGuide.subjectFallback');
 
   function downloadText() {
-    const lines = [`Interview Guide — ${subject}`, `Session: ${sessionId}`, `Generated: ${new Date().toISOString()}`, '', '══ VALIDATE STRENGTHS ══', ''];
+    const lines = [
+      t('interviewGuide.export.title', { subject }),
+      t('interviewGuide.export.session', { sessionId }),
+      t('interviewGuide.export.generated', { date: new Date().toLocaleString(i18n.language) }),
+      '',
+      t('interviewGuide.export.validateHeading'),
+      '',
+    ];
     for (const d of validations) {
-      lines.push(`◆ ${DIM_NAME[d.dimension_id] || d.dimension_id} — score ${Math.round(d.standardized_score)} (${bandFor(d.standardized_score)})`);
-      lines.push(`  Q: ${QUESTION_BANK[d.dimension_id] || 'Custom probe needed for ' + d.dimension_id}`);
-      lines.push(`  Rubric: Look for concrete behaviour, specific timeframe, measurable outcome, self-aware reflection.`);
+      lines.push(`◆ ${dimLabel(d.dimension_id)} — ${t('interviewGuide.export.scoreLine', { score: Math.round(d.standardized_score), band: bandLabel(bandFor(d.standardized_score)) })}`);
+      lines.push(`  ${t('interviewGuide.export.questionPrefix')} ${QUESTION_BANK[d.dimension_id] || t('interviewGuide.export.customProbe', { dim: d.dimension_id })}`);
+      lines.push(`  ${t('interviewGuide.export.rubricPrefix')} ${t('interviewGuide.export.rubricBody')}`);
       lines.push('');
     }
-    lines.push('══ PROBE DEVELOPMENT AREAS ══', '');
+    lines.push(t('interviewGuide.export.probeHeading'), '');
     for (const d of probes) {
-      lines.push(`◆ ${DIM_NAME[d.dimension_id] || d.dimension_id} — score ${Math.round(d.standardized_score)} (${bandFor(d.standardized_score)})`);
-      lines.push(`  Q: ${QUESTION_BANK[d.dimension_id] || 'Custom probe needed for ' + d.dimension_id}`);
-      lines.push(`  Watch for: rationalisation, blame externalisation, absence of concrete example.`);
+      lines.push(`◆ ${dimLabel(d.dimension_id)} — ${t('interviewGuide.export.scoreLine', { score: Math.round(d.standardized_score), band: bandLabel(bandFor(d.standardized_score)) })}`);
+      lines.push(`  ${t('interviewGuide.export.questionPrefix')} ${QUESTION_BANK[d.dimension_id] || t('interviewGuide.export.customProbe', { dim: d.dimension_id })}`);
+      lines.push(`  ${t('interviewGuide.export.watchPrefix')} ${t('interviewGuide.export.watchBody')}`);
       lines.push('');
     }
     const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
@@ -135,8 +140,8 @@ export default function InterviewGuide() {
     return (
       <div className="space-y-8 max-w-4xl">
         <PageHeader title={t('interviewGuide.pickerTitle')} subtitle={t('interviewGuide.pickerSubtitle')} glowColor="amber" />
-        {reports === null && <p className="text-sm text-[var(--text-faint)]">Loading reports…</p>}
-        {reports && reports.length === 0 && <p className="text-sm text-[var(--text-faint)]">No reports yet — complete an assessment first.</p>}
+        {reports === null && <p className="text-sm text-[var(--text-faint)]">{t('interviewGuide.loadingReports')}</p>}
+        {reports && reports.length === 0 && <p className="text-sm text-[var(--text-faint)]">{t('interviewGuide.noReports')}</p>}
         {reports && reports.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {reports.slice(0, 40).map(r => (
@@ -158,36 +163,36 @@ export default function InterviewGuide() {
       <PageHeader title={t('interviewGuide.titleFor', { subject })} subtitle={t('interviewGuide.subtitle')} glowColor="amber" />
 
       <div className="flex items-center gap-3">
-        <Button onClick={downloadText} variant="outline" size="sm">↓ Download as .txt</Button>
+        <Button onClick={downloadText} variant="outline" size="sm">{t('interviewGuide.actions.downloadTxt')}</Button>
         <Link to={`/reports/${sessionId}/admin`} className="text-xs text-amber-400 hover:text-amber-300 tracking-wider uppercase font-mono">
-          ← Back to report
+          {t('interviewGuide.actions.backToReport')}
         </Link>
       </div>
 
       {error && <p className="text-xs text-rose-400">{error}</p>}
-      {!report && !error && <p className="text-sm text-[var(--text-faint)]">Loading report…</p>}
+      {!report && !error && <p className="text-sm text-[var(--text-faint)]">{t('interviewGuide.loadingReport')}</p>}
 
       {report && visibleDims.length === 0 && (
-        <Card className="bg-transparent border-white/[0.08]"><CardContent className="p-6 text-sm text-[var(--text-faint)]">No visible dimensions — can’t build a guide.</CardContent></Card>
+        <Card className="bg-transparent border-white/[0.08]"><CardContent className="p-6 text-sm text-[var(--text-faint)]">{t('interviewGuide.noVisibleDims')}</CardContent></Card>
       )}
 
       {report && visibleDims.length > 0 && (
         <>
           <section>
-            <h2 className="text-sm text-emerald-400 uppercase tracking-[0.2em] mb-4 font-mono">◆ Validate Strengths</h2>
-            <p className="text-xs text-[var(--text-secondary)] mb-4 leading-relaxed">High-scoring dimensions. Ask for evidence. Listen for concrete behaviour, specific timeframe, measurable outcome, and self-aware reflection.</p>
+            <h2 className="text-sm text-emerald-400 uppercase tracking-[0.2em] mb-4 font-mono">{t('interviewGuide.validate.heading')}</h2>
+            <p className="text-xs text-[var(--text-secondary)] mb-4 leading-relaxed">{t('interviewGuide.validate.blurb')}</p>
             <div className="space-y-3">
               {validations.map(d => (
                 <Card key={d.dimension_id} className="bg-transparent border-emerald-400/20">
                   <CardContent className="p-5 space-y-3">
                     <div className="flex items-center gap-3">
                       <Badge variant="outline" className="border-emerald-400/40 text-emerald-400 font-mono text-[10px]">{d.dimension_id}</Badge>
-                      <span className="text-sm text-[var(--text-primary)] flex-1">{DIM_NAME[d.dimension_id] || d.dimension_id}</span>
+                      <span className="text-sm text-[var(--text-primary)] flex-1">{dimLabel(d.dimension_id)}</span>
                       <span className="text-lg font-mono text-emerald-400">{Math.round(d.standardized_score)}</span>
                     </div>
-                    <p className="text-sm text-[var(--text-primary)] leading-relaxed italic">“{QUESTION_BANK[d.dimension_id] || 'Custom probe needed.'}”</p>
+                    <p className="text-sm text-[var(--text-primary)] leading-relaxed italic">“{QUESTION_BANK[d.dimension_id] || t('interviewGuide.questionFallback')}”</p>
                     <p className="text-xs text-[var(--text-faint)] leading-relaxed">
-                      <strong className="text-[var(--text-secondary)]">Look for:</strong> named people, dates, numbers, specific actions they personally took, and what they learned from it.
+                      <strong className="text-[var(--text-secondary)]">{t('interviewGuide.validate.lookForLabel')}</strong> {t('interviewGuide.validate.lookFor')}
                     </p>
                   </CardContent>
                 </Card>
@@ -196,20 +201,20 @@ export default function InterviewGuide() {
           </section>
 
           <section>
-            <h2 className="text-sm text-rose-400 uppercase tracking-[0.2em] mb-4 font-mono">⨯ Probe Development Areas</h2>
-            <p className="text-xs text-[var(--text-secondary)] mb-4 leading-relaxed">Lowest-scoring dimensions. Probe for risk. Watch for rationalisation, blame externalisation, or the absence of a concrete example.</p>
+            <h2 className="text-sm text-rose-400 uppercase tracking-[0.2em] mb-4 font-mono">{t('interviewGuide.probe.heading')}</h2>
+            <p className="text-xs text-[var(--text-secondary)] mb-4 leading-relaxed">{t('interviewGuide.probe.blurb')}</p>
             <div className="space-y-3">
               {probes.map(d => (
                 <Card key={d.dimension_id} className="bg-transparent border-rose-400/20">
                   <CardContent className="p-5 space-y-3">
                     <div className="flex items-center gap-3">
                       <Badge variant="outline" className="border-rose-400/40 text-rose-400 font-mono text-[10px]">{d.dimension_id}</Badge>
-                      <span className="text-sm text-[var(--text-primary)] flex-1">{DIM_NAME[d.dimension_id] || d.dimension_id}</span>
+                      <span className="text-sm text-[var(--text-primary)] flex-1">{dimLabel(d.dimension_id)}</span>
                       <span className="text-lg font-mono text-rose-400">{Math.round(d.standardized_score)}</span>
                     </div>
-                    <p className="text-sm text-[var(--text-primary)] leading-relaxed italic">“{QUESTION_BANK[d.dimension_id] || 'Custom probe needed.'}”</p>
+                    <p className="text-sm text-[var(--text-primary)] leading-relaxed italic">“{QUESTION_BANK[d.dimension_id] || t('interviewGuide.questionFallback')}”</p>
                     <p className="text-xs text-[var(--text-faint)] leading-relaxed">
-                      <strong className="text-[var(--text-secondary)]">Watch for:</strong> abstract generalities, shifting blame, no clear sense of what they personally did differently as a result.
+                      <strong className="text-[var(--text-secondary)]">{t('interviewGuide.probe.watchForLabel')}</strong> {t('interviewGuide.probe.watchFor')}
                     </p>
                   </CardContent>
                 </Card>

@@ -22,7 +22,6 @@ function urlFor(token) {
 
 export default function ShareReport() {
   const { t } = useTranslation('reports');
-  // TODO(i18n): Form fields, expiry options, audience selector, share-link UI remain in English.
   const { sessionId } = useParams();
   const [reports, setReports] = useState(null);
   const [picked, setPicked] = useState(sessionId || '');
@@ -61,7 +60,7 @@ export default function ShareReport() {
       setShares([r.data, ...shares]);
       setRecipientEmail('');
     } catch (e) {
-      setError(e.response?.data?.detail || 'Failed to generate share link.');
+      setError(e.response?.data?.detail || t('share.errors.generate'));
     } finally {
       setSubmitting(false);
     }
@@ -72,7 +71,7 @@ export default function ShareReport() {
       await api.delete(`/shares/${id}`);
       setShares(shares.map(s => s.id === id ? { ...s, is_active: false, revoked_at: new Date().toISOString() } : s));
     } catch (e) {
-      setError(e.response?.data?.detail || 'Failed to revoke.');
+      setError(e.response?.data?.detail || t('share.errors.revoke'));
     }
   }
 
@@ -83,18 +82,20 @@ export default function ShareReport() {
   }
 
   function expiryLabel(s) {
-    if (!s.expires_at) return 'Never expires';
+    if (!s.expires_at) return t('share.active.neverExpires');
     const ms = new Date(s.expires_at).getTime() - Date.now();
-    if (ms <= 0) return 'EXPIRED';
+    if (ms <= 0) return t('share.active.expired');
     const days = Math.floor(ms / (24 * 60 * 60 * 1000));
-    return days === 0 ? `Expires in ${Math.floor(ms / (60 * 60 * 1000))}h` : `Expires in ${days}d`;
+    return days === 0
+      ? t('share.active.expiresInHours', { n: Math.floor(ms / (60 * 60 * 1000)) })
+      : t('share.active.expiresInDays', { n: days });
   }
 
   if (!sessionId && !picked) {
     return (
       <div className="space-y-8 max-w-4xl">
         <PageHeader title={t('share.pickerTitle')} subtitle={t('share.pickerSubtitle')} glowColor="amber" />
-        {reports === null && <p className="text-sm text-[var(--text-faint)]">Loading…</p>}
+        {reports === null && <p className="text-sm text-[var(--text-faint)]">{t('share.loading')}</p>}
         {reports && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {reports.slice(0, 40).map(r => (
@@ -120,38 +121,33 @@ export default function ShareReport() {
       <PageHeader title={t('share.title')} subtitle={t('share.subtitle')} glowColor="amber" />
 
       <div className="bg-emerald-400/[0.05] border border-emerald-400/20 rounded-lg p-4 text-xs text-[var(--text-secondary)]">
-        <strong className="text-emerald-400">Server-issued tokens.</strong> Each link is stored server-side, revocable instantly, and access is logged. Anyone with the link reads the report; binding to a specific recipient email is advisory — the API does not enforce sender/recipient identity.
+        <strong className="text-emerald-400">{t('share.tokenInfo')}</strong> {t('share.tokenInfoBody')}
       </div>
 
       <Card className="bg-transparent border-white/[0.08]">
         <CardContent className="p-6 space-y-5">
           <div>
-            <label className="text-xs text-[var(--text-faint)] uppercase tracking-widest mb-2 block">Session</label>
+            <label className="text-xs text-[var(--text-faint)] uppercase tracking-widest mb-2 block">{t('share.fields.session')}</label>
             <code className="text-sm font-mono text-[var(--text-primary)]">{(picked || sessionId).slice(0, 8)}…</code>
           </div>
 
           <div>
-            <label className="text-xs text-[var(--text-faint)] uppercase tracking-widest mb-2 block">Audience</label>
+            <label className="text-xs text-[var(--text-faint)] uppercase tracking-widest mb-2 block">{t('share.fields.audience')}</label>
             <div className="flex gap-2 flex-wrap">
-              {[
-                ['admin', 'Admin'],
-                ['hiring_manager', 'Hiring Manager'],
-                ['candidate', 'Candidate'],
-                ['executive', 'Executive'],
-              ].map(([v, l]) => (
+              {['admin', 'hiring_manager', 'candidate', 'executive'].map((v) => (
                 <button
                   key={v}
                   onClick={() => setAudience(v)}
                   className={`text-[10px] px-3 py-1.5 rounded-full border tracking-widest font-mono ${audience === v ? 'bg-amber-400/15 border-amber-400/40 text-amber-400' : 'border-white/10 text-[var(--text-faint)] hover:text-[var(--text-secondary)]'}`}
                 >
-                  {l.toUpperCase()}
+                  {t(`share.audience.${v}`)}
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <label className="text-xs text-[var(--text-faint)] uppercase tracking-widest mb-2 block">Expires after</label>
+            <label className="text-xs text-[var(--text-faint)] uppercase tracking-widest mb-2 block">{t('share.fields.expiresAfter')}</label>
             <div className="flex gap-2 flex-wrap">
               {['1', '7', '14', '30', 'never'].map(d => (
                 <button
@@ -159,32 +155,32 @@ export default function ShareReport() {
                   onClick={() => setExpiryDays(d)}
                   className={`text-[10px] px-3 py-1.5 rounded-full border tracking-widest font-mono ${expiryDays === d ? 'bg-amber-400/15 border-amber-400/40 text-amber-400' : 'border-white/10 text-[var(--text-faint)] hover:text-[var(--text-secondary)]'}`}
                 >
-                  {d === 'never' ? 'NEVER' : `${d}D`}
+                  {d === 'never' ? t('share.expiry.never') : t('share.expiry.days', { n: d })}
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <label className="text-xs text-[var(--text-faint)] uppercase tracking-widest mb-2 block">Bind to recipient email <span className="text-[var(--text-faint)] normal-case font-normal">(optional)</span></label>
+            <label className="text-xs text-[var(--text-faint)] uppercase tracking-widest mb-2 block">{t('share.fields.recipientEmail')} <span className="text-[var(--text-faint)] normal-case font-normal">{t('share.fields.optional')}</span></label>
             <Input
               type="email"
               value={recipientEmail}
               onChange={(e) => setRecipientEmail(e.target.value)}
-              placeholder="manager@company.com"
+              placeholder={t('share.fields.recipientPlaceholder')}
               className="bg-transparent border-white/[0.08]"
             />
           </div>
 
           <Button onClick={generate} disabled={submitting} className="bg-amber-400 text-black hover:bg-amber-300">
-            {submitting ? 'Generating…' : 'Generate share link →'}
+            {submitting ? t('share.actions.generating') : t('share.actions.generate')}
           </Button>
         </CardContent>
       </Card>
 
       <section>
-        <h2 className="text-sm text-[var(--text-faint)] uppercase tracking-[0.18em] mb-3 font-mono">Active links ({shares.length})</h2>
-        {shares.length === 0 && <p className="text-xs text-[var(--text-faint)]">No share links generated yet.</p>}
+        <h2 className="text-sm text-[var(--text-faint)] uppercase tracking-[0.18em] mb-3 font-mono">{t('share.active.title', { count: shares.length })}</h2>
+        {shares.length === 0 && <p className="text-xs text-[var(--text-faint)]">{t('share.active.empty')}</p>}
         <div className="space-y-3">
           {shares.map(s => {
             const shareUrl = urlFor(s.token);
@@ -192,16 +188,16 @@ export default function ShareReport() {
               <Card key={s.id} className="bg-transparent border-white/[0.08]">
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-center gap-3 flex-wrap">
-                    <Badge variant="outline" className="border-white/10 text-[10px] font-mono">{s.audience.toUpperCase().replace(/_/g, ' ')}</Badge>
+                    <Badge variant="outline" className="border-white/10 text-[10px] font-mono">{t(`share.audience.${s.audience}`, { defaultValue: s.audience.toUpperCase().replace(/_/g, ' ') })}</Badge>
                     <span className={`text-[10px] tracking-widest font-mono ${s.is_active ? 'text-[var(--text-faint)]' : 'text-rose-400'}`}>
-                      {s.is_active ? expiryLabel(s) : (s.revoked_at ? 'REVOKED' : 'EXPIRED')}
+                      {s.is_active ? expiryLabel(s) : (s.revoked_at ? t('share.active.revoked') : t('share.active.expired'))}
                     </span>
                     {s.recipient_email && <span className="text-[10px] text-[var(--text-secondary)]">→ {s.recipient_email}</span>}
                     {s.access_count > 0 && (
-                      <span className="text-[10px] text-emerald-400 tracking-widest font-mono">· {s.access_count} OPEN{s.access_count === 1 ? '' : 'S'}</span>
+                      <span className="text-[10px] text-emerald-400 tracking-widest font-mono">{t('share.active.openCount', { count: s.access_count })}</span>
                     )}
                     {s.is_active && (
-                      <Button onClick={() => revoke(s.id)} variant="ghost" size="sm" className="ml-auto text-rose-400 hover:text-rose-300">Revoke</Button>
+                      <Button onClick={() => revoke(s.id)} variant="ghost" size="sm" className="ml-auto text-rose-400 hover:text-rose-300">{t('share.actions.revoke')}</Button>
                     )}
                   </div>
                   <div className="flex items-center gap-2">
@@ -210,7 +206,7 @@ export default function ShareReport() {
                     </code>
                     {s.is_active && (
                       <Button onClick={() => copy(shareUrl)} variant="outline" size="sm" className="shrink-0">
-                        {copied === shareUrl ? '✓ Copied' : 'Copy'}
+                        {copied === shareUrl ? t('share.actions.copied') : t('share.actions.copy')}
                       </Button>
                     )}
                   </div>
@@ -228,6 +224,7 @@ export default function ShareReport() {
 // Calls /shares/resolve/{token} (public, no auth) to validate the token
 // and get (session_id, audience); then fetches the report payload.
 export function SharedReportViewer() {
+  const { t, i18n } = useTranslation('reports');
   const { token } = useParams();
   const [resolved, setResolved] = useState(null);
   const [report, setReport] = useState(null);
@@ -247,19 +244,19 @@ export function SharedReportViewer() {
         if (e.response?.status === 410) {
           setExpired(true);
         } else {
-          setError(e.response?.data?.detail || 'Could not load shared report.');
+          setError(e.response?.data?.detail || t('share.viewer.errorFallback'));
         }
       });
-  }, [token]);
+  }, [token, t]);
 
   if (expired) return (
     <div className="min-h-screen flex items-center justify-center p-8">
       <Card className="bg-transparent border-rose-400/30 max-w-md">
         <CardContent className="p-8 text-center space-y-3">
           <div className="text-rose-400 text-4xl">⨯</div>
-          <h1 className="text-xl text-[var(--text-primary)]">Link no longer valid</h1>
-          <p className="text-sm text-[var(--text-secondary)]">This share link has been revoked or has expired.</p>
-          <p className="text-xs text-[var(--text-faint)]">Ask the sender to generate a new one.</p>
+          <h1 className="text-xl text-[var(--text-primary)]">{t('share.viewer.expiredTitle')}</h1>
+          <p className="text-sm text-[var(--text-secondary)]">{t('share.viewer.expiredBody')}</p>
+          <p className="text-xs text-[var(--text-faint)]">{t('share.viewer.expiredHint')}</p>
         </CardContent>
       </Card>
     </div>
@@ -283,13 +280,13 @@ export function SharedReportViewer() {
       }}
     >
       <span style={{ color: '#5be9d3' }}>◆</span>
-      <span>SHARED READ-ONLY VIEW</span>
+      <span>{t('share.viewer.banner.label')}</span>
       <span style={{ opacity: 0.4 }}>·</span>
-      <span>AUDIENCE: <strong style={{ color: '#5be9d3' }}>{resolved.audience.toUpperCase().replace(/_/g, ' ')}</strong></span>
+      <span>{t('share.viewer.banner.audiencePrefix')} <strong style={{ color: '#5be9d3' }}>{t(`share.audience.${resolved.audience}`, { defaultValue: resolved.audience.toUpperCase().replace(/_/g, ' ') })}</strong></span>
       {resolved.expires_at && (
         <>
           <span style={{ opacity: 0.4 }}>·</span>
-          <span>EXPIRES {new Date(resolved.expires_at).toLocaleDateString()}</span>
+          <span>{t('share.viewer.banner.expiresPrefix')} {new Date(resolved.expires_at).toLocaleDateString(i18n.language)}</span>
         </>
       )}
     </div>
@@ -300,7 +297,7 @@ export function SharedReportViewer() {
       <Card className="bg-transparent border-rose-400/30 max-w-md">
         <CardContent className="p-8 text-center space-y-3">
           <div className="text-rose-400 text-4xl">!</div>
-          <h1 className="text-xl text-[var(--text-primary)]">Could not load report</h1>
+          <h1 className="text-xl text-[var(--text-primary)]">{t('share.viewer.errorTitle')}</h1>
           <p className="text-sm text-[var(--text-secondary)]">{error}</p>
         </CardContent>
       </Card>
@@ -311,7 +308,7 @@ export function SharedReportViewer() {
     <>
       {banner}
       <div className="min-h-[60vh] flex items-center justify-center">
-        <p className="text-sm text-[var(--text-faint)]">Loading report…</p>
+        <p className="text-sm text-[var(--text-faint)]">{t('share.viewer.loading')}</p>
       </div>
     </>
   );
@@ -324,7 +321,7 @@ export function SharedReportViewer() {
   return (
     <div style={{ background: '#06080d', minHeight: '100vh' }}>
       {banner}
-      <Suspense fallback={<div style={{ padding: 48, color: '#cfd4dc', fontFamily: 'monospace' }}>Loading…</div>}>
+      <Suspense fallback={<div style={{ padding: 48, color: '#cfd4dc', fontFamily: 'monospace' }}>{t('share.viewer.loadingShort')}</div>}>
         <CinematicAdminReport report={report} embedded />
       </Suspense>
     </div>

@@ -8,24 +8,24 @@ import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 
-const DIM_NAME = {
-  'D1-CE': 'Conscientious Execution', 'D1-EO': 'Exploratory Openness', 'D1-ES': 'Emotional Steadiness',
-  'D1-IN': 'Integrity Orientation', 'D1-IO': 'Interpersonal Orientation', 'D1-SA': 'Social Assertiveness',
-  'D2-AR': 'Abstract Reasoning', 'D2-DC': 'Decision Complexity', 'D2-LA': 'Learning Agility',
-  'D2-NR': 'Numerical Reasoning', 'D2-SST': 'Strategic Systems Thinking', 'D2-VR': 'Verbal Reasoning',
-  'D3-AD': 'Achievement Drive', 'D3-AF': 'Affiliation Drive', 'D3-AUD': 'Autonomy Drive',
-  'D3-ID': 'Influence Drive', 'D3-LD': 'Learning Drive', 'D3-PU': 'Purpose Drive',
-  'D3-RO': 'Reward Orientation', 'D3-SD': 'Security Drive',
-  'D4-RC': 'Resilience Capacity', 'D4-RM': 'Relationship Management', 'D4-SA': 'Self-Awareness',
-  'D4-SO': 'Social Awareness', 'D4-SR': 'Self-Regulation', 'D4-TC': 'Team Collaboration',
-  'D5-AD': 'Adaptability', 'D5-CC': 'Culture Contribution', 'D5-CI': 'Communication & Influence',
-  'D5-ED': 'Execution Discipline', 'D5-JDQ': 'Judgment & Decision Quality',
-  'D5-LE': 'Leadership Expression', 'D5-TC': 'Team Contribution', 'D5-WS': 'Work Style',
-};
+// Convert "D1-CE" -> "d1Ce" for glossary lookup.
+function dimToGlossaryKey(code) {
+  if (!code || typeof code !== 'string') return code;
+  const [domain, suffix] = code.split('-');
+  if (!suffix) return code;
+  return `${domain.toLowerCase()}${suffix.charAt(0).toUpperCase()}${suffix.slice(1).toLowerCase()}`;
+}
+
+// Convert snake_case use_case enum -> camelCase for glossary lookup.
+function snakeToCamel(s) {
+  if (!s || typeof s !== 'string') return s;
+  return s.replace(/_([a-z])/g, (_, ch) => ch.toUpperCase());
+}
 
 export default function CohortAnalytics() {
   const { t } = useTranslation('reports');
-  // TODO(i18n): Filters, charts, dimension labels, and rankings remain in English.
+  const dimLabel = (code) => t(`glossary:dimension.name.${dimToGlossaryKey(code)}`, { defaultValue: code });
+  const ucLabel = (uc) => t(`glossary:useCase.${snakeToCamel(uc)}`, { defaultValue: (uc || '').replace(/_/g, ' ').toUpperCase() });
   const [reports, setReports] = useState(null);
   const [details, setDetails] = useState({}); // session_id -> full report
   const [error, setError] = useState('');
@@ -47,8 +47,8 @@ export default function CohortAnalytics() {
         setProgress(Math.round((done / Math.min(50, list.length)) * 100));
       }
       setDetails(d);
-    }).catch((e) => setError(e.response?.data?.detail || 'Could not load reports.'));
-  }, []);
+    }).catch((e) => setError(e.response?.data?.detail || t('cohort.errors.loadReports')));
+  }, [t]);
 
   const useCases = useMemo(() => {
     if (!reports) return [];
@@ -117,10 +117,10 @@ export default function CohortAnalytics() {
 
       {error && <p className="text-xs text-rose-400">{error}</p>}
 
-      {reports === null && <p className="text-sm text-[var(--text-faint)]">Loading reports…</p>}
+      {reports === null && <p className="text-sm text-[var(--text-faint)]">{t('cohort.loadingReports')}</p>}
       {reports && progress < 100 && progress > 0 && (
         <div className="text-xs text-[var(--text-faint)] flex items-center gap-3">
-          <span>Hydrating cohort data…</span>
+          <span>{t('cohort.hydrating')}</span>
           <div className="flex-1 h-1 bg-white/5 rounded overflow-hidden max-w-xs">
             <div className="h-full bg-amber-400 transition-all" style={{ width: `${progress}%` }} />
           </div>
@@ -132,13 +132,13 @@ export default function CohortAnalytics() {
         <>
           <div className="flex items-center gap-2 flex-wrap">
             <button onClick={() => setUseCaseFilter('')} className={`text-[10px] px-3 py-1.5 rounded-full border tracking-widest font-mono ${useCaseFilter === '' ? 'bg-amber-400/15 border-amber-400/40 text-amber-400' : 'border-white/10 text-[var(--text-faint)] hover:text-[var(--text-secondary)]'}`}>
-              All ({reports.length})
+              {t('cohort.filters.all', { count: reports.length })}
             </button>
             {useCases.map(uc => {
               const n = reports.filter(r => r.use_case === uc).length;
               return (
                 <button key={uc} onClick={() => setUseCaseFilter(uc)} className={`text-[10px] px-3 py-1.5 rounded-full border tracking-widest font-mono ${useCaseFilter === uc ? 'bg-amber-400/15 border-amber-400/40 text-amber-400' : 'border-white/10 text-[var(--text-faint)] hover:text-[var(--text-secondary)]'}`}>
-                  {uc.replace(/_/g, ' ').toUpperCase()} ({n})
+                  {ucLabel(uc)} ({n})
                 </button>
               );
             })}
@@ -146,19 +146,19 @@ export default function CohortAnalytics() {
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <Card className="bg-transparent border-white/[0.08]"><CardContent className="p-4">
-              <p className="text-[10px] text-[var(--text-faint)] uppercase tracking-widest mb-1">Cohort size</p>
+              <p className="text-[10px] text-[var(--text-faint)] uppercase tracking-widest mb-1">{t('cohort.stats.cohortSize')}</p>
               <p className="text-3xl font-mono text-[var(--text-primary)]">{filteredIds.length}</p>
             </CardContent></Card>
             <Card className="bg-transparent border-white/[0.08]"><CardContent className="p-4">
-              <p className="text-[10px] text-[var(--text-faint)] uppercase tracking-widest mb-1">Mean composite</p>
+              <p className="text-[10px] text-[var(--text-faint)] uppercase tracking-widest mb-1">{t('cohort.stats.meanComposite')}</p>
               <p className={`text-3xl font-mono ${cohortMean >= 65 ? 'text-emerald-400' : cohortMean >= 40 ? 'text-amber-400' : 'text-rose-400'}`}>{cohortMean ?? '—'}</p>
             </CardContent></Card>
             <Card className="bg-transparent border-white/[0.08]"><CardContent className="p-4">
-              <p className="text-[10px] text-[var(--text-faint)] uppercase tracking-widest mb-1">Dimensions covered</p>
+              <p className="text-[10px] text-[var(--text-faint)] uppercase tracking-widest mb-1">{t('cohort.stats.dimensionsCovered')}</p>
               <p className="text-3xl font-mono text-[var(--text-primary)]">{dimEntries.length}</p>
             </CardContent></Card>
             <Card className="bg-transparent border-white/[0.08]"><CardContent className="p-4">
-              <p className="text-[10px] text-[var(--text-faint)] uppercase tracking-widest mb-1">Composite spread</p>
+              <p className="text-[10px] text-[var(--text-faint)] uppercase tracking-widest mb-1">{t('cohort.stats.compositeSpread')}</p>
               <p className="text-3xl font-mono text-[var(--text-primary)]">
                 {composites.length ? `${Math.round(composites[composites.length - 1].composite)}–${Math.round(composites[0].composite)}` : '—'}
               </p>
@@ -167,24 +167,24 @@ export default function CohortAnalytics() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <section>
-              <h2 className="text-sm text-emerald-400 uppercase tracking-[0.18em] mb-3 font-mono">◆ Top 5 Cohort Strengths</h2>
+              <h2 className="text-sm text-emerald-400 uppercase tracking-[0.18em] mb-3 font-mono">{t('cohort.sections.topStrengths')}</h2>
               <div className="space-y-2">
                 {topStrengths.map(([id, agg]) => (
                   <Card key={id} className="bg-transparent border-emerald-400/15"><CardContent className="p-4 flex items-center gap-3">
                     <Badge variant="outline" className="border-emerald-400/40 text-emerald-400 font-mono text-[10px]">{id}</Badge>
-                    <span className="text-sm text-[var(--text-primary)] flex-1">{DIM_NAME[id] || id}</span>
+                    <span className="text-sm text-[var(--text-primary)] flex-1">{dimLabel(id)}</span>
                     <span className="text-lg font-mono text-emerald-400">{Math.round(agg.mean)}</span>
                   </CardContent></Card>
                 ))}
               </div>
             </section>
             <section>
-              <h2 className="text-sm text-rose-400 uppercase tracking-[0.18em] mb-3 font-mono">⨯ Top 5 Cohort Gaps</h2>
+              <h2 className="text-sm text-rose-400 uppercase tracking-[0.18em] mb-3 font-mono">{t('cohort.sections.topGaps')}</h2>
               <div className="space-y-2">
                 {topGaps.map(([id, agg]) => (
                   <Card key={id} className="bg-transparent border-rose-400/15"><CardContent className="p-4 flex items-center gap-3">
                     <Badge variant="outline" className="border-rose-400/40 text-rose-400 font-mono text-[10px]">{id}</Badge>
-                    <span className="text-sm text-[var(--text-primary)] flex-1">{DIM_NAME[id] || id}</span>
+                    <span className="text-sm text-[var(--text-primary)] flex-1">{dimLabel(id)}</span>
                     <span className="text-lg font-mono text-rose-400">{Math.round(agg.mean)}</span>
                   </CardContent></Card>
                 ))}
@@ -193,13 +193,13 @@ export default function CohortAnalytics() {
           </div>
 
           <section>
-            <h2 className="text-sm text-[var(--text-faint)] uppercase tracking-[0.18em] mb-3 font-mono">Composite ranking</h2>
+            <h2 className="text-sm text-[var(--text-faint)] uppercase tracking-[0.18em] mb-3 font-mono">{t('cohort.sections.compositeRanking')}</h2>
             <Card className="bg-transparent border-white/[0.08]"><CardContent className="p-0">
               <table className="w-full text-xs">
                 <thead><tr className="border-b border-white/[0.06]">
-                  <th className="text-left px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono">#</th>
-                  <th className="text-left px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono">Candidate</th>
-                  <th className="text-right px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono">Composite</th>
+                  <th className="text-left px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono">{t('cohort.table.rank')}</th>
+                  <th className="text-left px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono">{t('cohort.table.candidate')}</th>
+                  <th className="text-right px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono">{t('cohort.table.composite')}</th>
                 </tr></thead>
                 <tbody>
                   {composites.map((c, i) => (

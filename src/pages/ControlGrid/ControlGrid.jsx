@@ -16,6 +16,7 @@
  */
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -78,11 +79,11 @@ const DOMAIN_LABELS = {
 // ─────────────────────────────────────────────────────────────────────────────
 const trunc = (s, n = 8) => (s && typeof s === 'string' && s.length > n ? s.slice(0, n) : (s || ''));
 
-const fmtDate = (iso) => {
+const fmtDate = (iso, locale) => {
   if (!iso) return '—';
   try {
     const d = new Date(iso);
-    return d.toLocaleString(undefined, {
+    return d.toLocaleString(locale || undefined, {
       year: 'numeric', month: 'short', day: '2-digit',
       hour: '2-digit', minute: '2-digit',
     });
@@ -144,11 +145,11 @@ function SkeletonBlock({ h = 60, w = '100%' }) {
   return <div className="cg-skel" style={{ height: h, width: w }} />;
 }
 
-function CompositeTile({ scores }) {
+function CompositeTile({ scores, t }) {
   if (!scores) {
     return (
       <div className="cg-tile cg-tile-composite">
-        <div className="cg-tile-label">Composite Index</div>
+        <div className="cg-tile-label">{t('controlGrid.tiles.composite')}</div>
         <SkeletonBlock h={92} />
       </div>
     );
@@ -174,15 +175,15 @@ function CompositeTile({ scores }) {
 
   return (
     <div className="cg-tile cg-tile-composite cg-fade-in">
-      <div className="cg-tile-label">Composite Index</div>
+      <div className="cg-tile-label">{t('controlGrid.tiles.composite')}</div>
       <div className="cg-composite">
         <span className="cg-composite-num">
           {avg == null ? '—' : animatedAvg}
         </span>
-        <span className="cg-composite-unit">/ 100</span>
+        <span className="cg-composite-unit">{t('controlGrid.tiles.compositeUnit')}</span>
       </div>
       <div className="cg-composite-cap">
-        weighted across {visible.length} dimension{visible.length === 1 ? '' : 's'}
+        {t('controlGrid.tiles.compositeCaption', { count: visible.length })}
       </div>
       <div className="cg-composite-bar">
         <div
@@ -191,18 +192,18 @@ function CompositeTile({ scores }) {
         />
       </div>
       <div className="cg-composite-sub">
-        <span>HIGH confidence</span>
+        <span>{t('controlGrid.tiles.highConfidence')}</span>
         <span>{highPct == null ? '—' : `${animatedHigh}%`}</span>
       </div>
     </div>
   );
 }
 
-function BandCountsTile({ scores }) {
+function BandCountsTile({ scores, t }) {
   if (!scores) {
     return (
       <div className="cg-tile">
-        <div className="cg-tile-label">Dimension Bands</div>
+        <div className="cg-tile-label">{t('controlGrid.tiles.bands')}</div>
         <SkeletonBlock h={60} />
       </div>
     );
@@ -217,31 +218,31 @@ function BandCountsTile({ scores }) {
     else risk++;
   }
   return (
-    <BandCountsTileInner strong={strong} mod={mod} risk={risk} />
+    <BandCountsTileInner strong={strong} mod={mod} risk={risk} t={t} />
   );
 }
 
-function BandCountsTileInner({ strong, mod, risk }) {
+function BandCountsTileInner({ strong, mod, risk, t }) {
   const aStrong = useCountUp(strong, { duration: 1000 });
   const aMod = useCountUp(mod, { duration: 1100 });
   const aRisk = useCountUp(risk, { duration: 1200 });
   return (
     <div className="cg-tile cg-fade-in" style={{ animationDelay: '60ms' }}>
-      <div className="cg-tile-label">Dimension Bands</div>
+      <div className="cg-tile-label">{t('controlGrid.tiles.bands')}</div>
       <div className="cg-stat-row">
         <div className="cg-stat">
           <div className="cg-stat-num cg-stat-strong">{aStrong}</div>
-          <div className="cg-stat-lbl">Strong</div>
+          <div className="cg-stat-lbl">{t('controlGrid.tiles.strong')}</div>
           <div className="cg-stat-thresh">≥ 70</div>
         </div>
         <div className="cg-stat">
           <div className="cg-stat-num cg-stat-mod">{aMod}</div>
-          <div className="cg-stat-lbl">Moderate</div>
+          <div className="cg-stat-lbl">{t('controlGrid.tiles.moderate')}</div>
           <div className="cg-stat-thresh">40–69</div>
         </div>
         <div className="cg-stat">
           <div className="cg-stat-num cg-stat-risk">{aRisk}</div>
-          <div className="cg-stat-lbl">At Risk</div>
+          <div className="cg-stat-lbl">{t('controlGrid.tiles.atRisk')}</div>
           <div className="cg-stat-thresh">&lt; 40</div>
         </div>
       </div>
@@ -249,7 +250,7 @@ function BandCountsTileInner({ strong, mod, risk }) {
   );
 }
 
-function ValidationTile({ governance, calibration }) {
+function ValidationTile({ governance, calibration, t }) {
   const validity = governance?.validity_state || '—';
   const qcCount = governance?.qc_flag_count;
   const totalCal = calibration?.library?.items_calibrated
@@ -259,19 +260,19 @@ function ValidationTile({ governance, calibration }) {
 
   return (
     <div className="cg-tile cg-fade-in" style={{ animationDelay: '120ms' }}>
-      <div className="cg-tile-label">Validation & Calibration</div>
+      <div className="cg-tile-label">{t('controlGrid.tiles.validation')}</div>
       <div className="cg-val-row">
-        <div className="cg-val-label">VALIDITY</div>
+        <div className="cg-val-label">{t('controlGrid.tiles.validity')}</div>
         <div className={`cg-val-value cg-val-${(validity || '').toLowerCase().replace(/_/g, '-')}`}>
           {validity || '—'}
         </div>
       </div>
       <div className="cg-val-row">
-        <div className="cg-val-label">QC FLAGS</div>
+        <div className="cg-val-label">{t('controlGrid.tiles.qcFlags')}</div>
         <div className="cg-val-value">{qcCount == null ? '—' : qcCount}</div>
       </div>
       <div className="cg-val-row">
-        <div className="cg-val-label">CALIBRATED</div>
+        <div className="cg-val-label">{t('controlGrid.tiles.calibrated')}</div>
         <div className="cg-val-value">
           {totalCal == null ? '—' : totalCal}
           <span className="cg-val-sub">
@@ -284,12 +285,12 @@ function ValidationTile({ governance, calibration }) {
   );
 }
 
-function DimensionCell({ dim, selected, onClick, outputState, index = 0 }) {
+function DimensionCell({ dim, selected, onClick, outputState, index = 0, t, dimNameOf }) {
   const score = dim.standardized_score;
   const hidden = outputState === 'HIDDEN' || outputState === 'BLOCKED' || outputState === 'NOT_GENERATED';
   const band = hidden ? 'hidden' : bandOf(score);
   const accent = bandAccent[band];
-  const name = DIMENSION_NAMES[dim.dimension_id] || dim.dimension_id;
+  const name = dimNameOf(dim.dimension_id);
   const animatedScore = useCountUp(score, { duration: 900 });
 
   return (
@@ -314,7 +315,7 @@ function DimensionCell({ dim, selected, onClick, outputState, index = 0 }) {
       <div className="cg-cell-name">{name}</div>
       <div className="cg-cell-score-row">
         {hidden ? (
-          <span className="cg-cell-hidden-stamp">HIDDEN</span>
+          <span className="cg-cell-hidden-stamp">{t('controlGrid.cell.hidden')}</span>
         ) : (
           <>
             <span className="cg-cell-score">{score == null ? '—' : animatedScore}</span>
@@ -337,23 +338,23 @@ function DimensionCell({ dim, selected, onClick, outputState, index = 0 }) {
   );
 }
 
-function DrilldownPanel({ dim, outputState }) {
+function DrilldownPanel({ dim, outputState, t, dimNameOf, domainNameOf }) {
   if (!dim) {
     return (
       <aside className="cg-drill">
         <div className="cg-drill-empty">
           <div className="cg-drill-empty-ico">◎</div>
-          <div className="cg-drill-empty-title">No dimension selected</div>
+          <div className="cg-drill-empty-title">{t('controlGrid.drill.emptyTitle')}</div>
           <div className="cg-drill-empty-sub">
-            Select a dimension cell from the grid to inspect its facet scores,
-            scoring method, and governance state.
+            {t('controlGrid.drill.emptySub')}
           </div>
         </div>
       </aside>
     );
   }
 
-  const name = DIMENSION_NAMES[dim.dimension_id] || dim.dimension_id;
+  const name = dimNameOf(dim.dimension_id);
+  const domainLabel = domainNameOf(dim.domain_id);
   const facets = dim.facet_scores ? Object.entries(dim.facet_scores) : [];
 
   return (
@@ -363,7 +364,7 @@ function DrilldownPanel({ dim, outputState }) {
         <div className="cg-drill-name">{name}</div>
         <div className="cg-drill-domain">
           {dim.domain_id}
-          {DOMAIN_LABELS[dim.domain_id] ? ` · ${DOMAIN_LABELS[dim.domain_id]}` : ''}
+          {domainLabel ? ` · ${domainLabel}` : ''}
         </div>
       </div>
 
@@ -371,24 +372,24 @@ function DrilldownPanel({ dim, outputState }) {
         <span className="cg-drill-score-num">
           {dim.standardized_score == null ? '—' : Math.round(dim.standardized_score)}
         </span>
-        <span className="cg-drill-score-unit">/ 100</span>
+        <span className="cg-drill-score-unit">{t('controlGrid.drill.scoreUnit')}</span>
       </div>
 
       <dl className="cg-drill-kv">
-        <div><dt>Raw</dt><dd>{fmtNum(dim.raw_score, 2)}</dd></div>
-        <div><dt>Standardized</dt><dd>{fmtNum(dim.standardized_score, 1)}</dd></div>
-        <div><dt>SE</dt><dd>{fmtNum(dim.standard_error, 3)}</dd></div>
-        <div><dt>Items</dt><dd>{dim.item_count ?? '—'}</dd></div>
-        <div><dt>Method</dt><dd>{dim.scoring_method || '—'}</dd></div>
-        <div><dt>Confidence</dt><dd>{dim.confidence_band || '—'}</dd></div>
-        <div><dt>MV Flag</dt><dd>{dim.mv_flag || '—'}</dd></div>
-        <div><dt>RQ Level</dt><dd>{dim.rq_level || '—'}</dd></div>
-        <div><dt>Output</dt><dd>{outputState || '—'}</dd></div>
+        <div><dt>{t('controlGrid.drill.kv.raw')}</dt><dd>{fmtNum(dim.raw_score, 2)}</dd></div>
+        <div><dt>{t('controlGrid.drill.kv.standardized')}</dt><dd>{fmtNum(dim.standardized_score, 1)}</dd></div>
+        <div><dt>{t('controlGrid.drill.kv.se')}</dt><dd>{fmtNum(dim.standard_error, 3)}</dd></div>
+        <div><dt>{t('controlGrid.drill.kv.items')}</dt><dd>{dim.item_count ?? '—'}</dd></div>
+        <div><dt>{t('controlGrid.drill.kv.method')}</dt><dd>{dim.scoring_method || '—'}</dd></div>
+        <div><dt>{t('controlGrid.drill.kv.confidence')}</dt><dd>{dim.confidence_band || '—'}</dd></div>
+        <div><dt>{t('controlGrid.drill.kv.mvFlag')}</dt><dd>{dim.mv_flag || '—'}</dd></div>
+        <div><dt>{t('controlGrid.drill.kv.rqLevel')}</dt><dd>{dim.rq_level || '—'}</dd></div>
+        <div><dt>{t('controlGrid.drill.kv.output')}</dt><dd>{outputState || '—'}</dd></div>
       </dl>
 
-      <div className="cg-drill-section-label">Facet Scores</div>
+      <div className="cg-drill-section-label">{t('controlGrid.drill.facets')}</div>
       {facets.length === 0 ? (
-        <div className="cg-drill-empty-facets">No facet scores available</div>
+        <div className="cg-drill-empty-facets">{t('controlGrid.drill.noFacets')}</div>
       ) : (
         <ul className="cg-drill-facets">
           {facets.map(([fid, fval]) => (
@@ -419,8 +420,26 @@ function DrilldownPanel({ dim, outputState }) {
 // ─────────────────────────────────────────────────────────────────────────────
 // Main page
 // ─────────────────────────────────────────────────────────────────────────────
+// Convert "D1-CE" -> "d1Ce" for glossary lookup.
+function dimToGlossaryKey(code) {
+  if (!code || typeof code !== 'string') return code;
+  const [domain, suffix] = code.split('-');
+  if (!suffix) return code;
+  return `${domain.toLowerCase()}${suffix.charAt(0).toUpperCase()}${suffix.slice(1).toLowerCase()}`;
+}
+
 export default function ControlGrid() {
-  // TODO(i18n): Specialized internal admin tool — strings deferred for later i18n pass.
+  // TODO(i18n): Page chrome localized. Internal labels still in English:
+  //   - Validity status enum values (e.g. "VALID_RUN", "PASS_WITH_LIMITS")
+  //   - Confidence band tags (HIGH/MEDIUM/LOW), MV flags, RQ levels (raw enum text)
+  //   - Scoring method abbreviations (IRT/GGUM/etc.)
+  //   - Run/engine version strings
+  //   - Bottom-bar runbook calibration descriptors
+  // These are operator-facing identifiers and would need a domain-specific
+  // glossary pass; not blocking for the current locale parity work.
+  const { t, i18n } = useTranslation('reports');
+  const dimNameOf = (code) => t(`glossary:dimension.name.${dimToGlossaryKey(code)}`, { defaultValue: DIMENSION_NAMES[code] || code });
+  const domainNameOf = (code) => t(`glossary:domain.${(code || '').toLowerCase()}`, { defaultValue: DOMAIN_LABELS[code] || '' });
   const [sessions, setSessions] = useState(null);          // null = loading
   const [sessionsError, setSessionsError] = useState('');
   const [selectedSessionId, setSelectedSessionId] = useState('');
@@ -570,18 +589,18 @@ export default function ControlGrid() {
         <header className="cg-topbar">
           <div className="cg-brand">
             <div className="cg-brand-mark" />
-            <div className="cg-brand-name">Nexus</div>
+            <div className="cg-brand-name">{t('controlGrid.brand.name')}</div>
             <div className="cg-brand-divider" />
-            <div className="cg-brand-sub">Intelligence Control Grid</div>
+            <div className="cg-brand-sub">{t('controlGrid.brand.sub')}</div>
           </div>
 
           <div className="cg-session-picker">
-            <label className="cg-picker-label">Session</label>
+            <label className="cg-picker-label">{t('controlGrid.session.label')}</label>
             {sessions == null ? (
-              <div className="cg-picker-loading">Loading sessions…</div>
+              <div className="cg-picker-loading">{t('controlGrid.session.loading')}</div>
             ) : sessions.length === 0 ? (
               <div className="cg-picker-loading">
-                {sessionsError || 'No completed sessions'}
+                {sessionsError || t('controlGrid.session.noSessions')}
               </div>
             ) : (
               <select
@@ -591,7 +610,7 @@ export default function ControlGrid() {
               >
                 {sessions.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {trunc(s.id, 8)} · {trunc(s.user_id, 8)} · {fmtDate(s.completed_at)}
+                    {trunc(s.id, 8)} · {trunc(s.user_id, 8)} · {fmtDate(s.completed_at, i18n.language)}
                   </option>
                 ))}
               </select>
@@ -599,25 +618,25 @@ export default function ControlGrid() {
           </div>
 
           <div className="cg-run-meta">
-            <span className="cg-meta-k">RUN</span>
+            <span className="cg-meta-k">{t('controlGrid.meta.run')}</span>
             <span className="cg-meta-v">
               {scores?.scoring_run?.scoring_version
                 ? `v${scores.scoring_run.scoring_version}`
                 : '—'}
             </span>
             <span className="cg-meta-sep">·</span>
-            <span className="cg-meta-k">ENGINE</span>
+            <span className="cg-meta-k">{t('controlGrid.meta.engine')}</span>
             <span className="cg-meta-v">v1.0</span>
             <span className="cg-meta-sep">·</span>
-            <span className="cg-live">LIVE</span>
+            <span className="cg-live">{t('controlGrid.meta.live')}</span>
           </div>
         </header>
 
         {/* ========== HERO STRIP (tiles) ========== */}
         <section className="cg-hero">
-          <CompositeTile scores={scoresLoading ? null : scores} />
-          <BandCountsTile scores={scoresLoading ? null : scores} />
-          <ValidationTile governance={governance} calibration={calibration} />
+          <CompositeTile scores={scoresLoading ? null : scores} t={t} />
+          <BandCountsTile scores={scoresLoading ? null : scores} t={t} />
+          <ValidationTile governance={governance} calibration={calibration} t={t} />
         </section>
 
         {/* ========== CANVAS ========== */}
@@ -625,22 +644,22 @@ export default function ControlGrid() {
           <div className="cg-grid-wrap">
             <div className="cg-frame-header">
               <div className="cg-frame-id">
-                <span className="cg-frame-id-strong">DIMENSION GRID</span>
+                <span className="cg-frame-id-strong">{t('controlGrid.frame.id')}</span>
                 <span className="cg-frame-id-sep">//</span>
                 <span>
                   {currentSession
-                    ? `${trunc(currentSession.id, 8)} · ${currentSession.answered_items ?? '—'}/${currentSession.total_items ?? '—'} items`
+                    ? `${trunc(currentSession.id, 8)} · ${t('controlGrid.frame.items', { answered: currentSession.answered_items ?? '—', total: currentSession.total_items ?? '—' })}`
                     : '—'}
                 </span>
               </div>
               <div className="cg-frame-status">
                 {scoresLoading
-                  ? 'LOADING'
+                  ? t('controlGrid.frame.status.loading')
                   : scoresError
-                  ? 'NO RUN'
+                  ? t('controlGrid.frame.status.noRun')
                   : scores
-                  ? 'ACTIVE'
-                  : 'IDLE'}
+                  ? t('controlGrid.frame.status.active')
+                  : t('controlGrid.frame.status.idle')}
               </div>
             </div>
 
@@ -657,19 +676,19 @@ export default function ControlGrid() {
 
             {!scoresLoading && scoresError && (
               <div className="cg-empty">
-                <div className="cg-empty-title">No scoring run found</div>
+                <div className="cg-empty-title">{t('controlGrid.empty.noRunTitle')}</div>
                 <div className="cg-empty-sub">{scoresError}</div>
                 <div className="cg-empty-hint">
-                  Pick a different session from the top bar.
+                  {t('controlGrid.empty.noRunHint')}
                 </div>
               </div>
             )}
 
             {!scoresLoading && !scoresError && scores && dimensionGroups.length === 0 && (
               <div className="cg-empty">
-                <div className="cg-empty-title">No dimension scores</div>
+                <div className="cg-empty-title">{t('controlGrid.empty.noDimsTitle')}</div>
                 <div className="cg-empty-sub">
-                  This scoring run returned an empty dimension_scores array.
+                  {t('controlGrid.empty.noDimsBody')}
                 </div>
               </div>
             )}
@@ -681,9 +700,9 @@ export default function ControlGrid() {
                     <div className="cg-group-head">
                       <span className="cg-group-id">{domain}</span>
                       <span className="cg-group-name">
-                        {DOMAIN_LABELS[domain] || 'Domain'}
+                        {domainNameOf(domain) || t('controlGrid.domain.fallback')}
                       </span>
-                      <span className="cg-group-count">{dims.length} dims</span>
+                      <span className="cg-group-count">{t('controlGrid.groupCount', { count: dims.length })}</span>
                       <span className="cg-group-rule" />
                     </div>
                     <div className="cg-grid">
@@ -695,6 +714,8 @@ export default function ControlGrid() {
                           onClick={handleSelectDim}
                           outputState={outputStates[d.dimension_id]}
                           index={i}
+                          t={t}
+                          dimNameOf={dimNameOf}
                         />
                       ))}
                     </div>
@@ -708,27 +729,30 @@ export default function ControlGrid() {
           <DrilldownPanel
             dim={selectedDim}
             outputState={selectedDim ? outputStates[selectedDim.dimension_id] : null}
+            t={t}
+            dimNameOf={dimNameOf}
+            domainNameOf={domainNameOf}
           />
         </section>
 
         {/* ========== BOTTOM BAR ========== */}
         <footer className="cg-bottombar">
           <div className="cg-bottom-left">
-            <a href="/dashboard" className="cg-bottom-link">◂ DASHBOARD</a>
+            <a href="/dashboard" className="cg-bottom-link">{t('controlGrid.footer.dashboard')}</a>
             <span className="cg-meta-sep">·</span>
             <span className="cg-meta-k">
               {calibration?.library?.items_calibrated != null
-                ? `CALIBRATED AGAINST ${calibration.library.items_calibrated} RESPONSES`
-                : 'CALIBRATION —'}
+                ? t('controlGrid.footer.calibratedAgainst', { count: calibration.library.items_calibrated })
+                : t('controlGrid.footer.calibrationNone')}
             </span>
           </div>
           <div className="cg-bottom-center">
             {sessionIndex
-              ? `SESSION ${sessionIndex.idx} OF ${sessionIndex.total}`
-              : 'SESSION — OF —'}
+              ? t('controlGrid.footer.session', { idx: sessionIndex.idx, total: sessionIndex.total })
+              : t('controlGrid.footer.sessionEmpty')}
           </div>
           <div className="cg-bottom-right">
-            <span className="cg-clock">{clock.toLocaleTimeString()}</span>
+            <span className="cg-clock">{clock.toLocaleTimeString(i18n.language)}</span>
           </div>
         </footer>
       </div>

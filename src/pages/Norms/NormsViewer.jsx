@@ -26,46 +26,45 @@ function percentileForScore(score) {
   return Math.round(pretendCdf(score) * 100);
 }
 
-const DIM_LIST = [
-  ['D1-CE',  'Conscientious Execution'],   ['D1-EO', 'Exploratory Openness'],
-  ['D1-ES',  'Emotional Steadiness'],      ['D1-IN', 'Integrity Orientation'],
-  ['D1-IO',  'Interpersonal Orientation'], ['D1-SA', 'Social Assertiveness'],
-  ['D2-AR',  'Abstract Reasoning'],        ['D2-DC', 'Decision Complexity'],
-  ['D2-LA',  'Learning Agility'],          ['D2-NR', 'Numerical Reasoning'],
-  ['D2-SST', 'Strategic Systems Thinking'],['D2-VR', 'Verbal Reasoning'],
-  ['D3-AD',  'Achievement Drive'],         ['D3-AF', 'Affiliation Drive'],
-  ['D3-AUD', 'Autonomy Drive'],            ['D3-ID', 'Influence Drive'],
-  ['D3-LD',  'Learning Drive'],            ['D3-PU', 'Purpose Drive'],
-  ['D3-RO',  'Reward Orientation'],        ['D3-SD', 'Security Drive'],
-  ['D4-RC',  'Resilience Capacity'],       ['D4-RM', 'Relationship Management'],
-  ['D4-SA',  'Self-Awareness'],            ['D4-SO', 'Social Awareness'],
-  ['D4-SR',  'Self-Regulation'],           ['D4-TC', 'Team Collaboration Style'],
-  ['D5-AD',  'Adaptability'],              ['D5-CC', 'Culture Contribution'],
-  ['D5-CI',  'Communication & Influence'], ['D5-ED', 'Execution Discipline'],
-  ['D5-JDQ', 'Judgment & Decision Quality'],['D5-LE','Leadership Expression'],
-  ['D5-TC',  'Team Contribution'],         ['D5-WS', 'Work Style'],
+const DIM_CODES = [
+  'D1-CE','D1-EO','D1-ES','D1-IN','D1-IO','D1-SA',
+  'D2-AR','D2-DC','D2-LA','D2-NR','D2-SST','D2-VR',
+  'D3-AD','D3-AF','D3-AUD','D3-ID','D3-LD','D3-PU','D3-RO','D3-SD',
+  'D4-RC','D4-RM','D4-SA','D4-SO','D4-SR','D4-TC',
+  'D5-AD','D5-CC','D5-CI','D5-ED','D5-JDQ','D5-LE','D5-TC','D5-WS',
 ];
 
+// Convert "D1-CE" -> "d1Ce" for glossary lookup.
+function dimToGlossaryKey(code) {
+  if (!code || typeof code !== 'string') return code;
+  const [domain, suffix] = code.split('-');
+  if (!suffix) return code;
+  return `${domain.toLowerCase()}${suffix.charAt(0).toUpperCase()}${suffix.slice(1).toLowerCase()}`;
+}
+
 function bandFor(p) {
-  if (p >= 75) return ['STRONG', 'text-emerald-400', 'bg-emerald-400/15 border-emerald-400/40'];
-  if (p >= 40) return ['MODERATE', 'text-amber-400', 'bg-amber-400/15 border-amber-400/40'];
-  return ['DEVELOPING', 'text-rose-400', 'bg-rose-400/15 border-rose-400/40'];
+  if (p >= 75) return ['strong', 'text-emerald-400', 'bg-emerald-400/15 border-emerald-400/40'];
+  if (p >= 40) return ['moderate', 'text-amber-400', 'bg-amber-400/15 border-amber-400/40'];
+  return ['developing', 'text-rose-400', 'bg-rose-400/15 border-rose-400/40'];
 }
 
 export default function NormsViewer() {
   const { t } = useTranslation('reports');
-  // TODO(i18n): Percentile labels, dimension list, and lookup form remain in English.
+  const dimLabel = (code) => t(`glossary:dimension.name.${dimToGlossaryKey(code)}`, { defaultValue: code });
   const [score, setScore] = useState(70);
   const [dimFilter, setDimFilter] = useState('');
 
   const filteredDims = useMemo(() => {
-    if (!dimFilter) return DIM_LIST;
+    const list = DIM_CODES.map(code => [code, dimLabel(code)]);
+    if (!dimFilter) return list;
     const q = dimFilter.toLowerCase();
-    return DIM_LIST.filter(([code, name]) => code.toLowerCase().includes(q) || name.toLowerCase().includes(q));
-  }, [dimFilter]);
+    return list.filter(([code, name]) => code.toLowerCase().includes(q) || (name || '').toLowerCase().includes(q));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dimFilter, t]);
 
   const lookupPct = percentileForScore(score);
-  const [bandLabel, bandColor, bandPill] = bandFor(lookupPct);
+  const [bandKey, bandColor, bandPill] = bandFor(lookupPct);
+  const bandLabel = t(`norms.bands.${bandKey}`);
 
   return (
     <div className="space-y-8 max-w-6xl">
@@ -78,7 +77,7 @@ export default function NormsViewer() {
       <div className="bg-amber-400/[0.05] border border-amber-400/20 rounded-lg p-4 flex items-start gap-3">
         <span className="text-amber-400 text-lg">⚠</span>
         <div className="text-xs text-[var(--text-secondary)] leading-relaxed">
-          <strong className="text-amber-400">Provisional norms.</strong> The percentile tables on this page use a synthetic reference distribution (μ = 50, σ = 15 on the 0–100 scale). Replace with calibrated norms by dimension as soon as a real candidate sample is available — the API contract is designed to swap in per-dimension parameter tables without UI changes.
+          <strong className="text-amber-400">{t('norms.provisional.label')}</strong> {t('norms.provisional.body')}
         </div>
       </div>
 
@@ -87,13 +86,13 @@ export default function NormsViewer() {
         <CardHeader className="border-b border-white/[0.08]">
           <CardTitle className="text-base flex items-center gap-2">
             <span className="text-amber-400">◆</span>
-            Score → Percentile
+            {t('norms.lookup.title')}
           </CardTitle>
         </CardHeader>
         <CardContent className="p-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
             <div>
-              <label className="text-xs text-[var(--text-faint)] uppercase tracking-widest mb-3 block">Standardized score (0–100)</label>
+              <label className="text-xs text-[var(--text-faint)] uppercase tracking-widest mb-3 block">{t('norms.lookup.scoreLabel')}</label>
               <div className="flex items-center gap-4">
                 <Input
                   type="number"
@@ -115,16 +114,16 @@ export default function NormsViewer() {
             </div>
 
             <div className="space-y-3">
-              <div className="text-xs text-[var(--text-faint)] uppercase tracking-widest">Result</div>
+              <div className="text-xs text-[var(--text-faint)] uppercase tracking-widest">{t('norms.lookup.resultLabel')}</div>
               <div className="flex items-baseline gap-3">
                 <span className={`text-5xl font-mono font-light ${bandColor}`}>{lookupPct}</span>
-                <span className="text-xs text-[var(--text-faint)] tracking-wider">th percentile</span>
+                <span className="text-xs text-[var(--text-faint)] tracking-wider">{t('norms.lookup.percentileSuffix')}</span>
               </div>
               <div className={`inline-block text-[10px] tracking-[0.2em] font-mono px-2.5 py-1 rounded-full border ${bandPill}`}>
                 {bandLabel}
               </div>
               <p className="text-xs text-[var(--text-secondary)] leading-relaxed pt-2">
-                A score of <strong className="text-[var(--text-primary)]">{score}</strong> is higher than approximately <strong className="text-[var(--text-primary)]">{lookupPct}%</strong> of the reference population.
+                {t('norms.lookup.describeBefore')} <strong className="text-[var(--text-primary)]">{score}</strong> {t('norms.lookup.describeAfter')} <strong className="text-[var(--text-primary)]">{lookupPct}%</strong>.
               </p>
             </div>
           </div>
@@ -136,11 +135,11 @@ export default function NormsViewer() {
         <CardHeader className="border-b border-white/[0.08] space-y-3">
           <CardTitle className="text-base flex items-center gap-2">
             <span className="text-amber-400">◆</span>
-            Per-Dimension Percentile Cuts
+            {t('norms.table.title')}
           </CardTitle>
           <Input
             type="search"
-            placeholder="Filter dimensions…"
+            placeholder={t('norms.table.filterPlaceholder')}
             value={dimFilter}
             onChange={(e) => setDimFilter(e.target.value)}
             className="bg-transparent border-white/[0.08] max-w-sm"
@@ -151,7 +150,7 @@ export default function NormsViewer() {
             <table className="w-full text-xs font-mono">
               <thead>
                 <tr className="border-b border-white/[0.06]">
-                  <th className="text-left px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider">Dimension</th>
+                  <th className="text-left px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider">{t('norms.table.dimension')}</th>
                   {PERCENTILES.map(p => (
                     <th key={p} className="text-right px-3 py-3 text-[var(--text-faint)]">P{p}</th>
                   ))}
@@ -182,7 +181,7 @@ export default function NormsViewer() {
       </Card>
 
       <p className="text-[10px] text-[var(--text-faint)] tracking-wider font-mono uppercase">
-        Reference distribution: standard normal mu=50 sd=15 · same for every dimension in v1
+        {t('norms.footer')}
       </p>
     </div>
   );

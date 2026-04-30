@@ -11,20 +11,13 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
-const DIM_NAME = {
-  'D1-CE': 'Conscientious Execution', 'D1-EO': 'Exploratory Openness', 'D1-ES': 'Emotional Steadiness',
-  'D1-IN': 'Integrity Orientation', 'D1-IO': 'Interpersonal Orientation', 'D1-SA': 'Social Assertiveness',
-  'D2-AR': 'Abstract Reasoning', 'D2-DC': 'Decision Complexity', 'D2-LA': 'Learning Agility',
-  'D2-NR': 'Numerical Reasoning', 'D2-SST': 'Strategic Systems Thinking', 'D2-VR': 'Verbal Reasoning',
-  'D3-AD': 'Achievement Drive', 'D3-AF': 'Affiliation Drive', 'D3-AUD': 'Autonomy Drive',
-  'D3-ID': 'Influence Drive', 'D3-LD': 'Learning Drive', 'D3-PU': 'Purpose Drive',
-  'D3-RO': 'Reward Orientation', 'D3-SD': 'Security Drive',
-  'D4-RC': 'Resilience Capacity', 'D4-RM': 'Relationship Management', 'D4-SA': 'Self-Awareness',
-  'D4-SO': 'Social Awareness', 'D4-SR': 'Self-Regulation', 'D4-TC': 'Team Collaboration',
-  'D5-AD': 'Adaptability', 'D5-CC': 'Culture Contribution', 'D5-CI': 'Communication & Influence',
-  'D5-ED': 'Execution Discipline', 'D5-JDQ': 'Judgment & Decision Quality',
-  'D5-LE': 'Leadership Expression', 'D5-TC': 'Team Contribution', 'D5-WS': 'Work Style',
-};
+// Convert "D1-CE" -> "d1Ce" for glossary lookup.
+function dimToGlossaryKey(code) {
+  if (!code || typeof code !== 'string') return code;
+  const [domain, suffix] = code.split('-');
+  if (!suffix) return code;
+  return `${domain.toLowerCase()}${suffix.charAt(0).toUpperCase()}${suffix.slice(1).toLowerCase()}`;
+}
 
 // Suggested actions per dimension — short menu of evidence-based interventions
 const ACTIONS = {
@@ -65,8 +58,11 @@ const ACTIONS = {
 };
 
 export default function DevelopmentPlan() {
-  const { t } = useTranslation('reports');
-  // TODO(i18n): Dimension labels, intervention catalog, and inline plan controls remain in English.
+  const { t, i18n } = useTranslation('reports');
+  const dimLabel = (code) => t(`glossary:dimension.name.${dimToGlossaryKey(code)}`, { defaultValue: code });
+  // ACTIONS catalog (intervention strings) intentionally stays in English source —
+  // these are bespoke evidence-based interventions; the Arabic catalog will be
+  // authored separately by L&D specialists.
   const { sessionId } = useParams();
   const [report, setReport] = useState(null);
   const [reports, setReports] = useState(null);
@@ -83,7 +79,7 @@ export default function DevelopmentPlan() {
       return;
     }
     // Load the session's report + any existing plan for the current user.
-    api.get(`/reports/${sessionId}/admin`).then(r => setReport(r.data)).catch(e => setError(e.response?.data?.detail || 'Could not load report.'));
+    api.get(`/reports/${sessionId}/admin`).then(r => setReport(r.data)).catch(e => setError(e.response?.data?.detail || t('devPlan.errors.loadReport')));
     api.get(`/dev-plans/mine/${sessionId}`).then(r => {
       if (r.data) {
         setPlan(r.data.entries || {});
@@ -91,6 +87,7 @@ export default function DevelopmentPlan() {
         setPlanId(r.data.id);
       }
     }).catch(() => { /* no existing plan */ });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionId]);
 
   // Debounced autosave — every change schedules a POST 800ms later.
@@ -98,7 +95,7 @@ export default function DevelopmentPlan() {
     if (!sessionId) return;
     if (saveTimer) clearTimeout(saveTimer);
     setSaveState('saving');
-    const t = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       try {
         const r = await api.post('/dev-plans', {
           session_id: sessionId,
@@ -108,11 +105,11 @@ export default function DevelopmentPlan() {
         setPlanId(r.data.id);
         setSaveState('saved');
         setTimeout(() => setSaveState('idle'), 1200);
-      } catch (e) {
+      } catch {
         setSaveState('error');
       }
     }, 800);
-    setSaveTimer(t);
+    setSaveTimer(timer);
   }
 
   const visibleDims = useMemo(() => {
@@ -150,15 +147,21 @@ export default function DevelopmentPlan() {
     scheduleSave(plan, h);
   }
 
-  const subject = report?.layer_a?.subject_name || 'Candidate';
+  const subject = report?.layer_a?.subject_name || t('devPlan.subjectFallback');
 
   function exportPlan() {
-    const lines = [`Development Plan — ${subject}`, `Session: ${sessionId}`, `Horizon: ${horizon} days`, `Generated: ${new Date().toISOString()}`, ''];
+    const lines = [
+      t('devPlan.export.title', { subject }),
+      t('devPlan.export.session', { sessionId }),
+      t('devPlan.export.horizon', { n: horizon }),
+      t('devPlan.export.generated', { date: new Date().toLocaleString(i18n.language) }),
+      '',
+    ];
     for (const d of focusAreas) {
       const entry = plan[d.dimension_id] || { actions: [], notes: '' };
-      lines.push(`◆ ${DIM_NAME[d.dimension_id] || d.dimension_id} — score ${Math.round(d.standardized_score)}`);
+      lines.push(`◆ ${dimLabel(d.dimension_id)} — ${t('devPlan.export.scoreLine', { score: Math.round(d.standardized_score) })}`);
       entry.actions.forEach(a => lines.push(`  [ ] ${a}`));
-      if (entry.notes) lines.push(`  Notes: ${entry.notes}`);
+      if (entry.notes) lines.push(`  ${t('devPlan.export.notesPrefix')} ${entry.notes}`);
       lines.push('');
     }
     const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
@@ -174,8 +177,8 @@ export default function DevelopmentPlan() {
     return (
       <div className="space-y-8 max-w-4xl">
         <PageHeader title={t('devPlan.pickerTitle')} subtitle={t('devPlan.pickerSubtitle')} glowColor="amber" />
-        {reports === null && <p className="text-sm text-[var(--text-faint)]">Loading…</p>}
-        {reports && reports.length === 0 && <p className="text-sm text-[var(--text-faint)]">No reports yet.</p>}
+        {reports === null && <p className="text-sm text-[var(--text-faint)]">{t('devPlan.loading')}</p>}
+        {reports && reports.length === 0 && <p className="text-sm text-[var(--text-faint)]">{t('devPlan.noReports')}</p>}
         {reports && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {reports.slice(0, 40).map(r => (
@@ -197,27 +200,27 @@ export default function DevelopmentPlan() {
       <PageHeader title={t('devPlan.titleFor', { subject })} subtitle={t('devPlan.subtitle')} glowColor="amber" />
 
       <div className="flex items-center gap-4">
-        <Button onClick={exportPlan} variant="outline" size="sm">↓ Export as .txt</Button>
-        <Link to={`/reports/${sessionId}/admin`} className="text-xs text-amber-400 hover:text-amber-300 tracking-wider uppercase font-mono">← Back to report</Link>
+        <Button onClick={exportPlan} variant="outline" size="sm">{t('devPlan.actions.exportTxt')}</Button>
+        <Link to={`/reports/${sessionId}/admin`} className="text-xs text-amber-400 hover:text-amber-300 tracking-wider uppercase font-mono">{t('devPlan.actions.backToReport')}</Link>
         <div className="ml-auto flex items-center gap-3">
           <span className={`text-[10px] font-mono tracking-widest transition-opacity ${saveState === 'idle' ? 'opacity-0' : 'opacity-100'} ${
             saveState === 'saving' ? 'text-[var(--text-faint)]' :
             saveState === 'saved' ? 'text-emerald-400' :
             saveState === 'error' ? 'text-rose-400' : 'text-[var(--text-faint)]'
           }`}>
-            {saveState === 'saving' ? 'SAVING…' : saveState === 'saved' ? '✓ SAVED' : saveState === 'error' ? 'SAVE FAILED' : ''}
+            {saveState === 'saving' ? t('devPlan.saveStatus.saving') : saveState === 'saved' ? t('devPlan.saveStatus.saved') : saveState === 'error' ? t('devPlan.saveStatus.error') : ''}
           </span>
-          <span className="text-xs text-[var(--text-faint)]">Horizon:</span>
+          <span className="text-xs text-[var(--text-faint)]">{t('devPlan.horizon.label')}</span>
           {['30', '60', '90'].map(h => (
             <button key={h} onClick={() => updateHorizon(h)} className={`text-[10px] px-2.5 py-1 rounded-full border tracking-widest font-mono ${horizon === h ? 'bg-amber-400/15 border-amber-400/40 text-amber-400' : 'border-white/10 text-[var(--text-faint)]'}`}>
-              {h}D
+              {t('devPlan.horizon.days', { n: h })}
             </button>
           ))}
         </div>
       </div>
 
       {error && <p className="text-xs text-rose-400">{error}</p>}
-      {!report && !error && <p className="text-sm text-[var(--text-faint)]">Loading report…</p>}
+      {!report && !error && <p className="text-sm text-[var(--text-faint)]">{t('devPlan.loadingReport')}</p>}
 
       {focusAreas.length > 0 && focusAreas.map(d => {
         const entry = plan[d.dimension_id] || { actions: [], notes: '' };
@@ -227,13 +230,13 @@ export default function DevelopmentPlan() {
             <CardContent className="p-6 space-y-4">
               <div className="flex items-center gap-3 pb-3 border-b border-white/[0.06]">
                 <Badge variant="outline" className="border-rose-400/40 text-rose-400 font-mono text-[10px]">{d.dimension_id}</Badge>
-                <span className="text-base font-medium text-[var(--text-primary)] flex-1">{DIM_NAME[d.dimension_id] || d.dimension_id}</span>
+                <span className="text-base font-medium text-[var(--text-primary)] flex-1">{dimLabel(d.dimension_id)}</span>
                 <span className="text-2xl font-mono text-rose-400">{Math.round(d.standardized_score)}</span>
                 <span className="text-[10px] text-[var(--text-faint)]">/ 100</span>
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs text-[var(--text-faint)] uppercase tracking-widest">Suggested interventions</p>
+                <p className="text-xs text-[var(--text-faint)] uppercase tracking-widest">{t('devPlan.card.interventionsLabel')}</p>
                 {available.map(action => {
                   const picked = entry.actions.includes(action);
                   return (
@@ -253,12 +256,12 @@ export default function DevelopmentPlan() {
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs text-[var(--text-faint)] uppercase tracking-widest">Notes</p>
+                <p className="text-xs text-[var(--text-faint)] uppercase tracking-widest">{t('devPlan.card.notesLabel')}</p>
                 <textarea
                   rows={2}
                   value={entry.notes}
                   onChange={(e) => setNotes(d.dimension_id, e.target.value)}
-                  placeholder="Timeline, success measure, support needed…"
+                  placeholder={t('devPlan.card.notesPlaceholder')}
                   className="w-full p-3 rounded border border-white/[0.06] bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-amber-400/40"
                 />
               </div>
