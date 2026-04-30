@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import api from '../lib/http';
+import { hydrateLanguageFromUser } from '../i18n/hydrate';
 
 function formatAuthError(err) {
   if (!err) return 'Login failed';
@@ -40,6 +41,7 @@ const useAuthStore = create((set) => ({
       try {
         const userResp = await api.get('/auth/me');
         set({ user: userResp.data, isLoading: false });
+        hydrateLanguageFromUser(userResp.data);
       } catch (meErr) {
         localStorage.removeItem('nexus_token');
         set({ token: null, user: null, isLoading: false, error: formatAuthError(meErr) });
@@ -61,6 +63,7 @@ const useAuthStore = create((set) => ({
     try {
       const { data } = await api.get('/auth/me');
       set({ user: data });
+      hydrateLanguageFromUser(data);
     } catch {
       set({ user: null, token: null });
       localStorage.removeItem('nexus_token');
