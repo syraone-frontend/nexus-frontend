@@ -1,11 +1,12 @@
 import { create } from 'zustand';
 import api from '../lib/http';
+import i18n from '../i18n/index.js';
 import { hydrateLanguageFromUser } from '../i18n/hydrate';
 
 function formatAuthError(err) {
-  if (!err) return 'Login failed';
+  if (!err) return i18n.t('auth:errors.loginFailed');
   if (err.code === 'ERR_NETWORK' || err.message === 'Network Error') {
-    return 'Cannot reach the server. Is the backend running?';
+    return i18n.t('auth:errors.networkError');
   }
   const status = err.response?.status;
   const detail = err.response?.data?.detail;
@@ -14,11 +15,11 @@ function formatAuthError(err) {
   }
   if (typeof detail === 'string') return detail;
   if (detail && typeof detail === 'object') return detail.msg || JSON.stringify(detail);
-  if (status === 401) return 'Invalid email or password';
-  if (status === 403) return 'Account is not permitted to sign in';
-  if (status === 404) return 'Login endpoint not found';
-  if (status >= 500) return 'Server error. Try again in a moment.';
-  return err.message || 'Login failed';
+  if (status === 401) return i18n.t('auth:errors.invalidCredentials');
+  if (status === 403) return i18n.t('auth:errors.accountNotPermitted');
+  if (status === 404) return i18n.t('auth:errors.loginEndpointNotFound');
+  if (status >= 500) return i18n.t('auth:errors.serverError');
+  return err.message || i18n.t('auth:errors.loginFailed');
 }
 
 const useAuthStore = create((set) => ({
@@ -34,7 +35,7 @@ const useAuthStore = create((set) => ({
     try {
       const { data } = await api.post('/auth/login', { email, password });
       if (!data?.access_token) {
-        throw new Error('Server did not return a token');
+        throw new Error(i18n.t('auth:errors.noToken'));
       }
       localStorage.setItem('nexus_token', data.access_token);
       set({ token: data.access_token });

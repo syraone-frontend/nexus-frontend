@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 
 const MODULES = ['D1', 'D2', 'D3', 'D4', 'D5'];
@@ -27,6 +28,7 @@ export default function CustomItemAuthor({
   onClose,
   onSubmit,
 }) {
+  const { t } = useTranslation('admin');
   const [stem, setStem] = useState('');
   const [options, setOptions] = useState(DEFAULT_OPTIONS);
   const [keyedAnswer, setKeyedAnswer] = useState('option_e');
@@ -67,11 +69,11 @@ export default function CustomItemAuthor({
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!stem.trim()) {
-      setError('Stem is required.');
+      setError(t('customItemAuthor.validation.stemRequired'));
       return;
     }
     if (!dimensionId.trim()) {
-      setError('Dimension is required.');
+      setError(t('customItemAuthor.validation.dimensionRequired'));
       return;
     }
     setSubmitting(true);
@@ -90,7 +92,7 @@ export default function CustomItemAuthor({
       await onSubmit(payload);
       onClose && onClose();
     } catch (err) {
-      setError(err?.message || 'Failed to author item.');
+      setError(err?.message || t('customItemAuthor.errors.authorFailed'));
     } finally {
       setSubmitting(false);
     }

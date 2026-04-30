@@ -385,10 +385,29 @@
   "blueprintList": {
     "title": "Blueprints",
     "subtitle": "Role specifications scored candidates are evaluated against.",
-    "newBlueprint": "New Blueprint"
+    "newBlueprint": "New Blueprint",
+    "errors": {
+      "loadFailed": "Failed to load assessments"
+    },
+    "toast": {
+      "noFormForBlueprint": "No form for this blueprint yet. Create one via the Assessment Agent or finish the intake flow.",
+      "cannotAssignTitle": "Cannot assign",
+      "actionSucceeded": "Blueprint {{action}} succeeded",
+      "actionFailed": "Failed to {{action}}",
+      "actionFailedTitle": "Action failed"
+    }
   },
   "blueprintHistory": {
     "title": "Blueprint History",
     "subtitle": "Version trail and revision history for this blueprint."
+  },
+  "customItemAuthor": {
+    "validation": {
+      "stemRequired": "Stem is required.",
+      "dimensionRequired": "Dimension is required."
+    },
+    "errors": {
+      "authorFailed": "Failed to author item."
+    }
   }
 }

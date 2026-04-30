@@ -1,1 +1,24 @@
-{}
+{
+  "GENERIC_ERROR": "Something went wrong. Try again.",
+  "NETWORK_ERROR": "Could not reach the server. Check your connection.",
+  "VALIDATION_ERROR": "Please check the highlighted fields.",
+  "UNAUTHORIZED": "You don't have permission for that action.",
+  "SESSION_EXPIRED": "Your session has expired. Please sign in again.",
+  "INVALID_CREDENTIALS": "Invalid email or password.",
+  "NOT_FOUND": "The requested resource was not found.",
+  "CONFLICT": "That action conflicts with the current state.",
+  "SERVER_ERROR": "The server encountered an error. Please try again.",
+  "STATUS": {
+    "400": "The request was invalid.",
+    "401": "You need to sign in to continue.",
+    "403": "You don't have permission for that action.",
+    "404": "The requested resource was not found.",
+    "409": "That action conflicts with the current state.",
+    "422": "Please check the highlighted fields.",
+    "429": "Too many requests. Please slow down.",
+    "500": "The server encountered an error. Please try again.",
+    "502": "Bad gateway. Please try again.",
+    "503": "Service unavailable. Please try again.",
+    "504": "The server took too long to respond."
+  }
+}

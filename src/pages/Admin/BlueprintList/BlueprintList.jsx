@@ -6,7 +6,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import { toast } from '@/store/toastStore';
 
 import { Button } from '@/components/ui/button';
@@ -113,7 +113,7 @@ export default function BlueprintList() {
       const res = await api.get('/blueprints', { params });
       setBlueprints(res.data);
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to load assessments');
+      setError(err.response?.data?.detail || t('blueprintList.errors.loadFailed'));
     } finally {
       setLoading(false);
     }
@@ -134,19 +134,23 @@ export default function BlueprintList() {
       navigate(`/admin/sessions?${params.toString()}`);
     } catch (err) {
       toast.error(
-        err.response?.data?.detail || 'No form for this blueprint yet. Create one via the Assessment Agent or finish the intake flow.',
-        { title: 'Cannot assign' }
+        err.response?.data?.detail || t('blueprintList.toast.noFormForBlueprint'),
+        { title: t('blueprintList.toast.cannotAssignTitle') }
       );
     }
   };
 
   const handleAction = async (id, action) => {
+    const actionLabel = action.replace('-', ' ');
     try {
       await api.post(`/blueprints/${id}/${action}`);
-      toast.success(`Blueprint ${action.replace('-', ' ')} succeeded`);
+      toast.success(t('blueprintList.toast.actionSucceeded', { action: actionLabel }));
       fetchBlueprints();
     } catch (err) {
-      toast.error(err.response?.data?.detail || `Failed to ${action.replace('-', ' ')}`, { title: 'Action failed' });
+      const fallback = t('blueprintList.toast.actionFailed', { action: actionLabel });
+      toast.error(err.response?.data?.detail || translateError(err) || fallback, {
+        title: t('blueprintList.toast.actionFailedTitle'),
+      });
     }
   };
 

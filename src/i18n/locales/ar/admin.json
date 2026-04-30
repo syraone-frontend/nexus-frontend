@@ -393,10 +393,29 @@
   "blueprintList": {
     "title": "المخططات",
     "subtitle": "مواصفات الأدوار التي يتم تقييم المرشحين على أساسها.",
-    "newBlueprint": "مخطط جديد"
+    "newBlueprint": "مخطط جديد",
+    "errors": {
+      "loadFailed": "فشل تحميل التقييمات"
+    },
+    "toast": {
+      "noFormForBlueprint": "لا يوجد نموذج لهذا المخطط بعد. أنشئ واحدًا عبر وكيل التقييم أو أكمل تدفق الإدخال.",
+      "cannotAssignTitle": "تعذر التعيين",
+      "actionSucceeded": "نجح إجراء {{action}} على المخطط",
+      "actionFailed": "فشل تنفيذ الإجراء {{action}}",
+      "actionFailedTitle": "فشل الإجراء"
+    }
   },
   "blueprintHistory": {
     "title": "سجل المخطط",
     "subtitle": "سجل النسخ والمراجعات لهذا المخطط."
+  },
+  "customItemAuthor": {
+    "validation": {
+      "stemRequired": "نص السؤال مطلوب.",
+      "dimensionRequired": "البُعد مطلوب."
+    },
+    "errors": {
+      "authorFailed": "فشل إنشاء العنصر."
+    }
   }
 }
