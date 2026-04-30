@@ -1,0 +1,4386 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Arabic snapshots — hotspot pages render in RTL > ConsentScreen-default renders in Arabic 1`] = `
+<div>
+  <div
+    class="max-w-2xl mx-auto py-8 px-4"
+  >
+    <div
+      class="group/card flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm text-card-foreground ring-1 ring-foreground/10 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl bg-transparent border-[var(--divider)]"
+      data-size="default"
+      data-slot="card"
+    >
+      <div
+        class="group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-4 group-data-[size=sm]/card:px-3 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-4 group-data-[size=sm]/card:[.border-b]:pb-3"
+        data-slot="card-header"
+      >
+        <div
+          class="text-sm uppercase tracking-wider text-cyan-300/80 mb-2"
+        >
+          أهلاً بك،
+        </div>
+        <div
+          class="font-heading font-medium group-data-[size=sm]/card:text-sm text-xl text-[var(--text-primary)]"
+          data-slot="card-title"
+        >
+          الموافقة على التقييم
+        </div>
+      </div>
+      <div
+        class="px-4 group-data-[size=sm]/card:px-3"
+        data-slot="card-content"
+      >
+        <div
+          class="prose prose-sm max-w-none"
+        >
+          <p
+            class="text-sm leading-relaxed text-[var(--text-muted)] mb-3 whitespace-pre-line"
+          >
+            أنت على وشك بدء تقييم. سوف تُجمع إجاباتك وتُعالَج وفقاً لأنظمة حماية البيانات المعمول بها.
+          </p>
+          <p
+            class="text-sm leading-relaxed text-[var(--text-muted)] mb-3 whitespace-pre-line"
+          >
+            يُرجى الإجابة عن جميع الأسئلة بصدق. يمكنك إيقاف التقييم مؤقتاً في أي وقت ومتابعته لاحقاً.
+          </p>
+          <p
+            class="text-sm leading-relaxed text-[var(--text-muted)] mb-3 whitespace-pre-line"
+          >
+            بالمتابعة، فإنك توافق على جمع إجاباتك ومعالجتها للغرض المُعلَن.
+          </p>
+        </div>
+        <label
+          class="flex items-start gap-3 mt-6 p-3 rounded-lg border border-[var(--divider)] hover:bg-purple-500/10 hover:border-purple-400/20 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:-translate-y-0.5 cursor-pointer transition-all duration-300"
+        >
+          <input
+            class="mt-0.5 h-4 w-4 rounded accent-cyan-400"
+            type="checkbox"
+          />
+          <span
+            class="text-sm font-medium text-[var(--text-secondary)]"
+          >
+            لقد قرأتُ وفهمتُ المعلومات المذكورة أعلاه، وأوافق على المضي قُدماً في التقييم.
+          </span>
+        </label>
+      </div>
+      <div
+        class="flex items-center rounded-b-xl border-t bg-muted/50 p-4 group-data-[size=sm]/card:p-3 justify-end gap-3"
+        data-slot="card-footer"
+      >
+        <button
+          class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [a]:hover:bg-primary/80 h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
+          data-disabled=""
+          data-slot="button"
+          disabled=""
+          tabindex="0"
+          type="button"
+        >
+          أوافق — ابدأ التقييم
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Arabic snapshots — hotspot pages render in RTL > Dashboard renders in Arabic 1`] = `
+<div>
+  <div
+    class="space-y-6"
+  >
+    <div
+      style="position: fixed; top: 0px; left: 0px; right: 0px; height: 2px; background: rgb(45, 180, 165); transform-origin: 0%; z-index: 500; box-shadow: 0 0 12px #2DB4A580; transform: scaleX(0);"
+    />
+    <div
+      class="relative mb-8 animate-fade-in"
+      style="animation-delay: 0ms;"
+    >
+      <div
+        class="absolute -top-20 -left-20 w-64 h-64 bg-[#2DB4A5]/[0.07] rounded-full blur-[100px] pointer-events-none"
+      />
+      <div
+        class="absolute -top-10 right-20 w-48 h-48 bg-[#1A968A]/[0.05] rounded-full blur-[80px] pointer-events-none"
+      />
+      <div
+        class="relative flex items-end justify-between"
+      >
+        <div>
+          <p
+            class="text-xs text-[var(--text-faint)] uppercase tracking-[0.3em] mb-2"
+          >
+            مركز التحكم
+          </p>
+          <h1
+            class="text-3xl font-bold text-[var(--text-primary)] tracking-tight"
+          >
+            مرحبًا بعودتك، 
+            <span
+              class="text-[#2DB4A5]"
+            >
+              Test User
+            </span>
+          </h1>
+          <p
+            class="text-sm text-[var(--text-faint)] mt-2"
+          >
+            منصة Nexus للتقييم — لوحة الذكاء العصبي
+          </p>
+        </div>
+        <div
+          class="flex items-center gap-4"
+        >
+          <div
+            class="flex items-center gap-2 px-3 py-1.5 rounded-full border bg-[#2DB4A5]/10 border-[#2DB4A5]/20"
+          >
+            <span
+              class="w-2 h-2 rounded-full animate-glow-pulse bg-[#2DB4A5]"
+              style="color: rgb(45, 180, 165);"
+            />
+            <span
+              class="text-sm font-medium text-[#2DB4A5]"
+            >
+              جارٍ الفحص...
+            </span>
+          </div>
+          <span
+            class="text-xs text-[var(--text-mute2)] font-mono"
+          >
+            v0.1.0
+          </span>
+        </div>
+      </div>
+    </div>
+    <div
+      aria-busy="true"
+      aria-live="polite"
+      class="flex flex-col items-center justify-center py-20"
+      role="status"
+    >
+      <div
+        aria-hidden="true"
+        class="w-8 h-8 border-2 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin mb-4"
+      />
+      <p
+        class="text-sm text-[var(--text-faint)]"
+      >
+        جارٍ تحميل بيانات اللوحة...
+      </p>
+    </div>
+    <div
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+    >
+      <div
+        class="stat-tile bg-[var(--surface-base)] border border-[var(--divider)] rounded-lg p-6 group cursor-default relative hover:border-[#2DB4A5]/30 hover:bg-[var(--surface-base)]/90"
+        style="opacity: 0; transform: translateY(30px);"
+      >
+        <div
+          class="absolute left-0 top-0 bottom-0 w-[3px] rounded-r-full"
+          style="background: linear-gradient(180deg, rgb(45, 180, 165), transparent);"
+        />
+        <div
+          class="flex items-start justify-between"
+        >
+          <div>
+            <p
+              class="text-xs text-[var(--text-faint)] uppercase tracking-[0.2em] font-medium"
+            >
+              إجمالي الجلسات
+            </p>
+            <p
+              class="text-4xl font-bold mt-3 text-[var(--text-primary)]"
+            >
+              <span
+                style="font-family: var(--font-mono);"
+              >
+                0
+              </span>
+            </p>
+            <p
+              class="text-sm text-[var(--text-faint)] mt-2"
+            >
+              جارٍ التحميل...
+            </p>
+          </div>
+          <div
+            class="w-10 h-10 rounded-xl bg-transparent flex items-center justify-center text-[#2DB4A5]/40 group-hover:text-[#2DB4A5]/70 transition-colors"
+          >
+            <svg
+              fill="none"
+              height="20"
+              stroke="currentColor"
+              stroke-width="1.5"
+              viewBox="0 0 20 20"
+              width="20"
+            >
+              <rect
+                height="12"
+                rx="2"
+                width="14"
+                x="3"
+                y="5"
+              />
+              <path
+                d="M7 3v4M13 3v4M3 9h14"
+              />
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div
+        class="stat-tile bg-[var(--surface-base)] border border-[var(--divider)] rounded-lg p-6 group cursor-default relative hover:border-[#2DB4A5]/30 hover:bg-[var(--surface-base)]/90"
+        style="opacity: 0; transform: translateY(30px);"
+      >
+        <div
+          class="absolute left-0 top-0 bottom-0 w-[3px] rounded-r-full"
+          style="background: linear-gradient(180deg, rgb(77, 212, 197), transparent);"
+        />
+        <div
+          class="flex items-start justify-between"
+        >
+          <div>
+            <p
+              class="text-xs text-[var(--text-faint)] uppercase tracking-[0.2em] font-medium"
+            >
+              بنك الأسئلة
+            </p>
+            <p
+              class="text-4xl font-bold mt-3 text-[var(--text-primary)]"
+            >
+              <span
+                style="font-family: var(--font-mono);"
+              >
+                0
+              </span>
+            </p>
+            <p
+              class="text-sm text-[var(--text-faint)] mt-2"
+            >
+              لا توجد بنوك بعد
+            </p>
+          </div>
+          <div
+            class="w-10 h-10 rounded-xl bg-transparent flex items-center justify-center text-[#2DB4A5]/40 group-hover:text-[#2DB4A5]/70 transition-colors"
+          >
+            <svg
+              fill="none"
+              height="20"
+              stroke="currentColor"
+              stroke-width="1.5"
+              viewBox="0 0 20 20"
+              width="20"
+            >
+              <path
+                d="M4 17V8l6-5 6 5v9"
+              />
+              <rect
+                height="6"
+                width="4"
+                x="8"
+                y="11"
+              />
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div
+        class="stat-tile bg-[var(--surface-base)] border border-[var(--divider)] rounded-lg p-6 group cursor-default relative hover:border-[#2DB4A5]/30 hover:bg-[var(--surface-base)]/90"
+        style="opacity: 0; transform: translateY(30px);"
+      >
+        <div
+          class="absolute left-0 top-0 bottom-0 w-[3px] rounded-r-full"
+          style="background: linear-gradient(180deg, rgb(26, 150, 138), transparent);"
+        />
+        <div
+          class="flex items-start justify-between"
+        >
+          <div>
+            <p
+              class="text-xs text-[var(--text-faint)] uppercase tracking-[0.2em] font-medium"
+            >
+              علامات الجودة
+            </p>
+            <p
+              class="text-4xl font-bold mt-3 text-[var(--text-primary)]"
+            >
+              <span
+                style="font-family: var(--font-mono);"
+              >
+                0
+              </span>
+            </p>
+            <p
+              class="text-sm text-[var(--text-faint)] mt-2"
+            >
+              جارٍ التحميل...
+            </p>
+          </div>
+          <div
+            class="w-10 h-10 rounded-xl bg-transparent flex items-center justify-center text-[#2DB4A5]/40 group-hover:text-[#2DB4A5]/70 transition-colors"
+          >
+            <svg
+              fill="none"
+              height="20"
+              stroke="currentColor"
+              stroke-width="1.5"
+              viewBox="0 0 20 20"
+              width="20"
+            >
+              <path
+                d="M4 3v14M4 3l10 4-10 4"
+              />
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div
+        class="stat-tile bg-[var(--surface-base)] border border-[var(--divider)] rounded-lg p-6 group cursor-default relative hover:border-[#2DB4A5]/30 hover:bg-[var(--surface-base)]/90"
+        style="opacity: 0; transform: translateY(30px);"
+      >
+        <div
+          class="absolute left-0 top-0 bottom-0 w-[3px] rounded-r-full"
+          style="background: linear-gradient(180deg, rgb(45, 180, 165), transparent);"
+        />
+        <div
+          class="flex items-start justify-between"
+        >
+          <div>
+            <p
+              class="text-xs text-[var(--text-faint)] uppercase tracking-[0.2em] font-medium"
+            >
+              معدل الإكمال
+            </p>
+            <p
+              class="text-4xl font-bold mt-3 text-[var(--text-primary)]"
+            >
+              <span
+                style="font-family: var(--font-mono);"
+              >
+                0%
+              </span>
+            </p>
+            <p
+              class="text-sm text-[var(--text-faint)] mt-2"
+            >
+              عبر جميع الجلسات
+            </p>
+          </div>
+          <div
+            class="w-10 h-10 rounded-xl bg-transparent flex items-center justify-center text-[#2DB4A5]/40 group-hover:text-[#2DB4A5]/70 transition-colors"
+          >
+            <svg
+              fill="none"
+              height="20"
+              stroke="currentColor"
+              stroke-width="1.5"
+              viewBox="0 0 20 20"
+              width="20"
+            >
+              <circle
+                cx="10"
+                cy="10"
+                r="7"
+              />
+              <path
+                d="M10 6v4l3 2"
+              />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      class="glass-card chart-container p-6 animate-fade-in"
+      style="animation-delay: 450ms;"
+    >
+      <div
+        class="flex items-center gap-3 mb-4"
+      >
+        <div
+          class="w-1 h-5 rounded-full bg-gradient-to-b from-[#2DB4A5] to-transparent"
+        />
+        <h2
+          class="text-sm text-[#2DB4A5] uppercase tracking-[0.2em] font-medium"
+        >
+          نشاط الجلسات
+        </h2>
+        <div
+          class="flex-1 h-px bg-gradient-to-r from-white/[0.06] to-transparent"
+        />
+      </div>
+      <p
+        class="text-sm text-[var(--text-faint)] py-8 text-center"
+      >
+        لا توجد بيانات جلسات متاحة
+      </p>
+    </div>
+    <div
+      class="grid grid-cols-1 lg:grid-cols-2 gap-4"
+    >
+      <div
+        class="glass-card chart-container p-6 animate-fade-in"
+        style="animation-delay: 500ms;"
+      >
+        <div
+          class="flex items-center gap-3 mb-4"
+        >
+          <div
+            class="w-1 h-5 rounded-full bg-gradient-to-b from-[#2DB4A5] to-transparent"
+          />
+          <h2
+            class="text-sm text-[#2DB4A5] uppercase tracking-[0.2em] font-medium"
+          >
+            أداء المجالات
+          </h2>
+          <div
+            class="flex-1 h-px bg-gradient-to-r from-white/[0.06] to-transparent"
+          />
+        </div>
+        <p
+          class="text-sm text-[var(--text-faint)] py-8 text-center"
+        >
+          لا توجد جلسات مصنّفة بعد
+        </p>
+      </div>
+      <div
+        class="glass-card chart-container p-6 animate-fade-in"
+        style="animation-delay: 600ms;"
+      >
+        <div
+          class="flex items-center gap-3 mb-4"
+        >
+          <div
+            class="w-1 h-5 rounded-full bg-gradient-to-b from-[#2DB4A5] to-transparent"
+          />
+          <h2
+            class="text-sm text-[#2DB4A5] uppercase tracking-[0.2em] font-medium"
+          >
+            توزيع الثقة
+          </h2>
+          <div
+            class="flex-1 h-px bg-gradient-to-r from-white/[0.06] to-transparent"
+          />
+        </div>
+        <p
+          class="text-sm text-[var(--text-faint)] py-8 text-center"
+        >
+          لا توجد بيانات ثقة متاحة
+        </p>
+      </div>
+    </div>
+    <div
+      class="grid grid-cols-1 lg:grid-cols-2 gap-4"
+    >
+      <div
+        class="glass-card p-6 animate-fade-in"
+        style="animation-delay: 700ms;"
+      >
+        <div
+          class="flex items-center gap-3 mb-4"
+        >
+          <div
+            class="w-1 h-5 rounded-full bg-gradient-to-b from-[#2DB4A5] to-transparent"
+          />
+          <h2
+            class="text-sm text-[#2DB4A5] uppercase tracking-[0.2em] font-medium"
+          >
+            صحة ضبط الجودة
+          </h2>
+          <div
+            class="flex-1 h-px bg-gradient-to-r from-white/[0.06] to-transparent"
+          />
+        </div>
+        <p
+          class="text-sm text-[var(--text-faint)] py-4 text-center"
+        >
+          لا توجد علامات جودة مسجَّلة
+        </p>
+      </div>
+      <div
+        class="glass-card p-6 animate-fade-in"
+        style="animation-delay: 800ms;"
+      >
+        <div
+          class="flex items-center gap-3 mb-4"
+        >
+          <div
+            class="w-1 h-5 rounded-full bg-gradient-to-b from-[#2DB4A5] to-transparent"
+          />
+          <h2
+            class="text-sm text-[#2DB4A5] uppercase tracking-[0.2em] font-medium"
+          >
+            إجراءات سريعة
+          </h2>
+          <div
+            class="flex-1 h-px bg-gradient-to-r from-white/[0.06] to-transparent"
+          />
+        </div>
+        <div
+          class="space-y-2"
+        >
+          <a
+            class="group/action flex items-center justify-between p-3 rounded-xl border border-[var(--divider)] bg-transparent hover:bg-transparent hover:border-[#2DB4A5]/30 hover:shadow-[0_4px_20px_rgba(45,180,165,0.18)] transition-all duration-300"
+            href="/admin/item-banks"
+          >
+            <div>
+              <p
+                class="text-sm font-medium text-[var(--text-secondary)] group-hover/action:text-[#2DB4A5] transition-colors"
+              >
+                رفع بنك الأسئلة
+              </p>
+              <p
+                class="text-xs text-[var(--text-faint)] mt-0.5"
+              >
+                استيراد أسئلة التقييم بصيغة CSV
+              </p>
+            </div>
+            <span
+              class="text-[var(--text-mute2)] group-hover/action:text-[#2DB4A5] group-hover/action:translate-x-1 transition-all duration-300"
+            >
+              →
+            </span>
+          </a>
+          <a
+            class="group/action flex items-center justify-between p-3 rounded-xl border border-[var(--divider)] bg-transparent hover:bg-transparent hover:border-[#2DB4A5]/30 hover:shadow-[0_4px_20px_rgba(45,180,165,0.18)] transition-all duration-300"
+            href="/admin/forms"
+          >
+            <div>
+              <p
+                class="text-sm font-medium text-[var(--text-secondary)] group-hover/action:text-[#2DB4A5] transition-colors"
+              >
+                إنشاء نموذج
+              </p>
+              <p
+                class="text-xs text-[var(--text-faint)] mt-0.5"
+              >
+                تجميع نموذج تقييم
+              </p>
+            </div>
+            <span
+              class="text-[var(--text-mute2)] group-hover/action:text-[#2DB4A5] group-hover/action:translate-x-1 transition-all duration-300"
+            >
+              →
+            </span>
+          </a>
+          <a
+            class="group/action flex items-center justify-between p-3 rounded-xl border border-[var(--divider)] bg-transparent hover:bg-transparent hover:border-[#2DB4A5]/30 hover:shadow-[0_4px_20px_rgba(45,180,165,0.18)] transition-all duration-300"
+            href="/reports"
+          >
+            <div>
+              <p
+                class="text-sm font-medium text-[var(--text-secondary)] group-hover/action:text-[#2DB4A5] transition-colors"
+              >
+                عرض التقارير
+              </p>
+              <p
+                class="text-xs text-[var(--text-faint)] mt-0.5"
+              >
+                الوصول إلى التقارير المُنشأة
+              </p>
+            </div>
+            <span
+              class="text-[var(--text-mute2)] group-hover/action:text-[#2DB4A5] group-hover/action:translate-x-1 transition-all duration-300"
+            >
+              →
+            </span>
+          </a>
+          <a
+            class="group/action flex items-center justify-between p-3 rounded-xl border border-[var(--divider)] bg-transparent hover:bg-transparent hover:border-[#2DB4A5]/30 hover:shadow-[0_4px_20px_rgba(45,180,165,0.18)] transition-all duration-300"
+            href="/admin/scoring"
+          >
+            <div>
+              <p
+                class="text-sm font-medium text-[var(--text-secondary)] group-hover/action:text-[#2DB4A5] transition-colors"
+              >
+                التقييم
+              </p>
+              <p
+                class="text-xs text-[var(--text-faint)] mt-0.5"
+              >
+                تقييم جلسات الاختبار
+              </p>
+            </div>
+            <span
+              class="text-[var(--text-mute2)] group-hover/action:text-[#2DB4A5] group-hover/action:translate-x-1 transition-all duration-300"
+            >
+              →
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div
+      class="glass-card p-6 animate-fade-in"
+      style="animation-delay: 900ms;"
+    >
+      <div
+        class="flex items-center gap-3 mb-4"
+      >
+        <div
+          class="w-1 h-5 rounded-full bg-gradient-to-b from-[#2DB4A5] to-transparent"
+        />
+        <h2
+          class="text-sm text-[#2DB4A5] uppercase tracking-[0.2em] font-medium"
+        >
+          النشاط الأخير
+        </h2>
+        <div
+          class="flex-1 h-px bg-gradient-to-r from-white/[0.06] to-transparent"
+        />
+      </div>
+      <p
+        class="text-sm text-[var(--text-faint)] py-4 text-center"
+      >
+        لا يوجد نشاط حديث
+      </p>
+    </div>
+    <div
+      class="glass-card p-6 animate-fade-in"
+      style="animation-delay: 1000ms;"
+    >
+      <div
+        class="flex items-center gap-3 mb-6"
+      >
+        <div
+          class="w-1 h-5 rounded-full bg-gradient-to-b from-[#2DB4A5] to-transparent"
+        />
+        <h2
+          class="text-sm text-[#2DB4A5] uppercase tracking-[0.2em]"
+        >
+          خط أنابيب التقييم
+        </h2>
+        <div
+          class="flex-1 h-px bg-gradient-to-r from-white/[0.06] to-transparent"
+        />
+        <span
+          class="text-xs text-[#2DB4A5] font-mono"
+        >
+          جارٍ التحميل
+        </span>
+      </div>
+      <div
+        class="flex items-start justify-between relative"
+      >
+        <div
+          class="absolute top-[6px] left-4 right-4 h-px bg-gradient-to-r from-[#2DB4A5]/20 via-[#1A968A]/20 to-[#2DB4A5]/20"
+        />
+        <div
+          class="relative flex flex-col items-center gap-2 z-10"
+          style="min-width: 70px;"
+        >
+          <div
+            class="w-3 h-3 rounded-full"
+            style="background: rgb(45, 180, 165); box-shadow: 0 0 8px #2DB4A580;"
+          />
+          <span
+            class="text-[10px] text-[var(--text-faint)] text-center leading-tight"
+          >
+            الاستجابة
+          </span>
+        </div>
+        <div
+          class="relative flex flex-col items-center gap-2 z-10"
+          style="min-width: 70px;"
+        >
+          <div
+            class="w-3 h-3 rounded-full"
+            style="background: rgb(45, 180, 165); box-shadow: 0 0 8px #2DB4A580;"
+          />
+          <span
+            class="text-[10px] text-[var(--text-faint)] text-center leading-tight"
+          >
+            تقييم الأسئلة
+          </span>
+        </div>
+        <div
+          class="relative flex flex-col items-center gap-2 z-10"
+          style="min-width: 70px;"
+        >
+          <div
+            class="w-3 h-3 rounded-full"
+            style="background: rgb(45, 180, 165); box-shadow: 0 0 8px #2DB4A580;"
+          />
+          <span
+            class="text-[10px] text-[var(--text-faint)] text-center leading-tight"
+          >
+            التجميع
+          </span>
+        </div>
+        <div
+          class="relative flex flex-col items-center gap-2 z-10"
+          style="min-width: 70px;"
+        >
+          <div
+            class="w-3 h-3 rounded-full"
+            style="background: rgb(45, 180, 165); box-shadow: 0 0 8px #2DB4A580;"
+          />
+          <span
+            class="text-[10px] text-[var(--text-faint)] text-center leading-tight"
+          >
+            التوحيد
+          </span>
+        </div>
+        <div
+          class="relative flex flex-col items-center gap-2 z-10"
+          style="min-width: 70px;"
+        >
+          <div
+            class="w-3 h-3 rounded-full"
+            style="background: rgb(45, 180, 165); box-shadow: 0 0 8px #2DB4A580;"
+          />
+          <span
+            class="text-[10px] text-[var(--text-faint)] text-center leading-tight"
+          >
+            ضبط الجودة
+          </span>
+        </div>
+        <div
+          class="relative flex flex-col items-center gap-2 z-10"
+          style="min-width: 70px;"
+        >
+          <div
+            class="w-3 h-3 rounded-full"
+            style="background: rgb(45, 180, 165); box-shadow: 0 0 8px #2DB4A580;"
+          />
+          <span
+            class="text-[10px] text-[var(--text-faint)] text-center leading-tight"
+          >
+            الحوكمة
+          </span>
+        </div>
+        <div
+          class="relative flex flex-col items-center gap-2 z-10"
+          style="min-width: 70px;"
+        >
+          <div
+            class="w-3 h-3 rounded-full"
+            style="background: rgb(245, 181, 68); box-shadow: 0 0 8px #F5B54480;"
+          />
+          <span
+            class="text-[10px] text-[var(--text-faint)] text-center leading-tight"
+          >
+            المجال السادس
+          </span>
+        </div>
+        <div
+          class="relative flex flex-col items-center gap-2 z-10"
+          style="min-width: 70px;"
+        >
+          <div
+            class="w-3 h-3 rounded-full"
+            style="background: rgb(45, 180, 165); box-shadow: 0 0 8px #2DB4A580;"
+          />
+          <span
+            class="text-[10px] text-[var(--text-faint)] text-center leading-tight"
+          >
+            ملاءمة الدور
+          </span>
+        </div>
+        <div
+          class="relative flex flex-col items-center gap-2 z-10"
+          style="min-width: 70px;"
+        >
+          <div
+            class="w-3 h-3 rounded-full"
+            style="background: rgb(45, 180, 165); box-shadow: 0 0 8px #2DB4A580;"
+          />
+          <span
+            class="text-[10px] text-[var(--text-faint)] text-center leading-tight"
+          >
+            التقارير
+          </span>
+        </div>
+      </div>
+    </div>
+    <div
+      class="grid grid-cols-1 lg:grid-cols-2 gap-4"
+    />
+    <div
+      class="animate-fade-in"
+      style="animation-delay: 1500ms;"
+    >
+      <div
+        class="flex items-center gap-3 mb-4"
+      >
+        <div
+          class="w-1 h-5 rounded-full bg-gradient-to-b from-[#2DB4A5] to-transparent"
+        />
+        <h2
+          class="text-sm text-[#2DB4A5] uppercase tracking-[0.2em] font-medium"
+        >
+          صحة النظام
+        </h2>
+        <div
+          class="flex-1 h-px bg-gradient-to-r from-white/[0.06] to-transparent"
+        />
+      </div>
+      <div
+        class="grid grid-cols-2 lg:grid-cols-4 gap-4"
+      >
+        <div
+          class="glass-card p-4 flex items-center gap-3"
+        >
+          <div
+            class="w-2.5 h-2.5 rounded-full animate-glow-pulse"
+            style="color: rgb(45, 180, 165); background-color: rgb(45, 180, 165);"
+          />
+          <div
+            class="flex-1"
+          >
+            <p
+              class="text-sm font-medium text-[var(--text-primary)]"
+            >
+              خادم API
+            </p>
+            <p
+              class="text-xs text-[var(--text-faint)]"
+            >
+              جارٍ الفحص...
+            </p>
+          </div>
+          <span
+            class="text-xs font-mono uppercase"
+            style="color: rgb(45, 180, 165); letter-spacing: 0.08em; font-weight: 600;"
+          >
+            جارٍ الفحص...
+          </span>
+        </div>
+        <div
+          class="glass-card p-4 flex items-center gap-3"
+        >
+          <div
+            class="w-2.5 h-2.5 rounded-full animate-glow-pulse"
+            style="color: rgb(52, 211, 153); background-color: rgb(52, 211, 153);"
+          />
+          <div
+            class="flex-1"
+          >
+            <p
+              class="text-sm font-medium text-[var(--text-primary)]"
+            >
+              نظام التدقيق
+            </p>
+            <p
+              class="text-xs text-[var(--text-faint)]"
+            >
+              محمي SEV-1
+            </p>
+          </div>
+          <span
+            class="text-xs font-mono uppercase"
+            style="color: rgb(52, 211, 153); letter-spacing: 0.08em; font-weight: 600;"
+          >
+            نشط
+          </span>
+        </div>
+        <div
+          class="glass-card p-4 flex items-center gap-3"
+        >
+          <div
+            class="w-2.5 h-2.5 rounded-full animate-glow-pulse"
+            style="color: rgb(45, 180, 165); background-color: rgb(45, 180, 165);"
+          />
+          <div
+            class="flex-1"
+          >
+            <p
+              class="text-sm font-medium text-[var(--text-primary)]"
+            >
+              الحوكمة
+            </p>
+            <p
+              class="text-xs text-[var(--text-faint)]"
+            >
+              الإصدار الأول نشط
+            </p>
+          </div>
+          <span
+            class="text-xs font-mono uppercase"
+            style="color: rgb(45, 180, 165); letter-spacing: 0.08em; font-weight: 600;"
+          >
+            الإصدار الأول نشط
+          </span>
+        </div>
+        <div
+          class="glass-card p-4 flex items-center gap-3"
+        >
+          <div
+            class="w-2.5 h-2.5 rounded-full animate-glow-pulse"
+            style="color: rgb(77, 212, 197); background-color: rgb(77, 212, 197);"
+          />
+          <div
+            class="flex-1"
+          >
+            <p
+              class="text-sm font-medium text-[var(--text-primary)]"
+            >
+              إصدار API
+            </p>
+            <p
+              class="text-xs text-[var(--text-faint)]"
+            >
+              0.1.0
+            </p>
+          </div>
+          <span
+            class="text-xs font-mono uppercase"
+            style="color: rgb(77, 212, 197); letter-spacing: 0.08em; font-weight: 600;"
+          >
+            0.1.0
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Arabic snapshots — hotspot pages render in RTL > HelpCenter renders in Arabic 1`] = `
+<div>
+  <div
+    class="space-y-8 max-w-5xl"
+  >
+    <div
+      class="relative mb-8"
+    >
+      <div
+        class="absolute -top-20 -left-20 w-64 h-64 bg-[#2DB4A5]/[0.08] rounded-full blur-[100px] pointer-events-none"
+      />
+      <div
+        class="relative"
+      >
+        <h1
+          class="text-[var(--text-primary)] tracking-tight"
+          style="font-family: "Instrument Serif", Georgia, serif; font-size: 2.25rem; font-weight: 400; letter-spacing: -0.02em; line-height: 1.1;"
+        >
+          مركز المساعدة
+        </h1>
+        <p
+          class="text-sm text-[var(--text-faint)] mt-2 max-w-3xl leading-relaxed"
+        >
+          معجم بلغة مبسّطة لكل بُعد ومفهوم تقييم مستخدم في منصة Nexus.
+        </p>
+      </div>
+    </div>
+    <div
+      class="glass-card p-5"
+    >
+      <input
+        class="h-8 w-full min-w-0 rounded-lg border px-2.5 py-1 transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 bg-transparent border-white/[0.08] text-base"
+        data-slot="input"
+        id="base-ui-_r_0_"
+        placeholder="ابحث في 42 بُعدًا + 11 مفهوم تقييم…"
+        type="search"
+        value=""
+      />
+    </div>
+    <section>
+      <h2
+        class="text-sm text-[var(--text-faint)] uppercase tracking-widest mb-4"
+      >
+        مفاهيم التقييم
+      </h2>
+      <div
+        class="grid grid-cols-1 md:grid-cols-2 gap-3"
+      >
+        <div
+          class="group/card flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm text-card-foreground ring-1 ring-foreground/10 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl bg-transparent border-white/[0.08]"
+          data-size="default"
+          data-slot="card"
+        >
+          <div
+            class="group-data-[size=sm]/card:px-3 p-5 space-y-2"
+            data-slot="card-content"
+          >
+            <div
+              class="text-sm font-medium text-[var(--text-primary)]"
+            >
+              الدرجة المعيارية
+            </div>
+            <div
+              class="text-xs text-[var(--text-secondary)] leading-relaxed"
+            >
+              تُعرض كل أبعاد القياس على مقياس من 0 إلى 100، حيث يمثّل 50 نقطة الوسط السكاني. صُمم المقياس بحيث تكون الدرجات داخل النطاق نفسه قابلة للمقارنة تقريبًا عبر الأبعاد، رغم أنها قِيست بأدوات مختلفة في الخلفية.
+            </div>
+          </div>
+        </div>
+        <div
+          class="group/card flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm text-card-foreground ring-1 ring-foreground/10 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl bg-transparent border-white/[0.08]"
+          data-size="default"
+          data-slot="card"
+        >
+          <div
+            class="group-data-[size=sm]/card:px-3 p-5 space-y-2"
+            data-slot="card-content"
+          >
+            <div
+              class="text-sm font-medium text-[var(--text-primary)]"
+            >
+              نطاق الثقة
+            </div>
+            <div
+              class="text-xs text-[var(--text-secondary)] leading-relaxed"
+            >
+              مدى الدقة التي قِسنا بها هذا البُعد لدى هذا المرشّح. تعني (HIGH) أن القياس مستند إلى عدد كافٍ من العناصر؛ بينما تعني (MODERATE / LOW) أن لدينا إشارة لكن بدقة أقل؛ أما (UNACCEPTABLE) فتعني أن القياس غير موثوق ويُحجب البُعد.
+            </div>
+          </div>
+        </div>
+        <div
+          class="group/card flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm text-card-foreground ring-1 ring-foreground/10 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl bg-transparent border-white/[0.08]"
+          data-size="default"
+          data-slot="card"
+        >
+          <div
+            class="group-data-[size=sm]/card:px-3 p-5 space-y-2"
+            data-slot="card-content"
+          >
+            <div
+              class="text-sm font-medium text-[var(--text-primary)]"
+            >
+              قوي / متوسط / قيد التطور
+            </div>
+            <div
+              class="text-xs text-[var(--text-secondary)] leading-relaxed"
+            >
+              تقع الدرجة ضمن النطاق القوي عند ≥ 65، والمتوسط بين 40 و64، وقيد التطور عند &lt; 40. هذه نطاقات للعرض في التقارير، وليست بوابات نجاح/إخفاق.
+            </div>
+          </div>
+        </div>
+        <div
+          class="group/card flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm text-card-foreground ring-1 ring-foreground/10 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl bg-transparent border-white/[0.08]"
+          data-size="default"
+          data-slot="card"
+        >
+          <div
+            class="group-data-[size=sm]/card:px-3 p-5 space-y-2"
+            data-slot="card-content"
+          >
+            <div
+              class="text-sm font-medium text-[var(--text-primary)]"
+            >
+              الدرجة المركّبة
+            </div>
+            <div
+              class="text-xs text-[var(--text-secondary)] leading-relaxed"
+            >
+              متوسط جميع درجات الأبعاد الظاهرة. وهي ملخص سريع لارتفاع الملف العام، وليست كفاءة منفردة.
+            </div>
+          </div>
+        </div>
+        <div
+          class="group/card flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm text-card-foreground ring-1 ring-foreground/10 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl bg-transparent border-white/[0.08]"
+          data-size="default"
+          data-slot="card"
+        >
+          <div
+            class="group-data-[size=sm]/card:px-3 p-5 space-y-2"
+            data-slot="card-content"
+          >
+            <div
+              class="text-sm font-medium text-[var(--text-primary)]"
+            >
+              المعايرة Φ(θ)·100
+            </div>
+            <div
+              class="text-xs text-[var(--text-secondary)] leading-relaxed"
+            >
+              بالنسبة للأبعاد التي تُسجَّل عبر نظرية الاستجابة للمفردة، تُحوَّل القدرة الكامنة θ إلى مقياس من 0 إلى 100 باستخدام دالة التوزيع التراكمي للمنحنى الطبيعي القياسي (Φ). هذا يجعل درجات IRT و CTT تعيش على المحور نفسه.
+            </div>
+          </div>
+        </div>
+        <div
+          class="group/card flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm text-card-foreground ring-1 ring-foreground/10 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl bg-transparent border-white/[0.08]"
+          data-size="default"
+          data-slot="card"
+        >
+          <div
+            class="group-data-[size=sm]/card:px-3 p-5 space-y-2"
+            data-slot="card-content"
+          >
+            <div
+              class="text-sm font-medium text-[var(--text-primary)]"
+            >
+              GGUM (نموذج الانفتاح المتدرج المعمَّم)
+            </div>
+            <div
+              class="text-xs text-[var(--text-secondary)] leading-relaxed"
+            >
+              نموذج IRT من نوع نقطة الانطباق يُستخدم لأبعاد الشخصية والتفضيلات حيث تحمل الاستجابات المتطرفة على الجانبين معلومات مفيدة. نستخدمه لأن مفردات ليكرت كثيرًا ما تخالف الافتراض الرتيب الذي تتطلبه نماذج 2PL/3PL.
+            </div>
+          </div>
+        </div>
+        <div
+          class="group/card flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm text-card-foreground ring-1 ring-foreground/10 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl bg-transparent border-white/[0.08]"
+          data-size="default"
+          data-slot="card"
+        >
+          <div
+            class="group-data-[size=sm]/card:px-3 p-5 space-y-2"
+            data-slot="card-content"
+          >
+            <div
+              class="text-sm font-medium text-[var(--text-primary)]"
+            >
+              IRT ثنائي المعالم (2PL)
+            </div>
+            <div
+              class="text-xs text-[var(--text-secondary)] leading-relaxed"
+            >
+              نموذج لوجستي ثنائي المعالم في نظرية الاستجابة للمفردة (صعوبة المفردة + قوة التمييز)، يُستخدم في العناصر المعرفية التي لكل منها إجابة صحيحة واضحة.
+            </div>
+          </div>
+        </div>
+        <div
+          class="group/card flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm text-card-foreground ring-1 ring-foreground/10 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl bg-transparent border-white/[0.08]"
+          data-size="default"
+          data-slot="card"
+        >
+          <div
+            class="group-data-[size=sm]/card:px-3 p-5 space-y-2"
+            data-slot="card-content"
+          >
+            <div
+              class="text-sm font-medium text-[var(--text-primary)]"
+            >
+              جودة المخطط (BQ)
+            </div>
+            <div
+              class="text-xs text-[var(--text-secondary)] leading-relaxed"
+            >
+              درجة من 0 إلى 1 تقيس مدى جودة بناء مخطط الدور: جودة الأدلة، وتغطية المحتوى، وحجم العينة، واتساق الأوزان، واتفاق المراجعين. تتطلّب القرارات بدرجة الاختيار أن تتجاوز BQ عتبة البوابة.
+            </div>
+          </div>
+        </div>
+        <div
+          class="group/card flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm text-card-foreground ring-1 ring-foreground/10 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl bg-transparent border-white/[0.08]"
+          data-size="default"
+          data-slot="card"
+        >
+          <div
+            class="group-data-[size=sm]/card:px-3 p-5 space-y-2"
+            data-slot="card-content"
+          >
+            <div
+              class="text-sm font-medium text-[var(--text-primary)]"
+            >
+              درجة ملاءمة الدور
+            </div>
+            <div
+              class="text-xs text-[var(--text-secondary)] leading-relaxed"
+            >
+              تشابه مرجَّح بين درجات أبعاد المرشّح المعيارية وملف الهدف في المخطط. يُعرض إلى جانب نطاق الثقة وحالة البوابة.
+            </div>
+          </div>
+        </div>
+        <div
+          class="group/card flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm text-card-foreground ring-1 ring-foreground/10 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl bg-transparent border-white/[0.08]"
+          data-size="default"
+          data-slot="card"
+        >
+          <div
+            class="group-data-[size=sm]/card:px-3 p-5 space-y-2"
+            data-slot="card-content"
+          >
+            <div
+              class="text-sm font-medium text-[var(--text-primary)]"
+            >
+              بوابة الظهور
+            </div>
+            <div
+              class="text-xs text-[var(--text-secondary)] leading-relaxed"
+            >
+              قد يكون البُعد في إحدى الحالات: HIDDEN (مخفي) أو VISIBLE_WITH_CAUTION (ظاهر بحذر) أو DOWNGRADED (مُنزَّل المرتبة) أو VISIBLE (ظاهر) وفقًا لجودة قياسه والسياسة المعتمدة. الأبعاد المخفية لا تُعرض في أي تقرير موجَّه للمستخدم.
+            </div>
+          </div>
+        </div>
+        <div
+          class="group/card flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm text-card-foreground ring-1 ring-foreground/10 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl bg-transparent border-white/[0.08]"
+          data-size="default"
+          data-slot="card"
+        >
+          <div
+            class="group-data-[size=sm]/card:px-3 p-5 space-y-2"
+            data-slot="card-content"
+          >
+            <div
+              class="text-sm font-medium text-[var(--text-primary)]"
+            >
+              قاطع التيار للتدقيق
+            </div>
+            <div
+              class="text-xs text-[var(--text-secondary)] leading-relaxed"
+            >
+              إذا أخفق سجل التدقيق في الكتابة، ترجع واجهة API بالخطأ 503 على جميع المسارات حتى يُستدعى /health بنجاح — لحماية النظام من تعديلات لا يمكن رصدها.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h2
+        class="text-sm text-[var(--text-faint)] uppercase tracking-widest mb-4"
+      >
+        الأبعاد
+      </h2>
+      <div
+        class="space-y-6"
+      >
+        <div>
+          <h3
+            class="text-xs text-amber-400 uppercase tracking-[0.18em] mb-3 font-mono"
+          >
+            D1 — الشخصية وأسلوب العمل
+          </h3>
+          <div
+            class="space-y-2"
+          >
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D1-CE
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  الالتزام التنفيذي
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  المتابعة الدقيقة للمهام والالتزامات حتى اكتمالها. يتنبأ بالموثوقية في ظل أعباء العمل المستقرة، وبالالتزام بالقواعد في البيئات المنظمة.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D1-EO
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  الانفتاح الاستكشافي
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  الفضول تجاه الأفكار والأساليب ووجهات النظر الجديدة. يتنبأ بالقدرة على التكيّف والاستعداد لتحدّي الممارسات الموروثة.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D1-ES
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  الثبات الانفعالي
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  ثبات الاستجابة الانفعالية تحت الضغط. يتنبأ برباطة الجأش في حالات الغموض والتصعيد والصراع.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D1-IN
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  التوجه نحو النزاهة
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  الالتزام بالمبادئ الأخلاقية والسلوك الصادق. مؤشر تأسيسي للأدوار الحساسة من ناحية الثقة.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D1-IO
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  التوجه بين الأشخاص
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  الدفء والاهتمام بالآخرين في علاقات العمل. يحدّد النبرة التعاونية.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D1-SA
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  الحزم الاجتماعي
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  الثقة في التعبير عن الآراء وأخذ زمام المبادرة في التعاملات. يتنبأ بالحضور داخل المجموعات.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3
+            class="text-xs text-amber-400 uppercase tracking-[0.18em] mb-3 font-mono"
+          >
+            D2 — التفكير وحل المشكلات
+          </h3>
+          <div
+            class="space-y-2"
+          >
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D2-AR
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  التفكير المجرد
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  التعرف على الأنماط وحل المشكلات منطقيًا. مقياس معرفي محوري.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D2-DC
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  تعقيد القرار
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  التعامل مع القرارات متعددة العوامل والغامضة التي لا توجد فيها إجابة صحيحة واضحة.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D2-LA
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  خفة التعلم
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  سرعة وفاعلية اكتساب المهارات الجديدة. يتنبأ بالقدرة على التأقلم في مجالات غير مألوفة.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D2-NR
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  التفكير العددي
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  الراحة والكفاءة في التعامل مع المعلومات الكمية.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D2-SST
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  التفكير المنظومي الاستراتيجي
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  رؤية الترابط في المواقف المعقدة والمنظومية. يتنبأ بالإسهام على المستوى الاستراتيجي.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D2-VR
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  التفكير اللفظي
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  الفهم والاستخدام الدقيق للغة.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3
+            class="text-xs text-amber-400 uppercase tracking-[0.18em] mb-3 font-mono"
+          >
+            D3 — الدوافع والتحفيز
+          </h3>
+          <div
+            class="space-y-2"
+          >
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D3-AD
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  الدافع للإنجاز
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  الدافع الداخلي نحو تحقيق الأهداف وبلوغ التميز.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D3-AF
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  دافع الانتماء
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  الحاجة إلى علاقات عمل قريبة وداعمة.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D3-AUD
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  دافع الاستقلالية
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  تفضيل التحكم المستقل في العمل الخاص.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D3-ID
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  دافع التأثير
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  الدافع لصياغة النتائج والتأثير في الآخرين.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D3-LD
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  دافع التعلم
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  الدافع الجوهري لاكتساب معارف جديدة.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D3-PU
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  دافع الهدف
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  الإحساس بالمعنى والاتجاه في العمل المهني.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D3-RO
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  التوجه نحو المكافأة
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  أهمية التقدير الخارجي والمكافآت الملموسة.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D3-SD
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  دافع الأمان
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  تفضيل الاستقرار وقابلية التنبؤ.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3
+            class="text-xs text-amber-400 uppercase tracking-[0.18em] mb-3 font-mono"
+          >
+            D4 — الذكاء العاطفي
+          </h3>
+          <div
+            class="space-y-2"
+          >
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D4-RC
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  القدرة على المرونة
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  التعافي من الانتكاسات والأحداث المعاكسة.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D4-RM
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  إدارة العلاقات
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  المهارة في إدارة علاقات العمل واستدامتها.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D4-SA
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  الوعي الذاتي
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  البصيرة الدقيقة في الانفعالات والأنماط الذاتية.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D4-SO
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  الوعي الاجتماعي
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  قراءة انفعالات الآخرين والديناميكيات بين الأشخاص.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D4-SR
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  التنظيم الذاتي
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  إدارة الاندفاعات والاستجابات الانفعالية بوعي.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D4-TC
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  أسلوب التعاون داخل الفريق
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  الفاعلية والراحة في العمل التعاوني.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3
+            class="text-xs text-amber-400 uppercase tracking-[0.18em] mb-3 font-mono"
+          >
+            D5 — الفاعلية في بيئة العمل
+          </h3>
+          <div
+            class="space-y-2"
+          >
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D5-AD
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  القدرة على التكيف
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  تعديل السلوك بما يتلاءم مع تغيّر المواقف والمتطلبات.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D5-CC
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  الإسهام في الثقافة
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  الإسهام الفاعل في تشكيل ثقافة الفريق والمنظمة.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D5-CI
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  التواصل والتأثير
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  وضوح التعبير والقدرة على إقناع الآخرين.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D5-ED
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  انضباط التنفيذ
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  التنظيم الذاتي والصرامة عند تزاحم المتطلبات.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D5-JDQ
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  جودة الحكم واتخاذ القرار
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  سلامة الخيارات في ظل عدم اليقين والقيود.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D5-LE
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  التعبير القيادي
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  تحديد الاتجاه وتحفيز الآخرين نحو أهداف مشتركة.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D5-TC
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  الإسهام داخل الفريق
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  إضافة قيمة لنتائج الفريق تتجاوز المهام الفردية.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D5-WS
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  أسلوب العمل
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  النهج المميز في تنظيم العمل وتنفيذه.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3
+            class="text-xs text-amber-400 uppercase tracking-[0.18em] mb-3 font-mono"
+          >
+            D6 — التوافق السياقي وتأثير القرار
+          </h3>
+          <div
+            class="space-y-2"
+          >
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D6-CAI
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  مؤشر التوافق السياقي (CAI)
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  التوافق العام بين ملف الشخص وسياق الدور.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D6-DII
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  مؤشر تأثير القرار (DII)
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  كيف يُتوقع أن يشكّل الملف سلوك اتخاذ القرار في هذا السياق.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D6-AFI
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  مؤشر التكيف مع الغموض (AFI)
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  ملاءمة البيئات الغامضة أو المتغيرة أو ضعيفة الهيكلة.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D6-ECFI
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  مؤشر التوافق مع سياق التنفيذ (ECFI)
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  ملاءمة بيئات التنفيذ المنضبط والامتثال والتسليم المنظم.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D6-SII
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  مؤشر تأثير أصحاب المصلحة (SII)
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  نمط الحكم المتوقع تحت الضغط الاجتماعي وتعقّد أصحاب المصلحة.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D6-DDI
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  مؤشر انضباط القرار (DDI)
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  الاتساق المتوقع واستخدام الأدلة والتحكم في القرارات.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D6-PDRI
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  مؤشر مخاطر تشوّه الحكم تحت الضغط (PDRI)
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  خطر أن يؤدي الإجهاد أو الإلحاح أو العبء العاطفي إلى تشوّه الحكم. كلما ارتفع كان أسوأ.
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-start gap-4"
+            >
+              <span
+                class="group/badge inline-flex h-5 w-fit items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0"
+                data-slot="badge"
+                data-variant="outline"
+              >
+                D6-ECSI
+              </span>
+              <div
+                class="flex-1 min-w-0"
+              >
+                <div
+                  class="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  مؤشر استقرار القيود الأخلاقية (ECSI)
+                </div>
+                <div
+                  class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
+                >
+                  احتمالية الحفاظ على الحدود والنزاهة تحت الضغط.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+`;
+
+exports[`Arabic snapshots — hotspot pages render in RTL > Login renders in Arabic 1`] = `
+<div>
+  <div
+    class="login-root"
+    data-theme="light"
+  >
+    <header
+      class="login-topbar"
+    >
+      <button
+        class="login-brand-btn"
+      >
+        <span
+          class="login-dot"
+        />
+        <span
+          class="login-wordmark"
+        >
+          نكسس
+        </span>
+        <span
+          class="login-brand-sub"
+        >
+          تسجيل الدخول · الإصدار 1.0
+        </span>
+      </button>
+      <div
+        class="login-topbar-meta"
+      >
+        <span
+          class="login-meta-item"
+        >
+          APR 30, 2026
+        </span>
+        <span
+          class="login-meta-sep"
+        >
+          ·
+        </span>
+        <span
+          class="login-meta-item login-meta-time"
+        >
+          15:00:00
+           UTC
+        </span>
+        <span
+          class="login-meta-sep"
+        >
+          ·
+        </span>
+        <span
+          class="login-meta-item"
+        >
+          شمال 24°27′
+        </span>
+        <button
+          aria-label="التبديل إلى الوضع الداكن"
+          class="login-theme-toggle"
+          title="التبديل إلى الوضع الداكن"
+        >
+          <svg
+            fill="none"
+            height="14"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.6"
+            viewBox="0 0 24 24"
+            width="14"
+          >
+            <path
+              d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
+            />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <main
+      class="login-split"
+    >
+      <aside
+        class="login-left"
+      >
+        <div
+          class="login-kicker"
+          style="opacity: 0; transform: translateY(20px);"
+        >
+          <span
+            class="login-kicker-line"
+          />
+          مرصد القدرات الكامنة
+        </div>
+        <h1
+          class="login-headline"
+          style="opacity: 0; transform: translateY(20px);"
+        >
+          هناك علمٌ
+          <br />
+          لمن 
+          <em>
+            تصبح عليه.
+          </em>
+        </h1>
+        <p
+          class="login-sub"
+          style="opacity: 0; transform: translateY(20px);"
+        >
+          34 بُعداً عبر D1–D5 · طبقة الملاءمة والتأثير في النطاق 6 ·
+          <br />
+          17 محركاً للذكاء · 214 عنصراً معايراً · أداة واحدة.
+        </p>
+        <div
+          class="login-credits"
+          style="opacity: 0; transform: translateY(20px);"
+        >
+          <div
+            class="login-credit-row"
+          >
+            <span
+              class="login-credit-label"
+            >
+              المنهجية
+            </span>
+            <span
+              class="login-credit-val"
+            >
+              girth · scipy · Henseler
+            </span>
+          </div>
+          <div
+            class="login-credit-row"
+          >
+            <span
+              class="login-credit-label"
+            >
+              الإصدار
+            </span>
+            <span
+              class="login-credit-val"
+            >
+              تجريبي 1.0 · 2026
+            </span>
+          </div>
+          <div
+            class="login-credit-row"
+          >
+            <span
+              class="login-credit-label"
+            >
+              الحوكمة
+            </span>
+            <span
+              class="login-credit-val"
+            >
+              القسم 3.3 · DV-01..06
+            </span>
+          </div>
+        </div>
+        <div
+          class="login-marquee"
+          style="opacity: 0; transform: translateY(20px);"
+        >
+          <div
+            class="login-marquee-track"
+          >
+            تنفيذٌ منضبط · استدلالٌ مجرد · دافع الإنجاز · ضبطٌ ذاتي · مرونة التعلّم · معايرة القرار · دافع التأثير · ثباتٌ انفعالي · تنفيذٌ منضبط · استدلالٌ مجرد · دافع الإنجاز · ضبطٌ ذاتي · مرونة التعلّم · معايرة القرار · دافع التأثير · ثباتٌ انفعالي · تنفيذٌ منضبط · استدلالٌ مجرد · دافع الإنجاز · ضبطٌ ذاتي · مرونة التعلّم · معايرة القرار · دافع التأثير · ثباتٌ انفعالي · 
+          </div>
+        </div>
+      </aside>
+      <section
+        class="login-right"
+      >
+        <div
+          class="login-card"
+          style="opacity: 0; transform: translateY(20px);"
+        >
+          <div
+            aria-hidden="true"
+            class="login-card-corners"
+          >
+            <span
+              class="login-corner tl"
+            />
+            <span
+              class="login-corner tr"
+            />
+            <span
+              class="login-corner bl"
+            />
+            <span
+              class="login-corner br"
+            />
+          </div>
+          <div
+            class="login-card-lang"
+          >
+            <div
+              class="inline-flex items-center gap-1 text-xs "
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-globe opacity-60"
+                fill="none"
+                height="14"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="14"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="10"
+                />
+                <path
+                  d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"
+                />
+                <path
+                  d="M2 12h20"
+                />
+              </svg>
+              <button
+                aria-pressed="false"
+                class="opacity-60 hover:opacity-100"
+                type="button"
+              >
+                EN
+              </button>
+              <span
+                class="opacity-30"
+              >
+                ·
+              </span>
+              <button
+                aria-pressed="true"
+                class="font-bold"
+                type="button"
+              >
+                AR
+              </button>
+            </div>
+          </div>
+          <div
+            class="login-card-head"
+          >
+            <span
+              class="login-card-eyebrow"
+            >
+              المصادقة · بروتوكول N-001
+            </span>
+            <h2
+              class="login-card-title"
+            >
+              أدخل بيانات اعتمادك
+            </h2>
+            <p
+              class="login-card-desc"
+            >
+              الوصول مقصور على المشغلين المعتمدين. تُسجَّل كل جلسة ضمن مسار التدقيق.
+            </p>
+          </div>
+          <form
+            class="login-form"
+          >
+            <label
+              class="login-field"
+            >
+              <span
+                class="login-field-label"
+              >
+                <span
+                  class="login-field-index"
+                >
+                  01
+                </span>
+                البريد الإلكتروني للمشغل
+              </span>
+              <input
+                autocomplete="email"
+                class="login-input "
+                placeholder="you@nexus.com"
+                required=""
+                type="email"
+                value=""
+              />
+            </label>
+            <label
+              class="login-field"
+            >
+              <span
+                class="login-field-label"
+              >
+                <span
+                  class="login-field-index"
+                >
+                  02
+                </span>
+                مفتاح الوصول
+              </span>
+              <input
+                autocomplete="current-password"
+                class="login-input "
+                placeholder="••••••••••••"
+                required=""
+                type="password"
+                value=""
+              />
+            </label>
+            <button
+              class="login-submit"
+              type="submit"
+            >
+              <span
+                class="login-submit-label"
+              >
+                ادخل المنصة
+              </span>
+              <svg
+                fill="none"
+                height="16"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="16"
+              >
+                <path
+                  d="M5 12h14M12 5l7 7-7 7"
+                />
+              </svg>
+            </button>
+          </form>
+          <div
+            class="login-card-foot"
+          >
+            <span>
+              مشفّر · JWT HS256
+            </span>
+            <span>
+              جلسة 60 دقيقة
+            </span>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer
+      class="login-footer"
+    >
+      <span>
+        © 2026 منصة نكسس للتقييم
+      </span>
+      <span>
+        2PL IRT (girth) · GGUM (scipy) · HTMT & Fornell-Larcker
+      </span>
+    </footer>
+    <style>
+      
+        @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+        .login-root {
+          /* Dark theme palette (default) */
+          --bg: #07080c;
+          --bg-card-1: #1c1a18;
+          --bg-card-2: #141211;
+          --bg-card-3: #0f0d0b;
+          --input-bg: rgba(10,9,8,0.6);
+          --input-bg-focus: rgba(26,25,24,0.8);
+          --fg: #f4efe6;
+          --fg-2: #c4bdb1;
+          --fg-3: #9a9388;
+          --fg-4: #756d62;
+          --fg-5: #5a544a;
+          --fg-6: #3a3530;
+          --accent: #c9905a;
+          --accent-rgb: 201,144,90;
+          --rule: rgba(201,144,90,0.08);
+          --rule-2: rgba(201,144,90,0.12);
+          --rule-3: rgba(201,144,90,0.18);
+          --rule-strong: rgba(201,144,90,0.32);
+          --grain-opacity: 0.035;
+          --grain-blend: overlay;
+          --card-border: rgba(201,144,90,0.35);
+          --card-glow: rgba(201,144,90,0.22);
+          --card-shadow-1: 0 1px 0 rgba(255,255,255,0.06) inset;
+          --card-shadow-2: 0 50px 100px -20px rgba(0,0,0,0.8);
+          --card-shadow-3: 0 20px 40px -10px rgba(0,0,0,0.5);
+          --submit-bg: #f4efe6;
+          --submit-fg: #07080c;
+
+          position: fixed; inset: 0;
+          background: var(--bg);
+          color: var(--fg);
+          font-family: 'IBM Plex Sans', system-ui, sans-serif;
+          font-weight: 300;
+          display: grid;
+          grid-template-rows: auto 1fr auto;
+          overflow: hidden;
+        }
+
+        /* Light theme override — warm cream page with deep tungsten ink */
+        .login-root[data-theme="light"] {
+          --bg: #f5f0e6;
+          --bg-card-1: #ffffff;
+          --bg-card-2: #fbf6ec;
+          --bg-card-3: #f5f0e6;
+          --input-bg: #fdfaf3;
+          --input-bg-focus: #ffffff;
+          --fg: #2a221a;
+          --fg-2: #4a3f33;
+          --fg-3: #6a5e4f;
+          --fg-4: #867a6a;
+          --fg-5: #a69a88;
+          --fg-6: #c4b8a2;
+          --accent: #a86a2c;
+          --accent-rgb: 168,106,44;
+          --rule: rgba(168,106,44,0.12);
+          --rule-2: rgba(168,106,44,0.18);
+          --rule-3: rgba(168,106,44,0.24);
+          --rule-strong: rgba(168,106,44,0.4);
+          --grain-opacity: 0.05;
+          --grain-blend: multiply;
+          --card-border: rgba(168,106,44,0.35);
+          --card-glow: rgba(168,106,44,0.18);
+          --card-shadow-1: 0 1px 0 rgba(255,255,255,1) inset;
+          --card-shadow-2: 0 40px 80px -20px rgba(168,106,44,0.2);
+          --card-shadow-3: 0 12px 24px -8px rgba(168,106,44,0.15);
+          --submit-bg: #2a221a;
+          --submit-fg: #f5f0e6;
+        }
+
+        /* film grain */
+        .login-root::before {
+          content: ''; position: absolute; inset: 0; z-index: 50;
+          pointer-events: none; opacity: 0.035; mix-blend-mode: overlay;
+          background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* horizon glow */
+        .login-root::after {
+          content: ''; position: absolute; inset: -200px;
+          pointer-events: none; z-index: 0;
+          background:
+            radial-gradient(ellipse 600px 400px at 30% 20%, var(--rule), transparent 70%),
+            radial-gradient(ellipse 500px 350px at 80% 80%, rgba(201,144,90,0.05), transparent 70%);
+        }
+
+        /* Topbar */
+        .login-topbar {
+          position: relative; z-index: 10;
+          display: flex; justify-content: space-between; align-items: center;
+          padding: 16px 32px;
+          border-bottom: 1px solid var(--rule);
+        }
+        .login-brand-btn {
+          display: flex; align-items: baseline; gap: 8px;
+          background: none; border: none; cursor: pointer; padding: 0;
+        }
+        .login-dot {
+          width: 7px; height: 7px; border-radius: 50%;
+          background: var(--accent);
+          box-shadow: 0 0 12px rgba(201,144,90,0.6);
+          display: inline-block; transform: translateY(-2px);
+        }
+        .login-wordmark {
+          font-family: 'Instrument Serif', serif;
+          font-style: italic; font-size: 22px; color: var(--fg);
+          letter-spacing: -0.01em;
+        }
+        .login-brand-sub {
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase;
+          color: var(--fg-5);
+          border-left: 1px solid var(--rule-2);
+          padding-left: 10px; margin-left: 4px;
+        }
+        .login-topbar-meta {
+          display: flex; align-items: center; gap: 10px;
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
+          color: var(--fg-4);
+        }
+        .login-meta-item { color: var(--fg-3); }
+        .login-meta-time { color: var(--accent); font-variant-numeric: tabular-nums; }
+        .login-meta-sep { opacity: 0.4; }
+
+        /* Theme toggle — small accent-bordered circular button */
+        .login-theme-toggle {
+          margin-left: 8px;
+          width: 32px; height: 32px;
+          border-radius: 50%;
+          background: transparent;
+          border: 1px solid var(--rule-3);
+          color: var(--accent);
+          cursor: pointer;
+          display: inline-grid; place-items: center;
+          transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+          padding: 0;
+        }
+        .login-theme-toggle:hover {
+          background: rgba(var(--accent-rgb), 0.1);
+          border-color: var(--accent);
+          transform: rotate(30deg);
+          box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.3);
+        }
+        .login-theme-toggle svg { display: block; }
+
+        /* Split layout */
+        .login-split {
+          position: relative; z-index: 5;
+          display: grid;
+          grid-template-columns: 1fr 640px;
+          align-items: center;
+          padding: 24px 48px;
+          gap: 80px;
+          min-height: 0;
+        }
+
+        /* Left */
+        .login-left {
+          padding-right: 20px;
+          max-width: 680px;
+        }
+        .login-kicker {
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+          color: var(--accent);
+          display: flex; align-items: center; gap: 12px;
+          margin-bottom: 24px;
+        }
+        .login-kicker-line {
+          width: 32px; height: 1px; background: var(--accent); display: block;
+        }
+        .login-headline {
+          font-family: 'Instrument Serif', serif;
+          font-size: clamp(48px, 5.5vw, 88px);
+          font-weight: 400; line-height: 0.92;
+          letter-spacing: -0.022em;
+          margin: 0;
+          background: linear-gradient(180deg, var(--fg) 20%, var(--fg-3) 100%);
+          -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+          background-clip: text;
+        }
+        .login-headline em {
+          font-style: italic;
+          -webkit-text-fill-color: var(--accent);
+          text-shadow: 0 0 40px rgba(201,144,90,0.22);
+        }
+        .login-sub {
+          margin-top: 20px;
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase;
+          color: var(--fg-4); line-height: 1.9;
+        }
+
+        .login-credits {
+          margin-top: 36px;
+          padding-top: 20px;
+          border-top: 1px solid var(--rule-2);
+          display: flex; flex-direction: column; gap: 10px;
+          max-width: 380px;
+        }
+        .login-credit-row {
+          display: flex; justify-content: space-between;
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+        }
+        .login-credit-label { color: var(--fg-5); }
+        .login-credit-val { color: var(--fg-2); }
+
+        .login-marquee {
+          margin-top: 36px;
+          overflow: hidden;
+          border-top: 1px solid var(--rule);
+          border-bottom: 1px solid var(--rule);
+          padding: 10px 0;
+          max-width: 540px;
+        }
+        .login-marquee-track {
+          display: inline-block; white-space: nowrap;
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: 9px; letter-spacing: 0.28em;
+          color: var(--fg-6);
+          animation: loginMarquee 60s linear infinite;
+        }
+        @keyframes loginMarquee {
+          from { transform: translateX(0); }
+          to   { transform: translateX(-33.33%); }
+        }
+
+        /* Right — card */
+        .login-right {
+          display: flex; justify-content: center;
+        }
+        .login-card {
+          position: relative;
+          width: 100%; max-width: 580px;
+          background:
+            linear-gradient(135deg, var(--bg-card-1) 0%, var(--bg-card-2) 55%, var(--bg-card-3) 100%);
+          border: 1px solid var(--card-border);
+          padding: 56px 52px 44px;
+          box-shadow:
+            var(--card-shadow-1),
+            0 0 0 1px var(--rule-2),
+            0 0 60px -10px var(--card-glow),
+            var(--card-shadow-2),
+            var(--card-shadow-3);
+        }
+        /* subtle inner top-light so the card reads like a lit panel */
+        .login-card::before {
+          content: '';
+          position: absolute; inset: 0;
+          pointer-events: none;
+          background: radial-gradient(ellipse 400px 120px at 50% 0%, var(--rule-2), transparent 70%);
+        }
+        .login-card-corners { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+        .login-corner {
+          position: absolute; width: 22px; height: 22px;
+        }
+        .login-corner.tl {
+          top: -1px; left: -1px;
+          border-top: 2px solid var(--accent); border-left: 2px solid var(--accent);
+          box-shadow: -3px -3px 10px rgba(201,144,90,0.4);
+        }
+        .login-corner.tr {
+          top: -1px; right: -1px;
+          border-top: 2px solid var(--accent); border-right: 2px solid var(--accent);
+          box-shadow: 3px -3px 10px rgba(201,144,90,0.4);
+        }
+        .login-corner.bl {
+          bottom: -1px; left: -1px;
+          border-bottom: 2px solid var(--accent); border-left: 2px solid var(--accent);
+          box-shadow: -3px 3px 10px rgba(201,144,90,0.4);
+        }
+        .login-corner.br {
+          bottom: -1px; right: -1px;
+          border-bottom: 2px solid var(--accent); border-right: 2px solid var(--accent);
+          box-shadow: 3px 3px 10px rgba(201,144,90,0.4);
+        }
+
+        /* Language switcher inside the card — top-right (top-left in RTL) */
+        .login-card-lang {
+          position: absolute;
+          top: 16px;
+          right: 20px;
+          z-index: 3;
+          color: var(--fg-3);
+        }
+        [dir="rtl"] .login-card-lang {
+          right: auto;
+          left: 20px;
+        }
+
+        .login-card-head {
+          padding-bottom: 24px;
+          border-bottom: 1px solid var(--rule-2);
+          margin-bottom: 24px;
+        }
+        .login-card-eyebrow {
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: 9px; letter-spacing: 0.24em; text-transform: uppercase;
+          color: var(--accent);
+          display: block; margin-bottom: 10px;
+        }
+        .login-card-title {
+          font-family: 'Instrument Serif', serif;
+          font-size: 38px; line-height: 1.1;
+          font-weight: 400; font-style: italic;
+          margin: 0;
+          color: var(--fg);
+          letter-spacing: -0.015em;
+        }
+        .login-card-desc {
+          margin-top: 14px;
+          font-size: 14px; line-height: 1.65;
+          color: var(--fg-4);
+          max-width: 420px;
+        }
+
+        .login-form {
+          display: flex; flex-direction: column; gap: 20px;
+        }
+
+        .login-error {
+          background: rgba(255,100,100,0.06);
+          border: 1px solid rgba(255,100,100,0.2);
+          padding: 10px 14px;
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: 11px; letter-spacing: 0.08em;
+          color: #ff8080;
+          display: flex; align-items: center; gap: 10px;
+        }
+        .login-error-dot {
+          width: 6px; height: 6px; border-radius: 50%;
+          background: #ff8080;
+          box-shadow: 0 0 8px #ff8080;
+          flex-shrink: 0;
+        }
+
+        .login-field {
+          display: flex; flex-direction: column; gap: 8px;
+        }
+        .login-field-label {
+          display: flex; align-items: center; gap: 8px;
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+          color: var(--fg-3);
+        }
+        .login-field-index {
+          color: var(--accent);
+          font-variant-numeric: tabular-nums;
+          border: 1px solid rgba(201,144,90,0.25);
+          padding: 1px 6px;
+          letter-spacing: 0.12em;
+        }
+        .login-input {
+          width: 100%; height: 56px;
+          padding: 0 20px;
+          background: var(--input-bg);
+          border: 1px solid var(--rule-2);
+          font-family: 'IBM Plex Sans', sans-serif;
+          font-size: 14px;
+          color: var(--fg);
+          outline: none;
+          transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .login-input::placeholder {
+          color: var(--fg-6);
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: 12px;
+          letter-spacing: 0.1em;
+        }
+        .login-input:hover {
+          border-color: rgba(201,144,90,0.25);
+        }
+        .login-input.is-focused,
+        .login-input:focus {
+          border-color: var(--accent);
+          background: var(--input-bg-focus);
+          box-shadow:
+            0 0 0 1px rgba(201,144,90,0.4),
+            0 0 30px rgba(201,144,90,0.15);
+        }
+
+        .login-submit {
+          margin-top: 14px;
+          height: 60px;
+          background: var(--submit-bg);
+          color: var(--submit-fg);
+          border: none;
+          cursor: pointer;
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+          font-weight: 500;
+          display: flex; align-items: center; justify-content: center; gap: 12px;
+          position: relative; overflow: hidden;
+          transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .login-submit::before {
+          content: ''; position: absolute; inset: 0;
+          background: linear-gradient(135deg, var(--accent), #e3a766);
+          transform: translateX(-101%);
+          transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .login-submit:hover:not(:disabled)::before { transform: translateX(0); }
+        .login-submit:hover:not(:disabled) {
+          box-shadow:
+            0 16px 48px rgba(201,144,90,0.35),
+            0 0 0 1px rgba(201,144,90,0.3);
+          transform: translateY(-2px);
+        }
+        .login-submit:disabled {
+          opacity: 0.7; cursor: wait;
+        }
+        .login-submit-label, .login-submit svg, .login-submit-spinner {
+          position: relative; z-index: 2;
+        }
+        .login-submit-spinner {
+          width: 14px; height: 14px;
+          border: 2px solid rgba(7,8,12,0.2);
+          border-top-color: var(--submit-fg);
+          border-radius: 50%;
+          animation: loginSpin 0.9s linear infinite;
+        }
+        @keyframes loginSpin { to { transform: rotate(360deg); } }
+
+        .login-card-foot {
+          margin-top: 24px;
+          padding-top: 18px;
+          border-top: 1px solid var(--rule);
+          display: flex; justify-content: space-between;
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase;
+          color: var(--fg-5);
+        }
+
+        /* Footer */
+        .login-footer {
+          position: relative; z-index: 10;
+          display: flex; justify-content: space-between;
+          padding: 14px 32px;
+          border-top: 1px solid var(--rule);
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase;
+          color: var(--fg-6);
+        }
+
+        @media (max-width: 900px) {
+          .login-split {
+            grid-template-columns: 1fr;
+            gap: 40px;
+            padding: 32px 24px;
+          }
+          .login-left { padding-right: 0; text-align: center; }
+          .login-kicker, .login-credits, .login-marquee { display: none; }
+          .login-headline { font-size: clamp(40px, 10vw, 60px); }
+          .login-topbar-meta { display: none; }
+          .login-footer { flex-direction: column; gap: 6px; text-align: center; }
+        }
+      
+    </style>
+  </div>
+</div>
+`;
+
+exports[`Arabic snapshots — hotspot pages render in RTL > ReportList renders in Arabic 1`] = `
+<div>
+  <div
+    class="max-w-5xl space-y-8"
+  >
+    <div
+      class="relative mb-8"
+    >
+      <div
+        class="absolute -top-20 -left-20 w-64 h-64 bg-[#2DB4A5]/[0.08] rounded-full blur-[100px] pointer-events-none"
+      />
+      <div
+        class="relative"
+      >
+        <h1
+          class="text-[var(--text-primary)] tracking-tight"
+          style="font-family: "Instrument Serif", Georgia, serif; font-size: 2.25rem; font-weight: 400; letter-spacing: -0.02em; line-height: 1.1;"
+        >
+          إدارة التقارير
+        </h1>
+        <p
+          class="text-sm text-[var(--text-faint)] mt-2 max-w-3xl leading-relaxed"
+        >
+          إنشاء ومراجعة تقارير التقييم لأي جلسة درجات.
+        </p>
+      </div>
+    </div>
+    <div
+      class="group/tabs flex gap-2 data-horizontal:flex-col"
+      data-activation-direction="none"
+      data-orientation="horizontal"
+      data-slot="tabs"
+    >
+      <div
+        class="group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-horizontal/tabs:h-8 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none bg-muted"
+        data-activation-direction="none"
+        data-orientation="horizontal"
+        data-slot="tabs-list"
+        data-variant="default"
+        role="tablist"
+      >
+        <button
+          aria-controls="base-ui-_r_3_"
+          aria-disabled="false"
+          aria-selected="true"
+          class="relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1 has-data-[icon=inline-start]:pl-1 aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent data-active:bg-background data-active:text-foreground dark:data-active:border-input dark:data-active:bg-input/30 dark:data-active:text-foreground after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:bottom-[-5px] group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100"
+          data-active=""
+          data-composite-item-active=""
+          data-orientation="horizontal"
+          data-slot="tabs-trigger"
+          id="base-ui-_r_1_"
+          role="tab"
+          tabindex="0"
+          type="button"
+        >
+          إنشاء جديد
+        </button>
+        <button
+          aria-disabled="false"
+          aria-selected="false"
+          class="relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1 has-data-[icon=inline-start]:pl-1 aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent data-active:bg-background data-active:text-foreground dark:data-active:border-input dark:data-active:bg-input/30 dark:data-active:text-foreground after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:bottom-[-5px] group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100"
+          data-orientation="horizontal"
+          data-slot="tabs-trigger"
+          id="base-ui-_r_2_"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          عرض الموجود
+        </button>
+      </div>
+      <div
+        aria-labelledby="base-ui-_r_1_"
+        class="flex-1 text-sm outline-none mt-6"
+        data-activation-direction="none"
+        data-index="0"
+        data-orientation="horizontal"
+        data-slot="tabs-content"
+        id="base-ui-_r_3_"
+        role="tabpanel"
+        tabindex="0"
+      >
+        <div
+          class="group/card flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm text-card-foreground ring-1 ring-foreground/10 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl bg-[var(--surface-base)] border-[var(--divider)]"
+          data-size="default"
+          data-slot="card"
+        >
+          <div
+            class="group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-4 group-data-[size=sm]/card:px-3 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-4 group-data-[size=sm]/card:[.border-b]:pb-3"
+            data-slot="card-header"
+          >
+            <div
+              class="font-heading text-base leading-snug font-medium group-data-[size=sm]/card:text-sm"
+              data-slot="card-title"
+            >
+              إنشاء التقارير
+            </div>
+          </div>
+          <div
+            class="px-4 group-data-[size=sm]/card:px-3 space-y-6"
+            data-slot="card-content"
+          >
+            <div
+              class="max-w-md space-y-1.5"
+            >
+              <label
+                class="flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
+                data-slot="label"
+                for="gen-session-id"
+              >
+                معرّف الجلسة
+              </label>
+              <input
+                class="h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
+                data-slot="input"
+                id="gen-session-id"
+                placeholder="أدخل معرّف الجلسة (UUID)…"
+                value=""
+              />
+            </div>
+            <div
+              class="space-y-2"
+            >
+              <label
+                class="flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
+                data-slot="label"
+              >
+                الجماهير
+              </label>
+              <div
+                class="grid grid-cols-1 gap-2 sm:grid-cols-2"
+              >
+                <label
+                  class="flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors border-[#2DB4A5]/40 bg-[#2DB4A5]/10"
+                >
+                  <input
+                    checked=""
+                    class="mt-0.5 size-4 accent-[#2DB4A5]"
+                    type="checkbox"
+                  />
+                  <div>
+                    <p
+                      class="text-sm font-medium text-[var(--text-primary)]"
+                    >
+                      المرشح
+                    </p>
+                    <p
+                      class="text-xs text-[var(--text-faint)]"
+                    >
+                      نطاقات الدرجات والسرد، بدون درجات خام
+                    </p>
+                  </div>
+                </label>
+                <label
+                  class="flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors border-[#2DB4A5]/40 bg-[#2DB4A5]/10"
+                >
+                  <input
+                    checked=""
+                    class="mt-0.5 size-4 accent-[#2DB4A5]"
+                    type="checkbox"
+                  />
+                  <div>
+                    <p
+                      class="text-sm font-medium text-[var(--text-primary)]"
+                    >
+                      المسؤول
+                    </p>
+                    <p
+                      class="text-xs text-[var(--text-faint)]"
+                    >
+                      بيانات كاملة بما فيها الدرجات الخام والحوكمة
+                    </p>
+                  </div>
+                </label>
+                <label
+                  class="flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors border-[var(--divider)] hover:border-[#2DB4A5]/20"
+                >
+                  <input
+                    class="mt-0.5 size-4 accent-[#2DB4A5]"
+                    type="checkbox"
+                  />
+                  <div>
+                    <p
+                      class="text-sm font-medium text-[var(--text-primary)]"
+                    >
+                      المقيِّم
+                    </p>
+                    <p
+                      class="text-xs text-[var(--text-faint)]"
+                    >
+                      ملخصات سردية وتفاصيل الأوجه
+                    </p>
+                  </div>
+                </label>
+                <label
+                  class="flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors border-[var(--divider)] hover:border-[#2DB4A5]/20"
+                >
+                  <input
+                    class="mt-0.5 size-4 accent-[#2DB4A5]"
+                    type="checkbox"
+                  />
+                  <div>
+                    <p
+                      class="text-sm font-medium text-[var(--text-primary)]"
+                    >
+                      الباحث
+                    </p>
+                    <p
+                      class="text-xs text-[var(--text-faint)]"
+                    >
+                      بيانات خام، جميع الطبقات، جميع تفاصيل ضبط الجودة
+                    </p>
+                  </div>
+                </label>
+              </div>
+            </div>
+            <button
+              class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [a]:hover:bg-primary/80 h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 bg-[#2DB4A5] text-white hover:bg-[#1A968A] font-semibold"
+              data-disabled=""
+              data-slot="button"
+              disabled=""
+              tabindex="0"
+              type="button"
+            >
+              إنشاء التقارير
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Arabic snapshots — hotspot pages render in RTL > Settings renders in Arabic 1`] = `
+<div>
+  <div
+    class="space-y-8 max-w-4xl"
+  >
+    <div
+      class="relative mb-8"
+    >
+      <div
+        class="absolute -top-20 -left-20 w-64 h-64 bg-[#2DB4A5]/[0.08] rounded-full blur-[100px] pointer-events-none"
+      />
+      <div
+        class="relative"
+      >
+        <h1
+          class="text-[var(--text-primary)] tracking-tight"
+          style="font-family: "Instrument Serif", Georgia, serif; font-size: 2.25rem; font-weight: 400; letter-spacing: -0.02em; line-height: 1.1;"
+        >
+          إعدادات المنصة
+        </h1>
+        <p
+          class="text-sm text-[var(--text-faint)] mt-2 max-w-3xl leading-relaxed"
+        >
+          تكوين المنصة وحالة التشغيل وروابط التوثيق.
+        </p>
+      </div>
+    </div>
+    <div
+      class="group/card flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm text-card-foreground ring-1 ring-foreground/10 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl bg-transparent border-[var(--divider)]"
+      data-size="default"
+      data-slot="card"
+    >
+      <div
+        class="group/card-header @container/card-header auto-rows-min gap-1 rounded-t-xl px-4 group-data-[size=sm]/card:px-3 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-4 group-data-[size=sm]/card:[.border-b]:pb-3 border-b border-[var(--divider)] flex flex-row items-center justify-between"
+        data-slot="card-header"
+      >
+        <div
+          class="font-heading text-base leading-snug font-medium group-data-[size=sm]/card:text-sm text-[var(--text-primary)] flex items-center gap-2"
+          data-slot="card-title"
+        >
+          <span
+            class="text-[var(--text-faint)]"
+          >
+            ◈
+          </span>
+          حالة المنصة
+        </div>
+        <button
+          class="group/button inline-flex shrink-0 items-center justify-center border bg-clip-padding font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 bg-background aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5 border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent"
+          data-disabled=""
+          data-slot="button"
+          disabled=""
+          tabindex="0"
+          type="button"
+        >
+          جارٍ التحقق...
+        </button>
+      </div>
+      <div
+        class="px-4 group-data-[size=sm]/card:px-3 pt-6"
+        data-slot="card-content"
+      >
+        <div
+          class="flex items-center gap-3"
+        >
+          <div
+            class="w-3 h-3 rounded-full bg-amber-400 animate-pulse"
+          />
+          <span
+            class="text-sm text-[var(--text-faint)]"
+          >
+            جارٍ التحقق من حالة المنصة...
+          </span>
+        </div>
+      </div>
+    </div>
+    <div
+      class="group/card flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm text-card-foreground ring-1 ring-foreground/10 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl bg-transparent border-[var(--divider)]"
+      data-size="default"
+      data-slot="card"
+    >
+      <div
+        class="group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-4 group-data-[size=sm]/card:px-3 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-4 group-data-[size=sm]/card:[.border-b]:pb-3 border-b border-[var(--divider)]"
+        data-slot="card-header"
+      >
+        <div
+          class="font-heading text-base leading-snug font-medium group-data-[size=sm]/card:text-sm text-[var(--text-primary)] flex items-center gap-2"
+          data-slot="card-title"
+        >
+          <span
+            class="text-[var(--text-faint)]"
+          >
+            ⚙
+          </span>
+          تكوين الإصدار V1
+        </div>
+      </div>
+      <div
+        class="px-4 group-data-[size=sm]/card:px-3 pt-6 space-y-6"
+        data-slot="card-content"
+      >
+        <div>
+          <p
+            class="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-3"
+          >
+            مجالات التقييم
+          </p>
+          <div
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
+          >
+            <div
+              class="rounded-lg border p-3 transition-all border-emerald-400/20 bg-emerald-400/5"
+            >
+              <div
+                class="flex items-center justify-between"
+              >
+                <span
+                  class="text-sm font-medium text-[var(--text-secondary)]"
+                >
+                  D1
+                </span>
+                <span
+                  class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium bg-emerald-400/10 text-emerald-400"
+                >
+                  نشط
+                </span>
+              </div>
+              <p
+                class="text-xs text-[var(--text-faint)] mt-1"
+              >
+                البنية المعرفية
+              </p>
+            </div>
+            <div
+              class="rounded-lg border p-3 transition-all border-emerald-400/20 bg-emerald-400/5"
+            >
+              <div
+                class="flex items-center justify-between"
+              >
+                <span
+                  class="text-sm font-medium text-[var(--text-secondary)]"
+                >
+                  D2
+                </span>
+                <span
+                  class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium bg-emerald-400/10 text-emerald-400"
+                >
+                  نشط
+                </span>
+              </div>
+              <p
+                class="text-xs text-[var(--text-faint)] mt-1"
+              >
+                البنية الشخصية
+              </p>
+            </div>
+            <div
+              class="rounded-lg border p-3 transition-all border-[var(--divider)] bg-transparent opacity-50"
+            >
+              <div
+                class="flex items-center justify-between"
+              >
+                <span
+                  class="text-sm font-medium text-[var(--text-secondary)]"
+                >
+                  D3
+                </span>
+                <span
+                  class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium bg-transparent text-[var(--text-faint)]"
+                >
+                  المرحلة الثانية
+                </span>
+              </div>
+              <p
+                class="text-xs text-[var(--text-faint)] mt-1"
+              >
+                المقابلة
+              </p>
+            </div>
+            <div
+              class="rounded-lg border p-3 transition-all border-emerald-400/20 bg-emerald-400/5"
+            >
+              <div
+                class="flex items-center justify-between"
+              >
+                <span
+                  class="text-sm font-medium text-[var(--text-secondary)]"
+                >
+                  D4
+                </span>
+                <span
+                  class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium bg-emerald-400/10 text-emerald-400"
+                >
+                  نشط
+                </span>
+              </div>
+              <p
+                class="text-xs text-[var(--text-faint)] mt-1"
+              >
+                الحكم الموقفي
+              </p>
+            </div>
+            <div
+              class="rounded-lg border p-3 transition-all border-[var(--divider)] bg-transparent opacity-50"
+            >
+              <div
+                class="flex items-center justify-between"
+              >
+                <span
+                  class="text-sm font-medium text-[var(--text-secondary)]"
+                >
+                  D5
+                </span>
+                <span
+                  class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium bg-transparent text-[var(--text-faint)]"
+                >
+                  المرحلة الثانية
+                </span>
+              </div>
+              <p
+                class="text-xs text-[var(--text-faint)] mt-1"
+              >
+                مركز التقييم
+              </p>
+            </div>
+            <div
+              class="rounded-lg border p-3 transition-all border-emerald-400/20 bg-emerald-400/5"
+            >
+              <div
+                class="flex items-center justify-between"
+              >
+                <span
+                  class="text-sm font-medium text-[var(--text-secondary)]"
+                >
+                  D6
+                </span>
+                <span
+                  class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium bg-emerald-400/10 text-emerald-400"
+                >
+                  نشط
+                </span>
+              </div>
+              <p
+                class="text-xs text-[var(--text-faint)] mt-1"
+              >
+                الذكاء الاجتماعي والعلاقاتي
+              </p>
+            </div>
+          </div>
+        </div>
+        <div
+          aria-orientation="horizontal"
+          class="shrink-0 data-horizontal:h-px data-horizontal:w-full data-vertical:w-px data-vertical:self-stretch bg-transparent"
+          data-orientation="horizontal"
+          data-slot="separator"
+          role="separator"
+        />
+        <div>
+          <p
+            class="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-3"
+          >
+            حالات الاستخدام المدعومة
+          </p>
+          <div
+            class="flex flex-wrap gap-2"
+          >
+            <span
+              class="inline-flex items-center rounded-lg border border-[var(--divider)] bg-transparent px-3 py-1.5 text-xs text-[var(--text-muted)] capitalize"
+            >
+              الاختيار
+            </span>
+            <span
+              class="inline-flex items-center rounded-lg border border-[var(--divider)] bg-transparent px-3 py-1.5 text-xs text-[var(--text-muted)] capitalize"
+            >
+              التطوير
+            </span>
+            <span
+              class="inline-flex items-center rounded-lg border border-[var(--divider)] bg-transparent px-3 py-1.5 text-xs text-[var(--text-muted)] capitalize"
+            >
+              الإمكانات العالية
+            </span>
+            <span
+              class="inline-flex items-center rounded-lg border border-[var(--divider)] bg-transparent px-3 py-1.5 text-xs text-[var(--text-muted)] capitalize"
+            >
+              التعاقب الوظيفي
+            </span>
+            <span
+              class="inline-flex items-center rounded-lg border border-[var(--divider)] bg-transparent px-3 py-1.5 text-xs text-[var(--text-muted)] capitalize"
+            >
+              تكوين الفريق
+            </span>
+            <span
+              class="inline-flex items-center rounded-lg border border-[var(--divider)] bg-transparent px-3 py-1.5 text-xs text-[var(--text-muted)] capitalize"
+            >
+              التدريب
+            </span>
+          </div>
+        </div>
+        <div
+          aria-orientation="horizontal"
+          class="shrink-0 data-horizontal:h-px data-horizontal:w-full data-vertical:w-px data-vertical:self-stretch bg-transparent"
+          data-orientation="horizontal"
+          data-slot="separator"
+          role="separator"
+        />
+        <div>
+          <p
+            class="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-3"
+          >
+            قواعد الحوكمة
+          </p>
+          <div
+            class="space-y-2"
+          >
+            <div
+              class="flex items-center justify-between py-2 border-b border-[var(--divider)]"
+            >
+              <span
+                class="text-sm text-[var(--text-faint)]"
+              >
+                الحد الأدنى لنسبة الإكمال
+              </span>
+              <span
+                class="text-sm font-mono text-[var(--text-muted)]"
+              >
+                70%
+              </span>
+            </div>
+            <div
+              class="flex items-center justify-between py-2 border-b border-[var(--divider)]"
+            >
+              <span
+                class="text-sm text-[var(--text-faint)]"
+              >
+                عتبة الثقة
+              </span>
+              <span
+                class="text-sm font-mono text-[var(--text-muted)]"
+              >
+                متوسطة
+              </span>
+            </div>
+            <div
+              class="flex items-center justify-between py-2 border-b border-[var(--divider)]"
+            >
+              <span
+                class="text-sm text-[var(--text-faint)]"
+              >
+                سياسة القيم المفقودة
+              </span>
+              <span
+                class="text-sm text-[var(--text-muted)]"
+              >
+                وضع علامة + إسناد المتوسط
+              </span>
+            </div>
+            <div
+              class="flex items-center justify-between py-2"
+            >
+              <span
+                class="text-sm text-[var(--text-faint)]"
+              >
+                تحديد حالة المخرجات
+              </span>
+              <span
+                class="text-sm text-[var(--text-muted)]"
+              >
+                أربعة مستويات (كاملة / تحذير / منخفضة / محجوبة)
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      class="group/card flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm text-card-foreground ring-1 ring-foreground/10 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl bg-transparent border-[var(--divider)]"
+      data-size="default"
+      data-slot="card"
+    >
+      <div
+        class="group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-4 group-data-[size=sm]/card:px-3 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-4 group-data-[size=sm]/card:[.border-b]:pb-3 border-b border-[var(--divider)]"
+        data-slot="card-header"
+      >
+        <div
+          class="font-heading text-base leading-snug font-medium group-data-[size=sm]/card:text-sm text-[var(--text-primary)] flex items-center gap-2"
+          data-slot="card-title"
+        >
+          <span
+            class="text-[var(--text-faint)]"
+          >
+            ▩
+          </span>
+          الاحتفاظ بالبيانات
+        </div>
+      </div>
+      <div
+        class="px-4 group-data-[size=sm]/card:px-3 pt-6"
+        data-slot="card-content"
+      >
+        <div
+          class="space-y-2"
+        >
+          <div
+            class="flex items-center justify-between py-2 border-b border-[var(--divider)]"
+          >
+            <span
+              class="text-sm text-[var(--text-faint)]"
+            >
+              بيانات التقييم
+            </span>
+            <span
+              class="text-sm text-[var(--text-muted)]"
+            >
+              محفوظة بلا حد زمني (V1)
+            </span>
+          </div>
+          <div
+            class="flex items-center justify-between py-2 border-b border-[var(--divider)]"
+          >
+            <span
+              class="text-sm text-[var(--text-faint)]"
+            >
+              عمليات التقييم
+            </span>
+            <span
+              class="text-sm text-[var(--text-muted)]"
+            >
+              سجل تدقيق كامل محفوظ
+            </span>
+          </div>
+          <div
+            class="flex items-center justify-between py-2 border-b border-[var(--divider)]"
+          >
+            <span
+              class="text-sm text-[var(--text-faint)]"
+            >
+              التقارير
+            </span>
+            <span
+              class="text-sm text-[var(--text-muted)]"
+            >
+              غير قابلة للتعديل بعد إنشائها
+            </span>
+          </div>
+          <div
+            class="flex items-center justify-between py-2"
+          >
+            <span
+              class="text-sm text-[var(--text-faint)]"
+            >
+              رموز الجلسة
+            </span>
+            <span
+              class="text-sm text-[var(--text-muted)]"
+            >
+              تنتهي بعد 24 ساعة
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      class="group/card flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm text-card-foreground ring-1 ring-foreground/10 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl bg-transparent border-[var(--divider)]"
+      data-size="default"
+      data-slot="card"
+    >
+      <div
+        class="group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-4 group-data-[size=sm]/card:px-3 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-4 group-data-[size=sm]/card:[.border-b]:pb-3 border-b border-[var(--divider)]"
+        data-slot="card-header"
+      >
+        <div
+          class="font-heading text-base leading-snug font-medium group-data-[size=sm]/card:text-sm text-[var(--text-primary)] flex items-center gap-2"
+          data-slot="card-title"
+        >
+          <span
+            class="text-[var(--text-faint)]"
+          >
+            ☰
+          </span>
+          توثيق الـAPI
+        </div>
+      </div>
+      <div
+        class="px-4 group-data-[size=sm]/card:px-3 pt-6"
+        data-slot="card-content"
+      >
+        <p
+          class="text-sm text-[var(--text-faint)] mb-4"
+        >
+          تتيح منصة Nexus واجهة REST API كاملة موثّقة عبر OpenAPI/Swagger.
+        </p>
+        <div
+          class="flex gap-3"
+        >
+          <a
+            class="inline-flex items-center gap-2 rounded-lg border border-cyan-400/20 bg-cyan-400/5 px-4 py-2.5 text-sm text-cyan-400 hover:bg-cyan-400/10 transition-colors"
+            href="http://localhost:8000/docs"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            Swagger UI
+            <span
+              class="text-cyan-400/50"
+            >
+              ↗
+            </span>
+          </a>
+          <a
+            class="inline-flex items-center gap-2 rounded-lg border border-[var(--divider)] bg-transparent px-4 py-2.5 text-sm text-[var(--text-muted)] hover:bg-transparent transition-colors"
+            href="http://localhost:8000/redoc"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            ReDoc
+            <span
+              class="text-[var(--text-faint)]"
+            >
+              ↗
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Arabic snapshots — hotspot pages render in RTL > UserManagement renders in Arabic 1`] = `
+<div>
+  <div
+    class="space-y-8 max-w-4xl"
+  >
+    <div
+      class="relative mb-8"
+    >
+      <div
+        class="absolute -top-20 -left-20 w-64 h-64 bg-[#2DB4A5]/[0.08] rounded-full blur-[100px] pointer-events-none"
+      />
+      <div
+        class="relative"
+      >
+        <h1
+          class="text-[var(--text-primary)] tracking-tight"
+          style="font-family: "Instrument Serif", Georgia, serif; font-size: 2.25rem; font-weight: 400; letter-spacing: -0.02em; line-height: 1.1;"
+        >
+          إدارة المستخدمين
+        </h1>
+        <p
+          class="text-sm text-[var(--text-faint)] mt-2 max-w-3xl leading-relaxed"
+        >
+          إدارة مستخدمي المنصة وتسجيل حسابات جديدة.
+        </p>
+      </div>
+    </div>
+    <div
+      class="group/card flex flex-col gap-4 rounded-xl py-4 text-sm text-card-foreground ring-1 ring-foreground/10 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl bg-transparent border-[var(--divider)] overflow-hidden"
+      data-size="default"
+      data-slot="card"
+    >
+      <div
+        class="group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-4 group-data-[size=sm]/card:px-3 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-4 group-data-[size=sm]/card:[.border-b]:pb-3 border-b border-[var(--divider)]"
+        data-slot="card-header"
+      >
+        <div
+          class="font-heading text-base leading-snug font-medium group-data-[size=sm]/card:text-sm text-[var(--text-primary)] flex items-center gap-2"
+          data-slot="card-title"
+        >
+          <span
+            class="text-[var(--text-faint)]"
+          >
+            ◇
+          </span>
+          المستخدم الحالي
+        </div>
+      </div>
+      <div
+        class="px-4 group-data-[size=sm]/card:px-3 pt-6"
+        data-slot="card-content"
+      >
+        <div
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+        >
+          <div>
+            <p
+              class="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1"
+            >
+              الاسم الكامل
+            </p>
+            <p
+              class="text-sm font-medium text-[var(--text-primary)]"
+            >
+              Test User
+            </p>
+          </div>
+          <div>
+            <p
+              class="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1"
+            >
+              البريد الإلكتروني
+            </p>
+            <p
+              class="text-sm text-[var(--text-secondary)]"
+            >
+              test@nexus.com
+            </p>
+          </div>
+          <div>
+            <p
+              class="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1"
+            >
+              الدور
+            </p>
+            <span
+              class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize bg-cyan-400/10 text-cyan-400 border-cyan-400/20"
+            >
+              مدير النظام
+            </span>
+          </div>
+          <div>
+            <p
+              class="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1"
+            >
+              الحالة
+            </p>
+            <span
+              class="inline-flex items-center gap-1.5 text-sm text-emerald-400"
+            >
+              <span
+                class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]"
+              />
+              نشط
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      class="group/card flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm text-card-foreground ring-1 ring-foreground/10 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl bg-transparent border-[var(--divider)]"
+      data-size="default"
+      data-slot="card"
+    >
+      <div
+        class="group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-4 group-data-[size=sm]/card:px-3 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-4 group-data-[size=sm]/card:[.border-b]:pb-3 border-b border-[var(--divider)]"
+        data-slot="card-header"
+      >
+        <div
+          class="font-heading text-base leading-snug font-medium group-data-[size=sm]/card:text-sm text-[var(--text-primary)] flex items-center gap-2"
+          data-slot="card-title"
+        >
+          <span
+            class="text-[var(--text-faint)]"
+          >
+            +
+          </span>
+          تسجيل مستخدم جديد
+        </div>
+      </div>
+      <div
+        class="px-4 group-data-[size=sm]/card:px-3 pt-6"
+        data-slot="card-content"
+      >
+        <form
+          class="space-y-5"
+        >
+          <div
+            class="grid grid-cols-1 sm:grid-cols-2 gap-5"
+          >
+            <div
+              class="space-y-1.5"
+            >
+              <label
+                class="flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 text-[var(--text-muted)]"
+                data-slot="label"
+                for="reg-name"
+              >
+                الاسم الكامل
+              </label>
+              <input
+                class="h-8 w-full min-w-0 rounded-lg border px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
+                data-slot="input"
+                id="reg-name"
+                placeholder="مثال: جين سميث"
+                required=""
+                value=""
+              />
+            </div>
+            <div
+              class="space-y-1.5"
+            >
+              <label
+                class="flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 text-[var(--text-muted)]"
+                data-slot="label"
+                for="reg-email"
+              >
+                البريد الإلكتروني
+              </label>
+              <input
+                class="h-8 w-full min-w-0 rounded-lg border px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
+                data-slot="input"
+                id="reg-email"
+                placeholder="jane@example.com"
+                required=""
+                type="email"
+                value=""
+              />
+            </div>
+            <div
+              class="space-y-1.5"
+            >
+              <label
+                class="flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 text-[var(--text-muted)]"
+                data-slot="label"
+                for="reg-password"
+              >
+                كلمة المرور
+              </label>
+              <input
+                class="h-8 w-full min-w-0 rounded-lg border px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
+                data-slot="input"
+                id="reg-password"
+                placeholder="٨ أحرف كحد أدنى"
+                required=""
+                type="password"
+                value=""
+              />
+            </div>
+            <div
+              class="space-y-1.5"
+            >
+              <label
+                class="flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 text-[var(--text-muted)]"
+                data-slot="label"
+              >
+                الدور
+              </label>
+              <button
+                aria-expanded="false"
+                aria-haspopup="listbox"
+                class="flex w-fit items-center justify-between gap-1.5 rounded-lg border py-2 pr-2 pl-2.5 text-sm whitespace-nowrap transition-colors outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground data-[size=default]:h-8 data-[size=sm]:h-7 data-[size=sm]:rounded-[min(var(--radius-md),10px)] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 bg-transparent border-[var(--divider)]"
+                data-size="default"
+                data-slot="select-trigger"
+                id="base-ui-_r_9_"
+                role="combobox"
+                tabindex="0"
+                type="button"
+              >
+                <span
+                  class="flex flex-1 text-left"
+                  data-slot="select-value"
+                >
+                  candidate
+                </span>
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-chevron-down pointer-events-none size-4 text-muted-foreground"
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="m6 9 6 6 6-6"
+                  />
+                  ▼
+                </svg>
+              </button>
+              <input
+                aria-hidden="true"
+                id="base-ui-_r_9_-hidden-input"
+                style="clip-path: inset(50%); overflow: hidden; white-space: nowrap; border: 0px; padding: 0px; width: 1px; height: 1px; margin: -1px; position: fixed; top: 0px; left: 0px;"
+                tabindex="-1"
+                value="candidate"
+              />
+            </div>
+          </div>
+          <button
+            class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [a]:hover:bg-primary/80 h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
+            data-disabled=""
+            data-slot="button"
+            disabled=""
+            tabindex="0"
+            type="submit"
+          >
+            تسجيل المستخدم
+          </button>
+        </form>
+      </div>
+    </div>
+    <div
+      class="group/card flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm text-card-foreground ring-1 ring-foreground/10 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl bg-transparent border-[var(--divider)]"
+      data-size="default"
+      data-slot="card"
+    >
+      <div
+        class="group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-4 group-data-[size=sm]/card:px-3 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-4 group-data-[size=sm]/card:[.border-b]:pb-3 border-b border-[var(--divider)]"
+        data-slot="card-header"
+      >
+        <div
+          class="font-heading text-base leading-snug font-medium group-data-[size=sm]/card:text-sm text-[var(--text-primary)] flex items-center gap-2"
+          data-slot="card-title"
+        >
+          <span
+            class="text-[var(--text-faint)]"
+          >
+            ◇
+          </span>
+          جميع المستخدمين
+        </div>
+      </div>
+      <div
+        class="group-data-[size=sm]/card:px-3 p-0"
+        data-slot="card-content"
+      >
+        <div
+          aria-busy="true"
+          aria-live="polite"
+          class="flex flex-col items-center justify-center py-20"
+          role="status"
+        >
+          <div
+            aria-hidden="true"
+            class="w-8 h-8 border-2 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin mb-4"
+          />
+          <p
+            class="text-sm text-[var(--text-faint)]"
+          >
+            جارٍ تحميل المستخدمين...
+          </p>
+        </div>
+      </div>
+    </div>
+    <div
+      class="group/card flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm text-card-foreground ring-1 ring-foreground/10 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl bg-transparent border-[var(--divider)]"
+      data-size="default"
+      data-slot="card"
+    >
+      <div
+        class="group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-4 group-data-[size=sm]/card:px-3 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-4 group-data-[size=sm]/card:[.border-b]:pb-3 border-b border-[var(--divider)]"
+        data-slot="card-header"
+      >
+        <div
+          class="font-heading text-base leading-snug font-medium group-data-[size=sm]/card:text-sm text-[var(--text-primary)] flex items-center gap-2"
+          data-slot="card-title"
+        >
+          <span
+            class="text-[var(--text-faint)]"
+          >
+            ◎
+          </span>
+          مرجع الأدوار
+        </div>
+      </div>
+      <div
+        class="px-4 group-data-[size=sm]/card:px-3 pt-6"
+        data-slot="card-content"
+      >
+        <div
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+        >
+          <div
+            class="rounded-xl border border-[var(--divider)] bg-transparent p-4 hover:bg-transparent hover:border-[var(--divider)] transition-all duration-200"
+          >
+            <div
+              class="flex items-center gap-2 mb-2"
+            >
+              <span
+                class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize bg-cyan-400/10 text-cyan-400 border-cyan-400/20"
+              >
+                مدير النظام
+              </span>
+            </div>
+            <p
+              class="text-xs text-[var(--text-faint)] leading-relaxed"
+            >
+              وصول كامل إلى المنصة. يدير المستخدمين وبنوك الأسئلة والنماذج والتسجيل والتقارير والحوكمة.
+            </p>
+          </div>
+          <div
+            class="rounded-xl border border-[var(--divider)] bg-transparent p-4 hover:bg-transparent hover:border-[var(--divider)] transition-all duration-200"
+          >
+            <div
+              class="flex items-center gap-2 mb-2"
+            >
+              <span
+                class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize bg-emerald-400/10 text-emerald-400 border-emerald-400/20"
+              >
+                مرشّح
+              </span>
+            </div>
+            <p
+              class="text-xs text-[var(--text-faint)] leading-relaxed"
+            >
+              يخضع للتقييمات ويطّلع على تقاريره الخاصة.
+            </p>
+          </div>
+          <div
+            class="rounded-xl border border-[var(--divider)] bg-transparent p-4 hover:bg-transparent hover:border-[var(--divider)] transition-all duration-200"
+          >
+            <div
+              class="flex items-center gap-2 mb-2"
+            >
+              <span
+                class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize bg-violet-400/10 text-violet-400 border-violet-400/20"
+              >
+                مقيِّم
+              </span>
+            </div>
+            <p
+              class="text-xs text-[var(--text-faint)] leading-relaxed"
+            >
+              يدير الجلسات ويراجع الدرجات وأعلام مراقبة الجودة.
+            </p>
+          </div>
+          <div
+            class="rounded-xl border border-[var(--divider)] bg-transparent p-4 hover:bg-transparent hover:border-[var(--divider)] transition-all duration-200"
+          >
+            <div
+              class="flex items-center gap-2 mb-2"
+            >
+              <span
+                class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize bg-amber-400/10 text-amber-400 border-amber-400/20"
+              >
+                مدير
+              </span>
+            </div>
+            <p
+              class="text-xs text-[var(--text-faint)] leading-relaxed"
+            >
+              يطّلع على التقارير ويدير مخططات الأدوار الخاصة بفريقه.
+            </p>
+          </div>
+          <div
+            class="rounded-xl border border-[var(--divider)] bg-transparent p-4 hover:bg-transparent hover:border-[var(--divider)] transition-all duration-200"
+          >
+            <div
+              class="flex items-center gap-2 mb-2"
+            >
+              <span
+                class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize bg-sky-400/10 text-sky-400 border-sky-400/20"
+              >
+                الحوكمة
+              </span>
+            </div>
+            <p
+              class="text-xs text-[var(--text-faint)] leading-relaxed"
+            >
+              يراجع المخططات وقواعد الحوكمة وسياسات مراقبة الجودة.
+            </p>
+          </div>
+          <div
+            class="rounded-xl border border-[var(--divider)] bg-transparent p-4 hover:bg-transparent hover:border-[var(--divider)] transition-all duration-200"
+          >
+            <div
+              class="flex items-center gap-2 mb-2"
+            >
+              <span
+                class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize bg-rose-400/10 text-rose-400 border-rose-400/20"
+              >
+                التحليلات
+              </span>
+            </div>
+            <p
+              class="text-xs text-[var(--text-faint)] leading-relaxed"
+            >
+              وصول إلى لوحات التحليلات والبيانات المجمَّعة.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
