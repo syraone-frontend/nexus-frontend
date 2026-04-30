@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import { SplineScene } from '@/components/ui/spline-scene'
 import { Spotlight } from '@/components/ui/spotlight'
@@ -12,6 +13,7 @@ const FADE = (delay = 0) => ({
 })
 
 export default function PreLogin() {
+  const { t } = useTranslation('common')
   const navigate = useNavigate()
 
   // Forward pointer moves to the Spline canvas ONLY when the cursor is
@@ -96,16 +98,16 @@ export default function PreLogin() {
         <div className="prelogin-brand-group">
           <span className="prelogin-dot" />
           <span className="prelogin-wordmark">Nexus</span>
-          <span className="prelogin-tag">Pilot · v1.0 · 2026</span>
+          <span className="prelogin-tag">{t('preLogin.tag')}</span>
         </div>
         <nav className="prelogin-header-nav">
           <span className="prelogin-live-badge">
             <span className="prelogin-live-dot" />
-            Live
+            {t('preLogin.live')}
           </span>
-          <a href="/landing.html" className="prelogin-link">Full overview</a>
+          <a href="/landing.html" className="prelogin-link">{t('preLogin.fullOverview')}</a>
           <button onClick={() => navigate('/login')} className="prelogin-signin">
-            Sign in →
+            {t('preLogin.signIn')} →
           </button>
         </nav>
       </header>
@@ -115,18 +117,16 @@ export default function PreLogin() {
         <div className="prelogin-content">
           <motion.div {...FADE(0.15)} className="prelogin-eyebrow">
             <span className="prelogin-eyebrow-line" />
-            Instrument-grade psychometric assessment
+            {t('preLogin.eyebrow')}
           </motion.div>
 
           <motion.h1 {...FADE(0.3)} className="prelogin-h1">
-            There is a science<br />
-            to who <em>you become.</em>
+            {t('preLogin.h1Line1')}<br />
+            {t('preLogin.h1Line2Pre')} <em>{t('preLogin.h1Line2Em')}</em>
           </motion.h1>
 
           <motion.p {...FADE(0.5)} className="prelogin-body">
-            34 measured dimensions (D1–D5) under 2PL IRT &amp; GGUM, plus a derived
-            Domain 6 contextual-alignment layer. 214 calibrated items across 17
-            intelligence engines.
+            {t('preLogin.body')}
           </motion.p>
 
           {/* Tech pills */}
@@ -148,7 +148,7 @@ export default function PreLogin() {
                     textTransform: 'uppercase',
                     fontWeight: 500,
                   }}>
-                    Enter platform
+                    {t('preLogin.enterPlatform')}
                   </span>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M5 12h14M12 5l7 7-7 7"/>
@@ -157,18 +157,18 @@ export default function PreLogin() {
               </GlassButton>
             </div>
             <a href="/landing.html" className="prelogin-cta-ghost">
-              Explore the method
+              {t('preLogin.exploreMethod')}
             </a>
           </motion.div>
 
           {/* Stats */}
           <motion.div {...FADE(0.9)} className="prelogin-stats">
             {[
-              ['214', 'Items', 'calibrated'],
-              ['34', 'Dimensions', 'measured'],
-              ['17', 'Engines', 'running'],
-              ['5', 'Domains', 'covered'],
-            ].map(([num, label, sub], i) => (
+              ['214', t('preLogin.stats.items'), t('preLogin.stats.itemsSub')],
+              ['34', t('preLogin.stats.dimensions'), t('preLogin.stats.dimensionsSub')],
+              ['17', t('preLogin.stats.engines'), t('preLogin.stats.enginesSub')],
+              ['5', t('preLogin.stats.domains'), t('preLogin.stats.domainsSub')],
+            ].map(([num, label, sub]) => (
               <div key={label} className="prelogin-stat">
                 <div className="prelogin-stat-num">{num}</div>
                 <div className="prelogin-stat-label">{label}</div>
@@ -181,8 +181,8 @@ export default function PreLogin() {
 
       {/* Footer */}
       <footer className="prelogin-footer">
-        <span>2PL IRT · GGUM · HTMT · Fornell-Larcker · Section 3.3</span>
-        <span>© 2026 Nexus</span>
+        <span>{t('preLogin.footerLeft')}</span>
+        <span>{t('preLogin.footerRight')}</span>
       </footer>
 
       <style>{`

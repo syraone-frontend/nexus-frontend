@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
@@ -102,8 +103,7 @@ function StatMini({ label, value, suffix = '', gradient = 'from-cyan-400 to-emer
 }
 
 /* ── Helper: group sessions by day ── */
-function groupSessionsByDay(sessions) {
-  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function groupSessionsByDay(sessions, days) {
   const now = new Date();
   const result = [];
   for (let i = 6; i >= 0; i--) {
@@ -121,6 +121,7 @@ function groupSessionsByDay(sessions) {
 /* ── Main Component ── */
 /* ══════════════════════════════════════════ */
 export default function AnalyticsDashboard() {
+  const { t } = useTranslation('common');
   const [overview, setOverview] = useState(null);
   const [itemStats, setItemStats] = useState(null);
   const [dimensions, setDimensions] = useState(null);
@@ -132,21 +133,22 @@ export default function AnalyticsDashboard() {
 
   useEffect(() => {
     api.get('/analytics/overview').then(r => setOverview(r.data)).catch(err => {
-      setError(err.response?.data?.detail || err.message || 'Failed to load analytics');
+      setError(err.response?.data?.detail || err.message || t('analytics.errors.loadFailed'));
     });
+    /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, []);
 
   function loadItemStats() {
     if (itemStats) return;
     api.get('/analytics/items/stats').then(r => setItemStats(r.data)).catch(err => {
-      setError(err.response?.data?.detail || err.message || 'Failed to load item stats');
+      setError(err.response?.data?.detail || err.message || t('analytics.errors.loadItemStatsFailed'));
     });
   }
 
   function loadDimensions() {
     if (dimensions) return;
     api.get('/analytics/dimensions/distributions').then(r => setDimensions(r.data)).catch(err => {
-      setError(err.response?.data?.detail || err.message || 'Failed to load dimension data');
+      setError(err.response?.data?.detail || err.message || t('analytics.errors.loadDimensionsFailed'));
     });
   }
 
@@ -209,8 +211,17 @@ export default function AnalyticsDashboard() {
   })();
 
   /* Session trend from allSessions */
+  const dayLabels = [
+    t('analytics.days.sun'),
+    t('analytics.days.mon'),
+    t('analytics.days.tue'),
+    t('analytics.days.wed'),
+    t('analytics.days.thu'),
+    t('analytics.days.fri'),
+    t('analytics.days.sat'),
+  ];
   const sessionTrendData = allSessions && Array.isArray(allSessions) && allSessions.length > 0
-    ? groupSessionsByDay(allSessions)
+    ? groupSessionsByDay(allSessions, dayLabels)
     : null;
 
   /* Item method distribution from itemStats */
@@ -258,7 +269,7 @@ export default function AnalyticsDashboard() {
   return (
     <div className="space-y-6">
       {/* ── Hero Header with Ambient Glow ── */}
-      <PageHeader title="Analytics" subtitle="Platform-wide psychometric monitoring and intelligence." glowColor="cyan" />
+      <PageHeader title={t('analytics.title')} subtitle={t('analytics.subtitle')} glowColor="cyan" />
 
       {error && (
         <div className="rounded-xl bg-rose-400/10 border border-rose-400/20 p-3 text-sm text-rose-400">
@@ -268,29 +279,29 @@ export default function AnalyticsDashboard() {
 
       <Tabs defaultValue="overview" className="space-y-6">
         <TabsList className="bg-transparent border border-[var(--divider)] p-1 rounded-xl">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="items" onClick={loadItemStats}>Items</TabsTrigger>
-          <TabsTrigger value="dimensions" onClick={loadDimensions}>Dimensions</TabsTrigger>
-          <TabsTrigger value="sessions" onClick={loadSessions}>Sessions</TabsTrigger>
-          <TabsTrigger value="qc">QC</TabsTrigger>
+          <TabsTrigger value="overview">{t('analytics.tabs.overview')}</TabsTrigger>
+          <TabsTrigger value="items" onClick={loadItemStats}>{t('analytics.tabs.items')}</TabsTrigger>
+          <TabsTrigger value="dimensions" onClick={loadDimensions}>{t('analytics.tabs.dimensions')}</TabsTrigger>
+          <TabsTrigger value="sessions" onClick={loadSessions}>{t('analytics.tabs.sessions')}</TabsTrigger>
+          <TabsTrigger value="qc">{t('analytics.tabs.qc')}</TabsTrigger>
         </TabsList>
 
         {/* ═══════════════ OVERVIEW TAB ═══════════════ */}
         <TabsContent value="overview" className="space-y-6">
           {/* Stats row */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-            <StatMini label="Sessions" value={sessions?.total_sessions ?? 0} gradient="from-cyan-400 to-cyan-300" delay={100} accentColor={COLORS.cyan} />
-            <StatMini label="Items" value={itemStats ? itemStats.length : 0} gradient="from-emerald-400 to-emerald-300" delay={200} accentColor={COLORS.emerald} />
-            <StatMini label="QC Flags" value={qc?.total_flags ?? 0} gradient="from-amber-400 to-amber-300" delay={300} accentColor={COLORS.amber} />
-            <StatMini label="Completion" value={sessions ? ((sessions.avg_completion_ratio ?? 0) * 100).toFixed(1) : '0'} suffix="%" gradient="from-violet-400 to-violet-300" delay={400} accentColor={COLORS.violet} />
-            <StatMini label="Dimensions" value={dimensions ? dimensions.length : 18} gradient="from-sky-400 to-sky-300" delay={500} accentColor={COLORS.sky} />
+            <StatMini label={t('analytics.stats.sessions')} value={sessions?.total_sessions ?? 0} gradient="from-cyan-400 to-cyan-300" delay={100} accentColor={COLORS.cyan} />
+            <StatMini label={t('analytics.stats.items')} value={itemStats ? itemStats.length : 0} gradient="from-emerald-400 to-emerald-300" delay={200} accentColor={COLORS.emerald} />
+            <StatMini label={t('analytics.stats.qcFlags')} value={qc?.total_flags ?? 0} gradient="from-amber-400 to-amber-300" delay={300} accentColor={COLORS.amber} />
+            <StatMini label={t('analytics.stats.completion')} value={sessions ? ((sessions.avg_completion_ratio ?? 0) * 100).toFixed(1) : '0'} suffix="%" gradient="from-violet-400 to-violet-300" delay={400} accentColor={COLORS.violet} />
+            <StatMini label={t('analytics.stats.dimensions')} value={dimensions ? dimensions.length : 18} gradient="from-sky-400 to-sky-300" delay={500} accentColor={COLORS.sky} />
           </div>
 
           {/* Charts row */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {/* Session Trend */}
             <div className="glass-card chart-container p-6 lg:col-span-2 animate-fade-in hover-float" style={{ animationDelay: '600ms' }}>
-              <SectionHeader color="cyan-400">Session Trend</SectionHeader>
+              <SectionHeader color="cyan-400">{t('analytics.sections.sessionTrend')}</SectionHeader>
               {sessionTrendData ? (
                 <ResponsiveContainer width="100%" height={220}>
                   <AreaChart data={sessionTrendData}>
@@ -307,13 +318,13 @@ export default function AnalyticsDashboard() {
                   </AreaChart>
                 </ResponsiveContainer>
               ) : (
-                <p className="text-sm text-[var(--text-faint)] py-16 text-center">No session data available</p>
+                <p className="text-sm text-[var(--text-faint)] py-16 text-center">{t('analytics.empty.noSession')}</p>
               )}
             </div>
 
             {/* Confidence Donut */}
             <div className="glass-card chart-container p-6 animate-fade-in hover-float" style={{ animationDelay: '700ms' }}>
-              <SectionHeader color="emerald-400">Confidence Distribution</SectionHeader>
+              <SectionHeader color="emerald-400">{t('analytics.sections.confidenceDistribution')}</SectionHeader>
               {confidenceData ? (
                 <div className="flex flex-col items-center">
                   <div className="relative w-44 h-44">
@@ -334,7 +345,7 @@ export default function AnalyticsDashboard() {
                       <span className="text-2xl font-bold text-[var(--text-primary)] font-mono">
                         {confidenceData.find(d => d.name === 'HIGH')?.value || 0}%
                       </span>
-                      <span className="text-xs text-[var(--text-faint)] uppercase tracking-widest">High</span>
+                      <span className="text-xs text-[var(--text-faint)] uppercase tracking-widest">{t('analytics.labels.high')}</span>
                     </div>
                   </div>
                   <div className="flex gap-4 mt-4">
@@ -347,14 +358,14 @@ export default function AnalyticsDashboard() {
                   </div>
                 </div>
               ) : (
-                <p className="text-sm text-[var(--text-faint)] py-16 text-center">No confidence data available</p>
+                <p className="text-sm text-[var(--text-faint)] py-16 text-center">{t('analytics.empty.noConfidence')}</p>
               )}
             </div>
           </div>
 
           {/* Domain Health Radar */}
           <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '800ms' }}>
-            <SectionHeader color="violet-400">Domain Health Radar</SectionHeader>
+            <SectionHeader color="violet-400">{t('analytics.sections.domainHealthRadar')}</SectionHeader>
             {radarData ? (
               <div className="flex justify-center">
                 <ResponsiveContainer width="100%" height={320}>
@@ -368,7 +379,7 @@ export default function AnalyticsDashboard() {
                 </ResponsiveContainer>
               </div>
             ) : (
-              <p className="text-sm text-[var(--text-faint)] py-16 text-center">No dimension data available. Click the Dimensions tab to load data.</p>
+              <p className="text-sm text-[var(--text-faint)] py-16 text-center">{t('analytics.empty.noDimension')}</p>
             )}
           </div>
         </TabsContent>
@@ -378,7 +389,7 @@ export default function AnalyticsDashboard() {
           {/* Method & Bank State Pies */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="glass-card chart-container p-6 animate-fade-in hover-float" style={{ animationDelay: '100ms' }}>
-              <SectionHeader color="cyan-400">Method Distribution</SectionHeader>
+              <SectionHeader color="cyan-400">{t('analytics.sections.methodDistribution')}</SectionHeader>
               {methodDistData ? (
                 <div className="flex items-center gap-6">
                   <div className="w-44 h-44 flex-shrink-0">
@@ -402,12 +413,12 @@ export default function AnalyticsDashboard() {
                   </div>
                 </div>
               ) : (
-                <p className="text-sm text-[var(--text-faint)] py-16 text-center">No item data available</p>
+                <p className="text-sm text-[var(--text-faint)] py-16 text-center">{t('analytics.empty.noItem')}</p>
               )}
             </div>
 
             <div className="glass-card chart-container p-6 animate-fade-in hover-float" style={{ animationDelay: '200ms' }}>
-              <SectionHeader color="emerald-400">Bank State</SectionHeader>
+              <SectionHeader color="emerald-400">{t('analytics.sections.bankState')}</SectionHeader>
               {bankStateData ? (
                 <div className="flex items-center gap-6">
                   <div className="w-44 h-44 flex-shrink-0">
@@ -431,7 +442,7 @@ export default function AnalyticsDashboard() {
                   </div>
                 </div>
               ) : (
-                <p className="text-sm text-[var(--text-faint)] py-16 text-center">No item data available</p>
+                <p className="text-sm text-[var(--text-faint)] py-16 text-center">{t('analytics.empty.noItem')}</p>
               )}
             </div>
           </div>
@@ -439,10 +450,10 @@ export default function AnalyticsDashboard() {
           {/* Item Health Table */}
           <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '300ms' }}>
             <div className="flex items-center justify-between mb-4">
-              <SectionHeader color="amber-400">Item Health</SectionHeader>
+              <SectionHeader color="amber-400">{t('analytics.sections.itemHealth')}</SectionHeader>
               <input
                 type="text"
-                placeholder="Search items..."
+                placeholder={t('analytics.actions.searchItems')}
                 value={itemSearch}
                 onChange={e => setItemSearch(e.target.value)}
                 className="bg-transparent border border-[var(--divider)] rounded-lg px-3 py-1.5 text-sm text-[var(--text-secondary)] placeholder:text-[var(--text-mute2)] focus:outline-none focus:border-cyan-400/30 w-56"
@@ -450,23 +461,23 @@ export default function AnalyticsDashboard() {
             </div>
             {itemStats === null ? (
               <button onClick={loadItemStats} className="text-sm text-cyan-400/60 hover:text-cyan-400 transition-colors">
-                Click to load item stats...
+                {t('analytics.actions.loadItemStats')}
               </button>
             ) : filteredItems.length === 0 ? (
-              <p className="text-sm text-[var(--text-faint)]">No items found.</p>
+              <p className="text-sm text-[var(--text-faint)]">{t('analytics.empty.noItems')}</p>
             ) : (
               <div className="overflow-auto max-h-[500px] rounded-xl border border-[var(--divider)]">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-transparent border-b border-[var(--divider)]">
                       {[
-                        { key: 'item_code', label: 'Code' },
-                        { key: 'domain_id', label: 'Domain' },
-                        { key: 'dimension_id', label: 'Dimension' },
-                        { key: 'method_family', label: 'Method' },
-                        { key: 'response_count', label: 'Responses' },
-                        { key: 'mean_score', label: 'Mean' },
-                        { key: 'score_sd', label: 'SD' },
+                        { key: 'item_code', label: t('analytics.table.code') },
+                        { key: 'domain_id', label: t('analytics.table.domain') },
+                        { key: 'dimension_id', label: t('analytics.table.dimension') },
+                        { key: 'method_family', label: t('analytics.table.method') },
+                        { key: 'response_count', label: t('analytics.table.responses') },
+                        { key: 'mean_score', label: t('analytics.table.mean') },
+                        { key: 'score_sd', label: t('analytics.table.sd') },
                       ].map(col => (
                         <th
                           key={col.key}
@@ -476,7 +487,7 @@ export default function AnalyticsDashboard() {
                           {col.label} {itemSort.key === col.key ? (itemSort.dir === 'asc' ? '\u2191' : '\u2193') : ''}
                         </th>
                       ))}
-                      <th className="px-4 py-3 text-left text-xs text-[var(--text-faint)] uppercase tracking-wider">Status</th>
+                      <th className="px-4 py-3 text-left text-xs text-[var(--text-faint)] uppercase tracking-wider">{t('analytics.table.status')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -509,7 +520,7 @@ export default function AnalyticsDashboard() {
         <TabsContent value="dimensions" className="space-y-6">
           {/* Score Distribution Bar Chart */}
           <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '100ms' }}>
-            <SectionHeader color="violet-400">Score Distribution by Dimension</SectionHeader>
+            <SectionHeader color="violet-400">{t('analytics.sections.scoreDistribution')}</SectionHeader>
             {dimensionScoreData ? (
               <ResponsiveContainer width="100%" height={280}>
                 <BarChart data={dimensionScoreData} layout="vertical" margin={{ left: 20 }}>
@@ -522,32 +533,32 @@ export default function AnalyticsDashboard() {
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <p className="text-sm text-[var(--text-faint)] py-16 text-center">No dimension data available</p>
+              <p className="text-sm text-[var(--text-faint)] py-16 text-center">{t('analytics.empty.noDimensionData')}</p>
             )}
           </div>
 
           {/* Dimension Table */}
           <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '200ms' }}>
-            <SectionHeader color="cyan-400">Dimension Detail</SectionHeader>
+            <SectionHeader color="cyan-400">{t('analytics.sections.dimensionDetail')}</SectionHeader>
             {dimensions === null ? (
               <button onClick={loadDimensions} className="text-sm text-cyan-400/60 hover:text-cyan-400 transition-colors">
-                Click to load real dimension data...
+                {t('analytics.actions.loadDimensions')}
               </button>
             ) : dimensions.length === 0 ? (
-              <p className="text-sm text-[var(--text-faint)]">No dimension data available.</p>
+              <p className="text-sm text-[var(--text-faint)]">{t('analytics.empty.noDimensionDataDetail')}</p>
             ) : (
               <div className="overflow-auto rounded-xl border border-[var(--divider)]">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-transparent border-b border-[var(--divider)]">
-                      <th className="px-4 py-3 text-left text-xs text-[var(--text-faint)] uppercase tracking-wider">Dimension</th>
-                      <th className="px-4 py-3 text-left text-xs text-[var(--text-faint)] uppercase tracking-wider">Domain</th>
-                      <th className="px-4 py-3 text-right text-xs text-[var(--text-faint)] uppercase tracking-wider">N</th>
-                      <th className="px-4 py-3 text-right text-xs text-[var(--text-faint)] uppercase tracking-wider">Mean</th>
-                      <th className="px-4 py-3 text-right text-xs text-[var(--text-faint)] uppercase tracking-wider">SD</th>
-                      <th className="px-4 py-3 text-right text-xs text-[var(--text-faint)] uppercase tracking-wider">Min</th>
-                      <th className="px-4 py-3 text-right text-xs text-[var(--text-faint)] uppercase tracking-wider">Max</th>
-                      <th className="px-4 py-3 text-left text-xs text-[var(--text-faint)] uppercase tracking-wider w-32">Visual</th>
+                      <th className="px-4 py-3 text-left text-xs text-[var(--text-faint)] uppercase tracking-wider">{t('analytics.table.dimension')}</th>
+                      <th className="px-4 py-3 text-left text-xs text-[var(--text-faint)] uppercase tracking-wider">{t('analytics.table.domain')}</th>
+                      <th className="px-4 py-3 text-right text-xs text-[var(--text-faint)] uppercase tracking-wider">{t('analytics.table.n')}</th>
+                      <th className="px-4 py-3 text-right text-xs text-[var(--text-faint)] uppercase tracking-wider">{t('analytics.table.mean')}</th>
+                      <th className="px-4 py-3 text-right text-xs text-[var(--text-faint)] uppercase tracking-wider">{t('analytics.table.sd')}</th>
+                      <th className="px-4 py-3 text-right text-xs text-[var(--text-faint)] uppercase tracking-wider">{t('analytics.table.min')}</th>
+                      <th className="px-4 py-3 text-right text-xs text-[var(--text-faint)] uppercase tracking-wider">{t('analytics.table.max')}</th>
+                      <th className="px-4 py-3 text-left text-xs text-[var(--text-faint)] uppercase tracking-wider w-32">{t('analytics.table.visual')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -583,14 +594,14 @@ export default function AnalyticsDashboard() {
         {/* ═══════════════ SESSIONS TAB ═══════════════ */}
         <TabsContent value="sessions" className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <StatMini label="Total Sessions" value={sessions?.total_sessions ?? 0} gradient="from-cyan-400 to-cyan-300" delay={100} accentColor={COLORS.cyan} />
-            <StatMini label="Avg Completion" value={sessions ? ((sessions.avg_completion_ratio ?? 0) * 100).toFixed(1) : '0'} suffix="%" gradient="from-emerald-400 to-emerald-300" delay={200} accentColor={COLORS.emerald} />
-            <StatMini label="Use Cases" value={sessions ? Object.keys(sessions.by_use_case || {}).length : 0} gradient="from-violet-400 to-violet-300" delay={300} accentColor={COLORS.violet} />
+            <StatMini label={t('analytics.stats.totalSessions')} value={sessions?.total_sessions ?? 0} gradient="from-cyan-400 to-cyan-300" delay={100} accentColor={COLORS.cyan} />
+            <StatMini label={t('analytics.stats.avgCompletion')} value={sessions ? ((sessions.avg_completion_ratio ?? 0) * 100).toFixed(1) : '0'} suffix="%" gradient="from-emerald-400 to-emerald-300" delay={200} accentColor={COLORS.emerald} />
+            <StatMini label={t('analytics.stats.useCases')} value={sessions ? Object.keys(sessions.by_use_case || {}).length : 0} gradient="from-violet-400 to-violet-300" delay={300} accentColor={COLORS.violet} />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="glass-card p-6 animate-fade-in hover-float" style={{ animationDelay: '400ms' }}>
-              <SectionHeader color="cyan-400">By Status</SectionHeader>
+              <SectionHeader color="cyan-400">{t('analytics.sections.byStatus')}</SectionHeader>
               {sessions && Object.keys(sessions.by_status || {}).length > 0 ? (
                 <div className="space-y-3">
                   {Object.entries(sessions.by_status).map(([status, count]) => {
@@ -611,12 +622,12 @@ export default function AnalyticsDashboard() {
                   })}
                 </div>
               ) : (
-                <p className="text-sm text-[var(--text-faint)]">No sessions yet.</p>
+                <p className="text-sm text-[var(--text-faint)]">{t('analytics.empty.noSessions')}</p>
               )}
             </div>
 
             <div className="glass-card p-6 animate-fade-in hover-float" style={{ animationDelay: '500ms' }}>
-              <SectionHeader color="violet-400">By Use Case</SectionHeader>
+              <SectionHeader color="violet-400">{t('analytics.sections.byUseCase')}</SectionHeader>
               {sessions && Object.keys(sessions.by_use_case || {}).length > 0 ? (
                 <div className="space-y-3">
                   {Object.entries(sessions.by_use_case).map(([uc, count]) => {
@@ -637,14 +648,14 @@ export default function AnalyticsDashboard() {
                   })}
                 </div>
               ) : (
-                <p className="text-sm text-[var(--text-faint)]">No sessions yet.</p>
+                <p className="text-sm text-[var(--text-faint)]">{t('analytics.empty.noSessions')}</p>
               )}
             </div>
           </div>
 
           {/* Session Trend Chart */}
           <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '600ms' }}>
-            <SectionHeader color="emerald-400">Session Trend (7-Day)</SectionHeader>
+            <SectionHeader color="emerald-400">{t('analytics.sections.sessionTrend7Day')}</SectionHeader>
             {sessionTrendData ? (
               <ResponsiveContainer width="100%" height={200}>
                 <AreaChart data={sessionTrendData}>
@@ -661,19 +672,19 @@ export default function AnalyticsDashboard() {
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
-              <p className="text-sm text-[var(--text-faint)] py-8 text-center">No session data available. Session data loads when this tab is opened.</p>
+              <p className="text-sm text-[var(--text-faint)] py-8 text-center">{t('analytics.empty.noSessionTrend')}</p>
             )}
           </div>
         </TabsContent>
 
         {/* ═══════════════ QC TAB ═══════════════ */}
         <TabsContent value="qc" className="space-y-6">
-          <StatMini label="Total QC Flags" value={qc?.total_flags ?? 0} gradient="from-rose-400 to-amber-400" delay={100} accentColor={COLORS.rose} />
+          <StatMini label={t('analytics.stats.totalQcFlags')} value={qc?.total_flags ?? 0} gradient="from-rose-400 to-amber-400" delay={100} accentColor={COLORS.rose} />
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* By Type */}
             <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '200ms' }}>
-              <SectionHeader color="amber-400">Flag Type Distribution</SectionHeader>
+              <SectionHeader color="amber-400">{t('analytics.sections.flagTypeDistribution')}</SectionHeader>
               {qc && Object.keys(qc.by_type || {}).length > 0 ? (
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={Object.entries(qc.by_type).map(([type, count]) => ({ type, count }))} layout="vertical" margin={{ left: 10 }}>
@@ -684,13 +695,13 @@ export default function AnalyticsDashboard() {
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <p className="text-sm text-[var(--text-faint)] py-16 text-center">No QC flags recorded</p>
+                <p className="text-sm text-[var(--text-faint)] py-16 text-center">{t('analytics.empty.noQcFlags')}</p>
               )}
             </div>
 
             {/* By Severity */}
             <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '300ms' }}>
-              <SectionHeader color="rose-400">Severity Distribution</SectionHeader>
+              <SectionHeader color="rose-400">{t('analytics.sections.severityDistribution')}</SectionHeader>
               {qc && Object.keys(qc.by_severity || {}).length > 0 ? (
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={Object.entries(qc.by_severity).map(([severity, count]) => ({ severity, count }))} layout="vertical" margin={{ left: 10 }}>
@@ -701,14 +712,14 @@ export default function AnalyticsDashboard() {
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <p className="text-sm text-[var(--text-faint)] py-16 text-center">No QC flags recorded</p>
+                <p className="text-sm text-[var(--text-faint)] py-16 text-center">{t('analytics.empty.noQcFlags')}</p>
               )}
             </div>
           </div>
 
           {/* QC Health Score */}
           <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '400ms' }}>
-            <SectionHeader color="emerald-400">QC Health Score</SectionHeader>
+            <SectionHeader color="emerald-400">{t('analytics.sections.qcHealthScore')}</SectionHeader>
             <div className="flex items-center gap-6">
               <span className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 font-mono">
                 <AnimatedCounter target={qcHealthScore} />
@@ -731,7 +742,7 @@ export default function AnalyticsDashboard() {
                 </div>
               </div>
               <Badge className={`text-xs ${qcHealthScore >= 80 ? 'bg-emerald-400/10 text-emerald-400 border-emerald-400/20' : qcHealthScore >= 50 ? 'bg-amber-400/10 text-amber-400 border-amber-400/20' : 'bg-rose-400/10 text-rose-400 border-rose-400/20'}`}>
-                {qcHealthScore >= 80 ? 'GOOD' : qcHealthScore >= 50 ? 'MODERATE' : 'POOR'}
+                {qcHealthScore >= 80 ? t('analytics.qcHealth.good') : qcHealthScore >= 50 ? t('analytics.qcHealth.moderate') : t('analytics.qcHealth.poor')}
               </Badge>
             </div>
           </div>

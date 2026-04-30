@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import { getSessionForm } from '@/api/sessionForms';
 import { Button } from '@/components/ui/button';
@@ -32,6 +33,7 @@ function formatDate(iso) {
 }
 
 export default function Sessions() {
+  const { t } = useTranslation('admin');
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const sessionFormId = searchParams.get('session_form_id');
@@ -81,7 +83,7 @@ export default function Sessions() {
     const extras = assignEmail.split(/[,\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
     const targets = Array.from(new Set([...selectedEmails, ...extras]));
     if (targets.length === 0) {
-      setAssignError('Select at least one user or enter an email');
+      setAssignError(t('sessions.selectAtLeastOne'));
       return;
     }
     setAssigning(true);
@@ -207,7 +209,8 @@ export default function Sessions() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <PageHeader title="Assessment Sessions" subtitle={`All sessions across the platform (${sessions.length} total)`} glowColor="violet" />
+        {/* TODO(i18n): Deeper Sessions controls (assign panel, columns, action buttons) still hardcoded — chrome translated. */}
+        <PageHeader title={t('sessions.title')} subtitle={t('sessions.subtitle', { count: sessions.length })} glowColor="violet" />
         <Button
           variant="outline"
           size="sm"
@@ -265,7 +268,7 @@ export default function Sessions() {
                 type="text"
                 value={userSearch}
                 onChange={(e) => setUserSearch(e.target.value)}
-                placeholder="Search by name or email…"
+                placeholder={t('sessions.searchPlaceholder')}
                 className="w-full px-3 py-2 mb-2 rounded bg-[var(--surface-raised)] border border-[var(--divider-strong)] text-sm text-[var(--text-secondary)] outline-none focus:border-cyan-400/50"
               />
               {userList === null ? null : userList.length === 0 ? (
@@ -306,7 +309,7 @@ export default function Sessions() {
                   type="text"
                   value={assignEmail}
                   onChange={(e) => setAssignEmail(e.target.value)}
-                  placeholder="alice@co.com, bob@co.com"
+                  placeholder={t('sessions.assignEmailPlaceholder')}
                   className="w-full px-3 py-2 rounded bg-[var(--surface-raised)] border border-[var(--divider-strong)] text-sm text-[var(--text-secondary)] outline-none focus:border-cyan-400/50"
                 />
               </div>
@@ -397,13 +400,13 @@ export default function Sessions() {
             {loading && sessions.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7}>
-                  <LoadingSpinner text="Loading sessions..." />
+                  <LoadingSpinner text={t('sessions.loading')} />
                 </TableCell>
               </TableRow>
             ) : sessions.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7}>
-                  <EmptyState icon="\u25CE" title="No sessions yet" description="Sessions appear here when candidates begin assessments." />
+                  <EmptyState icon="\u25CE" title={t('sessions.emptyTitle')} description={t('sessions.emptyDescription')} />
                 </TableCell>
               </TableRow>
             ) : (

@@ -4,6 +4,7 @@
 // Recipients hit /shared/{token} to read the resolved session report.
 import { useEffect, useMemo, useState, lazy, Suspense } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
@@ -20,6 +21,8 @@ function urlFor(token) {
 }
 
 export default function ShareReport() {
+  const { t } = useTranslation('reports');
+  // TODO(i18n): Form fields, expiry options, audience selector, share-link UI remain in English.
   const { sessionId } = useParams();
   const [reports, setReports] = useState(null);
   const [picked, setPicked] = useState(sessionId || '');
@@ -90,7 +93,7 @@ export default function ShareReport() {
   if (!sessionId && !picked) {
     return (
       <div className="space-y-8 max-w-4xl">
-        <PageHeader title="Share Report" subtitle="Pick a report to generate a share link." glowColor="amber" />
+        <PageHeader title={t('share.pickerTitle')} subtitle={t('share.pickerSubtitle')} glowColor="amber" />
         {reports === null && <p className="text-sm text-[var(--text-faint)]">Loading…</p>}
         {reports && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -114,7 +117,7 @@ export default function ShareReport() {
 
   return (
     <div className="space-y-8 max-w-3xl">
-      <PageHeader title="Share Report" subtitle="Generate a read-only share link with optional expiry. The recipient does not need to log in." glowColor="amber" />
+      <PageHeader title={t('share.title')} subtitle={t('share.subtitle')} glowColor="amber" />
 
       <div className="bg-emerald-400/[0.05] border border-emerald-400/20 rounded-lg p-4 text-xs text-[var(--text-secondary)]">
         <strong className="text-emerald-400">Server-issued tokens.</strong> Each link is stored server-side, revocable instantly, and access is logged. Anyone with the link reads the report; binding to a specific recipient email is advisory — the API does not enforce sender/recipient identity.

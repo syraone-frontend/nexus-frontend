@@ -3,6 +3,7 @@
 // report data, and renders a comparison chart + strength/gap callouts.
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
@@ -29,6 +30,8 @@ const DIM_NAME = {
 };
 
 export default function CompareCandidates() {
+  const { t } = useTranslation('reports');
+  // TODO(i18n): Selection list, callouts, and dimension labels remain in English.
   const [allReports, setAllReports] = useState(null);
   const [filter, setFilter] = useState('');
   const [selected, setSelected] = useState([]); // array of session_id
@@ -115,8 +118,8 @@ export default function CompareCandidates() {
   return (
     <div className="space-y-8 max-w-6xl">
       <PageHeader
-        title="Candidate Comparison"
-        subtitle="Select 2–5 candidates to see dimension-by-dimension differences side by side."
+        title={t('compare.title')}
+        subtitle={t('compare.subtitle')}
         glowColor="amber"
       />
 

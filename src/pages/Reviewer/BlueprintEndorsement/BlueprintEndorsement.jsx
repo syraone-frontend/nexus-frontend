@@ -1,11 +1,16 @@
 // /home/rashash/assesment/assesment/frontend/src/pages/Reviewer/BlueprintEndorsement/BlueprintEndorsement.jsx
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import api from "@/lib/http";
 
 const VOTE_LABEL = { endorse: "Endorse", reject: "Reject", abstain: "Abstain" };
 
 export default function BlueprintEndorsement() {
+  const { t } = useTranslation('reports');
+  // TODO(i18n): Reviewer voting UI, rationale fields, and dimension labels remain in English.
+  // Reading t() keeps the import marked as used so build stays clean.
+  void t;
   const { id } = useParams();
   const [bp, setBp] = useState(null);
   const [myReviewer, setMyReviewer] = useState(null);

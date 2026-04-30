@@ -420,6 +420,7 @@ function DrilldownPanel({ dim, outputState }) {
 // Main page
 // ─────────────────────────────────────────────────────────────────────────────
 export default function ControlGrid() {
+  // TODO(i18n): Specialized internal admin tool — strings deferred for later i18n pass.
   const [sessions, setSessions] = useState(null);          // null = loading
   const [sessionsError, setSessionsError] = useState('');
   const [selectedSessionId, setSelectedSessionId] = useState('');

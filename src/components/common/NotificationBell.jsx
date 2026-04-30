@@ -2,6 +2,7 @@
 // opens a compact dropdown with the latest 5 events on click.
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 
 const KIND_ICON = {
@@ -14,16 +15,17 @@ const KIND_ICON = {
   audit_recovered: '↺',
 };
 
-function timeAgo(ts) {
+function timeAgo(ts, t) {
   if (!ts) return '';
   const s = Math.floor((Date.now() - new Date(ts).getTime()) / 1000);
-  if (s < 60) return `${s}s`;
-  if (s < 3600) return `${Math.floor(s / 60)}m`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h`;
-  return `${Math.floor(s / 86400)}d`;
+  if (s < 60) return t('timeAgo.secondsShort', { count: s });
+  if (s < 3600) return t('timeAgo.minutesShort', { count: Math.floor(s / 60) });
+  if (s < 86400) return t('timeAgo.hoursShort', { count: Math.floor(s / 3600) });
+  return t('timeAgo.daysShort', { count: Math.floor(s / 86400) });
 }
 
 export default function NotificationBell() {
+  const { t } = useTranslation('common');
   const [unread, setUnread] = useState(0);
   const [events, setEvents] = useState([]);
   const [open, setOpen] = useState(false);
@@ -70,7 +72,7 @@ export default function NotificationBell() {
       <button
         type="button"
         onClick={toggle}
-        aria-label={`Notifications${unread > 0 ? ` (${unread} unread)` : ''}`}
+        aria-label={unread > 0 ? t('notificationBell.ariaLabelWithUnread', { count: unread }) : t('notificationBell.ariaLabel')}
         aria-expanded={open}
         style={{
           position: 'relative',
@@ -131,14 +133,14 @@ export default function NotificationBell() {
             fontFamily: 'var(--font-mono, monospace)',
             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
           }}>
-            <span>Recent activity</span>
-            {unread > 0 && <span style={{ color: 'var(--nr-primary)' }}>{unread} unread</span>}
+            <span>{t('notificationBell.recentActivity')}</span>
+            {unread > 0 && <span style={{ color: 'var(--nr-primary)' }}>{t('notificationBell.unreadCount', { count: unread })}</span>}
           </div>
 
           <div style={{ maxHeight: 360, overflowY: 'auto' }}>
             {events.length === 0 && (
               <div style={{ padding: 24, textAlign: 'center', fontSize: 12, color: 'var(--nr-fg-muted)' }}>
-                No recent notifications.
+                {t('notificationBell.noRecent')}
               </div>
             )}
             {events.map(n => {
@@ -202,7 +204,7 @@ export default function NotificationBell() {
                       fontFamily: 'var(--font-mono, monospace)',
                       flexShrink: 0, marginTop: 1,
                     }}>
-                      {timeAgo(n.created_at)}
+                      {timeAgo(n.created_at, t)}
                     </span>
                   </div>
                 </Link>
@@ -226,7 +228,7 @@ export default function NotificationBell() {
               textDecoration: 'none',
             }}
           >
-            View all →
+            {t('notificationBell.viewAll')} →
           </Link>
         </div>
       )}

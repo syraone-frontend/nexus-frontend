@@ -1,18 +1,20 @@
+import { useTranslation } from "react-i18next";
 import "./ManualOverrideBanner.css";
 
-const ENGINE_LABELS = {
-  context: "Context form",
-  domain6: "Domain 6 compute",
-  rolefit: "Role-Fit compute",
+const ENGINE_KEY_MAP = {
+  context: "manualOverride.engines.context",
+  domain6: "manualOverride.engines.domain6",
+  rolefit: "manualOverride.engines.rolefit",
 };
 
 export function ManualOverrideBanner({ engine }) {
-  const label = ENGINE_LABELS[engine] || "This page";
+  const { t } = useTranslation("common");
+  const labelKey = ENGINE_KEY_MAP[engine];
+  const label = labelKey ? t(labelKey) : t("manualOverride.thisPage");
   return (
     <div className="mo-banner" role="status">
-      <strong>{label} is a manual override.</strong>{" "}
-      The system runs Domain 6 and Role-Fit automatically on every assessment submission.
-      Use this page only for ad-hoc recalculation or debugging.
+      <strong>{t("manualOverride.engineLabel", { label })}</strong>{" "}
+      {t("manualOverride.body")}
     </div>
   );
 }

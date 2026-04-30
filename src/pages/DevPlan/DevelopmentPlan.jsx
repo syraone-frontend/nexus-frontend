@@ -4,6 +4,7 @@
 // Falls through to session-local edits if no user is authenticated.
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
@@ -64,6 +65,8 @@ const ACTIONS = {
 };
 
 export default function DevelopmentPlan() {
+  const { t } = useTranslation('reports');
+  // TODO(i18n): Dimension labels, intervention catalog, and inline plan controls remain in English.
   const { sessionId } = useParams();
   const [report, setReport] = useState(null);
   const [reports, setReports] = useState(null);
@@ -170,7 +173,7 @@ export default function DevelopmentPlan() {
   if (!sessionId) {
     return (
       <div className="space-y-8 max-w-4xl">
-        <PageHeader title="Development Plan" subtitle="Pick a candidate to build a growth plan from their lowest-scoring dimensions." glowColor="amber" />
+        <PageHeader title={t('devPlan.pickerTitle')} subtitle={t('devPlan.pickerSubtitle')} glowColor="amber" />
         {reports === null && <p className="text-sm text-[var(--text-faint)]">Loading…</p>}
         {reports && reports.length === 0 && <p className="text-sm text-[var(--text-faint)]">No reports yet.</p>}
         {reports && (
@@ -191,7 +194,7 @@ export default function DevelopmentPlan() {
 
   return (
     <div className="space-y-8 max-w-4xl">
-      <PageHeader title={`Development Plan — ${subject}`} subtitle="Pick interventions per focus area. Plan saves locally; export when ready to share." glowColor="amber" />
+      <PageHeader title={t('devPlan.titleFor', { subject })} subtitle={t('devPlan.subtitle')} glowColor="amber" />
 
       <div className="flex items-center gap-4">
         <Button onClick={exportPlan} variant="outline" size="sm">↓ Export as .txt</Button>

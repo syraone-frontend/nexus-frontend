@@ -4,31 +4,31 @@
 // endpoint returns empty (fresh install / no producers running yet).
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
 const KIND_META = {
-  session_completed: { icon: '✓', color: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/30', label: 'Session Completed' },
-  blueprint_approved: { icon: '✓', color: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/30', label: 'Blueprint Approved' },
-  qc_flag: { icon: '!', color: 'text-amber-400 bg-amber-400/10 border-amber-400/30', label: 'QC Flag' },
-  gate_blocked: { icon: '⨯', color: 'text-rose-400 bg-rose-400/10 border-rose-400/30', label: 'Gate Blocked' },
-  reviewer_assigned: { icon: '◆', color: 'text-sky-400 bg-sky-400/10 border-sky-400/30', label: 'Reviewer Assigned' },
-  scoring_finished: { icon: '✓', color: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/30', label: 'Scoring Finished' },
-  audit_recovered: { icon: '↺', color: 'text-cyan-400 bg-cyan-400/10 border-cyan-400/30', label: 'Audit Recovered' },
-  default: { icon: '◇', color: 'text-[var(--text-faint)] bg-white/5 border-white/10', label: 'Event' },
+  session_completed: { icon: '✓', color: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/30' },
+  blueprint_approved: { icon: '✓', color: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/30' },
+  qc_flag: { icon: '!', color: 'text-amber-400 bg-amber-400/10 border-amber-400/30' },
+  gate_blocked: { icon: '⨯', color: 'text-rose-400 bg-rose-400/10 border-rose-400/30' },
+  reviewer_assigned: { icon: '◆', color: 'text-sky-400 bg-sky-400/10 border-sky-400/30' },
+  scoring_finished: { icon: '✓', color: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/30' },
+  audit_recovered: { icon: '↺', color: 'text-cyan-400 bg-cyan-400/10 border-cyan-400/30' },
+  default: { icon: '◇', color: 'text-[var(--text-faint)] bg-white/5 border-white/10' },
 };
 
-function timeAgo(ts) {
+function timeAgo(ts, t) {
   if (!ts) return '';
-  const t = typeof ts === 'string' ? new Date(ts).getTime() : ts;
-  const s = Math.floor((Date.now() - t) / 1000);
-  if (s < 60) return `${s}s ago`;
-  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-  return `${Math.floor(s / 86400)}d ago`;
+  const d = typeof ts === 'string' ? new Date(ts).getTime() : ts;
+  const s = Math.floor((Date.now() - d) / 1000);
+  if (s < 60) return t('timeAgo.secondsAgo', { count: s });
+  if (s < 3600) return t('timeAgo.minutesAgo', { count: Math.floor(s / 60) });
+  if (s < 86400) return t('timeAgo.hoursAgo', { count: Math.floor(s / 3600) });
+  return t('timeAgo.daysAgo', { count: Math.floor(s / 86400) });
 }
 
 const MOCK_EVENTS = [
@@ -42,11 +42,16 @@ const MOCK_EVENTS = [
 ];
 
 export default function NotificationsCenter() {
+  const { t } = useTranslation('common');
   const [events, setEvents] = useState(null);
   const [usingMock, setUsingMock] = useState(false);
   const [error, setError] = useState('');
   const [filter, setFilter] = useState('all');
   const [unreadOnly, setUnreadOnly] = useState(false);
+
+  function kindLabel(kind) {
+    return t(`notifications.kinds.${kind}`, { defaultValue: t('notifications.kinds.default') });
+  }
 
   async function refresh() {
     try {
@@ -70,11 +75,11 @@ export default function NotificationsCenter() {
     } catch (e) {
       setEvents(MOCK_EVENTS);
       setUsingMock(true);
-      setError(e.response?.status >= 500 ? 'Server error loading notifications — showing samples' : '');
+      setError(e.response?.status >= 500 ? t('notifications.loadError') : '');
     }
   }
 
-  useEffect(() => { refresh(); }, []);
+  useEffect(() => { refresh(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
 
   const visible = useMemo(() => {
     if (!events) return null;
@@ -86,7 +91,6 @@ export default function NotificationsCenter() {
 
   async function markRead(id) {
     if (usingMock) {
-      // Mock events have no server-side counterpart; store read-state in local ONLY.
       setEvents(events.map(e => e.id === id ? { ...e, read_at: new Date().toISOString() } : e));
       return;
     }
@@ -131,35 +135,35 @@ export default function NotificationsCenter() {
   return (
     <div className="space-y-6 max-w-4xl">
       <PageHeader
-        title="Notifications"
-        subtitle={`${unreadCount} unread · ${events?.length || 0} total events on this stream.`}
+        title={t('notifications.title')}
+        subtitle={t('notifications.subtitleSummary', { unread: unreadCount, total: events?.length || 0 })}
         glowColor="amber"
       />
 
       {usingMock && (
         <div className="bg-amber-400/[0.05] border border-amber-400/20 rounded-lg p-3 text-xs text-[var(--text-secondary)]">
-          <strong className="text-amber-400">Sample events shown.</strong> No platform notifications have been recorded yet. Real events appear here as the scoring pipeline, gate evaluator, and QC producers fire.
+          <strong className="text-amber-400">{t('notifications.sampleBannerTitle')}</strong> {t('notifications.sampleBannerBody')}
         </div>
       )}
 
       <div className="flex items-center gap-3 flex-wrap">
-        <Button variant="outline" size="sm" onClick={markAllRead} disabled={unreadCount === 0}>Mark all read</Button>
-        <Button variant="outline" size="sm" onClick={refresh}>Refresh</Button>
+        <Button variant="outline" size="sm" onClick={markAllRead} disabled={unreadCount === 0}>{t('notifications.markAllRead')}</Button>
+        <Button variant="outline" size="sm" onClick={refresh}>{t('notifications.refresh')}</Button>
         <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)] ml-auto">
           <input type="checkbox" checked={unreadOnly} onChange={(e) => setUnreadOnly(e.target.checked)} className="accent-amber-400" />
-          Unread only
+          {t('notifications.unreadOnly')}
         </label>
       </div>
 
       <div className="flex items-center gap-2 flex-wrap">
         <button onClick={() => setFilter('all')} className={`text-[10px] px-3 py-1.5 rounded-full border tracking-[0.14em] uppercase font-mono ${filter === 'all' ? 'bg-amber-400/15 border-amber-400/40 text-amber-400' : 'border-white/10 text-[var(--text-faint)] hover:text-[var(--text-secondary)]'}`}>
-          All ({events?.length || 0})
+          {t('notifications.filterAll')} ({events?.length || 0})
         </button>
         {Object.entries(kindCounts).map(([kind, n]) => {
           const meta = KIND_META[kind] || KIND_META.default;
           return (
             <button key={kind} onClick={() => setFilter(kind)} className={`text-[10px] px-3 py-1.5 rounded-full border tracking-[0.14em] uppercase font-mono ${filter === kind ? meta.color : 'border-white/10 text-[var(--text-faint)] hover:text-[var(--text-secondary)]'}`}>
-              {meta.label} ({n})
+              {kindLabel(kind)} ({n})
             </button>
           );
         })}
@@ -167,9 +171,9 @@ export default function NotificationsCenter() {
 
       {error && <p className="text-xs text-rose-400">{error}</p>}
 
-      {visible === null && <p className="text-sm text-[var(--text-faint)]">Loading…</p>}
+      {visible === null && <p className="text-sm text-[var(--text-faint)]">{t('notifications.loading')}</p>}
       {visible && visible.length === 0 && (
-        <Card className="bg-transparent border-white/[0.08]"><CardContent className="p-12 text-center text-sm text-[var(--text-faint)]">No matching events.</CardContent></Card>
+        <Card className="bg-transparent border-white/[0.08]"><CardContent className="p-12 text-center text-sm text-[var(--text-faint)]">{t('notifications.noMatching')}</CardContent></Card>
       )}
 
       <div className="space-y-2">
@@ -189,7 +193,7 @@ export default function NotificationsCenter() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-baseline gap-3">
                     <p className="text-sm font-medium text-[var(--text-primary)] flex-1">{e.title}</p>
-                    <span className="text-[10px] text-[var(--text-faint)] font-mono shrink-0">{timeAgo(e.ts)}</span>
+                    <span className="text-[10px] text-[var(--text-faint)] font-mono shrink-0">{timeAgo(e.ts, t)}</span>
                   </div>
                   {e.detail && <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">{e.detail}</p>}
                   <div className="flex items-center gap-3 mt-2">
@@ -199,18 +203,18 @@ export default function NotificationsCenter() {
                         onClick={(ev) => ev.stopPropagation()}
                         className="text-[10px] text-amber-400 hover:text-amber-300 tracking-widest uppercase font-mono"
                       >
-                        Open report →
+                        {t('notifications.openReport')} →
                       </Link>
                     )}
                     <button
                       onClick={(ev) => { ev.stopPropagation(); dismiss(e.id); }}
                       className="text-[10px] text-[var(--text-faint)] hover:text-rose-400 tracking-widest uppercase font-mono ml-auto"
                     >
-                      Dismiss
+                      {t('notifications.dismiss')}
                     </button>
                   </div>
                 </div>
-                {!isRead && <span className="w-2 h-2 rounded-full bg-amber-400 mt-2 shrink-0" aria-label="unread" />}
+                {!isRead && <span className="w-2 h-2 rounded-full bg-amber-400 mt-2 shrink-0" aria-label={t('notifications.unread')} />}
               </CardContent>
             </Card>
           );

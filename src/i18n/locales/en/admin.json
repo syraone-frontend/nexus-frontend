@@ -359,5 +359,36 @@
         }
       }
     }
+  },
+  "sessions": {
+    "title": "Assessment Sessions",
+    "subtitle": "All sessions across the platform ({{count}} total)",
+    "searchPlaceholder": "Search by name or email…",
+    "loading": "Loading sessions...",
+    "emptyTitle": "No sessions yet",
+    "emptyDescription": "Sessions appear here when candidates begin assessments.",
+    "assignEmailPlaceholder": "alice@co.com, bob@co.com",
+    "selectAtLeastOne": "Select at least one user or enter an email"
+  },
+  "assessmentManagement": {
+    "title": "Assessment Management",
+    "subtitle": "Configure, monitor, and govern role-fit blueprints and pipelines."
+  },
+  "itemBankUpload": {
+    "title": "Item Bank Upload",
+    "subtitle": "Bulk-upload calibrated assessment items from a CSV bundle."
+  },
+  "itemExplorer": {
+    "title": "Item Explorer",
+    "subtitle": "Browse, search, and inspect individual assessment items."
+  },
+  "blueprintList": {
+    "title": "Blueprints",
+    "subtitle": "Role specifications scored candidates are evaluated against.",
+    "newBlueprint": "New Blueprint"
+  },
+  "blueprintHistory": {
+    "title": "Blueprint History",
+    "subtitle": "Version trail and revision history for this blueprint."
   }
 }

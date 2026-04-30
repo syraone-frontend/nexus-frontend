@@ -1,5 +1,12 @@
 import { render, screen } from "@testing-library/react";
+import { beforeEach } from "vitest";
+
+import i18n from "@/i18n";
 import { PipelineStatus } from "../PipelineStatus";
+
+beforeEach(() => {
+  i18n.changeLanguage("en");
+});
 
 const complete = {
   status: "complete",

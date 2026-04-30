@@ -1,5 +1,12 @@
 import { render, screen } from "@testing-library/react";
+import { beforeEach } from "vitest";
+
+import i18n from "@/i18n";
 import { ValidityTierPill } from "../ValidityTierPill";
+
+beforeEach(() => {
+  i18n.changeLanguage("en");
+});
 
 test("selection_ready renders its label", () => {
   render(<ValidityTierPill tier="selection_ready" />);

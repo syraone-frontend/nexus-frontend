@@ -1,10 +1,13 @@
 import { Component } from 'react';
+import { withTranslation } from 'react-i18next';
 
 /**
  * Catches render-time errors in the subtree and shows a styled fallback.
  * Class component is required — hooks cannot implement error boundaries.
+ * `withTranslation` HOC provides a `t` prop so we can translate the fallback
+ * UI even though we can't use the `useTranslation` hook here.
  */
-export default class ErrorBoundary extends Component {
+class ErrorBoundary extends Component {
   constructor(props) {
     super(props);
     this.state = { error: null };
@@ -32,7 +35,8 @@ export default class ErrorBoundary extends Component {
   render() {
     if (!this.state.error) return this.props.children;
 
-    const message = this.state.error?.message || 'An unexpected error occurred.';
+    const { t } = this.props;
+    const message = this.state.error?.message || t('errorBoundary.fallbackMessage');
 
     return (
       <div
@@ -52,7 +56,7 @@ export default class ErrorBoundary extends Component {
             </svg>
           </div>
           <h1 className="text-sm font-semibold tracking-wide text-[var(--text-secondary)] mb-2">
-            Something went wrong
+            {t('errorBoundary.heading')}
           </h1>
           <p className="text-xs text-[var(--text-faint)] mb-6 break-words">{message}</p>
           <div className="flex items-center justify-center gap-2">
@@ -61,7 +65,7 @@ export default class ErrorBoundary extends Component {
               onClick={this.handleReset}
               className="px-3 py-1.5 rounded-md text-[11px] font-medium text-[var(--text-secondary)] border border-[var(--divider)] hover:bg-transparent transition-colors"
             >
-              Try again
+              {t('errorBoundary.tryAgain')}
             </button>
             <button
               type="button"
@@ -69,7 +73,7 @@ export default class ErrorBoundary extends Component {
               className="px-3 py-1.5 rounded-md text-[11px] font-semibold text-black transition-colors"
               style={{ backgroundColor: '#2DB4A5' }}
             >
-              Reload page
+              {t('errorBoundary.reloadPage')}
             </button>
           </div>
         </div>
@@ -77,3 +81,5 @@ export default class ErrorBoundary extends Component {
     );
   }
 }
+
+export default withTranslation('common')(ErrorBoundary);

@@ -1,5 +1,12 @@
 import { render, screen } from "@testing-library/react";
+import { beforeEach } from "vitest";
+
+import i18n from "@/i18n";
 import { ManualOverrideBanner } from "../ManualOverrideBanner";
+
+beforeEach(() => {
+  i18n.changeLanguage("en");
+});
 
 test("renders engine-specific label", () => {
   render(<ManualOverrideBanner engine="domain6" />);

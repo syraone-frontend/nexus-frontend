@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import useToastStore from '@/store/toastStore';
 
 const TYPE_STYLES = {
@@ -8,6 +9,7 @@ const TYPE_STYLES = {
 };
 
 export default function Toaster() {
+  const { t } = useTranslation('common');
   const toasts = useToastStore((s) => s.toasts);
   const dismiss = useToastStore((s) => s.dismiss);
 
@@ -36,7 +38,7 @@ export default function Toaster() {
             </div>
             <button
               onClick={() => dismiss(t.id)}
-              aria-label="Dismiss"
+              aria-label={t('toaster.dismiss')}
               className="shrink-0 text-[var(--text-faint)] hover:text-[var(--text-primary)] text-lg leading-none transition-colors"
             >
               ×

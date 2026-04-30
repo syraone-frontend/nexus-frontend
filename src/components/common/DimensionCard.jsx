@@ -4,6 +4,7 @@
  * Dark mode optimized.
  */
 
+import { useTranslation } from 'react-i18next';
 import { ConfidenceBadge, OutputStateBadge } from '@/components/common/GovernanceChips';
 import OmissionChip from '@/components/common/OmissionChip';
 
@@ -51,6 +52,7 @@ function cardClass(outputState, caution) {
 }
 
 export default function DimensionCard({ dimension, showRawScore = false }) {
+  const { t } = useTranslation('common');
   const {
     dimension_id,
     name,
@@ -87,7 +89,7 @@ export default function DimensionCard({ dimension, showRawScore = false }) {
   return (
     <article
       className={cardClass(effectiveState, caution)}
-      aria-label={`Dimension: ${name}`}
+      aria-label={t('dimensionCard.ariaLabel', { name })}
     >
       {/* ── Header ── */}
       <header className="flex items-start justify-between gap-2">
@@ -156,7 +158,7 @@ export default function DimensionCard({ dimension, showRawScore = false }) {
             />
           </svg>
           <span className="text-[11px] font-medium text-amber-400">
-            Interpret this result with caution
+            {t('dimensionCard.interpretWithCaution')}
           </span>
         </div>
       )}

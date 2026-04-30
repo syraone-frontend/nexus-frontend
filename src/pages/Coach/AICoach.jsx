@@ -4,6 +4,7 @@
  * Route: /coach
  */
 import { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import api from '@/lib/http';
 
@@ -18,6 +19,8 @@ const SUGGESTED_QUESTIONS = [
 ];
 
 export default function AICoach() {
+  const { t } = useTranslation('reports');
+  // TODO(i18n): Suggested questions, chat affordances, and assistant copy remain in English.
   const { user } = useAuth();
   const [reports, setReports] = useState([]);
   const [reportId, setReportId] = useState(null);
@@ -86,7 +89,7 @@ export default function AICoach() {
         <div className="flex items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold" style={{ color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-              AI Coach
+              {t('coach.title')}
             </h1>
             <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>
               Ask questions about your assessment. I read the engines and respond with your actual values.

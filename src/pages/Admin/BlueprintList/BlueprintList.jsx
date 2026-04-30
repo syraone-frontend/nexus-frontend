@@ -5,6 +5,7 @@
 
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import { toast } from '@/store/toastStore';
 
@@ -93,6 +94,7 @@ function BQBadge({ score }) {
 }
 
 export default function BlueprintList() {
+  const { t } = useTranslation('admin');
   const navigate = useNavigate();
   const [blueprints, setBlueprints] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -165,9 +167,10 @@ export default function BlueprintList() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <PageHeader title="Assessments" subtitle="Manage assessment templates, quality scores, and lifecycle status." glowColor="violet" />
+        {/* TODO(i18n): Filters, table headers, status options, action buttons remain in English. */}
+        <PageHeader title={t('blueprintList.title')} subtitle={t('blueprintList.subtitle')} glowColor="violet" />
         <Button onClick={() => navigate('/admin/agent-intake')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400">
-          + Create Assessment
+          + {t('blueprintList.newBlueprint')}
         </Button>
       </div>
 

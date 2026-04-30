@@ -2,6 +2,7 @@
 // V1: hardcoded normative reference (placeholder population). Real norms
 // will be backed by API once we have calibration data > 200 sessions per dim.
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -52,6 +53,8 @@ function bandFor(p) {
 }
 
 export default function NormsViewer() {
+  const { t } = useTranslation('reports');
+  // TODO(i18n): Percentile labels, dimension list, and lookup form remain in English.
   const [score, setScore] = useState(70);
   const [dimFilter, setDimFilter] = useState('');
 
@@ -67,8 +70,8 @@ export default function NormsViewer() {
   return (
     <div className="space-y-8 max-w-6xl">
       <PageHeader
-        title="Norms & Benchmarks"
-        subtitle="Percentile lookups against the Nexus reference population (v1 — provisional, replace with calibrated norms once n ≥ 200 per dimension)."
+        title={t('norms.title')}
+        subtitle={t('norms.subtitle')}
         glowColor="amber"
       />
 

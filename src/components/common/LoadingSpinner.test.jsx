@@ -1,6 +1,13 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
+
+// Initialize i18n before importing the component so useTranslation has resources.
+import i18n from '@/i18n';
 import LoadingSpinner from './LoadingSpinner.jsx';
+
+beforeEach(() => {
+  i18n.changeLanguage('en');
+});
 
 describe('LoadingSpinner', () => {
   it('exposes an accessible status region with default text', () => {

@@ -4,6 +4,7 @@
  */
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import { Button } from '@/components/ui/button';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
@@ -118,6 +119,7 @@ function timeAgo(dateStr) {
 }
 
 export default function AssessmentManagement() {
+  const { t } = useTranslation('admin');
   const navigate = useNavigate();
   const [sessions, setSessions] = useState([]);
   const [users, setUsers] = useState({});
@@ -250,8 +252,9 @@ export default function AssessmentManagement() {
         <div className="absolute -top-20 -left-20 w-64 h-64 rounded-full blur-[100px] pointer-events-none" style={{ backgroundColor: `${GOLD}12` }} />
         <div className="relative">
           <p className="text-xs uppercase tracking-[0.3em] mb-2" style={{ color: GOLD }}>Administration</p>
-          <h1 className="text-3xl font-bold text-[var(--text-primary)] tracking-tight">Assessment Management</h1>
-          <p className="text-sm text-[var(--text-faint)] mt-2">Browse assessments, view candidate progress, manage reports</p>
+          {/* TODO(i18n): Stats labels, filters, and inline actions in this page remain English. */}
+          <h1 className="text-3xl font-bold text-[var(--text-primary)] tracking-tight">{t('assessmentManagement.title')}</h1>
+          <p className="text-sm text-[var(--text-faint)] mt-2">{t('assessmentManagement.subtitle')}</p>
         </div>
       </div>
 

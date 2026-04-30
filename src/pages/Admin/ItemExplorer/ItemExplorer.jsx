@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -41,6 +42,7 @@ const stateBadgeVariant = (state) => {
 };
 
 export default function ItemExplorer() {
+  const { t } = useTranslation('admin');
   const [banks, setBanks] = useState([]);
   const [selectedBank, setSelectedBank] = useState('');
   const [items, setItems] = useState([]);
@@ -115,7 +117,8 @@ export default function ItemExplorer() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Item Explorer" subtitle="Browse and filter assessment items across all banks." glowColor="cyan" />
+      {/* TODO(i18n): Filter labels, table headers, and item details remain in English. */}
+      <PageHeader title={t('itemExplorer.title')} subtitle={t('itemExplorer.subtitle')} glowColor="cyan" />
 
       {/* Bank selector */}
       <Card className="bg-transparent border-[var(--divider)]">

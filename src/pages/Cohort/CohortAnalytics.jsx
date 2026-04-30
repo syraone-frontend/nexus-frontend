@@ -2,6 +2,7 @@
 // Pulls all reports, lets user filter by use_case + date, and shows
 // distribution per dimension, top strengths/gaps, and team composition.
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
@@ -23,6 +24,8 @@ const DIM_NAME = {
 };
 
 export default function CohortAnalytics() {
+  const { t } = useTranslation('reports');
+  // TODO(i18n): Filters, charts, dimension labels, and rankings remain in English.
   const [reports, setReports] = useState(null);
   const [details, setDetails] = useState({}); // session_id -> full report
   const [error, setError] = useState('');
@@ -107,8 +110,8 @@ export default function CohortAnalytics() {
   return (
     <div className="space-y-8 max-w-6xl">
       <PageHeader
-        title="Cohort Analytics"
-        subtitle="Aggregate view across all reports — composition, strengths, gaps, and individual rankings."
+        title={t('cohort.title')}
+        subtitle={t('cohort.subtitle')}
         glowColor="amber"
       />
 

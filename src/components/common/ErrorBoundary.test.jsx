@@ -1,12 +1,16 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+
+// Initialize i18n before importing the component so useTranslation has resources.
+import i18n from '@/i18n';
 import ErrorBoundary from './ErrorBoundary.jsx';
 
 // Silence the expected console noise from React's error logging
 let errSpy;
 beforeEach(() => {
   errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+  i18n.changeLanguage('en');
 });
 afterEach(() => {
   errSpy.mockRestore();

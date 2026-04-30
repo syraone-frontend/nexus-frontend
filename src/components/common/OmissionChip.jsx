@@ -4,7 +4,10 @@
  * Dark mode optimized.
  */
 
+import { useTranslation } from 'react-i18next';
+
 export default function OmissionChip({ code, text }) {
+  const { t } = useTranslation('common');
   return (
     <div className="flex items-start gap-2.5 rounded-md border border-[var(--divider)] bg-transparent px-3 py-2.5">
       <svg
@@ -31,7 +34,7 @@ export default function OmissionChip({ code, text }) {
         )}
         {!code && !text && (
           <span className="text-xs text-[var(--text-faint)] italic">
-            Score not available for this dimension.
+            {t('omission.scoreUnavailable')}
           </span>
         )}
       </div>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -7,6 +8,7 @@ import api from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
 
 export default function ItemBankUpload() {
+  const { t } = useTranslation('admin');
   const [file, setFile] = useState(null);
   const [bankName, setBankName] = useState('');
   const [uploading, setUploading] = useState(false);
@@ -50,7 +52,8 @@ export default function ItemBankUpload() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Upload Item Bank" subtitle="Import CSV item banks for assessment form assembly." glowColor="cyan" />
+      {/* TODO(i18n): Form fields, validation copy, and result panel still in English. */}
+      <PageHeader title={t('itemBankUpload.title')} subtitle={t('itemBankUpload.subtitle')} glowColor="cyan" />
 
       <Card className="bg-transparent border-[var(--divider)]">
         <CardHeader>

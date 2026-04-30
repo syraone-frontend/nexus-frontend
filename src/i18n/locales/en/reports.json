@@ -447,5 +447,47 @@
         }
       }
     }
+  },
+  "share": {
+    "pickerTitle": "Share Report",
+    "pickerSubtitle": "Pick a report to generate a share link.",
+    "title": "Share Report",
+    "subtitle": "Generate a read-only share link with optional expiry. The recipient does not need to log in."
+  },
+  "interviewGuide": {
+    "pickerTitle": "Interview Guide",
+    "pickerSubtitle": "Pick a candidate to generate a behavioral interview guide tailored to their dimension profile.",
+    "titleFor": "Interview Guide — {{subject}}",
+    "subtitle": "Probe the gaps. Validate the peaks. Listen for concrete examples in both directions."
+  },
+  "devPlan": {
+    "pickerTitle": "Development Plan",
+    "pickerSubtitle": "Pick a candidate to build a growth plan from their lowest-scoring dimensions.",
+    "titleFor": "Development Plan — {{subject}}",
+    "subtitle": "Pick interventions per focus area. Plan saves locally; export when ready to share."
+  },
+  "compare": {
+    "title": "Compare Candidates",
+    "subtitle": "Side-by-side comparison of dimension scores across candidates."
+  },
+  "cohort": {
+    "title": "Cohort Analytics",
+    "subtitle": "Aggregate insights across a group of candidates."
+  },
+  "norms": {
+    "title": "Norms Viewer",
+    "subtitle": "Reference distributions and norm tables for assessment dimensions."
+  },
+  "coach": {
+    "title": "AI Coach",
+    "subtitle": "Conversational coaching grounded in your assessment results."
+  },
+  "controlGrid": {
+    "title": "Control Grid",
+    "subtitle": "Operations console for monitoring assessment pipelines."
+  },
+  "reviewer": {
+    "title": "Blueprint Endorsement",
+    "subtitle": "Review and endorse role blueprints as a subject-matter expert."
   }
 }

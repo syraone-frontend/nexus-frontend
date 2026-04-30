@@ -6,6 +6,326 @@
     "hours_one": "{{count}} hr ago",
     "hours_other": "{{count}} hrs ago",
     "days_one": "{{count}}d ago",
-    "days_other": "{{count}}d ago"
+    "days_other": "{{count}}d ago",
+    "secondsShort": "{{count}}s",
+    "minutesShort": "{{count}}m",
+    "hoursShort": "{{count}}h",
+    "daysShort": "{{count}}d",
+    "secondsAgo": "{{count}}s ago",
+    "minutesAgo": "{{count}}m ago",
+    "hoursAgo": "{{count}}h ago",
+    "daysAgo": "{{count}}d ago"
+  },
+  "errorBoundary": {
+    "heading": "Something went wrong",
+    "fallbackMessage": "An unexpected error occurred.",
+    "tryAgain": "Try again",
+    "reloadPage": "Reload page"
+  },
+  "emptyState": {
+    "noData": "No data found",
+    "refresh": "Refresh",
+    "noResults": "No results"
+  },
+  "loadingSpinner": {
+    "loading": "Loading..."
+  },
+  "disclaimer": {
+    "heading": "Disclaimers",
+    "ariaLabel": "Report disclaimers"
+  },
+  "omission": {
+    "scoreUnavailable": "Score not available for this dimension."
+  },
+  "dimensionCard": {
+    "interpretWithCaution": "Interpret this result with caution",
+    "ariaLabel": "Dimension: {{name}}"
+  },
+  "manualOverride": {
+    "engineLabel": "{{label}} is a manual override.",
+    "thisPage": "This page",
+    "engines": {
+      "context": "Context form",
+      "domain6": "Domain 6 compute",
+      "rolefit": "Role-Fit compute"
+    },
+    "body": "The system runs Domain 6 and Role-Fit automatically on every assessment submission. Use this page only for ad-hoc recalculation or debugging."
+  },
+  "pipelineStatus": {
+    "complete": "COMPLETE",
+    "partial": "PARTIAL",
+    "failed": "FAILED",
+    "pending": "PENDING",
+    "stages": {
+      "scoring": "SCORING",
+      "domain6": "DOMAIN 6",
+      "roleFit": "ROLE-FIT"
+    }
+  },
+  "validityTier": {
+    "selectionReady": "SELECTION READY",
+    "advisoryOnly": "ADVISORY ONLY",
+    "blocked": "BLOCKED"
+  },
+  "toaster": {
+    "dismiss": "Dismiss"
+  },
+  "notificationBell": {
+    "ariaLabel": "Notifications",
+    "ariaLabelWithUnread": "Notifications ({{count}} unread)",
+    "recentActivity": "Recent activity",
+    "unreadCount": "{{count}} unread",
+    "noRecent": "No recent notifications.",
+    "viewAll": "View all"
+  },
+  "notFound": {
+    "code": "404",
+    "body": "Page not found.",
+    "goHome": "Go to Dashboard"
+  },
+  "unauthorized": {
+    "code": "403",
+    "body": "You don't have permission to access this page.",
+    "goHome": "Go to Dashboard"
+  },
+  "profile": {
+    "title": "Profile",
+    "subtitle": "Your account details and preferences.",
+    "loading": "Loading profile...",
+    "role": "Role",
+    "status": "Status",
+    "active": "Active",
+    "memberSince": "Member Since",
+    "notAvailable": "N/A",
+    "changePassword": "Change Password",
+    "changePasswordSoon": "Password change is coming soon. This form is a preview of the upcoming feature.",
+    "currentPassword": "Current Password",
+    "currentPasswordPlaceholder": "Enter current password",
+    "newPassword": "New Password",
+    "newPasswordPlaceholder": "Enter new password",
+    "confirmPassword": "Confirm New Password",
+    "confirmPasswordPlaceholder": "Confirm new password",
+    "updatePassword": "Update Password",
+    "accountInformation": "Account Information",
+    "userId": "User ID",
+    "email": "Email",
+    "fullName": "Full Name",
+    "accountStatus": "Account Status"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitleSummary": "{{unread}} unread · {{total}} total events on this stream.",
+    "sampleBannerTitle": "Sample events shown.",
+    "sampleBannerBody": "No platform notifications have been recorded yet. Real events appear here as the scoring pipeline, gate evaluator, and QC producers fire.",
+    "markAllRead": "Mark all read",
+    "refresh": "Refresh",
+    "unreadOnly": "Unread only",
+    "filterAll": "All",
+    "loadError": "Server error loading notifications — showing samples",
+    "loading": "Loading…",
+    "noMatching": "No matching events.",
+    "openReport": "Open report",
+    "dismiss": "Dismiss",
+    "unread": "unread",
+    "kinds": {
+      "session_completed": "Session Completed",
+      "blueprint_approved": "Blueprint Approved",
+      "qc_flag": "QC Flag",
+      "gate_blocked": "Gate Blocked",
+      "reviewer_assigned": "Reviewer Assigned",
+      "scoring_finished": "Scoring Finished",
+      "audit_recovered": "Audit Recovered",
+      "default": "Event"
+    }
+  },
+  "onboarding": {
+    "title": "Getting started",
+    "skipForNow": "Skip for now",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Finish",
+    "creating": "Creating…",
+    "createBlueprintCta": "Create blueprint",
+    "couldNotCreateBlueprint": "Could not create blueprint. Check your permissions and try again.",
+    "steps": {
+      "welcome": {
+        "title": "Welcome to NEXUS",
+        "lead": "A 3-step walkthrough to anchor your workspace in the platform.",
+        "p1": "NEXUS turns role descriptions + calibrated item banks into evidence-based selection decisions. This wizard gets your workspace anchored in about 3 minutes.",
+        "p2": "You'll need: a workspace name and the job title of the role you hire for most. Everything else — reviewers, candidates, session assignment — happens from the main sidebar after this wizard.",
+        "bullet1": "Your workspace name is cosmetic; data stays in your tenant.",
+        "bullet2": "Reports are suppressed until blueprint quality passes the release gate.",
+        "bullet3Pre": "You can skip or rerun this wizard any time from",
+        "bullet3Link": "Reference → Help Center",
+        "bullet3Post": "."
+      },
+      "workspace": {
+        "title": "1 · Name your workspace",
+        "lead": "This is cosmetic — it appears in headers, not as a tenant ID.",
+        "label": "Workspace name",
+        "placeholder": "e.g. Acme Talent Ops",
+        "helpPre": "Appears in report headers and the browser tab. You can change it later from",
+        "helpLink": "Settings",
+        "helpPost": "."
+      },
+      "blueprint": {
+        "title": "2 · Your first blueprint",
+        "lead": "Blueprints are the role specs we score candidates against. Create one now; refine it later.",
+        "roleTitleLabel": "Role title",
+        "roleTitlePlaceholder": "e.g. Senior Product Manager",
+        "jobFamilyLabel": "Job family",
+        "jobFamilyOptional": "(optional)",
+        "jobFamilyPlaceholder": "e.g. Product",
+        "helpPre": "We'll create a starter blueprint with reasonable defaults. Refine dimension weights and target profile after this wizard from",
+        "helpLink": "Advanced → Blueprints",
+        "helpPost": "."
+      },
+      "next": {
+        "title": "3 · What happens next",
+        "lead": "How to bring in reviewers, candidates, and start scoring.",
+        "blueprintCreatedPre": "Blueprint created.",
+        "blueprintCreatedRolePrefix": "Role:",
+        "blueprintCreatedSuffix": "It's in draft status — refine and submit for reviewer endorsement from Advanced → Blueprints.",
+        "intro": "A real run from here needs three more moves — each one is its own tool in the sidebar:",
+        "step1Title": "Invite 2+ reviewers.",
+        "step1Body": "From Advanced → Users. Blueprint quality includes a reviewer-agreement term; sessions can't be used for selection decisions until ≥2 reviewers have endorsed the blueprint.",
+        "step2Title": "Refine the blueprint.",
+        "step2Body": "From Advanced → Blueprints → your new blueprint. Set dimension weights and the target profile. Submit for reviewer endorsement when ready.",
+        "step3Title": "Send the first assessment.",
+        "step3Body": "From Sessions → Assign. Pick the candidate email + form, and they'll receive a magic-link to take the assessment (takes ~25 min). The scored report appears as soon as QC clears."
+      },
+      "done": {
+        "title": "You're set",
+        "lead": "Workspace ready. Here's where to go.",
+        "summary": "Workspace anchored. Blueprint created.",
+        "refineTitle": "Refine blueprint",
+        "refineBody": "Set dimension weights + target profile.",
+        "inviteTitle": "Invite reviewers",
+        "inviteBody": "Need ≥2 endorsements to unblock selection use.",
+        "assignTitle": "Assign sessions",
+        "assignBody": "Send the first assessment link.",
+        "glossaryTitle": "Glossary",
+        "glossaryBody": "What every dimension and score means."
+      }
+    }
+  },
+  "preLogin": {
+    "tag": "Pilot · v1.0 · 2026",
+    "live": "Live",
+    "fullOverview": "Full overview",
+    "signIn": "Sign in",
+    "eyebrow": "Instrument-grade psychometric assessment",
+    "h1Line1": "There is a science",
+    "h1Line2Pre": "to who",
+    "h1Line2Em": "you become.",
+    "body": "34 measured dimensions (D1–D5) under 2PL IRT & GGUM, plus a derived Domain 6 contextual-alignment layer. 214 calibrated items across 17 intelligence engines.",
+    "enterPlatform": "Enter platform",
+    "exploreMethod": "Explore the method",
+    "stats": {
+      "items": "Items",
+      "itemsSub": "calibrated",
+      "dimensions": "Dimensions",
+      "dimensionsSub": "measured",
+      "engines": "Engines",
+      "enginesSub": "running",
+      "domains": "Domains",
+      "domainsSub": "covered"
+    },
+    "footerLeft": "2PL IRT · GGUM · HTMT · Fornell-Larcker · Section 3.3",
+    "footerRight": "© 2026 Nexus"
+  },
+  "analytics": {
+    "title": "Analytics",
+    "subtitle": "Platform-wide psychometric monitoring and intelligence.",
+    "tabs": {
+      "overview": "Overview",
+      "items": "Items",
+      "dimensions": "Dimensions",
+      "sessions": "Sessions",
+      "qc": "QC"
+    },
+    "stats": {
+      "sessions": "Sessions",
+      "items": "Items",
+      "qcFlags": "QC Flags",
+      "completion": "Completion",
+      "dimensions": "Dimensions",
+      "totalSessions": "Total Sessions",
+      "avgCompletion": "Avg Completion",
+      "useCases": "Use Cases",
+      "totalQcFlags": "Total QC Flags"
+    },
+    "sections": {
+      "sessionTrend": "Session Trend",
+      "confidenceDistribution": "Confidence Distribution",
+      "domainHealthRadar": "Domain Health Radar",
+      "methodDistribution": "Method Distribution",
+      "bankState": "Bank State",
+      "itemHealth": "Item Health",
+      "scoreDistribution": "Score Distribution by Dimension",
+      "dimensionDetail": "Dimension Detail",
+      "byStatus": "By Status",
+      "byUseCase": "By Use Case",
+      "sessionTrend7Day": "Session Trend (7-Day)",
+      "flagTypeDistribution": "Flag Type Distribution",
+      "severityDistribution": "Severity Distribution",
+      "qcHealthScore": "QC Health Score"
+    },
+    "labels": {
+      "high": "High"
+    },
+    "empty": {
+      "noSession": "No session data available",
+      "noConfidence": "No confidence data available",
+      "noDimension": "No dimension data available. Click the Dimensions tab to load data.",
+      "noItem": "No item data available",
+      "noItems": "No items found.",
+      "noDimensionData": "No dimension data available",
+      "noDimensionDataDetail": "No dimension data available.",
+      "noSessions": "No sessions yet.",
+      "noQcFlags": "No QC flags recorded",
+      "noSessionTrend": "No session data available. Session data loads when this tab is opened."
+    },
+    "errors": {
+      "loadFailed": "Failed to load analytics",
+      "loadItemStatsFailed": "Failed to load item stats",
+      "loadDimensionsFailed": "Failed to load dimension data"
+    },
+    "actions": {
+      "loadItemStats": "Click to load item stats...",
+      "loadDimensions": "Click to load real dimension data...",
+      "searchItems": "Search items..."
+    },
+    "table": {
+      "code": "Code",
+      "domain": "Domain",
+      "dimension": "Dimension",
+      "method": "Method",
+      "responses": "Responses",
+      "mean": "Mean",
+      "sd": "SD",
+      "min": "Min",
+      "max": "Max",
+      "n": "N",
+      "visual": "Visual",
+      "status": "Status"
+    },
+    "qcHealth": {
+      "good": "GOOD",
+      "moderate": "MODERATE",
+      "poor": "POOR"
+    },
+    "days": {
+      "sun": "Sun",
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat"
+    }
+  },
+  "sweep": {
+    "todoNote": "Deeper labels deferred for follow-up i18n pass."
   }
 }

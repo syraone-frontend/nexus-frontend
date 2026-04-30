@@ -367,5 +367,36 @@
         }
       }
     }
+  },
+  "sessions": {
+    "title": "جلسات التقييم",
+    "subtitle": "جميع الجلسات عبر المنصة ({{count}} إجمالًا)",
+    "searchPlaceholder": "ابحث بالاسم أو البريد الإلكتروني…",
+    "loading": "جارٍ تحميل الجلسات...",
+    "emptyTitle": "لا توجد جلسات بعد",
+    "emptyDescription": "تظهر الجلسات هنا عندما يبدأ المرشحون التقييمات.",
+    "assignEmailPlaceholder": "alice@co.com, bob@co.com",
+    "selectAtLeastOne": "اختر مستخدمًا واحدًا على الأقل أو أدخل بريدًا إلكترونيًا"
+  },
+  "assessmentManagement": {
+    "title": "إدارة التقييم",
+    "subtitle": "تكوين ومراقبة وحوكمة مخططات الملاءمة الوظيفية وخطوط الإنتاج."
+  },
+  "itemBankUpload": {
+    "title": "رفع بنك الأسئلة",
+    "subtitle": "رفع جماعي لعناصر التقييم المعايرة من حزمة CSV."
+  },
+  "itemExplorer": {
+    "title": "مستكشف العناصر",
+    "subtitle": "تصفح وبحث وفحص عناصر التقييم الفردية."
+  },
+  "blueprintList": {
+    "title": "المخططات",
+    "subtitle": "مواصفات الأدوار التي يتم تقييم المرشحين على أساسها.",
+    "newBlueprint": "مخطط جديد"
+  },
+  "blueprintHistory": {
+    "title": "سجل المخطط",
+    "subtitle": "سجل النسخ والمراجعات لهذا المخطط."
   }
 }

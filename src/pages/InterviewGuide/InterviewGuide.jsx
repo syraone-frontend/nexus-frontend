@@ -4,6 +4,7 @@
 // with live evidence. Each question maps to a dimension + intent + rubric.
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
@@ -72,6 +73,8 @@ function bandFor(s) {
 }
 
 export default function InterviewGuide() {
+  const { t } = useTranslation('reports');
+  // TODO(i18n): Question bank entries, rubrics, and inline guide controls remain in English.
   const { sessionId } = useParams();
   const [report, setReport] = useState(null);
   const [reports, setReports] = useState(null);
@@ -131,7 +134,7 @@ export default function InterviewGuide() {
   if (!sessionId) {
     return (
       <div className="space-y-8 max-w-4xl">
-        <PageHeader title="Interview Guide" subtitle="Pick a candidate to generate a behavioral interview guide tailored to their dimension profile." glowColor="amber" />
+        <PageHeader title={t('interviewGuide.pickerTitle')} subtitle={t('interviewGuide.pickerSubtitle')} glowColor="amber" />
         {reports === null && <p className="text-sm text-[var(--text-faint)]">Loading reports…</p>}
         {reports && reports.length === 0 && <p className="text-sm text-[var(--text-faint)]">No reports yet — complete an assessment first.</p>}
         {reports && reports.length > 0 && (
@@ -152,7 +155,7 @@ export default function InterviewGuide() {
 
   return (
     <div className="space-y-8 max-w-4xl">
-      <PageHeader title={`Interview Guide — ${subject}`} subtitle="Probe the gaps. Validate the peaks. Listen for concrete examples in both directions." glowColor="amber" />
+      <PageHeader title={t('interviewGuide.titleFor', { subject })} subtitle={t('interviewGuide.subtitle')} glowColor="amber" />
 
       <div className="flex items-center gap-3">
         <Button onClick={downloadText} variant="outline" size="sm">↓ Download as .txt</Button>

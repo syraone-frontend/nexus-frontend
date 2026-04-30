@@ -1,16 +1,10 @@
+import { useTranslation } from "react-i18next";
 import "./PipelineStatus.css";
 
-const STATUS_LABELS = {
-  complete: "COMPLETE",
-  partial: "PARTIAL",
-  failed: "FAILED",
-  pending: "PENDING",
-};
-
 const STAGES = [
-  { key: "scoring", label: "SCORING", runIdField: "scoring_run_id" },
-  { key: "domain6", label: "DOMAIN 6", runIdField: "domain6_run_id" },
-  { key: "role_fit", label: "ROLE-FIT", runIdField: "role_fit_run_id" },
+  { key: "scoring", labelKey: "pipelineStatus.stages.scoring", runIdField: "scoring_run_id" },
+  { key: "domain6", labelKey: "pipelineStatus.stages.domain6", runIdField: "domain6_run_id" },
+  { key: "role_fit", labelKey: "pipelineStatus.stages.roleFit", runIdField: "role_fit_run_id" },
 ];
 
 function resolveStageState(stage, status) {
@@ -31,12 +25,12 @@ const STATE_ICONS = {
   pending: "…",
 };
 
-function StageCard({ stage, status }) {
+function StageCard({ stage, status, t }) {
   const { state, reason } = resolveStageState(stage, status);
 
   return (
     <div className={`ps-stage ps-stage--${state}`}>
-      <span className="ps-stage__title">{stage.label}</span>
+      <span className="ps-stage__title">{t(stage.labelKey)}</span>
       <span className="ps-stage__icon">{STATE_ICONS[state]}</span>
       {reason && <span className="ps-stage__reason">{reason}</span>}
     </div>
@@ -44,17 +38,25 @@ function StageCard({ stage, status }) {
 }
 
 export function PipelineStatus({ status }) {
+  const { t } = useTranslation("common");
   if (!status) return null;
 
-  const overallLabel = STATUS_LABELS[status.status] ?? status.status.toUpperCase();
+  const statusKey = status.status;
+  const labelMap = {
+    complete: t("pipelineStatus.complete"),
+    partial: t("pipelineStatus.partial"),
+    failed: t("pipelineStatus.failed"),
+    pending: t("pipelineStatus.pending"),
+  };
+  const overallLabel = labelMap[statusKey] ?? (statusKey ? statusKey.toUpperCase() : "");
 
   return (
     <div className="ps-strip">
-      <span className={`ps-pill ps-pill--${status.status}`}>{overallLabel}</span>
+      <span className={`ps-pill ps-pill--${statusKey}`}>{overallLabel}</span>
       {STAGES.map((stage, i) => (
         <div key={stage.key} className="ps-stage-wrapper">
           {i > 0 && <span className="ps-chevron" aria-hidden="true">→</span>}
-          <StageCard stage={stage} status={status} />
+          <StageCard stage={stage} status={status} t={t} />
         </div>
       ))}
     </div>

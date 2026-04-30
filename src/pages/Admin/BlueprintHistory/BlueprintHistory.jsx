@@ -6,6 +6,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 
 import { Card, CardContent } from '@/components/ui/card';
@@ -31,6 +32,8 @@ function StateLabel({ state }) {
 }
 
 export default function BlueprintHistory() {
+  const { t } = useTranslation('admin');
+  // TODO(i18n): Audit trail body strings, state labels, and back-link copy still hardcoded.
   const { id } = useParams();
   const [bp, setBp] = useState(null);
   const [audit, setAudit] = useState([]);

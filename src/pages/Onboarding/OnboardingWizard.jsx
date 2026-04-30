@@ -4,6 +4,7 @@
 // sessions) are surfaced as "next steps" instead of pretended-to-be-done.
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
@@ -11,20 +12,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-const STEPS = [
-  { key: 'welcome',   title: 'Welcome to NEXUS',           lead: 'A 3-step walkthrough to anchor your workspace in the platform.' },
-  { key: 'workspace', title: '1 · Name your workspace',    lead: 'This is cosmetic — it appears in headers, not as a tenant ID.' },
-  { key: 'blueprint', title: '2 · Your first blueprint',   lead: 'Blueprints are the role specs we score candidates against. Create one now; refine it later.' },
-  { key: 'next',      title: '3 · What happens next',      lead: 'How to bring in reviewers, candidates, and start scoring.' },
-  { key: 'done',      title: 'You’re set',                 lead: 'Workspace ready. Here’s where to go.' },
-];
+const STEP_ORDER = ['welcome', 'workspace', 'blueprint', 'next', 'done'];
 
 const WORKSPACE_KEY = 'nx-workspace-name';
 
 export default function OnboardingWizard() {
+  const { t } = useTranslation('common');
   const navigate = useNavigate();
   const [i, setI] = useState(0);
-  const step = STEPS[i];
+  const stepKey = STEP_ORDER[i];
 
   const [workspaceName, setWorkspaceName] = useState(() => localStorage.getItem(WORKSPACE_KEY) || '');
   const [roleTitle, setRoleTitle] = useState('');
@@ -46,24 +42,24 @@ export default function OnboardingWizard() {
       setI(i + 1);
     } catch (e) {
       const detail = e.response?.data?.detail;
-      setError(typeof detail === 'string' ? detail : 'Could not create blueprint. Check your permissions and try again.');
+      setError(typeof detail === 'string' ? detail : t('onboarding.couldNotCreateBlueprint'));
     } finally {
       setSubmitting(false);
     }
   }
 
   const canNext =
-    step.key === 'welcome' ? true :
-    step.key === 'workspace' ? !!workspaceName.trim() :
-    step.key === 'blueprint' ? !!roleTitle.trim() :
+    stepKey === 'welcome' ? true :
+    stepKey === 'workspace' ? !!workspaceName.trim() :
+    stepKey === 'blueprint' ? !!roleTitle.trim() :
     true;
 
   function goNext() {
-    if (step.key === 'blueprint') {
+    if (stepKey === 'blueprint') {
       createBlueprint();
       return;
     }
-    if (step.key === 'workspace') {
+    if (stepKey === 'workspace') {
       localStorage.setItem(WORKSPACE_KEY, workspaceName.trim());
     }
     setI(i + 1);
@@ -71,12 +67,12 @@ export default function OnboardingWizard() {
 
   return (
     <div className="space-y-8 max-w-3xl">
-      <PageHeader title="Getting started" subtitle={step.lead} />
+      <PageHeader title={t('onboarding.title')} subtitle={t(`onboarding.steps.${stepKey}.lead`)} />
 
       {/* progress bar */}
       <div className="flex items-center gap-2">
-        {STEPS.slice(0, -1).map((s, idx) => (
-          <div key={s.key} className="flex-1 flex items-center gap-2">
+        {STEP_ORDER.slice(0, -1).map((s, idx) => (
+          <div key={s} className="flex-1 flex items-center gap-2">
             <div className={`flex-1 h-[3px] rounded-full transition-colors ${idx <= i ? 'bg-teal-400' : 'bg-white/10'}`} />
             <span className={`text-[10px] font-mono tracking-widest ${idx === i ? 'text-teal-400' : idx < i ? 'text-emerald-400' : 'text-[var(--text-faint)]'}`}>
               {idx < i ? '✓' : idx + 1}
@@ -87,95 +83,110 @@ export default function OnboardingWizard() {
 
       <Card className="bg-transparent border-white/[0.08]">
         <CardContent className="p-8 space-y-6 min-h-[320px]">
-          <h2 className="text-2xl font-semibold text-[var(--text-primary)]">{step.title}</h2>
+          <h2 className="text-2xl font-semibold text-[var(--text-primary)]">{t(`onboarding.steps.${stepKey}.title`)}</h2>
 
-          {step.key === 'welcome' && (
+          {stepKey === 'welcome' && (
             <div className="space-y-4 text-sm text-[var(--text-secondary)] leading-relaxed">
-              <p>NEXUS turns role descriptions + calibrated item banks into evidence-based selection decisions. This wizard gets your workspace anchored in about 3 minutes.</p>
-              <p>You’ll need: a workspace name and the job title of the role you hire for most. Everything else — reviewers, candidates, session assignment — happens from the main sidebar after this wizard.</p>
+              <p>{t('onboarding.steps.welcome.p1')}</p>
+              <p>{t('onboarding.steps.welcome.p2')}</p>
               <ul className="text-xs text-[var(--text-faint)] space-y-1 pl-4 list-disc">
-                <li>Your workspace name is cosmetic; data stays in your tenant.</li>
-                <li>Reports are suppressed until blueprint quality passes the release gate.</li>
-                <li>You can skip or rerun this wizard any time from <strong>Reference → Help Center</strong>.</li>
+                <li>{t('onboarding.steps.welcome.bullet1')}</li>
+                <li>{t('onboarding.steps.welcome.bullet2')}</li>
+                <li>
+                  {t('onboarding.steps.welcome.bullet3Pre')}{' '}
+                  <strong>{t('onboarding.steps.welcome.bullet3Link')}</strong>
+                  {t('onboarding.steps.welcome.bullet3Post')}
+                </li>
               </ul>
             </div>
           )}
 
-          {step.key === 'workspace' && (
+          {stepKey === 'workspace' && (
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>Workspace name</Label>
-                <Input value={workspaceName} onChange={(e) => setWorkspaceName(e.target.value)} placeholder="e.g. Acme Talent Ops" className="bg-transparent border-white/[0.08] text-base h-11" />
-              </div>
-              <p className="text-xs text-[var(--text-faint)]">Appears in report headers and the browser tab. You can change it later from <strong>Settings</strong>.</p>
-            </div>
-          )}
-
-          {step.key === 'blueprint' && (
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label>Role title</Label>
-                <Input value={roleTitle} onChange={(e) => setRoleTitle(e.target.value)} placeholder="e.g. Senior Product Manager" className="bg-transparent border-white/[0.08]" />
-              </div>
-              <div className="space-y-2">
-                <Label>Job family <span className="text-[var(--text-faint)] font-normal">(optional)</span></Label>
-                <Input value={roleFamily} onChange={(e) => setRoleFamily(e.target.value)} placeholder="e.g. Product" className="bg-transparent border-white/[0.08]" />
+                <Label>{t('onboarding.steps.workspace.label')}</Label>
+                <Input value={workspaceName} onChange={(e) => setWorkspaceName(e.target.value)} placeholder={t('onboarding.steps.workspace.placeholder')} className="bg-transparent border-white/[0.08] text-base h-11" />
               </div>
               <p className="text-xs text-[var(--text-faint)]">
-                We’ll create a starter blueprint with reasonable defaults. Refine dimension weights and target profile after this wizard from <strong>Advanced → Blueprints</strong>.
+                {t('onboarding.steps.workspace.helpPre')}{' '}
+                <strong>{t('onboarding.steps.workspace.helpLink')}</strong>
+                {t('onboarding.steps.workspace.helpPost')}
               </p>
             </div>
           )}
 
-          {step.key === 'next' && (
+          {stepKey === 'blueprint' && (
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label>{t('onboarding.steps.blueprint.roleTitleLabel')}</Label>
+                <Input value={roleTitle} onChange={(e) => setRoleTitle(e.target.value)} placeholder={t('onboarding.steps.blueprint.roleTitlePlaceholder')} className="bg-transparent border-white/[0.08]" />
+              </div>
+              <div className="space-y-2">
+                <Label>
+                  {t('onboarding.steps.blueprint.jobFamilyLabel')}{' '}
+                  <span className="text-[var(--text-faint)] font-normal">{t('onboarding.steps.blueprint.jobFamilyOptional')}</span>
+                </Label>
+                <Input value={roleFamily} onChange={(e) => setRoleFamily(e.target.value)} placeholder={t('onboarding.steps.blueprint.jobFamilyPlaceholder')} className="bg-transparent border-white/[0.08]" />
+              </div>
+              <p className="text-xs text-[var(--text-faint)]">
+                {t('onboarding.steps.blueprint.helpPre')}{' '}
+                <strong>{t('onboarding.steps.blueprint.helpLink')}</strong>
+                {t('onboarding.steps.blueprint.helpPost')}
+              </p>
+            </div>
+          )}
+
+          {stepKey === 'next' && (
             <div className="space-y-5 text-sm text-[var(--text-secondary)] leading-relaxed">
               {blueprintCreated && (
                 <div className="bg-emerald-400/[0.05] border border-emerald-400/20 rounded-lg p-3 text-xs">
-                  <strong className="text-emerald-400">✓ Blueprint created.</strong> Role: {blueprintCreated.role_title || roleTitle}. It’s in <em>draft</em> status — refine and submit for reviewer endorsement from <strong>Advanced → Blueprints</strong>.
+                  <strong className="text-emerald-400">✓ {t('onboarding.steps.next.blueprintCreatedPre')}</strong>{' '}
+                  {t('onboarding.steps.next.blueprintCreatedRolePrefix')} {blueprintCreated.role_title || roleTitle}.{' '}
+                  {t('onboarding.steps.next.blueprintCreatedSuffix')}
                 </div>
               )}
 
-              <p>A real run from here needs three more moves — each one is its own tool in the sidebar:</p>
+              <p>{t('onboarding.steps.next.intro')}</p>
 
               <ol className="space-y-3 text-sm">
                 <li>
-                  <strong className="text-[var(--text-primary)]">Invite 2+ reviewers.</strong>{' '}
-                  From <strong>Advanced → Users</strong>. Blueprint quality includes a reviewer-agreement term; sessions can’t be used for selection decisions until ≥2 reviewers have endorsed the blueprint.
+                  <strong className="text-[var(--text-primary)]">{t('onboarding.steps.next.step1Title')}</strong>{' '}
+                  {t('onboarding.steps.next.step1Body')}
                 </li>
                 <li>
-                  <strong className="text-[var(--text-primary)]">Refine the blueprint.</strong>{' '}
-                  From <strong>Advanced → Blueprints → {blueprintCreated?.role_title || 'your new blueprint'}</strong>. Set dimension weights and the target profile. Submit for reviewer endorsement when ready.
+                  <strong className="text-[var(--text-primary)]">{t('onboarding.steps.next.step2Title')}</strong>{' '}
+                  {t('onboarding.steps.next.step2Body')}
                 </li>
                 <li>
-                  <strong className="text-[var(--text-primary)]">Send the first assessment.</strong>{' '}
-                  From <strong>Sessions → Assign</strong>. Pick the candidate email + form, and they’ll receive a magic-link to take the assessment (takes ~25 min). The scored report appears as soon as QC clears.
+                  <strong className="text-[var(--text-primary)]">{t('onboarding.steps.next.step3Title')}</strong>{' '}
+                  {t('onboarding.steps.next.step3Body')}
                 </li>
               </ol>
             </div>
           )}
 
-          {step.key === 'done' && (
+          {stepKey === 'done' && (
             <div className="space-y-6">
               <div className="flex items-center gap-3">
                 <span className="w-10 h-10 rounded-full bg-emerald-400/15 border border-emerald-400/40 text-emerald-400 flex items-center justify-center text-lg">✓</span>
-                <p className="text-sm text-[var(--text-secondary)]">Workspace anchored. Blueprint created.</p>
+                <p className="text-sm text-[var(--text-secondary)]">{t('onboarding.steps.done.summary')}</p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <Link to="/admin/blueprints" className="glass-card p-5 group hover-float">
-                  <p className="text-sm font-medium text-[var(--text-secondary)] group-hover:text-teal-400 transition-colors">Refine blueprint →</p>
-                  <p className="text-xs text-[var(--text-faint)] mt-1">Set dimension weights + target profile.</p>
+                  <p className="text-sm font-medium text-[var(--text-secondary)] group-hover:text-teal-400 transition-colors">{t('onboarding.steps.done.refineTitle')} →</p>
+                  <p className="text-xs text-[var(--text-faint)] mt-1">{t('onboarding.steps.done.refineBody')}</p>
                 </Link>
                 <Link to="/admin/users" className="glass-card p-5 group hover-float">
-                  <p className="text-sm font-medium text-[var(--text-secondary)] group-hover:text-teal-400 transition-colors">Invite reviewers →</p>
-                  <p className="text-xs text-[var(--text-faint)] mt-1">Need ≥2 endorsements to unblock selection use.</p>
+                  <p className="text-sm font-medium text-[var(--text-secondary)] group-hover:text-teal-400 transition-colors">{t('onboarding.steps.done.inviteTitle')} →</p>
+                  <p className="text-xs text-[var(--text-faint)] mt-1">{t('onboarding.steps.done.inviteBody')}</p>
                 </Link>
                 <Link to="/admin/sessions" className="glass-card p-5 group hover-float">
-                  <p className="text-sm font-medium text-[var(--text-secondary)] group-hover:text-teal-400 transition-colors">Assign sessions →</p>
-                  <p className="text-xs text-[var(--text-faint)] mt-1">Send the first assessment link.</p>
+                  <p className="text-sm font-medium text-[var(--text-secondary)] group-hover:text-teal-400 transition-colors">{t('onboarding.steps.done.assignTitle')} →</p>
+                  <p className="text-xs text-[var(--text-faint)] mt-1">{t('onboarding.steps.done.assignBody')}</p>
                 </Link>
                 <Link to="/help" className="glass-card p-5 group hover-float">
-                  <p className="text-sm font-medium text-[var(--text-secondary)] group-hover:text-teal-400 transition-colors">Glossary →</p>
-                  <p className="text-xs text-[var(--text-faint)] mt-1">What every dimension and score means.</p>
+                  <p className="text-sm font-medium text-[var(--text-secondary)] group-hover:text-teal-400 transition-colors">{t('onboarding.steps.done.glossaryTitle')} →</p>
+                  <p className="text-xs text-[var(--text-faint)] mt-1">{t('onboarding.steps.done.glossaryBody')}</p>
                 </Link>
               </div>
             </div>
@@ -185,21 +196,21 @@ export default function OnboardingWizard() {
 
       {error && <p className="text-xs text-rose-400">{error}</p>}
 
-      {step.key !== 'done' && (
+      {stepKey !== 'done' && (
         <div className="flex items-center justify-between">
-          <Button variant="ghost" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0 || submitting}>← Back</Button>
+          <Button variant="ghost" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0 || submitting}>← {t('onboarding.back')}</Button>
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate('/dashboard')}
               className="text-xs text-[var(--text-faint)] hover:text-[var(--text-secondary)] tracking-wider"
             >
-              Skip for now
+              {t('onboarding.skipForNow')}
             </button>
-            {step.key === 'next' ? (
-              <Button onClick={() => setI(i + 1)} className="bg-teal-400 text-black hover:bg-teal-300">Finish →</Button>
+            {stepKey === 'next' ? (
+              <Button onClick={() => setI(i + 1)} className="bg-teal-400 text-black hover:bg-teal-300">{t('onboarding.finish')} →</Button>
             ) : (
               <Button onClick={goNext} disabled={!canNext || submitting} className="bg-teal-400 text-black hover:bg-teal-300">
-                {submitting ? 'Creating…' : step.key === 'blueprint' ? 'Create blueprint →' : 'Next →'}
+                {submitting ? t('onboarding.creating') : stepKey === 'blueprint' ? `${t('onboarding.createBlueprintCta')} →` : `${t('onboarding.next')} →`}
               </Button>
             )}
           </div>
