@@ -409,5 +409,149 @@
     "errors": {
       "authorFailed": "Failed to author item."
     }
+  },
+  "appLayout": {
+    "brand": "Nexus",
+    "brandSub": "{{role}} portal",
+    "defaultPageLabel": "Nexus",
+    "nav": {
+      "createAssessment": "Create Assessment",
+      "sessions": "Sessions",
+      "dashboard": "Dashboard",
+      "reports": "Reports",
+      "insights": "Insights",
+      "advanced": "Advanced",
+      "reference": "Reference",
+      "assessments": "Assessments",
+      "profile": "Profile",
+      "notifications": "Notifications",
+      "settings": "Settings",
+      "governance": "Governance",
+      "analytics": "Analytics",
+      "compareCandidates": "Compare Candidates",
+      "interviewGuide": "Interview Guide",
+      "developmentPlan": "Development Plan",
+      "cohortAnalytics": "Cohort Analytics",
+      "blueprints": "Blueprints",
+      "qcReview": "QC Review",
+      "scoring": "Scoring",
+      "aiCoach": "AI Coach",
+      "controlGrid": "Control Grid",
+      "users": "Users",
+      "auditTrail": "Audit Trail",
+      "contextOverride": "Context Override",
+      "domain6Override": "Domain 6 Override",
+      "roleFitOverride": "Role-Fit Override",
+      "normsBenchmarks": "Norms & Benchmarks",
+      "helpCenter": "Help Center"
+    },
+    "actions": {
+      "signOut": "Sign Out",
+      "skipToContent": "Skip to main content",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu",
+      "switchToLightTheme": "Switch to light theme",
+      "switchToDarkTheme": "Switch to dark theme",
+      "lightMode": "Light mode",
+      "darkMode": "Dark mode"
+    },
+    "aria": {
+      "primary": "Primary",
+      "activeSessionDot": "Active session"
+    }
+  },
+  "agentIntake": {
+    "loading": "Initialising session…",
+    "sessionLoadFailed": "Failed to start session: {{message}}",
+    "summaryLoading": "Loading assessment…",
+    "summaryLoadFailed": "Failed to load assessment: {{message}}",
+    "stepperAriaLabel": "Assessment Progress",
+    "evidenceListAriaLabel": "Evidence Captured",
+    "transcriptAriaLabel": "Interview transcript",
+    "stepperAriaCategories": "Evidence Categories",
+    "breadcrumbAriaLabel": "Breadcrumb",
+    "breadcrumb": {
+      "admin": "Admin",
+      "createAssessment": "Create Assessment",
+      "agentIntake": "Agent Intake"
+    },
+    "stepLabel": "STEP {{n}}",
+    "evidence": {
+      "heading": "Evidence Captured",
+      "progress": "{{captured}} / 10 complete",
+      "status": {
+        "inProgress": "In Progress",
+        "captured": "Captured",
+        "pending": "Pending"
+      }
+    },
+    "chat": {
+      "title": "Role Intake Agent",
+      "stepSubtitle": "Step {{num}} — {{name}}",
+      "initialising": "Initialising…",
+      "agent": "Agent",
+      "admin": "Admin",
+      "session": "SESSION {{id}}",
+      "activeSession": "Active session",
+      "typing": "Agent is typing",
+      "responseLabel": "Your response",
+      "placeholder": "Type your response…",
+      "send": "Send",
+      "sendAriaLabel": "Send message",
+      "sendHint": "⌘ Enter / Ctrl + Enter to send · Enter for newline",
+      "suggestionLabel": "Suggested answer for {{name}}",
+      "suggestionTitle": "Click to paste — you can edit before sending",
+      "suggestionCta": "Use this →"
+    },
+    "actionBar": {
+      "session": "SESSION {{id}}",
+      "finalizeUnavailable": "Available after all 10 categories captured",
+      "finalize": "Finalise Assessment",
+      "finalizeAriaLabel": "Finalise assessment and generate dimension proposals"
+    },
+    "summary": {
+      "statusReady": "Ready to assign",
+      "statusReadyAdvisory": "Ready (advisory only)",
+      "statusReviewNeeded": "Review needed",
+      "statusAriaLabel": "Status {{label}}",
+      "confidenceLabel": "Confidence",
+      "evidenceHeading": "Evidence recap",
+      "categoriesCaptured": "{{count}} categories captured",
+      "notCaptured": "not captured",
+      "noDataCaptured": "No data captured.",
+      "proposedDimensions": "Proposed dimensions ({{count}})",
+      "noDimensionsProposed": "No dimensions proposed.",
+      "table": {
+        "dimension": "Dimension",
+        "weight": "Weight",
+        "target": "Target",
+        "confidence": "Conf.",
+        "rationale": "Rationale"
+      },
+      "excludedDimensions": "Excluded dimensions ({{count}})",
+      "noRationaleRecorded": "no rationale recorded",
+      "gateReportHeading": "Validity gate report",
+      "gateVerdictPass": "PASS",
+      "gateVerdictBlocked": "BLOCKED",
+      "formPicker": {
+        "heading": "Choose base form",
+        "cancelAriaLabel": "Cancel assigning",
+        "cancel": "Cancel",
+        "loadingForms": "Loading forms…",
+        "formsLoadFailed": "Failed to load forms: {{message}}",
+        "noPublishedForms": "No published forms yet. Open the editor to attach one.",
+        "formLabel": "Form",
+        "continueToAssign": "Continue to assign"
+      },
+      "actions": {
+        "ariaLabel": "Next actions",
+        "configureAssessment": "Configure assessment",
+        "useDefaults": "Use defaults · assign now",
+        "openInEditor": "Open in editor",
+        "assignToCandidate": "Assign to candidate",
+        "customizeQuestions": "Customize questions first"
+      },
+      "unknownError": "unknown error"
+    }
   }
 }

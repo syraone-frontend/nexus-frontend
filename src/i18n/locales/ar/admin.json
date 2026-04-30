@@ -417,5 +417,149 @@
     "errors": {
       "authorFailed": "فشل إنشاء العنصر."
     }
+  },
+  "appLayout": {
+    "brand": "Nexus",
+    "brandSub": "بوابة {{role}}",
+    "defaultPageLabel": "Nexus",
+    "nav": {
+      "createAssessment": "إنشاء تقييم",
+      "sessions": "الجلسات",
+      "dashboard": "لوحة التحكم",
+      "reports": "التقارير",
+      "insights": "الرؤى",
+      "advanced": "متقدم",
+      "reference": "المرجع",
+      "assessments": "التقييمات",
+      "profile": "الملف الشخصي",
+      "notifications": "الإشعارات",
+      "settings": "الإعدادات",
+      "governance": "الحوكمة",
+      "analytics": "التحليلات",
+      "compareCandidates": "مقارنة المرشحين",
+      "interviewGuide": "دليل المقابلة",
+      "developmentPlan": "خطة التطوير",
+      "cohortAnalytics": "تحليلات المجموعات",
+      "blueprints": "المخططات",
+      "qcReview": "مراجعة الجودة",
+      "scoring": "التقييم",
+      "aiCoach": "مدرب الذكاء الاصطناعي",
+      "controlGrid": "شبكة التحكم",
+      "users": "المستخدمون",
+      "auditTrail": "سجل التدقيق",
+      "contextOverride": "تجاوز السياق",
+      "domain6Override": "تجاوز المجال 6",
+      "roleFitOverride": "تجاوز ملاءمة الدور",
+      "normsBenchmarks": "المعايير والمقاييس",
+      "helpCenter": "مركز المساعدة"
+    },
+    "actions": {
+      "signOut": "تسجيل الخروج",
+      "skipToContent": "تخطّي إلى المحتوى الرئيسي",
+      "openMenu": "فتح القائمة",
+      "closeMenu": "إغلاق القائمة",
+      "switchToLightTheme": "التبديل إلى المظهر الفاتح",
+      "switchToDarkTheme": "التبديل إلى المظهر الداكن",
+      "lightMode": "الوضع الفاتح",
+      "darkMode": "الوضع الداكن"
+    },
+    "aria": {
+      "primary": "رئيسي",
+      "activeSessionDot": "جلسة نشطة"
+    }
+  },
+  "agentIntake": {
+    "loading": "جارٍ تهيئة الجلسة…",
+    "sessionLoadFailed": "تعذّر بدء الجلسة: {{message}}",
+    "summaryLoading": "جارٍ تحميل التقييم…",
+    "summaryLoadFailed": "تعذّر تحميل التقييم: {{message}}",
+    "stepperAriaLabel": "تقدم التقييم",
+    "evidenceListAriaLabel": "الأدلة المجمَّعة",
+    "transcriptAriaLabel": "نص المقابلة",
+    "stepperAriaCategories": "فئات الأدلة",
+    "breadcrumbAriaLabel": "مسار التنقل",
+    "breadcrumb": {
+      "admin": "المشرف",
+      "createAssessment": "إنشاء تقييم",
+      "agentIntake": "استقبال الوكيل"
+    },
+    "stepLabel": "الخطوة {{n}}",
+    "evidence": {
+      "heading": "الأدلة المجمَّعة",
+      "progress": "{{captured}} / 10 مكتمل",
+      "status": {
+        "inProgress": "قيد التنفيذ",
+        "captured": "تم الالتقاط",
+        "pending": "في الانتظار"
+      }
+    },
+    "chat": {
+      "title": "وكيل استقبال الدور",
+      "stepSubtitle": "الخطوة {{num}} — {{name}}",
+      "initialising": "جارٍ التهيئة…",
+      "agent": "الوكيل",
+      "admin": "المشرف",
+      "session": "الجلسة {{id}}",
+      "activeSession": "جلسة نشطة",
+      "typing": "الوكيل يكتب",
+      "responseLabel": "ردك",
+      "placeholder": "اكتب ردك…",
+      "send": "إرسال",
+      "sendAriaLabel": "إرسال الرسالة",
+      "sendHint": "⌘ Enter / Ctrl + Enter للإرسال · Enter لسطر جديد",
+      "suggestionLabel": "إجابة مقترحة لـ {{name}}",
+      "suggestionTitle": "اضغط للصق — يمكنك التعديل قبل الإرسال",
+      "suggestionCta": "استخدم هذا ←"
+    },
+    "actionBar": {
+      "session": "الجلسة {{id}}",
+      "finalizeUnavailable": "متاح بعد التقاط جميع الفئات العشر",
+      "finalize": "إنهاء التقييم",
+      "finalizeAriaLabel": "إنهاء التقييم وإنشاء مقترحات الأبعاد"
+    },
+    "summary": {
+      "statusReady": "جاهز للتعيين",
+      "statusReadyAdvisory": "جاهز (استشاري فقط)",
+      "statusReviewNeeded": "يحتاج إلى مراجعة",
+      "statusAriaLabel": "الحالة {{label}}",
+      "confidenceLabel": "الثقة",
+      "evidenceHeading": "ملخّص الأدلة",
+      "categoriesCaptured": "تم التقاط {{count}} فئات",
+      "notCaptured": "لم يتم الالتقاط",
+      "noDataCaptured": "لم يتم التقاط بيانات.",
+      "proposedDimensions": "الأبعاد المقترحة ({{count}})",
+      "noDimensionsProposed": "لم تُقترح أي أبعاد.",
+      "table": {
+        "dimension": "البُعد",
+        "weight": "الوزن",
+        "target": "الهدف",
+        "confidence": "الثقة",
+        "rationale": "المبرّر"
+      },
+      "excludedDimensions": "الأبعاد المستثناة ({{count}})",
+      "noRationaleRecorded": "لم يُسجَّل مبرّر",
+      "gateReportHeading": "تقرير بوابة الصلاحية",
+      "gateVerdictPass": "اجتاز",
+      "gateVerdictBlocked": "محجوب",
+      "formPicker": {
+        "heading": "اختر النموذج الأساسي",
+        "cancelAriaLabel": "إلغاء التعيين",
+        "cancel": "إلغاء",
+        "loadingForms": "جارٍ تحميل النماذج…",
+        "formsLoadFailed": "تعذّر تحميل النماذج: {{message}}",
+        "noPublishedForms": "لا توجد نماذج منشورة بعد. افتح المحرر لإرفاق نموذج.",
+        "formLabel": "النموذج",
+        "continueToAssign": "المتابعة إلى التعيين"
+      },
+      "actions": {
+        "ariaLabel": "الإجراءات التالية",
+        "configureAssessment": "تكوين التقييم",
+        "useDefaults": "استخدام الإعدادات الافتراضية · التعيين الآن",
+        "openInEditor": "فتح في المحرر",
+        "assignToCandidate": "تعيين إلى مرشح",
+        "customizeQuestions": "تخصيص الأسئلة أولًا"
+      },
+      "unknownError": "خطأ غير معروف"
+    }
   }
 }

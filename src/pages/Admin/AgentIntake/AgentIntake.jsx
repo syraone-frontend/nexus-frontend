@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useIntakeSession } from './useIntakeSession';
 import { ChatPane } from './ChatPane';
 import { EvidencePane } from './EvidencePane';
@@ -20,6 +21,7 @@ import './AgentIntake.css';
  * Routing and sidebar integration: Task 13.
  */
 export default function AgentIntake() {
+  const { t } = useTranslation('admin');
   const { session, error, pending, start, postTurn, finalize, fetchSuggestions } = useIntakeSession();
   const startedRef = useRef(false);
   const [showPreview, setShowPreview] = useState(false);
@@ -78,7 +80,7 @@ export default function AgentIntake() {
   if (!session && !error) {
     return (
       <div className="ai-loading" aria-busy="true">
-        Initialising session&hellip;
+        {t('agentIntake.loading')}
       </div>
     );
   }
@@ -86,7 +88,7 @@ export default function AgentIntake() {
   if (error && !session) {
     return (
       <div className="ai-error" role="alert">
-        Failed to start session: {error.message ?? String(error)}
+        {t('agentIntake.sessionLoadFailed', { message: error.message ?? String(error) })}
       </div>
     );
   }
@@ -108,14 +110,14 @@ export default function AgentIntake() {
   return (
     <div className="ai-shell">
       {/* ── LEFT RAIL — STEPPER ── */}
-      <aside className="ai-left-rail" aria-label="Assessment Progress">
+      <aside className="ai-left-rail" aria-label={t('agentIntake.stepperAriaLabel')}>
         <header className="ai-left-header">
-          <nav className="ai-breadcrumb" aria-label="Breadcrumb">
-            Admin&nbsp;/&nbsp;Create Assessment&nbsp;/<br />
-            <span className="ai-breadcrumb-active">Agent Intake</span>
+          <nav className="ai-breadcrumb" aria-label={t('agentIntake.breadcrumbAriaLabel')}>
+            {t('agentIntake.breadcrumb.admin')}&nbsp;/&nbsp;{t('agentIntake.breadcrumb.createAssessment')}&nbsp;/<br />
+            <span className="ai-breadcrumb-active">{t('agentIntake.breadcrumb.agentIntake')}</span>
           </nav>
         </header>
-        <nav className="ai-stepper" aria-label="Evidence Categories">
+        <nav className="ai-stepper" aria-label={t('agentIntake.stepperAriaCategories')}>
           {intakeCategories.map((cat) => {
             const status = stepStatus(cat.key);
             return (
@@ -132,7 +134,7 @@ export default function AgentIntake() {
                   )}
                 </div>
                 <div className="ai-step-label">
-                  <span className="ai-step-num">STEP {cat.num}</span>
+                  <span className="ai-step-num">{t('agentIntake.stepLabel', { n: cat.num })}</span>
                   <span className="ai-step-name">{cat.name}</span>
                 </div>
               </div>
@@ -151,7 +153,7 @@ export default function AgentIntake() {
       </main>
 
       {/* ── RIGHT RAIL — EVIDENCE ── */}
-      <aside className="ai-right-rail" aria-label="Evidence Captured">
+      <aside className="ai-right-rail" aria-label={t('agentIntake.evidenceListAriaLabel')}>
         <EvidencePane
           evidence={session?.evidence ?? {}}
           currentStage={session?.current_stage}
@@ -162,13 +164,13 @@ export default function AgentIntake() {
       <footer className="ai-bottom-bar">
         <div className="ai-bar-left">
           {session?.id && (
-            <span>SESSION&nbsp;{session.id.substring(0, 8).toUpperCase()}</span>
+            <span>{t('agentIntake.actionBar.session', { id: session.id.substring(0, 8).toUpperCase() })}</span>
           )}
         </div>
         <div className="ai-bar-actions">
           {!canFinalize && (
             <span className="ai-btn-note">
-              Available after all 10 categories captured
+              {t('agentIntake.actionBar.finalizeUnavailable')}
             </span>
           )}
           <button
@@ -176,9 +178,9 @@ export default function AgentIntake() {
             className="ai-btn ai-btn-primary"
             disabled={!canFinalize || pending}
             onClick={finalize}
-            aria-label="Finalise assessment and generate dimension proposals"
+            aria-label={t('agentIntake.actionBar.finalizeAriaLabel')}
           >
-            Finalise Assessment
+            {t('agentIntake.actionBar.finalize')}
           </button>
         </div>
       </footer>

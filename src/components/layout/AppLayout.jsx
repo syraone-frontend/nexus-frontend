@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import Toaster from '@/components/common/Toaster';
 import NotificationBell from '@/components/common/NotificationBell';
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.jsx';
@@ -8,91 +9,93 @@ import { useTheme } from '@/hooks/useTheme';
 
 // ══════════════════════════════════════════════════════════════════
 // Neumorphic chrome — light soft UI, teal accents
+//
+// Nav items use `labelKey` — a translation key under
+// `admin:appLayout.nav.*` — instead of inline strings. Resolution at
+// render time via the `useTranslation('admin')` hook.
 // ══════════════════════════════════════════════════════════════════
 
 const ADMIN_NAV = [
   // ── Primary actions: the everyday Create → Assign loop ──
-  { type: 'link', label: 'Create Assessment', path: '/admin/agent-intake', code: '01' },
-  { type: 'link', label: 'Sessions', path: '/admin/sessions', code: '02' },
-  { type: 'link', label: 'Dashboard', path: '/dashboard', code: '03' },
-  { type: 'link', label: 'Reports', path: '/reports', code: '04' },
+  { type: 'link', labelKey: 'createAssessment', path: '/admin/agent-intake', code: '01' },
+  { type: 'link', labelKey: 'sessions', path: '/admin/sessions', code: '02' },
+  { type: 'link', labelKey: 'dashboard', path: '/dashboard', code: '03' },
+  { type: 'link', labelKey: 'reports', path: '/reports', code: '04' },
 
   // ── Insights — decision-support layer on top of reports ──
   {
-    type: 'group', label: 'Insights', code: '05',
+    type: 'group', labelKey: 'insights', code: '05',
     children: [
-      { label: 'Compare Candidates', path: '/compare' },
-      { label: 'Interview Guide', path: '/interview-guide' },
-      { label: 'Development Plan', path: '/dev-plan' },
-      { label: 'Cohort Analytics', path: '/cohort' },
+      { labelKey: 'compareCandidates', path: '/compare' },
+      { labelKey: 'interviewGuide', path: '/interview-guide' },
+      { labelKey: 'developmentPlan', path: '/dev-plan' },
+      { labelKey: 'cohortAnalytics', path: '/cohort' },
     ],
   },
 
   // ── Advanced (collapsed by default) — includes compute manual overrides ──
   {
-    type: 'group', label: 'Advanced', code: '06', muted: true,
+    type: 'group', labelKey: 'advanced', code: '06', muted: true,
     children: [
-      { label: 'Blueprints', path: '/admin/blueprints' },
-      { label: 'QC Review', path: '/admin/qc' },
-      { label: 'Scoring', path: '/admin/scoring' },
-      { label: 'Analytics', path: '/admin/analytics' },
-      { label: 'AI Coach', path: '/coach' },
-      { label: 'Control Grid', path: '/admin/control-grid' },
-      { label: 'Users', path: '/admin/users' },
-      { label: 'Audit Trail', path: '/admin/audit' },
-      { label: 'Context Override', path: '/admin/context-form' },
-      { label: 'Domain 6 Override', path: '/admin/domain6' },
-      { label: 'Role-Fit Override', path: '/admin/role-fit' },
+      { labelKey: 'blueprints', path: '/admin/blueprints' },
+      { labelKey: 'qcReview', path: '/admin/qc' },
+      { labelKey: 'scoring', path: '/admin/scoring' },
+      { labelKey: 'analytics', path: '/admin/analytics' },
+      { labelKey: 'aiCoach', path: '/coach' },
+      { labelKey: 'controlGrid', path: '/admin/control-grid' },
+      { labelKey: 'users', path: '/admin/users' },
+      { labelKey: 'auditTrail', path: '/admin/audit' },
+      { labelKey: 'contextOverride', path: '/admin/context-form' },
+      { labelKey: 'domain6Override', path: '/admin/domain6' },
+      { labelKey: 'roleFitOverride', path: '/admin/role-fit' },
     ],
   },
   {
-    type: 'group', label: 'Reference', code: '07', muted: true,
+    type: 'group', labelKey: 'reference', code: '07', muted: true,
     children: [
-      { label: 'Norms & Benchmarks', path: '/norms' },
-      { label: 'Help Center', path: '/help' },
+      { labelKey: 'normsBenchmarks', path: '/norms' },
+      { labelKey: 'helpCenter', path: '/help' },
     ],
   },
   // Legacy "Assessment Agent" intake (pre-agent flow) — hidden from sidebar
   // by default. Route still works for direct URLs / bookmarks.
-  // To re-expose, add { label: 'Assessment Agent (legacy)', path: '/admin/assessment-agent' }
-  // to the Advanced group above.
 ];
 
 const ADMIN_BOTTOM = [
-  { label: 'Notifications', path: '/notifications' },
-  { label: 'Settings', path: '/settings' },
-  { label: 'Profile', path: '/profile' },
+  { labelKey: 'notifications', path: '/notifications' },
+  { labelKey: 'settings', path: '/settings' },
+  { labelKey: 'profile', path: '/profile' },
 ];
 
 const ROLE_NAV = {
   candidate: [
-    { label: 'Dashboard', path: '/dashboard' },
-    { label: 'Assessments', path: '/assessments' },
-    { label: 'Reports', path: '/reports' },
-    { label: 'Profile', path: '/profile' },
+    { labelKey: 'dashboard', path: '/dashboard' },
+    { labelKey: 'assessments', path: '/assessments' },
+    { labelKey: 'reports', path: '/reports' },
+    { labelKey: 'profile', path: '/profile' },
   ],
   assessor: [
-    { label: 'Dashboard', path: '/dashboard' },
-    { label: 'Sessions', path: '/admin/sessions' },
-    { label: 'Reports', path: '/reports' },
-    { label: 'Profile', path: '/profile' },
+    { labelKey: 'dashboard', path: '/dashboard' },
+    { labelKey: 'sessions', path: '/admin/sessions' },
+    { labelKey: 'reports', path: '/reports' },
+    { labelKey: 'profile', path: '/profile' },
   ],
   manager: [
-    { label: 'Dashboard', path: '/dashboard' },
-    { label: 'Reports', path: '/reports' },
-    { label: 'Assessments', path: '/admin/blueprints' },
-    { label: 'Profile', path: '/profile' },
+    { labelKey: 'dashboard', path: '/dashboard' },
+    { labelKey: 'reports', path: '/reports' },
+    { labelKey: 'assessments', path: '/admin/blueprints' },
+    { labelKey: 'profile', path: '/profile' },
   ],
   governance: [
-    { label: 'Dashboard', path: '/dashboard' },
-    { label: 'Assessments', path: '/admin/blueprints' },
-    { label: 'Governance', path: '/admin/governance' },
-    { label: 'Profile', path: '/profile' },
+    { labelKey: 'dashboard', path: '/dashboard' },
+    { labelKey: 'assessments', path: '/admin/blueprints' },
+    { labelKey: 'governance', path: '/admin/governance' },
+    { labelKey: 'profile', path: '/profile' },
   ],
   analytics: [
-    { label: 'Dashboard', path: '/dashboard' },
-    { label: 'Analytics', path: '/admin/analytics' },
-    { label: 'Profile', path: '/profile' },
+    { labelKey: 'dashboard', path: '/dashboard' },
+    { labelKey: 'analytics', path: '/admin/analytics' },
+    { labelKey: 'profile', path: '/profile' },
   ],
 };
 
@@ -151,14 +154,15 @@ function MoonIcon() {
 
 function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
+  const { t } = useTranslation('admin');
   const isDark = theme === 'dark';
 
   return (
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-      title={isDark ? 'Light mode' : 'Dark mode'}
+      aria-label={isDark ? t('appLayout.actions.switchToLightTheme') : t('appLayout.actions.switchToDarkTheme')}
+      title={isDark ? t('appLayout.actions.lightMode') : t('appLayout.actions.darkMode')}
       style={{
         position: 'relative',
         display: 'inline-flex',
@@ -239,6 +243,7 @@ function ThemeToggle() {
 // ══════════════════════════════════════════════════════════════════
 
 function NavGroup({ item, pathname, openGroups, toggle }) {
+  const { t } = useTranslation('admin');
   const isOpen = openGroups.has(item.code);
   const hasActiveChild = item.children.some((c) => pathname === c.path);
   const isMuted = !!item.muted;
@@ -286,7 +291,7 @@ function NavGroup({ item, pathname, openGroups, toggle }) {
         >
           {item.code}
         </span>
-        <span style={{ flex: 1 }}>{item.label}</span>
+        <span style={{ flex: 1 }}>{t(`appLayout.nav.${item.labelKey}`)}</span>
         <ChevronIcon open={isOpen} />
       </button>
 
@@ -362,7 +367,7 @@ function NavGroup({ item, pathname, openGroups, toggle }) {
                     }}
                   />
                 )}
-                <span>{child.label}</span>
+                <span>{t(`appLayout.nav.${child.labelKey}`)}</span>
               </Link>
             );
           })}
@@ -377,6 +382,7 @@ function NavGroup({ item, pathname, openGroups, toggle }) {
 // ══════════════════════════════════════════════════════════════════
 
 function NavLink({ item, pathname, showCode = false }) {
+  const { t } = useTranslation('admin');
   const isActive = pathname === item.path;
 
   return (
@@ -441,7 +447,7 @@ function NavLink({ item, pathname, showCode = false }) {
           }}
         />
       )}
-      <span>{item.label}</span>
+      <span>{t(`appLayout.nav.${item.labelKey}`)}</span>
     </Link>
   );
 }
@@ -450,25 +456,26 @@ function NavLink({ item, pathname, showCode = false }) {
 // Find current page label for topbar
 // ══════════════════════════════════════════════════════════════════
 
-function findLabel(pathname, role) {
+/** Returns the i18n labelKey for the active path, or null if none matched. */
+function findLabelKey(pathname, role) {
   if (role === 'admin') {
     for (const item of ADMIN_NAV) {
-      if (item.type === 'link' && item.path === pathname) return item.label;
+      if (item.type === 'link' && item.path === pathname) return item.labelKey;
       if (item.type === 'group') {
         for (const child of item.children) {
-          if (child.path === pathname) return child.label;
+          if (child.path === pathname) return child.labelKey;
         }
       }
     }
     for (const item of ADMIN_BOTTOM) {
-      if (item.path === pathname) return item.label;
+      if (item.path === pathname) return item.labelKey;
     }
   } else {
     const items = ROLE_NAV[role] || ROLE_NAV.candidate;
     const found = items.find((i) => i.path === pathname);
-    if (found) return found.label;
+    if (found) return found.labelKey;
   }
-  return 'Nexus';
+  return null;
 }
 
 // ══════════════════════════════════════════════════════════════════
@@ -478,6 +485,7 @@ function findLabel(pathname, role) {
 export default function AppLayout() {
   const { user, logout } = useAuth();
   const location = useLocation();
+  const { t } = useTranslation(['admin', 'glossary']);
   const role = user?.role || 'candidate';
   const isAdmin = role === 'admin';
   const isReportRoute = location.pathname.startsWith('/reports/');
@@ -515,7 +523,11 @@ export default function AppLayout() {
     });
   }, []);
 
-  const pageLabel = findLabel(location.pathname, role);
+  const pageLabelKey = findLabelKey(location.pathname, role);
+  const pageLabel = pageLabelKey
+    ? t(`appLayout.nav.${pageLabelKey}`)
+    : t('appLayout.defaultPageLabel');
+  const roleLabel = t('glossary:role.name.' + role, { defaultValue: role });
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', background: 'var(--nr-bg)', position: 'relative' }}>
@@ -575,12 +587,12 @@ export default function AppLayout() {
           textDecoration: 'none',
         }}
       >
-        Skip to main content
+        {t('appLayout.actions.skipToContent')}
       </a>
 
       {/* ── Sidebar ── */}
       <aside
-        aria-label="Primary"
+        aria-label={t('appLayout.aria.primary')}
         style={{
           width: 248,
           flexShrink: 0,
@@ -644,7 +656,7 @@ export default function AppLayout() {
                     fontFamily: 'var(--font-mono, monospace)',
                   }}
                 >
-                  {role} portal
+                  {t('appLayout.brandSub', { role: roleLabel })}
                 </p>
               </div>
             </div>
@@ -833,7 +845,7 @@ export default function AppLayout() {
                 e.currentTarget.style.boxShadow = 'var(--nr-raised-xs)';
               }}
             >
-              <LogoutIcon /> Sign Out
+              <LogoutIcon /> {t('appLayout.actions.signOut')}
             </button>
           </div>
         </div>
@@ -867,7 +879,7 @@ export default function AppLayout() {
           <button
             type="button"
             className="mobile-menu-btn"
-            aria-label={mobileNavOpen ? 'Close menu' : 'Open menu'}
+            aria-label={mobileNavOpen ? t('appLayout.actions.closeMenu') : t('appLayout.actions.openMenu')}
             aria-expanded={mobileNavOpen}
             onClick={() => setMobileNavOpen((v) => !v)}
             style={{

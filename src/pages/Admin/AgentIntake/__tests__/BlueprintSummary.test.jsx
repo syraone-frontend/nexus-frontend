@@ -1,6 +1,11 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { vi, describe, test, expect, beforeEach } from 'vitest';
+import { vi, describe, test, expect, beforeEach, beforeAll } from 'vitest';
+import i18n from '@/i18n';
+
+beforeAll(() => {
+  i18n.changeLanguage('en');
+});
 
 // Mock the axios-based service layer
 const mockGet = vi.fn();

@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import { useIntakeCategories } from '@/constants/intakeCategories';
 import './BlueprintSummary.css';
@@ -28,8 +29,9 @@ function labelOf(item) {
 }
 
 function ReadableEvidence({ data }) {
+  const { t } = useTranslation('admin');
   if (!data || (typeof data === 'object' && !Array.isArray(data) && Object.keys(data).length === 0)) {
-    return <div className="bps-ev-empty">No data captured.</div>;
+    return <div className="bps-ev-empty">{t('agentIntake.summary.noDataCaptured')}</div>;
   }
   if (typeof data !== 'object') {
     return <div className="bps-ev-plain">{String(data)}</div>;
@@ -118,6 +120,7 @@ export default function BlueprintSummary({
   sessionFormId = null,
 }) {
   const navigate = useNavigate();
+  const { t } = useTranslation('admin');
   const intakeCategories = useIntakeCategories();
   const [blueprint, setBlueprint] = useState(initialBlueprint);
   const [bpError, setBpError] = useState(null);
@@ -227,7 +230,7 @@ export default function BlueprintSummary({
   if (loading) {
     return (
       <div className="bps-shell bps-loading" aria-busy="true">
-        Loading assessment&hellip;
+        {t('agentIntake.summaryLoading')}
       </div>
     );
   }
@@ -235,7 +238,7 @@ export default function BlueprintSummary({
   if (bpError || !blueprint) {
     return (
       <div className="bps-shell bps-error" role="alert">
-        Failed to load assessment: {bpError?.message ?? 'unknown error'}
+        {t('agentIntake.summaryLoadFailed', { message: bpError?.message ?? t('agentIntake.summary.unknownError') })}
       </div>
     );
   }
@@ -251,9 +254,9 @@ export default function BlueprintSummary({
   const tier = gateReport?.validity_tier ?? null;
   const statusPillLabel = approved
     ? tier === 'advisory_only'
-      ? 'Ready (advisory only)'
-      : 'Ready to assign'
-    : 'Review needed';
+      ? t('agentIntake.summary.statusReadyAdvisory')
+      : t('agentIntake.summary.statusReady')
+    : t('agentIntake.summary.statusReviewNeeded');
 
   return (
     <div className="bps-shell">
@@ -269,13 +272,13 @@ export default function BlueprintSummary({
             <span>{blueprint.job_family}</span>
             <span className="bps-dot" aria-hidden="true">·</span>
             <span>
-              Confidence <strong>{confidencePct}</strong>
+              {t('agentIntake.summary.confidenceLabel')} <strong>{confidencePct}</strong>
             </span>
           </div>
         </div>
         <span
           className={`bps-badge bps-badge-${approved ? 'approved' : 'draft'}`}
-          aria-label={`Status ${statusPillLabel}`}
+          aria-label={t('agentIntake.summary.statusAriaLabel', { label: statusPillLabel })}
           data-testid="bps-status-pill"
         >
           {statusPillLabel}
@@ -285,9 +288,9 @@ export default function BlueprintSummary({
       {/* ── EVIDENCE RECAP ───────────────────────────────────── */}
       <section className="bps-section" aria-labelledby="bps-ev-heading">
         <header className="bps-section-head">
-          <h2 id="bps-ev-heading">Evidence recap</h2>
+          <h2 id="bps-ev-heading">{t('agentIntake.summary.evidenceHeading')}</h2>
           <span className="bps-section-meta">
-            {intakeCategories.length} categories captured
+            {t('agentIntake.summary.categoriesCaptured', { count: intakeCategories.length })}
           </span>
         </header>
         <ul className="bps-ev-list">
@@ -313,7 +316,7 @@ export default function BlueprintSummary({
                   </span>
                   <span className="bps-ev-name">{cat.name}</span>
                   <span className="bps-ev-summary">
-                    {summariseEvidence(data)}
+                    {summariseEvidence(data, t)}
                   </span>
                 </button>
                 {isOpen && (
@@ -334,20 +337,20 @@ export default function BlueprintSummary({
       <section className="bps-section" aria-labelledby="bps-dim-heading">
         <header className="bps-section-head">
           <h2 id="bps-dim-heading">
-            Proposed dimensions ({proposed.length})
+            {t('agentIntake.summary.proposedDimensions', { count: proposed.length })}
           </h2>
         </header>
         {proposed.length === 0 ? (
-          <p className="bps-empty">No dimensions proposed.</p>
+          <p className="bps-empty">{t('agentIntake.summary.noDimensionsProposed')}</p>
         ) : (
           <table className="bps-dim-table">
             <thead>
               <tr>
-                <th scope="col">Dimension</th>
-                <th scope="col">Weight</th>
-                <th scope="col">Target</th>
-                <th scope="col">Conf.</th>
-                <th scope="col">Rationale</th>
+                <th scope="col">{t('agentIntake.summary.table.dimension')}</th>
+                <th scope="col">{t('agentIntake.summary.table.weight')}</th>
+                <th scope="col">{t('agentIntake.summary.table.target')}</th>
+                <th scope="col">{t('agentIntake.summary.table.confidence')}</th>
+                <th scope="col">{t('agentIntake.summary.table.rationale')}</th>
               </tr>
             </thead>
             <tbody>
@@ -388,7 +391,7 @@ export default function BlueprintSummary({
                 {showExcluded ? '\u25BE' : '\u25B8'}
               </span>
               <h2 id="bps-excl-heading">
-                Excluded dimensions ({excluded.length})
+                {t('agentIntake.summary.excludedDimensions', { count: excluded.length })}
               </h2>
             </button>
           </header>
@@ -398,7 +401,7 @@ export default function BlueprintSummary({
                 <li key={d.id}>
                   <span className="bps-dim-id">{d.dimension_id}</span>
                   <span className="bps-excl-reason">
-                    {d.rationale ?? 'no rationale recorded'}
+                    {d.rationale ?? t('agentIntake.summary.noRationaleRecorded')}
                   </span>
                 </li>
               ))}
@@ -415,13 +418,13 @@ export default function BlueprintSummary({
           data-testid="bps-gate-report"
         >
           <header className="bps-section-head">
-            <h2 id="bps-gate-heading">Validity gate report</h2>
+            <h2 id="bps-gate-heading">{t('agentIntake.summary.gateReportHeading')}</h2>
             <span
               className={`bps-gate-verdict ${
                 gateReport.overall_passed ? 'pass' : 'fail'
               }`}
             >
-              {gateReport.overall_passed ? 'PASS' : 'BLOCKED'} ·{' '}
+              {gateReport.overall_passed ? t('agentIntake.summary.gateVerdictPass') : t('agentIntake.summary.gateVerdictBlocked')} ·{' '}
               {gateReport.validity_tier}
             </span>
           </header>
@@ -449,25 +452,25 @@ export default function BlueprintSummary({
           data-testid="bps-form-picker"
         >
           <header className="bps-section-head">
-            <h2 id="bps-pick-heading">Choose base form</h2>
+            <h2 id="bps-pick-heading">{t('agentIntake.summary.formPicker.heading')}</h2>
             <button
               type="button"
               className="bps-collapse-btn"
               onClick={() => setShowFormPicker(false)}
-              aria-label="Cancel assigning"
+              aria-label={t('agentIntake.summary.formPicker.cancelAriaLabel')}
             >
-              Cancel
+              {t('agentIntake.summary.formPicker.cancel')}
             </button>
           </header>
-          {formsLoading && <p className="bps-empty">Loading forms&hellip;</p>}
+          {formsLoading && <p className="bps-empty">{t('agentIntake.summary.formPicker.loadingForms')}</p>}
           {formsError && (
             <p className="bps-inline-error">
-              Failed to load forms: {formsError.message ?? 'unknown error'}
+              {t('agentIntake.summary.formPicker.formsLoadFailed', { message: formsError.message ?? t('agentIntake.summary.unknownError') })}
             </p>
           )}
           {!formsLoading && !formsError && forms.length === 0 && (
             <p className="bps-empty">
-              No published forms yet. Open the editor to attach one.
+              {t('agentIntake.summary.formPicker.noPublishedForms')}
             </p>
           )}
           {!formsLoading && forms.length > 0 && (
@@ -476,7 +479,7 @@ export default function BlueprintSummary({
                 htmlFor="bps-form-select"
                 className="bps-form-picker-label"
               >
-                Form
+                {t('agentIntake.summary.formPicker.formLabel')}
               </label>
               <select
                 id="bps-form-select"
@@ -498,7 +501,7 @@ export default function BlueprintSummary({
                 disabled={!selectedFormId}
                 data-testid="bps-confirm-assign"
               >
-                Continue to assign
+                {t('agentIntake.summary.formPicker.continueToAssign')}
               </button>
             </div>
           )}
@@ -506,7 +509,7 @@ export default function BlueprintSummary({
       )}
 
       {/* ── NEXT ACTIONS ─────────────────────────────────────── */}
-      <footer className="bps-actions" aria-label="Next actions">
+      <footer className="bps-actions" aria-label={t('agentIntake.summary.actions.ariaLabel')}>
         {approved ? (
           sessionFormId ? (
             <>
@@ -516,7 +519,7 @@ export default function BlueprintSummary({
                 onClick={openConfigure}
                 data-testid="bps-configure-assessment"
               >
-                Configure assessment
+                {t('agentIntake.summary.actions.configureAssessment')}
               </button>
               <button
                 type="button"
@@ -524,7 +527,7 @@ export default function BlueprintSummary({
                 onClick={assignWithDefaults}
                 data-testid="bps-assign-defaults"
               >
-                Use defaults · assign now
+                {t('agentIntake.summary.actions.useDefaults')}
               </button>
               <button
                 type="button"
@@ -532,7 +535,7 @@ export default function BlueprintSummary({
                 onClick={openEditor}
                 data-testid="bps-open-editor"
               >
-                Open in editor
+                {t('agentIntake.summary.actions.openInEditor')}
               </button>
             </>
           ) : (
@@ -544,7 +547,7 @@ export default function BlueprintSummary({
                 data-testid="bps-assign-candidate"
                 disabled={showFormPicker}
               >
-                Assign to candidate
+                {t('agentIntake.summary.actions.assignToCandidate')}
               </button>
               <button
                 type="button"
@@ -552,7 +555,7 @@ export default function BlueprintSummary({
                 onClick={openCustomize}
                 data-testid="bps-customize"
               >
-                Customize questions first
+                {t('agentIntake.summary.actions.customizeQuestions')}
               </button>
               <button
                 type="button"
@@ -560,7 +563,7 @@ export default function BlueprintSummary({
                 onClick={openEditor}
                 data-testid="bps-open-editor"
               >
-                Open in editor
+                {t('agentIntake.summary.actions.openInEditor')}
               </button>
             </>
           )
@@ -571,7 +574,7 @@ export default function BlueprintSummary({
             onClick={openEditor}
             data-testid="bps-open-editor"
           >
-            Open in editor
+            {t('agentIntake.summary.actions.openInEditor')}
           </button>
         )}
       </footer>
@@ -580,8 +583,9 @@ export default function BlueprintSummary({
 }
 
 // ── helpers ────────────────────────────────────────────────────
-function summariseEvidence(data) {
-  if (!data || typeof data !== 'object') return 'not captured';
+function summariseEvidence(data, t) {
+  const notCaptured = t ? t('agentIntake.summary.notCaptured') : 'not captured';
+  if (!data || typeof data !== 'object') return notCaptured;
   const flat = [];
   for (const v of Object.values(data)) {
     if (v === null || v === undefined) continue;
@@ -596,7 +600,7 @@ function summariseEvidence(data) {
       flat.push(String(v));
     }
   }
-  if (flat.length === 0) return 'not captured';
+  if (flat.length === 0) return notCaptured;
   return truncate(flat.join(' \u00B7 '), 110);
 }
 

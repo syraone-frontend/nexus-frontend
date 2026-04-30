@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useIntakeCategories } from '@/constants/intakeCategories';
 
 /**
@@ -16,6 +17,7 @@ import { useIntakeCategories } from '@/constants/intakeCategories';
  * Styling classes are defined in AgentIntake.css (scoped under .ai-shell).
  */
 export function EvidencePane({ evidence = {}, currentStage }) {
+  const { t } = useTranslation('admin');
   const intakeCategories = useIntakeCategories();
   const captured = intakeCategories.filter(
     (c) => c.key !== currentStage && isPopulated(evidence[c.key])
@@ -24,8 +26,8 @@ export function EvidencePane({ evidence = {}, currentStage }) {
   return (
     <>
       <header className="ai-right-header">
-        <h2 className="ai-right-title">Evidence Captured</h2>
-        <span className="ai-evidence-count">{captured}&nbsp;/&nbsp;10 complete</span>
+        <h2 className="ai-right-title">{t('agentIntake.evidence.heading')}</h2>
+        <span className="ai-evidence-count">{t('agentIntake.evidence.progress', { captured })}</span>
       </header>
       <div className="ai-evidence-list" role="list">
         {intakeCategories.map((cat) => {
@@ -33,7 +35,11 @@ export function EvidencePane({ evidence = {}, currentStage }) {
           const isInProgress = cat.key === currentStage;
           const isCaptured = !isInProgress && isPopulated(catEvidence);
           const statusClass = isInProgress ? 'in-progress' : isCaptured ? 'captured' : 'pending';
-          const pillLabel = isInProgress ? 'In Progress' : isCaptured ? 'Captured' : 'Pending';
+          const pillLabel = isInProgress
+            ? t('agentIntake.evidence.status.inProgress')
+            : isCaptured
+            ? t('agentIntake.evidence.status.captured')
+            : t('agentIntake.evidence.status.pending');
 
           const showBody = isInProgress || isCaptured;
 

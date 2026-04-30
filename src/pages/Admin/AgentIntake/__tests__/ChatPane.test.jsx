@@ -1,6 +1,11 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import { vi } from 'vitest';
+import { vi, beforeAll } from 'vitest';
+import i18n from '@/i18n';
 import { ChatPane } from '../ChatPane';
+
+beforeAll(() => {
+  i18n.changeLanguage('en');
+});
 
 test('renders transcript and submits composer', () => {
   const onSubmit = vi.fn();

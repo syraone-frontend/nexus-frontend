@@ -1,6 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, beforeAll } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import i18n from '@/i18n';
+
+beforeAll(() => {
+  i18n.changeLanguage('en');
+});
 
 // Mock useAuth — each test controls role
 vi.mock('@/hooks/useAuth', () => ({

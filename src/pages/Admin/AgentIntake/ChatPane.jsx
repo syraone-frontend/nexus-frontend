@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useIntakeCategories } from '@/constants/intakeCategories';
 
 /**
@@ -12,6 +13,7 @@ import { useIntakeCategories } from '@/constants/intakeCategories';
  * Styling classes are defined in AgentIntake.css (scoped under .ai-shell).
  */
 export function ChatPane({ session, pending, onSubmit }) {
+  const { t } = useTranslation('admin');
   const [draft, setDraft] = useState('');
   const transcriptRef = useRef(null);
   const intakeCategories = useIntakeCategories();
@@ -52,20 +54,20 @@ export function ChatPane({ session, pending, onSubmit }) {
       {/* Center header */}
       <header className="ai-center-header">
         <div className="ai-center-header-left">
-          <h1 className="ai-center-title">Role Intake Agent</h1>
+          <h1 className="ai-center-title">{t('agentIntake.chat.title')}</h1>
           <p className="ai-center-subtitle">
             {currentCategory
-              ? `Step ${currentCategory.num} \u2014 ${currentCategory.name}`
-              : session?.current_stage ?? 'Initialising\u2026'}
+              ? t('agentIntake.chat.stepSubtitle', { num: currentCategory.num, name: currentCategory.name })
+              : session?.current_stage ?? t('agentIntake.chat.initialising')}
           </p>
         </div>
         <div className="ai-center-header-meta">
           {session?.id && (
             <span className="ai-session-id">
-              SESSION&nbsp;{session.id.substring(0, 8).toUpperCase()}
+              {t('agentIntake.chat.session', { id: session.id.substring(0, 8).toUpperCase() })}
             </span>
           )}
-          <div className="ai-status-dot" title="Active session" aria-hidden="true" />
+          <div className="ai-status-dot" title={t('agentIntake.chat.activeSession')} aria-hidden="true" />
         </div>
       </header>
 
@@ -75,7 +77,7 @@ export function ChatPane({ session, pending, onSubmit }) {
         className="ai-transcript"
         role="log"
         aria-live="polite"
-        aria-label="Interview transcript"
+        aria-label={t('agentIntake.transcriptAriaLabel')}
         aria-atomic="false"
       >
         {turns.map((turn) => {
@@ -86,7 +88,7 @@ export function ChatPane({ session, pending, onSubmit }) {
               className={`ai-turn ${isAgent ? 'agent' : 'admin'}`}
             >
               <span className="ai-turn-label">
-                {isAgent ? 'Agent' : 'Admin'}
+                {isAgent ? t('agentIntake.chat.agent') : t('agentIntake.chat.admin')}
               </span>
               <div className="ai-bubble">
                 {/* Preserve line-breaks from the agent's multi-paragraph responses */}
@@ -103,7 +105,7 @@ export function ChatPane({ session, pending, onSubmit }) {
 
         {/* Three-dot typing indicator while pending */}
         {pending && (
-          <div className="ai-typing-indicator" aria-label="Agent is typing">
+          <div className="ai-typing-indicator" aria-label={t('agentIntake.chat.typing')}>
             <span className="ai-typing-dot" />
             <span className="ai-typing-dot" />
             <span className="ai-typing-dot" />
@@ -118,16 +120,16 @@ export function ChatPane({ session, pending, onSubmit }) {
         if (!sug || stage === 'role_identity') return null;
         return (
           <div className="ai-suggestion-wrap">
-            <div className="ai-suggestion-label">Suggested answer for {currentCategory?.name || stage}</div>
+            <div className="ai-suggestion-label">{t('agentIntake.chat.suggestionLabel', { name: currentCategory?.name || stage })}</div>
             <button
               type="button"
               className="ai-suggestion-card"
               onClick={() => setDraft(sug)}
               disabled={pending}
-              title="Click to paste — you can edit before sending"
+              title={t('agentIntake.chat.suggestionTitle')}
             >
               <span className="ai-suggestion-text">{sug}</span>
-              <span className="ai-suggestion-cta">Use this →</span>
+              <span className="ai-suggestion-cta">{t('agentIntake.chat.suggestionCta')}</span>
             </button>
           </div>
         );
@@ -136,13 +138,13 @@ export function ChatPane({ session, pending, onSubmit }) {
       {/* Composer */}
       <div className="ai-composer-wrap">
         <label htmlFor="ai-composer-input" className="ai-visually-hidden">
-          Your response
+          {t('agentIntake.chat.responseLabel')}
         </label>
         <div className="ai-composer">
           <textarea
             id="ai-composer-input"
             className="ai-composer-input"
-            placeholder="Type your response\u2026"
+            placeholder={t('agentIntake.chat.placeholder')}
             autoComplete="off"
             spellCheck
             rows={rows}
@@ -154,15 +156,15 @@ export function ChatPane({ session, pending, onSubmit }) {
           <button
             type="button"
             className="ai-composer-send"
-            aria-label="Send message"
+            aria-label={t('agentIntake.chat.sendAriaLabel')}
             disabled={pending || !draft.trim()}
             onClick={handleSend}
           >
-            Send
+            {t('agentIntake.chat.send')}
           </button>
         </div>
         <p className="ai-composer-hint">
-          &#8984;&thinsp;Enter&nbsp;/&nbsp;Ctrl&thinsp;+&thinsp;Enter to send &middot; Enter for newline
+          {t('agentIntake.chat.sendHint')}
         </p>
       </div>
     </>
