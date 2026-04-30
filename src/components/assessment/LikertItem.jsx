@@ -1,14 +1,16 @@
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent } from '@/components/ui/card';
 
-const LABELS = [
-  { value: 1, label: 'Strongly Disagree' },
-  { value: 2, label: 'Disagree' },
-  { value: 3, label: 'Neutral' },
-  { value: 4, label: 'Agree' },
-  { value: 5, label: 'Strongly Agree' },
-];
-
 export default function LikertItem({ item, value, onChange }) {
+  const { t } = useTranslation('assessment');
+  const LABELS = [
+    { value: 1, label: t('items.likert.stronglyDisagree') },
+    { value: 2, label: t('items.likert.disagree') },
+    { value: 3, label: t('items.likert.neutral') },
+    { value: 4, label: t('items.likert.agree') },
+    { value: 5, label: t('items.likert.stronglyAgree') },
+  ];
+
   return (
     <Card>
       <CardContent className="pt-6">

@@ -1,9 +1,11 @@
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent } from '@/components/ui/card';
 
 const OPTION_KEYS = ['A', 'B', 'C', 'D', 'E'];
 const OPTION_FIELDS = ['option_a', 'option_b', 'option_c', 'option_d', 'option_e'];
 
 export default function SJTItem({ item, value, onChange }) {
+  const { t } = useTranslation('assessment');
   const options = OPTION_KEYS
     .map((key, i) => ({ key, text: item[OPTION_FIELDS[i]] }))
     .filter((opt) => opt.text);
@@ -12,10 +14,10 @@ export default function SJTItem({ item, value, onChange }) {
     <Card>
       <CardContent className="pt-6">
         <div className="bg-muted/50 rounded-lg p-4 mb-6 border border-border">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">Scenario</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">{t('items.sjt.scenarioLabel')}</p>
           <p className="text-sm leading-relaxed">{item.item_text}</p>
         </div>
-        <p className="text-sm font-medium text-muted-foreground mb-3">What would you most likely do?</p>
+        <p className="text-sm font-medium text-muted-foreground mb-3">{t('items.sjt.instruction')}</p>
         <div className="space-y-2">
           {options.map((opt) => {
             const isSelected = value?.selected === opt.key;

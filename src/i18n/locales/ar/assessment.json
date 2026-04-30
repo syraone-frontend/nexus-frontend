@@ -1,1 +1,65 @@
-{}
+{
+  "shell": {
+    "title": "تقييم نيكسس",
+    "titleGreeting": "مرحبًا {{name}} — تقييم نيكسس",
+    "moduleBadge": "الوحدة {{current}} من {{total}}",
+    "questionCounter": "السؤال {{current}} من {{total}}",
+    "answeredCounter": "تمت الإجابة على {{answered}} من {{total}}",
+    "loading": "جارٍ تحميل التقييم...",
+    "loadingNextSection": "جارٍ تحميل القسم التالي...",
+    "returnToDashboard": "العودة إلى لوحة التحكم",
+    "pause": "إيقاف مؤقت والخروج",
+    "pausing": "جارٍ الإيقاف...",
+    "itemDotTitle": "السؤال {{index}}",
+    "itemDotTitleAnswered": "السؤال {{index}} (تمت الإجابة)"
+  },
+  "navigation": {
+    "previous": "السابق",
+    "next": "التالي",
+    "nextSection": "القسم التالي",
+    "submitting": "جارٍ الإرسال..."
+  },
+  "completion": {
+    "heading": "اكتمل التقييم",
+    "body": "شكرًا لإكمالك التقييم. تم استلام إجاباتك وتقييمها بنجاح.",
+    "generatingReport": "جارٍ إنشاء تقريرك المخصص...",
+    "reportReady": "تقريرك جاهز!",
+    "viewReport": "عرض التقرير",
+    "downloadPdf": "تنزيل PDF",
+    "pdfDownloadFailed": "فشل تنزيل ملف PDF. يُرجى المحاولة مجددًا من صفحة التقارير.",
+    "reportProcessing": "جارٍ معالجة تقريرك. يمكنك عرضه من صفحة التقارير عندما يصبح جاهزًا.",
+    "returnToDashboard": "العودة إلى لوحة التحكم"
+  },
+  "items": {
+    "unknownType": "نوع سؤال غير معروف: {{family}}",
+    "likert": {
+      "stronglyDisagree": "أعارض بشدة",
+      "disagree": "أعارض",
+      "neutral": "محايد",
+      "agree": "أوافق",
+      "stronglyAgree": "أوافق بشدة"
+    },
+    "contextual": {
+      "never": "أبدًا",
+      "rarely": "نادرًا",
+      "sometimes": "أحيانًا",
+      "often": "غالبًا",
+      "always": "دائمًا"
+    },
+    "forcedChoice": {
+      "instruction": "اختر العبارة التي تصفك بشكل أفضل:",
+      "optionLabel": "الخيار {{choice}}"
+    },
+    "sjt": {
+      "scenarioLabel": "السيناريو",
+      "instruction": "ما الذي ستفعله على الأرجح؟"
+    }
+  },
+  "errors": {
+    "loadSession": "تعذّر تحميل الجلسة",
+    "loadModule": "تعذّر تحميل الوحدة",
+    "recordConsent": "تعذّر تسجيل الموافقة",
+    "submitResponses": "تعذّر إرسال الإجابات",
+    "pauseSession": "تعذّر إيقاف الجلسة مؤقتًا"
+  }
+}

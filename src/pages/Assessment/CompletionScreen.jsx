@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import { Button } from '@/components/ui/button';
 
 export default function CompletionScreen({ sessionId }) {
+  const { t } = useTranslation('assessment');
   const navigate = useNavigate();
   const [reportReady, setReportReady] = useState(false);
   const [reportId, setReportId] = useState(null);
@@ -54,7 +56,7 @@ export default function CompletionScreen({ sessionId }) {
       a.remove();
       window.URL.revokeObjectURL(url);
     } catch {
-      alert('PDF download failed. Please try again from the Reports page.');
+      alert(t('completion.pdfDownloadFailed'));
     }
   }
 
@@ -68,10 +70,10 @@ export default function CompletionScreen({ sessionId }) {
           </svg>
         </div>
 
-        <h2 className="text-xl font-bold text-[var(--text-primary)]">Assessment Complete</h2>
+        <h2 className="text-xl font-bold text-[var(--text-primary)]">{t('completion.heading')}</h2>
 
         <p className="text-sm text-[var(--text-faint)]">
-          Thank you for completing the assessment. Your responses have been submitted and scored successfully.
+          {t('completion.body')}
         </p>
 
         {/* Report status */}
@@ -80,7 +82,7 @@ export default function CompletionScreen({ sessionId }) {
             <svg className="w-5 h-5 text-[#2DB4A5] animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" d="M12 3v3m0 12v3M3 12h3m12 0h3" />
             </svg>
-            <p className="text-sm text-[#2DB4A5]">Generating your personalized report...</p>
+            <p className="text-sm text-[#2DB4A5]">{t('completion.generatingReport')}</p>
           </div>
         )}
 
@@ -90,7 +92,7 @@ export default function CompletionScreen({ sessionId }) {
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              <p className="text-sm font-medium">Your report is ready!</p>
+              <p className="text-sm font-medium">{t('completion.reportReady')}</p>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -101,7 +103,7 @@ export default function CompletionScreen({ sessionId }) {
                 <svg className="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
-                View Report
+                {t('completion.viewReport')}
               </Button>
 
               <Button
@@ -112,7 +114,7 @@ export default function CompletionScreen({ sessionId }) {
                 <svg className="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                 </svg>
-                Download PDF
+                {t('completion.downloadPdf')}
               </Button>
             </div>
           </div>
@@ -121,7 +123,7 @@ export default function CompletionScreen({ sessionId }) {
         {!checking && !reportReady && (
           <div className="py-2">
             <p className="text-sm text-[var(--text-faint)]">
-              Your report is being processed. You can view it from your Reports page once it's available.
+              {t('completion.reportProcessing')}
             </p>
           </div>
         )}
@@ -132,7 +134,7 @@ export default function CompletionScreen({ sessionId }) {
             variant="outline"
             className="border-[var(--divider)] text-[var(--text-faint)] hover:text-[var(--text-primary)]"
           >
-            Return to Dashboard
+            {t('completion.returnToDashboard')}
           </Button>
         </div>
       </div>

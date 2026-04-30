@@ -1,14 +1,16 @@
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent } from '@/components/ui/card';
 
-const LABELS = [
-  { value: 1, label: 'Never' },
-  { value: 2, label: 'Rarely' },
-  { value: 3, label: 'Sometimes' },
-  { value: 4, label: 'Often' },
-  { value: 5, label: 'Always' },
-];
-
 export default function ContextualSelfReportItem({ item, value, onChange }) {
+  const { t } = useTranslation('assessment');
+  const LABELS = [
+    { value: 1, label: t('items.contextual.never') },
+    { value: 2, label: t('items.contextual.rarely') },
+    { value: 3, label: t('items.contextual.sometimes') },
+    { value: 4, label: t('items.contextual.often') },
+    { value: 5, label: t('items.contextual.always') },
+  ];
+
   return (
     <Card>
       <CardContent className="pt-6">

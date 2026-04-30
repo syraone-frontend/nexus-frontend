@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -8,6 +9,7 @@ import ConsentScreen from './ConsentScreen';
 import CompletionScreen from './CompletionScreen';
 
 export default function AssessmentShell() {
+  const { t } = useTranslation('assessment');
   const { sessionId } = useParams();
   const navigate = useNavigate();
 
@@ -48,13 +50,13 @@ export default function AssessmentShell() {
           setIsCompleted(true);
         }
       } catch (err) {
-        setError(err.response?.data?.detail || 'Failed to load session');
+        setError(err.response?.data?.detail || t('errors.loadSession'));
       } finally {
         setLoading(false);
       }
     }
     loadSession();
-  }, [sessionId]);
+  }, [sessionId, t]);
 
   const loadModule = useCallback(async () => {
     if (!consentGiven || isCompleted) return;
@@ -85,11 +87,11 @@ export default function AssessmentShell() {
       const progressResp = await api.get(`/sessions/${sessionId}/progress`);
       setProgress(progressResp.data);
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to load module');
+      setError(err.response?.data?.detail || t('errors.loadModule'));
     } finally {
       setLoading(false);
     }
-  }, [consentGiven, isCompleted, session?.status, sessionId]);
+  }, [consentGiven, isCompleted, session?.status, sessionId, t]);
 
   useEffect(() => {
     if (consentGiven && !isCompleted) {
@@ -106,7 +108,7 @@ export default function AssessmentShell() {
       });
       setConsentGiven(true);
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to record consent');
+      setError(err.response?.data?.detail || t('errors.recordConsent'));
     } finally {
       setConsentSubmitting(false);
     }
@@ -162,7 +164,7 @@ export default function AssessmentShell() {
 
       await loadModule();
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to submit responses');
+      setError(err.response?.data?.detail || t('errors.submitResponses'));
     } finally {
       setSubmitting(false);
     }
@@ -174,7 +176,7 @@ export default function AssessmentShell() {
       await api.put(`/sessions/${sessionId}/pause`);
       navigate('/dashboard');
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to pause session');
+      setError(err.response?.data?.detail || t('errors.pauseSession'));
     } finally {
       setPausing(false);
     }
@@ -187,7 +189,7 @@ export default function AssessmentShell() {
       <div className="min-h-screen flex items-center justify-center bg-[var(--surface-base)]">
         <div className="text-center">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#2DB4A5] mx-auto mb-4" />
-          <p className="text-sm text-[var(--text-faint)]">Loading assessment...</p>
+          <p className="text-sm text-[var(--text-faint)]">{t('shell.loading')}</p>
         </div>
       </div>
     );
@@ -199,7 +201,7 @@ export default function AssessmentShell() {
         <div className="max-w-md text-center space-y-4">
           <p className="text-rose-400 font-medium">{error}</p>
           <Button variant="outline" onClick={() => navigate('/dashboard')} className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent">
-            Return to Dashboard
+            {t('shell.returnToDashboard')}
           </Button>
         </div>
       </div>
@@ -232,7 +234,7 @@ export default function AssessmentShell() {
       <div className="min-h-screen flex items-center justify-center bg-[var(--surface-base)]">
         <div className="text-center">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#2DB4A5] mx-auto mb-4" />
-          <p className="text-sm text-[var(--text-faint)]">Loading next section...</p>
+          <p className="text-sm text-[var(--text-faint)]">{t('shell.loadingNextSection')}</p>
         </div>
       </div>
     );
@@ -249,17 +251,19 @@ export default function AssessmentShell() {
       <header className="sticky top-0 z-10 bg-[var(--surface-base)]/80 backdrop-blur-xl border-b border-[var(--divider)] px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <h1 className="text-sm font-semibold text-[var(--text-primary)]">
-            {session?.candidate_first_name ? `Hi ${session.candidate_first_name} — ` : ''}Nexus Assessment
+            {session?.candidate_first_name
+              ? t('shell.titleGreeting', { name: session.candidate_first_name })
+              : t('shell.title')}
           </h1>
           {moduleInfo && (
             <Badge variant="secondary">
-              Module {moduleInfo.index + 1} of {moduleInfo.total}
+              {t('shell.moduleBadge', { current: moduleInfo.index + 1, total: moduleInfo.total })}
             </Badge>
           )}
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={handlePause} disabled={pausing} className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent">
-            {pausing ? 'Pausing...' : 'Pause & Exit'}
+            {pausing ? t('shell.pausing') : t('shell.pause')}
           </Button>
         </div>
       </header>
@@ -270,7 +274,7 @@ export default function AssessmentShell() {
           <span className="uppercase tracking-widest text-[#2DB4A5] font-medium">
             {moduleInfo?.name}
           </span>
-          <span><span className="text-[#2DB4A5]">{currentItemIndex + 1}</span> <span className="text-[var(--text-muted)]">/ {currentItems.length}</span> — {answeredCount} of {currentItems.length} answered</span>
+          <span><span className="text-[#2DB4A5]">{currentItemIndex + 1}</span> <span className="text-[var(--text-muted)]">/ {currentItems.length}</span> — {t('shell.answeredCounter', { answered: answeredCount, total: currentItems.length })}</span>
         </div>
         <div className="w-full h-1.5 bg-transparent rounded-full overflow-hidden">
           <div
@@ -284,7 +288,7 @@ export default function AssessmentShell() {
       <div className="max-w-2xl mx-auto px-4 py-8">
         {currentItem && (
           <div className="mb-4 text-xs text-[var(--text-faint)]">
-            Question {currentItemIndex + 1} of {currentItems.length}
+            {t('shell.questionCounter', { current: currentItemIndex + 1, total: currentItems.length })}
             {currentItem.item_code && (
               <span className="ml-2 font-mono opacity-50">{currentItem.item_code}</span>
             )}
@@ -307,7 +311,7 @@ export default function AssessmentShell() {
             disabled={currentItemIndex === 0}
             className="border-[#2DB4A5]/30 text-[#2DB4A5] hover:text-[var(--text-primary)] hover:bg-[#2DB4A5]/10"
           >
-            Previous
+            {t('navigation.previous')}
           </Button>
 
           <div className="flex gap-2">
@@ -317,7 +321,7 @@ export default function AssessmentShell() {
                 disabled={submitting}
                 className="bg-[#2DB4A5] text-white hover:bg-[#1A968A] font-semibold"
               >
-                {submitting ? 'Submitting...' : 'Next Section'}
+                {submitting ? t('navigation.submitting') : t('navigation.nextSection')}
               </Button>
             ) : (
               <Button
@@ -325,7 +329,7 @@ export default function AssessmentShell() {
                 disabled={!currentResponse || isLastItem}
                 className="bg-[#2DB4A5] text-white hover:bg-[#1A968A] font-semibold"
               >
-                Next
+                {t('navigation.next')}
               </Button>
             )}
           </div>
@@ -348,7 +352,11 @@ export default function AssessmentShell() {
                     ? 'bg-[#2DB4A5]/40'
                     : 'bg-white/[0.1]'
                 }`}
-              title={`Item ${idx + 1}${responses[item.item_id] ? ' (answered)' : ''}`}
+              title={
+                responses[item.item_id]
+                  ? t('shell.itemDotTitleAnswered', { index: idx + 1 })
+                  : t('shell.itemDotTitle', { index: idx + 1 })
+              }
             />
           ))}
         </div>

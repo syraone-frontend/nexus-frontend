@@ -1,1 +1,65 @@
-{}
+{
+  "shell": {
+    "title": "Nexus Assessment",
+    "titleGreeting": "Hi {{name}} — Nexus Assessment",
+    "moduleBadge": "Module {{current}} of {{total}}",
+    "questionCounter": "Question {{current}} of {{total}}",
+    "answeredCounter": "{{answered}} of {{total}} answered",
+    "loading": "Loading assessment...",
+    "loadingNextSection": "Loading next section...",
+    "returnToDashboard": "Return to Dashboard",
+    "pause": "Pause & Exit",
+    "pausing": "Pausing...",
+    "itemDotTitle": "Item {{index}}",
+    "itemDotTitleAnswered": "Item {{index}} (answered)"
+  },
+  "navigation": {
+    "previous": "Previous",
+    "next": "Next",
+    "nextSection": "Next Section",
+    "submitting": "Submitting..."
+  },
+  "completion": {
+    "heading": "Assessment Complete",
+    "body": "Thank you for completing the assessment. Your responses have been submitted and scored successfully.",
+    "generatingReport": "Generating your personalized report...",
+    "reportReady": "Your report is ready!",
+    "viewReport": "View Report",
+    "downloadPdf": "Download PDF",
+    "pdfDownloadFailed": "PDF download failed. Please try again from the Reports page.",
+    "reportProcessing": "Your report is being processed. You can view it from your Reports page once it's available.",
+    "returnToDashboard": "Return to Dashboard"
+  },
+  "items": {
+    "unknownType": "Unknown item type: {{family}}",
+    "likert": {
+      "stronglyDisagree": "Strongly Disagree",
+      "disagree": "Disagree",
+      "neutral": "Neutral",
+      "agree": "Agree",
+      "stronglyAgree": "Strongly Agree"
+    },
+    "contextual": {
+      "never": "Never",
+      "rarely": "Rarely",
+      "sometimes": "Sometimes",
+      "often": "Often",
+      "always": "Always"
+    },
+    "forcedChoice": {
+      "instruction": "Select the statement that describes you better:",
+      "optionLabel": "Option {{choice}}"
+    },
+    "sjt": {
+      "scenarioLabel": "Scenario",
+      "instruction": "What would you most likely do?"
+    }
+  },
+  "errors": {
+    "loadSession": "Failed to load session",
+    "loadModule": "Failed to load module",
+    "recordConsent": "Failed to record consent",
+    "submitResponses": "Failed to submit responses",
+    "pauseSession": "Failed to pause session"
+  }
+}
