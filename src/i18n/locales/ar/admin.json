@@ -62,5 +62,49 @@
       "swaggerUI": "Swagger UI",
       "redoc": "ReDoc"
     }
+  },
+  "userManagement": {
+    "heading": "إدارة المستخدمين",
+    "subtitle": "إدارة مستخدمي المنصة وتسجيل حسابات جديدة.",
+    "currentUser": {
+      "heading": "المستخدم الحالي",
+      "fullName": "الاسم الكامل",
+      "email": "البريد الإلكتروني",
+      "role": "الدور",
+      "status": "الحالة",
+      "active": "نشط",
+      "loading": "جارٍ تحميل بيانات المستخدم..."
+    },
+    "register": {
+      "heading": "تسجيل مستخدم جديد",
+      "nameLabel": "الاسم الكامل",
+      "emailLabel": "البريد الإلكتروني",
+      "passwordLabel": "كلمة المرور",
+      "roleLabel": "الدور",
+      "namePlaceholder": "مثال: جين سميث",
+      "emailPlaceholder": "jane@example.com",
+      "passwordPlaceholder": "٨ أحرف كحد أدنى",
+      "submit": "تسجيل المستخدم",
+      "submitting": "جارٍ التسجيل...",
+      "success": "تم تسجيل المستخدم \"{{name}}\" بنجاح كـ {{role}}.",
+      "failure": "فشل التسجيل"
+    },
+    "list": {
+      "heading": "جميع المستخدمين",
+      "loading": "جارٍ تحميل المستخدمين...",
+      "emptyTitle": "لا يوجد مستخدمون",
+      "emptyDescription": "قم بتسجيل مستخدمين أعلاه أو قد تكون نقطة قائمة المستخدمين غير متاحة بعد.",
+      "columns": {
+        "name": "الاسم",
+        "email": "البريد الإلكتروني",
+        "role": "الدور",
+        "status": "الحالة",
+        "joined": "تاريخ الانضمام"
+      },
+      "active": "نشط"
+    },
+    "roleReference": {
+      "heading": "مرجع الأدوار"
+    }
   }
 }

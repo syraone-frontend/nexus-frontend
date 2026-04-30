@@ -62,5 +62,49 @@
       "swaggerUI": "Swagger UI",
       "redoc": "ReDoc"
     }
+  },
+  "userManagement": {
+    "heading": "User Management",
+    "subtitle": "Manage platform users and register new accounts.",
+    "currentUser": {
+      "heading": "Current User",
+      "fullName": "Full Name",
+      "email": "Email",
+      "role": "Role",
+      "status": "Status",
+      "active": "Active",
+      "loading": "Loading user info..."
+    },
+    "register": {
+      "heading": "Register New User",
+      "nameLabel": "Full Name",
+      "emailLabel": "Email",
+      "passwordLabel": "Password",
+      "roleLabel": "Role",
+      "namePlaceholder": "e.g., Jane Smith",
+      "emailPlaceholder": "jane@example.com",
+      "passwordPlaceholder": "Minimum 8 characters",
+      "submit": "Register User",
+      "submitting": "Registering...",
+      "success": "User \"{{name}}\" registered successfully as {{role}}.",
+      "failure": "Registration failed"
+    },
+    "list": {
+      "heading": "All Users",
+      "loading": "Loading users...",
+      "emptyTitle": "No users found",
+      "emptyDescription": "Register users above or the user list endpoint may not be available yet.",
+      "columns": {
+        "name": "Name",
+        "email": "Email",
+        "role": "Role",
+        "status": "Status",
+        "joined": "Joined"
+      },
+      "active": "Active"
+    },
+    "roleReference": {
+      "heading": "Role Reference"
+    }
   }
 }

@@ -51,8 +51,10 @@ const ROLE_BADGE_COLORS = {
 };
 
 export default function UserManagement() {
+  const { t } = useTranslation('admin');
   const { user: currentUser } = useAuth();
   const roles = useRoles();
+  const roleLabelByValue = Object.fromEntries(roles.map((r) => [r.value, r.label]));
   const [formData, setFormData] = useState({
     email: '',
     full_name: '',
@@ -110,11 +112,16 @@ export default function UserManagement() {
         password: formData.password,
         role: formData.role,
       });
-      setRegSuccess(`User "${res.data.full_name || formData.full_name}" registered successfully as ${formData.role}.`);
+      setRegSuccess(
+        t('userManagement.register.success', {
+          name: res.data.full_name || formData.full_name,
+          role: roleLabelByValue[formData.role] || formData.role,
+        })
+      );
       setFormData({ email: '', full_name: '', password: '', role: 'candidate' });
       loadUsers();
     } catch (err) {
-      setRegError(err.response?.data?.detail || 'Registration failed');
+      setRegError(err.response?.data?.detail || t('userManagement.register.failure'));
     } finally {
       setRegistering(false);
     }
@@ -122,43 +129,55 @@ export default function UserManagement() {
 
   return (
     <div className="space-y-8 max-w-4xl">
-      <PageHeader title="User Management" subtitle="Manage platform users and register new accounts." glowColor="cyan" />
+      <PageHeader
+        title={t('userManagement.heading')}
+        subtitle={t('userManagement.subtitle')}
+        glowColor="cyan"
+      />
 
       {/* Current User Info */}
       <Card className="bg-transparent border-[var(--divider)] overflow-hidden">
         <CardHeader className="border-b border-[var(--divider)]">
           <CardTitle className="text-[var(--text-primary)] flex items-center gap-2">
             <span className="text-[var(--text-faint)]">&#9671;</span>
-            Current User
+            {t('userManagement.currentUser.heading')}
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-6">
           {currentUser ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               <div>
-                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">Full Name</p>
+                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">
+                  {t('userManagement.currentUser.fullName')}
+                </p>
                 <p className="text-sm font-medium text-[var(--text-primary)]">{currentUser.full_name}</p>
               </div>
               <div>
-                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">Email</p>
+                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">
+                  {t('userManagement.currentUser.email')}
+                </p>
                 <p className="text-sm text-[var(--text-secondary)]">{currentUser.email}</p>
               </div>
               <div>
-                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">Role</p>
+                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">
+                  {t('userManagement.currentUser.role')}
+                </p>
                 <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[currentUser.role] || 'bg-transparent text-[var(--text-muted)]'}`}>
-                  {currentUser.role}
+                  {roleLabelByValue[currentUser.role] || currentUser.role}
                 </span>
               </div>
               <div>
-                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">Status</p>
+                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">
+                  {t('userManagement.currentUser.status')}
+                </p>
                 <span className="inline-flex items-center gap-1.5 text-sm text-emerald-400">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]" />
-                  Active
+                  {t('userManagement.currentUser.active')}
                 </span>
               </div>
             </div>
           ) : (
-            <p className="text-sm text-[var(--text-faint)]">Loading user info...</p>
+            <p className="text-sm text-[var(--text-faint)]">{t('userManagement.currentUser.loading')}</p>
           )}
         </CardContent>
       </Card>
@@ -168,49 +187,57 @@ export default function UserManagement() {
         <CardHeader className="border-b border-[var(--divider)]">
           <CardTitle className="text-[var(--text-primary)] flex items-center gap-2">
             <span className="text-[var(--text-faint)]">+</span>
-            Register New User
+            {t('userManagement.register.heading')}
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-6">
           <form onSubmit={handleRegister} className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div className="space-y-1.5">
-                <Label htmlFor="reg-name" className="text-[var(--text-muted)]">Full Name</Label>
+                <Label htmlFor="reg-name" className="text-[var(--text-muted)]">
+                  {t('userManagement.register.nameLabel')}
+                </Label>
                 <Input
                   id="reg-name"
                   value={formData.full_name}
                   onChange={(e) => handleChange('full_name', e.target.value)}
-                  placeholder="e.g., Jane Smith"
+                  placeholder={t('userManagement.register.namePlaceholder')}
                   required
                   className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="reg-email" className="text-[var(--text-muted)]">Email</Label>
+                <Label htmlFor="reg-email" className="text-[var(--text-muted)]">
+                  {t('userManagement.register.emailLabel')}
+                </Label>
                 <Input
                   id="reg-email"
                   type="email"
                   value={formData.email}
                   onChange={(e) => handleChange('email', e.target.value)}
-                  placeholder="jane@example.com"
+                  placeholder={t('userManagement.register.emailPlaceholder')}
                   required
                   className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="reg-password" className="text-[var(--text-muted)]">Password</Label>
+                <Label htmlFor="reg-password" className="text-[var(--text-muted)]">
+                  {t('userManagement.register.passwordLabel')}
+                </Label>
                 <Input
                   id="reg-password"
                   type="password"
                   value={formData.password}
                   onChange={(e) => handleChange('password', e.target.value)}
-                  placeholder="Minimum 8 characters"
+                  placeholder={t('userManagement.register.passwordPlaceholder')}
                   required
                   className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-[var(--text-muted)]">Role</Label>
+                <Label className="text-[var(--text-muted)]">
+                  {t('userManagement.register.roleLabel')}
+                </Label>
                 <Select value={formData.role} onValueChange={(v) => handleChange('role', v)}>
                   <SelectTrigger className="bg-transparent border-[var(--divider)]">
                     <SelectValue />
@@ -231,7 +258,9 @@ export default function UserManagement() {
               disabled={registering || !formData.email || !formData.full_name || !formData.password}
               className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
             >
-              {registering ? 'Registering...' : 'Register User'}
+              {registering
+                ? t('userManagement.register.submitting')
+                : t('userManagement.register.submit')}
             </Button>
 
             {regSuccess && (
@@ -253,24 +282,38 @@ export default function UserManagement() {
         <CardHeader className="border-b border-[var(--divider)]">
           <CardTitle className="text-[var(--text-primary)] flex items-center gap-2">
             <span className="text-[var(--text-faint)]">&#9671;</span>
-            All Users
+            {t('userManagement.list.heading')}
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           {usersLoading ? (
-            <LoadingSpinner text="Loading users..." />
+            <LoadingSpinner text={t('userManagement.list.loading')} />
           ) : users.length === 0 ? (
-            <EmptyState icon="\u25C7" title="No users found" description="Register users above or the user list endpoint may not be available yet." />
+            <EmptyState
+              icon="◇"
+              title={t('userManagement.list.emptyTitle')}
+              description={t('userManagement.list.emptyDescription')}
+            />
           ) : (
             <div className="overflow-auto">
               <Table>
                 <TableHeader>
                   <TableRow className="border-[var(--divider)] hover:bg-transparent">
-                    <TableHead className="text-[var(--text-muted)] pl-6">Name</TableHead>
-                    <TableHead className="text-[var(--text-muted)]">Email</TableHead>
-                    <TableHead className="text-[var(--text-muted)]">Role</TableHead>
-                    <TableHead className="text-[var(--text-muted)]">Status</TableHead>
-                    <TableHead className="text-[var(--text-muted)]">Joined</TableHead>
+                    <TableHead className="text-[var(--text-muted)] pl-6">
+                      {t('userManagement.list.columns.name')}
+                    </TableHead>
+                    <TableHead className="text-[var(--text-muted)]">
+                      {t('userManagement.list.columns.email')}
+                    </TableHead>
+                    <TableHead className="text-[var(--text-muted)]">
+                      {t('userManagement.list.columns.role')}
+                    </TableHead>
+                    <TableHead className="text-[var(--text-muted)]">
+                      {t('userManagement.list.columns.status')}
+                    </TableHead>
+                    <TableHead className="text-[var(--text-muted)]">
+                      {t('userManagement.list.columns.joined')}
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -280,13 +323,13 @@ export default function UserManagement() {
                       <TableCell className="text-sm text-[var(--text-muted)]">{u.email}</TableCell>
                       <TableCell>
                         <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[u.role] || 'bg-transparent text-[var(--text-muted)]'}`}>
-                          {u.role}
+                          {roleLabelByValue[u.role] || u.role}
                         </span>
                       </TableCell>
                       <TableCell>
                         <span className="inline-flex items-center gap-1.5 text-sm text-emerald-400">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]" />
-                          Active
+                          {t('userManagement.list.active')}
                         </span>
                       </TableCell>
                       <TableCell className="text-xs text-[var(--text-faint)]">{formatDate(u.created_at)}</TableCell>
@@ -304,7 +347,7 @@ export default function UserManagement() {
         <CardHeader className="border-b border-[var(--divider)]">
           <CardTitle className="text-[var(--text-primary)] flex items-center gap-2">
             <span className="text-[var(--text-faint)]">&#9678;</span>
-            Role Reference
+            {t('userManagement.roleReference.heading')}
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-6">
