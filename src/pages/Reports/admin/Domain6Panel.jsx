@@ -1,29 +1,20 @@
 // admin/Domain6Panel.jsx — Section 06 — Contextual Alignment & Decision Influence
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useCountUp, useReveal, prefersReducedMotion, bandClass } from './util';
 
 const D6 = {
   primaries: [
-    {
-      key: 'cai',
-      code: 'CAI',
-      name: 'Contextual Alignment Index',
-      desc: 'Overall match between the person profile and the target role context.',
-    },
-    {
-      key: 'dii',
-      code: 'DII',
-      name: 'Decision Influence Index',
-      desc: 'Estimated influence of the profile on decision behavior in this context.',
-    },
+    { key: 'cai',  code: 'CAI' },
+    { key: 'dii',  code: 'DII' },
   ],
   secondaries: [
-    { key: 'afi',  code: 'AFI',  name: 'Ambiguity Fit',           desc: 'Fit for uncertain, shifting, or weakly structured environments.' },
-    { key: 'ecfi', code: 'ECFI', name: 'Execution-Context Fit',   desc: 'Fit for structured delivery, compliance, and disciplined execution.' },
-    { key: 'sii',  code: 'SII',  name: 'Stakeholder Influence',   desc: 'Likely judgment pattern under social pressure and stakeholder complexity.' },
-    { key: 'ddi',  code: 'DDI',  name: 'Decision Discipline',     desc: 'Expected consistency, evidence use, and control in decisions.' },
-    { key: 'pdri', code: 'PDRI', name: 'Pressure Distortion Risk', desc: 'Risk that stress, urgency, or emotional load will distort judgment. Higher is worse.', inverted: true },
-    { key: 'ecsi', code: 'ECSI', name: 'Ethical Constraint Stability', desc: 'Likelihood of maintaining boundaries and integrity under pressure.' },
+    { key: 'afi',  code: 'AFI'  },
+    { key: 'ecfi', code: 'ECFI' },
+    { key: 'sii',  code: 'SII'  },
+    { key: 'ddi',  code: 'DDI'  },
+    { key: 'pdri', code: 'PDRI', inverted: true },
+    { key: 'ecsi', code: 'ECSI' },
   ],
 };
 
@@ -35,6 +26,7 @@ function bandFor(score, inverted) {
 }
 
 function PrimaryCard({ idx, code, name, desc, score, revealed }) {
+  const { t } = useTranslation('reports');
   const ref = useRef(null);
   const v = useCountUp(score, { trigger: revealed, duration: 1300 + idx * 80 });
   const cls = 'd6-primary ' + bandFor(score);
@@ -64,7 +56,7 @@ function PrimaryCard({ idx, code, name, desc, score, revealed }) {
 
   return (
     <div ref={ref} className={cls} title={desc}>
-      <div className="d6-primary-tag">{code} · PRIMARY</div>
+      <div className="d6-primary-tag">{t('admin.cinematic.domain6.primaryTag', { code })}</div>
       <div className="d6-primary-name">{name}</div>
       <div className="d6-primary-score">
         <span className="big">{v}</span>
@@ -76,6 +68,7 @@ function PrimaryCard({ idx, code, name, desc, score, revealed }) {
 }
 
 function SecondaryRow({ code, name, desc, score, inverted, revealed, idx }) {
+  const { t } = useTranslation('reports');
   const v = useCountUp(score, { trigger: revealed, duration: 1100 + idx * 60 });
   const ref = useRef(null);
   const band = bandFor(score, inverted);
@@ -92,7 +85,7 @@ function SecondaryRow({ code, name, desc, score, inverted, revealed, idx }) {
       <div className="d6-sec-meta">
         <span className="code">{code}</span>
         <span className="name">{name}</span>
-        {inverted && <span className="risk-tag">RISK</span>}
+        {inverted && <span className="risk-tag">{t('admin.cinematic.domain6.riskTag')}</span>}
       </div>
       <div className="d6-sec-bar">
         <div ref={ref} className={'fill ' + band} />
@@ -103,33 +96,34 @@ function SecondaryRow({ code, name, desc, score, inverted, revealed, idx }) {
 }
 
 export default function Domain6Panel({ domain6 }) {
+  const { t } = useTranslation('reports');
   const ref = useRef(null);
   const [revealed, setRevealed] = useState(false);
   useReveal(ref, () => setRevealed(true));
 
   if (!domain6 || typeof domain6 !== 'object') {
     return (
-      <section id="sec-d6" data-name="DOMAIN 6" data-anim ref={ref} className={revealed ? 'in' : ''}>
+      <section id="sec-d6" data-name={t('admin.cinematic.sections.domain6')} data-anim ref={ref} className={revealed ? 'in' : ''}>
         <div className="section-head">
-          <div className="section-num">SECTION 06</div>
-          <div className="section-title">Contextual Alignment</div>
+          <div className="section-num">{t('admin.cinematic.domain6.sectionNum')}</div>
+          <div className="section-title">{t('admin.cinematic.domain6.missingTitle')}</div>
           <div className="section-blurb">
-            Domain 6 was not computed for this session — typically because no role blueprint or context was attached.
+            {t('admin.cinematic.domain6.missingBlurb')}
           </div>
         </div>
       </section>
     );
   }
 
-  const confidence = domain6.confidence || 'Moderate';
+  const confidence = domain6.confidence || t('admin.cinematic.domain6.confidenceDefault');
 
   return (
-    <section id="sec-d6" data-name="DOMAIN 6" data-anim ref={ref} className={revealed ? 'in' : ''}>
+    <section id="sec-d6" data-name={t('admin.cinematic.sections.domain6')} data-anim ref={ref} className={revealed ? 'in' : ''}>
       <div className="section-head">
-        <div className="section-num">SECTION 06</div>
-        <div className="section-title">Contextual Alignment & Decision Influence</div>
+        <div className="section-num">{t('admin.cinematic.domain6.sectionNum')}</div>
+        <div className="section-title">{t('admin.cinematic.domain6.title')}</div>
         <div className="section-blurb">
-          Domain 6 maps the candidate's measured traits onto this role's context — how well they fit the situation, and how their profile is likely to shape decisions inside it. <strong style={{ color: 'var(--ink-2)' }}>Confidence: {confidence}</strong>.
+          {t('admin.cinematic.domain6.blurbPrefix')}<strong style={{ color: 'var(--ink-2)' }}>{t('admin.cinematic.domain6.confidenceLabel', { value: confidence })}</strong>.
         </div>
       </div>
 
@@ -139,8 +133,8 @@ export default function Domain6Panel({ domain6 }) {
             key={p.key}
             idx={i}
             code={p.code}
-            name={p.name}
-            desc={p.desc}
+            name={t(`admin.cinematic.domain6.indices.${p.key}.name`)}
+            desc={t(`admin.cinematic.domain6.indices.${p.key}.desc`)}
             score={domain6[p.key]}
             revealed={revealed}
           />
@@ -148,14 +142,14 @@ export default function Domain6Panel({ domain6 }) {
       </div>
 
       <div className="d6-secondaries">
-        <div className="d6-sec-head">SECONDARY INDICES · 0–100 SCALE</div>
+        <div className="d6-sec-head">{t('admin.cinematic.domain6.secondariesHead')}</div>
         {D6.secondaries.map((s, i) => (
           <SecondaryRow
             key={s.key}
             idx={i}
             code={s.code}
-            name={s.name}
-            desc={s.desc}
+            name={t(`admin.cinematic.domain6.indices.${s.key}.name`)}
+            desc={t(`admin.cinematic.domain6.indices.${s.key}.desc`)}
             score={domain6[s.key]}
             inverted={s.inverted}
             revealed={revealed}

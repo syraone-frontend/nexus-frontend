@@ -90,10 +90,10 @@ function TopBar({ audience, onAudienceChange, onBack, onDownloadPdf, isAdmin, se
 
   const AUDIENCES = isAdmin
     ? [
-        { id: 'admin', label: 'Admin' },
-        { id: 'candidate', label: 'Candidate' },
-        { id: 'assessor', label: 'Assessor' },
-        { id: 'hiring_manager', label: 'Hiring Mgr' },
+        { id: 'admin', label: t('admin.viewer.audienceSwitcher.admin') },
+        { id: 'candidate', label: t('admin.viewer.audienceSwitcher.candidate') },
+        { id: 'assessor', label: t('admin.viewer.audienceSwitcher.assessor') },
+        { id: 'hiring_manager', label: t('admin.viewer.audienceSwitcher.hiringManager') },
       ]
     : [{ id: audience, label: audience }];
 
@@ -583,7 +583,7 @@ function DimensionDrilldown({ dimension, narrative, isAdmin, facetDetail }) {
 
       {isAdmin && facetDetail?.facets && Object.keys(facetDetail.facets).length > 0 && (
         <div style={{ marginTop: 24 }}>
-          <div className="nr-label" style={{ marginBottom: 10 }}>Facet Breakdown</div>
+          <div className="nr-label" style={{ marginBottom: 10 }}>{t('admin.viewer.drilldown.facetBreakdown')}</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
             {Object.entries(facetDetail.facets).map(([fid, fval]) => (
               <div key={fid} className="nr-card-quiet" style={{ padding: 14 }}>
@@ -838,6 +838,7 @@ function CautionsSection({ narrativeBlocks }) {
 // ══════════════════════════════════════════════════════════════════
 
 function GovernanceSection({ layerE, visibilityLedger }) {
+  const { t } = useTranslation('reports');
   if (!layerE) return null;
   const ledger = visibilityLedger || layerE.visibility_ledger || [];
 
@@ -845,30 +846,29 @@ function GovernanceSection({ layerE, visibilityLedger }) {
     <section id="sec-governance" className="nr-section nr-fade">
       <div className="nr-section-head">
         <div>
-          <div className="nr-eyebrow">Section 07 · Admin</div>
-          <h2 className="nr-section-title" style={{ marginTop: 8 }}>Governance &amp; Audit</h2>
+          <div className="nr-eyebrow">{t('admin.viewer.governance.eyebrow')}</div>
+          <h2 className="nr-section-title" style={{ marginTop: 8 }}>{t('admin.viewer.governance.title')}</h2>
           <p className="nr-section-sub">
-            Complete audit trail of QC decisions, validity signals, and visibility rulings applied
-            to this report by the scoring and policy engines.
+            {t('admin.viewer.governance.subtitle')}
           </p>
         </div>
       </div>
 
       <div className="nr-grid-3" style={{ marginBottom: 24 }}>
-        <GovKV label="Validity State" value={formatValidity(layerE.validity_state)} />
-        <GovKV label="QC Flags" value={layerE.qc_flag_count ?? 0} />
-        <GovKV label="Release Decision" value={layerE.release_decision || 'auto_release'} />
-        <GovKV label="Scoring Version" value={layerE.scoring_version} mono />
-        <GovKV label="Policy Version" value={layerE.reporting_policy_version} mono />
-        <GovKV label="Human Review" value={layerE.human_review_required ? 'Required' : 'Not Required'} />
+        <GovKV label={t('admin.viewer.governance.kv.validityState')} value={formatValidity(layerE.validity_state)} />
+        <GovKV label={t('admin.viewer.governance.kv.qcFlags')} value={layerE.qc_flag_count ?? 0} />
+        <GovKV label={t('admin.viewer.governance.kv.releaseDecision')} value={layerE.release_decision || t('admin.viewer.governance.kv.releaseDecisionFallback')} />
+        <GovKV label={t('admin.viewer.governance.kv.scoringVersion')} value={layerE.scoring_version} mono />
+        <GovKV label={t('admin.viewer.governance.kv.policyVersion')} value={layerE.reporting_policy_version} mono />
+        <GovKV label={t('admin.viewer.governance.kv.humanReview')} value={layerE.human_review_required ? t('admin.viewer.governance.kv.humanReviewRequired') : t('admin.viewer.governance.kv.humanReviewNotRequired')} />
       </div>
 
       {Array.isArray(layerE.review_triggers) && layerE.review_triggers.length > 0 && (
         <div style={{ marginBottom: 24 }}>
-          <div className="nr-label" style={{ marginBottom: 10 }}>Triggers Fired</div>
+          <div className="nr-label" style={{ marginBottom: 10 }}>{t('admin.viewer.governance.triggersFired')}</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {layerE.review_triggers.map((t, i) => (
-              <span key={i} className="nr-chip nr-chip-caution">{t}</span>
+            {layerE.review_triggers.map((trig, i) => (
+              <span key={i} className="nr-chip nr-chip-caution">{trig}</span>
             ))}
           </div>
         </div>
@@ -879,10 +879,10 @@ function GovernanceSection({ layerE, visibilityLedger }) {
           <table className="nr-table">
             <thead>
               <tr>
-                <th>Dimension</th>
-                <th>Decision</th>
-                <th>Salience</th>
-                <th>Reason</th>
+                <th>{t('admin.viewer.governance.table.dimension')}</th>
+                <th>{t('admin.viewer.governance.table.decision')}</th>
+                <th>{t('admin.viewer.governance.table.salience')}</th>
+                <th>{t('admin.viewer.governance.table.reason')}</th>
               </tr>
             </thead>
             <tbody>
@@ -928,6 +928,7 @@ function GovKV({ label, value, mono }) {
 // ══════════════════════════════════════════════════════════════════
 
 function FacetSection({ layerD, dimensions }) {
+  const { t } = useTranslation('reports');
   const details = layerD?.facet_details ?? [];
   if (details.length === 0) return null;
 
@@ -935,10 +936,10 @@ function FacetSection({ layerD, dimensions }) {
     <section id="sec-facets" className="nr-section nr-fade">
       <div className="nr-section-head">
         <div>
-          <div className="nr-eyebrow">Section 08 · Admin</div>
-          <h2 className="nr-section-title" style={{ marginTop: 8 }}>Facet Drilldown</h2>
+          <div className="nr-eyebrow">{t('admin.viewer.facets.eyebrow')}</div>
+          <h2 className="nr-section-title" style={{ marginTop: 8 }}>{t('admin.viewer.facets.title')}</h2>
           <p className="nr-section-sub">
-            Sub-dimension facet scores — the building blocks of each dimension's composite.
+            {t('admin.viewer.facets.subtitle')}
           </p>
         </div>
       </div>
@@ -947,12 +948,12 @@ function FacetSection({ layerD, dimensions }) {
         <table className="nr-table">
           <thead>
             <tr>
-              <th>Dimension</th>
-              <th>Name</th>
-              <th>Items</th>
-              <th>MV</th>
-              <th>RQ</th>
-              <th>Facets</th>
+              <th>{t('admin.viewer.facets.table.dimension')}</th>
+              <th>{t('admin.viewer.facets.table.name')}</th>
+              <th>{t('admin.viewer.facets.table.items')}</th>
+              <th>{t('admin.viewer.facets.table.mv')}</th>
+              <th>{t('admin.viewer.facets.table.rq')}</th>
+              <th>{t('admin.viewer.facets.table.facets')}</th>
             </tr>
           </thead>
           <tbody>
@@ -1251,8 +1252,8 @@ export default function ReportViewer() {
     { id: 'sec-growth', label: t('viewer.sections.growth.nav') },
     { id: 'sec-domains', label: t('viewer.sections.domains.nav') },
     ...(narrativeBlocks.some((n) => n.type === 'caution') ? [{ id: 'sec-cautions', label: t('viewer.sections.cautions.nav') }] : []),
-    ...(isAdmin && report.layer_e ? [{ id: 'sec-governance', label: 'Governance' }] : []),
-    ...(isAdmin && report.layer_d ? [{ id: 'sec-facets', label: 'Facets' }] : []),
+    ...(isAdmin && report.layer_e ? [{ id: 'sec-governance', label: t('admin.viewer.nav.governance') }] : []),
+    ...(isAdmin && report.layer_d ? [{ id: 'sec-facets', label: t('admin.viewer.nav.facets') }] : []),
     { id: 'sec-disclaimers', label: t('viewer.sections.disclaimers.nav') },
   ];
 

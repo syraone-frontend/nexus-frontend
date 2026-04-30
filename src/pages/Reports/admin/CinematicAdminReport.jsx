@@ -1,6 +1,7 @@
 // admin/CinematicAdminReport.jsx — top-level page composition
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 import api from '@/lib/http';
 import './cinematic.css';
@@ -14,26 +15,23 @@ import GovernancePanel from './GovernancePanel';
 import Domain6Panel from './Domain6Panel';
 import { getVisibleDims, computeBands, computeComposite, useScrollSpy, interpretComposite, topN, bottomN, dimName } from './util';
 
-const SECTIONS = [
-  { id: 'sec-summary',     num: '01', label: 'SUMMARY' },
-  { id: 'sec-dims',        num: '02', label: 'DIMENSIONS' },
-  { id: 'sec-strengths',   num: '03', label: 'STRENGTHS' },
-  { id: 'sec-growth',      num: '04', label: 'GROWTH' },
-  { id: 'sec-domains',     num: '05', label: 'DOMAINS' },
-  { id: 'sec-d6',          num: '06', label: 'DOMAIN 6' },
-  { id: 'sec-governance',  num: '07', label: 'GOVERNANCE' },
+const SECTION_KEYS = [
+  { id: 'sec-summary',     num: '01', key: 'summary' },
+  { id: 'sec-dims',        num: '02', key: 'dimensions' },
+  { id: 'sec-strengths',   num: '03', key: 'strengths' },
+  { id: 'sec-growth',      num: '04', key: 'growth' },
+  { id: 'sec-domains',     num: '05', key: 'domains' },
+  { id: 'sec-d6',          num: '06', key: 'domain6' },
+  { id: 'sec-governance',  num: '07', key: 'governance' },
 ];
 
-const EASTER_MESSAGES = [
-  'NEXUS v1.0 · 5 DOMAINS · 18 DIMS',
-  'PRESS N AGAIN · NEXT SIGNAL',
-  'COMPOSITE COMPUTED · BANDS LOCKED',
-  'SCORING FLOOR · 75 NON-OMITTED RESPONSES',
-  'CINEMATIC · SCIENTIFIC INSTRUMENT',
-];
+const EASTER_KEYS = ['msg1', 'msg2', 'msg3', 'msg4', 'msg5'];
 
 export default function CinematicAdminReport({ report, embedded = false }) {
   const navigate = useNavigate();
+  const { t } = useTranslation('reports');
+  const SECTIONS = SECTION_KEYS.map((s) => ({ ...s, label: t(`admin.cinematic.sections.${s.key}`) }));
+  const EASTER_MESSAGES = EASTER_KEYS.map((k) => t(`admin.cinematic.easter.${k}`));
   const [linkedDomain, setLinkedDomain] = useState(null);
   const [easterMsg, setEasterMsg] = useState(null);
   const [pdfLoading, setPdfLoading] = useState(false);
@@ -47,7 +45,7 @@ export default function CinematicAdminReport({ report, embedded = false }) {
   const leadStrength = useMemo(() => topN(visibleDims, 1)[0] || null, [visibleDims]);
   const bottomWatch = useMemo(() => bottomN(visibleDims, 1)[0] || null, [visibleDims]);
 
-  const subjectName = report?.layer_a?.subject_name || report?.subject_name || 'Subject';
+  const subjectName = report?.layer_a?.subject_name || report?.subject_name || t('admin.cinematic.subjectFallback');
   const interp = useMemo(
     () => interpretComposite(composite, bands, visibleDims, {
       subjectName,
@@ -115,7 +113,7 @@ export default function CinematicAdminReport({ report, embedded = false }) {
       a.remove();
       window.URL.revokeObjectURL(url);
     } catch (err) {
-      alert('PDF download failed: ' + (err.response?.data?.detail || err.message));
+      alert(t('admin.cinematic.actions.pdfFailedPrefix') + (err.response?.data?.detail || err.message));
     } finally {
       setPdfLoading(false);
     }
@@ -141,7 +139,7 @@ export default function CinematicAdminReport({ report, embedded = false }) {
   }, []);
 
   // Scroll-spy
-  const sectionIds = useMemo(() => SECTIONS.map((s) => s.id), []);
+  const sectionIds = useMemo(() => SECTION_KEYS.map((s) => s.id), []);
   const activeSection = useScrollSpy(sectionIds);
   const activeMeta = SECTIONS.find((s) => s.id === activeSection) || SECTIONS[0];
 
@@ -154,7 +152,7 @@ export default function CinematicAdminReport({ report, embedded = false }) {
       </div>
 
       <StickyTicker
-        sectionLabel={`SECTION ${activeMeta.num} · ${activeMeta.label}`}
+        sectionLabel={t('admin.cinematic.ticker.sectionPrefix', { num: activeMeta.num, label: activeMeta.label })}
         sessionId={sessionId}
         composite={composite}
       />
@@ -167,7 +165,7 @@ export default function CinematicAdminReport({ report, embedded = false }) {
               onClick={() => navigate('/reports')}
               className="report-btn report-btn-secondary"
             >
-              ← ALL REPORTS
+              {t('admin.cinematic.actions.allReports')}
             </button>
           )}
 
@@ -178,7 +176,7 @@ export default function CinematicAdminReport({ report, embedded = false }) {
               onClick={() => setPdfMenuOpen((v) => !v)}
               className={'report-btn report-btn-primary' + (pdfLoading ? ' is-loading' : '')}
             >
-              {pdfLoading ? 'PREPARING…' : '↓ DOWNLOAD PDF'}
+              {pdfLoading ? t('admin.cinematic.actions.preparing') : t('admin.cinematic.actions.downloadPdf')}
               <span className="pdf-menu-tag" style={{ opacity: 0.7 }}>{pdfMenuOpen ? '▲' : '▼'}</span>
             </button>
 
@@ -189,8 +187,8 @@ export default function CinematicAdminReport({ report, embedded = false }) {
                   onClick={() => downloadPdf(null)}
                   className="pdf-menu-item primary"
                 >
-                  <span>FULL REPORT</span>
-                  <span className="pdf-menu-tag">ALL DOMAINS</span>
+                  <span>{t('admin.cinematic.actions.fullReport')}</span>
+                  <span className="pdf-menu-tag">{t('admin.cinematic.actions.allDomains')}</span>
                 </button>
 
                 {pdfDomains.length > 0 && (
@@ -211,7 +209,7 @@ export default function CinematicAdminReport({ report, embedded = false }) {
 
                 {pdfDomains.length === 0 && (
                   <div className="pdf-menu-empty">
-                    NO PER-DOMAIN OPTIONS AVAILABLE
+                    {t('admin.cinematic.actions.noPerDomain')}
                   </div>
                 )}
               </div>
@@ -246,12 +244,12 @@ export default function CinematicAdminReport({ report, embedded = false }) {
           </nav>
 
           <div className="main">
-            <section id="sec-summary" data-name="SUMMARY" data-anim className="in">
+            <section id="sec-summary" data-name={t('admin.cinematic.sections.summary')} data-anim className="in">
               <div className="section-head">
-                <div className="section-num">SECTION 01</div>
-                <div className="section-title">What This Score Means</div>
+                <div className="section-num">{t('admin.cinematic.summary.sectionNum')}</div>
+                <div className="section-title">{t('admin.cinematic.summary.title')}</div>
                 <div className="section-blurb">
-                  A plain-language read on the composite, the profile shape, and what stands out.
+                  {t('admin.cinematic.summary.blurb')}
                 </div>
               </div>
               <div className={'summary-card interp interp-' + interp.band}>
@@ -261,7 +259,7 @@ export default function CinematicAdminReport({ report, embedded = false }) {
                     <span className="scale">/ 100</span>
                   </div>
                   <div className="interp-title">
-                    <div className="quote-tag">COMPOSITE · {interp.band.toUpperCase()}</div>
+                    <div className="quote-tag">{t('admin.cinematic.summary.compositeTag', { band: interp.band.toUpperCase() })}</div>
                     <div className="interp-headline">{interp.headline}</div>
                   </div>
                 </div>
@@ -271,15 +269,15 @@ export default function CinematicAdminReport({ report, embedded = false }) {
                 )}
                 {leadStrength && (
                   <div className="interp-lead">
-                    <span className="lbl">HIGHEST DIMENSION</span>
+                    <span className="lbl">{t('admin.cinematic.summary.highestDim')}</span>
                     <strong>{dimName(leadStrength)}</strong>
                     <span className="v">{Math.round(leadStrength.standardized_score)}</span>
                   </div>
                 )}
                 <div className="interp-legend">
-                  <span className="chip chip-strong">≥ 65 STRONG</span>
-                  <span className="chip chip-mod">40 – 64 MODERATE</span>
-                  <span className="chip chip-dev">&lt; 40 DEVELOPING</span>
+                  <span className="chip chip-strong">{t('admin.cinematic.summary.legend.strong')}</span>
+                  <span className="chip chip-mod">{t('admin.cinematic.summary.legend.moderate')}</span>
+                  <span className="chip chip-dev">{t('admin.cinematic.summary.legend.developing')}</span>
                 </div>
               </div>
             </section>

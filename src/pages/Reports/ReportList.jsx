@@ -28,12 +28,7 @@ import LoadingSpinner from '@/components/common/LoadingSpinner';
 import EmptyState from '@/components/common/EmptyState';
 
 // ── Audience options for admin generation ──
-const AUDIENCE_OPTIONS = [
-  { id: 'candidate', label: 'Candidate', description: 'Score bands and narrative, no raw scores' },
-  { id: 'admin', label: 'Admin', description: 'Full data including raw scores and governance' },
-  { id: 'assessor', label: 'Assessor', description: 'Narrative summaries and facet detail' },
-  { id: 'researcher', label: 'Researcher', description: 'Raw data, all layers, all QC detail' },
-];
+const AUDIENCE_OPTION_IDS = ['candidate', 'admin', 'assessor', 'researcher'];
 
 function AudienceCheckbox({ option, checked, onChange }) {
   return (
@@ -163,6 +158,7 @@ function CandidateReports() {
 // ── Admin Reports View ──
 function AdminReports() {
   const navigate = useNavigate();
+  const { t } = useTranslation('reports');
   const [sessionId, setSessionId] = useState('');
   const [selectedAudiences, setSelectedAudiences] = useState(new Set(['candidate', 'admin']));
   const [generating, setGenerating] = useState(false);
@@ -171,6 +167,12 @@ function AdminReports() {
   const [reports, setReports] = useState(null);
   const [listLoading, setListLoading] = useState(false);
   const [listError, setListError] = useState('');
+
+  const audienceOptions = AUDIENCE_OPTION_IDS.map((id) => ({
+    id,
+    label: t(`admin.list.audienceOptions.${id}.label`),
+    description: t(`admin.list.audienceOptions.${id}.description`),
+  }));
 
   function toggleAudience(id, checked) {
     setSelectedAudiences(prev => {
@@ -190,11 +192,11 @@ function AdminReports() {
       const res = await api.get(`/reports/session/${id}`);
       setReports(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
-      setListError(err.response?.data?.detail || 'Failed to load reports.');
+      setListError(err.response?.data?.detail || t('admin.list.viewExisting.errorFallback'));
     } finally {
       setListLoading(false);
     }
-  }, [sessionId]);
+  }, [sessionId, t]);
 
   async function handleGenerate() {
     const id = sessionId.trim();
@@ -205,10 +207,10 @@ function AdminReports() {
     const audienceParams = [...selectedAudiences].map(a => `audiences=${a}`).join('&');
     try {
       await api.post(`/reports/generate/${id}?${audienceParams}`);
-      setGenerateSuccess(`Generated reports for: ${[...selectedAudiences].join(', ')}`);
+      setGenerateSuccess(t('admin.list.generate.successPrefix', { audiences: [...selectedAudiences].join(', ') }));
       await loadReports(id);
     } catch (err) {
-      setGenerateError(err.response?.data?.detail || 'Report generation failed.');
+      setGenerateError(err.response?.data?.detail || t('admin.list.generate.errorFallback'));
     } finally {
       setGenerating(false);
     }
@@ -222,28 +224,28 @@ function AdminReports() {
 
   return (
     <div className="max-w-5xl space-y-8">
-      <PageHeader title="Report Management" subtitle="Generate and review assessment reports for any scoring session." />
+      <PageHeader title={t('admin.list.heading')} subtitle={t('admin.list.subtitle')} />
 
       <Tabs defaultValue="generate">
         <TabsList>
-          <TabsTrigger value="generate">Generate New</TabsTrigger>
-          <TabsTrigger value="list">View Existing</TabsTrigger>
+          <TabsTrigger value="generate">{t('admin.list.tabs.generateNew')}</TabsTrigger>
+          <TabsTrigger value="list">{t('admin.list.tabs.viewExisting')}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="generate" className="mt-6">
           <Card className="bg-[var(--surface-base)] border-[var(--divider)]">
-            <CardHeader><CardTitle>Generate Reports</CardTitle></CardHeader>
+            <CardHeader><CardTitle>{t('admin.list.generate.title')}</CardTitle></CardHeader>
             <CardContent className="space-y-6">
               <div className="max-w-md space-y-1.5">
-                <Label htmlFor="gen-session-id">Session ID</Label>
-                <Input id="gen-session-id" placeholder="Enter session UUID…" value={sessionId}
+                <Label htmlFor="gen-session-id">{t('admin.list.generate.sessionIdLabel')}</Label>
+                <Input id="gen-session-id" placeholder={t('admin.list.generate.sessionIdPlaceholder')} value={sessionId}
                   onChange={e => setSessionId(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && canGenerate && handleGenerate()} />
               </div>
               <div className="space-y-2">
-                <Label>Audiences</Label>
+                <Label>{t('admin.list.generate.audiencesLabel')}</Label>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {AUDIENCE_OPTIONS.map(opt => (
+                  {audienceOptions.map(opt => (
                     <AudienceCheckbox key={opt.id} option={opt}
                       checked={selectedAudiences.has(opt.id)} onChange={toggleAudience} />
                   ))}
@@ -251,7 +253,7 @@ function AdminReports() {
               </div>
               <Button onClick={handleGenerate} disabled={generating || !canGenerate}
                 className="bg-[#2DB4A5] text-white hover:bg-[#1A968A] font-semibold">
-                {generating ? 'Generating…' : 'Generate Reports'}
+                {generating ? t('admin.list.generate.submitting') : t('admin.list.generate.submit')}
               </Button>
               {generateSuccess && <div className="rounded-md border border-emerald-400/20 bg-emerald-400/10 px-3 py-2.5 text-sm text-emerald-400">{generateSuccess}</div>}
               {generateError && <div className="rounded-md border border-rose-400/20 bg-rose-400/10 px-3 py-2.5 text-sm text-rose-400">{generateError}</div>}
@@ -261,17 +263,17 @@ function AdminReports() {
 
         <TabsContent value="list" className="mt-6 space-y-5">
           <Card className="bg-[var(--surface-base)] border-[var(--divider)]">
-            <CardHeader><CardTitle>Load Session Reports</CardTitle></CardHeader>
+            <CardHeader><CardTitle>{t('admin.list.viewExisting.title')}</CardTitle></CardHeader>
             <CardContent>
               <div className="flex items-end gap-3">
                 <div className="flex-1 max-w-md space-y-1.5">
-                  <Label htmlFor="list-session-id">Session ID</Label>
-                  <Input id="list-session-id" placeholder="Enter session UUID…" value={sessionId}
+                  <Label htmlFor="list-session-id">{t('admin.list.generate.sessionIdLabel')}</Label>
+                  <Input id="list-session-id" placeholder={t('admin.list.generate.sessionIdPlaceholder')} value={sessionId}
                     onChange={e => setSessionId(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && sessionId.trim() && loadReports()} />
                 </div>
                 <Button onClick={() => loadReports()} disabled={listLoading || !sessionId.trim()} variant="outline">
-                  {listLoading ? 'Loading…' : 'Load Reports'}
+                  {listLoading ? t('admin.list.viewExisting.submitting') : t('admin.list.viewExisting.submit')}
                 </Button>
               </div>
               {listError && <div className="mt-4 rounded-md border border-rose-400/20 bg-rose-400/10 px-3 py-2.5 text-sm text-rose-400">{listError}</div>}
@@ -282,7 +284,7 @@ function AdminReports() {
             <Card className="bg-[var(--surface-base)] border-[var(--divider)]">
               <CardHeader className="border-b border-[var(--divider)] pb-3">
                 <CardTitle className="text-sm">
-                  {reports.length === 0 ? 'No reports found' : `${reports.length} report${reports.length !== 1 ? 's' : ''}`}
+                  {reports.length === 0 ? t('admin.list.viewExisting.noneFound') : t('admin.list.viewExisting.countLabel', { count: reports.length })}
                 </CardTitle>
               </CardHeader>
               {reports.length > 0 ? (
@@ -290,10 +292,10 @@ function AdminReports() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="pl-5 text-xs">Report ID</TableHead>
-                        <TableHead className="text-xs">Audience</TableHead>
-                        <TableHead className="text-xs">Validity</TableHead>
-                        <TableHead className="text-xs">Generated</TableHead>
+                        <TableHead className="pl-5 text-xs">{t('admin.list.table.reportId')}</TableHead>
+                        <TableHead className="text-xs">{t('admin.list.table.audience')}</TableHead>
+                        <TableHead className="text-xs">{t('admin.list.table.validity')}</TableHead>
+                        <TableHead className="text-xs">{t('admin.list.table.generated')}</TableHead>
                         <TableHead className="pr-5 text-right text-xs" />
                       </TableRow>
                     </TableHeader>
@@ -305,7 +307,7 @@ function AdminReports() {
                           <TableCell><ValidityBadge state={r.validity_state} /></TableCell>
                           <TableCell className="text-xs text-[var(--text-faint)]">{r.generated_at ? new Date(r.generated_at).toLocaleString() : '—'}</TableCell>
                           <TableCell className="pr-5 text-right">
-                            <Button size="sm" variant="outline" onClick={e => { e.stopPropagation(); handleView(r); }}>View</Button>
+                            <Button size="sm" variant="outline" onClick={e => { e.stopPropagation(); handleView(r); }}>{t('admin.list.table.view')}</Button>
                           </TableCell>
                         </TableRow>
                       ))}
@@ -313,7 +315,7 @@ function AdminReports() {
                   </Table>
                 </CardContent>
               ) : (
-                <CardContent className="py-10 text-center text-sm text-[var(--text-faint)]">No reports found for this session.</CardContent>
+                <CardContent className="py-10 text-center text-sm text-[var(--text-faint)]">{t('admin.list.viewExisting.emptyState')}</CardContent>
               )}
             </Card>
           )}

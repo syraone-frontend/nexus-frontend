@@ -143,5 +143,309 @@
       "perHundred": "/ 100"
     },
     "clusterInsight": "Your profile anchors on {{strongest}} (average {{strongestAvg}}), with focused development opportunity in {{weakest}} (average {{weakestAvg}})."
+  },
+  "admin": {
+    "list": {
+      "heading": "Report Management",
+      "subtitle": "Generate and review assessment reports for any scoring session.",
+      "audienceOptions": {
+        "candidate": {
+          "label": "Candidate",
+          "description": "Score bands and narrative, no raw scores"
+        },
+        "admin": {
+          "label": "Admin",
+          "description": "Full data including raw scores and governance"
+        },
+        "assessor": {
+          "label": "Assessor",
+          "description": "Narrative summaries and facet detail"
+        },
+        "researcher": {
+          "label": "Researcher",
+          "description": "Raw data, all layers, all QC detail"
+        }
+      },
+      "tabs": {
+        "generateNew": "Generate New",
+        "viewExisting": "View Existing"
+      },
+      "generate": {
+        "title": "Generate Reports",
+        "sessionIdLabel": "Session ID",
+        "sessionIdPlaceholder": "Enter session UUID…",
+        "audiencesLabel": "Audiences",
+        "submit": "Generate Reports",
+        "submitting": "Generating…",
+        "successPrefix": "Generated reports for: {{audiences}}",
+        "errorFallback": "Report generation failed."
+      },
+      "viewExisting": {
+        "title": "Load Session Reports",
+        "submit": "Load Reports",
+        "submitting": "Loading…",
+        "errorFallback": "Failed to load reports.",
+        "noneFound": "No reports found",
+        "countLabel_one": "{{count}} report",
+        "countLabel_other": "{{count}} reports",
+        "emptyState": "No reports found for this session."
+      },
+      "table": {
+        "reportId": "Report ID",
+        "audience": "Audience",
+        "validity": "Validity",
+        "generated": "Generated",
+        "actions": "Actions",
+        "view": "View"
+      }
+    },
+    "viewer": {
+      "audienceSwitcher": {
+        "admin": "Admin",
+        "candidate": "Candidate",
+        "assessor": "Assessor",
+        "hiringManager": "Hiring Mgr"
+      },
+      "nav": {
+        "governance": "Governance",
+        "facets": "Facets"
+      },
+      "drilldown": {
+        "facetBreakdown": "Facet Breakdown"
+      },
+      "governance": {
+        "eyebrow": "Section 07 · Admin",
+        "title": "Governance & Audit",
+        "subtitle": "Complete audit trail of QC decisions, validity signals, and visibility rulings applied to this report by the scoring and policy engines.",
+        "kv": {
+          "validityState": "Validity State",
+          "qcFlags": "QC Flags",
+          "releaseDecision": "Release Decision",
+          "releaseDecisionFallback": "auto_release",
+          "scoringVersion": "Scoring Version",
+          "policyVersion": "Policy Version",
+          "humanReview": "Human Review",
+          "humanReviewRequired": "Required",
+          "humanReviewNotRequired": "Not Required"
+        },
+        "triggersFired": "Triggers Fired",
+        "table": {
+          "dimension": "Dimension",
+          "decision": "Decision",
+          "salience": "Salience",
+          "reason": "Reason"
+        }
+      },
+      "facets": {
+        "eyebrow": "Section 08 · Admin",
+        "title": "Facet Drilldown",
+        "subtitle": "Sub-dimension facet scores — the building blocks of each dimension's composite.",
+        "table": {
+          "dimension": "Dimension",
+          "name": "Name",
+          "items": "Items",
+          "mv": "MV",
+          "rq": "RQ",
+          "facets": "Facets"
+        }
+      }
+    },
+    "cinematic": {
+      "sections": {
+        "summary": "SUMMARY",
+        "dimensions": "DIMENSIONS",
+        "strengths": "STRENGTHS",
+        "growth": "GROWTH",
+        "domains": "DOMAINS",
+        "domain6": "DOMAIN 6",
+        "governance": "GOVERNANCE"
+      },
+      "easter": {
+        "msg1": "NEXUS v1.0 · 5 DOMAINS · 18 DIMS",
+        "msg2": "PRESS N AGAIN · NEXT SIGNAL",
+        "msg3": "COMPOSITE COMPUTED · BANDS LOCKED",
+        "msg4": "SCORING FLOOR · 75 NON-OMITTED RESPONSES",
+        "msg5": "CINEMATIC · SCIENTIFIC INSTRUMENT"
+      },
+      "subjectFallback": "Subject",
+      "actions": {
+        "allReports": "← ALL REPORTS",
+        "downloadPdf": "↓ DOWNLOAD PDF",
+        "preparing": "PREPARING…",
+        "fullReport": "FULL REPORT",
+        "allDomains": "ALL DOMAINS",
+        "noPerDomain": "NO PER-DOMAIN OPTIONS AVAILABLE",
+        "pdfFailedPrefix": "PDF download failed: "
+      },
+      "ticker": {
+        "sectionPrefix": "SECTION {{num}} · {{label}}",
+        "sectionDefault": "SECTION",
+        "scroll": "SCROLL",
+        "adminTag": "ADMIN",
+        "compositeLabel": "COMPOSITE {{value}}"
+      },
+      "hero": {
+        "adminView": "ADMIN VIEW",
+        "title": "Nexus Assessment Report — ",
+        "titleEmphasis": "Admin",
+        "bandTag": {
+          "strong": "STRONG · COMPOSITE INDEX",
+          "moderate": "MODERATE · COMPOSITE INDEX",
+          "developing": "DEVELOPING · COMPOSITE INDEX",
+          "insufficient": "INSUFFICIENT DATA"
+        },
+        "barTitle": "strong / moderate / developing distribution",
+        "legend": {
+          "strong": "STRONG",
+          "moderate": "MODERATE",
+          "developing": "DEVELOPING",
+          "dimsWeighted": "{{total}} DIMS · WEIGHTED"
+        },
+        "meta": {
+          "subject": "SUBJECT",
+          "useCase": "USE CASE",
+          "session": "SESSION",
+          "scoringEngine": "SCORING ENGINE",
+          "policy": "POLICY",
+          "releaseDecision": "RELEASE DECISION"
+        }
+      },
+      "summary": {
+        "sectionNum": "SECTION 01",
+        "title": "What This Score Means",
+        "blurb": "A plain-language read on the composite, the profile shape, and what stands out.",
+        "compositeTag": "COMPOSITE · {{band}}",
+        "highestDim": "HIGHEST DIMENSION",
+        "legend": {
+          "strong": "≥ 65 STRONG",
+          "moderate": "40 – 64 MODERATE",
+          "developing": "< 40 DEVELOPING"
+        }
+      },
+      "dimChart": {
+        "sectionNum": "SECTION 02 · BIG CHART",
+        "title": "Dimension Profile",
+        "blurbPrefix": "All measured dimensions on the same standardized 0–100 scale, grouped by domain. Reference lines at ",
+        "blurbMid": " (developing/moderate threshold) and ",
+        "blurbSuffix": " (moderate/strong threshold).",
+        "thresholdLow": "40",
+        "thresholdHigh": "65",
+        "insufficient": "INSUFFICIENT DATA — no visible dimensions for this session.",
+        "domainMean": "DOMAIN MEAN",
+        "tooltip": {
+          "score": "SCORE",
+          "confidence": "CONFIDENCE"
+        }
+      },
+      "strengthsGrowth": {
+        "strengths": {
+          "section": "SECTION 03",
+          "name": "STRENGTHS",
+          "title": "Top Strengths",
+          "blurb": "The five highest-scoring dimensions, ranked by standardized score."
+        },
+        "growth": {
+          "section": "SECTION 04",
+          "name": "GROWTH",
+          "title": "Development Opportunities",
+          "blurb": "The five lowest-scoring dimensions where focused development could shift the profile."
+        },
+        "rank": "RANK {{n}}",
+        "empty": "NO RANKED DIMENSIONS AVAILABLE"
+      },
+      "domainGrid": {
+        "sectionNum": "SECTION 05",
+        "title": "Domain Breakdown",
+        "blurb": "Each domain rolled up from its measured dimensions. The mini bars show the dimension distribution within the domain.",
+        "dimensions": "DIMENSIONS",
+        "empty": "NO DOMAIN ROLL-UPS AVAILABLE",
+        "bands": {
+          "strong": "STRONG",
+          "moderate": "MODERATE",
+          "developing": "DEVELOPING",
+          "unknown": "—"
+        }
+      },
+      "domain6": {
+        "sectionNum": "SECTION 06",
+        "missingTitle": "Contextual Alignment",
+        "missingBlurb": "Domain 6 was not computed for this session — typically because no role blueprint or context was attached.",
+        "title": "Contextual Alignment & Decision Influence",
+        "blurbPrefix": "Domain 6 maps the candidate's measured traits onto this role's context — how well they fit the situation, and how their profile is likely to shape decisions inside it. ",
+        "confidenceLabel": "Confidence: {{value}}",
+        "confidenceDefault": "Moderate",
+        "secondariesHead": "SECONDARY INDICES · 0–100 SCALE",
+        "primaryTag": "{{code}} · PRIMARY",
+        "riskTag": "RISK",
+        "indices": {
+          "cai": {
+            "name": "Contextual Alignment Index",
+            "desc": "Overall match between the person profile and the target role context."
+          },
+          "dii": {
+            "name": "Decision Influence Index",
+            "desc": "Estimated influence of the profile on decision behavior in this context."
+          },
+          "afi": {
+            "name": "Ambiguity Fit",
+            "desc": "Fit for uncertain, shifting, or weakly structured environments."
+          },
+          "ecfi": {
+            "name": "Execution-Context Fit",
+            "desc": "Fit for structured delivery, compliance, and disciplined execution."
+          },
+          "sii": {
+            "name": "Stakeholder Influence",
+            "desc": "Likely judgment pattern under social pressure and stakeholder complexity."
+          },
+          "ddi": {
+            "name": "Decision Discipline",
+            "desc": "Expected consistency, evidence use, and control in decisions."
+          },
+          "pdri": {
+            "name": "Pressure Distortion Risk",
+            "desc": "Risk that stress, urgency, or emotional load will distort judgment. Higher is worse."
+          },
+          "ecsi": {
+            "name": "Ethical Constraint Stability",
+            "desc": "Likelihood of maintaining boundaries and integrity under pressure."
+          }
+        }
+      },
+      "governance": {
+        "sectionNum": "SECTION 07 · ADMIN ONLY",
+        "title": "Governance & Audit",
+        "blurb": "Complete trail of QC decisions, validity signals, and visibility rulings the scoring and policy engines applied to this report.",
+        "cards": {
+          "validityRelease": "VALIDITY & RELEASE",
+          "scoring": "SCORING",
+          "policy": "POLICY"
+        },
+        "labels": {
+          "validityState": "VALIDITY STATE",
+          "releaseDecision": "RELEASE DECISION",
+          "qcFlags": "QC FLAGS",
+          "humanReview": "HUMAN REVIEW",
+          "humanReviewRequired": "REQUIRED",
+          "humanReviewNotRequired": "NOT REQUIRED",
+          "method": "METHOD",
+          "version": "VERSION",
+          "dimensions": "DIMENSIONS",
+          "useCase": "USE CASE",
+          "visibleDims": "VISIBLE DIMS",
+          "hiddenByGate": "HIDDEN BY GATE"
+        },
+        "disclaimers": {
+          "scales": "SCALES",
+          "scalesValue": "0–100 standardized",
+          "bands": "BANDS",
+          "bandsValue": "≥65 STRONG · 40–64 MODERATE · <40 DEVELOPING",
+          "confidence": "CONFIDENCE",
+          "confidenceValue": "HIGH · MODERATE · LOW",
+          "framework": "FRAMEWORK",
+          "frameworkValue": "NEXUS v1"
+        }
+      }
+    }
   }
 }

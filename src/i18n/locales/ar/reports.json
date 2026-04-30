@@ -143,5 +143,309 @@
       "perHundred": "/ 100"
     },
     "clusterInsight": "يرتكز ملفك على {{strongest}} (بمتوسط {{strongestAvg}})، مع فرصة تطوير مُركَّزة في {{weakest}} (بمتوسط {{weakestAvg}})."
+  },
+  "admin": {
+    "list": {
+      "heading": "إدارة التقارير",
+      "subtitle": "إنشاء ومراجعة تقارير التقييم لأي جلسة درجات.",
+      "audienceOptions": {
+        "candidate": {
+          "label": "المرشح",
+          "description": "نطاقات الدرجات والسرد، بدون درجات خام"
+        },
+        "admin": {
+          "label": "المسؤول",
+          "description": "بيانات كاملة بما فيها الدرجات الخام والحوكمة"
+        },
+        "assessor": {
+          "label": "المقيِّم",
+          "description": "ملخصات سردية وتفاصيل الأوجه"
+        },
+        "researcher": {
+          "label": "الباحث",
+          "description": "بيانات خام، جميع الطبقات، جميع تفاصيل ضبط الجودة"
+        }
+      },
+      "tabs": {
+        "generateNew": "إنشاء جديد",
+        "viewExisting": "عرض الموجود"
+      },
+      "generate": {
+        "title": "إنشاء التقارير",
+        "sessionIdLabel": "معرّف الجلسة",
+        "sessionIdPlaceholder": "أدخل معرّف الجلسة (UUID)…",
+        "audiencesLabel": "الجماهير",
+        "submit": "إنشاء التقارير",
+        "submitting": "جارٍ الإنشاء…",
+        "successPrefix": "تم إنشاء تقارير لـ: {{audiences}}",
+        "errorFallback": "فشل إنشاء التقرير."
+      },
+      "viewExisting": {
+        "title": "تحميل تقارير الجلسة",
+        "submit": "تحميل التقارير",
+        "submitting": "جارٍ التحميل…",
+        "errorFallback": "فشل تحميل التقارير.",
+        "noneFound": "لا توجد تقارير",
+        "countLabel_one": "تقرير واحد",
+        "countLabel_other": "{{count}} تقارير",
+        "emptyState": "لا توجد تقارير لهذه الجلسة."
+      },
+      "table": {
+        "reportId": "معرّف التقرير",
+        "audience": "الجمهور",
+        "validity": "الصلاحية",
+        "generated": "تاريخ الإنشاء",
+        "actions": "الإجراءات",
+        "view": "عرض"
+      }
+    },
+    "viewer": {
+      "audienceSwitcher": {
+        "admin": "المسؤول",
+        "candidate": "المرشح",
+        "assessor": "المقيِّم",
+        "hiringManager": "مدير التوظيف"
+      },
+      "nav": {
+        "governance": "الحوكمة",
+        "facets": "الأوجه"
+      },
+      "drilldown": {
+        "facetBreakdown": "تفاصيل الأوجه"
+      },
+      "governance": {
+        "eyebrow": "القسم 07 · المسؤول",
+        "title": "الحوكمة والتدقيق",
+        "subtitle": "سجل تدقيق كامل لقرارات ضبط الجودة وإشارات الصلاحية وأحكام الظهور التي طبّقها محرّكا التسجيل والسياسة على هذا التقرير.",
+        "kv": {
+          "validityState": "حالة الصلاحية",
+          "qcFlags": "علامات ضبط الجودة",
+          "releaseDecision": "قرار الإصدار",
+          "releaseDecisionFallback": "auto_release",
+          "scoringVersion": "إصدار التسجيل",
+          "policyVersion": "إصدار السياسة",
+          "humanReview": "مراجعة بشرية",
+          "humanReviewRequired": "مطلوبة",
+          "humanReviewNotRequired": "غير مطلوبة"
+        },
+        "triggersFired": "المُحفّزات المُفعّلة",
+        "table": {
+          "dimension": "البُعد",
+          "decision": "القرار",
+          "salience": "البروز",
+          "reason": "السبب"
+        }
+      },
+      "facets": {
+        "eyebrow": "القسم 08 · المسؤول",
+        "title": "تفاصيل الأوجه",
+        "subtitle": "درجات الأوجه الفرعية — الكتل البنائية لمركّب كل بُعد.",
+        "table": {
+          "dimension": "البُعد",
+          "name": "الاسم",
+          "items": "العناصر",
+          "mv": "MV",
+          "rq": "RQ",
+          "facets": "الأوجه"
+        }
+      }
+    },
+    "cinematic": {
+      "sections": {
+        "summary": "الملخص",
+        "dimensions": "الأبعاد",
+        "strengths": "نقاط القوة",
+        "growth": "النمو",
+        "domains": "المجالات",
+        "domain6": "المجال 6",
+        "governance": "الحوكمة"
+      },
+      "easter": {
+        "msg1": "نيكسوس v1.0 · 5 مجالات · 18 بُعدًا",
+        "msg2": "اضغط N مجددًا · الإشارة التالية",
+        "msg3": "تم احتساب المركّب · النطاقات مُثبّتة",
+        "msg4": "حد التسجيل · 75 استجابة غير مُهملة",
+        "msg5": "سينمائي · أداة علمية"
+      },
+      "subjectFallback": "الموضوع",
+      "actions": {
+        "allReports": "← جميع التقارير",
+        "downloadPdf": "↓ تنزيل PDF",
+        "preparing": "جارٍ التحضير…",
+        "fullReport": "التقرير الكامل",
+        "allDomains": "جميع المجالات",
+        "noPerDomain": "لا تتوفر خيارات لكل مجال",
+        "pdfFailedPrefix": "فشل تنزيل PDF: "
+      },
+      "ticker": {
+        "sectionPrefix": "القسم {{num}} · {{label}}",
+        "sectionDefault": "القسم",
+        "scroll": "التمرير",
+        "adminTag": "المسؤول",
+        "compositeLabel": "المركّب {{value}}"
+      },
+      "hero": {
+        "adminView": "عرض المسؤول",
+        "title": "تقرير تقييم نيكسوس — ",
+        "titleEmphasis": "المسؤول",
+        "bandTag": {
+          "strong": "قوي · المؤشر المركّب",
+          "moderate": "متوسط · المؤشر المركّب",
+          "developing": "قيد التطوير · المؤشر المركّب",
+          "insufficient": "بيانات غير كافية"
+        },
+        "barTitle": "توزيع قوي / متوسط / قيد التطوير",
+        "legend": {
+          "strong": "قوي",
+          "moderate": "متوسط",
+          "developing": "قيد التطوير",
+          "dimsWeighted": "{{total}} بُعدًا · موزون"
+        },
+        "meta": {
+          "subject": "الموضوع",
+          "useCase": "حالة الاستخدام",
+          "session": "الجلسة",
+          "scoringEngine": "محرّك التسجيل",
+          "policy": "السياسة",
+          "releaseDecision": "قرار الإصدار"
+        }
+      },
+      "summary": {
+        "sectionNum": "القسم 01",
+        "title": "ماذا تعني هذه الدرجة",
+        "blurb": "قراءة بلغة بسيطة للمركّب وشكل الملف وما يبرز فيه.",
+        "compositeTag": "المركّب · {{band}}",
+        "highestDim": "أعلى بُعد",
+        "legend": {
+          "strong": "≥ 65 قوي",
+          "moderate": "40 – 64 متوسط",
+          "developing": "< 40 قيد التطوير"
+        }
+      },
+      "dimChart": {
+        "sectionNum": "القسم 02 · المخطّط الكبير",
+        "title": "ملف الأبعاد",
+        "blurbPrefix": "جميع الأبعاد المقاسة على نفس المقياس المعياري 0–100، مُجمّعة حسب المجال. خطوط مرجعية عند ",
+        "blurbMid": " (عتبة قيد التطوير/متوسط) و",
+        "blurbSuffix": " (عتبة متوسط/قوي).",
+        "thresholdLow": "40",
+        "thresholdHigh": "65",
+        "insufficient": "بيانات غير كافية — لا توجد أبعاد ظاهرة لهذه الجلسة.",
+        "domainMean": "متوسط المجال",
+        "tooltip": {
+          "score": "الدرجة",
+          "confidence": "الثقة"
+        }
+      },
+      "strengthsGrowth": {
+        "strengths": {
+          "section": "القسم 03",
+          "name": "نقاط القوة",
+          "title": "أبرز نقاط القوة",
+          "blurb": "أعلى خمسة أبعاد في الدرجة، مرتبة حسب الدرجة المعيارية."
+        },
+        "growth": {
+          "section": "القسم 04",
+          "name": "النمو",
+          "title": "فرص التطوير",
+          "blurb": "أدنى خمسة أبعاد في الدرجة، حيث يمكن للتطوير المُركَّز إحداث تحوّل في الملف."
+        },
+        "rank": "المرتبة {{n}}",
+        "empty": "لا تتوفر أبعاد مُرتّبة"
+      },
+      "domainGrid": {
+        "sectionNum": "القسم 05",
+        "title": "تحليل المجالات",
+        "blurb": "كل مجال مُجمَّع من أبعاده المقاسة. الأشرطة المصغّرة تعرض توزيع الأبعاد داخل المجال.",
+        "dimensions": "الأبعاد",
+        "empty": "لا تتوفر تجميعات للمجالات",
+        "bands": {
+          "strong": "قوي",
+          "moderate": "متوسط",
+          "developing": "قيد التطوير",
+          "unknown": "—"
+        }
+      },
+      "domain6": {
+        "sectionNum": "القسم 06",
+        "missingTitle": "المواءمة السياقية",
+        "missingBlurb": "لم يتم احتساب المجال 6 لهذه الجلسة — عادةً لعدم إرفاق مخطط دور أو سياق.",
+        "title": "المواءمة السياقية وتأثير القرار",
+        "blurbPrefix": "يربط المجال 6 السمات المقاسة للمرشح بسياق هذا الدور — مدى ملاءمتها للموقف، وكيف يُرجَّح أن يشكّل ملفه القرارات داخله. ",
+        "confidenceLabel": "الثقة: {{value}}",
+        "confidenceDefault": "متوسطة",
+        "secondariesHead": "المؤشرات الثانوية · مقياس 0–100",
+        "primaryTag": "{{code}} · أساسي",
+        "riskTag": "مخاطرة",
+        "indices": {
+          "cai": {
+            "name": "مؤشر المواءمة السياقية",
+            "desc": "التطابق العام بين ملف الشخص وسياق الدور المستهدف."
+          },
+          "dii": {
+            "name": "مؤشر تأثير القرار",
+            "desc": "التأثير المُقدَّر للملف على سلوك اتخاذ القرار في هذا السياق."
+          },
+          "afi": {
+            "name": "ملاءمة الغموض",
+            "desc": "الملاءمة للبيئات غير المؤكدة أو المتغيّرة أو ضعيفة البنية."
+          },
+          "ecfi": {
+            "name": "ملاءمة سياق التنفيذ",
+            "desc": "الملاءمة للتنفيذ المنظَّم والامتثال والانضباط في الأداء."
+          },
+          "sii": {
+            "name": "تأثير أصحاب المصلحة",
+            "desc": "نمط الحكم المُحتمل تحت الضغط الاجتماعي وتعقيد أصحاب المصلحة."
+          },
+          "ddi": {
+            "name": "انضباط القرار",
+            "desc": "الاتساق المتوقَّع، استخدام الأدلة، والتحكم في القرارات."
+          },
+          "pdri": {
+            "name": "خطر تشوّه الضغط",
+            "desc": "خطر أن يُشوِّه الإجهاد أو الاستعجال أو الحمل العاطفي الحُكم. الأعلى أسوأ."
+          },
+          "ecsi": {
+            "name": "استقرار القيود الأخلاقية",
+            "desc": "احتمال الحفاظ على الحدود والنزاهة تحت الضغط."
+          }
+        }
+      },
+      "governance": {
+        "sectionNum": "القسم 07 · للمسؤول فقط",
+        "title": "الحوكمة والتدقيق",
+        "blurb": "سجل كامل لقرارات ضبط الجودة وإشارات الصلاحية وأحكام الظهور التي طبّقها محرّكا التسجيل والسياسة على هذا التقرير.",
+        "cards": {
+          "validityRelease": "الصلاحية والإصدار",
+          "scoring": "التسجيل",
+          "policy": "السياسة"
+        },
+        "labels": {
+          "validityState": "حالة الصلاحية",
+          "releaseDecision": "قرار الإصدار",
+          "qcFlags": "علامات ضبط الجودة",
+          "humanReview": "مراجعة بشرية",
+          "humanReviewRequired": "مطلوبة",
+          "humanReviewNotRequired": "غير مطلوبة",
+          "method": "الطريقة",
+          "version": "الإصدار",
+          "dimensions": "الأبعاد",
+          "useCase": "حالة الاستخدام",
+          "visibleDims": "الأبعاد الظاهرة",
+          "hiddenByGate": "مخفية بالبوابة"
+        },
+        "disclaimers": {
+          "scales": "المقاييس",
+          "scalesValue": "0–100 معياري",
+          "bands": "النطاقات",
+          "bandsValue": "≥65 قوي · 40–64 متوسط · <40 قيد التطوير",
+          "confidence": "الثقة",
+          "confidenceValue": "عالية · متوسطة · منخفضة",
+          "framework": "الإطار",
+          "frameworkValue": "نيكسوس v1"
+        }
+      }
+    }
   }
 }

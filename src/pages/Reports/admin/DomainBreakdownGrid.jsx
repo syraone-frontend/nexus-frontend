@@ -1,6 +1,14 @@
 // admin/DomainBreakdownGrid.jsx — Section 05 — per-domain cards with mini bar charts
 import { useEffect, useRef, useState } from 'react';
-import { groupByDomain, bandClass, bandLabel, useCountUp, useReveal, prefersReducedMotion, dimName, dimDesc } from './util';
+import { useTranslation } from 'react-i18next';
+import { groupByDomain, bandClass, useCountUp, useReveal, prefersReducedMotion, dimName, dimDesc } from './util';
+
+function localizedBandLabel(t, score) {
+  if (score == null) return t('admin.cinematic.domainGrid.bands.unknown');
+  if (score >= 65) return t('admin.cinematic.domainGrid.bands.strong');
+  if (score >= 40) return t('admin.cinematic.domainGrid.bands.moderate');
+  return t('admin.cinematic.domainGrid.bands.developing');
+}
 
 function MiniRow({ dim, idx, revealed }) {
   const v = useCountUp(dim.standardized_score, { trigger: revealed, duration: 1000 + idx * 60 });
@@ -29,6 +37,7 @@ function MiniRow({ dim, idx, revealed }) {
 }
 
 function DomCard({ group, linkedDomain }) {
+  const { t } = useTranslation('reports');
   const ref = useRef(null);
   const [revealed, setRevealed] = useState(false);
   useReveal(ref, () => setRevealed(true));
@@ -68,20 +77,21 @@ function DomCard({ group, linkedDomain }) {
         </div>
         <div className="right">
           <span className="v">{score}</span>
-          <span className={'band band-' + bandClassName}>{bandLabel(group.mean)}</span>
+          <span className={'band band-' + bandClassName}>{localizedBandLabel(t, group.mean)}</span>
         </div>
       </div>
       <div className="dom-mini">
         {group.dims.map((d, i) => <MiniRow key={d.dimension_id} dim={d} idx={i} revealed={revealed} />)}
       </div>
       <div className="dom-card-foot">
-        <span>DIMENSIONS<strong>{group.dims.length}</strong></span>
+        <span>{t('admin.cinematic.domainGrid.dimensions')}<strong>{group.dims.length}</strong></span>
       </div>
     </div>
   );
 }
 
 export default function DomainBreakdownGrid({ visibleDims, linkedDomain }) {
+  const { t } = useTranslation('reports');
   const ref = useRef(null);
   const [revealed, setRevealed] = useState(false);
   useReveal(ref, () => setRevealed(true));
@@ -89,18 +99,18 @@ export default function DomainBreakdownGrid({ visibleDims, linkedDomain }) {
   const groups = groupByDomain(visibleDims);
 
   return (
-    <section id="sec-domains" data-name="DOMAINS" data-anim ref={ref} className={revealed ? 'in' : ''}>
+    <section id="sec-domains" data-name={t('admin.cinematic.sections.domains')} data-anim ref={ref} className={revealed ? 'in' : ''}>
       <div className="section-head">
-        <div className="section-num">SECTION 05</div>
-        <div className="section-title">Domain Breakdown</div>
+        <div className="section-num">{t('admin.cinematic.domainGrid.sectionNum')}</div>
+        <div className="section-title">{t('admin.cinematic.domainGrid.title')}</div>
         <div className="section-blurb">
-          Each domain rolled up from its measured dimensions. The mini bars show the dimension distribution within the domain.
+          {t('admin.cinematic.domainGrid.blurb')}
         </div>
       </div>
       <div className="dom-grid">
         {groups.length === 0 && (
           <div style={{ gridColumn: '1 / -1', color: 'var(--ink-3)', fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, padding: 24, textAlign: 'center' }}>
-            NO DOMAIN ROLL-UPS AVAILABLE
+            {t('admin.cinematic.domainGrid.empty')}
           </div>
         )}
         {groups.map((g) => <DomCard key={g.id} group={g} linkedDomain={linkedDomain} />)}

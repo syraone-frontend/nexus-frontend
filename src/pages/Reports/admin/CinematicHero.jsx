@@ -1,5 +1,6 @@
 // admin/CinematicHero.jsx — title, composite numeral, distribution bar, meta ledger
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useCountUp, useReveal, prefersReducedMotion } from './util';
 
 export default function CinematicHero({
@@ -7,6 +8,7 @@ export default function CinematicHero({
   subjectName, useCase, sessionId, scoringVersion, policyVersion,
   releaseDecision, validityState,
 }) {
+  const { t } = useTranslation('reports');
   const heroRef = useRef(null);
   const titleRef = useRef(null);
   const scoreRef = useRef(null);
@@ -70,10 +72,10 @@ export default function CinematicHero({
 
   const sid = sessionId ? sessionId.slice(0, 8).toUpperCase() : '—';
   const isStrong = composite >= 65;
-  const bandTag = isStrong ? 'STRONG · COMPOSITE INDEX'
-    : composite >= 40 ? 'MODERATE · COMPOSITE INDEX'
-    : composite > 0 ? 'DEVELOPING · COMPOSITE INDEX'
-    : 'INSUFFICIENT DATA';
+  const bandTag = isStrong ? t('admin.cinematic.hero.bandTag.strong')
+    : composite >= 40 ? t('admin.cinematic.hero.bandTag.moderate')
+    : composite > 0 ? t('admin.cinematic.hero.bandTag.developing')
+    : t('admin.cinematic.hero.bandTag.insufficient');
 
   return (
     <div ref={heroRef} className={'hero' + (revealed ? ' in' : '')} data-anim>
@@ -81,10 +83,10 @@ export default function CinematicHero({
         <div className="eyebrow">
           {validityState || '—'}<span className="dot">·</span>{(useCase || '').replace(/_/g, ' ').toUpperCase()}
         </div>
-        <div className="hero-id">{sid} · ADMIN VIEW</div>
+        <div className="hero-id">{sid} · {t('admin.cinematic.hero.adminView')}</div>
       </div>
       <div ref={titleRef} className="hero-title">
-        Nexus Assessment Report — <em>Admin</em>
+        {t('admin.cinematic.hero.title')}<em>{t('admin.cinematic.hero.titleEmphasis')}</em>
       </div>
       <div className="hero-grid">
         <div>
@@ -95,25 +97,25 @@ export default function CinematicHero({
               <span className="strong-tag">{bandTag}</span>
             </div>
           </div>
-          <div className="hero-bar" title="strong / moderate / developing distribution">
+          <div className="hero-bar" title={t('admin.cinematic.hero.barTitle')}>
             <div className="seg-strong" data-flex={bands.strong || 0} style={{ flex: 0 }} />
             <div className="seg-mod"    data-flex={bands.moderate || 0} style={{ flex: 0 }} />
             <div className="seg-dev"    data-flex={bands.developing || 0} style={{ flex: 0 }} />
           </div>
           <div className="hero-legend">
-            <span><i className="swatch swatch-strong" />{strongShown} STRONG</span>
-            <span><i className="swatch swatch-mod" />{modShown} MODERATE</span>
-            <span><i className="swatch swatch-dev" />{devShown} DEVELOPING</span>
-            <span className="meta-right">{total} DIMS · WEIGHTED</span>
+            <span><i className="swatch swatch-strong" />{strongShown} {t('admin.cinematic.hero.legend.strong')}</span>
+            <span><i className="swatch swatch-mod" />{modShown} {t('admin.cinematic.hero.legend.moderate')}</span>
+            <span><i className="swatch swatch-dev" />{devShown} {t('admin.cinematic.hero.legend.developing')}</span>
+            <span className="meta-right">{t('admin.cinematic.hero.legend.dimsWeighted', { total })}</span>
           </div>
         </div>
         <div className="hero-meta">
-          <div className="row"><span>SUBJECT</span><strong>{subjectName || '—'}</strong></div>
-          <div className="row"><span>USE CASE</span><strong>{(useCase || '—').replace(/_/g, ' ')}</strong></div>
-          <div className="row"><span>SESSION</span><strong>{sid}…</strong></div>
-          <div className="row"><span>SCORING ENGINE</span><strong>{scoringVersion || '—'}</strong></div>
-          <div className="row"><span>POLICY</span><strong>{policyVersion || '—'}</strong></div>
-          <div className="row status"><span>RELEASE DECISION</span><strong>{(releaseDecision || '—').replace(/_/g, ' ').toUpperCase()}</strong></div>
+          <div className="row"><span>{t('admin.cinematic.hero.meta.subject')}</span><strong>{subjectName || '—'}</strong></div>
+          <div className="row"><span>{t('admin.cinematic.hero.meta.useCase')}</span><strong>{(useCase || '—').replace(/_/g, ' ')}</strong></div>
+          <div className="row"><span>{t('admin.cinematic.hero.meta.session')}</span><strong>{sid}…</strong></div>
+          <div className="row"><span>{t('admin.cinematic.hero.meta.scoringEngine')}</span><strong>{scoringVersion || '—'}</strong></div>
+          <div className="row"><span>{t('admin.cinematic.hero.meta.policy')}</span><strong>{policyVersion || '—'}</strong></div>
+          <div className="row status"><span>{t('admin.cinematic.hero.meta.releaseDecision')}</span><strong>{(releaseDecision || '—').replace(/_/g, ' ').toUpperCase()}</strong></div>
         </div>
       </div>
     </div>

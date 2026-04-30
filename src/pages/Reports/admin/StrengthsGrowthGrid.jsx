@@ -1,8 +1,10 @@
 // admin/StrengthsGrowthGrid.jsx — Sections 03 / 04 — top or bottom 5 cards
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useCountUp, useReveal, bandClass, prefersReducedMotion, topN, bottomN, dimName, dimDesc } from './util';
 
 function TiltCard({ idx, dim }) {
+  const { t } = useTranslation('reports');
   const ref = useRef(null);
   const cls = 'sg-card ' + bandClass(dim.standardized_score);
   const score = useCountUp(dim.standardized_score, { trigger: true, duration: 1200 + idx * 80 });
@@ -49,7 +51,7 @@ function TiltCard({ idx, dim }) {
   const desc = dimDesc(dim);
   return (
     <div ref={ref} className={cls} title={desc}>
-      <div className="rank">RANK {String(idx + 1).padStart(2, '0')}</div>
+      <div className="rank">{t('admin.cinematic.strengthsGrowth.rank', { n: String(idx + 1).padStart(2, '0') })}</div>
       <div className="score">{score}</div>
       <div>
         <div className="id">{dim.dimension_id}</div>
@@ -61,18 +63,19 @@ function TiltCard({ idx, dim }) {
 }
 
 export default function StrengthsGrowthGrid({ kind, visibleDims }) {
+  const { t } = useTranslation('reports');
   const ref = useRef(null);
   const [revealed, setRevealed] = useState(false);
   useReveal(ref, () => setRevealed(true));
 
   const list = kind === 'strengths' ? topN(visibleDims, 5) : bottomN(visibleDims, 5);
   const sectionId = kind === 'strengths' ? 'sec-strengths' : 'sec-growth';
-  const sectionName = kind === 'strengths' ? 'STRENGTHS' : 'GROWTH';
-  const sectionNum = kind === 'strengths' ? 'SECTION 03' : 'SECTION 04';
-  const title = kind === 'strengths' ? 'Top Strengths' : 'Development Opportunities';
+  const sectionName = kind === 'strengths' ? t('admin.cinematic.strengthsGrowth.strengths.name') : t('admin.cinematic.strengthsGrowth.growth.name');
+  const sectionNum = kind === 'strengths' ? t('admin.cinematic.strengthsGrowth.strengths.section') : t('admin.cinematic.strengthsGrowth.growth.section');
+  const title = kind === 'strengths' ? t('admin.cinematic.strengthsGrowth.strengths.title') : t('admin.cinematic.strengthsGrowth.growth.title');
   const blurb = kind === 'strengths'
-    ? 'The five highest-scoring dimensions, ranked by standardized score.'
-    : 'The five lowest-scoring dimensions where focused development could shift the profile.';
+    ? t('admin.cinematic.strengthsGrowth.strengths.blurb')
+    : t('admin.cinematic.strengthsGrowth.growth.blurb');
 
   return (
     <section id={sectionId} data-name={sectionName} data-anim ref={ref} className={revealed ? 'in' : ''}>
@@ -84,7 +87,7 @@ export default function StrengthsGrowthGrid({ kind, visibleDims }) {
       <div className="sg-grid">
         {list.length === 0 && (
           <div style={{ gridColumn: '1 / -1', color: 'var(--ink-3)', fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, padding: 24, textAlign: 'center' }}>
-            NO RANKED DIMENSIONS AVAILABLE
+            {t('admin.cinematic.strengthsGrowth.empty')}
           </div>
         )}
         {list.map((d, i) => <TiltCard key={d.dimension_id} idx={i} dim={d} />)}

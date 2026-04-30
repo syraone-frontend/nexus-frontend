@@ -1,9 +1,11 @@
 // admin/DimensionProfileChart.jsx — Section 02 — all visible dims as horizontal bars
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import { groupByDomain, bandClass, useReveal, prefersReducedMotion, domainLabel, dimName, dimDesc } from './util';
 
 export default function DimensionProfileChart({ visibleDims, onDomainHover }) {
+  const { t } = useTranslation('reports');
   const ref = useRef(null);
   const tooltipRef = useRef(null);
   const [revealed, setRevealed] = useState(false);
@@ -56,19 +58,19 @@ export default function DimensionProfileChart({ visibleDims, onDomainHover }) {
   }
 
   return (
-    <section id="sec-dims" data-name="DIMENSIONS" data-anim ref={ref} className={revealed ? 'in' : ''}>
+    <section id="sec-dims" data-name={t('admin.cinematic.sections.dimensions')} data-anim ref={ref} className={revealed ? 'in' : ''}>
       <div className="section-head">
-        <div className="section-num">SECTION 02 · BIG CHART</div>
-        <div className="section-title">Dimension Profile</div>
+        <div className="section-num">{t('admin.cinematic.dimChart.sectionNum')}</div>
+        <div className="section-title">{t('admin.cinematic.dimChart.title')}</div>
         <div className="section-blurb">
-          All measured dimensions on the same standardized 0–100 scale, grouped by domain. Reference lines at <strong style={{ color: 'var(--ink-2)' }}>40</strong> (developing/moderate threshold) and <strong style={{ color: 'var(--teal)' }}>65</strong> (moderate/strong threshold).
+          {t('admin.cinematic.dimChart.blurbPrefix')}<strong style={{ color: 'var(--ink-2)' }}>{t('admin.cinematic.dimChart.thresholdLow')}</strong>{t('admin.cinematic.dimChart.blurbMid')}<strong style={{ color: 'var(--teal)' }}>{t('admin.cinematic.dimChart.thresholdHigh')}</strong>{t('admin.cinematic.dimChart.blurbSuffix')}
         </div>
       </div>
 
       <div className={'dim-chart' + (hoverDomain ? ' has-hover' : '')}>
         {groups.length === 0 && (
           <div style={{ color: 'var(--ink-3)', fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, padding: 24, textAlign: 'center' }}>
-            INSUFFICIENT DATA — no visible dimensions for this session.
+            {t('admin.cinematic.dimChart.insufficient')}
           </div>
         )}
         {groups.map((g) => (
@@ -82,7 +84,7 @@ export default function DimensionProfileChart({ visibleDims, onDomainHover }) {
                 <span className="dh-id">{g.id}</span>
                 <span className="dh-name">{g.label}</span>
               </div>
-              <div className="dh-mean">DOMAIN MEAN<strong>{g.mean}</strong></div>
+              <div className="dh-mean">{t('admin.cinematic.dimChart.domainMean')}<strong>{g.mean}</strong></div>
             </div>
             {g.dims.map((d) => (
               <div
@@ -112,8 +114,8 @@ export default function DimensionProfileChart({ visibleDims, onDomainHover }) {
           <div ref={tooltipRef} className="dim-tooltip">
             <div className="tt-name">—</div>
             <div className="tt-desc"></div>
-            <div className="tt-row"><span>SCORE</span><span className="tt-score">—</span></div>
-            <div className="tt-row"><span>CONFIDENCE</span><span className="tt-conf">—</span></div>
+            <div className="tt-row"><span>{t('admin.cinematic.dimChart.tooltip.score')}</span><span className="tt-score">—</span></div>
+            <div className="tt-row"><span>{t('admin.cinematic.dimChart.tooltip.confidence')}</span><span className="tt-conf">—</span></div>
           </div>
         </div>,
         document.body
