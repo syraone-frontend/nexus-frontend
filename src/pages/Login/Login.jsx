@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
+import LanguageSwitcher from '@/components/common/LanguageSwitcher.jsx'
 
 const FADE = (delay = 0) => ({
   initial: { opacity: 0, y: 20 },
@@ -121,6 +122,10 @@ export default function Login() {
               <span className="login-corner tr" />
               <span className="login-corner bl" />
               <span className="login-corner br" />
+            </div>
+
+            <div className="login-card-lang">
+              <LanguageSwitcher />
             </div>
 
             <div className="login-card-head">
@@ -492,6 +497,19 @@ export default function Login() {
           bottom: -1px; right: -1px;
           border-bottom: 2px solid var(--accent); border-right: 2px solid var(--accent);
           box-shadow: 3px 3px 10px rgba(201,144,90,0.4);
+        }
+
+        /* Language switcher inside the card — top-right (top-left in RTL) */
+        .login-card-lang {
+          position: absolute;
+          top: 16px;
+          right: 20px;
+          z-index: 3;
+          color: var(--fg-3);
+        }
+        [dir="rtl"] .login-card-lang {
+          right: auto;
+          left: 20px;
         }
 
         .login-card-head {
