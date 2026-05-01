@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -15,21 +16,22 @@ import api from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
 
 const ALL_DOMAINS = [
-  { id: 'D1', label: 'D1 - Cognitive', enabled: true },
-  { id: 'D2', label: 'D2 - Personality', enabled: true },
-  { id: 'D3', label: 'D3 - Interview', enabled: false, note: 'Phase 2' },
-  { id: 'D4', label: 'D4 - Situational', enabled: true },
-  { id: 'D5', label: 'D5 - Assessment Centre', enabled: false, note: 'Phase 2' },
+  { id: 'D1', labelKey: 'formBuilder.domains.d1', enabled: true },
+  { id: 'D2', labelKey: 'formBuilder.domains.d2', enabled: true },
+  { id: 'D3', labelKey: 'formBuilder.domains.d3', enabled: false, noteKey: 'formBuilder.domainNote.phase2' },
+  { id: 'D4', labelKey: 'formBuilder.domains.d4', enabled: true },
+  { id: 'D5', labelKey: 'formBuilder.domains.d5', enabled: false, noteKey: 'formBuilder.domainNote.phase2' },
 ];
 
 const JOB_LEVELS = [
-  { value: 'all_levels', label: 'All Levels' },
-  { value: 'professional_plus', label: 'Professional+' },
-  { value: 'manager_plus', label: 'Manager+' },
-  { value: 'senior_plus', label: 'Senior+' },
+  { value: 'all_levels', labelKey: 'formBuilder.jobLevels.all_levels' },
+  { value: 'professional_plus', labelKey: 'formBuilder.jobLevels.professional_plus' },
+  { value: 'manager_plus', labelKey: 'formBuilder.jobLevels.manager_plus' },
+  { value: 'senior_plus', labelKey: 'formBuilder.jobLevels.senior_plus' },
 ];
 
 export default function FormBuilder() {
+  const { t } = useTranslation('admin');
   const [banks, setBanks] = useState([]);
   const [selectedBank, setSelectedBank] = useState('');
   const [formName, setFormName] = useState('');
@@ -68,7 +70,7 @@ export default function FormBuilder() {
       });
       setResult(data);
     } catch (err) {
-      setError(err.response?.data?.detail || 'Form assembly failed');
+      setError(err.response?.data?.detail || t('formBuilder.errors.assemblyFailed'));
     } finally {
       setAssembling(false);
     }
@@ -76,31 +78,31 @@ export default function FormBuilder() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Form Builder" subtitle="Assemble assessment forms from item banks." glowColor="emerald" />
+      <PageHeader title={t('formBuilder.title')} subtitle={t('formBuilder.subtitle')} glowColor="emerald" />
 
       <Card className="bg-transparent border-[var(--divider)]">
         <CardHeader>
-          <CardTitle className="text-[var(--text-primary)]">Assemble New Form</CardTitle>
+          <CardTitle className="text-[var(--text-primary)]">{t('formBuilder.assembleHeading')}</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleAssemble} className="space-y-5">
             <div className="space-y-2">
-              <Label htmlFor="formName" className="text-[var(--text-muted)]">Form Name</Label>
+              <Label htmlFor="formName" className="text-[var(--text-muted)]">{t('formBuilder.fields.formNameLabel')}</Label>
               <Input
                 id="formName"
                 value={formName}
                 onChange={(e) => setFormName(e.target.value)}
-                placeholder="e.g., Senior Manager Assessment Q2 2026"
+                placeholder={t('formBuilder.fields.formNamePlaceholder')}
                 required
                 className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
               />
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[var(--text-muted)]">Item Bank</Label>
+              <Label className="text-[var(--text-muted)]">{t('formBuilder.fields.itemBankLabel')}</Label>
               <Select value={selectedBank} onValueChange={setSelectedBank}>
                 <SelectTrigger className="w-full max-w-md bg-transparent border-[var(--divider)]">
-                  <SelectValue placeholder="Select an item bank" />
+                  <SelectValue placeholder={t('formBuilder.fields.itemBankPlaceholder')} />
                 </SelectTrigger>
                 <SelectContent>
                   {banks.map((bank) => (
@@ -113,7 +115,7 @@ export default function FormBuilder() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[var(--text-muted)]">Target Domains</Label>
+              <Label className="text-[var(--text-muted)]">{t('formBuilder.fields.targetDomainsLabel')}</Label>
               <div className="flex flex-wrap gap-3">
                 {ALL_DOMAINS.map((d) => (
                   <label
@@ -135,10 +137,10 @@ export default function FormBuilder() {
                       onChange={() => d.enabled && toggleDomain(d.id)}
                       className="rounded accent-cyan-400"
                     />
-                    <span>{d.label}</span>
-                    {d.note && (
+                    <span>{t(d.labelKey)}</span>
+                    {d.noteKey && (
                       <Badge variant="outline" className="text-xs ml-1 border-[var(--divider)] text-[var(--text-faint)]">
-                        {d.note}
+                        {t(d.noteKey)}
                       </Badge>
                     )}
                   </label>
@@ -147,7 +149,7 @@ export default function FormBuilder() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[var(--text-muted)]">Job Level</Label>
+              <Label className="text-[var(--text-muted)]">{t('formBuilder.fields.jobLevelLabel')}</Label>
               <Select value={jobLevel} onValueChange={setJobLevel}>
                 <SelectTrigger className="w-full max-w-md bg-transparent border-[var(--divider)]">
                   <SelectValue />
@@ -155,7 +157,7 @@ export default function FormBuilder() {
                 <SelectContent>
                   {JOB_LEVELS.map((level) => (
                     <SelectItem key={level.value} value={level.value}>
-                      {level.label}
+                      {t(level.labelKey)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -172,7 +174,7 @@ export default function FormBuilder() {
               }
               className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
             >
-              {assembling ? 'Assembling...' : 'Assemble Form'}
+              {assembling ? t('formBuilder.actions.assembling') : t('formBuilder.actions.assemble')}
             </Button>
           </form>
         </CardContent>
@@ -180,13 +182,13 @@ export default function FormBuilder() {
 
       {error && (
         <div className="p-3 rounded-lg bg-rose-400/10 border border-rose-400/20 text-sm text-rose-400">
-          Error: {typeof error === 'string' ? error : JSON.stringify(error)}
+          {t('formBuilder.result.errorPrefix', { message: typeof error === 'string' ? error : JSON.stringify(error) })}
         </div>
       )}
 
       {result && (
         <div className="p-3 rounded-lg bg-emerald-400/10 border border-emerald-400/20 text-sm text-emerald-400 animate-fade-in">
-          Form assembled successfully — ID: {result.id}, {result.item_count || 0} items included.
+          {t('formBuilder.result.success', { id: result.id, count: result.item_count || 0 })}
         </div>
       )}
 
@@ -194,30 +196,30 @@ export default function FormBuilder() {
         <Card className="bg-transparent border-[var(--divider)]">
           <CardHeader>
             <CardTitle className="text-emerald-400">
-              Form Details
+              {t('formBuilder.result.detailsHeading')}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <p className="text-sm text-[var(--text-faint)]">Form ID</p>
+                <p className="text-sm text-[var(--text-faint)]">{t('formBuilder.result.formId')}</p>
                 <p className="font-mono font-medium text-[var(--text-primary)]">{result.id}</p>
               </div>
               <div>
-                <p className="text-sm text-[var(--text-faint)]">Name</p>
+                <p className="text-sm text-[var(--text-faint)]">{t('formBuilder.result.name')}</p>
                 <p className="font-medium text-[var(--text-primary)]">{result.name}</p>
               </div>
               {result.counterbalance_condition != null && (
                 <div>
                   <p className="text-sm text-[var(--text-faint)]">
-                    Counterbalance Condition
+                    {t('formBuilder.result.counterbalanceCondition')}
                   </p>
                   <Badge>{result.counterbalance_condition}</Badge>
                 </div>
               )}
               {result.item_count != null && (
                 <div>
-                  <p className="text-sm text-[var(--text-faint)]">Item Count</p>
+                  <p className="text-sm text-[var(--text-faint)]">{t('formBuilder.result.itemCount')}</p>
                   <p className="text-xl font-bold text-[var(--text-primary)]">{result.item_count}</p>
                 </div>
               )}
@@ -225,7 +227,7 @@ export default function FormBuilder() {
 
             {result.module_order && (
               <div>
-                <p className="text-sm text-[var(--text-faint)] mb-2">Module Order</p>
+                <p className="text-sm text-[var(--text-faint)] mb-2">{t('formBuilder.result.moduleOrder')}</p>
                 <div className="flex gap-2 flex-wrap">
                   {result.module_order.map((mod, i) => (
                     <Badge key={i} variant="secondary">
@@ -238,7 +240,7 @@ export default function FormBuilder() {
 
             {result.domains && (
               <div>
-                <p className="text-sm text-[var(--text-faint)] mb-2">Domains</p>
+                <p className="text-sm text-[var(--text-faint)] mb-2">{t('formBuilder.result.domainsLabel')}</p>
                 <div className="flex gap-2">
                   {result.domains.map((d) => (
                     <Badge key={d} variant="outline" className="border-[var(--divider)] text-[var(--text-muted)]">

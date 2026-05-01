@@ -1,5 +1,11 @@
+import { beforeAll } from "vitest";
 import { render, screen } from "@testing-library/react";
+import i18n from "@/i18n";
 import { GateReportPanel } from "../GateReportPanel";
+
+beforeAll(() => {
+  i18n.changeLanguage("en");
+});
 
 const report = {
   overall_passed: false,

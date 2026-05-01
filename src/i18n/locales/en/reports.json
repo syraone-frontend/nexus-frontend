@@ -823,5 +823,47 @@
       "reject": "Reject",
       "abstain": "Abstain"
     }
+  },
+  "roleFit": {
+    "loading": "Loading role-fit results...",
+    "missingValue": "--",
+    "backToReports": "Back to Reports",
+    "allReports": "All reports",
+    "cards": {
+      "overallFitScore": "Overall Fit Score",
+      "fitBand": "Fit Band",
+      "targetComparison": "Target Comparison",
+      "scoreUnit": "/ 100",
+      "confidenceSuffix": "{{level}} Confidence",
+      "aboveTarget": "Above target",
+      "belowTarget": "Below target"
+    },
+    "metadata": {
+      "blueprintVersion": "Blueprint v{{version}}"
+    },
+    "dimensions": {
+      "heading": "Dimension Fit Details",
+      "empty": "No dimension fit data available.",
+      "legend": {
+        "dimension": "Dimension",
+        "personTarget": "Person / Target",
+        "gap": "Gap",
+        "fit": "Fit"
+      }
+    },
+    "fitBand": {
+      "strongFit": "Strong Fit",
+      "goodFit": "Good Fit",
+      "conditionalFit": "Conditional Fit",
+      "weakFit": "Weak Fit"
+    },
+    "confidence": {
+      "high": "High",
+      "moderate": "Moderate",
+      "low": "Low"
+    },
+    "errors": {
+      "loadFailed": "Failed to load role-fit results."
+    }
   }
 }

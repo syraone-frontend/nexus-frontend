@@ -1,15 +1,9 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Renders a list of SessionFormItems for a given module/tab.
  * Reorder uses up/down arrow buttons (drag-and-drop deferred per E-8 V1 spec).
- *
- * Props:
- *   items: array of SessionFormItem (sorted by sequence_order)
- *   disabled: boolean — when true, all mutation actions are disabled
- *   onRemove(item): called when X clicked
- *   onMove(item, direction): direction is -1 (up) or +1 (down)
- *   onReplace(item): called when "Replace" clicked
  */
 export default function ItemList({
   items = [],
@@ -18,12 +12,14 @@ export default function ItemList({
   onMove,
   onReplace,
 }) {
+  const { t } = useTranslation('admin');
+
   if (!items.length) {
     return (
       <div className="sfe-empty">
-        <h3 className="sfe-empty-title">No items in this module yet.</h3>
+        <h3 className="sfe-empty-title">{t('sessionFormEditor.itemList.emptyTitle')}</h3>
         <p className="sfe-empty-desc">
-          Add bank items or write a custom question from the actions below.
+          {t('sessionFormEditor.itemList.emptyDesc')}
         </p>
       </div>
     );
@@ -32,7 +28,7 @@ export default function ItemList({
   return (
     <div className="sfe-item-list" role="list">
       {items.map((item, idx) => {
-        const text = item.item_text || item.stem || item.preview || '(no text)';
+        const text = item.item_text || item.stem || item.preview || t('sessionFormEditor.itemList.noText');
         const dim = item.dimension || item.dimension_id || '—';
         const isCustom = !!item.is_custom;
         const isFirst = idx === 0;
@@ -53,14 +49,14 @@ export default function ItemList({
                 'sfe-item-chip' + (isCustom ? ' sfe-item-chip--custom' : '')
               }
             >
-              {isCustom ? `${dim} · custom` : dim}
+              {isCustom ? `${dim} · ${t('sessionFormEditor.itemList.customSuffix')}` : dim}
             </span>
             <div className="sfe-item-actions">
               <button
                 type="button"
                 className="sfe-icon-btn"
-                aria-label="Move up"
-                title="Move up"
+                aria-label={t('sessionFormEditor.itemList.moveUpAria')}
+                title={t('sessionFormEditor.itemList.moveUpAria')}
                 disabled={disabled || isFirst}
                 onClick={() => onMove && onMove(item, -1)}
               >
@@ -69,8 +65,8 @@ export default function ItemList({
               <button
                 type="button"
                 className="sfe-icon-btn"
-                aria-label="Move down"
-                title="Move down"
+                aria-label={t('sessionFormEditor.itemList.moveDownAria')}
+                title={t('sessionFormEditor.itemList.moveDownAria')}
                 disabled={disabled || isLast}
                 onClick={() => onMove && onMove(item, +1)}
               >
@@ -84,13 +80,13 @@ export default function ItemList({
                 disabled={disabled}
                 onClick={() => onReplace && onReplace(item)}
               >
-                Replace
+                {t('sessionFormEditor.itemList.replace')}
               </button>
               <button
                 type="button"
                 className="sfe-icon-btn sfe-icon-btn--danger"
-                aria-label="Remove item"
-                title="Remove"
+                aria-label={t('sessionFormEditor.itemList.removeAria')}
+                title={t('sessionFormEditor.itemList.removeTitle')}
                 disabled={disabled}
                 onClick={() => onRemove && onRemove(item)}
               >

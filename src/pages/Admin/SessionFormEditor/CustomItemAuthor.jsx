@@ -102,12 +102,12 @@ export default function CustomItemAuthor({
     <div className="sfe-dialog-backdrop" role="dialog" aria-modal="true">
       <div className="sfe-dialog">
         <div className="sfe-dialog-header">
-          <h3 className="sfe-dialog-title">Write custom question</h3>
+          <h3 className="sfe-dialog-title">{t('customItemAuthor.title')}</h3>
           <button
             type="button"
             className="sfe-icon-btn"
             onClick={onClose}
-            aria-label="Close dialog"
+            aria-label={t('customItemAuthor.closeAriaLabel')}
           >
             ✕
           </button>
@@ -116,7 +116,7 @@ export default function CustomItemAuthor({
           <div className="sfe-dialog-body">
             <div className="sfe-form-row">
               <label className="sfe-form-label" htmlFor="cia-stem">
-                Stem
+                {t('customItemAuthor.stemLabel')}
               </label>
               <textarea
                 id="cia-stem"
@@ -124,12 +124,12 @@ export default function CustomItemAuthor({
                 value={stem}
                 onChange={(e) => setStem(e.target.value)}
                 rows={3}
-                placeholder="Write the question stem the respondent will see…"
+                placeholder={t('customItemAuthor.stemPlaceholder')}
               />
             </div>
 
             <div className="sfe-form-row">
-              <span className="sfe-form-label">Response options (5-point Likert)</span>
+              <span className="sfe-form-label">{t('customItemAuthor.responseOptionsLabel')}</span>
               <div className="sfe-options-grid">
                 {OPTION_KEYS.map((k) => (
                   <div key={k} className="sfe-option-row">
@@ -138,15 +138,15 @@ export default function CustomItemAuthor({
                       className="sfe-input"
                       value={options[k] || ''}
                       onChange={(e) => updateOption(k, e.target.value)}
-                      aria-label={`Option ${k}`}
+                      aria-label={t('customItemAuthor.optionAriaLabel', { key: k })}
                     />
                     <input
                       type="radio"
                       name="cia-keyed"
                       checked={keyedAnswer === k}
                       onChange={() => setKeyedAnswer(k)}
-                      aria-label={`Mark ${k} as keyed answer`}
-                      title="Keyed answer"
+                      aria-label={t('customItemAuthor.keyedAnswerAriaLabel', { key: k })}
+                      title={t('customItemAuthor.keyedAnswerTitle')}
                     />
                   </div>
                 ))}
@@ -156,7 +156,7 @@ export default function CustomItemAuthor({
             <div className="sfe-form-grid-2">
               <div className="sfe-form-row">
                 <label className="sfe-form-label" htmlFor="cia-dim">
-                  Dimension
+                  {t('customItemAuthor.dimensionLabel')}
                 </label>
                 {dimensions.length ? (
                   <select
@@ -165,7 +165,7 @@ export default function CustomItemAuthor({
                     value={dimensionId}
                     onChange={(e) => setDimensionId(e.target.value)}
                   >
-                    <option value="">Select…</option>
+                    <option value="">{t('customItemAuthor.selectPlaceholder')}</option>
                     {dimensions.map((d) => (
                       <option key={d.id} value={d.id}>
                         {d.code || d.name || d.id}
@@ -178,13 +178,13 @@ export default function CustomItemAuthor({
                     className="sfe-input"
                     value={dimensionId}
                     onChange={(e) => setDimensionId(e.target.value)}
-                    placeholder="e.g. D2-AR"
+                    placeholder={t('customItemAuthor.dimensionPlaceholder')}
                   />
                 )}
               </div>
               <div className="sfe-form-row">
                 <label className="sfe-form-label" htmlFor="cia-module">
-                  Module
+                  {t('customItemAuthor.moduleLabel')}
                 </label>
                 <select
                   id="cia-module"
@@ -208,7 +208,7 @@ export default function CustomItemAuthor({
                   checked={reverseScored}
                   onChange={(e) => setReverseScored(e.target.checked)}
                 />
-                Reverse-scored item
+                {t('customItemAuthor.reverseScoredLabel')}
               </label>
             </div>
 
@@ -217,18 +217,18 @@ export default function CustomItemAuthor({
 
           <div className="sfe-dialog-footer">
             <span className="sfe-dialog-count">
-              Custom items count toward this session form only.
+              {t('customItemAuthor.footerHint')}
             </span>
             <div className="sfe-footer-actions">
               <button type="button" className="sfe-btn" onClick={onClose}>
-                Cancel
+                {t('customItemAuthor.cancel')}
               </button>
               <button
                 type="submit"
                 className="sfe-btn sfe-btn--primary"
                 disabled={submitting}
               >
-                {submitting ? 'Saving…' : 'Save question'}
+                {submitting ? t('customItemAuthor.saving') : t('customItemAuthor.save')}
               </button>
             </div>
           </div>

@@ -11,7 +11,11 @@
  *
  * Styling classes are defined in AgentIntake.css (scoped under .ai-shell).
  */
+import { useTranslation } from 'react-i18next';
+
 export function DimensionPreview({ proposal, onClose }) {
+  const { t } = useTranslation('admin');
+
   if (!proposal) return null;
 
   const required = proposal.required_dimensions ?? [];
@@ -41,24 +45,28 @@ export function DimensionPreview({ proposal, onClose }) {
       >
         <header className="ai-dim-header">
           <h2 className="ai-dim-title" id="ai-dim-title">
-            Proposed Assessment
+            {t('agentIntake.dimensionPreview.heading')}
           </h2>
           <p className="ai-dim-confidence">
-            Confidence&nbsp;
+            {t('agentIntake.dimensionPreview.confidenceLabel')}
+            &nbsp;
             {confidence !== null ? (
               <span className="ai-dim-confidence-hi">{confidence}</span>
             ) : (
-              <span className="ai-dim-confidence-hi">—</span>
+              <span className="ai-dim-confidence-hi">{t('agentIntake.dimensionPreview.missingValueDash')}</span>
             )}
-            &nbsp;&middot;&nbsp;{required.length} required
-            &nbsp;&middot;&nbsp;{excluded.length} excluded
+            &nbsp;&middot;&nbsp;
+            {t('agentIntake.dimensionPreview.summary', {
+              required: required.length,
+              excluded: excluded.length,
+            })}
           </p>
         </header>
 
         <div className="ai-dim-body">
           {/* Required dimensions */}
           <p className="ai-dim-section-label">
-            Proposed Dimensions ({required.length})
+            {t('agentIntake.dimensionPreview.proposedDimensions', { count: required.length })}
           </p>
           <div className="ai-dim-list">
             {required.map((dim, i) => (
@@ -70,13 +78,13 @@ export function DimensionPreview({ proposal, onClose }) {
                   )}
                   <div className="ai-dim-meta">
                     {dim.weight != null && (
-                      <>weight&nbsp;<span>{dim.weight}</span>&nbsp;&middot;&nbsp;</>
+                      <>{t('agentIntake.dimensionPreview.weight')}&nbsp;<span>{dim.weight}</span>&nbsp;&middot;&nbsp;</>
                     )}
                     {dim.target_level != null && (
-                      <>target&nbsp;<span>{dim.target_level}</span>&nbsp;&middot;&nbsp;</>
+                      <>{t('agentIntake.dimensionPreview.target')}&nbsp;<span>{dim.target_level}</span>&nbsp;&middot;&nbsp;</>
                     )}
                     {dim.confidence != null && (
-                      <>conf&nbsp;<span>{dim.confidence}</span></>
+                      <>{t('agentIntake.dimensionPreview.confidence')}&nbsp;<span>{dim.confidence}</span></>
                     )}
                   </div>
                 </div>
@@ -87,14 +95,14 @@ export function DimensionPreview({ proposal, onClose }) {
             ))}
             {required.length === 0 && (
               <p className="ai-dim-rationale" style={{ fontStyle: 'italic' }}>
-                No required dimensions proposed.
+                {t('agentIntake.dimensionPreview.noProposed')}
               </p>
             )}
           </div>
 
           {/* Excluded dimensions */}
           <p className="ai-dim-section-label">
-            Excluded Dimensions ({excluded.length})
+            {t('agentIntake.dimensionPreview.excludedDimensions', { count: excluded.length })}
           </p>
           <div className="ai-excluded-list">
             {excluded.map((dim, i) => (
@@ -112,7 +120,7 @@ export function DimensionPreview({ proposal, onClose }) {
             ))}
             {excluded.length === 0 && (
               <p className="ai-dim-rationale" style={{ fontStyle: 'italic', opacity: 0.6 }}>
-                No dimensions excluded.
+                {t('agentIntake.dimensionPreview.noExcluded')}
               </p>
             )}
           </div>
@@ -124,14 +132,14 @@ export function DimensionPreview({ proposal, onClose }) {
             className="ai-btn ai-btn-secondary"
             onClick={onClose}
           >
-            Back to Edit
+            {t('agentIntake.dimensionPreview.backToEdit')}
           </button>
           <button
             type="button"
             className="ai-btn ai-btn-primary"
             onClick={handleSendForReview}
           >
-            Send for Review
+            {t('agentIntake.dimensionPreview.sendForReview')}
           </button>
         </footer>
       </div>

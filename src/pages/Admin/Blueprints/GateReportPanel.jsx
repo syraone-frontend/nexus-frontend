@@ -1,13 +1,6 @@
 import "./GateReportPanel.css";
+import { useTranslation } from "react-i18next";
 import { ValidityTierPill } from "@/components/ValidityTierPill";
-
-const CHECK_LABELS = {
-  relevance:        "Relevance",
-  two_source:       "Two-source rule",
-  rationale:        "Rationale",
-  agreement:        "Reviewer agreement",
-  evidence_quality: "Evidence quality",
-};
 
 /**
  * Determine the badge status for a single check row.
@@ -28,22 +21,30 @@ function getStatus(check, report) {
 }
 
 function CheckRow({ check, report }) {
+  const { t } = useTranslation("admin");
   const status = getStatus(check, report);
-  const label = CHECK_LABELS[check.name] || check.name;
+  // Falls back to the raw check name (a backend ID) for unknown checks.
+  const label = t(`blueprint_gateReport.checks.${check.name}`, {
+    defaultValue: check.name,
+  });
+  const statusLabel = t(`blueprint_gateReport.status.${status.toLowerCase()}`, {
+    defaultValue: status,
+  });
 
   return (
     <div className="grp-check-row">
       <div className="grp-check-row-header">
         <span className="grp-check-name">{label}</span>
         <span className={`grp-status-badge grp-status-badge--${status.toLowerCase()}`}>
-          {status}
+          {statusLabel}
         </span>
       </div>
       {check.remediation && (
         <p className="grp-remediation">{check.remediation}</p>
       )}
       <details className="grp-details">
-        <summary className="grp-details-summary">Details</summary>
+        <summary className="grp-details-summary">{t("blueprint_gateReport.details")}</summary>
+        {/* Raw JSON dump kept untranslated — operator-facing debug data. */}
         <pre className="grp-details-pre">{JSON.stringify(check.details, null, 2)}</pre>
       </details>
     </div>
@@ -51,11 +52,14 @@ function CheckRow({ check, report }) {
 }
 
 export function GateReportPanel({ report, loading, error }) {
+  const { t } = useTranslation("admin");
+  const dash = t("blueprint_gateReport.metrics.missingValue");
+
   return (
     <div className="grp-panel">
       {/* Header */}
       <div className="grp-header">
-        <span className="grp-title">Verification Gates</span>
+        <span className="grp-title">{t("blueprint_gateReport.heading")}</span>
         {report && <ValidityTierPill tier={report.validity_tier} />}
       </div>
 
@@ -65,13 +69,13 @@ export function GateReportPanel({ report, loading, error }) {
           <span className="grp-loading-dot" />
           <span className="grp-loading-dot" />
           <span className="grp-loading-dot" />
-          <span className="grp-loading-text">Running gate check…</span>
+          <span className="grp-loading-text">{t("blueprint_gateReport.loading")}</span>
         </div>
       )}
 
       {/* Error state */}
       {!loading && error && (
-        <p className="grp-error">Gate check failed: {error.message}</p>
+        <p className="grp-error">{t("blueprint_gateReport.errorPrefix", { message: error.message })}</p>
       )}
 
       {/* Check rows */}
@@ -86,13 +90,19 @@ export function GateReportPanel({ report, loading, error }) {
           {/* Footer metrics */}
           <div className="grp-footer">
             <span className="grp-metric">
-              RELEVANCE MEAN · {report.relevance_mean != null ? report.relevance_mean.toFixed(2) : "—"}
+              {t("blueprint_gateReport.metrics.relevanceMean", {
+                value: report.relevance_mean != null ? report.relevance_mean.toFixed(2) : dash,
+              })}
             </span>
             <span className="grp-metric">
-              AGREEMENT MEAN · {report.agreement_mean != null ? report.agreement_mean.toFixed(2) : "—"}
+              {t("blueprint_gateReport.metrics.agreementMean", {
+                value: report.agreement_mean != null ? report.agreement_mean.toFixed(2) : dash,
+              })}
             </span>
             <span className="grp-metric">
-              EVIDENCE E · {report.evidence_quality_e != null ? report.evidence_quality_e.toFixed(2) : "—"}
+              {t("blueprint_gateReport.metrics.evidenceE", {
+                value: report.evidence_quality_e != null ? report.evidence_quality_e.toFixed(2) : dash,
+              })}
             </span>
           </div>
         </>

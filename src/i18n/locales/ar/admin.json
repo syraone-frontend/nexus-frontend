@@ -658,12 +658,290 @@
     }
   },
   "customItemAuthor": {
+    "title": "كتابة سؤال مخصّص",
+    "closeAriaLabel": "إغلاق النافذة",
+    "stemLabel": "نص السؤال",
+    "stemPlaceholder": "اكتب نص السؤال الذي سيراه المستجيب…",
+    "responseOptionsLabel": "خيارات الإجابة (مقياس ليكرت من ٥ نقاط)",
+    "optionAriaLabel": "الخيار {{key}}",
+    "keyedAnswerAriaLabel": "تعليم {{key}} كإجابة مفتاحية",
+    "keyedAnswerTitle": "الإجابة المفتاحية",
+    "dimensionLabel": "البُعد",
+    "dimensionPlaceholder": "مثال: D2-AR",
+    "selectPlaceholder": "اختر…",
+    "moduleLabel": "الوحدة",
+    "reverseScoredLabel": "عنصر معكوس التقدير",
+    "footerHint": "العناصر المخصّصة تُحسب لهذا النموذج فقط.",
+    "cancel": "إلغاء",
+    "save": "حفظ السؤال",
+    "saving": "جارٍ الحفظ…",
     "validation": {
       "stemRequired": "نص السؤال مطلوب.",
       "dimensionRequired": "البُعد مطلوب."
     },
     "errors": {
       "authorFailed": "فشل إنشاء العنصر."
+    }
+  },
+  "formBuilder": {
+    "title": "منشئ النموذج",
+    "subtitle": "تجميع نماذج التقييم من بنوك العناصر.",
+    "assembleHeading": "تجميع نموذج جديد",
+    "fields": {
+      "formNameLabel": "اسم النموذج",
+      "formNamePlaceholder": "مثال: تقييم كبار المديرين – الربع الثاني ٢٠٢٦",
+      "itemBankLabel": "بنك العناصر",
+      "itemBankPlaceholder": "اختر بنك عناصر",
+      "targetDomainsLabel": "المجالات المستهدفة",
+      "jobLevelLabel": "مستوى الوظيفة"
+    },
+    "domains": {
+      "d1": "D1 - معرفي",
+      "d2": "D2 - شخصية",
+      "d3": "D3 - مقابلة",
+      "d4": "D4 - موقفي",
+      "d5": "D5 - مركز التقييم"
+    },
+    "domainNote": {
+      "phase2": "المرحلة الثانية"
+    },
+    "jobLevels": {
+      "all_levels": "جميع المستويات",
+      "professional_plus": "محترف+",
+      "manager_plus": "مدير+",
+      "senior_plus": "كبير+"
+    },
+    "actions": {
+      "assemble": "تجميع النموذج",
+      "assembling": "جارٍ التجميع..."
+    },
+    "result": {
+      "errorPrefix": "خطأ: {{message}}",
+      "success": "تم تجميع النموذج بنجاح — المعرّف: {{id}}، {{count}} عنصراً مُضمَّناً.",
+      "detailsHeading": "تفاصيل النموذج",
+      "formId": "معرّف النموذج",
+      "name": "الاسم",
+      "counterbalanceCondition": "حالة التوازن المضاد",
+      "itemCount": "عدد العناصر",
+      "moduleOrder": "ترتيب الوحدات",
+      "domainsLabel": "المجالات"
+    },
+    "errors": {
+      "assemblyFailed": "فشل تجميع النموذج"
+    }
+  },
+  "sessionFormEditor": {
+    "loading": "جارٍ تحميل نموذج الجلسة…",
+    "loadFailed": "تعذّر تحميل نموذج الجلسة.",
+    "notFound": "نموذج الجلسة غير موجود.",
+    "untitled": "نموذج جلسة بدون عنوان",
+    "blueprintLabel": "المخطط: {{title}}",
+    "missingValueDash": "—",
+    "itemsCount_zero": "لا توجد عناصر",
+    "itemsCount_one": "عنصر واحد",
+    "itemsCount_two": "عنصران",
+    "itemsCount_few": "{{count}} عناصر",
+    "itemsCount_many": "{{count}} عنصراً",
+    "itemsCount_other": "{{count}} عنصر",
+    "lockedBanner": "هذا النموذج مقفل ومُعيَّن. لا تعديلات إضافية.",
+    "coverageGap": {
+      "message_zero": "هذا التقييم لا تنقصه أي عناصر لأبعاد مطلوبة.",
+      "message_one": "هذا التقييم تنقصه عناصر لبُعد مطلوب واحد.",
+      "message_two": "هذا التقييم تنقصه عناصر لبُعدين مطلوبين.",
+      "message_few": "هذا التقييم تنقصه عناصر لـ {{count}} أبعاد مطلوبة.",
+      "message_many": "هذا التقييم تنقصه عناصر لـ {{count}} بُعداً مطلوباً.",
+      "message_other": "هذا التقييم تنقصه عناصر لـ {{count}} من الأبعاد المطلوبة.",
+      "advisory": "ستنخفض دقّة ملاءمة الدور. راجع الفجوات أدناه.",
+      "table": {
+        "dimension": "البُعد",
+        "requested": "المطلوب",
+        "actual": "الفعلي",
+        "reason": "السبب"
+      }
+    },
+    "domainConfig": {
+      "heading": "إعدادات لكل مجال",
+      "totalQuestions": "أسئلة",
+      "totalMinutes": "دقيقة إجمالاً",
+      "updateFailed": "تعذّر تحديث إعدادات المجال."
+    },
+    "expandedEmpty": {
+      "title": "لا توجد عناصر في {{module}} حتى الآن",
+      "description": "أضف أسئلة من البنك أو اكتب سؤالاً مخصّصاً."
+    },
+    "empty": {
+      "title": "لا توجد عناصر بعد",
+      "description": "ابدأ بإضافة عناصر من البنك أو اكتب سؤالاً مخصّصاً."
+    },
+    "actions": {
+      "addFromBank": "إضافة من البنك",
+      "writeCustom": "كتابة سؤال مخصّص",
+      "assignToCandidate": "تعيين إلى مرشح"
+    },
+    "status": {
+      "draft": "مسوّدة",
+      "published": "منشور",
+      "locked": "مقفل",
+      "archived": "مؤرشف"
+    },
+    "domainCard": {
+      "questionsLabel": "الأسئلة",
+      "timeLimitLabel": "مدة الإجابة",
+      "minuteSuffix": "دقيقة",
+      "summary_zero": "لا أسئلة · {{minutes}} دقيقة",
+      "summary_one": "سؤال واحد · {{minutes}} دقيقة",
+      "summary_two": "سؤالان · {{minutes}} دقيقة",
+      "summary_few": "{{count}} أسئلة · {{minutes}} دقيقة",
+      "summary_many": "{{count}} سؤالاً · {{minutes}} دقيقة",
+      "summary_other": "{{count}} سؤال · {{minutes}} دقيقة",
+      "decreaseAriaLabel": "تقليل عدد أسئلة {{module}}",
+      "increaseAriaLabel": "زيادة عدد أسئلة {{module}}",
+      "labels": {
+        "d1": "البنية الشخصية",
+        "d2": "الإدراك والحكم",
+        "d3": "القيم والغاية",
+        "d4": "الديناميكيات الاجتماعية",
+        "d5": "التنظيم الذاتي"
+      }
+    },
+    "addBank": {
+      "title": "إضافة عناصر من البنك",
+      "closeAriaLabel": "إغلاق النافذة",
+      "bankLabel": "البنك",
+      "domainFilterLabel": "تصفية المجال",
+      "addToModuleLabel": "إضافة إلى الوحدة",
+      "allDomains": "الكل",
+      "loadingItems": "جارٍ تحميل العناصر…",
+      "noItems": "لا عناصر مطابقة.",
+      "pickAriaLabel": "اختيار {{code}}",
+      "selectedCount": "{{count}} مُختار",
+      "cancel": "إلغاء",
+      "addSelected": "إضافة المُختار",
+      "adding": "جارٍ الإضافة…"
+    },
+    "itemList": {
+      "emptyTitle": "لا توجد عناصر في هذه الوحدة بعد.",
+      "emptyDesc": "أضف عناصر من البنك أو اكتب سؤالاً مخصّصاً من الإجراءات أدناه.",
+      "noText": "(لا يوجد نص)",
+      "customSuffix": "مخصّص",
+      "moveUpAria": "تحريك للأعلى",
+      "moveDownAria": "تحريك للأسفل",
+      "removeAria": "إزالة العنصر",
+      "removeTitle": "إزالة",
+      "replace": "استبدال"
+    }
+  },
+  "contextForm": {
+    "title": "نموذج السياق",
+    "subtitle": "تعريف سياق الدور لتحليل المجال السادس (الأداء السياقي).",
+    "sections": {
+      "roleIdentity": "هوية الدور",
+      "contextDimensions": "أبعاد السياق (مقياس من ١ إلى ٥)",
+      "successProfileNotes": "ملاحظات ملف النجاح"
+    },
+    "fields": {
+      "contextNameLabel": "اسم السياق",
+      "contextNamePlaceholder": "مثال: مدير منتج أول - منصة",
+      "sessionIdLabel": "معرّف الجلسة (اختياري)",
+      "sessionIdPlaceholder": "UUID لجلسة التقييم",
+      "jobFamilyLabel": "العائلة الوظيفية",
+      "jobLevelLabel": "مستوى الوظيفة",
+      "leadershipScopeLabel": "نطاق القيادة (٠-٤)",
+      "successNotesPlaceholder": "ملاحظات اختيارية حول معنى النجاح في هذا الدور..."
+    },
+    "scale": {
+      "low": "١ منخفض",
+      "mid": "٣ متوسط",
+      "high": "٥ مرتفع"
+    },
+    "scaleFields": {
+      "ambiguity_level": {
+        "label": "مستوى الغموض",
+        "desc": "ما مدى غموض بيئة العمل؟"
+      },
+      "decision_stakes": {
+        "label": "أهمية القرار",
+        "desc": "ما مدى أهمية القرارات؟"
+      },
+      "time_pressure": {
+        "label": "الضغط الزمني",
+        "desc": "ما مدى ضيق المواعيد النهائية؟"
+      },
+      "regulatory_constraint": {
+        "label": "القيود التنظيمية",
+        "desc": "ما مدى تنظيم البيئة؟"
+      },
+      "autonomy_level": {
+        "label": "مستوى الاستقلالية",
+        "desc": "إلى أي مدى يعمل الشخص باستقلالية؟"
+      },
+      "stakeholder_complexity": {
+        "label": "تعقيد أصحاب المصلحة",
+        "desc": "كم عدد أصحاب المصلحة المعنيين؟"
+      },
+      "interdependence_level": {
+        "label": "مستوى الترابط",
+        "desc": "ما مدى الطابع متعدّد الوظائف للعمل؟"
+      },
+      "innovation_demand": {
+        "label": "متطلبات الابتكار",
+        "desc": "ما مقدار الابتكار المطلوب؟"
+      },
+      "execution_precision_demand": {
+        "label": "دقة التنفيذ",
+        "desc": "ما مدى الدقة المطلوبة في التنفيذ؟"
+      },
+      "customer_exposure": {
+        "label": "التعرّض للعميل",
+        "desc": "ما مقدار التفاعل مع العميل؟"
+      },
+      "conflict_load": {
+        "label": "حمل النزاع",
+        "desc": "ما مقدار النزاع الاعتيادي؟"
+      },
+      "change_velocity": {
+        "label": "سرعة التغيير",
+        "desc": "ما مدى سرعة تغيّر البيئة؟"
+      },
+      "failure_cost": {
+        "label": "تكلفة الفشل",
+        "desc": "ما تكلفة الفشل؟"
+      }
+    },
+    "actions": {
+      "create": "إنشاء السياق",
+      "creating": "جارٍ الإنشاء...",
+      "cancel": "إلغاء"
+    },
+    "result": {
+      "success": "تم إنشاء السياق: {{id}}"
+    },
+    "errors": {
+      "createFailed": "تعذّر إنشاء السياق"
+    }
+  },
+  "blueprint_gateReport": {
+    "heading": "بوابات التحقق",
+    "loading": "جارٍ تشغيل فحص البوابة…",
+    "errorPrefix": "فشل فحص البوابة: {{message}}",
+    "details": "التفاصيل",
+    "checks": {
+      "relevance": "الصلة",
+      "two_source": "قاعدة المصدرين",
+      "rationale": "المبرّر",
+      "agreement": "اتفاق المراجعين",
+      "evidence_quality": "جودة الأدلة"
+    },
+    "status": {
+      "pass": "ناجح",
+      "fail": "فاشل",
+      "warn": "تحذير"
+    },
+    "metrics": {
+      "relevanceMean": "متوسط الصلة · {{value}}",
+      "agreementMean": "متوسط الاتفاق · {{value}}",
+      "evidenceE": "جودة الأدلة E · {{value}}",
+      "missingValue": "—"
     }
   },
   "appLayout": {
@@ -1182,6 +1460,37 @@
         "customizeQuestions": "تخصيص الأسئلة أولًا"
       },
       "unknownError": "خطأ غير معروف"
+    },
+    "roleTemplatePicker": {
+      "trigger": "استخدام قالب دور",
+      "modalAriaLabel": "منتقي قالب الدور",
+      "heading": "اختر قالب دور",
+      "closeAriaLabel": "إغلاق",
+      "loadingTemplates": "جارٍ تحميل القوالب…",
+      "noTemplates": "لا توجد قوالب متاحة.",
+      "versionPrefix": "إصدار {{version}}",
+      "useTemplate": "استخدم هذا القالب",
+      "applying": "جارٍ التطبيق…",
+      "errors": {
+        "loadFailed": "تعذّر تحميل القوالب",
+        "applyFailed": "تعذّر تطبيق القالب",
+        "noSession": "لا توجد جلسة محدّدة"
+      }
+    },
+    "dimensionPreview": {
+      "heading": "التقييم المقترح",
+      "confidenceLabel": "الثقة",
+      "summary": "{{required}} مطلوب · {{excluded}} مستثنى",
+      "missingValueDash": "—",
+      "proposedDimensions": "الأبعاد المقترحة ({{count}})",
+      "noProposed": "لا توجد أبعاد مطلوبة مقترحة.",
+      "excludedDimensions": "الأبعاد المستثناة ({{count}})",
+      "noExcluded": "لم تُستثنَ أي أبعاد.",
+      "weight": "وزن",
+      "target": "هدف",
+      "confidence": "ثقة",
+      "backToEdit": "العودة للتحرير",
+      "sendForReview": "إرسال للمراجعة"
     }
   }
 }

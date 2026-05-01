@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 
 /**
@@ -8,20 +9,17 @@ import api from '@/lib/http';
  * `/role-templates/{template_id}/apply-to-session/{session_id}` so
  * Domain 6 can use the pre-filled context.
  *
- * This is deliberately minimal — no Tailwind / design polish — because
- * downstream styling will come with the Summary-screen refresh. The
- * goal of this patch is to light up the end-to-end plumbing.
- *
  * Props:
  *   sessionId UUID — the session to attach the generated Context to.
  *   onApplied fn(context, template) — called after a successful apply.
- *   triggerLabel override for the link text.
+ *   triggerLabel override for the link text (string, optional).
  */
 export default function RoleTemplatePicker({
   sessionId,
   onApplied,
-  triggerLabel = 'Use a role template',
+  triggerLabel,
 }) {
+  const { t } = useTranslation('admin');
   const [open, setOpen] = useState(false);
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -36,11 +34,11 @@ export default function RoleTemplatePicker({
       const res = await api.get('/role-templates');
       setTemplates(Array.isArray(res.data) ? res.data : []);
     } catch (e) {
-      setError(e?.response?.data?.detail || e.message || 'Failed to load templates');
+      setError(e?.response?.data?.detail || e.message || t('agentIntake.roleTemplatePicker.errors.loadFailed'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (open && templates.length === 0 && !loading && !error) {
@@ -50,7 +48,7 @@ export default function RoleTemplatePicker({
 
   const handleApply = async (templateId) => {
     if (!sessionId) {
-      setError('No session selected');
+      setError(t('agentIntake.roleTemplatePicker.errors.noSession'));
       return;
     }
     setApplying(true);
@@ -64,11 +62,13 @@ export default function RoleTemplatePicker({
       if (onApplied) onApplied(res.data, tpl);
       setOpen(false);
     } catch (e) {
-      setError(e?.response?.data?.detail || e.message || 'Failed to apply template');
+      setError(e?.response?.data?.detail || e.message || t('agentIntake.roleTemplatePicker.errors.applyFailed'));
     } finally {
       setApplying(false);
     }
   };
+
+  const triggerText = triggerLabel ?? t('agentIntake.roleTemplatePicker.trigger');
 
   return (
     <>
@@ -78,7 +78,7 @@ export default function RoleTemplatePicker({
         onClick={() => setOpen(true)}
         data-testid="role-template-picker-trigger"
       >
-        {triggerLabel}
+        {triggerText}
       </button>
 
       {open && (
@@ -91,21 +91,21 @@ export default function RoleTemplatePicker({
             className="role-template-picker__modal"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
-            aria-label="Role template picker"
+            aria-label={t('agentIntake.roleTemplatePicker.modalAriaLabel')}
           >
             <div className="role-template-picker__header">
-              <h3>Choose a role template</h3>
+              <h3>{t('agentIntake.roleTemplatePicker.heading')}</h3>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Close"
+                aria-label={t('agentIntake.roleTemplatePicker.closeAriaLabel')}
                 data-testid="role-template-picker-close"
               >
                 ×
               </button>
             </div>
 
-            {loading && <p data-testid="role-template-picker-loading">Loading templates…</p>}
+            {loading && <p data-testid="role-template-picker-loading">{t('agentIntake.roleTemplatePicker.loadingTemplates')}</p>}
             {error && (
               <p className="role-template-picker__error" data-testid="role-template-picker-error">
                 {error}
@@ -113,7 +113,7 @@ export default function RoleTemplatePicker({
             )}
 
             {!loading && !error && templates.length === 0 && (
-              <p data-testid="role-template-picker-empty">No templates available.</p>
+              <p data-testid="role-template-picker-empty">{t('agentIntake.roleTemplatePicker.noTemplates')}</p>
             )}
 
             <ul className="role-template-picker__list">
@@ -122,7 +122,7 @@ export default function RoleTemplatePicker({
                   <div className="role-template-picker__meta">
                     <strong>{tpl.context_name}</strong>
                     <span className="role-template-picker__version">
-                      v{tpl.template_version}
+                      {t('agentIntake.roleTemplatePicker.versionPrefix', { version: tpl.template_version })}
                     </span>
                   </div>
                   {tpl.description && (
@@ -134,7 +134,9 @@ export default function RoleTemplatePicker({
                     onClick={() => handleApply(tpl.template_id)}
                     data-testid={`role-template-picker-apply-${tpl.template_id}`}
                   >
-                    {applying && appliedId === tpl.template_id ? 'Applying…' : 'Use this template'}
+                    {applying && appliedId === tpl.template_id
+                      ? t('agentIntake.roleTemplatePicker.applying')
+                      : t('agentIntake.roleTemplatePicker.useTemplate')}
                   </button>
                 </li>
               ))}

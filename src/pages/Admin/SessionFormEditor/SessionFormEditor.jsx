@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   getSessionForm,
   addBankItem,
@@ -17,13 +18,17 @@ import './SessionFormEditor.css';
 const MODULES = ['D1', 'D2', 'D3', 'D4', 'D5'];
 
 function StatusBadge({ status }) {
+  const { t } = useTranslation('admin');
   const s = (status || 'draft').toLowerCase();
+  // Best-effort lookup; falls back to raw status string for unknown values
+  const label = t(`sessionFormEditor.status.${s}`, { defaultValue: s });
   return (
-    <span className={`sfe-status-badge sfe-status-badge--${s}`}>{s}</span>
+    <span className={`sfe-status-badge sfe-status-badge--${s}`}>{label}</span>
   );
 }
 
 export default function SessionFormEditor() {
+  const { t } = useTranslation('admin');
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -42,11 +47,11 @@ export default function SessionFormEditor() {
       setBundle(data);
       setError(null);
     } catch (e) {
-      setError(e?.message || 'Failed to load session form.');
+      setError(e?.message || t('sessionFormEditor.loadFailed'));
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, t]);
 
   useEffect(() => {
     setLoading(true);
@@ -78,9 +83,6 @@ export default function SessionFormEditor() {
     return g;
   }, [items]);
 
-  // The domains we want to show as cards: union of MODULES that either have
-  // items or have a target_count entry (so newly-seeded forms surface empty
-  // domains too when the admin grew them via the config).
   const cardModules = useMemo(() => {
     const seen = new Set();
     for (const m of MODULES) {
@@ -88,8 +90,6 @@ export default function SessionFormEditor() {
         seen.add(m);
       }
     }
-    // Fall back to showing all five when no config data is available so the
-    // admin can grow any domain from zero.
     if (seen.size === 0) return MODULES;
     return MODULES.filter((m) => seen.has(m));
   }, [grouped, targetCounts]);
@@ -112,7 +112,7 @@ export default function SessionFormEditor() {
       await updateDomainConfig(id, { module, ...patch });
       await refetch();
     } catch (e) {
-      setError(e?.message || 'Failed to update domain configuration.');
+      setError(e?.message || t('sessionFormEditor.domainConfig.updateFailed'));
     }
   };
 
@@ -173,7 +173,7 @@ export default function SessionFormEditor() {
   if (loading) {
     return (
       <div className="sfe-shell">
-        <div className="sfe-loading">Loading session form…</div>
+        <div className="sfe-loading">{t('sessionFormEditor.loading')}</div>
       </div>
     );
   }
@@ -189,7 +189,7 @@ export default function SessionFormEditor() {
   if (!bundle) {
     return (
       <div className="sfe-shell">
-        <div className="sfe-error">Session form not found.</div>
+        <div className="sfe-error">{t('sessionFormEditor.notFound')}</div>
       </div>
     );
   }
@@ -203,13 +203,13 @@ export default function SessionFormEditor() {
       {/* Header */}
       <div className="sfe-header">
         <div className="sfe-header-meta">
-          <h1 className="sfe-name">{bundle.name || 'Untitled session form'}</h1>
+          <h1 className="sfe-name">{bundle.name || t('sessionFormEditor.untitled')}</h1>
           <div className="sfe-subline">
             <span className="sfe-subline-blueprint">
-              Blueprint: {blueprintTitle || '—'}
+              {t('sessionFormEditor.blueprintLabel', { title: blueprintTitle || t('sessionFormEditor.missingValueDash') })}
             </span>
             <span aria-hidden="true">·</span>
-            <span>{totalCount} items</span>
+            <span>{t('sessionFormEditor.itemsCount', { count: totalCount })}</span>
             <span aria-hidden="true">·</span>
             <StatusBadge status={bundle.status} />
           </div>
@@ -219,14 +219,11 @@ export default function SessionFormEditor() {
       {/* Locked banner */}
       {isLocked && (
         <div className="sfe-locked-banner" role="status">
-          This form is locked and assigned. No further edits.
+          {t('sessionFormEditor.lockedBanner')}
         </div>
       )}
 
-      {/* Coverage gap warning — surfaced when the clone-from-blueprint
-          seeder could not satisfy one or more required blueprint dimensions
-          from the bank. Role-Fit scoring silently drops under-covered
-          dimensions, so we surface this prominently. */}
+      {/* Coverage gap warning */}
       {coverageGaps.length > 0 && (
         <div
           className="sfe-coverage-gap-banner"
@@ -239,13 +236,9 @@ export default function SessionFormEditor() {
             </span>
             <div className="sfe-coverage-gap-banner-msg">
               <strong>
-                This assessment is missing items for {coverageGaps.length}{' '}
-                required dimension{coverageGaps.length === 1 ? '' : 's'}.
+                {t('sessionFormEditor.coverageGap.message', { count: coverageGaps.length })}
               </strong>
-              <span>
-                {' '}
-                Role-Fit accuracy will be reduced. Review the gaps below.
-              </span>
+              <span> {t('sessionFormEditor.coverageGap.advisory')}</span>
             </div>
           </div>
           <table
@@ -254,10 +247,10 @@ export default function SessionFormEditor() {
           >
             <thead>
               <tr>
-                <th>Dimension</th>
-                <th>Requested</th>
-                <th>Actual</th>
-                <th>Reason</th>
+                <th>{t('sessionFormEditor.coverageGap.table.dimension')}</th>
+                <th>{t('sessionFormEditor.coverageGap.table.requested')}</th>
+                <th>{t('sessionFormEditor.coverageGap.table.actual')}</th>
+                <th>{t('sessionFormEditor.coverageGap.table.reason')}</th>
               </tr>
             </thead>
             <tbody>
@@ -266,7 +259,7 @@ export default function SessionFormEditor() {
                   <td>{g.dimension_id}</td>
                   <td>{g.requested}</td>
                   <td>{g.actual}</td>
-                  <td>{g.reason || '—'}</td>
+                  <td>{g.reason || t('sessionFormEditor.missingValueDash')}</td>
                 </tr>
               ))}
             </tbody>
@@ -277,17 +270,17 @@ export default function SessionFormEditor() {
       {/* Domain configuration cards */}
       <div className="sfe-domain-config-header">
         <span className="sfe-domain-config-header-title">
-          Per-domain configuration
+          {t('sessionFormEditor.domainConfig.heading')}
         </span>
         <div
           className="sfe-domain-config-totals"
           data-testid="sfe-domain-totals"
         >
           <span className="sfe-domain-config-total">
-            <strong>{totals.totalQuestions}</strong>questions
+            <strong>{totals.totalQuestions}</strong>{t('sessionFormEditor.domainConfig.totalQuestions')}
           </span>
           <span className="sfe-domain-config-total">
-            <strong>{totals.totalMinutes}</strong>min total
+            <strong>{totals.totalMinutes}</strong>{t('sessionFormEditor.domainConfig.totalMinutes')}
           </span>
         </div>
       </div>
@@ -327,10 +320,10 @@ export default function SessionFormEditor() {
           {(grouped[expandedModule] || []).length === 0 ? (
             <div className="sfe-empty">
               <h3 className="sfe-empty-title">
-                No items in {expandedModule} yet
+                {t('sessionFormEditor.expandedEmpty.title', { module: expandedModule })}
               </h3>
               <p className="sfe-empty-desc">
-                Add questions from the bank or write a custom question.
+                {t('sessionFormEditor.expandedEmpty.description')}
               </p>
               <div className="sfe-empty-actions">
                 <button
@@ -339,7 +332,7 @@ export default function SessionFormEditor() {
                   disabled={isLocked}
                   onClick={() => setShowBank(true)}
                 >
-                  Add from bank
+                  {t('sessionFormEditor.actions.addFromBank')}
                 </button>
                 <button
                   type="button"
@@ -347,7 +340,7 @@ export default function SessionFormEditor() {
                   disabled={isLocked}
                   onClick={() => setShowCustom(true)}
                 >
-                  Write custom question
+                  {t('sessionFormEditor.actions.writeCustom')}
                 </button>
               </div>
             </div>
@@ -366,9 +359,9 @@ export default function SessionFormEditor() {
       {/* Empty-state when the form has zero items and no targets set yet */}
       {totalCount === 0 && cardModules.length === 0 && (
         <div className="sfe-empty">
-          <h3 className="sfe-empty-title">No items yet</h3>
+          <h3 className="sfe-empty-title">{t('sessionFormEditor.empty.title')}</h3>
           <p className="sfe-empty-desc">
-            Start by adding items from the bank or write a custom question.
+            {t('sessionFormEditor.empty.description')}
           </p>
           <div className="sfe-empty-actions">
             <button
@@ -377,7 +370,7 @@ export default function SessionFormEditor() {
               disabled={isLocked}
               onClick={() => setShowBank(true)}
             >
-              Add from bank
+              {t('sessionFormEditor.actions.addFromBank')}
             </button>
             <button
               type="button"
@@ -385,7 +378,7 @@ export default function SessionFormEditor() {
               disabled={isLocked}
               onClick={() => setShowCustom(true)}
             >
-              Write custom question
+              {t('sessionFormEditor.actions.writeCustom')}
             </button>
           </div>
         </div>
@@ -403,7 +396,7 @@ export default function SessionFormEditor() {
               setShowBank(true);
             }}
           >
-            Add from bank
+            {t('sessionFormEditor.actions.addFromBank')}
           </button>
           <button
             type="button"
@@ -411,7 +404,7 @@ export default function SessionFormEditor() {
             disabled={isLocked}
             onClick={() => setShowCustom(true)}
           >
-            Write custom question
+            {t('sessionFormEditor.actions.writeCustom')}
           </button>
         </div>
         <button
@@ -421,7 +414,7 @@ export default function SessionFormEditor() {
           onClick={handleProceed}
           data-testid="sfe-assign-btn"
         >
-          Assign to candidate
+          {t('sessionFormEditor.actions.assignToCandidate')}
         </button>
       </div>
 

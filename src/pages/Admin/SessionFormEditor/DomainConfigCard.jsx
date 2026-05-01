@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 /**
  * DomainConfigCard — one-per-domain control surface used at the top of
@@ -16,13 +17,6 @@ import React, { useEffect, useState } from 'react';
  *   expanded        when true, a chevron rotates and card reads as expanded
  *   onToggle        optional click handler for the card header (expand/collapse)
  */
-const DOMAIN_LABELS = {
-  D1: 'Personality Architecture',
-  D2: 'Cognitive & Judgment',
-  D3: 'Values & Purpose',
-  D4: 'Interpersonal Dynamics',
-  D5: 'Self-Regulation',
-};
 
 function clamp(value, lo, hi) {
   const n = Number(value);
@@ -40,6 +34,7 @@ export default function DomainConfigCard({
   expanded = false,
   onToggle,
 }) {
+  const { t } = useTranslation('admin');
   const [localCount, setLocalCount] = useState(count);
   const [localMinutes, setLocalMinutes] = useState(
     Math.round((timeSeconds || 0) / 60)
@@ -54,7 +49,8 @@ export default function DomainConfigCard({
     setLocalMinutes(Math.round((timeSeconds || 0) / 60));
   }, [timeSeconds]);
 
-  const displayLabel = label || DOMAIN_LABELS[module] || module;
+  const lookupKey = `sessionFormEditor.domainCard.labels.${(module || '').toLowerCase()}`;
+  const displayLabel = label || t(lookupKey, { defaultValue: module });
 
   const commitCount = async (next) => {
     const clamped = clamp(next, 0, 30);
@@ -110,11 +106,13 @@ export default function DomainConfigCard({
         </div>
         <span className="dcc-head-right">
           <span className="dcc-summary">
-            {localCount} {localCount === 1 ? 'question' : 'questions'} ·{' '}
-            {localMinutes} min
+            {t('sessionFormEditor.domainCard.summary', {
+              count: localCount,
+              minutes: localMinutes,
+            })}
           </span>
           <span className="dcc-caret" aria-hidden="true">
-            {expanded ? '\u25BE' : '\u25B8'}
+            {expanded ? '▾' : '▸'}
           </span>
         </span>
       </button>
@@ -122,7 +120,7 @@ export default function DomainConfigCard({
       <div className="dcc-controls" id={`dcc-controls-${module}`}>
         <div className="dcc-field">
           <label htmlFor={`dcc-count-${module}`} className="dcc-field-label">
-            Questions
+            {t('sessionFormEditor.domainCard.questionsLabel')}
           </label>
           <div className="dcc-stepper">
             <button
@@ -130,7 +128,7 @@ export default function DomainConfigCard({
               className="dcc-step-btn"
               onClick={() => stepCount(-1)}
               disabled={readOnly || localCount <= 0}
-              aria-label={`Decrease ${module} question count`}
+              aria-label={t('sessionFormEditor.domainCard.decreaseAriaLabel', { module })}
             >
               −
             </button>
@@ -154,7 +152,7 @@ export default function DomainConfigCard({
               className="dcc-step-btn"
               onClick={() => stepCount(1)}
               disabled={readOnly || localCount >= 30}
-              aria-label={`Increase ${module} question count`}
+              aria-label={t('sessionFormEditor.domainCard.increaseAriaLabel', { module })}
             >
               +
             </button>
@@ -163,7 +161,7 @@ export default function DomainConfigCard({
 
         <div className="dcc-field">
           <label htmlFor={`dcc-mins-${module}`} className="dcc-field-label">
-            Time limit
+            {t('sessionFormEditor.domainCard.timeLimitLabel')}
           </label>
           <div className="dcc-time">
             <input
@@ -181,7 +179,7 @@ export default function DomainConfigCard({
               }}
               data-testid={`dcc-mins-input-${module}`}
             />
-            <span className="dcc-time-unit">min</span>
+            <span className="dcc-time-unit">{t('sessionFormEditor.domainCard.minuteSuffix')}</span>
           </div>
         </div>
       </div>

@@ -650,12 +650,278 @@
     }
   },
   "customItemAuthor": {
+    "title": "Write custom question",
+    "closeAriaLabel": "Close dialog",
+    "stemLabel": "Stem",
+    "stemPlaceholder": "Write the question stem the respondent will see…",
+    "responseOptionsLabel": "Response options (5-point Likert)",
+    "optionAriaLabel": "Option {{key}}",
+    "keyedAnswerAriaLabel": "Mark {{key}} as keyed answer",
+    "keyedAnswerTitle": "Keyed answer",
+    "dimensionLabel": "Dimension",
+    "dimensionPlaceholder": "e.g. D2-AR",
+    "selectPlaceholder": "Select…",
+    "moduleLabel": "Module",
+    "reverseScoredLabel": "Reverse-scored item",
+    "footerHint": "Custom items count toward this session form only.",
+    "cancel": "Cancel",
+    "save": "Save question",
+    "saving": "Saving…",
     "validation": {
       "stemRequired": "Stem is required.",
       "dimensionRequired": "Dimension is required."
     },
     "errors": {
       "authorFailed": "Failed to author item."
+    }
+  },
+  "formBuilder": {
+    "title": "Form Builder",
+    "subtitle": "Assemble assessment forms from item banks.",
+    "assembleHeading": "Assemble New Form",
+    "fields": {
+      "formNameLabel": "Form Name",
+      "formNamePlaceholder": "e.g., Senior Manager Assessment Q2 2026",
+      "itemBankLabel": "Item Bank",
+      "itemBankPlaceholder": "Select an item bank",
+      "targetDomainsLabel": "Target Domains",
+      "jobLevelLabel": "Job Level"
+    },
+    "domains": {
+      "d1": "D1 - Cognitive",
+      "d2": "D2 - Personality",
+      "d3": "D3 - Interview",
+      "d4": "D4 - Situational",
+      "d5": "D5 - Assessment Centre"
+    },
+    "domainNote": {
+      "phase2": "Phase 2"
+    },
+    "jobLevels": {
+      "all_levels": "All Levels",
+      "professional_plus": "Professional+",
+      "manager_plus": "Manager+",
+      "senior_plus": "Senior+"
+    },
+    "actions": {
+      "assemble": "Assemble Form",
+      "assembling": "Assembling..."
+    },
+    "result": {
+      "errorPrefix": "Error: {{message}}",
+      "success": "Form assembled successfully — ID: {{id}}, {{count}} items included.",
+      "detailsHeading": "Form Details",
+      "formId": "Form ID",
+      "name": "Name",
+      "counterbalanceCondition": "Counterbalance Condition",
+      "itemCount": "Item Count",
+      "moduleOrder": "Module Order",
+      "domainsLabel": "Domains"
+    },
+    "errors": {
+      "assemblyFailed": "Form assembly failed"
+    }
+  },
+  "sessionFormEditor": {
+    "loading": "Loading session form…",
+    "loadFailed": "Failed to load session form.",
+    "notFound": "Session form not found.",
+    "untitled": "Untitled session form",
+    "blueprintLabel": "Blueprint: {{title}}",
+    "missingValueDash": "—",
+    "itemsCount_one": "{{count}} item",
+    "itemsCount_other": "{{count}} items",
+    "lockedBanner": "This form is locked and assigned. No further edits.",
+    "coverageGap": {
+      "message_one": "This assessment is missing items for {{count}} required dimension.",
+      "message_other": "This assessment is missing items for {{count}} required dimensions.",
+      "advisory": "Role-Fit accuracy will be reduced. Review the gaps below.",
+      "table": {
+        "dimension": "Dimension",
+        "requested": "Requested",
+        "actual": "Actual",
+        "reason": "Reason"
+      }
+    },
+    "domainConfig": {
+      "heading": "Per-domain configuration",
+      "totalQuestions": "questions",
+      "totalMinutes": "min total",
+      "updateFailed": "Failed to update domain configuration."
+    },
+    "expandedEmpty": {
+      "title": "No items in {{module}} yet",
+      "description": "Add questions from the bank or write a custom question."
+    },
+    "empty": {
+      "title": "No items yet",
+      "description": "Start by adding items from the bank or write a custom question."
+    },
+    "actions": {
+      "addFromBank": "Add from bank",
+      "writeCustom": "Write custom question",
+      "assignToCandidate": "Assign to candidate"
+    },
+    "status": {
+      "draft": "draft",
+      "published": "published",
+      "locked": "locked",
+      "archived": "archived"
+    },
+    "domainCard": {
+      "questionsLabel": "Questions",
+      "timeLimitLabel": "Time limit",
+      "minuteSuffix": "min",
+      "summary_one": "{{count}} question · {{minutes}} min",
+      "summary_other": "{{count}} questions · {{minutes}} min",
+      "decreaseAriaLabel": "Decrease {{module}} question count",
+      "increaseAriaLabel": "Increase {{module}} question count",
+      "labels": {
+        "d1": "Personality Architecture",
+        "d2": "Cognitive & Judgment",
+        "d3": "Values & Purpose",
+        "d4": "Interpersonal Dynamics",
+        "d5": "Self-Regulation"
+      }
+    },
+    "addBank": {
+      "title": "Add items from bank",
+      "closeAriaLabel": "Close dialog",
+      "bankLabel": "Bank",
+      "domainFilterLabel": "Domain filter",
+      "addToModuleLabel": "Add to module",
+      "allDomains": "All",
+      "loadingItems": "Loading items…",
+      "noItems": "No items match.",
+      "pickAriaLabel": "Pick {{code}}",
+      "selectedCount": "{{count}} selected",
+      "cancel": "Cancel",
+      "addSelected": "Add selected",
+      "adding": "Adding…"
+    },
+    "itemList": {
+      "emptyTitle": "No items in this module yet.",
+      "emptyDesc": "Add bank items or write a custom question from the actions below.",
+      "noText": "(no text)",
+      "customSuffix": "custom",
+      "moveUpAria": "Move up",
+      "moveDownAria": "Move down",
+      "removeAria": "Remove item",
+      "removeTitle": "Remove",
+      "replace": "Replace"
+    }
+  },
+  "contextForm": {
+    "title": "Context Form",
+    "subtitle": "Define the role context for Domain 6 (Contextual Performance) analysis.",
+    "sections": {
+      "roleIdentity": "Role Identity",
+      "contextDimensions": "Context Dimensions (1-5 Scale)",
+      "successProfileNotes": "Success Profile Notes"
+    },
+    "fields": {
+      "contextNameLabel": "Context Name",
+      "contextNamePlaceholder": "e.g. Senior Product Manager - Platform",
+      "sessionIdLabel": "Session ID (optional)",
+      "sessionIdPlaceholder": "UUID of assessment session",
+      "jobFamilyLabel": "Job Family",
+      "jobLevelLabel": "Job Level",
+      "leadershipScopeLabel": "Leadership Scope (0-4)",
+      "successNotesPlaceholder": "Optional notes about what success looks like in this role..."
+    },
+    "scale": {
+      "low": "1 Low",
+      "mid": "3 Mid",
+      "high": "5 High"
+    },
+    "scaleFields": {
+      "ambiguity_level": {
+        "label": "Ambiguity Level",
+        "desc": "How ambiguous is the work environment?"
+      },
+      "decision_stakes": {
+        "label": "Decision Stakes",
+        "desc": "How consequential are decisions?"
+      },
+      "time_pressure": {
+        "label": "Time Pressure",
+        "desc": "How tight are deadlines?"
+      },
+      "regulatory_constraint": {
+        "label": "Regulatory Constraint",
+        "desc": "How regulated is the environment?"
+      },
+      "autonomy_level": {
+        "label": "Autonomy Level",
+        "desc": "How independently does the person operate?"
+      },
+      "stakeholder_complexity": {
+        "label": "Stakeholder Complexity",
+        "desc": "How many stakeholders are involved?"
+      },
+      "interdependence_level": {
+        "label": "Interdependence Level",
+        "desc": "How cross-functional is the work?"
+      },
+      "innovation_demand": {
+        "label": "Innovation Demand",
+        "desc": "How much innovation is required?"
+      },
+      "execution_precision_demand": {
+        "label": "Execution Precision",
+        "desc": "How precise must execution be?"
+      },
+      "customer_exposure": {
+        "label": "Customer Exposure",
+        "desc": "How much customer interaction?"
+      },
+      "conflict_load": {
+        "label": "Conflict Load",
+        "desc": "How much conflict is typical?"
+      },
+      "change_velocity": {
+        "label": "Change Velocity",
+        "desc": "How fast does the environment change?"
+      },
+      "failure_cost": {
+        "label": "Failure Cost",
+        "desc": "What is the cost of failure?"
+      }
+    },
+    "actions": {
+      "create": "Create Context",
+      "creating": "Creating...",
+      "cancel": "Cancel"
+    },
+    "result": {
+      "success": "Context created: {{id}}"
+    },
+    "errors": {
+      "createFailed": "Failed to create context"
+    }
+  },
+  "blueprint_gateReport": {
+    "heading": "Verification Gates",
+    "loading": "Running gate check…",
+    "errorPrefix": "Gate check failed: {{message}}",
+    "details": "Details",
+    "checks": {
+      "relevance": "Relevance",
+      "two_source": "Two-source rule",
+      "rationale": "Rationale",
+      "agreement": "Reviewer agreement",
+      "evidence_quality": "Evidence quality"
+    },
+    "status": {
+      "pass": "PASS",
+      "fail": "FAIL",
+      "warn": "WARN"
+    },
+    "metrics": {
+      "relevanceMean": "RELEVANCE MEAN · {{value}}",
+      "agreementMean": "AGREEMENT MEAN · {{value}}",
+      "evidenceE": "EVIDENCE E · {{value}}",
+      "missingValue": "—"
     }
   },
   "appLayout": {
@@ -1174,6 +1440,37 @@
         "customizeQuestions": "Customize questions first"
       },
       "unknownError": "unknown error"
+    },
+    "roleTemplatePicker": {
+      "trigger": "Use a role template",
+      "modalAriaLabel": "Role template picker",
+      "heading": "Choose a role template",
+      "closeAriaLabel": "Close",
+      "loadingTemplates": "Loading templates…",
+      "noTemplates": "No templates available.",
+      "versionPrefix": "v{{version}}",
+      "useTemplate": "Use this template",
+      "applying": "Applying…",
+      "errors": {
+        "loadFailed": "Failed to load templates",
+        "applyFailed": "Failed to apply template",
+        "noSession": "No session selected"
+      }
+    },
+    "dimensionPreview": {
+      "heading": "Proposed Assessment",
+      "confidenceLabel": "Confidence",
+      "summary": "{{required}} required · {{excluded}} excluded",
+      "missingValueDash": "—",
+      "proposedDimensions": "Proposed Dimensions ({{count}})",
+      "noProposed": "No required dimensions proposed.",
+      "excludedDimensions": "Excluded Dimensions ({{count}})",
+      "noExcluded": "No dimensions excluded.",
+      "weight": "weight",
+      "target": "target",
+      "confidence": "conf",
+      "backToEdit": "Back to Edit",
+      "sendForReview": "Send for Review"
     }
   }
 }

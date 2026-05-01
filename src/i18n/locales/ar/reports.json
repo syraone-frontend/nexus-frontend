@@ -823,5 +823,47 @@
       "reject": "رفض",
       "abstain": "امتناع"
     }
+  },
+  "roleFit": {
+    "loading": "جارٍ تحميل نتائج ملاءمة الدور...",
+    "missingValue": "--",
+    "backToReports": "العودة إلى التقارير",
+    "allReports": "جميع التقارير",
+    "cards": {
+      "overallFitScore": "درجة الملاءمة الإجمالية",
+      "fitBand": "نطاق الملاءمة",
+      "targetComparison": "مقارنة بالهدف",
+      "scoreUnit": "/ ١٠٠",
+      "confidenceSuffix": "ثقة {{level}}",
+      "aboveTarget": "فوق الهدف",
+      "belowTarget": "تحت الهدف"
+    },
+    "metadata": {
+      "blueprintVersion": "المخطط إصدار {{version}}"
+    },
+    "dimensions": {
+      "heading": "تفاصيل ملاءمة الأبعاد",
+      "empty": "لا توجد بيانات ملاءمة للأبعاد.",
+      "legend": {
+        "dimension": "البُعد",
+        "personTarget": "الشخص / الهدف",
+        "gap": "الفجوة",
+        "fit": "الملاءمة"
+      }
+    },
+    "fitBand": {
+      "strongFit": "ملاءمة قوية",
+      "goodFit": "ملاءمة جيدة",
+      "conditionalFit": "ملاءمة مشروطة",
+      "weakFit": "ملاءمة ضعيفة"
+    },
+    "confidence": {
+      "high": "عالية",
+      "moderate": "متوسطة",
+      "low": "منخفضة"
+    },
+    "errors": {
+      "loadFailed": "تعذّر تحميل نتائج ملاءمة الدور."
+    }
   }
 }

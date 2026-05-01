@@ -1,7 +1,12 @@
 import React from 'react';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeAll } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+import i18n from '@/i18n';
 import ItemList from '../ItemList';
+
+beforeAll(() => {
+  i18n.changeLanguage('en');
+});
 
 const items = [
   {

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 
 const DOMAINS = ['', 'D1', 'D2', 'D3', 'D4', 'D5'];
@@ -7,12 +8,6 @@ const PAGE_SIZE = 25;
 /**
  * Item-bank picker dialog. Wraps the item-bank list endpoint in multi-select
  * "picker" mode with an "Add selected" CTA.
- *
- * Props:
- *   open: boolean
- *   defaultModule: 'D1'..'D5' — pre-selects the module the items will be added to
- *   onClose(): closes the dialog
- *   onAdd(rows): rows is array of { item_id, module } picked
  */
 export default function AddFromBankDialog({
   open,
@@ -20,6 +15,7 @@ export default function AddFromBankDialog({
   onClose,
   onAdd,
 }) {
+  const { t } = useTranslation('admin');
   const [banks, setBanks] = useState([]);
   const [selectedBank, setSelectedBank] = useState('');
   const [items, setItems] = useState([]);
@@ -101,12 +97,12 @@ export default function AddFromBankDialog({
     <div className="sfe-dialog-backdrop" role="dialog" aria-modal="true">
       <div className="sfe-dialog">
         <div className="sfe-dialog-header">
-          <h3 className="sfe-dialog-title">Add items from bank</h3>
+          <h3 className="sfe-dialog-title">{t('sessionFormEditor.addBank.title')}</h3>
           <button
             type="button"
             className="sfe-icon-btn"
             onClick={onClose}
-            aria-label="Close dialog"
+            aria-label={t('sessionFormEditor.addBank.closeAriaLabel')}
           >
             ✕
           </button>
@@ -115,7 +111,7 @@ export default function AddFromBankDialog({
         <div className="sfe-dialog-body">
           <div className="sfe-bank-filters">
             <div className="sfe-form-row" style={{ marginBottom: 0 }}>
-              <span className="sfe-form-label">Bank</span>
+              <span className="sfe-form-label">{t('sessionFormEditor.addBank.bankLabel')}</span>
               <select
                 className="sfe-select"
                 value={selectedBank}
@@ -129,7 +125,7 @@ export default function AddFromBankDialog({
               </select>
             </div>
             <div className="sfe-form-row" style={{ marginBottom: 0 }}>
-              <span className="sfe-form-label">Domain filter</span>
+              <span className="sfe-form-label">{t('sessionFormEditor.addBank.domainFilterLabel')}</span>
               <select
                 className="sfe-select"
                 value={domain}
@@ -137,13 +133,13 @@ export default function AddFromBankDialog({
               >
                 {DOMAINS.map((d) => (
                   <option key={d || 'all'} value={d}>
-                    {d || 'All'}
+                    {d || t('sessionFormEditor.addBank.allDomains')}
                   </option>
                 ))}
               </select>
             </div>
             <div className="sfe-form-row" style={{ marginBottom: 0 }}>
-              <span className="sfe-form-label">Add to module</span>
+              <span className="sfe-form-label">{t('sessionFormEditor.addBank.addToModuleLabel')}</span>
               <select
                 className="sfe-select"
                 value={module}
@@ -159,9 +155,9 @@ export default function AddFromBankDialog({
           </div>
 
           {loading ? (
-            <div className="sfe-loading">Loading items…</div>
+            <div className="sfe-loading">{t('sessionFormEditor.addBank.loadingItems')}</div>
           ) : items.length === 0 ? (
-            <div className="sfe-loading">No items match.</div>
+            <div className="sfe-loading">{t('sessionFormEditor.addBank.noItems')}</div>
           ) : (
             <div className="sfe-bank-rows">
               {items.map((it) => {
@@ -173,7 +169,7 @@ export default function AddFromBankDialog({
                       type="checkbox"
                       checked={checked}
                       onChange={() => togglePick(id)}
-                      aria-label={`Pick ${it.item_code}`}
+                      aria-label={t('sessionFormEditor.addBank.pickAriaLabel', { code: it.item_code })}
                     />
                     <span className="sfe-bank-row-code">{it.item_code}</span>
                     <span className="sfe-item-chip">{it.dimension || it.domain}</span>
@@ -188,10 +184,12 @@ export default function AddFromBankDialog({
         </div>
 
         <div className="sfe-dialog-footer">
-          <span className="sfe-dialog-count">{pickedIds.length} selected</span>
+          <span className="sfe-dialog-count">
+            {t('sessionFormEditor.addBank.selectedCount', { count: pickedIds.length })}
+          </span>
           <div className="sfe-footer-actions">
             <button type="button" className="sfe-btn" onClick={onClose}>
-              Cancel
+              {t('sessionFormEditor.addBank.cancel')}
             </button>
             <button
               type="button"
@@ -199,7 +197,7 @@ export default function AddFromBankDialog({
               disabled={!pickedIds.length || submitting}
               onClick={handleAdd}
             >
-              {submitting ? 'Adding…' : 'Add selected'}
+              {submitting ? t('sessionFormEditor.addBank.adding') : t('sessionFormEditor.addBank.addSelected')}
             </button>
           </div>
         </div>

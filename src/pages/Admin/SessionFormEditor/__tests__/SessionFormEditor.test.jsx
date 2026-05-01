@@ -1,7 +1,12 @@
 import React from 'react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import i18n from '@/i18n';
+
+beforeAll(() => {
+  i18n.changeLanguage('en');
+});
 
 vi.mock('@/api/sessionForms', () => ({
   getSessionForm: vi.fn(),

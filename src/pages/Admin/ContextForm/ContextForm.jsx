@@ -5,6 +5,7 @@
 
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 
 import { Button } from '@/components/ui/button';
@@ -14,6 +15,9 @@ import { Label } from '@/components/ui/label';
 import PageHeader from '@/components/common/PageHeader';
 import { ManualOverrideBanner } from '@/components/ManualOverrideBanner';
 
+// NOTE(i18n): Job family / level option values are submitted as enum strings
+// to the backend; only the visible label is presented as-is for now since
+// these are short, untranslated proper nouns / English admin terminology.
 const JOB_FAMILIES = [
   'Strategy', 'Operations', 'Sales', 'Product', 'Engineering',
   'People', 'Finance', 'Risk', 'General Management', 'Other',
@@ -23,51 +27,56 @@ const JOB_LEVELS = [
   'IC', 'Professional', 'Manager', 'Senior Manager', 'Director', 'Executive',
 ];
 
-const SCALE_FIELDS = [
-  { key: 'ambiguity_level', label: 'Ambiguity Level', desc: 'How ambiguous is the work environment?' },
-  { key: 'decision_stakes', label: 'Decision Stakes', desc: 'How consequential are decisions?' },
-  { key: 'time_pressure', label: 'Time Pressure', desc: 'How tight are deadlines?' },
-  { key: 'regulatory_constraint', label: 'Regulatory Constraint', desc: 'How regulated is the environment?' },
-  { key: 'autonomy_level', label: 'Autonomy Level', desc: 'How independently does the person operate?' },
-  { key: 'stakeholder_complexity', label: 'Stakeholder Complexity', desc: 'How many stakeholders are involved?' },
-  { key: 'interdependence_level', label: 'Interdependence Level', desc: 'How cross-functional is the work?' },
-  { key: 'innovation_demand', label: 'Innovation Demand', desc: 'How much innovation is required?' },
-  { key: 'execution_precision_demand', label: 'Execution Precision', desc: 'How precise must execution be?' },
-  { key: 'customer_exposure', label: 'Customer Exposure', desc: 'How much customer interaction?' },
-  { key: 'conflict_load', label: 'Conflict Load', desc: 'How much conflict is typical?' },
-  { key: 'change_velocity', label: 'Change Velocity', desc: 'How fast does the environment change?' },
-  { key: 'failure_cost', label: 'Failure Cost', desc: 'What is the cost of failure?' },
+const SCALE_FIELD_KEYS = [
+  'ambiguity_level',
+  'decision_stakes',
+  'time_pressure',
+  'regulatory_constraint',
+  'autonomy_level',
+  'stakeholder_complexity',
+  'interdependence_level',
+  'innovation_demand',
+  'execution_precision_demand',
+  'customer_exposure',
+  'conflict_load',
+  'change_velocity',
+  'failure_cost',
 ];
 
-function ScaleInput({ field, value, onChange }) {
+function ScaleInput({ fieldKey, value, onChange, t }) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <Label className="text-xs font-medium text-[var(--text-muted)]">{field.label}</Label>
+        <Label className="text-xs font-medium text-[var(--text-muted)]">
+          {t(`contextForm.scaleFields.${fieldKey}.label`)}
+        </Label>
         <span className="rounded bg-transparent px-2 py-0.5 font-mono text-xs font-bold tabular-nums text-cyan-400">
           {value}
         </span>
       </div>
-      <p className="text-[11px] text-[var(--text-faint)]">{field.desc}</p>
+      <p className="text-[11px] text-[var(--text-faint)]">
+        {t(`contextForm.scaleFields.${fieldKey}.desc`)}
+      </p>
       <input
         type="range"
         min={1}
         max={5}
         step={1}
         value={value}
-        onChange={(e) => onChange(field.key, parseInt(e.target.value, 10))}
+        onChange={(e) => onChange(fieldKey, parseInt(e.target.value, 10))}
         className="w-full accent-cyan-400"
       />
       <div className="flex justify-between text-[10px] text-[var(--text-mute2)]">
-        <span>1 Low</span>
-        <span>3 Mid</span>
-        <span>5 High</span>
+        <span>{t('contextForm.scale.low')}</span>
+        <span>{t('contextForm.scale.mid')}</span>
+        <span>{t('contextForm.scale.high')}</span>
       </div>
     </div>
   );
 }
 
 export default function ContextForm() {
+  const { t } = useTranslation('admin');
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -110,9 +119,9 @@ export default function ContextForm() {
 
     try {
       const res = await api.post('/contexts', payload);
-      setSuccess(`Context created: ${res.data.id}`);
+      setSuccess(t('contextForm.result.success', { id: res.data.id }));
     } catch (err) {
-      setError(err.response?.data?.detail || err.message || 'Failed to create context');
+      setError(err.response?.data?.detail || err.message || t('contextForm.errors.createFailed'));
     } finally {
       setLoading(false);
     }
@@ -121,7 +130,7 @@ export default function ContextForm() {
   return (
     <div className="space-y-6">
       <ManualOverrideBanner engine="context" />
-      <PageHeader title="Context Form" subtitle="Define the role context for Domain 6 (Contextual Performance) analysis." glowColor="emerald" />
+      <PageHeader title={t('contextForm.title')} subtitle={t('contextForm.subtitle')} glowColor="emerald" />
 
       {error && (
         <div className="rounded-lg border border-rose-400/20 bg-rose-400/10 p-3 text-sm text-rose-400">
@@ -137,14 +146,14 @@ export default function ContextForm() {
       <form onSubmit={handleSubmit} className="space-y-6">
         <Card className="bg-transparent border-[var(--divider)]">
           <CardHeader className="pb-4">
-            <CardTitle className="text-sm text-[var(--text-primary)]">Role Identity</CardTitle>
+            <CardTitle className="text-sm text-[var(--text-primary)]">{t('contextForm.sections.roleIdentity')}</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="context_name" className="text-[var(--text-muted)]">Context Name</Label>
+              <Label htmlFor="context_name" className="text-[var(--text-muted)]">{t('contextForm.fields.contextNameLabel')}</Label>
               <Input
                 id="context_name"
-                placeholder="e.g. Senior Product Manager - Platform"
+                placeholder={t('contextForm.fields.contextNamePlaceholder')}
                 value={form.context_name}
                 onChange={(e) => handleChange('context_name', e.target.value)}
                 required
@@ -152,17 +161,17 @@ export default function ContextForm() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="session_id" className="text-[var(--text-muted)]">Session ID (optional)</Label>
+              <Label htmlFor="session_id" className="text-[var(--text-muted)]">{t('contextForm.fields.sessionIdLabel')}</Label>
               <Input
                 id="session_id"
-                placeholder="UUID of assessment session"
+                placeholder={t('contextForm.fields.sessionIdPlaceholder')}
                 value={form.session_id}
                 onChange={(e) => handleChange('session_id', e.target.value)}
                 className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="job_family" className="text-[var(--text-muted)]">Job Family</Label>
+              <Label htmlFor="job_family" className="text-[var(--text-muted)]">{t('contextForm.fields.jobFamilyLabel')}</Label>
               <select
                 id="job_family"
                 value={form.job_family}
@@ -175,7 +184,7 @@ export default function ContextForm() {
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="job_level" className="text-[var(--text-muted)]">Job Level</Label>
+              <Label htmlFor="job_level" className="text-[var(--text-muted)]">{t('contextForm.fields.jobLevelLabel')}</Label>
               <select
                 id="job_level"
                 value={form.job_level}
@@ -188,7 +197,7 @@ export default function ContextForm() {
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="leadership_scope" className="text-[var(--text-muted)]">Leadership Scope (0-4)</Label>
+              <Label htmlFor="leadership_scope" className="text-[var(--text-muted)]">{t('contextForm.fields.leadershipScopeLabel')}</Label>
               <Input
                 id="leadership_scope"
                 type="number"
@@ -204,15 +213,16 @@ export default function ContextForm() {
 
         <Card className="bg-transparent border-[var(--divider)]">
           <CardHeader className="pb-4">
-            <CardTitle className="text-sm text-[var(--text-primary)]">Context Dimensions (1-5 Scale)</CardTitle>
+            <CardTitle className="text-sm text-[var(--text-primary)]">{t('contextForm.sections.contextDimensions')}</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {SCALE_FIELDS.map((field) => (
+            {SCALE_FIELD_KEYS.map((key) => (
               <ScaleInput
-                key={field.key}
-                field={field}
-                value={form[field.key]}
+                key={key}
+                fieldKey={key}
+                value={form[key]}
                 onChange={handleChange}
+                t={t}
               />
             ))}
           </CardContent>
@@ -220,13 +230,13 @@ export default function ContextForm() {
 
         <Card className="bg-transparent border-[var(--divider)]">
           <CardHeader className="pb-4">
-            <CardTitle className="text-sm text-[var(--text-primary)]">Success Profile Notes</CardTitle>
+            <CardTitle className="text-sm text-[var(--text-primary)]">{t('contextForm.sections.successProfileNotes')}</CardTitle>
           </CardHeader>
           <CardContent>
             <textarea
               value={form.success_profile_notes}
               onChange={(e) => handleChange('success_profile_notes', e.target.value)}
-              placeholder="Optional notes about what success looks like in this role..."
+              placeholder={t('contextForm.fields.successNotesPlaceholder')}
               rows={4}
               className="w-full rounded-lg border border-[var(--divider)] bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] transition-colors focus-visible:border-cyan-400/50 focus-visible:outline-none placeholder:text-[var(--text-mute2)]"
             />
@@ -235,10 +245,10 @@ export default function ContextForm() {
 
         <div className="flex items-center gap-3">
           <Button type="submit" disabled={loading || !form.context_name} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400">
-            {loading ? 'Creating...' : 'Create Context'}
+            {loading ? t('contextForm.actions.creating') : t('contextForm.actions.create')}
           </Button>
           <Button type="button" variant="outline" onClick={() => navigate('/dashboard')} className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent">
-            Cancel
+            {t('contextForm.actions.cancel')}
           </Button>
         </div>
       </form>
