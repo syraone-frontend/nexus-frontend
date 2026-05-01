@@ -1,6 +1,11 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { vi, describe, test, expect, beforeEach } from "vitest";
+import { vi, describe, test, expect, beforeAll, beforeEach } from "vitest";
+import i18n from "@/i18n";
+
+beforeAll(() => {
+  i18n.changeLanguage("en");
+});
 
 // Mock the API module before importing the component
 vi.mock("@/api/sessions", () => ({

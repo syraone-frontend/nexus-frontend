@@ -429,6 +429,62 @@
       "successCount": "Assigned to {{count}} user(s)",
       "resultOk": "✓ {{email}} → session {{sessionId}}…",
       "resultFail": "✗ {{email}}: {{error}}"
+    },
+    "detail": {
+      "title": "Session Detail",
+      "loading": "Loading…",
+      "pipelineStatusHeading": "PIPELINE STATUS",
+      "pipelineNotRun": "Pipeline has not run yet — it triggers when the candidate submits.",
+      "pipelineLoadError": "Could not load pipeline status.",
+      "bundleHeading": "ASSESSMENT BUNDLE",
+      "bundleNotAvailable": "Bundle not available yet. The candidate may not have submitted, or the pipeline did not run.",
+      "bundleLoadError": "Could not load bundle."
+    },
+    "bundle": {
+      "previewNote": "Preview view — full styled report coming in Phase D2.",
+      "personProfileHeading": "Person profile",
+      "domain6Heading": "Domain 6",
+      "roleFitHeading": "Role-Fit",
+      "scoringUnavailable": "Scoring data not available.",
+      "domainsLabel": "DOMAINS",
+      "dimensionsLabel": "DIMENSIONS",
+      "table": {
+        "domain": "Domain",
+        "score": "Score",
+        "confidence": "Confidence",
+        "dimension": "Dimension",
+        "sem": "SEM",
+        "fitPct": "Fit %",
+        "result": "Result",
+        "weight": "Weight"
+      },
+      "confidenceLine": "Confidence: {{value}}",
+      "domain6": {
+        "skipped": "Domain 6 did not run. Reason: {{reason}}."
+      },
+      "roleFit": {
+        "skippedNoBlueprint": "No role blueprint is assigned to this session.",
+        "skippedNotApproved": "The assigned blueprint has not been approved yet.",
+        "skippedGeneric": "Role-Fit did not run ({{reason}}).",
+        "blueprintFallback": "Role Blueprint",
+        "overallFit": "{{value}}% fit",
+        "strengthsLabel": "Strengths ({{count}}):",
+        "gapsLabel": "Gaps ({{count}}):",
+        "meetsTarget": "✓ meets target",
+        "belowTarget": "✗ below target",
+        "bands": {
+          "strongFit": "Strong Fit",
+          "goodFit": "Good Fit",
+          "conditionalFit": "Conditional Fit",
+          "weakFit": "Weak Fit"
+        },
+        "verdicts": {
+          "strongFit": "Recommended — candidate meets or exceeds all key role targets.",
+          "goodFit": "Suitable — candidate meets most role targets with minor gaps.",
+          "conditionalFit": "Conditional — candidate meets some targets; gaps should be addressed in interview.",
+          "weakFit": "Not recommended — significant gaps across key role dimensions."
+        }
+      }
     }
   },
   "assessmentManagement": {

@@ -437,6 +437,62 @@
       "successCount": "تم التعيين إلى {{count}} مستخدم",
       "resultOk": "✓ {{email}} ← الجلسة {{sessionId}}…",
       "resultFail": "✗ {{email}}: {{error}}"
+    },
+    "detail": {
+      "title": "تفاصيل الجلسة",
+      "loading": "جارٍ التحميل…",
+      "pipelineStatusHeading": "حالة خط المعالجة",
+      "pipelineNotRun": "لم يُشغَّل خط المعالجة بعد — يبدأ عند تقديم المرشح للجلسة.",
+      "pipelineLoadError": "تعذّر تحميل حالة خط المعالجة.",
+      "bundleHeading": "حزمة التقييم",
+      "bundleNotAvailable": "الحزمة غير متاحة بعد. قد لا يكون المرشح قد قدّم الجلسة، أو لم يُشغَّل خط المعالجة.",
+      "bundleLoadError": "تعذّر تحميل الحزمة."
+    },
+    "bundle": {
+      "previewNote": "عرض تجريبي — التقرير الكامل المنسَّق قادم في المرحلة D2.",
+      "personProfileHeading": "ملف الشخص",
+      "domain6Heading": "المجال 6",
+      "roleFitHeading": "ملاءمة الدور",
+      "scoringUnavailable": "بيانات التسجيل غير متاحة.",
+      "domainsLabel": "المجالات",
+      "dimensionsLabel": "الأبعاد",
+      "table": {
+        "domain": "المجال",
+        "score": "الدرجة",
+        "confidence": "الثقة",
+        "dimension": "البُعد",
+        "sem": "الخطأ المعياري للقياس",
+        "fitPct": "نسبة الملاءمة",
+        "result": "النتيجة",
+        "weight": "الوزن"
+      },
+      "confidenceLine": "الثقة: {{value}}",
+      "domain6": {
+        "skipped": "لم يُشغَّل المجال 6. السبب: {{reason}}."
+      },
+      "roleFit": {
+        "skippedNoBlueprint": "لا يوجد مخطط دور مُسنَد إلى هذه الجلسة.",
+        "skippedNotApproved": "لم تتم الموافقة على المخطط المُسنَد بعد.",
+        "skippedGeneric": "لم تُشغَّل ملاءمة الدور ({{reason}}).",
+        "blueprintFallback": "مخطط الدور",
+        "overallFit": "{{value}}٪ ملاءمة",
+        "strengthsLabel": "نقاط القوة ({{count}}):",
+        "gapsLabel": "الفجوات ({{count}}):",
+        "meetsTarget": "✓ تحقّق المستوى المستهدف",
+        "belowTarget": "✗ دون المستوى المستهدف",
+        "bands": {
+          "strongFit": "ملاءمة قوية",
+          "goodFit": "ملاءمة جيدة",
+          "conditionalFit": "ملاءمة مشروطة",
+          "weakFit": "ملاءمة ضعيفة"
+        },
+        "verdicts": {
+          "strongFit": "موصى به — يحقّق المرشح جميع أهداف الدور الرئيسية أو يتجاوزها.",
+          "goodFit": "مناسب — يحقّق المرشح معظم أهداف الدور مع فجوات طفيفة.",
+          "conditionalFit": "مشروط — يحقّق المرشح بعض الأهداف؛ ينبغي معالجة الفجوات في المقابلة.",
+          "weakFit": "غير موصى به — توجد فجوات كبيرة في أبعاد الدور الرئيسية."
+        }
+      }
     }
   },
   "assessmentManagement": {
