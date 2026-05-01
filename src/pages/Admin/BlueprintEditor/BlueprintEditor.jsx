@@ -19,34 +19,52 @@ import PageHeader from '@/components/common/PageHeader';
 import { GateReportPanel } from '@/pages/Admin/Blueprints/GateReportPanel';
 import { ValidityTierPill } from '@/components/ValidityTierPill';
 
+// Backend-submitted enum values stay as English literals; only the rendered
+// label is translated via t('admin:contextForm.jobFamily.*' / '.jobLevel.*').
 const JOB_FAMILIES = [
-  'Strategy', 'Operations', 'Sales', 'Product', 'Engineering',
-  'People', 'Finance', 'Risk', 'General Management', 'Other',
+  { value: 'Strategy', labelKey: 'contextForm.jobFamily.strategy' },
+  { value: 'Operations', labelKey: 'contextForm.jobFamily.operations' },
+  { value: 'Sales', labelKey: 'contextForm.jobFamily.sales' },
+  { value: 'Product', labelKey: 'contextForm.jobFamily.product' },
+  { value: 'Engineering', labelKey: 'contextForm.jobFamily.engineering' },
+  { value: 'People', labelKey: 'contextForm.jobFamily.people' },
+  { value: 'Finance', labelKey: 'contextForm.jobFamily.finance' },
+  { value: 'Risk', labelKey: 'contextForm.jobFamily.risk' },
+  { value: 'General Management', labelKey: 'contextForm.jobFamily.generalManagement' },
+  { value: 'Other', labelKey: 'contextForm.jobFamily.other' },
 ];
 
 const JOB_LEVELS = [
-  'IC', 'Professional', 'Manager', 'Senior Manager', 'Director', 'Executive',
+  { value: 'IC', labelKey: 'contextForm.jobLevel.ic' },
+  { value: 'Professional', labelKey: 'contextForm.jobLevel.professional' },
+  { value: 'Manager', labelKey: 'contextForm.jobLevel.manager' },
+  { value: 'Senior Manager', labelKey: 'contextForm.jobLevel.seniorManager' },
+  { value: 'Director', labelKey: 'contextForm.jobLevel.director' },
+  { value: 'Executive', labelKey: 'contextForm.jobLevel.executive' },
 ];
 
+// Dimension labels resolve via glossary at render time:
+// t(`glossary:dimension.name.${nameKey}`). `id` stays as the canonical
+// backend dimension code; `domain` keys map to `admin:blueprint.editor.domains.*`.
 const DIMENSIONS = [
-  { id: 'D1-CE', label: 'Conscientiousness & Execution', domain: 'D1 Personality' },
-  { id: 'D1-EO', label: 'Emotional Openness', domain: 'D1 Personality' },
-  { id: 'D1-ES', label: 'Emotional Stability', domain: 'D1 Personality' },
-  { id: 'D1-IN', label: 'Intellectual Curiosity', domain: 'D1 Personality' },
-  { id: 'D1-IO', label: 'Interpersonal Orientation', domain: 'D1 Personality' },
-  { id: 'D1-SA', label: 'Self-Assurance', domain: 'D1 Personality' },
-  { id: 'D2-AR', label: 'Abstract Reasoning', domain: 'D2 Cognitive' },
-  { id: 'D2-DC', label: 'Decision Calibration', domain: 'D2 Cognitive' },
-  { id: 'D2-LA', label: 'Learning Agility', domain: 'D2 Cognitive' },
-  { id: 'D2-NR', label: 'Numerical Reasoning', domain: 'D2 Cognitive' },
-  { id: 'D2-SST', label: 'Systems Thinking', domain: 'D2 Cognitive' },
-  { id: 'D2-VR', label: 'Verbal Reasoning', domain: 'D2 Cognitive' },
-  { id: 'D4-RC', label: 'Relational Capital', domain: 'D4 Leadership' },
-  { id: 'D4-RM', label: 'Resource Management', domain: 'D4 Leadership' },
-  { id: 'D4-SA', label: 'Strategic Alignment', domain: 'D4 Leadership' },
-  { id: 'D4-SO', label: 'Stakeholder Orientation', domain: 'D4 Leadership' },
-  { id: 'D4-SR', label: 'Self-Regulation', domain: 'D4 Leadership' },
-  { id: 'D4-TC', label: 'Team Catalysis', domain: 'D4 Leadership' },
+  { id: 'D1-CE', nameKey: 'd1Ce', domain: 'D1 Personality' },
+  { id: 'D1-EO', nameKey: 'd1Eo', domain: 'D1 Personality' },
+  { id: 'D1-ES', nameKey: 'd1Es', domain: 'D1 Personality' },
+  { id: 'D1-IN', nameKey: 'd1In', domain: 'D1 Personality' },
+  { id: 'D1-IO', nameKey: 'd1Io', domain: 'D1 Personality' },
+  { id: 'D1-SA', nameKey: 'd1Sa', domain: 'D1 Personality' },
+  { id: 'D2-AR', nameKey: 'd2Ar', domain: 'D2 Cognitive' },
+  { id: 'D2-DC', nameKey: 'd2Dc', domain: 'D2 Cognitive' },
+  { id: 'D2-LA', nameKey: 'd2La', domain: 'D2 Cognitive' },
+  { id: 'D2-NR', nameKey: 'd2Nr', domain: 'D2 Cognitive' },
+  { id: 'D2-SST', nameKey: 'd2Sst', domain: 'D2 Cognitive' },
+  { id: 'D2-VR', nameKey: 'd2Vr', domain: 'D2 Cognitive' },
+  { id: 'D4-RC', nameKey: 'd4Rc', domain: 'D4 Leadership' },
+  { id: 'D4-RM', nameKey: 'd4Rm', domain: 'D4 Leadership' },
+  { id: 'D4-SA', nameKey: 'd4Sa', domain: 'D4 Leadership' },
+  { id: 'D4-SO', nameKey: 'd4So', domain: 'D4 Leadership' },
+  { id: 'D4-SR', nameKey: 'd4Sr', domain: 'D4 Leadership' },
+  { id: 'D4-TC', nameKey: 'd4Tc', domain: 'D4 Leadership' },
 ];
 
 const ALL_DIMENSION_IDS = DIMENSIONS.map((d) => d.id);
@@ -392,7 +410,7 @@ function ReviewersPanel({ blueprintId, form, bqSubscores, bqMethodNotes }) {
 // Main component
 // ---------------------------------------------------------------------------
 export default function BlueprintEditor() {
-  const { t } = useTranslation(['admin']);
+  const { t } = useTranslation(['admin', 'glossary']);
   const navigate = useNavigate();
   const { id } = useParams();
   const isEditing = !!id;
@@ -811,7 +829,7 @@ export default function BlueprintEditor() {
                       >
                         <option value="">{t('admin:blueprint.common.selectPlaceholder')}</option>
                         {JOB_FAMILIES.map((f) => (
-                          <option key={f} value={f}>{f}</option>
+                          <option key={f.value} value={f.value}>{t(`admin:${f.labelKey}`)}</option>
                         ))}
                       </select>
                     </div>
@@ -824,7 +842,7 @@ export default function BlueprintEditor() {
                       >
                         <option value="">{t('admin:blueprint.common.selectPlaceholder')}</option>
                         {JOB_LEVELS.map((l) => (
-                          <option key={l} value={l}>{l}</option>
+                          <option key={l.value} value={l.value}>{t(`admin:${l.labelKey}`)}</option>
                         ))}
                       </select>
                     </div>
@@ -927,7 +945,7 @@ export default function BlueprintEditor() {
                                 />
                                 <span>
                                   <span className="font-mono text-xs text-[var(--text-faint)]">{dim.id}</span>{' '}
-                                  {dim.label}
+                                  {t(`glossary:dimension.name.${dim.nameKey}`)}
                                 </span>
                               </label>
                             );
@@ -994,7 +1012,9 @@ export default function BlueprintEditor() {
                         <div key={dimId} className="rounded-md border border-[var(--divider)] p-3 space-y-2">
                           <div className="flex items-center gap-2">
                             <span className="font-mono text-xs text-[var(--text-faint)]">{dimId}</span>
-                            <span className="text-sm font-medium text-[var(--text-secondary)]">{dimDef?.label}</span>
+                            <span className="text-sm font-medium text-[var(--text-secondary)]">
+                              {dimDef?.nameKey ? t(`glossary:dimension.name.${dimDef.nameKey}`) : ''}
+                            </span>
                           </div>
                           <div className="grid grid-cols-3 gap-3">
                             <div className="space-y-1">

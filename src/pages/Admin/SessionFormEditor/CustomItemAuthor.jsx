@@ -5,13 +5,24 @@ import api from '@/lib/http';
 const MODULES = ['D1', 'D2', 'D3', 'D4', 'D5'];
 const OPTION_KEYS = ['option_a', 'option_b', 'option_c', 'option_d', 'option_e'];
 
-const DEFAULT_OPTIONS = {
-  option_a: 'Strongly disagree',
-  option_b: 'Disagree',
-  option_c: 'Neutral',
-  option_d: 'Agree',
-  option_e: 'Strongly agree',
+// Default Likert labels per option key. The `option_*` keys themselves are
+// the stable identifiers used by the scoring backend (see `keyed_answer`);
+// only the display TEXT here is user-visible and gets translated. The text
+// is also editable in the form, so admins can override the default in any
+// language. Built lazily inside the component so t() resolves at render.
+const DEFAULT_OPTION_LABEL_KEYS = {
+  option_a: 'customItemAuthor.likertOptions.stronglyDisagree',
+  option_b: 'customItemAuthor.likertOptions.disagree',
+  option_c: 'customItemAuthor.likertOptions.neutral',
+  option_d: 'customItemAuthor.likertOptions.agree',
+  option_e: 'customItemAuthor.likertOptions.stronglyAgree',
 };
+
+function buildDefaultOptions(t) {
+  return Object.fromEntries(
+    Object.entries(DEFAULT_OPTION_LABEL_KEYS).map(([k, key]) => [k, t(key)]),
+  );
+}
 
 /**
  * Modal form for authoring a custom item attached to a session-form.
@@ -30,7 +41,7 @@ export default function CustomItemAuthor({
 }) {
   const { t } = useTranslation('admin');
   const [stem, setStem] = useState('');
-  const [options, setOptions] = useState(DEFAULT_OPTIONS);
+  const [options, setOptions] = useState(() => buildDefaultOptions(t));
   const [keyedAnswer, setKeyedAnswer] = useState('option_e');
   const [reverseScored, setReverseScored] = useState(false);
   const [module, setModule] = useState(defaultModule);
@@ -43,14 +54,14 @@ export default function CustomItemAuthor({
   useEffect(() => {
     if (open) {
       setStem('');
-      setOptions(DEFAULT_OPTIONS);
+      setOptions(buildDefaultOptions(t));
       setKeyedAnswer('option_e');
       setReverseScored(false);
       setModule(defaultModule);
       setDimensionId('');
       setError(null);
     }
-  }, [open, defaultModule]);
+  }, [open, defaultModule, t]);
 
   // Try to load dimensions catalog (best-effort; falls back to free text)
   useEffect(() => {

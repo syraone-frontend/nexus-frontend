@@ -737,6 +737,13 @@
     },
     "errors": {
       "authorFailed": "فشل إنشاء العنصر."
+    },
+    "likertOptions": {
+      "stronglyDisagree": "أعارض بشدة",
+      "disagree": "أعارض",
+      "neutral": "محايد",
+      "agree": "أوافق",
+      "stronglyAgree": "أوافق بشدة"
     }
   },
   "formBuilder": {
@@ -974,6 +981,26 @@
     },
     "errors": {
       "createFailed": "تعذّر إنشاء السياق"
+    },
+    "jobFamily": {
+      "strategy": "الاستراتيجية",
+      "operations": "العمليات",
+      "sales": "المبيعات",
+      "product": "المنتج",
+      "engineering": "الهندسة",
+      "people": "الموارد البشرية",
+      "finance": "المالية",
+      "risk": "المخاطر",
+      "generalManagement": "الإدارة العامة",
+      "other": "أخرى"
+    },
+    "jobLevel": {
+      "ic": "مساهم فردي",
+      "professional": "محترف",
+      "manager": "مدير",
+      "seniorManager": "مدير أول",
+      "director": "مدير تنفيذي",
+      "executive": "تنفيذي"
     }
   },
   "blueprint_gateReport": {
@@ -1132,6 +1159,15 @@
       "downloadAdminReportFailed": "فشل تنزيل تقرير المشرف",
       "generateReportsFailed": "فشل إنشاء التقارير",
       "adminReportNotAvailable": "تقرير المشرف غير متاح لهذه الجلسة بعد."
+    },
+    "domainArchitecture": {
+      "personality": "بنية الشخصية",
+      "cognitive": "البنية المعرفية",
+      "values": "القيم والحمض النووي للدوافع",
+      "leadership": "القيادة والتأثير",
+      "resilience": "بنية المرونة والضغط",
+      "social": "الذكاء الاجتماعي والعلائقي",
+      "career": "ملاءمة المسار الوظيفي والدور"
     }
   },
   "qc": {

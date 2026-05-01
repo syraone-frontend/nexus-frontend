@@ -16,15 +16,29 @@ import PageHeader from '@/components/common/PageHeader';
 import { ManualOverrideBanner } from '@/components/ManualOverrideBanner';
 
 // NOTE(i18n): Job family / level option values are submitted as enum strings
-// to the backend; only the visible label is presented as-is for now since
-// these are short, untranslated proper nouns / English admin terminology.
+// to the backend; only the visible label is translated via
+// `t('contextForm.jobFamily.*' / '.jobLevel.*')`. Keep `value` exactly as the
+// backend enum literal — translation only changes what the admin sees.
 const JOB_FAMILIES = [
-  'Strategy', 'Operations', 'Sales', 'Product', 'Engineering',
-  'People', 'Finance', 'Risk', 'General Management', 'Other',
+  { value: 'Strategy', labelKey: 'contextForm.jobFamily.strategy' },
+  { value: 'Operations', labelKey: 'contextForm.jobFamily.operations' },
+  { value: 'Sales', labelKey: 'contextForm.jobFamily.sales' },
+  { value: 'Product', labelKey: 'contextForm.jobFamily.product' },
+  { value: 'Engineering', labelKey: 'contextForm.jobFamily.engineering' },
+  { value: 'People', labelKey: 'contextForm.jobFamily.people' },
+  { value: 'Finance', labelKey: 'contextForm.jobFamily.finance' },
+  { value: 'Risk', labelKey: 'contextForm.jobFamily.risk' },
+  { value: 'General Management', labelKey: 'contextForm.jobFamily.generalManagement' },
+  { value: 'Other', labelKey: 'contextForm.jobFamily.other' },
 ];
 
 const JOB_LEVELS = [
-  'IC', 'Professional', 'Manager', 'Senior Manager', 'Director', 'Executive',
+  { value: 'IC', labelKey: 'contextForm.jobLevel.ic' },
+  { value: 'Professional', labelKey: 'contextForm.jobLevel.professional' },
+  { value: 'Manager', labelKey: 'contextForm.jobLevel.manager' },
+  { value: 'Senior Manager', labelKey: 'contextForm.jobLevel.seniorManager' },
+  { value: 'Director', labelKey: 'contextForm.jobLevel.director' },
+  { value: 'Executive', labelKey: 'contextForm.jobLevel.executive' },
 ];
 
 const SCALE_FIELD_KEYS = [
@@ -179,7 +193,7 @@ export default function ContextForm() {
                 className="flex h-8 w-full rounded-lg border border-[var(--divider)] bg-transparent px-2.5 text-sm text-[var(--text-primary)] transition-colors focus-visible:border-cyan-400/50 focus-visible:outline-none"
               >
                 {JOB_FAMILIES.map((jf) => (
-                  <option key={jf} value={jf}>{jf}</option>
+                  <option key={jf.value} value={jf.value}>{t(jf.labelKey)}</option>
                 ))}
               </select>
             </div>
@@ -192,7 +206,7 @@ export default function ContextForm() {
                 className="flex h-8 w-full rounded-lg border border-[var(--divider)] bg-transparent px-2.5 text-sm text-[var(--text-primary)] transition-colors focus-visible:border-cyan-400/50 focus-visible:outline-none"
               >
                 {JOB_LEVELS.map((jl) => (
-                  <option key={jl} value={jl}>{jl}</option>
+                  <option key={jl.value} value={jl.value}>{t(jl.labelKey)}</option>
                 ))}
               </select>
             </div>

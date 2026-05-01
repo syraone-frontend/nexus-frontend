@@ -729,6 +729,13 @@
     },
     "errors": {
       "authorFailed": "Failed to author item."
+    },
+    "likertOptions": {
+      "stronglyDisagree": "Strongly disagree",
+      "disagree": "Disagree",
+      "neutral": "Neutral",
+      "agree": "Agree",
+      "stronglyAgree": "Strongly agree"
     }
   },
   "formBuilder": {
@@ -954,6 +961,26 @@
     },
     "errors": {
       "createFailed": "Failed to create context"
+    },
+    "jobFamily": {
+      "strategy": "Strategy",
+      "operations": "Operations",
+      "sales": "Sales",
+      "product": "Product",
+      "engineering": "Engineering",
+      "people": "People",
+      "finance": "Finance",
+      "risk": "Risk",
+      "generalManagement": "General Management",
+      "other": "Other"
+    },
+    "jobLevel": {
+      "ic": "IC",
+      "professional": "Professional",
+      "manager": "Manager",
+      "seniorManager": "Senior Manager",
+      "director": "Director",
+      "executive": "Executive"
     }
   },
   "blueprint_gateReport": {
@@ -1112,6 +1139,15 @@
       "downloadAdminReportFailed": "Failed to download admin report",
       "generateReportsFailed": "Failed to generate reports",
       "adminReportNotAvailable": "Admin report is not available for this session yet."
+    },
+    "domainArchitecture": {
+      "personality": "Personality Architecture",
+      "cognitive": "Cognitive Architecture",
+      "values": "Values & Motivational DNA",
+      "leadership": "Leadership & Influence",
+      "resilience": "Resilience & Stress Architecture",
+      "social": "Social & Relational Intelligence",
+      "career": "Career & Role Alignment"
     }
   },
   "qc": {

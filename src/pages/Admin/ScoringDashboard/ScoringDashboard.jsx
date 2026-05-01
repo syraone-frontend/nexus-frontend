@@ -20,14 +20,17 @@ import {
 import PageHeader from '@/components/common/PageHeader';
 import EmptyState from '@/components/common/EmptyState';
 
-const DOMAIN_LABELS = {
-  D1: 'Personality Architecture',
-  D2: 'Cognitive Architecture',
-  D3: 'Values & Motivational DNA',
-  D4: 'Leadership & Influence',
-  D5: 'Resilience & Stress Architecture',
-  D6: 'Social & Relational Intelligence',
-  D7: 'Career & Role Alignment',
+// Maps backend domain_id → translation key under
+// `admin:scoring.domainArchitecture.*`. Resolved via t() at render so the
+// label switches with the active language.
+const DOMAIN_LABEL_KEYS = {
+  D1: 'scoring.domainArchitecture.personality',
+  D2: 'scoring.domainArchitecture.cognitive',
+  D3: 'scoring.domainArchitecture.values',
+  D4: 'scoring.domainArchitecture.leadership',
+  D5: 'scoring.domainArchitecture.resilience',
+  D6: 'scoring.domainArchitecture.social',
+  D7: 'scoring.domainArchitecture.career',
 };
 
 function ConfidenceBadge({ band }) {
@@ -396,8 +399,8 @@ export default function ScoringDashboard() {
                     <CardHeader className="pb-2">
                       <CardTitle className="text-base text-[var(--text-primary)]">
                         {domain.domain_id}
-                        {DOMAIN_LABELS[domain.domain_id] && (
-                          <span className="text-[var(--text-faint)] font-normal"> — {DOMAIN_LABELS[domain.domain_id]}</span>
+                        {DOMAIN_LABEL_KEYS[domain.domain_id] && (
+                          <span className="text-[var(--text-faint)] font-normal"> — {t(DOMAIN_LABEL_KEYS[domain.domain_id])}</span>
                         )}
                       </CardTitle>
                     </CardHeader>
