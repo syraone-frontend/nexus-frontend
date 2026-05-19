@@ -7,8 +7,11 @@ RUN npm ci
 
 COPY . .
 
-# Vite bakes these into the bundle at build time
-ARG VITE_API_URL=http://localhost:8000/api/v1
+# Vite bakes these into the bundle at build time.
+# Default is the same-origin path used by the prod nginx reverse-proxy;
+# CI passes the same value explicitly. Local Vite dev reads .env / .env.local
+# and does not flow through this Dockerfile.
+ARG VITE_API_URL=/api/v1
 ARG VITE_SUPABASE_URL
 ARG VITE_SUPABASE_ANON_KEY
 ENV VITE_API_URL=$VITE_API_URL \
