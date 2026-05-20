@@ -247,12 +247,34 @@
       "totalSessionsLoading": "جارٍ التحميل…",
       "inProgress": "قيد التنفيذ",
       "inProgressSub": "المرشّح يجري التقييم حاليًا",
-      "awaitingScoring": "بانتظار التصحيح",
-      "awaitingScoringSub": "أُرسلت ولم تُصحَّح بعد",
       "reports": "التقارير",
-      "reportsReady": "جاهزة للعرض"
+      "reportsReady": "جاهزة للعرض",
+      "completionRate": "معدّل الإكمال",
+      "completionRateSub": "من الجلسات المكتملة",
+      "totalUsers": "إجمالي المستخدمين",
+      "totalUsersSub": "جميع الحسابات",
+      "admins": "المسؤولون",
+      "adminsSub": "حسابات المشغّلين",
+      "candidates": "المرشّحون",
+      "candidatesSub": "مُجرو التقييم"
+    },
+    "sections": {
+      "overview": "نظرة عامة",
+      "people": "المستخدمون",
+      "quickActions": "إجراءات سريعة"
+    },
+    "charts": {
+      "heading": "تحليل البيانات",
+      "usersByRole": "المستخدمون حسب الدور",
+      "sessionsByStatus": "الجلسات حسب الحالة",
+      "completionGauge": "الإكمال",
+      "sessionsByUseCase": "الجلسات حسب حالة الاستخدام",
+      "noData": "لا توجد بيانات بعد",
+      "total": "الإجمالي"
     },
     "links": {
+      "createAssessment": "إنشاء تقييم ←",
+      "createAssessmentDesc": "أنشئ تقييمًا جديدًا عبر وكيل الإدخال الذكي.",
       "allSessions": "جميع الجلسات ←",
       "allSessionsDesc": "تصفية حسب الحالة وحالة الاستخدام والمرشّح.",
       "reports": "التقارير ←",

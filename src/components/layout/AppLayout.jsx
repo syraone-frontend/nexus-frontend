@@ -76,8 +76,18 @@ const ROLE_NAV = {
   ],
   assessor: [
     { labelKey: 'dashboard', path: '/dashboard' },
+    { labelKey: 'createAssessment', path: '/admin/agent-intake' },
     { labelKey: 'sessions', path: '/admin/sessions' },
     { labelKey: 'reports', path: '/reports' },
+    {
+      type: 'group', labelKey: 'insights', code: '05',
+      children: [
+        { labelKey: 'compareCandidates', path: '/compare' },
+        { labelKey: 'interviewGuide', path: '/interview-guide' },
+        { labelKey: 'developmentPlan', path: '/dev-plan' },
+        { labelKey: 'cohortAnalytics', path: '/cohort' },
+      ],
+    },
     { labelKey: 'profile', path: '/profile' },
   ],
   manager: [
@@ -488,6 +498,8 @@ export default function AppLayout() {
   const { t } = useTranslation(['admin', 'glossary']);
   const role = user?.role || 'candidate';
   const isAdmin = role === 'admin';
+  // Assessor (the sold-operator) gets the Zedny dark-glass / neon theme.
+  const isZedny = role === 'assessor';
   const isReportRoute = location.pathname.startsWith('/reports/');
 
   const [openGroups, setOpenGroups] = useState(() => {
@@ -533,7 +545,7 @@ export default function AppLayout() {
   const roleLabel = t(`glossary:role.name.${role}`, { defaultValue: role });
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', background: 'var(--nr-bg)', position: 'relative' }}>
+    <div className={isZedny ? 'zedny-theme' : undefined} style={{ minHeight: '100vh', display: 'flex', background: 'var(--nr-bg)', position: 'relative' }}>
       {/* ── Responsive behavior (scoped) ── */}
       <style>{`
         @media (max-width: 960px) {
@@ -704,9 +716,19 @@ export default function AppLayout() {
                 )}
               </>
             ) : (
-              (ROLE_NAV[role] || ROLE_NAV.candidate).map((item) => (
-                <NavLink key={item.path} item={item} pathname={location.pathname} />
-              ))
+              (ROLE_NAV[role] || ROLE_NAV.candidate).map((item) =>
+                item.type === 'group' ? (
+                  <NavGroup
+                    key={item.code}
+                    item={item}
+                    pathname={location.pathname}
+                    openGroups={openGroups}
+                    toggle={toggleGroup}
+                  />
+                ) : (
+                  <NavLink key={item.path} item={item} pathname={location.pathname} />
+                )
+              )
             )}
           </nav>
 

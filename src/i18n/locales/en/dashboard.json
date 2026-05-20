@@ -247,12 +247,34 @@
       "totalSessionsLoading": "loading…",
       "inProgress": "In progress",
       "inProgressSub": "candidate is actively taking",
-      "awaitingScoring": "Awaiting scoring",
-      "awaitingScoringSub": "submitted, not yet scored",
       "reports": "Reports",
-      "reportsReady": "ready to view"
+      "reportsReady": "ready to view",
+      "completionRate": "Completion rate",
+      "completionRateSub": "of sessions completed",
+      "totalUsers": "Total users",
+      "totalUsersSub": "all accounts",
+      "admins": "Admins",
+      "adminsSub": "operator accounts",
+      "candidates": "Candidates",
+      "candidatesSub": "assessment takers"
+    },
+    "sections": {
+      "overview": "Overview",
+      "people": "People",
+      "quickActions": "Quick actions"
+    },
+    "charts": {
+      "heading": "Data analysis",
+      "usersByRole": "Users by role",
+      "sessionsByStatus": "Sessions by status",
+      "completionGauge": "Completion",
+      "sessionsByUseCase": "Sessions by use case",
+      "noData": "No data yet",
+      "total": "total"
     },
     "links": {
+      "createAssessment": "Create assessment →",
+      "createAssessmentDesc": "Build a new assessment with the AI intake agent.",
       "allSessions": "All sessions →",
       "allSessionsDesc": "Filter by status, use-case, candidate.",
       "reports": "Reports →",
