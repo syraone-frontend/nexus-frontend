@@ -51,6 +51,9 @@ i18n
     fallbackLng: "en",
     supportedLngs: ["en", "ar"],
     nonExplicitSupportedLngs: true,
+    // Strip region from detected locales (en-US -> en) so i18n.language and the
+    // cached localStorage.lang stay bare codes the backend accepts.
+    load: "languageOnly",
     ns: ["common", "auth", "dashboard", "assessment", "reports", "admin", "glossary", "errors"],
     defaultNS: "common",
     interpolation: { escapeValue: false },
