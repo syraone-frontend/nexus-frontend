@@ -712,16 +712,40 @@ export default function Login() {
         }
 
         @media (max-width: 900px) {
+          /* The desktop layout pins the page to the viewport and clips overflow.
+             On a phone the stacked hero + form is taller than the screen, so the
+             root becomes a flex-column scroll container; children keep their
+             natural height (flex:0 0 auto) so nothing collapses or overlaps. */
+          .login-root {
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+          }
+          .login-topbar, .login-split, .login-footer { flex: 0 0 auto; }
           .login-split {
             grid-template-columns: 1fr;
-            gap: 40px;
-            padding: 32px 24px;
+            gap: 28px;
+            padding: 28px 20px 40px;
+            align-items: start;
+            min-height: auto;
           }
           .login-left { padding-right: 0; text-align: center; }
-          .login-kicker, .login-credits, .login-marquee { display: none; }
-          .login-headline { font-size: clamp(40px, 10vw, 60px); }
+          .login-kicker, .login-credits, .login-marquee, .login-sub { display: none; }
+          .login-headline { font-size: clamp(34px, 9vw, 52px); }
+          .login-topbar { padding: 14px 20px; }
           .login-topbar-meta { display: none; }
           .login-footer { flex-direction: column; gap: 6px; text-align: center; }
+        }
+
+        @media (max-width: 560px) {
+          .login-card { padding: 32px 22px 28px; }
+          .login-card-title { font-size: 30px; }
+          .login-card-desc { font-size: 13px; }
+          .login-input { height: 52px; padding: 0 16px; }
+          .login-submit { height: 54px; }
+          .login-card-foot { gap: 8px; }
         }
       `}</style>
     </div>
