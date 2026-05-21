@@ -16,6 +16,27 @@ import api from '@/lib/http';
  * @throws {Error} with `code === 'NO_FULL_REPORT'` (and `.available` audiences)
  *   when none of the preferred audiences have been generated yet.
  */
+/**
+ * Collapse a flat report list (the `/reports` endpoint returns one row per
+ * session+audience) to one entry per session, keeping the first occurrence.
+ * The list is ordered newest-first, so the newest report per session wins.
+ * Used by the cross-session pickers (Compare, Cohort, Interview Guide, Dev Plan)
+ * so a candidate with both an admin and a candidate report isn't listed twice.
+ *
+ * @param {Array<{session_id: string}>} reports
+ * @returns {Array} one row per session_id
+ */
+export function dedupeReportsBySession(reports) {
+  const seen = new Set();
+  const out = [];
+  for (const r of Array.isArray(reports) ? reports : []) {
+    if (!r || seen.has(r.session_id)) continue;
+    seen.add(r.session_id);
+    out.push(r);
+  }
+  return out;
+}
+
 export async function getBestSessionReport(sessionId, prefer = ['admin', 'assessor']) {
   const { data } = await api.get(`/reports/session/${sessionId}`);
   const list = Array.isArray(data) ? data : [];

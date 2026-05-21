@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
-import { getBestSessionReport } from '@/api/sessionReport';
+import { getBestSessionReport, dedupeReportsBySession } from '@/api/sessionReport';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -35,7 +35,7 @@ export default function CohortAnalytics() {
 
   useEffect(() => {
     api.get('/reports').then(async (r) => {
-      const list = Array.isArray(r.data) ? r.data : (r.data?.reports || []);
+      const list = dedupeReportsBySession(Array.isArray(r.data) ? r.data : (r.data?.reports || []));
       setReports(list);
       const d = {};
       let done = 0;
@@ -92,6 +92,12 @@ export default function CohortAnalytics() {
 
   // Composite distribution
   const composites = useMemo(() => {
+    // Fall back to the candidate name from the report list when the report's
+    // own layer_a.subject_name is empty.
+    const nameBySession = {};
+    for (const r of reports || []) {
+      if (r.subject_name && !nameBySession[r.session_id]) nameBySession[r.session_id] = r.subject_name;
+    }
     const out = [];
     for (const sid of filteredIds) {
       const dims = (details[sid]?.layer_b?.dimensions || []).filter(d => d.output_state !== 'HIDDEN' && d.standardized_score != null);
@@ -99,11 +105,11 @@ export default function CohortAnalytics() {
       out.push({
         sid,
         composite: dims.reduce((a, d) => a + d.standardized_score, 0) / dims.length,
-        name: details[sid]?.layer_a?.subject_name || sid.slice(0, 8),
+        name: details[sid]?.layer_a?.subject_name || nameBySession[sid] || sid.slice(0, 8),
       });
     }
     return out.sort((a, b) => b.composite - a.composite);
-  }, [filteredIds, details]);
+  }, [filteredIds, details, reports]);
 
   const cohortMean = composites.length ? Math.round(composites.reduce((a, c) => a + c.composite, 0) / composites.length) : null;
 

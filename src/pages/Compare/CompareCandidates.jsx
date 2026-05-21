@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
-import { getBestSessionReport } from '@/api/sessionReport';
+import { getBestSessionReport, dedupeReportsBySession } from '@/api/sessionReport';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -35,7 +35,7 @@ export default function CompareCandidates() {
 
   useEffect(() => {
     api.get('/reports').then(r => {
-      setAllReports(Array.isArray(r.data) ? r.data : (r.data?.reports || []));
+      setAllReports(dedupeReportsBySession(Array.isArray(r.data) ? r.data : (r.data?.reports || [])));
     }).catch((e) => setError(e.response?.data?.detail || t('compare.errors.loadReports')));
   }, [t]);
 
