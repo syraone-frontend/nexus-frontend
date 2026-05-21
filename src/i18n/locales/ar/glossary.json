@@ -174,7 +174,11 @@
     "hiringSupportValidatedBlueprint": "التوظيف",
     "selectionSupport": "الاختيار",
     "coaching": "التدريب",
-    "selfReflection": "التأمل الذاتي"
+    "selfReflection": "التأمل الذاتي",
+    "successionPlanning": "تخطيط التعاقب الوظيفي",
+    "teamDevelopment": "تطوير الفريق",
+    "promotionReadiness": "الجاهزية للترقية",
+    "onboarding": "الإعداد الوظيفي"
   },
   "confidence": {
     "high": "عالٍ",
