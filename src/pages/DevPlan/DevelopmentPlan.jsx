@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
+import { getBestSessionReport } from '@/api/sessionReport';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -79,7 +80,7 @@ export default function DevelopmentPlan() {
       return;
     }
     // Load the session's report + any existing plan for the current user.
-    api.get(`/reports/${sessionId}/admin`).then(r => setReport(r.data)).catch(e => setError(e.response?.data?.detail || t('devPlan.errors.loadReport')));
+    getBestSessionReport(sessionId).then(setReport).catch(e => setError(e.code === 'NO_FULL_REPORT' ? t('devPlan.errors.noFullReport') : (e.response?.data?.detail || t('devPlan.errors.loadReport'))));
     api.get(`/dev-plans/mine/${sessionId}`).then(r => {
       if (r.data) {
         setPlan(r.data.entries || {});

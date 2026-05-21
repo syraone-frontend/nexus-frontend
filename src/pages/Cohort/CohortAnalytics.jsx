@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
+import { getBestSessionReport } from '@/api/sessionReport';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -40,9 +41,8 @@ export default function CohortAnalytics() {
       let done = 0;
       for (const item of list.slice(0, 50)) {
         try {
-          const rep = await api.get(`/reports/${item.session_id}/admin`);
-          d[item.session_id] = rep.data;
-        } catch { /* skip */ }
+          d[item.session_id] = await getBestSessionReport(item.session_id);
+        } catch { /* no full report for this session — skip */ }
         done++;
         setProgress(Math.round((done / Math.min(50, list.length)) * 100));
       }

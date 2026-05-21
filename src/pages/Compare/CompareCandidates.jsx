@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
+import { getBestSessionReport } from '@/api/sessionReport';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -48,10 +49,12 @@ export default function CompareCandidates() {
     if (!reportData[sessionId]) {
       setLoadingIds((s) => new Set([...s, sessionId]));
       try {
-        const r = await api.get(`/reports/${sessionId}/admin`);
-        setReportData((prev) => ({ ...prev, [sessionId]: r.data }));
-      } catch {
-        setError(t('compare.errors.loadReportPrefix', { id: sessionId.slice(0, 8) }));
+        const data = await getBestSessionReport(sessionId);
+        setReportData((prev) => ({ ...prev, [sessionId]: data }));
+      } catch (e) {
+        setError(e.code === 'NO_FULL_REPORT'
+          ? t('compare.errors.noFullReport', { id: sessionId.slice(0, 8) })
+          : t('compare.errors.loadReportPrefix', { id: sessionId.slice(0, 8) }));
       } finally {
         setLoadingIds((s) => { const n = new Set(s); n.delete(sessionId); return n; });
       }

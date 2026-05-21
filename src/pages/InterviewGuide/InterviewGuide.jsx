@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
+import { getBestSessionReport } from '@/api/sessionReport';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -83,7 +84,7 @@ export default function InterviewGuide() {
       api.get('/reports').then(r => setReports(Array.isArray(r.data) ? r.data : (r.data?.reports || []))).catch(() => {});
       return;
     }
-    api.get(`/reports/${sessionId}/admin`).then(r => setReport(r.data)).catch(e => setError(e.response?.data?.detail || t('interviewGuide.errors.loadReport')));
+    getBestSessionReport(sessionId).then(setReport).catch(e => setError(e.code === 'NO_FULL_REPORT' ? t('interviewGuide.errors.noFullReport') : (e.response?.data?.detail || t('interviewGuide.errors.loadReport'))));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionId]);
 

@@ -553,7 +553,8 @@
     },
     "questionFallback": "يلزم سؤال مخصص.",
     "errors": {
-      "loadReport": "تعذّر تحميل التقرير."
+      "loadReport": "تعذّر تحميل التقرير.",
+      "noFullReport": "لم يتم إنشاء تقرير كامل (مسؤول أو مُقيّم) لهذا المرشح بعد."
     }
   },
   "devPlan": {
@@ -566,7 +567,8 @@
     "loadingReport": "جارٍ تحميل التقرير…",
     "noReports": "لا توجد تقارير بعد.",
     "errors": {
-      "loadReport": "تعذّر تحميل التقرير."
+      "loadReport": "تعذّر تحميل التقرير.",
+      "noFullReport": "لم يتم إنشاء تقرير كامل (مسؤول أو مُقيّم) لهذا المرشح بعد."
     },
     "actions": {
       "exportTxt": "↓ تصدير كملف .txt",
@@ -600,7 +602,8 @@
     "subtitle": "مقارنة جنبًا إلى جنب لدرجات الأبعاد بين المرشحين.",
     "errors": {
       "loadReports": "تعذّر تحميل التقارير.",
-      "loadReportPrefix": "تعذّر تحميل التقرير لـ {{id}}."
+      "loadReportPrefix": "تعذّر تحميل التقرير لـ {{id}}.",
+      "noFullReport": "لم يتم إنشاء تقرير كامل بعد لـ {{id}}."
     },
     "search": {
       "placeholderLoaded": "ابحث ضمن {{count}} تقريرًا…",

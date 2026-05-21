@@ -553,7 +553,8 @@
     },
     "questionFallback": "Custom probe needed.",
     "errors": {
-      "loadReport": "Could not load report."
+      "loadReport": "Could not load report.",
+      "noFullReport": "No full report (admin or assessor) has been generated for this candidate yet."
     }
   },
   "devPlan": {
@@ -566,7 +567,8 @@
     "loadingReport": "Loading report…",
     "noReports": "No reports yet.",
     "errors": {
-      "loadReport": "Could not load report."
+      "loadReport": "Could not load report.",
+      "noFullReport": "No full report (admin or assessor) has been generated for this candidate yet."
     },
     "actions": {
       "exportTxt": "↓ Export as .txt",
@@ -600,7 +602,8 @@
     "subtitle": "Side-by-side comparison of dimension scores across candidates.",
     "errors": {
       "loadReports": "Could not load reports.",
-      "loadReportPrefix": "Could not load report for {{id}}."
+      "loadReportPrefix": "Could not load report for {{id}}.",
+      "noFullReport": "No full report generated yet for {{id}}."
     },
     "search": {
       "placeholderLoaded": "Search across {{count}} reports…",

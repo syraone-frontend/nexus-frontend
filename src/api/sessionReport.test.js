@@ -1,0 +1,35 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+
+vi.mock('@/lib/http', () => ({ default: { get: vi.fn() } }));
+
+import api from '@/lib/http';
+import { getBestSessionReport } from './sessionReport.js';
+
+beforeEach(() => vi.clearAllMocks());
+
+describe('getBestSessionReport', () => {
+  it('prefers the admin audience and fetches it via the correct route', async () => {
+    api.get
+      .mockResolvedValueOnce({ data: [{ audience_type: 'candidate' }, { audience_type: 'admin' }] })
+      .mockResolvedValueOnce({ data: { id: 'r1', audience_type: 'admin' } });
+    const rep = await getBestSessionReport('s1');
+    expect(api.get).toHaveBeenNthCalledWith(1, '/reports/session/s1');
+    expect(api.get).toHaveBeenNthCalledWith(2, '/reports/session/s1/audience/admin');
+    expect(rep.audience_type).toBe('admin');
+  });
+
+  it('falls back to assessor when no admin report exists', async () => {
+    api.get
+      .mockResolvedValueOnce({ data: [{ audience_type: 'candidate' }, { audience_type: 'assessor' }] })
+      .mockResolvedValueOnce({ data: { audience_type: 'assessor' } });
+    const rep = await getBestSessionReport('s1');
+    expect(api.get).toHaveBeenNthCalledWith(2, '/reports/session/s1/audience/assessor');
+    expect(rep.audience_type).toBe('assessor');
+  });
+
+  it('throws NO_FULL_REPORT (and skips the second fetch) when only a candidate report exists', async () => {
+    api.get.mockResolvedValueOnce({ data: [{ audience_type: 'candidate' }] });
+    await expect(getBestSessionReport('s1')).rejects.toMatchObject({ code: 'NO_FULL_REPORT' });
+    expect(api.get).toHaveBeenCalledTimes(1);
+  });
+});
