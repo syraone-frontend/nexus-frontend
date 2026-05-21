@@ -80,7 +80,7 @@ export function ChatPane({ session, pending, onSubmit }) {
         aria-label={t('agentIntake.transcriptAriaLabel')}
         aria-atomic="false"
       >
-        {turns.map((turn) => {
+        {turns.filter((turn) => turn.content && turn.content.trim()).map((turn) => {
           const isAgent = turn.role === 'assistant';
           return (
             <div

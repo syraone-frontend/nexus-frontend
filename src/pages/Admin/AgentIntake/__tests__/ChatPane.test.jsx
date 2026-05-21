@@ -29,6 +29,24 @@ test('renders transcript and submits composer', () => {
   expect(onSubmit).toHaveBeenCalledWith('Data Engineer');
 });
 
+test('skips empty/blank agent turns (no empty bubbles, no crash)', () => {
+  const session = {
+    turns: [
+      { turn_index: 0, role: 'assistant', content: 'First question', stage: 'role_identity' },
+      { turn_index: 1, role: 'user', content: 'My answer', stage: 'role_identity' },
+      { turn_index: 2, role: 'assistant', content: '', stage: 'role_identity' },       // empty
+      { turn_index: 3, role: 'assistant', content: '   ', stage: 'role_identity' },     // blank
+      { turn_index: 4, role: 'assistant', content: 'Next question', stage: 'role_identity' },
+    ],
+    current_stage: 'role_identity',
+  };
+  render(<ChatPane session={session} pending={false} onSubmit={vi.fn()} />);
+  expect(screen.getByText('First question')).toBeInTheDocument();
+  expect(screen.getByText('Next question')).toBeInTheDocument();
+  // exactly two agent bubbles + one admin bubble = 3 turns rendered (empties dropped)
+  expect(document.querySelectorAll('.ai-turn').length).toBe(3);
+});
+
 test('disables send button when pending', () => {
   const onSubmit = vi.fn();
   const session = { turns: [], current_stage: 'role_identity' };
