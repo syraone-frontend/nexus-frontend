@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
@@ -195,45 +196,58 @@ function Field({ id, label, value, onChange, type = 'text' }) {
 }
 
 // Themed dropdown — replaces the native <select> whose popup ignored the dark
-// theme (rendered as a glaring white list). No portal, so it's trivially
-// testable and fully matches the cinematic surface.
+// theme (rendered as a glaring white list). The menu is rendered in a portal so
+// it escapes the parent .glass-card's `overflow: hidden` clipping, positioned
+// under the trigger with fixed coordinates.
 function Dropdown({ value, onChange, options, placeholder, ariaLabel }) {
   const [open, setOpen] = useState(false);
-  const ref = useRef(null);
+  const [rect, setRect] = useState(null);
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
 
   useEffect(() => {
+    if (!open) return;
     function onDoc(e) {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+      if (
+        triggerRef.current && !triggerRef.current.contains(e.target) &&
+        menuRef.current && !menuRef.current.contains(e.target)
+      ) {
+        setOpen(false);
+      }
+    }
+    function reposition() {
+      if (triggerRef.current) setRect(triggerRef.current.getBoundingClientRect());
     }
     document.addEventListener('mousedown', onDoc);
-    return () => document.removeEventListener('mousedown', onDoc);
-  }, []);
+    window.addEventListener('resize', reposition);
+    window.addEventListener('scroll', reposition, true);
+    return () => {
+      document.removeEventListener('mousedown', onDoc);
+      window.removeEventListener('resize', reposition);
+      window.removeEventListener('scroll', reposition, true);
+    };
+  }, [open]);
+
+  function toggle() {
+    if (!open && triggerRef.current) setRect(triggerRef.current.getBoundingClientRect());
+    setOpen((o) => !o);
+  }
 
   const selected = options.find((o) => o.value === value);
 
-  return (
-    <div className="relative" ref={ref}>
-      <button
-        type="button"
-        aria-label={ariaLabel}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center justify-between gap-2 bg-transparent border border-[var(--divider)] rounded-lg px-3 py-2.5 text-sm text-left text-[var(--text-primary)] hover:border-cyan-400/40 focus:outline-none focus:border-cyan-400/60 transition-colors"
-      >
-        <span className={`truncate ${selected ? '' : 'text-[var(--text-faint)]'}`}>
-          {selected ? selected.label : placeholder}
-        </span>
-        <svg aria-hidden viewBox="0 0 16 16" fill="currentColor" className="shrink-0"
-          style={{ width: 13, height: 13, color: 'var(--text-faint)', transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.18s' }}>
-          <path d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" />
-        </svg>
-      </button>
-      {open && (
+  const menu = open && rect
+    ? createPortal(
         <ul
+          ref={menuRef}
           role="listbox"
-          className="absolute z-50 mt-1.5 w-full max-h-64 overflow-auto rounded-lg border border-[var(--divider)] py-1 shadow-2xl"
-          style={{ background: 'rgba(8, 12, 20, 0.98)', backdropFilter: 'blur(12px)' }}
+          className="fixed z-[100] max-h-64 overflow-auto rounded-lg border border-[var(--divider)] py-1 shadow-2xl"
+          style={{
+            top: rect.bottom + 6,
+            left: rect.left,
+            width: rect.width,
+            background: 'rgba(8, 12, 20, 0.98)',
+            backdropFilter: 'blur(12px)',
+          }}
         >
           {options.length === 0 && (
             <li className="px-3 py-2 text-xs text-[var(--text-faint)]">—</li>
@@ -258,8 +272,30 @@ function Dropdown({ value, onChange, options, placeholder, ariaLabel }) {
               </li>
             );
           })}
-        </ul>
-      )}
+        </ul>,
+        document.body,
+      )
+    : null;
+
+  return (
+    <div className="relative" ref={triggerRef}>
+      <button
+        type="button"
+        aria-label={ariaLabel}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={toggle}
+        className="w-full flex items-center justify-between gap-2 bg-transparent border border-[var(--divider)] rounded-lg px-3 py-2.5 text-sm text-left text-[var(--text-primary)] hover:border-cyan-400/40 focus:outline-none focus:border-cyan-400/60 transition-colors"
+      >
+        <span className={`truncate ${selected ? '' : 'text-[var(--text-faint)]'}`}>
+          {selected ? selected.label : placeholder}
+        </span>
+        <svg aria-hidden viewBox="0 0 16 16" fill="currentColor" className="shrink-0"
+          style={{ width: 13, height: 13, color: 'var(--text-faint)', transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.18s' }}>
+          <path d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" />
+        </svg>
+      </button>
+      {menu}
     </div>
   );
 }
