@@ -39,7 +39,8 @@ describe('CreateCandidate', () => {
     fireEvent.change(screen.getByLabelText('form.email'), { target: { value: 'jane@x.com' } });
     fireEvent.change(screen.getByLabelText('form.fullName'), { target: { value: 'Jane' } });
     fireEvent.change(screen.getByLabelText('form.password'), { target: { value: 'pw123456' } });
-    fireEvent.change(screen.getByLabelText('form.assessment'), { target: { value: 'f1' } });
+    fireEvent.click(screen.getByLabelText('form.assessment'));
+    fireEvent.click(await screen.findByText('Form One · v1'));
     fireEvent.click(screen.getByText('form.submit'));
 
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/auth/register', expect.objectContaining({ role: 'candidate', email: 'jane@x.com' })));
@@ -58,7 +59,8 @@ describe('CreateCandidate', () => {
     fireEvent.change(screen.getByLabelText('form.email'), { target: { value: 'jane@x.com' } });
     fireEvent.change(screen.getByLabelText('form.fullName'), { target: { value: 'Jane' } });
     fireEvent.change(screen.getByLabelText('form.password'), { target: { value: 'pw123456' } });
-    fireEvent.change(screen.getByLabelText('form.assessment'), { target: { value: 'f1' } });
+    fireEvent.click(screen.getByLabelText('form.assessment'));
+    fireEvent.click(await screen.findByText('Form One · v1'));
     fireEvent.click(screen.getByText('form.submit'));
     await screen.findByText(/result.partial/);
   });

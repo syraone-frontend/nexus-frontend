@@ -1,11 +1,24 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
 
+// All assessment use cases the backend `UseCase` enum supports, mapped to their
+// glossary i18n labels (camelCase keys under `glossary:useCase.*`).
+const USE_CASES = [
+  { value: 'developmental', key: 'developmental' },
+  { value: 'hiring_support_validated_blueprint', key: 'hiringSupportValidatedBlueprint' },
+  { value: 'coaching', key: 'coaching' },
+  { value: 'succession_planning', key: 'successionPlanning' },
+  { value: 'team_development', key: 'teamDevelopment' },
+  { value: 'self_reflection', key: 'selfReflection' },
+  { value: 'onboarding', key: 'onboarding' },
+  { value: 'promotion_readiness', key: 'promotionReadiness' },
+];
+
 export default function CreateCandidate() {
-  const { t } = useTranslation(['candidates', 'common']);
+  const { t } = useTranslation(['candidates', 'common', 'glossary']);
   const [form, setForm] = useState({ email: '', full_name: '', password: '' });
   const [forms, setForms] = useState([]);
   const [formId, setFormId] = useState('');
@@ -81,6 +94,9 @@ export default function CreateCandidate() {
     }
   }
 
+  const assessmentOptions = forms.map((f) => ({ value: f.id, label: `${f.name} · v${f.version}` }));
+  const useCaseOptions = USE_CASES.map((u) => ({ value: u.value, label: t(`glossary:useCase.${u.key}`) }));
+
   return (
     <div className="space-y-8 max-w-4xl">
       <PageHeader title={t('heading')} subtitle={t('subtitle')} glowColor="cyan" />
@@ -110,33 +126,35 @@ export default function CreateCandidate() {
       )}
 
       <form onSubmit={handleSubmit} className="glass-card p-6 space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
           <Field id="email" label={t('form.email')} type="email" value={form.email} onChange={(v) => set('email', v)} />
           <Field id="fullName" label={t('form.fullName')} value={form.full_name} onChange={(v) => set('full_name', v)} />
           <Field id="password" label={t('form.password')} type="password" value={form.password} onChange={(v) => set('password', v)} />
-          <div>
-            <label htmlFor="assessment" className="block text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">{t('form.assessment')}</label>
-            <select id="assessment" aria-label={t('form.assessment')} value={formId} onChange={(e) => setFormId(e.target.value)}
-              className="w-full bg-transparent border border-[var(--divider)] rounded px-3 py-2 text-sm text-[var(--text-primary)]">
-              <option value="">{t('form.selectAssessment')}</option>
-              {forms.map((f) => <option key={f.id} value={f.id}>{f.name} · v{f.version}</option>)}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="useCase" className="block text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">{t('form.useCase')}</label>
-            <select id="useCase" aria-label={t('form.useCase')} value={useCase} onChange={(e) => setUseCase(e.target.value)}
-              className="w-full bg-transparent border border-[var(--divider)] rounded px-3 py-2 text-sm text-[var(--text-primary)]">
-              <option value="developmental">{t('form.useCaseDevelopmental')}</option>
-              <option value="hiring_support_validated_blueprint">{t('form.useCaseHiring')}</option>
-            </select>
-          </div>
-          <label className="flex items-center gap-2 text-sm text-[var(--text-secondary)] self-end">
-            <input type="checkbox" checked={allDomains} onChange={(e) => setAllDomains(e.target.checked)} />
+          <FieldShell label={t('form.assessment')}>
+            <Dropdown
+              ariaLabel={t('form.assessment')}
+              value={formId}
+              onChange={setFormId}
+              placeholder={t('form.selectAssessment')}
+              options={assessmentOptions}
+            />
+          </FieldShell>
+          <FieldShell label={t('form.useCase')}>
+            <Dropdown
+              ariaLabel={t('form.useCase')}
+              value={useCase}
+              onChange={setUseCase}
+              options={useCaseOptions}
+            />
+          </FieldShell>
+          <label className="flex items-center gap-2 text-sm text-[var(--text-secondary)] self-end pb-2 cursor-pointer">
+            <input type="checkbox" checked={allDomains} onChange={(e) => setAllDomains(e.target.checked)}
+              className="accent-cyan-400" />
             {t('form.allDomains')}
           </label>
         </div>
         <button type="submit" disabled={submitting}
-          className="px-4 py-2 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-sm hover:bg-cyan-500/30 disabled:opacity-50">
+          className="px-4 py-2 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-sm hover:bg-cyan-500/30 disabled:opacity-50 transition-colors">
           {submitting ? t('form.submitting') : t('form.submit')}
         </button>
       </form>
@@ -158,12 +176,90 @@ export default function CreateCandidate() {
   );
 }
 
-function Field({ id, label, value, onChange, type = 'text' }) {
+function FieldShell({ label, children }) {
   return (
     <div>
-      <label htmlFor={id} className="block text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">{label}</label>
+      <label className="block text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">{label}</label>
+      {children}
+    </div>
+  );
+}
+
+function Field({ id, label, value, onChange, type = 'text' }) {
+  return (
+    <FieldShell label={label}>
       <input id={id} aria-label={label} type={type} value={value} onChange={(e) => onChange(e.target.value)}
-        className="w-full bg-transparent border border-[var(--divider)] rounded px-3 py-2 text-sm text-[var(--text-primary)]" />
+        className="w-full bg-transparent border border-[var(--divider)] rounded-lg px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none focus:border-cyan-400/60 transition-colors" />
+    </FieldShell>
+  );
+}
+
+// Themed dropdown — replaces the native <select> whose popup ignored the dark
+// theme (rendered as a glaring white list). No portal, so it's trivially
+// testable and fully matches the cinematic surface.
+function Dropdown({ value, onChange, options, placeholder, ariaLabel }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    function onDoc(e) {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    }
+    document.addEventListener('mousedown', onDoc);
+    return () => document.removeEventListener('mousedown', onDoc);
+  }, []);
+
+  const selected = options.find((o) => o.value === value);
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        aria-label={ariaLabel}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className="w-full flex items-center justify-between gap-2 bg-transparent border border-[var(--divider)] rounded-lg px-3 py-2.5 text-sm text-left text-[var(--text-primary)] hover:border-cyan-400/40 focus:outline-none focus:border-cyan-400/60 transition-colors"
+      >
+        <span className={`truncate ${selected ? '' : 'text-[var(--text-faint)]'}`}>
+          {selected ? selected.label : placeholder}
+        </span>
+        <svg aria-hidden viewBox="0 0 16 16" fill="currentColor" className="shrink-0"
+          style={{ width: 13, height: 13, color: 'var(--text-faint)', transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.18s' }}>
+          <path d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" />
+        </svg>
+      </button>
+      {open && (
+        <ul
+          role="listbox"
+          className="absolute z-50 mt-1.5 w-full max-h-64 overflow-auto rounded-lg border border-[var(--divider)] py-1 shadow-2xl"
+          style={{ background: 'rgba(8, 12, 20, 0.98)', backdropFilter: 'blur(12px)' }}
+        >
+          {options.length === 0 && (
+            <li className="px-3 py-2 text-xs text-[var(--text-faint)]">—</li>
+          )}
+          {options.map((o) => {
+            const active = o.value === value;
+            return (
+              <li key={o.value}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  onClick={() => { onChange(o.value); setOpen(false); }}
+                  className={`w-full text-left px-3 py-2 text-sm transition-colors ${
+                    active
+                      ? 'text-cyan-300 bg-cyan-500/10'
+                      : 'text-[var(--text-secondary)] hover:bg-white/5 hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {o.label}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }
