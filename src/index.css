@@ -1,7 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Arabic:wght@300;400;500;600;700&display=swap');
+/* Inter / JetBrains Mono / Noto Sans Arabic are self-hosted via @fontsource
+   (see src/fonts/latin.js + src/fonts/arabic.js) — no Google Fonts at runtime. */
 @import "@fontsource/jetbrains-mono/400.css";
 @import "@fontsource/jetbrains-mono/700.css";
 
@@ -698,13 +699,26 @@ html[lang="ar"] h3 {
     color: var(--text-primary);
 }
 
-/* Glass cards become translucent dark glass with a neon hover glow */
+/* Glass cards become translucent dark glass that lets the starfield bleed
+   through (the "glass reflects the background as its light source"). Lower
+   opacity + backdrop-blur turns stars behind the card into a soft inner glow. */
 .zedny-theme .glass-card {
-    background: linear-gradient(180deg, rgba(28,28,42,0.62) 0%, rgba(15,15,23,0.74) 100%) !important;
-    border: 1px solid rgba(255,255,255,0.08) !important;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06) !important;
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    background: linear-gradient(180deg, rgba(26,26,40,0.46) 0%, rgba(12,12,20,0.58) 100%) !important;
+    border: 1px solid rgba(255,255,255,0.09) !important;
+    box-shadow: 0 10px 36px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.07) !important;
+    backdrop-filter: blur(16px) saturate(1.15);
+    -webkit-backdrop-filter: blur(16px) saturate(1.15);
+}
+/* Specular highlight on the top rim — starlight catching the edge of the glass */
+.zedny-theme .glass-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: radial-gradient(120% 60% at 50% -10%, rgba(255,255,255,0.10), transparent 70%);
+    opacity: 0.8;
+    z-index: 0;
 }
 .zedny-theme .glass-card::before {
     background: linear-gradient(105deg, transparent, hsl(185 90% 50% / 0.10) 45%, hsl(250 85% 65% / 0.14) 55%, transparent) !important;
@@ -720,4 +734,113 @@ html[lang="ar"] h3 {
 .zedny-theme h2 {
     font-family: 'Outfit', 'Inter', system-ui, sans-serif !important;
     letter-spacing: -0.01em;
+}
+
+/* ================================================================
+   DEEP-SPACE — unified dark-surface treatment (assessor + dark-mode
+   roles). Opt-in via `.deep-space` on the AppLayout root; never the
+   cinematic report viewer. Carries the new palette (signal green +
+   neon cyan / amber / lavender), a lighter "clean glass", and a larger
+   type scale (EN +3px, AR +4px). Placed AFTER .zedny-theme so it wins
+   on the assessor surface where both classes are present.
+   ================================================================ */
+.deep-space {
+    /* palette — signal green + neon cyan (primary), amber (secondary), lavender (tertiary) */
+    --primary:     152 72% 47%;
+    --secondary:   186 70% 56%;
+    --accent:      258 70% 74%;
+    --amber:        42 95% 57%;
+    --lavender:    258 70% 74%;
+    --success:     152 72% 52%;
+    --warning:      42 95% 57%;
+    --destructive:   0 80% 62%;
+
+    /* neumorphic accent tokens consumed by inline styles / utilities */
+    --nr-primary:      hsl(186 70% 56%);          /* cyan */
+    --nr-primary-dark: hsl(152 72% 47%);          /* signal green — main accent */
+    --nr-primary-deep: hsl(152 72% 40%);
+    --nr-primary-soft: hsl(152 72% 47% / 0.16);
+    --nr-high:         hsl(152 72% 50%);
+    --nr-moderate:     hsl(42 95% 57%);
+    --nr-low:          hsl(0 80% 62%);
+    --nr-bg:           #0a0a0f;                    /* near-black chrome to match the void */
+
+    /* near-black void with subtle green/cyan glows */
+    background:
+        radial-gradient(1000px circle at 12% -8%, hsl(152 72% 47% / 0.07), transparent 50%),
+        radial-gradient(900px circle at 92% 110%, hsl(186 70% 56% / 0.06), transparent 52%),
+        #050509 !important;
+    color: var(--text-primary);
+
+    /* type scale — EN, +3px over Tailwind defaults */
+    --text-xs:   0.9375rem;  /* 12 → 15 */
+    --text-sm:   1.0625rem;  /* 14 → 17 */
+    --text-base: 1.1875rem;  /* 16 → 19 */
+    --text-lg:   1.3125rem;  /* 18 → 21 */
+    --text-xl:   1.4375rem;  /* 20 → 23 */
+    --text-2xl:  1.6875rem;  /* 24 → 27 */
+    --text-3xl:  2.0625rem;  /* 30 → 33 */
+    --text-4xl:  2.4375rem;  /* 36 → 39 */
+    --text-5xl:  3.1875rem;  /* 48 → 51 */
+}
+
+/* AR — +4px over Tailwind defaults */
+html[lang="ar"] .deep-space {
+    --text-xs:   1rem;       /* 16 */
+    --text-sm:   1.125rem;   /* 18 */
+    --text-base: 1.25rem;    /* 20 */
+    --text-lg:   1.375rem;   /* 22 */
+    --text-xl:   1.5rem;     /* 24 */
+    --text-2xl:  1.75rem;    /* 28 */
+    --text-3xl:  2.125rem;   /* 34 */
+    --text-4xl:  2.5rem;     /* 40 */
+    --text-5xl:  3.25rem;    /* 52 */
+}
+
+/* Arbitrary literal sizes don't use theme vars — override explicitly (EN +3px) */
+.deep-space .text-\[9px\]    { font-size: 12px; }
+.deep-space .text-\[9\.5px\] { font-size: 12.5px; }
+.deep-space .text-\[10px\]   { font-size: 13px; }
+.deep-space .text-\[11px\]   { font-size: 14px; }
+.deep-space .text-\[13px\]   { font-size: 16px; }
+.deep-space .text-\[2rem\]   { font-size: 2.1875rem; }   /* 32 → 35 */
+.deep-space .text-\[0\.8rem\]{ font-size: 0.9875rem; }   /* 12.8 → 15.8 */
+
+/* Arbitrary literal sizes — AR +4px */
+html[lang="ar"] .deep-space .text-\[9px\]    { font-size: 13px; }
+html[lang="ar"] .deep-space .text-\[9\.5px\] { font-size: 13.5px; }
+html[lang="ar"] .deep-space .text-\[10px\]   { font-size: 14px; }
+html[lang="ar"] .deep-space .text-\[11px\]   { font-size: 15px; }
+html[lang="ar"] .deep-space .text-\[13px\]   { font-size: 17px; }
+html[lang="ar"] .deep-space .text-\[2rem\]   { font-size: 2.25rem; }  /* 36 */
+html[lang="ar"] .deep-space .text-\[0\.8rem\]{ font-size: 1.05rem; }  /* 16.8 */
+
+/* Lighter, clearer glass — more transparent so the void reads through cleanly,
+   with a heavier frost and a faint cyan "life" tint at the base. */
+.deep-space .glass-card {
+    background: linear-gradient(180deg, rgba(46,54,64,0.30) 0%, rgba(16,20,28,0.40) 100%) !important;
+    border: 1px solid rgba(255,255,255,0.13) !important;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.10) !important;
+    backdrop-filter: blur(22px) saturate(1.2);
+    -webkit-backdrop-filter: blur(22px) saturate(1.2);
+}
+.deep-space .glass-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background:
+        radial-gradient(130% 70% at 50% -15%, rgba(255,255,255,0.12), transparent 65%),
+        radial-gradient(120% 80% at 30% 120%, hsl(var(--secondary) / 0.07), transparent 60%);
+    opacity: 0.9;
+    z-index: 0;
+}
+.deep-space .glass-card::before {
+    background: linear-gradient(105deg, transparent, hsl(var(--secondary)/0.10) 45%, rgba(255,255,255,0.14) 50%, hsl(var(--primary)/0.10) 55%, transparent) !important;
+}
+.deep-space .glass-card:hover {
+    border-color: hsl(var(--secondary) / 0.4) !important;
+    box-shadow: 0 20px 52px rgba(0,0,0,0.5), 0 0 32px hsl(var(--secondary) / 0.14), inset 0 1px 0 rgba(255,255,255,0.12) !important;
+    transform: translateY(-4px);
 }

@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import './fonts/latin'   // self-hosted fonts (no runtime Google Fonts dependency)
 import './index.css'
 import './i18n'
 import App from './App.jsx'

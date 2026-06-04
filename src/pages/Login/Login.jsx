@@ -223,7 +223,7 @@ export default function Login() {
       </footer>
 
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+        /* Fonts self-hosted via @fontsource (src/fonts/latin.js) — no Google Fonts. */
 
         .login-root {
           /* Dark theme palette (default) */

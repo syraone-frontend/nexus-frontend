@@ -4,7 +4,7 @@
    the global dark shadcn theme.
    ================================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Noto+Sans+Arabic:wght@300;400;500;600;700&display=swap');
+/* Fonts self-hosted via @fontsource (src/fonts/latin.js + arabic.js) — no Google Fonts. */
 
 .nexus-report {
   color-scheme: light;
