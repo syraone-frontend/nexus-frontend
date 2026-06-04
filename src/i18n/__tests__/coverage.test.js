@@ -7,6 +7,7 @@ import enReports from '../locales/en/reports.json';
 import enAdmin from '../locales/en/admin.json';
 import enGlossary from '../locales/en/glossary.json';
 import enErrors from '../locales/en/errors.json';
+import enCandidates from '../locales/en/candidates.json';
 
 import arCommon from '../locales/ar/common.json';
 import arAuth from '../locales/ar/auth.json';
@@ -16,6 +17,7 @@ import arReports from '../locales/ar/reports.json';
 import arAdmin from '../locales/ar/admin.json';
 import arGlossary from '../locales/ar/glossary.json';
 import arErrors from '../locales/ar/errors.json';
+import arCandidates from '../locales/ar/candidates.json';
 
 const namespaces = {
   common: [enCommon, arCommon],
@@ -26,6 +28,7 @@ const namespaces = {
   admin: [enAdmin, arAdmin],
   glossary: [enGlossary, arGlossary],
   errors: [enErrors, arErrors],
+  candidates: [enCandidates, arCandidates],
 };
 
 // Strip i18next plural suffixes (`_zero|_one|_two|_few|_many|_other`) so
