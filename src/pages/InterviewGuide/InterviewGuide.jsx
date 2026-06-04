@@ -81,7 +81,9 @@ export default function InterviewGuide() {
 
   useEffect(() => {
     if (!sessionId) {
-      api.get('/reports').then(r => setReports(dedupeReportsBySession(Array.isArray(r.data) ? r.data : (r.data?.reports || [])))).catch(() => {});
+      api.get('/reports')
+        .then(r => setReports(dedupeReportsBySession(Array.isArray(r.data) ? r.data : (r.data?.reports || []))))
+        .catch(e => { setReports([]); setError(e.response?.data?.detail || t('interviewGuide.errors.loadReport')); });
       return;
     }
     getBestSessionReport(sessionId).then(setReport).catch(e => setError(e.code === 'NO_FULL_REPORT' ? t('interviewGuide.errors.noFullReport') : (e.response?.data?.detail || t('interviewGuide.errors.loadReport'))));

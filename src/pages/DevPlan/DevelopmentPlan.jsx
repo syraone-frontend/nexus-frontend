@@ -76,7 +76,9 @@ export default function DevelopmentPlan() {
 
   useEffect(() => {
     if (!sessionId) {
-      api.get('/reports').then(r => setReports(dedupeReportsBySession(Array.isArray(r.data) ? r.data : (r.data?.reports || [])))).catch(() => {});
+      api.get('/reports')
+        .then(r => setReports(dedupeReportsBySession(Array.isArray(r.data) ? r.data : (r.data?.reports || []))))
+        .catch(e => { setReports([]); setError(e.response?.data?.detail || t('devPlan.errors.loadReport')); });
       return;
     }
     // Load the session's report + any existing plan for the current user.

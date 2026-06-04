@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import api, { API_ROOT_URL } from '@/lib/http';
+import { toast } from '@/store/toastStore';
 import {
   AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, BarChart, Bar,
@@ -532,22 +533,35 @@ export default function Dashboard() {
     }
 
     async function loadData() {
-      // Load all data from individual endpoints in parallel
+      // Load every panel's data in parallel. We DON'T swallow per-call errors
+      // here — a rejected promise is left rejected so Promise.allSettled can
+      // count it below. Each panel still degrades independently (its state just
+      // stays at the default), but the user gets one toast telling them some
+      // panels failed instead of silently seeing an incomplete dashboard.
       const promises = [
-        api.get('/analytics/overview').then(r => setOverview(r.data)).catch(() => {}),
-        api.get('/item-banks').then(r => setItemBank(r.data)).catch(() => {}),
-        api.get('/sessions/admin/all').then(r => setAllSessions(r.data)).catch(() => {}),
-        api.get('/analytics/dimensions/distributions').then(r => setDimDistributions(r.data)).catch(() => {}),
-        api.get('/analytics/items/stats').then(r => setItemStats(r.data)).catch(() => {}),
-        api.get('/blueprints').then(r => setBlueprints(r.data)).catch(() => {}),
-        api.get('/analytics/platform-intelligence').then(r => setPlatform(r.data)).catch(() => {}),
-        api.get('/analytics/pipeline-status').then(r => setPipelineStatus(r.data)).catch(() => {}),
-        fetch(`${API_ROOT_URL}/health`).then(r => {
-          setSystemHealth(r.ok ? 'ok' : 'error');
-        }).catch(() => setSystemHealth('error')),
+        api.get('/analytics/overview').then(r => setOverview(r.data)),
+        api.get('/item-banks').then(r => setItemBank(r.data)),
+        api.get('/sessions/admin/all').then(r => setAllSessions(r.data)),
+        api.get('/analytics/dimensions/distributions').then(r => setDimDistributions(r.data)),
+        api.get('/analytics/items/stats').then(r => setItemStats(r.data)),
+        api.get('/blueprints').then(r => setBlueprints(r.data)),
+        api.get('/analytics/platform-intelligence').then(r => setPlatform(r.data)),
+        api.get('/analytics/pipeline-status').then(r => setPipelineStatus(r.data)),
+        // health has its own meaningful state, so it handles its own failure
+        fetch(`${API_ROOT_URL}/health`)
+          .then(r => setSystemHealth(r.ok ? 'ok' : 'error'))
+          .catch(() => setSystemHealth('error')),
       ];
 
-      Promise.allSettled(promises).finally(() => setLoading(false));
+      const results = await Promise.allSettled(promises);
+      const failed = results.filter(r => r.status === 'rejected').length;
+      if (failed > 0) {
+        toast.error(t('dashboard.partialLoadError', {
+          ns: 'dashboard',
+          defaultValue: `${failed} dashboard panel${failed > 1 ? 's' : ''} failed to load.`,
+        }));
+      }
+      setLoading(false);
     }
 
     loadData();

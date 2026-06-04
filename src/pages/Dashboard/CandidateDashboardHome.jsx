@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import PageHeader from '@/components/common/PageHeader';
 
@@ -16,12 +16,44 @@ export default function CandidateDashboardHome() {
   const { user } = useAuth();
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  useEffect(() => {
-    api.get('/sessions/my/sessions').then(r => setSessions(r.data || [])).catch(() => {}).finally(() => setLoading(false));
+  const load = useCallback(() => {
+    setLoading(true);
+    setError('');
+    api.get('/sessions/my/sessions')
+      .then(r => setSessions(r.data || []))
+      .catch(err => setError(translateError(err)))
+      .finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => { load(); }, [load]);
+
   if (loading) return <LoadingSpinner text={t('candidateHome.loading')} />;
+
+  if (error) {
+    return (
+      <div className="space-y-8">
+        <PageHeader
+          eyebrow={t('candidateHome.eyebrow')}
+          title={t('candidateHome.welcome', { name: user?.full_name || '' }).trim()}
+          subtitle={t('candidateHome.subtitle')}
+        />
+        <div role="alert" className="rounded-lg border border-rose-400/20 bg-rose-400/5 p-6 text-center">
+          <p className="text-sm text-[var(--text-secondary)] mb-1">{t('candidateHome.loadError', { defaultValue: "Couldn't load your assessments." })}</p>
+          <p className="text-xs text-[var(--text-faint)] mb-4 break-words">{error}</p>
+          <button
+            type="button"
+            onClick={load}
+            className="px-3 py-1.5 rounded-md text-[11px] font-semibold text-black"
+            style={{ backgroundColor: '#2DB4A5' }}
+          >
+            {t('candidateHome.retry', { defaultValue: 'Retry' })}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const pending = sessions.filter(s => ['not_started', 'in_progress', 'paused'].includes(s.status));
   const completed = sessions.filter(s => s.status === 'completed');
