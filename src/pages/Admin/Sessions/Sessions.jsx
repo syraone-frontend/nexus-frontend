@@ -149,7 +149,7 @@ export default function Sessions() {
   async function triggerScoring(sessionId) {
     setScoreSuccess('');
     try {
-      const res = await api.post(`/scoring/sessions/${sessionId}/score`);
+      const res = await api.post(`/scoring/trigger/${sessionId}`);
       setScoreSuccess(t('sessions.scoring.triggered', {
         sessionId: sessionId.slice(0, 8),
         runId: (res.data?.id || res.data?.run_id || 'N/A').toString().slice(0, 8),
