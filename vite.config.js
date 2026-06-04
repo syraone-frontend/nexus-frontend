@@ -10,6 +10,16 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    // Ship ALL CSS in one bundle loaded with the entry, instead of per-route
+    // CSS chunks. Lazy routes (React.lazy) otherwise emit separate CSS files
+    // that Vite must preload at navigation time — and a single failed/stale/
+    // cache-poisoned preload of one of those files throws "Unable to preload
+    // CSS for /assets/<Route>-<hash>.css" and dead-ends the page. With CSS not
+    // code-split there are no per-route CSS files to fail on. The app is
+    // Tailwind-based so the merged stylesheet is only marginally larger.
+    cssCodeSplit: false,
+  },
   server: {
     // The host's inotify watch limit is exhausted by other tools (VS Code,
     // Chrome) and can't be raised without root, so the native watcher dies
