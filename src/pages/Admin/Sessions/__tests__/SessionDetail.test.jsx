@@ -11,9 +11,10 @@ beforeAll(() => {
 vi.mock("@/api/sessions", () => ({
   getPipelineStatus: vi.fn(),
   getAssessmentBundle: vi.fn(),
+  getSessionDetail: vi.fn(),
 }));
 
-import { getPipelineStatus, getAssessmentBundle } from "@/api/sessions";
+import { getPipelineStatus, getAssessmentBundle, getSessionDetail } from "@/api/sessions";
 import SessionDetail from "../SessionDetail";
 
 // ── Fixtures ──────────────────────────────────────────────────────────
@@ -83,6 +84,21 @@ function renderSessionDetail(sessionId = "abc-123") {
 describe("SessionDetail", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // status kept as not_started so the overview badge text never collides
+    // with the pipeline pill's "COMPLETE" that these tests assert on.
+    getSessionDetail.mockResolvedValue({
+      status: "not_started",
+      use_case: "developmental",
+      candidate_name: "Test Candidate",
+      candidate_email: "cand@example.com",
+      form_name: "Test Form",
+      form_version: "1.0.0",
+      total_items: 10,
+      answered_items: 0,
+      started_at: null,
+      completed_at: null,
+      last_activity: null,
+    });
   });
 
   test("1. Both loaded — renders pipeline tier and bundle section labels", async () => {

@@ -19,3 +19,13 @@ export async function getAssessmentBundle(sessionId) {
   const res = await api.get(`/sessions/${sessionId}/assessment-bundle`);
   return res.data;
 }
+
+/**
+ * Fetch the session's core detail (candidate, assessment, status, progress, dates).
+ * @param {string} sessionId
+ * @returns {Promise<object>} SessionDetail
+ */
+export async function getSessionDetail(sessionId) {
+  const res = await api.get(`/sessions/${sessionId}/detail`);
+  return res.data;
+}
