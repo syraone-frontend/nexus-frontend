@@ -36,7 +36,16 @@ class ErrorBoundary extends Component {
     if (!this.state.error) return this.props.children;
 
     const { t } = this.props;
-    const message = this.state.error?.message || t('errorBoundary.fallbackMessage');
+    const rawMessage = this.state.error?.message || '';
+    // Failed lazy-route chunk loads (stale deploy / flaky network) produce
+    // opaque "Unable to preload CSS for ..." / "Failed to fetch dynamically
+    // imported module" strings. Don't show those to users — and for this class
+    // a plain re-render can't recover (the rejected import() is memoized), so a
+    // hard reload is the only real fix.
+    const isChunkError = /preload|dynamically imported module|importing a module|chunk/i.test(rawMessage);
+    const message = isChunkError
+      ? t('errorBoundary.chunkMessage')
+      : (rawMessage || t('errorBoundary.fallbackMessage'));
 
     return (
       <div
@@ -60,13 +69,15 @@ class ErrorBoundary extends Component {
           </h1>
           <p className="text-xs text-[var(--text-faint)] mb-6 break-words">{message}</p>
           <div className="flex items-center justify-center gap-2">
-            <button
-              type="button"
-              onClick={this.handleReset}
-              className="px-3 py-1.5 rounded-md text-[11px] font-medium text-[var(--text-secondary)] border border-[var(--divider)] hover:bg-transparent transition-colors"
-            >
-              {t('errorBoundary.tryAgain')}
-            </button>
+            {!isChunkError && (
+              <button
+                type="button"
+                onClick={this.handleReset}
+                className="px-3 py-1.5 rounded-md text-[11px] font-medium text-[var(--text-secondary)] border border-[var(--divider)] hover:bg-transparent transition-colors"
+              >
+                {t('errorBoundary.tryAgain')}
+              </button>
+            )}
             <button
               type="button"
               onClick={this.handleReload}

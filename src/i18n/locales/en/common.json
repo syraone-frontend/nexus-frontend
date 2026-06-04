@@ -19,6 +19,7 @@
   "errorBoundary": {
     "heading": "Something went wrong",
     "fallbackMessage": "An unexpected error occurred.",
+    "chunkMessage": "A new version of the app may have loaded, or your connection dropped briefly. Reloading should fix it.",
     "tryAgain": "Try again",
     "reloadPage": "Reload page"
   },
