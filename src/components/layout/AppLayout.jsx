@@ -6,6 +6,7 @@ import NotificationBell from '@/components/common/NotificationBell';
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.jsx';
 import { useAuth } from '@/hooks/useAuth';
 import { useTheme } from '@/hooks/useTheme';
+import Starfield from '@/components/layout/Starfield';
 
 // ══════════════════════════════════════════════════════════════════
 // Neumorphic chrome — light soft UI, teal accents
@@ -44,6 +45,7 @@ const ADMIN_NAV = [
       { labelKey: 'aiCoach', path: '/coach' },
       { labelKey: 'controlGrid', path: '/admin/control-grid' },
       { labelKey: 'users', path: '/admin/users' },
+      { labelKey: 'candidates', path: '/candidates' },
       { labelKey: 'auditTrail', path: '/admin/audit' },
       { labelKey: 'contextOverride', path: '/admin/context-form' },
       { labelKey: 'domain6Override', path: '/admin/domain6' },
@@ -78,6 +80,7 @@ const ROLE_NAV = {
     { labelKey: 'dashboard', path: '/dashboard' },
     { labelKey: 'createAssessment', path: '/admin/agent-intake' },
     { labelKey: 'sessions', path: '/admin/sessions' },
+    { labelKey: 'candidates', path: '/candidates' },
     { labelKey: 'reports', path: '/reports' },
     {
       type: 'group', labelKey: 'insights', code: '05',
@@ -496,11 +499,17 @@ export default function AppLayout() {
   const { user, logout } = useAuth();
   const location = useLocation();
   const { t } = useTranslation(['admin', 'glossary']);
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const role = user?.role || 'candidate';
   const isAdmin = role === 'admin';
   // Assessor (the sold-operator) gets the Zedny dark-glass / neon theme.
   const isZedny = role === 'assessor';
   const isReportRoute = location.pathname.startsWith('/reports/');
+  // Deep-space treatment (starfield + green/cyan/amber/lavender palette + glass
+  // + larger type) applies to every dark surface, but never to the Salma-owned
+  // cinematic report viewer.
+  const deepSpace = (isZedny || isDark) && !isReportRoute;
 
   const [openGroups, setOpenGroups] = useState(() => {
     const initial = new Set();
@@ -545,7 +554,10 @@ export default function AppLayout() {
   const roleLabel = t(`glossary:role.name.${role}`, { defaultValue: role });
 
   return (
-    <div className={isZedny ? 'zedny-theme' : undefined} style={{ minHeight: '100vh', display: 'flex', background: 'var(--nr-bg)', position: 'relative' }}>
+    <div className={[isZedny && 'zedny-theme', deepSpace && 'deep-space'].filter(Boolean).join(' ') || undefined} style={{ minHeight: '100vh', display: 'flex', background: 'var(--nr-bg)', position: 'relative' }}>
+      {/* Animated deep-space backdrop — paints behind all content (z-index 0). */}
+      {deepSpace && <Starfield />}
+
       {/* ── Responsive behavior (scoped) ── */}
       <style>{`
         @media (max-width: 960px) {

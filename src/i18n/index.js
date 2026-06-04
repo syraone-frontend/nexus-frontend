@@ -10,6 +10,7 @@ import enReports from "./locales/en/reports.json";
 import enAdmin from "./locales/en/admin.json";
 import enGlossary from "./locales/en/glossary.json";
 import enErrors from "./locales/en/errors.json";
+import enCandidates from "./locales/en/candidates.json";
 
 import arCommon from "./locales/ar/common.json";
 import arAuth from "./locales/ar/auth.json";
@@ -19,6 +20,7 @@ import arReports from "./locales/ar/reports.json";
 import arAdmin from "./locales/ar/admin.json";
 import arGlossary from "./locales/ar/glossary.json";
 import arErrors from "./locales/ar/errors.json";
+import arCandidates from "./locales/ar/candidates.json";
 
 const resources = {
   en: {
@@ -30,6 +32,7 @@ const resources = {
     admin: enAdmin,
     glossary: enGlossary,
     errors: enErrors,
+    candidates: enCandidates,
   },
   ar: {
     common: arCommon,
@@ -40,6 +43,7 @@ const resources = {
     admin: arAdmin,
     glossary: arGlossary,
     errors: arErrors,
+    candidates: arCandidates,
   },
 };
 
@@ -54,7 +58,7 @@ i18n
     // Strip region from detected locales (en-US -> en) so i18n.language and the
     // cached localStorage.lang stay bare codes the backend accepts.
     load: "languageOnly",
-    ns: ["common", "auth", "dashboard", "assessment", "reports", "admin", "glossary", "errors"],
+    ns: ["common", "auth", "dashboard", "assessment", "reports", "admin", "glossary", "errors", "candidates"],
     defaultNS: "common",
     interpolation: { escapeValue: false },
     detection: {

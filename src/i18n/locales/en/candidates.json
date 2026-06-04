@@ -1,0 +1,32 @@
+{
+  "heading": "Create Candidate",
+  "subtitle": "Create a candidate account and assign them an assessment.",
+  "form": {
+    "email": "Email",
+    "fullName": "Full name",
+    "password": "Password",
+    "assessment": "Assessment",
+    "selectAssessment": "Select an assessment…",
+    "useCase": "Use case",
+    "useCaseDevelopmental": "Developmental",
+    "useCaseHiring": "Hiring",
+    "allDomains": "Walk all 5 domains",
+    "submit": "Create & assign",
+    "submitting": "Creating…"
+  },
+  "list": {
+    "heading": "My candidates",
+    "empty": "You haven't created any candidates yet.",
+    "loading": "Loading…",
+    "email": "Email",
+    "name": "Name",
+    "created": "Created"
+  },
+  "result": {
+    "success": "Candidate {{name}} created and assessment assigned.",
+    "viewSession": "View session",
+    "partial": "Candidate created, but assessment assignment failed: {{reason}}",
+    "retry": "Retry assignment",
+    "createFailed": "Could not create candidate: {{reason}}"
+  }
+}

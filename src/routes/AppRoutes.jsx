@@ -72,6 +72,7 @@ const CohortAnalytics = lazy(() => import('@/pages/Cohort/CohortAnalytics'));
 const ShareReport = lazy(() => import('@/pages/Share/ShareReport'));
 const SharedReportViewer = lazy(() => import('@/pages/Share/ShareReport').then(m => ({ default: m.SharedReportViewer })));
 const AuditTrail = lazy(() => import('@/pages/Admin/AuditTrail/AuditTrail'));
+const CreateCandidate = lazy(() => import('@/pages/Candidates/CreateCandidate'));
 
 export default function AppRoutes() {
   return (
@@ -119,6 +120,11 @@ export default function AppRoutes() {
             <Route path="/admin/domain6" element={<DomainSixCompute />} />
             <Route path="/admin/role-fit" element={<RoleFitCompute />} />
             <Route path="/admin/users" element={<UserManagement />} />
+            <Route path="/candidates" element={
+              <ProtectedRoute allowedRoles={['admin', 'assessor']}>
+                <CreateCandidate />
+              </ProtectedRoute>
+            } />
             <Route path="/settings" element={<Settings />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/coach" element={<AICoach />} />

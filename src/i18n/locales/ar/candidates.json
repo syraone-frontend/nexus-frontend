@@ -1,0 +1,32 @@
+{
+  "heading": "إنشاء مرشّح",
+  "subtitle": "أنشئ حساب مرشّح وعيّن له تقييماً.",
+  "form": {
+    "email": "البريد الإلكتروني",
+    "fullName": "الاسم الكامل",
+    "password": "كلمة المرور",
+    "assessment": "التقييم",
+    "selectAssessment": "اختر تقييماً…",
+    "useCase": "الغرض",
+    "useCaseDevelopmental": "تطويري",
+    "useCaseHiring": "توظيف",
+    "allDomains": "تغطية المجالات الخمسة",
+    "submit": "إنشاء وتعيين",
+    "submitting": "جارٍ الإنشاء…"
+  },
+  "list": {
+    "heading": "مرشحيّ",
+    "empty": "لم تُنشئ أي مرشّحين بعد.",
+    "loading": "جارٍ التحميل…",
+    "email": "البريد الإلكتروني",
+    "name": "الاسم",
+    "created": "تاريخ الإنشاء"
+  },
+  "result": {
+    "success": "تم إنشاء المرشّح {{name}} وتعيين التقييم.",
+    "viewSession": "عرض الجلسة",
+    "partial": "تم إنشاء المرشّح، لكن فشل تعيين التقييم: {{reason}}",
+    "retry": "إعادة محاولة التعيين",
+    "createFailed": "تعذّر إنشاء المرشّح: {{reason}}"
+  }
+}
