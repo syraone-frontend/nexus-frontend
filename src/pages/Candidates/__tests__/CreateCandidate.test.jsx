@@ -1,0 +1,65 @@
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import CreateCandidate from '../CreateCandidate';
+import api from '@/lib/http';
+
+vi.mock('@/lib/http', () => ({
+  default: { get: vi.fn(), post: vi.fn() },
+}));
+
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (k, o) => (o?.name ? `${k}:${o.name}` : k), i18n: { language: 'en' } }),
+}));
+
+function renderPage() {
+  return render(<MemoryRouter><CreateCandidate /></MemoryRouter>);
+}
+
+describe('CreateCandidate', () => {
+  beforeEach(() => {
+    api.get.mockReset();
+    api.post.mockReset();
+    api.get.mockImplementation((url) => {
+      if (url.startsWith('/forms')) return Promise.resolve({ data: [{ id: 'f1', name: 'Form One', version: '1' }] });
+      if (url.startsWith('/admin/users')) return Promise.resolve({ data: [] });
+      return Promise.resolve({ data: [] });
+    });
+  });
+
+  it('creates a candidate then assigns an assessment (happy path)', async () => {
+    api.post.mockImplementation((url) => {
+      if (url === '/auth/register') return Promise.resolve({ data: { full_name: 'Jane', email: 'jane@x.com' } });
+      if (url === '/sessions/assign') return Promise.resolve({ data: { id: 'sess-1' } });
+      return Promise.reject(new Error('unexpected'));
+    });
+    renderPage();
+    await screen.findByText('form.assessment');
+
+    fireEvent.change(screen.getByLabelText('form.email'), { target: { value: 'jane@x.com' } });
+    fireEvent.change(screen.getByLabelText('form.fullName'), { target: { value: 'Jane' } });
+    fireEvent.change(screen.getByLabelText('form.password'), { target: { value: 'pw123456' } });
+    fireEvent.change(screen.getByLabelText('form.assessment'), { target: { value: 'f1' } });
+    fireEvent.click(screen.getByText('form.submit'));
+
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/auth/register', expect.objectContaining({ role: 'candidate', email: 'jane@x.com' })));
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/sessions/assign', expect.objectContaining({ candidate_email: 'jane@x.com', form_id: 'f1' })));
+    await screen.findByText(/result.success/);
+  });
+
+  it('shows a partial-failure message when assignment fails', async () => {
+    api.post.mockImplementation((url) => {
+      if (url === '/auth/register') return Promise.resolve({ data: { full_name: 'Jane', email: 'jane@x.com' } });
+      if (url === '/sessions/assign') return Promise.reject({ response: { data: { detail: 'boom' } } });
+      return Promise.reject(new Error('unexpected'));
+    });
+    renderPage();
+    await screen.findByText('form.assessment');
+    fireEvent.change(screen.getByLabelText('form.email'), { target: { value: 'jane@x.com' } });
+    fireEvent.change(screen.getByLabelText('form.fullName'), { target: { value: 'Jane' } });
+    fireEvent.change(screen.getByLabelText('form.password'), { target: { value: 'pw123456' } });
+    fireEvent.change(screen.getByLabelText('form.assessment'), { target: { value: 'f1' } });
+    fireEvent.click(screen.getByText('form.submit'));
+    await screen.findByText(/result.partial/);
+  });
+});
