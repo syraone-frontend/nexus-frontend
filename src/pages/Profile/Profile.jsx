@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
+import api from '@/lib/http';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,6 +21,40 @@ const ROLE_BADGE_COLORS = {
 export default function Profile() {
   const { t, i18n } = useTranslation('common');
   const { user } = useAuth();
+
+  const [pw, setPw] = useState({ current_password: '', new_password: '', confirm: '' });
+  const [pwBusy, setPwBusy] = useState(false);
+  const [pwError, setPwError] = useState('');
+  const [pwSuccess, setPwSuccess] = useState('');
+
+  const setPwField = (field, value) => setPw((p) => ({ ...p, [field]: value }));
+
+  async function handleChangePassword(e) {
+    e.preventDefault();
+    setPwError('');
+    setPwSuccess('');
+    if (pw.new_password.length < 8) {
+      setPwError(t('profile.passwordTooShort', { defaultValue: 'New password must be at least 8 characters.' }));
+      return;
+    }
+    if (pw.new_password !== pw.confirm) {
+      setPwError(t('profile.passwordMismatch', { defaultValue: 'New password and confirmation do not match.' }));
+      return;
+    }
+    setPwBusy(true);
+    try {
+      await api.post('/auth/me/password', {
+        current_password: pw.current_password,
+        new_password: pw.new_password,
+      });
+      setPwSuccess(t('profile.passwordUpdated', { defaultValue: 'Password updated.' }));
+      setPw({ current_password: '', new_password: '', confirm: '' });
+    } catch (err) {
+      setPwError(err.response?.data?.detail || t('profile.passwordUpdateFailed', { defaultValue: 'Could not update password.' }));
+    } finally {
+      setPwBusy(false);
+    }
+  }
 
   const formatDate = (dateStr) => {
     if (!dateStr) return t('profile.notAvailable');
@@ -88,43 +124,58 @@ export default function Profile() {
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-6">
-          <div className="rounded-lg border border-amber-400/20 bg-amber-400/5 px-4 py-3 mb-5">
-            <p className="text-xs text-amber-400">
-              {t('profile.changePasswordSoon')}
-            </p>
-          </div>
-          <div className="space-y-4 opacity-60 pointer-events-none">
+          {pwSuccess && (
+            <div className="rounded-lg border border-emerald-400/20 bg-emerald-400/5 px-4 py-3 mb-5">
+              <p className="text-xs text-emerald-400">{pwSuccess}</p>
+            </div>
+          )}
+          {pwError && (
+            <div className="rounded-lg border border-rose-400/20 bg-rose-400/5 px-4 py-3 mb-5">
+              <p className="text-xs text-rose-400">{pwError}</p>
+            </div>
+          )}
+          <form onSubmit={handleChangePassword} className="space-y-4">
             <div className="space-y-1.5">
               <Label className="text-[var(--text-muted)]">{t('profile.currentPassword')}</Label>
               <Input
                 type="password"
+                value={pw.current_password}
+                onChange={(e) => setPwField('current_password', e.target.value)}
                 placeholder={t('profile.currentPasswordPlaceholder')}
+                autoComplete="current-password"
                 className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)] max-w-md"
-                disabled
               />
             </div>
             <div className="space-y-1.5">
               <Label className="text-[var(--text-muted)]">{t('profile.newPassword')}</Label>
               <Input
                 type="password"
+                value={pw.new_password}
+                onChange={(e) => setPwField('new_password', e.target.value)}
                 placeholder={t('profile.newPasswordPlaceholder')}
+                autoComplete="new-password"
                 className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)] max-w-md"
-                disabled
               />
             </div>
             <div className="space-y-1.5">
               <Label className="text-[var(--text-muted)]">{t('profile.confirmPassword')}</Label>
               <Input
                 type="password"
+                value={pw.confirm}
+                onChange={(e) => setPwField('confirm', e.target.value)}
                 placeholder={t('profile.confirmPasswordPlaceholder')}
+                autoComplete="new-password"
                 className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)] max-w-md"
-                disabled
               />
             </div>
-            <Button disabled className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black">
-              {t('profile.updatePassword')}
+            <Button
+              type="submit"
+              disabled={pwBusy || !pw.current_password || !pw.new_password || !pw.confirm}
+              className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black disabled:opacity-50"
+            >
+              {pwBusy ? t('profile.updatingPassword', { defaultValue: 'Updating…' }) : t('profile.updatePassword')}
             </Button>
-          </div>
+          </form>
         </CardContent>
       </Card>
 
