@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import { getBestSessionReport, dedupeReportsBySession } from '@/api/sessionReport';
 import PageHeader from '@/components/common/PageHeader';
+import EmptyState from '@/components/common/EmptyState';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -124,6 +125,14 @@ export default function CompareCandidates() {
       {/* Candidate picker */}
       <Card className="bg-transparent border-white/[0.08]">
         <CardContent className="p-5 space-y-4">
+          {allReports && allReports.length === 0 ? (
+            <EmptyState
+              icon="◇"
+              title={t('compare.empty.title', { defaultValue: 'No completed assessments yet' })}
+              description={t('compare.empty.desc', { defaultValue: 'Side-by-side comparisons appear here once your candidates finish their assessments and reports are generated.' })}
+            />
+          ) : (
+          <>
           <div className="flex items-center gap-3">
             <Input
               type="search"
@@ -165,6 +174,8 @@ export default function CompareCandidates() {
               );
             })}
           </div>
+          </>
+          )}
         </CardContent>
       </Card>
 

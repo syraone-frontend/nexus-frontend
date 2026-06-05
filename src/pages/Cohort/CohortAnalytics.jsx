@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import { getBestSessionReport, dedupeReportsBySession } from '@/api/sessionReport';
 import PageHeader from '@/components/common/PageHeader';
+import EmptyState from '@/components/common/EmptyState';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 
@@ -134,7 +135,15 @@ export default function CohortAnalytics() {
         </div>
       )}
 
-      {reports && (
+      {reports && reports.length === 0 && (
+        <EmptyState
+          icon="◇"
+          title={t('cohort.empty.title', { defaultValue: 'No completed assessments yet' })}
+          description={t('cohort.empty.desc', { defaultValue: 'Cohort analytics appear once you have completed assessments to aggregate.' })}
+        />
+      )}
+
+      {reports && reports.length > 0 && (
         <>
           <div className="flex items-center gap-2 flex-wrap">
             <button onClick={() => setUseCaseFilter('')} className={`text-[10px] px-3 py-1.5 rounded-full border tracking-widest font-mono ${useCaseFilter === '' ? 'bg-amber-400/15 border-amber-400/40 text-amber-400' : 'border-white/10 text-[var(--text-faint)] hover:text-[var(--text-secondary)]'}`}>

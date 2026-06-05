@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import { getBestSessionReport, dedupeReportsBySession } from '@/api/sessionReport';
 import PageHeader from '@/components/common/PageHeader';
+import EmptyState from '@/components/common/EmptyState';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -144,7 +145,13 @@ export default function InterviewGuide() {
       <div className="space-y-8 max-w-4xl">
         <PageHeader title={t('interviewGuide.pickerTitle')} subtitle={t('interviewGuide.pickerSubtitle')} glowColor="amber" />
         {reports === null && <p className="text-sm text-[var(--text-faint)]">{t('interviewGuide.loadingReports')}</p>}
-        {reports && reports.length === 0 && <p className="text-sm text-[var(--text-faint)]">{t('interviewGuide.noReports')}</p>}
+        {reports && reports.length === 0 && (
+          <EmptyState
+            icon="◇"
+            title={t('interviewGuide.noReports')}
+            description={t('interviewGuide.noReportsDesc', { defaultValue: 'Interview guides are generated from a candidate’s completed assessment. None are ready yet.' })}
+          />
+        )}
         {reports && reports.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {reports.slice(0, 40).map(r => (
