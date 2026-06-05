@@ -405,7 +405,7 @@ export default function Sessions() {
         <Table>
           <TableHeader>
             <TableRow className="border-[var(--divider)] hover:bg-transparent">
-              <TableHead className="text-[var(--text-faint)]">{t('sessions.table.sessionId')}</TableHead>
+              <TableHead className="text-[var(--text-faint)]">{t('sessions.table.candidate', { defaultValue: 'Candidate' })}</TableHead>
               <TableHead className="text-[var(--text-faint)]">{t('sessions.table.useCase')}</TableHead>
               <TableHead className="text-[var(--text-faint)]">{t('sessions.table.status')}</TableHead>
               <TableHead className="text-[var(--text-faint)]">{t('sessions.table.completion')}</TableHead>
@@ -430,8 +430,16 @@ export default function Sessions() {
             ) : (
               sessions.map((s) => (
                 <TableRow key={s.id} className="border-[var(--divider)] hover:bg-transparent">
-                  <TableCell className="font-mono text-xs text-[var(--text-muted)]">
-                    {truncateId(s.id)}
+                  <TableCell>
+                    <div className="text-sm text-[var(--text-primary)] truncate max-w-[220px]">
+                      {s.candidate_name || s.candidate_email || truncateId(s.id)}
+                    </div>
+                    {s.candidate_email && (
+                      <div className="text-xs text-[var(--text-faint)] font-mono truncate max-w-[220px]">{s.candidate_email}</div>
+                    )}
+                    {s.form_name && (
+                      <div className="text-[10px] text-[var(--text-faint)] mt-0.5 truncate max-w-[220px]">{s.form_name}</div>
+                    )}
                   </TableCell>
                   <TableCell className="text-sm text-[var(--text-secondary)]">
                     {t(`glossary:useCase.${snakeToCamel(s.use_case)}`, { defaultValue: s.use_case })}
