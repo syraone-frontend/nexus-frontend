@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
+import { toast } from '@/store/toastStore';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -69,6 +70,11 @@ export default function UserManagement() {
   const [users, setUsers] = useState([]);
   const [usersLoading, setUsersLoading] = useState(true);
 
+  // Per-assessor candidate-limit inline edit
+  const [editingId, setEditingId] = useState(null);
+  const [limitDraft, setLimitDraft] = useState(''); // '' = unlimited
+  const [savingLimit, setSavingLimit] = useState(false);
+
   useEffect(() => {
     loadUsers();
   }, []);
@@ -97,6 +103,28 @@ export default function UserManagement() {
 
   const handleChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const startEdit = (user) => {
+    setEditingId(user.id);
+    setLimitDraft(user.candidate_limit == null ? '' : String(user.candidate_limit));
+  };
+
+  const saveLimit = async (user) => {
+    setSavingLimit(true);
+    try {
+      const trimmed = String(limitDraft).trim();
+      const candidate_limit = trimmed === '' ? null : Math.max(0, parseInt(trimmed, 10) || 0);
+      const res = await api.patch(`/auth/users/${user.id}`, { candidate_limit });
+      toast.success(t('userManagement.candidateLimit.saveSuccess', { name: res.data.full_name || user.full_name }));
+      setEditingId(null);
+      setLimitDraft('');
+      loadUsers();
+    } catch (err) {
+      toast.error(translateError(err) || t('userManagement.candidateLimit.saveFailure'));
+    } finally {
+      setSavingLimit(false);
+    }
   };
 
   const handleRegister = async (e) => {
@@ -312,6 +340,9 @@ export default function UserManagement() {
                       {t('userManagement.list.columns.status')}
                     </TableHead>
                     <TableHead className="text-[var(--text-muted)]">
+                      {t('userManagement.candidateLimit.column')}
+                    </TableHead>
+                    <TableHead className="text-[var(--text-muted)]">
                       {t('userManagement.list.columns.joined')}
                     </TableHead>
                   </TableRow>
@@ -331,6 +362,43 @@ export default function UserManagement() {
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]" />
                           {t('userManagement.list.active')}
                         </span>
+                      </TableCell>
+                      <TableCell className="text-sm">
+                        {u.role !== 'assessor' ? (
+                          <span className="text-[var(--text-faint)]">{t('userManagement.candidateLimit.notApplicable')}</span>
+                        ) : editingId === u.id ? (
+                          <div className="flex items-center gap-2">
+                            <Input
+                              type="number"
+                              min={0}
+                              value={limitDraft}
+                              onChange={(e) => setLimitDraft(e.target.value)}
+                              placeholder={t('userManagement.candidateLimit.placeholder')}
+                              className="h-8 w-20 bg-transparent border-[var(--divider)]"
+                            />
+                            <Button size="sm" disabled={savingLimit} onClick={() => saveLimit(u)}>
+                              {t('userManagement.candidateLimit.save')}
+                            </Button>
+                            <button
+                              type="button"
+                              className="text-xs text-[var(--text-faint)] hover:text-[var(--text-primary)]"
+                              onClick={() => { setEditingId(null); setLimitDraft(''); }}
+                            >
+                              {t('userManagement.candidateLimit.cancel')}
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => startEdit(u)}
+                            className="inline-flex items-center gap-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                            title={t('userManagement.candidateLimit.edit')}
+                          >
+                            <span className="font-mono tabular-nums">
+                              {(u.candidate_count ?? 0)} / {u.candidate_limit == null ? '∞' : u.candidate_limit}
+                            </span>
+                          </button>
+                        )}
                       </TableCell>
                       <TableCell className="text-xs text-[var(--text-faint)]">{formatDate(u.created_at)}</TableCell>
                     </TableRow>
