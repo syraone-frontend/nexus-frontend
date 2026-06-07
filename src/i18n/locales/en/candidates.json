@@ -28,5 +28,11 @@
     "partial": "Candidate created, but assessment assignment failed: {{reason}}",
     "retry": "Retry assignment",
     "createFailed": "Could not create candidate: {{reason}}"
+  },
+  "quota": {
+    "used": "Used {{used}} of {{limit}}",
+    "unlimited": "Unlimited candidates",
+    "remaining": "{{remaining}} remaining",
+    "limitReached": "You've reached your limit of {{limit}} candidates. Ask an admin to raise it."
   }
 }

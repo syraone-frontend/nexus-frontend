@@ -105,6 +105,19 @@
     },
     "roleReference": {
       "heading": "Role Reference"
+    },
+    "candidateLimit": {
+      "column": "Candidate limit",
+      "unlimited": "Unlimited",
+      "usage": "{{used}} / {{limit}}",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "setUnlimited": "Set unlimited",
+      "placeholder": "e.g. 10",
+      "saveSuccess": "Limit updated for {{name}}",
+      "saveFailure": "Could not update the limit",
+      "notApplicable": "—"
     }
   },
   "helpCenter": {

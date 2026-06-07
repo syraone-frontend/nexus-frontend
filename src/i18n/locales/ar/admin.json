@@ -105,6 +105,19 @@
     },
     "roleReference": {
       "heading": "مرجع الأدوار"
+    },
+    "candidateLimit": {
+      "column": "حد المرشحين",
+      "unlimited": "غير محدود",
+      "usage": "{{used}} / {{limit}}",
+      "edit": "تعديل",
+      "save": "حفظ",
+      "cancel": "إلغاء",
+      "setUnlimited": "جعله غير محدود",
+      "placeholder": "مثال: 10",
+      "saveSuccess": "تم تحديث الحد لـ {{name}}",
+      "saveFailure": "تعذّر تحديث الحد",
+      "notApplicable": "—"
     }
   },
   "helpCenter": {
