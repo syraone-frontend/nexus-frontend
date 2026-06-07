@@ -7,6 +7,8 @@
     "password": "Password",
     "assessment": "Assessment",
     "selectAssessment": "Select an assessment…",
+    "role": "Target role",
+    "selectRole": "No specific role",
     "useCase": "Use case",
     "useCaseDevelopmental": "Developmental",
     "useCaseHiring": "Hiring",
@@ -20,6 +22,9 @@
     "loading": "Loading…",
     "email": "Email",
     "name": "Name",
+    "role": "Role",
+    "filterByRole": "Filter by role",
+    "allRoles": "All roles",
     "created": "Created"
   },
   "result": {

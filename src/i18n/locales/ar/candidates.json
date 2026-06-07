@@ -7,6 +7,8 @@
     "password": "كلمة المرور",
     "assessment": "التقييم",
     "selectAssessment": "اختر تقييماً…",
+    "role": "الدور الوظيفي",
+    "selectRole": "بدون دور محدد",
     "useCase": "الغرض",
     "useCaseDevelopmental": "تطويري",
     "useCaseHiring": "توظيف",
@@ -20,6 +22,9 @@
     "loading": "جارٍ التحميل…",
     "email": "البريد الإلكتروني",
     "name": "الاسم",
+    "role": "الدور",
+    "filterByRole": "تصفية حسب الدور",
+    "allRoles": "كل الأدوار",
     "created": "تاريخ الإنشاء"
   },
   "result": {
