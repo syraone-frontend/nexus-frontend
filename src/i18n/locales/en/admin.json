@@ -94,6 +94,8 @@
       "loading": "Loading users...",
       "emptyTitle": "No users found",
       "emptyDescription": "Register users above or the user list endpoint may not be available yet.",
+      "noMatchTitle": "No users match",
+      "noMatchDescription": "Try a different search or role.",
       "columns": {
         "name": "Name",
         "email": "Email",
@@ -102,6 +104,11 @@
         "joined": "Joined"
       },
       "active": "Active"
+    },
+    "filters": {
+      "searchPlaceholder": "Search name or email…",
+      "role": { "label": "Role", "any": "Any role" },
+      "sort": { "label": "Sort", "name": "Name A–Z", "newest": "Newest", "oldest": "Oldest", "role": "Role" }
     },
     "roleReference": {
       "heading": "Role Reference"
@@ -380,6 +387,8 @@
     "loading": "Loading sessions...",
     "emptyTitle": "No sessions yet",
     "emptyDescription": "Sessions appear here when candidates begin assessments.",
+    "noMatchTitle": "No sessions match",
+    "noMatchDescription": "Try widening or clearing your filters.",
     "assignEmailPlaceholder": "alice@co.com, bob@co.com",
     "selectAtLeastOne": "Select at least one user or enter an email",
     "actions": {
@@ -393,6 +402,7 @@
       "preparing": "Preparing…"
     },
     "table": {
+      "candidate": "Candidate",
       "actions": "Actions",
       "created": "Created",
       "cbCondition": "CB Condition",
@@ -410,6 +420,36 @@
     },
     "scoring": {
       "triggered": "Scoring triggered for session {{sessionId}}... — Run ID: {{runId}}"
+    },
+    "filters": {
+      "searchPlaceholder": "Search candidate or email…",
+      "status": {
+        "label": "Status",
+        "all": "All",
+        "not_started": "Not started",
+        "in_progress": "In progress",
+        "completed": "Completed",
+        "paused": "Paused"
+      },
+      "useCase": {
+        "label": "Use case",
+        "any": "Any use case"
+      },
+      "completion": {
+        "label": "Progress",
+        "any": "Any progress",
+        "zero": "Not begun (0%)",
+        "low": "Under 50%",
+        "mid": "50–99%",
+        "done": "Complete (100%)"
+      },
+      "sort": {
+        "label": "Sort",
+        "newest": "Newest first",
+        "oldest": "Oldest first",
+        "completion": "Most complete",
+        "name": "Name A–Z"
+      }
     },
     "assignPanel": {
       "heading": "Assign this assessment to users",
@@ -518,7 +558,10 @@
       "paused": "Paused",
       "notStarted": "Not Started",
       "searchPlaceholder": "Search by name, email, or session ID...",
-      "resultsCount": "{{count}} results"
+      "resultsCount": "{{count}} results",
+      "statusLabel": "Status",
+      "useCase": { "label": "Use case", "any": "Any use case" },
+      "sort": { "label": "Sort", "newest": "Newest", "oldest": "Oldest", "completion": "Most complete", "name": "Name A–Z" }
     },
     "useCase": {
       "developmental": "Developmental",

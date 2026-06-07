@@ -167,10 +167,16 @@
     "emptyDescription": "لم يتم تخصيص أي تقييمات بعد. تواصل مع مسؤول النظام للبدء.",
     "fallbackName": "تقييم",
     "startedAt": "بدأ في {{date}}",
+    "noMatchTitle": "لا توجد تقييمات مطابقة",
+    "noMatchDescription": "جرّب حالة مختلفة.",
     "actions": {
       "start": "بدء",
       "resume": "متابعة",
       "viewReport": "عرض التقرير"
+    },
+    "filters": {
+      "status": { "label": "الحالة", "all": "الكل", "not_started": "لم تبدأ", "in_progress": "قيد التقدّم", "completed": "مكتملة", "paused": "متوقّفة" },
+      "sort": { "label": "ترتيب", "newest": "الأحدث", "oldest": "الأقدم", "completion": "الأكثر اكتمالاً" }
     }
   },
   "candidateHome": {

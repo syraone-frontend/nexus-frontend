@@ -3,11 +3,19 @@
  * Lists all role blueprints with status, BQ score, filters, and action buttons.
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
 import { toast } from '@/store/toastStore';
+import FilterBar from '@/components/filters/FilterBar';
+import { useFilters } from '@/hooks/useFilters';
+import {
+  BLUEPRINT_FILTER_SCHEMA,
+  BLUEPRINT_DEFAULTS,
+  BLUEPRINT_PARAM_MAP,
+  filterBlueprintsClient,
+} from './blueprintFilters';
 
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -110,30 +118,28 @@ export default function BlueprintList() {
   const [blueprints, setBlueprints] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [statusFilter, setStatusFilter] = useState('');
-  const [roleLevelFilter, setRoleLevelFilter] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
 
-  const fetchBlueprints = async () => {
+  const filters = useFilters({ defaults: BLUEPRINT_DEFAULTS, paramMap: BLUEPRINT_PARAM_MAP });
+
+  // Depend on `filters.paramsKey` (a stable serialization of the SERVER params)
+  // so client-only filters (search, roleLevel) don't trigger a refetch.
+  const fetchBlueprints = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const params = {};
-      if (statusFilter) params.status = statusFilter;
-      if (roleLevelFilter) params.role_level = roleLevelFilter;
-      const res = await api.get('/blueprints', { params });
-      setBlueprints(res.data);
+      const res = await api.get('/blueprints', { params: filters.params });
+      setBlueprints(Array.isArray(res.data) ? res.data : (res.data?.blueprints || []));
     } catch (err) {
       setError(err.response?.data?.detail || t('blueprintList.errors.loadFailed'));
     } finally {
       setLoading(false);
     }
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- paramsKey is the stable proxy for filters.params
+  }, [filters.paramsKey, t]);
 
   useEffect(() => {
     fetchBlueprints();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statusFilter, roleLevelFilter]);
+  }, [fetchBlueprints]);
 
   const handleAssign = async (id) => {
     try {
@@ -165,19 +171,7 @@ export default function BlueprintList() {
     }
   };
 
-  const filteredRows = blueprints.filter((bp) => {
-    if (roleLevelFilter && bp.role_level !== roleLevelFilter) return false;
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase();
-      if (
-        !(bp.role_title || '').toLowerCase().includes(q) &&
-        !(bp.blueprint_code || '').toLowerCase().includes(q)
-      ) {
-        return false;
-      }
-    }
-    return true;
-  });
+  const visibleRows = useMemo(() => filterBlueprintsClient(blueprints, filters.values), [blueprints, filters.values]);
 
   return (
     <div className="space-y-6">
@@ -188,43 +182,7 @@ export default function BlueprintList() {
         </Button>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3">
-        <label className="text-sm font-medium text-[var(--text-muted)]">{t('blueprintList.filters.statusLabel')}</label>
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-md border border-[var(--divider)] bg-transparent px-3 py-1.5 text-sm text-[var(--text-primary)] shadow-sm focus:border-cyan-400/50 focus:outline-none"
-        >
-          <option value="">{t('blueprintList.filters.all')}</option>
-          <option value="draft">{t('blueprintList.status.draft')}</option>
-          <option value="under_review">{t('blueprintList.status.underReview')}</option>
-          <option value="approved">{t('blueprintList.status.approved')}</option>
-          <option value="validated">{t('blueprintList.status.validated')}</option>
-          <option value="deprecated">{t('blueprintList.status.deprecated')}</option>
-          <option value="archived">{t('blueprintList.status.archived')}</option>
-        </select>
-
-        <label className="text-sm font-medium text-[var(--text-muted)]">{t('blueprintList.filters.levelLabel')}</label>
-        <select
-          value={roleLevelFilter}
-          onChange={(e) => setRoleLevelFilter(e.target.value)}
-          className="rounded-md border border-[var(--divider)] bg-transparent px-3 py-1.5 text-sm text-[var(--text-primary)] shadow-sm focus:border-cyan-400/50 focus:outline-none"
-        >
-          <option value="">{t('blueprintList.filters.allLevels')}</option>
-          {['IC', 'Professional', 'Manager', 'Senior Manager', 'Director', 'Executive'].map((l) => (
-            <option key={l} value={l}>{l}</option>
-          ))}
-        </select>
-
-        <input
-          type="text"
-          placeholder={t('blueprintList.filters.searchPlaceholder')}
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="rounded-md border border-[var(--divider)] bg-transparent px-3 py-1.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-faint)] shadow-sm focus:border-cyan-400/50 focus:outline-none min-w-[220px]"
-        />
-      </div>
+      <FilterBar schema={BLUEPRINT_FILTER_SCHEMA} filters={filters} t={t} shown={visibleRows.length} total={blueprints.length} />
 
       {error && (
         <Card className="bg-rose-400/10 border-rose-400/20">
@@ -264,7 +222,7 @@ export default function BlueprintList() {
                   </TableCell>
                 </TableRow>
               ) : (
-                filteredRows.map((bp) => (
+                visibleRows.map((bp) => (
                   <TableRow
                     key={bp.id}
                     className="cursor-pointer hover:bg-purple-500/10 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:scale-[1.01] border-[var(--divider)] transition-all duration-200"

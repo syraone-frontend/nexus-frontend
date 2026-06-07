@@ -632,7 +632,13 @@
     "loadingReports": "جارٍ تحميل التقارير…",
     "hydrating": "جارٍ تحميل بيانات الفوج…",
     "filters": {
-      "all": "الكل ({{count}})"
+      "all": "الكل ({{count}})",
+      "searchPlaceholder": "ابحث عن مرشّح…",
+      "useCaseLabel": "الاستخدام",
+      "allUseCases": "كل الاستخدامات",
+      "sortLabel": "ترتيب",
+      "sort": { "composite": "الأعلى تقييماً", "lowest": "الأدنى تقييماً", "name": "الاسم أ–ي" },
+      "noMatch": "لا يوجد مرشحون مطابقون."
     },
     "stats": {
       "cohortSize": "حجم الفوج",
@@ -868,5 +874,28 @@
     "errors": {
       "loadFailed": "تعذّر تحميل نتائج ملاءمة الدور."
     }
+  },
+  "pickerFilters": {
+    "searchPlaceholder": "ابحث بالاسم…",
+    "useCase": { "label": "الاستخدام", "any": "أي استخدام" },
+    "sort": { "label": "ترتيب", "name": "الاسم أ–ي", "nameDesc": "الاسم ي–أ" },
+    "noMatch": "لا يوجد مرشّحون مطابقون."
+  },
+  "allReports": {
+    "heading": "التقارير",
+    "subtitle": "كل تقارير التقييم عبر المنصة.",
+    "tabs": { "all": "كل التقارير", "generate": "إنشاء" },
+    "searchPlaceholder": "ابحث بالاسم أو البريد…",
+    "audience": { "label": "الجمهور", "any": "أي جمهور", "candidate": "المرشّح", "admin": "المشرف", "assessor": "المُقيّم", "researcher": "الباحث" },
+    "useCaseLabel": "الاستخدام",
+    "useCaseAny": "أي استخدام",
+    "validity": { "label": "الصلاحية", "all": "أي صلاحية", "VALID": "صالح", "PASS_WITH_LIMITS": "اجتياز بقيود", "VALID_BUT_UNINTERPRETABLE": "صالح لكن غير قابل للتفسير", "INCOMPLETE": "غير مكتمل", "INVALID": "غير صالح" },
+    "sort": { "label": "ترتيب", "newest": "الأحدث", "oldest": "الأقدم", "name": "الاسم أ–ي" },
+    "table": { "candidate": "المرشّح", "audience": "الجمهور", "useCase": "الاستخدام", "validity": "الصلاحية", "generated": "أُنشئ", "view": "عرض" },
+    "emptyTitle": "لا توجد تقارير بعد",
+    "emptyDescription": "تظهر التقارير هنا بمجرد إنشائها للجلسات المكتملة.",
+    "noMatchTitle": "لا توجد تقارير مطابقة",
+    "noMatchDescription": "جرّب توسيع عوامل التصفية أو مسحها.",
+    "loadError": "تعذّر تحميل التقارير"
   }
 }

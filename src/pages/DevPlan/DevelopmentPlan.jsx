@@ -12,6 +12,9 @@ import EmptyState from '@/components/common/EmptyState';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import FilterBar from '@/components/filters/FilterBar';
+import { useFilters } from '@/hooks/useFilters';
+import { PICKER_FILTER_SCHEMA, PICKER_DEFAULTS, filterPicks } from '@/lib/pickerFilters';
 
 // Convert "D1-CE" -> "d1Ce" for glossary lookup.
 function dimToGlossaryKey(code) {
@@ -70,6 +73,10 @@ export default function DevelopmentPlan() {
   const [reports, setReports] = useState(null);
   const [error, setError] = useState('');
   const [plan, setPlan] = useState({});
+
+  const pickFilters = useFilters({ defaults: PICKER_DEFAULTS });
+  const visiblePicks = useMemo(() => filterPicks(reports || [], pickFilters.values), [reports, pickFilters.values]);
+  // eslint-disable-next-line no-unused-vars -- set on save for future read (tracked for persistence)
   const [planId, setPlanId] = useState(null);
   const [horizon, setHorizon] = useState('90');
   const [saveState, setSaveState] = useState('idle'); // idle | saving | saved | error
@@ -189,17 +196,25 @@ export default function DevelopmentPlan() {
             description={t('devPlan.noReportsDesc', { defaultValue: 'Development plans are built from a candidate’s completed assessment. None are ready yet.' })}
           />
         )}
-        {reports && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {reports.slice(0, 40).map(r => (
-              <Link key={r.session_id} to={`/dev-plan/${r.session_id}`} className="glass-card p-4 hover-float block">
-                <div className="text-sm text-[var(--text-primary)]">{r.subject_name || '—'}</div>
-                <div className="text-[10px] text-[var(--text-faint)] font-mono tracking-wider uppercase mt-1">
-                  {(r.use_case || '').replace(/_/g, ' ')} · {r.session_id.slice(0, 8)}
+        {reports && reports.length > 0 && (
+          <>
+            <FilterBar schema={PICKER_FILTER_SCHEMA} filters={pickFilters} t={t} shown={visiblePicks.length} total={reports.length} />
+            {visiblePicks.length === 0
+              ? <p className="text-sm text-[var(--text-faint)]">{t('pickerFilters.noMatch', { defaultValue: 'No candidates match.' })}</p>
+              : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {visiblePicks.slice(0, 40).map(r => (
+                    <Link key={r.session_id} to={`/dev-plan/${r.session_id}`} className="glass-card p-4 hover-float block">
+                      <div className="text-sm text-[var(--text-primary)]">{r.subject_name || '—'}</div>
+                      <div className="text-[10px] text-[var(--text-faint)] font-mono tracking-wider uppercase mt-1">
+                        {(r.use_case || '').replace(/_/g, ' ')} · {r.session_id.slice(0, 8)}
+                      </div>
+                    </Link>
+                  ))}
                 </div>
-              </Link>
-            ))}
-          </div>
+              )
+            }
+          </>
         )}
       </div>
     );

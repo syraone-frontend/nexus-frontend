@@ -147,6 +147,12 @@
       "scoring_finished": "اكتمل التسجيل",
       "audit_recovered": "تم استرداد التدقيق",
       "default": "حدث"
+    },
+    "filters": {
+      "searchPlaceholder": "ابحث في الإشعارات…",
+      "kindLabel": "النوع",
+      "kindAny": "كل الأنواع",
+      "unreadOnly": "غير المقروءة فقط"
     }
   },
   "onboarding": {
@@ -334,9 +340,36 @@
       "thu": "الخميس",
       "fri": "الجمعة",
       "sat": "السبت"
+    },
+    "items": {
+      "filters": {
+        "searchPlaceholder": "ابحث في العناصر…",
+        "domainLabel": "المجال",
+        "allDomains": "كل المجالات",
+        "methodLabel": "الطريقة",
+        "allMethods": "كل الطرق"
+      }
     }
   },
   "sweep": {
     "todoNote": "تم تأجيل التسميات الأعمق لجولة i18n لاحقة."
+  },
+  "filters": {
+    "active": "نشط",
+    "clearAll": "مسح الكل",
+    "showing": "عرض {{shown}} من {{total}}",
+    "any": "أي",
+    "all": "الكل",
+    "searchPlaceholder": "ابحث…",
+    "searchLabel": "بحث",
+    "sortLabel": "ترتيب",
+    "removeFilter": "إزالة عامل التصفية",
+    "date": {
+      "label": "التاريخ",
+      "any": "أي وقت",
+      "d1": "آخر ٢٤ ساعة",
+      "d7": "آخر ٧ أيام",
+      "d30": "آخر ٣٠ يوماً"
+    }
   }
 }

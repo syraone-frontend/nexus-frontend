@@ -9,6 +9,9 @@ import PageHeader from '@/components/common/PageHeader';
 import EmptyState from '@/components/common/EmptyState';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import FilterBar from '@/components/filters/FilterBar';
+import { useFilters } from '@/hooks/useFilters';
+import { buildCohortSchema, COHORT_DEFAULTS, filterComposites } from './cohortFilters';
 
 // Convert "D1-CE" -> "d1Ce" for glossary lookup.
 function dimToGlossaryKey(code) {
@@ -18,21 +21,14 @@ function dimToGlossaryKey(code) {
   return `${domain.toLowerCase()}${suffix.charAt(0).toUpperCase()}${suffix.slice(1).toLowerCase()}`;
 }
 
-// Convert snake_case use_case enum -> camelCase for glossary lookup.
-function snakeToCamel(s) {
-  if (!s || typeof s !== 'string') return s;
-  return s.replace(/_([a-z])/g, (_, ch) => ch.toUpperCase());
-}
-
 export default function CohortAnalytics() {
   const { t } = useTranslation('reports');
   const dimLabel = (code) => t(`glossary:dimension.name.${dimToGlossaryKey(code)}`, { defaultValue: code });
-  const ucLabel = (uc) => t(`glossary:useCase.${snakeToCamel(uc)}`, { defaultValue: (uc || '').replace(/_/g, ' ').toUpperCase() });
   const [reports, setReports] = useState(null);
   const [details, setDetails] = useState({}); // session_id -> full report
   const [error, setError] = useState('');
-  const [useCaseFilter, setUseCaseFilter] = useState('');
   const [progress, setProgress] = useState(0);
+  const filters = useFilters({ defaults: COHORT_DEFAULTS });
 
   useEffect(() => {
     api.get('/reports').then(async (r) => {
@@ -56,10 +52,12 @@ export default function CohortAnalytics() {
     return [...new Set(reports.map(r => r.use_case).filter(Boolean))];
   }, [reports]);
 
+  const schema = useMemo(() => buildCohortSchema(useCases), [useCases]);
+
   const filteredIds = useMemo(() => {
     if (!reports) return [];
-    return reports.filter(r => !useCaseFilter || r.use_case === useCaseFilter).map(r => r.session_id);
-  }, [reports, useCaseFilter]);
+    return reports.filter(r => filters.values.useCase === 'all' || r.use_case === filters.values.useCase).map(r => r.session_id);
+  }, [reports, filters.values.useCase]);
 
   // Aggregate per-dimension across cohort
   const dimAgg = useMemo(() => {
@@ -112,6 +110,8 @@ export default function CohortAnalytics() {
     return out.sort((a, b) => b.composite - a.composite);
   }, [filteredIds, details, reports]);
 
+  const visibleComposites = useMemo(() => filterComposites(composites, filters.values), [composites, filters.values]);
+
   const cohortMean = composites.length ? Math.round(composites.reduce((a, c) => a + c.composite, 0) / composites.length) : null;
 
   return (
@@ -145,19 +145,7 @@ export default function CohortAnalytics() {
 
       {reports && reports.length > 0 && (
         <>
-          <div className="flex items-center gap-2 flex-wrap">
-            <button onClick={() => setUseCaseFilter('')} className={`text-[10px] px-3 py-1.5 rounded-full border tracking-widest font-mono ${useCaseFilter === '' ? 'bg-amber-400/15 border-amber-400/40 text-amber-400' : 'border-white/10 text-[var(--text-faint)] hover:text-[var(--text-secondary)]'}`}>
-              {t('cohort.filters.all', { count: reports.length })}
-            </button>
-            {useCases.map(uc => {
-              const n = reports.filter(r => r.use_case === uc).length;
-              return (
-                <button key={uc} onClick={() => setUseCaseFilter(uc)} className={`text-[10px] px-3 py-1.5 rounded-full border tracking-widest font-mono ${useCaseFilter === uc ? 'bg-amber-400/15 border-amber-400/40 text-amber-400' : 'border-white/10 text-[var(--text-faint)] hover:text-[var(--text-secondary)]'}`}>
-                  {ucLabel(uc)} ({n})
-                </button>
-              );
-            })}
-          </div>
+          <FilterBar schema={schema} filters={filters} t={t} shown={visibleComposites.length} total={composites.length} />
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <Card className="bg-transparent border-white/[0.08]"><CardContent className="p-4">
@@ -217,7 +205,13 @@ export default function CohortAnalytics() {
                   <th className="text-right px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono">{t('cohort.table.composite')}</th>
                 </tr></thead>
                 <tbody>
-                  {composites.map((c, i) => (
+                  {visibleComposites.length === 0 && composites.length > 0 ? (
+                    <tr>
+                      <td colSpan={3} className="px-4 py-4 text-center text-xs text-[var(--text-faint)]">
+                        {t('cohort.filters.noMatch', { defaultValue: 'No candidates match.' })}
+                      </td>
+                    </tr>
+                  ) : visibleComposites.map((c, i) => (
                     <tr key={c.sid} className="border-b border-white/[0.04] hover:bg-white/[0.015]">
                       <td className="px-4 py-2 text-[var(--text-faint)] font-mono">{String(i + 1).padStart(2, '0')}</td>
                       <td className="px-4 py-2 text-[var(--text-primary)]">{c.name}</td>

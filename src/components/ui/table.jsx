@@ -1,6 +1,7 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { ArrowUp, ArrowDown, ChevronsUpDown } from "lucide-react"
 
 function Table({
   className,
@@ -109,12 +110,37 @@ function TableCaption({
   );
 }
 
+/**
+ * A clickable table header that drives a single sort value.
+ * Clicking cycles: (not this col) -> ascValue -> descValue -> ascValue ...
+ */
+// eslint-disable-next-line no-unused-vars
+function SortableTableHead({ children, sortKey, currentSort, ascValue, descValue, onSort, className, ...props }) {
+  const isAsc = currentSort === ascValue;
+  const isDesc = currentSort === descValue;
+  const next = isAsc ? descValue : ascValue;
+  const Icon = isAsc ? ArrowUp : isDesc ? ArrowDown : ChevronsUpDown;
+  return (
+    <TableHead className={className} {...props}>
+      <button
+        type="button"
+        onClick={() => onSort(next)}
+        className="inline-flex items-center gap-1.5 bg-transparent border-0 cursor-pointer text-inherit font-medium hover:text-[var(--text-primary)]"
+      >
+        {children}
+        <Icon className={`h-3.5 w-3.5 ${isAsc || isDesc ? 'text-[var(--primary)]' : 'text-[var(--text-faint)] opacity-60'}`} />
+      </button>
+    </TableHead>
+  );
+}
+
 export {
   Table,
   TableHeader,
   TableBody,
   TableFooter,
   TableHead,
+  SortableTableHead,
   TableRow,
   TableCell,
   TableCaption,

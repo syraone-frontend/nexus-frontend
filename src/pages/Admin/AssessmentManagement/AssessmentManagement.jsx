@@ -2,12 +2,15 @@
  * AssessmentManagement.jsx
  * Admin page: browse all assessments, expand to see users, view/generate reports.
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import { Button } from '@/components/ui/button';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
+import FilterBar from '@/components/filters/FilterBar';
+import { useFilters } from '@/hooks/useFilters';
+import { AM_FILTER_SCHEMA, AM_DEFAULTS, filterAssessments } from './assessmentFilters';
 
 const GOLD = '#2DB4A5';
 const CARD_BG = 'var(--surface-base)';
@@ -128,8 +131,7 @@ export default function AssessmentManagement() {
   const [loadingReports, setLoadingReports] = useState({});
   const [scoringSession, setScoringSession] = useState(null);
   const [generatingReport, setGeneratingReport] = useState(null);
-  const [filter, setFilter] = useState('all');
-  const [search, setSearch] = useState('');
+  const filters = useFilters({ defaults: AM_DEFAULTS });
 
   useEffect(() => {
     async function load() {
@@ -218,21 +220,12 @@ export default function AssessmentManagement() {
     }
   }
 
-  // Filter and search
-  const filtered = sessions.filter(s => {
-    if (filter !== 'all' && s.status !== filter) return false;
-    if (search) {
-      const user = users[s.user_id];
-      const searchLower = search.toLowerCase();
-      const matchesUser = user && (
-        (user.full_name || '').toLowerCase().includes(searchLower) ||
-        (user.email || '').toLowerCase().includes(searchLower)
-      );
-      const matchesId = s.id.toLowerCase().includes(searchLower);
-      if (!matchesUser && !matchesId) return false;
-    }
-    return true;
-  });
+  // Enrich sessions with candidate name/email for filtering
+  const enriched = useMemo(
+    () => sessions.map((s) => ({ ...s, _name: users[s.user_id]?.full_name, _email: users[s.user_id]?.email })),
+    [sessions, users]
+  );
+  const filtered = useMemo(() => filterAssessments(enriched, filters.values), [enriched, filters.values]);
 
   // Stats
   const stats = {
@@ -272,33 +265,7 @@ export default function AssessmentManagement() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex rounded-lg border border-[var(--divider)] overflow-hidden">
-          {[
-            { value: 'all', labelKey: 'all' },
-            { value: 'completed', labelKey: 'completed' },
-            { value: 'in_progress', labelKey: 'inProgress' },
-            { value: 'paused', labelKey: 'paused' },
-            { value: 'not_started', labelKey: 'notStarted' },
-          ].map(f => (
-            <button key={f.value} onClick={() => setFilter(f.value)}
-              className={`px-3 py-1.5 text-xs font-medium transition-colors ${
-                filter === f.value ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)] hover:text-[var(--text-faint)]'
-              }`}
-              style={filter === f.value ? { backgroundColor: GOLD + '20', color: GOLD } : {}}>
-              {t(`assessmentManagement.filters.${f.labelKey}`)}
-            </button>
-          ))}
-        </div>
-        <input
-          type="text"
-          placeholder={t('assessmentManagement.filters.searchPlaceholder')}
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-[var(--divider)] bg-[var(--surface-base)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#2DB4A5]/30 focus:outline-none"
-        />
-        <span className="text-xs text-[var(--text-muted)]">{t('assessmentManagement.filters.resultsCount', { count: filtered.length })}</span>
-      </div>
+      <FilterBar schema={AM_FILTER_SCHEMA} filters={filters} t={t} shown={filtered.length} total={sessions.length} />
 
       {/* Session List */}
       <div className="space-y-2">

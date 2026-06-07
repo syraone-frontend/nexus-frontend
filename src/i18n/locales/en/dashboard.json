@@ -167,10 +167,16 @@
     "emptyDescription": "No assessments assigned yet. Contact your administrator to get started.",
     "fallbackName": "Assessment",
     "startedAt": "Started {{date}}",
+    "noMatchTitle": "No assessments match",
+    "noMatchDescription": "Try a different status.",
     "actions": {
       "start": "Start",
       "resume": "Resume",
       "viewReport": "View Report"
+    },
+    "filters": {
+      "status": { "label": "Status", "all": "All", "not_started": "Not started", "in_progress": "In progress", "completed": "Completed", "paused": "Paused" },
+      "sort": { "label": "Sort", "newest": "Newest", "oldest": "Oldest", "completion": "Most complete" }
     }
   },
   "candidateHome": {

@@ -94,6 +94,8 @@
       "loading": "جارٍ تحميل المستخدمين...",
       "emptyTitle": "لا يوجد مستخدمون",
       "emptyDescription": "قم بتسجيل مستخدمين أعلاه أو قد تكون نقطة قائمة المستخدمين غير متاحة بعد.",
+      "noMatchTitle": "لا يوجد مستخدمون مطابقون",
+      "noMatchDescription": "جرّب بحثًا أو دورًا مختلفًا.",
       "columns": {
         "name": "الاسم",
         "email": "البريد الإلكتروني",
@@ -102,6 +104,11 @@
         "joined": "تاريخ الانضمام"
       },
       "active": "نشط"
+    },
+    "filters": {
+      "searchPlaceholder": "ابحث بالاسم أو البريد…",
+      "role": { "label": "الدور", "any": "أي دور" },
+      "sort": { "label": "ترتيب", "name": "الاسم أ–ي", "newest": "الأحدث", "oldest": "الأقدم", "role": "الدور" }
     },
     "roleReference": {
       "heading": "مرجع الأدوار"
@@ -388,6 +395,8 @@
     "loading": "جارٍ تحميل الجلسات...",
     "emptyTitle": "لا توجد جلسات بعد",
     "emptyDescription": "تظهر الجلسات هنا عندما يبدأ المرشحون التقييمات.",
+    "noMatchTitle": "لا توجد جلسات مطابقة",
+    "noMatchDescription": "جرّب توسيع عوامل التصفية أو مسحها.",
     "assignEmailPlaceholder": "alice@co.com, bob@co.com",
     "selectAtLeastOne": "اختر مستخدمًا واحدًا على الأقل أو أدخل بريدًا إلكترونيًا",
     "actions": {
@@ -401,6 +410,7 @@
       "preparing": "جارٍ التحضير…"
     },
     "table": {
+      "candidate": "المرشّح",
       "actions": "الإجراءات",
       "created": "تاريخ الإنشاء",
       "cbCondition": "شرط الحالة",
@@ -418,6 +428,36 @@
     },
     "scoring": {
       "triggered": "تم بدء التسجيل للجلسة {{sessionId}}... — معرّف التشغيل: {{runId}}"
+    },
+    "filters": {
+      "searchPlaceholder": "ابحث بالاسم أو البريد…",
+      "status": {
+        "label": "الحالة",
+        "all": "الكل",
+        "not_started": "لم تبدأ",
+        "in_progress": "قيد التقدّم",
+        "completed": "مكتملة",
+        "paused": "متوقّفة"
+      },
+      "useCase": {
+        "label": "الاستخدام",
+        "any": "أي استخدام"
+      },
+      "completion": {
+        "label": "التقدّم",
+        "any": "أي تقدّم",
+        "zero": "لم تبدأ (٠٪)",
+        "low": "أقل من ٥٠٪",
+        "mid": "٥٠–٩٩٪",
+        "done": "مكتملة (١٠٠٪)"
+      },
+      "sort": {
+        "label": "ترتيب",
+        "newest": "الأحدث أولاً",
+        "oldest": "الأقدم أولاً",
+        "completion": "الأكثر اكتمالاً",
+        "name": "الاسم أ–ي"
+      }
     },
     "assignPanel": {
       "heading": "تعيين هذا التقييم لمستخدمين",
@@ -526,7 +566,10 @@
       "paused": "متوقفة مؤقتًا",
       "notStarted": "لم تبدأ",
       "searchPlaceholder": "ابحث بالاسم أو البريد الإلكتروني أو معرّف الجلسة...",
-      "resultsCount": "{{count}} نتيجة"
+      "resultsCount": "{{count}} نتيجة",
+      "statusLabel": "الحالة",
+      "useCase": { "label": "الاستخدام", "any": "أي استخدام" },
+      "sort": { "label": "ترتيب", "newest": "الأحدث", "oldest": "الأقدم", "completion": "الأكثر اكتمالاً", "name": "الاسم أ–ي" }
     },
     "useCase": {
       "developmental": "تطويرية",

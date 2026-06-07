@@ -1,13 +1,14 @@
 // Audit Trail browser — every mutation flows through AuditMiddleware
 // and lands in the audit_events table. This page is the read-side.
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import FilterBar from '@/components/filters/FilterBar';
+import { useFilters } from '@/hooks/useFilters';
+import { buildAuditSchema, buildAuditQuery, AUDIT_DEFAULTS } from './auditFilters';
 
 const SEVERITY_COLOR = {
   info: 'text-[var(--text-faint)] bg-white/[0.03] border-white/10',
@@ -15,16 +16,6 @@ const SEVERITY_COLOR = {
   error: 'text-rose-400 bg-rose-400/10 border-rose-400/30',
   critical: 'text-rose-400 bg-rose-400/15 border-rose-400/50',
 };
-
-const SINCE_BUCKETS = [
-  { hours: 1, key: '1H' },
-  { hours: 6, key: '6H' },
-  { hours: 24, key: '24H' },
-  { hours: 168, key: '7D' },
-  { hours: 720, key: '30D' },
-];
-
-const SEVERITY_KEYS = ['', 'info', 'warning', 'error', 'critical'];
 
 function timeAgo(ts, t) {
   if (!ts) return '';
@@ -45,40 +36,41 @@ export default function AuditTrail() {
   const [limit] = useState(50);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-
-  const [actionFilter, setActionFilter] = useState('');
-  const [severityFilter, setSeverityFilter] = useState('');
-  const [sinceHours, setSinceHours] = useState(24);
   const [expanded, setExpanded] = useState(null);
+
+  const filters = useFilters({ defaults: AUDIT_DEFAULTS });
+  const schema = useMemo(() => buildAuditSchema(actions), [actions]);
 
   useEffect(() => {
     api.get('/audit/actions?since_hours=168').then(r => setActions(r.data?.actions || [])).catch(() => {});
   }, []);
 
-  useEffect(() => {
+  const { since, severity, action } = filters.values;
+
+  const fetchEvents = useCallback(async (fetchOffset) => {
     setLoading(true);
     setError('');
-    const params = new URLSearchParams();
-    params.set('limit', limit);
-    params.set('offset', offset);
-    if (actionFilter) params.set('action', actionFilter);
-    if (severityFilter) params.set('severity', severityFilter);
-    if (sinceHours) params.set('since_hours', sinceHours);
-    api.get(`/audit?${params}`)
-      .then(r => {
-        setEvents(r.data.events || []);
-        setTotal(r.data.total || 0);
-      })
-      .catch(e => setError(e.response?.data?.detail || t('auditTrail.errors.loadFailed')))
-      .finally(() => setLoading(false));
-  }, [actionFilter, severityFilter, sinceHours, offset, limit, t]);
+    try {
+      const r = await api.get(`/audit?${buildAuditQuery({ since, severity, action }, { limit, offset: fetchOffset })}`);
+      setEvents(r.data.events || []);
+      setTotal(r.data.total || 0);
+    } catch (e) {
+      setError(e.response?.data?.detail || t('auditTrail.errors.loadFailed'));
+    } finally {
+      setLoading(false);
+    }
+  }, [since, severity, action, limit, t]);
 
-  function resetFilters() {
-    setActionFilter('');
-    setSeverityFilter('');
-    setSinceHours(24);
+  // When filters change: reset to page 0 and fetch immediately.
+  useEffect(() => {
     setOffset(0);
-  }
+    fetchEvents(0);
+  }, [fetchEvents]);
+
+  // When the user changes the page (offset) but filters haven't changed, re-fetch.
+  useEffect(() => {
+    fetchEvents(offset);
+  }, [offset, fetchEvents]);
 
   return (
     <div className="space-y-6 max-w-6xl">
@@ -91,52 +83,8 @@ export default function AuditTrail() {
 
       {/* Filters */}
       <Card className="bg-transparent border-white/[0.08]">
-        <CardContent className="p-5 space-y-4">
-          <div className="flex items-center gap-3 flex-wrap">
-            <span className="text-[10px] text-[var(--text-faint)] uppercase tracking-widest font-mono">{t('auditTrail.filters.since')}</span>
-            {SINCE_BUCKETS.map(({ hours, key }) => (
-              <button
-                key={hours}
-                onClick={() => { setSinceHours(hours); setOffset(0); }}
-                className={`text-[10px] px-3 py-1.5 rounded-full border tracking-widest font-mono ${sinceHours === hours ? 'bg-teal-400/15 border-teal-400/40 text-teal-400' : 'border-white/10 text-[var(--text-faint)]'}`}
-              >
-                {t(`auditTrail.since.${key}`)}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-3 flex-wrap">
-            <span className="text-[10px] text-[var(--text-faint)] uppercase tracking-widest font-mono">{t('auditTrail.filters.severity')}</span>
-            {SEVERITY_KEYS.map(s => (
-              <button
-                key={s || 'all'}
-                onClick={() => { setSeverityFilter(s); setOffset(0); }}
-                className={`text-[10px] px-3 py-1.5 rounded-full border tracking-widest font-mono ${severityFilter === s ? 'bg-teal-400/15 border-teal-400/40 text-teal-400' : 'border-white/10 text-[var(--text-faint)]'}`}
-              >
-                {s ? t(`auditTrail.severity.${s}`) : t('auditTrail.filters.allSeverities')}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-3 flex-wrap">
-            <span className="text-[10px] text-[var(--text-faint)] uppercase tracking-widest font-mono">{t('auditTrail.filters.action')}</span>
-            <select
-              value={actionFilter}
-              onChange={(e) => { setActionFilter(e.target.value); setOffset(0); }}
-              className="text-xs bg-transparent border border-white/10 rounded px-3 py-1.5 font-mono text-[var(--text-secondary)] max-w-xs"
-            >
-              <option value="">{t('auditTrail.filters.allActions')}</option>
-              {actions.map(({ action, count }) => (
-                <option key={action} value={action}>{action} ({count})</option>
-              ))}
-            </select>
-            {(actionFilter || severityFilter || sinceHours !== 24) && (
-              <Button variant="ghost" size="sm" onClick={resetFilters}>{t('auditTrail.filters.reset')}</Button>
-            )}
-            <span className="text-[10px] text-[var(--text-faint)] ml-auto font-mono">
-              {loading ? t('auditTrail.status.loading') : t('auditTrail.status.totalCount', { count: total })}
-            </span>
-          </div>
+        <CardContent className="p-5">
+          <FilterBar schema={schema} filters={filters} t={t} shown={events?.length || 0} total={total} />
         </CardContent>
       </Card>
 

@@ -10,8 +10,10 @@ import PageHeader from '@/components/common/PageHeader';
 import EmptyState from '@/components/common/EmptyState';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import FilterBar from '@/components/filters/FilterBar';
+import { useFilters } from '@/hooks/useFilters';
+import { PICKER_FILTER_SCHEMA, PICKER_DEFAULTS, filterPicks } from '@/lib/pickerFilters';
 
 const MAX_SELECTIONS = 5;
 const PALETTE = ['#5be9d3', '#f4c772', '#e07a5f', '#a78bfa', '#34d399'];
@@ -28,7 +30,7 @@ export default function CompareCandidates() {
   const { t } = useTranslation('reports');
   const dimLabel = (code) => t(`glossary:dimension.name.${dimToGlossaryKey(code)}`, { defaultValue: code });
   const [allReports, setAllReports] = useState(null);
-  const [filter, setFilter] = useState('');
+  const pickFilters = useFilters({ defaults: PICKER_DEFAULTS });
   const [selected, setSelected] = useState([]); // array of session_id
   const [reportData, setReportData] = useState({}); // session_id -> report obj
   const [loadingIds, setLoadingIds] = useState(new Set());
@@ -62,16 +64,7 @@ export default function CompareCandidates() {
     }
   }
 
-  const filteredReports = useMemo(() => {
-    if (!allReports) return [];
-    const q = filter.toLowerCase();
-    return allReports.filter(r => {
-      if (!q) return true;
-      return (r.subject_name || '').toLowerCase().includes(q) ||
-             (r.session_id || '').toLowerCase().includes(q) ||
-             (r.use_case || '').toLowerCase().includes(q);
-    });
-  }, [allReports, filter]);
+  const filteredReports = useMemo(() => filterPicks(allReports || [], pickFilters.values), [allReports, pickFilters.values]);
 
   // Matrix of selected × all dims
   const dimRows = useMemo(() => {
@@ -133,14 +126,10 @@ export default function CompareCandidates() {
             />
           ) : (
           <>
-          <div className="flex items-center gap-3">
-            <Input
-              type="search"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-              placeholder={allReports ? t('compare.search.placeholderLoaded', { count: allReports.length }) : t('compare.search.placeholderLoading')}
-              className="bg-transparent border-white/[0.08] flex-1"
-            />
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="flex-1">
+              <FilterBar schema={PICKER_FILTER_SCHEMA} filters={pickFilters} t={t} shown={filteredReports.length} total={allReports?.length || 0} />
+            </div>
             <Badge variant="outline" className="border-white/10 font-mono">
               {t('compare.search.selectedBadge', { n: selected.length, max: MAX_SELECTIONS })}
             </Badge>

@@ -137,6 +137,12 @@
       "scoring_finished": "Scoring Finished",
       "audit_recovered": "Audit Recovered",
       "default": "Event"
+    },
+    "filters": {
+      "searchPlaceholder": "Search notifications…",
+      "kindLabel": "Type",
+      "kindAny": "All types",
+      "unreadOnly": "Unread only"
     }
   },
   "onboarding": {
@@ -324,9 +330,36 @@
       "thu": "Thu",
       "fri": "Fri",
       "sat": "Sat"
+    },
+    "items": {
+      "filters": {
+        "searchPlaceholder": "Search items…",
+        "domainLabel": "Domain",
+        "allDomains": "All domains",
+        "methodLabel": "Method",
+        "allMethods": "All methods"
+      }
     }
   },
   "sweep": {
     "todoNote": "Deeper labels deferred for follow-up i18n pass."
+  },
+  "filters": {
+    "active": "Active",
+    "clearAll": "Clear all",
+    "showing": "Showing {{shown}} of {{total}}",
+    "any": "Any",
+    "all": "All",
+    "searchPlaceholder": "Search…",
+    "searchLabel": "Search",
+    "sortLabel": "Sort",
+    "removeFilter": "Remove filter",
+    "date": {
+      "label": "Created",
+      "any": "Any time",
+      "d1": "Last 24 hours",
+      "d7": "Last 7 days",
+      "d30": "Last 30 days"
+    }
   }
 }

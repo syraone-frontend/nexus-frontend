@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
@@ -16,6 +16,9 @@ import PageHeader from '@/components/common/PageHeader';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import EmptyState from '@/components/common/EmptyState';
 import StatusBadge from '@/components/common/StatusBadge';
+import FilterBar from '@/components/filters/FilterBar';
+import { useFilters } from '@/hooks/useFilters';
+import { SESSIONS_FILTER_SCHEMA, SESSIONS_DEFAULTS, filterSessions } from './sessionFilters';
 
 function truncateId(id) {
   return id ? id.slice(0, 8) + '...' : '—';
@@ -70,6 +73,12 @@ export default function Sessions() {
   const [assignResults, setAssignResults] = useState([]);
   const [userSearch, setUserSearch] = useState('');
   const [forceAllDomains, setForceAllDomains] = useState(true);
+
+  const filters = useFilters({ defaults: SESSIONS_DEFAULTS });
+  const visibleSessions = useMemo(
+    () => filterSessions(sessions, filters.values),
+    [sessions, filters.values]
+  );
 
   useEffect(() => {
     loadSessions();
@@ -235,6 +244,16 @@ export default function Sessions() {
           {loading ? t('sessions.loading') : t('sessions.actions.refresh')}
         </Button>
       </div>
+
+      {sessions.length > 0 && (
+        <FilterBar
+          schema={SESSIONS_FILTER_SCHEMA}
+          filters={filters}
+          t={t}
+          shown={visibleSessions.length}
+          total={sessions.length}
+        />
+      )}
 
       {(sessionFormId || assignDirectMode) && (
         <div className="p-5 rounded-lg bg-[var(--surface-raised)] border-2 border-cyan-400/60 shadow-[0_0_24px_rgba(34,211,238,0.15)] space-y-3">
@@ -427,8 +446,14 @@ export default function Sessions() {
                   <EmptyState icon="◎" title={t('sessions.emptyTitle')} description={t('sessions.emptyDescription')} />
                 </TableCell>
               </TableRow>
+            ) : visibleSessions.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={7}>
+                  <EmptyState icon="◎" title={t('sessions.noMatchTitle', { defaultValue: 'No sessions match' })} description={t('sessions.noMatchDescription', { defaultValue: 'Try widening or clearing your filters.' })} />
+                </TableCell>
+              </TableRow>
             ) : (
-              sessions.map((s) => (
+              visibleSessions.map((s) => (
                 <TableRow key={s.id} className="border-[var(--divider)] hover:bg-transparent">
                   <TableCell>
                     <div className="text-sm text-[var(--text-primary)] truncate max-w-[220px]">

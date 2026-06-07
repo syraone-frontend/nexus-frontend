@@ -11,6 +11,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import FilterBar from '@/components/filters/FilterBar';
+import { useFilters } from '@/hooks/useFilters';
+import { PICKER_FILTER_SCHEMA, PICKER_DEFAULTS, filterPicks } from '@/lib/pickerFilters';
 
 // Lazy-import the cinematic report so the admin-view bundle only loads
 // when someone actually opens a shared link.
@@ -25,11 +28,15 @@ export default function ShareReport() {
   const { sessionId } = useParams();
   const [reports, setReports] = useState(null);
   const [picked, setPicked] = useState(sessionId || '');
+
+  const pickFilters = useFilters({ defaults: PICKER_DEFAULTS });
+  const visiblePicks = useMemo(() => filterPicks(reports || [], pickFilters.values), [reports, pickFilters.values]);
   const [audience, setAudience] = useState('hiring_manager');
   const [expiryDays, setExpiryDays] = useState('14');
   const [recipientEmail, setRecipientEmail] = useState('');
   const [shares, setShares] = useState([]);
   const [copied, setCopied] = useState(null);
+  // eslint-disable-next-line no-unused-vars -- set by generate/revoke handlers; not yet surfaced in UI
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -96,21 +103,30 @@ export default function ShareReport() {
       <div className="space-y-8 max-w-4xl">
         <PageHeader title={t('share.pickerTitle')} subtitle={t('share.pickerSubtitle')} glowColor="amber" />
         {reports === null && <p className="text-sm text-[var(--text-faint)]">{t('share.loading')}</p>}
-        {reports && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {reports.slice(0, 40).map(r => (
-              <button
-                key={r.session_id}
-                onClick={() => setPicked(r.session_id)}
-                className="glass-card p-4 hover-float text-left"
-              >
-                <div className="text-sm text-[var(--text-primary)]">{r.subject_name || '—'}</div>
-                <div className="text-[10px] text-[var(--text-faint)] font-mono tracking-wider uppercase mt-1">
-                  {(r.use_case || '').replace(/_/g, ' ')} · {r.session_id.slice(0, 8)}
+        {reports && reports.length === 0 && <p className="text-sm text-[var(--text-faint)]">{t('share.loading')}</p>}
+        {reports && reports.length > 0 && (
+          <>
+            <FilterBar schema={PICKER_FILTER_SCHEMA} filters={pickFilters} t={t} shown={visiblePicks.length} total={reports.length} />
+            {visiblePicks.length === 0
+              ? <p className="text-sm text-[var(--text-faint)]">{t('pickerFilters.noMatch', { defaultValue: 'No candidates match.' })}</p>
+              : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {visiblePicks.slice(0, 40).map(r => (
+                    <button
+                      key={r.session_id}
+                      onClick={() => setPicked(r.session_id)}
+                      className="glass-card p-4 hover-float text-left"
+                    >
+                      <div className="text-sm text-[var(--text-primary)]">{r.subject_name || '—'}</div>
+                      <div className="text-[10px] text-[var(--text-faint)] font-mono tracking-wider uppercase mt-1">
+                        {(r.use_case || '').replace(/_/g, ' ')} · {r.session_id.slice(0, 8)}
+                      </div>
+                    </button>
+                  ))}
                 </div>
-              </button>
-            ))}
-          </div>
+              )
+            }
+          </>
         )}
       </div>
     );

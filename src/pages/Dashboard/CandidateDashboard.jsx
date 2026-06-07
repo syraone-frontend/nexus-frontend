@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
@@ -8,6 +8,9 @@ import { Badge } from '@/components/ui/badge';
 import PageHeader from '@/components/common/PageHeader';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import EmptyState from '@/components/common/EmptyState';
+import FilterBar from '@/components/filters/FilterBar';
+import { useFilters } from '@/hooks/useFilters';
+import { CAND_SESSIONS_FILTER_SCHEMA, CAND_SESSION_DEFAULTS, filterCandidateSessions } from './candidateSessionFilters';
 
 // Backend session.status is snake_case (e.g. "in_progress", "not_started")
 // while the glossary keys are camelCase. Normalize for `glossary:sessionStatus.*`.
@@ -30,6 +33,12 @@ export default function CandidateDashboard() {
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const filters = useFilters({ defaults: CAND_SESSION_DEFAULTS });
+  const visibleSessions = useMemo(
+    () => filterCandidateSessions(sessions, filters.values),
+    [sessions, filters.values]
+  );
 
   useEffect(() => {
     async function loadSessions() {
@@ -108,8 +117,23 @@ export default function CandidateDashboard() {
       {sessions.length === 0 ? (
         <EmptyState icon="◈" title={t('candidate.emptyTitle')} description={t('candidate.emptyDescription')} />
       ) : (
+        <>
+          <FilterBar
+            schema={CAND_SESSIONS_FILTER_SCHEMA}
+            filters={filters}
+            t={t}
+            shown={visibleSessions.length}
+            total={sessions.length}
+          />
+          {visibleSessions.length === 0 ? (
+            <EmptyState
+              icon="◈"
+              title={t('candidate.noMatchTitle', { defaultValue: 'No assessments match' })}
+              description={t('candidate.noMatchDescription', { defaultValue: 'Try a different status.' })}
+            />
+          ) : (
         <div className="grid gap-4">
-          {sessions.map((session) => {
+          {visibleSessions.map((session) => {
             const rawStatus = session.status || 'not_started';
             const variant = STATUS_VARIANTS[rawStatus] || 'secondary';
             const statusLabel = t(`glossary:sessionStatus.${snakeToCamel(rawStatus)}`, { defaultValue: rawStatus });
@@ -174,6 +198,8 @@ export default function CandidateDashboard() {
             );
           })}
         </div>
+          )}
+        </>
       )}
     </div>
   );

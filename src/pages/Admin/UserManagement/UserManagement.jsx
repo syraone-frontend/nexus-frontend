@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
 import { toast } from '@/store/toastStore';
@@ -26,6 +26,9 @@ import {
 import PageHeader from '@/components/common/PageHeader';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import EmptyState from '@/components/common/EmptyState';
+import FilterBar from '@/components/filters/FilterBar';
+import { useFilters } from '@/hooks/useFilters';
+import { USERS_FILTER_SCHEMA, USER_DEFAULTS, filterUsers } from './userFilters';
 
 /** Stable role values — labels and descriptions come from glossary i18n. */
 const ROLE_VALUES = ['admin', 'candidate', 'assessor', 'manager', 'governance', 'analytics'];
@@ -52,10 +55,11 @@ const ROLE_BADGE_COLORS = {
 };
 
 export default function UserManagement() {
-  const { t } = useTranslation('admin');
+  const { t } = useTranslation(['admin', 'glossary']);
   const { user: currentUser } = useAuth();
   const roles = useRoles();
   const roleLabelByValue = Object.fromEntries(roles.map((r) => [r.value, r.label]));
+  const filters = useFilters({ defaults: USER_DEFAULTS });
   const [formData, setFormData] = useState({
     email: '',
     full_name: '',
@@ -69,6 +73,7 @@ export default function UserManagement() {
   // User list
   const [users, setUsers] = useState([]);
   const [usersLoading, setUsersLoading] = useState(true);
+  const visibleUsers = useMemo(() => filterUsers(users, filters.values), [users, filters.values]);
 
   // Per-assessor candidate-limit inline edit
   const [editingId, setEditingId] = useState(null);
@@ -323,89 +328,104 @@ export default function UserManagement() {
               description={t('userManagement.list.emptyDescription')}
             />
           ) : (
-            <div className="overflow-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow className="border-[var(--divider)] hover:bg-transparent">
-                    <TableHead className="text-[var(--text-muted)] pl-6">
-                      {t('userManagement.list.columns.name')}
-                    </TableHead>
-                    <TableHead className="text-[var(--text-muted)]">
-                      {t('userManagement.list.columns.email')}
-                    </TableHead>
-                    <TableHead className="text-[var(--text-muted)]">
-                      {t('userManagement.list.columns.role')}
-                    </TableHead>
-                    <TableHead className="text-[var(--text-muted)]">
-                      {t('userManagement.list.columns.status')}
-                    </TableHead>
-                    <TableHead className="text-[var(--text-muted)]">
-                      {t('userManagement.candidateLimit.column')}
-                    </TableHead>
-                    <TableHead className="text-[var(--text-muted)]">
-                      {t('userManagement.list.columns.joined')}
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {users.map((u) => (
-                    <TableRow key={u.id || u.email} className="border-[var(--divider)] hover:bg-transparent">
-                      <TableCell className="pl-6 font-medium text-[var(--text-primary)]">{u.full_name}</TableCell>
-                      <TableCell className="text-sm text-[var(--text-muted)]">{u.email}</TableCell>
-                      <TableCell>
-                        <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[u.role] || 'bg-transparent text-[var(--text-muted)]'}`}>
-                          {roleLabelByValue[u.role] || u.role}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <span className="inline-flex items-center gap-1.5 text-sm text-emerald-400">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]" />
-                          {t('userManagement.list.active')}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-sm">
-                        {u.role !== 'assessor' ? (
-                          <span className="text-[var(--text-faint)]">{t('userManagement.candidateLimit.notApplicable')}</span>
-                        ) : editingId === u.id ? (
-                          <div className="flex items-center gap-2">
-                            <Input
-                              type="number"
-                              min={0}
-                              value={limitDraft}
-                              onChange={(e) => setLimitDraft(e.target.value)}
-                              placeholder={t('userManagement.candidateLimit.placeholder')}
-                              className="h-8 w-20 bg-transparent border-[var(--divider)]"
-                            />
-                            <Button size="sm" disabled={savingLimit} onClick={() => saveLimit(u)}>
-                              {t('userManagement.candidateLimit.save')}
-                            </Button>
+            <>
+              <div className="px-6 pt-4">
+                <FilterBar schema={USERS_FILTER_SCHEMA} filters={filters} t={t} shown={visibleUsers.length} total={users.length} />
+              </div>
+              <div className="overflow-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="border-[var(--divider)] hover:bg-transparent">
+                      <TableHead className="text-[var(--text-muted)] pl-6">
+                        {t('userManagement.list.columns.name')}
+                      </TableHead>
+                      <TableHead className="text-[var(--text-muted)]">
+                        {t('userManagement.list.columns.email')}
+                      </TableHead>
+                      <TableHead className="text-[var(--text-muted)]">
+                        {t('userManagement.list.columns.role')}
+                      </TableHead>
+                      <TableHead className="text-[var(--text-muted)]">
+                        {t('userManagement.list.columns.status')}
+                      </TableHead>
+                      <TableHead className="text-[var(--text-muted)]">
+                        {t('userManagement.candidateLimit.column')}
+                      </TableHead>
+                      <TableHead className="text-[var(--text-muted)]">
+                        {t('userManagement.list.columns.joined')}
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {visibleUsers.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={6}>
+                          <EmptyState
+                            icon="◇"
+                            title={t('userManagement.list.noMatchTitle', { defaultValue: 'No users match' })}
+                            description={t('userManagement.list.noMatchDescription', { defaultValue: 'Try a different search or role.' })}
+                          />
+                        </TableCell>
+                      </TableRow>
+                    ) : visibleUsers.map((u) => (
+                      <TableRow key={u.id || u.email} className="border-[var(--divider)] hover:bg-transparent">
+                        <TableCell className="pl-6 font-medium text-[var(--text-primary)]">{u.full_name}</TableCell>
+                        <TableCell className="text-sm text-[var(--text-muted)]">{u.email}</TableCell>
+                        <TableCell>
+                          <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[u.role] || 'bg-transparent text-[var(--text-muted)]'}`}>
+                            {roleLabelByValue[u.role] || u.role}
+                          </span>
+                        </TableCell>
+                        <TableCell>
+                          <span className="inline-flex items-center gap-1.5 text-sm text-emerald-400">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]" />
+                            {t('userManagement.list.active')}
+                          </span>
+                        </TableCell>
+                        <TableCell className="text-sm">
+                          {u.role !== 'assessor' ? (
+                            <span className="text-[var(--text-faint)]">{t('userManagement.candidateLimit.notApplicable')}</span>
+                          ) : editingId === u.id ? (
+                            <div className="flex items-center gap-2">
+                              <Input
+                                type="number"
+                                min={0}
+                                value={limitDraft}
+                                onChange={(e) => setLimitDraft(e.target.value)}
+                                placeholder={t('userManagement.candidateLimit.placeholder')}
+                                className="h-8 w-20 bg-transparent border-[var(--divider)]"
+                              />
+                              <Button size="sm" disabled={savingLimit} onClick={() => saveLimit(u)}>
+                                {t('userManagement.candidateLimit.save')}
+                              </Button>
+                              <button
+                                type="button"
+                                className="text-xs text-[var(--text-faint)] hover:text-[var(--text-primary)]"
+                                onClick={() => { setEditingId(null); setLimitDraft(''); }}
+                              >
+                                {t('userManagement.candidateLimit.cancel')}
+                              </button>
+                            </div>
+                          ) : (
                             <button
                               type="button"
-                              className="text-xs text-[var(--text-faint)] hover:text-[var(--text-primary)]"
-                              onClick={() => { setEditingId(null); setLimitDraft(''); }}
+                              onClick={() => startEdit(u)}
+                              className="inline-flex items-center gap-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                              title={t('userManagement.candidateLimit.edit')}
                             >
-                              {t('userManagement.candidateLimit.cancel')}
+                              <span className="font-mono tabular-nums">
+                                {(u.candidate_count ?? 0)} / {u.candidate_limit == null ? '∞' : u.candidate_limit}
+                              </span>
                             </button>
-                          </div>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => startEdit(u)}
-                            className="inline-flex items-center gap-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                            title={t('userManagement.candidateLimit.edit')}
-                          >
-                            <span className="font-mono tabular-nums">
-                              {(u.candidate_count ?? 0)} / {u.candidate_limit == null ? '∞' : u.candidate_limit}
-                            </span>
-                          </button>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-xs text-[var(--text-faint)]">{formatDate(u.created_at)}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-xs text-[var(--text-faint)]">{formatDate(u.created_at)}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

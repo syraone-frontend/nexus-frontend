@@ -1,0 +1,55 @@
+import { textIncludes, withinDays, sortRows } from '@/lib/filtering';
+import { buildUseCaseOptions } from '@/constants/filterOptions';
+
+export const REPORT_DEFAULTS = { search: '', audience: 'all', useCase: 'any', validity: 'all', date: 'any', sort: 'newest' };
+
+const AUDIENCES = ['candidate', 'admin', 'assessor', 'researcher'];
+const DAYS = { d1: 1, d7: 7, d30: 30 };
+
+/** Sorted unique non-empty values of `key` across rows. */
+export function distinctValues(rows, key) {
+  return [...new Set((rows || []).map((r) => r[key]).filter(Boolean))].sort();
+}
+
+/** FilterBar schema. Validity options are dynamic (from the loaded data). */
+export function buildReportSchema(validityValues) {
+  return [
+    { type: 'search', key: 'search', placeholderKey: 'allReports.searchPlaceholder' },
+    {
+      type: 'select', key: 'audience', labelKey: 'allReports.audience.label', allValue: 'all',
+      options: [
+        { value: 'all', i18nKey: 'allReports.audience.any' },
+        ...AUDIENCES.map((a) => ({ value: a, i18nKey: `allReports.audience.${a}` })),
+      ],
+    },
+    { type: 'select', key: 'useCase', labelKey: 'allReports.useCaseLabel', allValue: 'any', options: buildUseCaseOptions('allReports.useCaseAny') },
+    {
+      type: 'select', key: 'validity', labelKey: 'allReports.validity.label', allValue: 'all',
+      options: [
+        { value: 'all', i18nKey: 'allReports.validity.all' },
+        // validity_state enums (VALID / PASS_WITH_LIMITS / …) → translated labels; falls back to the value if unknown.
+        ...(validityValues || []).map((v) => ({ value: v, i18nKey: `allReports.validity.${v}` })),
+      ],
+    },
+    { type: 'dateRange', key: 'date', labelsKey: 'common:filters.date', allValue: 'any' },
+    {
+      type: 'sort', key: 'sort', labelKey: 'allReports.sort.label', allValue: 'newest',
+      options: ['newest', 'oldest', 'name'].map((v) => ({ value: v, i18nKey: `allReports.sort.${v}` })),
+    },
+  ];
+}
+
+/** Pure: filter + sort the reports list by the filter values. */
+export function filterReports(rows, v, now = Date.now()) {
+  let out = rows.filter((r) => {
+    if (v.search && !(textIncludes(r.subject_name, v.search) || textIncludes(r.subject_email, v.search))) return false;
+    if (v.audience !== 'all' && r.audience_type !== v.audience) return false;
+    if (v.useCase !== 'any' && r.use_case !== v.useCase) return false;
+    if (v.validity !== 'all' && r.validity_state !== v.validity) return false;
+    if (v.date !== 'any' && !withinDays(r.generated_at, DAYS[v.date], now)) return false;
+    return true;
+  });
+  if (v.sort === 'name') out = sortRows(out, (r) => r.subject_name || r.subject_email || '', 'asc');
+  else out = sortRows(out, (r) => new Date(r.generated_at || 0).getTime(), v.sort === 'oldest' ? 'asc' : 'desc');
+  return out;
+}

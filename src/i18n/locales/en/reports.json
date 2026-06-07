@@ -632,7 +632,13 @@
     "loadingReports": "Loading reports…",
     "hydrating": "Hydrating cohort data…",
     "filters": {
-      "all": "All ({{count}})"
+      "all": "All ({{count}})",
+      "searchPlaceholder": "Search candidate…",
+      "useCaseLabel": "Use case",
+      "allUseCases": "All use cases",
+      "sortLabel": "Sort",
+      "sort": { "composite": "Highest score", "lowest": "Lowest score", "name": "Name A–Z" },
+      "noMatch": "No candidates match."
     },
     "stats": {
       "cohortSize": "Cohort size",
@@ -868,5 +874,28 @@
     "errors": {
       "loadFailed": "Failed to load role-fit results."
     }
+  },
+  "pickerFilters": {
+    "searchPlaceholder": "Search by name…",
+    "useCase": { "label": "Use case", "any": "Any use case" },
+    "sort": { "label": "Sort", "name": "Name A–Z", "nameDesc": "Name Z–A" },
+    "noMatch": "No candidates match."
+  },
+  "allReports": {
+    "heading": "Reports",
+    "subtitle": "Every assessment report across the platform.",
+    "tabs": { "all": "All reports", "generate": "Generate" },
+    "searchPlaceholder": "Search candidate or email…",
+    "audience": { "label": "Audience", "any": "Any audience", "candidate": "Candidate", "admin": "Admin", "assessor": "Assessor", "researcher": "Researcher" },
+    "useCaseLabel": "Use case",
+    "useCaseAny": "Any use case",
+    "validity": { "label": "Validity", "all": "Any validity", "VALID": "Valid", "PASS_WITH_LIMITS": "Pass with limits", "VALID_BUT_UNINTERPRETABLE": "Valid but uninterpretable", "INCOMPLETE": "Incomplete", "INVALID": "Invalid" },
+    "sort": { "label": "Sort", "newest": "Newest", "oldest": "Oldest", "name": "Name A–Z" },
+    "table": { "candidate": "Candidate", "audience": "Audience", "useCase": "Use case", "validity": "Validity", "generated": "Generated", "view": "View" },
+    "emptyTitle": "No reports yet",
+    "emptyDescription": "Reports appear here once they're generated for completed sessions.",
+    "noMatchTitle": "No reports match",
+    "noMatchDescription": "Try widening or clearing your filters.",
+    "loadError": "Failed to load reports"
   }
 }

@@ -9,6 +9,9 @@ import api from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import FilterBar from '@/components/filters/FilterBar';
+import { useFilters } from '@/hooks/useFilters';
+import { NOTIF_FILTER_SCHEMA, NOTIF_DEFAULTS, filterNotifications } from './notificationFilters';
 
 const KIND_META = {
   session_completed: { icon: '✓', color: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/30' },
@@ -46,12 +49,7 @@ export default function NotificationsCenter() {
   const [events, setEvents] = useState(null);
   const [usingMock, setUsingMock] = useState(false);
   const [error, setError] = useState('');
-  const [filter, setFilter] = useState('all');
-  const [unreadOnly, setUnreadOnly] = useState(false);
-
-  function kindLabel(kind) {
-    return t(`notifications.kinds.${kind}`, { defaultValue: t('notifications.kinds.default') });
-  }
+  const filters = useFilters({ defaults: NOTIF_DEFAULTS });
 
   async function refresh() {
     try {
@@ -81,13 +79,7 @@ export default function NotificationsCenter() {
 
   useEffect(() => { refresh(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
 
-  const visible = useMemo(() => {
-    if (!events) return null;
-    let out = events;
-    if (filter !== 'all') out = out.filter(e => e.kind === filter);
-    if (unreadOnly) out = out.filter(e => !e.read_at);
-    return out;
-  }, [events, filter, unreadOnly]);
+  const visible = useMemo(() => (events ? filterNotifications(events, filters.values) : null), [events, filters.values]);
 
   async function markRead(id) {
     if (usingMock) {
@@ -123,13 +115,6 @@ export default function NotificationsCenter() {
     } catch { /* silently swallow */ }
   }
 
-  const kindCounts = useMemo(() => {
-    if (!events) return {};
-    const c = {};
-    for (const e of events) c[e.kind] = (c[e.kind] || 0) + 1;
-    return c;
-  }, [events]);
-
   const unreadCount = events ? events.filter(e => !e.read_at).length : 0;
 
   return (
@@ -149,25 +134,9 @@ export default function NotificationsCenter() {
       <div className="flex items-center gap-3 flex-wrap">
         <Button variant="outline" size="sm" onClick={markAllRead} disabled={unreadCount === 0}>{t('notifications.markAllRead')}</Button>
         <Button variant="outline" size="sm" onClick={refresh}>{t('notifications.refresh')}</Button>
-        <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)] ml-auto">
-          <input type="checkbox" checked={unreadOnly} onChange={(e) => setUnreadOnly(e.target.checked)} className="accent-amber-400" />
-          {t('notifications.unreadOnly')}
-        </label>
       </div>
 
-      <div className="flex items-center gap-2 flex-wrap">
-        <button onClick={() => setFilter('all')} className={`text-[10px] px-3 py-1.5 rounded-full border tracking-[0.14em] uppercase font-mono ${filter === 'all' ? 'bg-amber-400/15 border-amber-400/40 text-amber-400' : 'border-white/10 text-[var(--text-faint)] hover:text-[var(--text-secondary)]'}`}>
-          {t('notifications.filterAll')} ({events?.length || 0})
-        </button>
-        {Object.entries(kindCounts).map(([kind, n]) => {
-          const meta = KIND_META[kind] || KIND_META.default;
-          return (
-            <button key={kind} onClick={() => setFilter(kind)} className={`text-[10px] px-3 py-1.5 rounded-full border tracking-[0.14em] uppercase font-mono ${filter === kind ? meta.color : 'border-white/10 text-[var(--text-faint)] hover:text-[var(--text-secondary)]'}`}>
-              {kindLabel(kind)} ({n})
-            </button>
-          );
-        })}
-      </div>
+      <FilterBar schema={NOTIF_FILTER_SCHEMA} filters={filters} t={t} shown={visible?.length || 0} total={events?.length || 0} />
 
       {error && <p className="text-xs text-rose-400">{error}</p>}
 

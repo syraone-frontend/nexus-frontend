@@ -5,11 +5,14 @@
  * - Admins: generate + manage reports for any session
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import api from '@/lib/http';
+import FilterBar from '@/components/filters/FilterBar';
+import { useFilters } from '@/hooks/useFilters';
+import { REPORT_DEFAULTS, buildReportSchema, filterReports, distinctValues } from './reportFilters';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -29,6 +32,22 @@ import EmptyState from '@/components/common/EmptyState';
 
 // ── Audience options for admin generation ──
 const AUDIENCE_OPTION_IDS = ['candidate', 'admin', 'assessor', 'researcher'];
+
+const AUDIENCE_COLOR = {
+  admin: 'text-cyan-400 bg-cyan-400/10 border-cyan-400/30',
+  candidate: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/30',
+  assessor: 'text-violet-400 bg-violet-400/10 border-violet-400/30',
+  researcher: 'text-amber-400 bg-amber-400/10 border-amber-400/30',
+};
+
+function AudienceBadge({ audience, t }) {
+  const cls = AUDIENCE_COLOR[audience] || 'text-[var(--text-muted)] bg-transparent border-[var(--divider)]';
+  return (
+    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${cls}`}>
+      {t(`allReports.audience.${audience}`, { defaultValue: audience })}
+    </span>
+  );
+}
 
 function AudienceCheckbox({ option, checked, onChange }) {
   return (
@@ -69,10 +88,10 @@ function CandidateReports() {
             if (candidateReports.length > 0) {
               reportMap[s.id] = candidateReports[0];
             }
-          } catch {}
+          } catch {} // eslint-disable-line no-empty
         }
         setReports(reportMap);
-      } catch {}
+      } catch {} // eslint-disable-line no-empty
       setLoading(false);
     }
     load();
@@ -155,82 +174,129 @@ function CandidateReports() {
   );
 }
 
-// ── Admin Reports View ──
+// ── Staff: browse-all reports + generate ──
 function AdminReports() {
   const navigate = useNavigate();
-  const { t } = useTranslation('reports');
+  const { t, i18n } = useTranslation(['reports', 'glossary', 'common']);
+
+  // All-reports list
+  const [allReports, setAllReports] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const filters = useFilters({ defaults: REPORT_DEFAULTS });
+
+  // Generate panel
   const [sessionId, setSessionId] = useState('');
   const [selectedAudiences, setSelectedAudiences] = useState(new Set(['candidate', 'admin']));
   const [generating, setGenerating] = useState(false);
   const [generateError, setGenerateError] = useState('');
   const [generateSuccess, setGenerateSuccess] = useState('');
-  const [reports, setReports] = useState(null);
-  const [listLoading, setListLoading] = useState(false);
-  const [listError, setListError] = useState('');
+
+  async function loadAll() {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await api.get('/reports');
+      setAllReports(Array.isArray(res.data) ? res.data : []);
+    } catch (err) {
+      setError(err.response?.data?.detail || t('allReports.loadError'));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => { loadAll(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const validityValues = useMemo(() => distinctValues(allReports, 'validity_state'), [allReports]);
+  const schema = useMemo(() => buildReportSchema(validityValues), [validityValues]);
+  const visible = useMemo(() => filterReports(allReports, filters.values), [allReports, filters.values]);
 
   const audienceOptions = AUDIENCE_OPTION_IDS.map((id) => ({
     id,
     label: t(`admin.list.audienceOptions.${id}.label`),
     description: t(`admin.list.audienceOptions.${id}.description`),
   }));
-
   function toggleAudience(id, checked) {
-    setSelectedAudiences(prev => {
-      const next = new Set(prev);
-      checked ? next.add(id) : next.delete(id);
-      return next;
-    });
+    setSelectedAudiences((prev) => { const next = new Set(prev); if (checked) next.add(id); else next.delete(id); return next; });
   }
-
-  const loadReports = useCallback(async (sid) => {
-    const id = (sid ?? sessionId).trim();
-    if (!id) return;
-    setListLoading(true);
-    setListError('');
-    setReports(null);
-    try {
-      const res = await api.get(`/reports/session/${id}`);
-      setReports(Array.isArray(res.data) ? res.data : []);
-    } catch (err) {
-      setListError(err.response?.data?.detail || t('admin.list.viewExisting.errorFallback'));
-    } finally {
-      setListLoading(false);
-    }
-  }, [sessionId, t]);
-
   async function handleGenerate() {
     const id = sessionId.trim();
     if (!id || selectedAudiences.size === 0) return;
-    setGenerating(true);
-    setGenerateError('');
-    setGenerateSuccess('');
-    const audienceParams = [...selectedAudiences].map(a => `audiences=${a}`).join('&');
+    setGenerating(true); setGenerateError(''); setGenerateSuccess('');
+    const audienceParams = [...selectedAudiences].map((a) => `audiences=${a}`).join('&');
     try {
       await api.post(`/reports/generate/${id}?${audienceParams}`);
       setGenerateSuccess(t('admin.list.generate.successPrefix', { audiences: [...selectedAudiences].join(', ') }));
-      await loadReports(id);
+      await loadAll();
     } catch (err) {
       setGenerateError(err.response?.data?.detail || t('admin.list.generate.errorFallback'));
     } finally {
       setGenerating(false);
     }
   }
-
-  function handleView(report) {
-    navigate(`/reports/${sessionId.trim()}/${report.audience_type}`);
-  }
-
   const canGenerate = sessionId.trim().length > 0 && selectedAudiences.size > 0;
 
-  return (
-    <div className="max-w-5xl space-y-8">
-      <PageHeader title={t('admin.list.heading')} subtitle={t('admin.list.subtitle')} />
+  function fmtDate(isoStr) {
+    if (!isoStr) return '—';
+    const loc = i18n.language?.startsWith('ar') ? 'ar' : 'en-US';
+    return new Date(isoStr).toLocaleDateString(loc, { month: 'short', day: '2-digit', year: 'numeric' });
+  }
+  function camel(s) { return (s || '').replace(/_([a-z])/g, (_, c) => c.toUpperCase()); }
+  const openReport = (r) => navigate(`/reports/${r.session_id}/${r.audience_type}`);
 
-      <Tabs defaultValue="generate">
+  return (
+    <div className="space-y-6">
+      <PageHeader title={t('allReports.heading')} subtitle={t('allReports.subtitle')} />
+
+      <Tabs defaultValue="all">
         <TabsList>
-          <TabsTrigger value="generate">{t('admin.list.tabs.generateNew')}</TabsTrigger>
-          <TabsTrigger value="list">{t('admin.list.tabs.viewExisting')}</TabsTrigger>
+          <TabsTrigger value="all">{t('allReports.tabs.all')}</TabsTrigger>
+          <TabsTrigger value="generate">{t('allReports.tabs.generate')}</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="all" className="mt-6 space-y-4">
+          {error && <div className="rounded-md border border-rose-400/20 bg-rose-400/10 px-3 py-2.5 text-sm text-rose-400">{error}</div>}
+          {!loading && allReports.length > 0 && (
+            <FilterBar schema={schema} filters={filters} t={t} shown={visible.length} total={allReports.length} />
+          )}
+          <div className="rounded-xl border border-[var(--divider)] overflow-hidden">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-[var(--divider)] hover:bg-transparent">
+                  <TableHead className="text-[var(--text-faint)]">{t('allReports.table.candidate')}</TableHead>
+                  <TableHead className="text-[var(--text-faint)]">{t('allReports.table.audience')}</TableHead>
+                  <TableHead className="text-[var(--text-faint)]">{t('allReports.table.useCase')}</TableHead>
+                  <TableHead className="text-[var(--text-faint)]">{t('allReports.table.validity')}</TableHead>
+                  <TableHead className="text-[var(--text-faint)]">{t('allReports.table.generated')}</TableHead>
+                  <TableHead className="text-[var(--text-faint)] text-right">{t('allReports.table.view')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {loading ? (
+                  <TableRow><TableCell colSpan={6}><LoadingSpinner text={t('list.loading')} /></TableCell></TableRow>
+                ) : allReports.length === 0 ? (
+                  <TableRow><TableCell colSpan={6}><EmptyState icon="◎" title={t('allReports.emptyTitle')} description={t('allReports.emptyDescription')} /></TableCell></TableRow>
+                ) : visible.length === 0 ? (
+                  <TableRow><TableCell colSpan={6}><EmptyState icon="◎" title={t('allReports.noMatchTitle')} description={t('allReports.noMatchDescription')} /></TableCell></TableRow>
+                ) : visible.map((r) => (
+                  <TableRow key={r.id} className="border-[var(--divider)] hover:bg-transparent cursor-pointer" onClick={() => openReport(r)}>
+                    <TableCell>
+                      <div className="text-sm text-[var(--text-primary)] truncate max-w-[220px]">{r.subject_name || '—'}</div>
+                      {r.subject_email && <div className="text-xs text-[var(--text-faint)] font-mono truncate max-w-[220px]">{r.subject_email}</div>}
+                    </TableCell>
+                    <TableCell><AudienceBadge audience={r.audience_type} t={t} /></TableCell>
+                    <TableCell className="text-sm text-[var(--text-secondary)]">{r.use_case ? t(`glossary:useCase.${camel(r.use_case)}`, { defaultValue: r.use_case }) : '—'}</TableCell>
+                    <TableCell><ValidityBadge state={r.validity_state} /></TableCell>
+                    <TableCell className="text-xs text-[var(--text-faint)]">{fmtDate(r.generated_at)}</TableCell>
+                    <TableCell className="text-right">
+                      <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); openReport(r); }}>{t('allReports.table.view')}</Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </TabsContent>
 
         <TabsContent value="generate" className="mt-6">
           <Card className="bg-[var(--surface-base)] border-[var(--divider)]">
@@ -239,15 +305,14 @@ function AdminReports() {
               <div className="max-w-md space-y-1.5">
                 <Label htmlFor="gen-session-id">{t('admin.list.generate.sessionIdLabel')}</Label>
                 <Input id="gen-session-id" placeholder={t('admin.list.generate.sessionIdPlaceholder')} value={sessionId}
-                  onChange={e => setSessionId(e.target.value)}
-                  onKeyDown={e => e.key === 'Enter' && canGenerate && handleGenerate()} />
+                  onChange={(e) => setSessionId(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && canGenerate && handleGenerate()} />
               </div>
               <div className="space-y-2">
                 <Label>{t('admin.list.generate.audiencesLabel')}</Label>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {audienceOptions.map(opt => (
-                    <AudienceCheckbox key={opt.id} option={opt}
-                      checked={selectedAudiences.has(opt.id)} onChange={toggleAudience} />
+                  {audienceOptions.map((opt) => (
+                    <AudienceCheckbox key={opt.id} option={opt} checked={selectedAudiences.has(opt.id)} onChange={toggleAudience} />
                   ))}
                 </div>
               </div>
@@ -259,66 +324,6 @@ function AdminReports() {
               {generateError && <div className="rounded-md border border-rose-400/20 bg-rose-400/10 px-3 py-2.5 text-sm text-rose-400">{generateError}</div>}
             </CardContent>
           </Card>
-        </TabsContent>
-
-        <TabsContent value="list" className="mt-6 space-y-5">
-          <Card className="bg-[var(--surface-base)] border-[var(--divider)]">
-            <CardHeader><CardTitle>{t('admin.list.viewExisting.title')}</CardTitle></CardHeader>
-            <CardContent>
-              <div className="flex items-end gap-3">
-                <div className="flex-1 max-w-md space-y-1.5">
-                  <Label htmlFor="list-session-id">{t('admin.list.generate.sessionIdLabel')}</Label>
-                  <Input id="list-session-id" placeholder={t('admin.list.generate.sessionIdPlaceholder')} value={sessionId}
-                    onChange={e => setSessionId(e.target.value)}
-                    onKeyDown={e => e.key === 'Enter' && sessionId.trim() && loadReports()} />
-                </div>
-                <Button onClick={() => loadReports()} disabled={listLoading || !sessionId.trim()} variant="outline">
-                  {listLoading ? t('admin.list.viewExisting.submitting') : t('admin.list.viewExisting.submit')}
-                </Button>
-              </div>
-              {listError && <div className="mt-4 rounded-md border border-rose-400/20 bg-rose-400/10 px-3 py-2.5 text-sm text-rose-400">{listError}</div>}
-            </CardContent>
-          </Card>
-
-          {reports !== null && (
-            <Card className="bg-[var(--surface-base)] border-[var(--divider)]">
-              <CardHeader className="border-b border-[var(--divider)] pb-3">
-                <CardTitle className="text-sm">
-                  {reports.length === 0 ? t('admin.list.viewExisting.noneFound') : t('admin.list.viewExisting.countLabel', { count: reports.length })}
-                </CardTitle>
-              </CardHeader>
-              {reports.length > 0 ? (
-                <CardContent className="p-0">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="pl-5 text-xs">{t('admin.list.table.reportId')}</TableHead>
-                        <TableHead className="text-xs">{t('admin.list.table.audience')}</TableHead>
-                        <TableHead className="text-xs">{t('admin.list.table.validity')}</TableHead>
-                        <TableHead className="text-xs">{t('admin.list.table.generated')}</TableHead>
-                        <TableHead className="pr-5 text-right text-xs" />
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {reports.map(r => (
-                        <TableRow key={r.id} className="cursor-pointer hover:bg-transparent" onClick={() => handleView(r)}>
-                          <TableCell className="pl-5 font-mono text-xs text-[var(--text-faint)]">{r.id?.slice(0, 8)}</TableCell>
-                          <TableCell className="text-xs capitalize text-[var(--text-muted)]">{r.audience_type}</TableCell>
-                          <TableCell><ValidityBadge state={r.validity_state} /></TableCell>
-                          <TableCell className="text-xs text-[var(--text-faint)]">{r.generated_at ? new Date(r.generated_at).toLocaleString() : '—'}</TableCell>
-                          <TableCell className="pr-5 text-right">
-                            <Button size="sm" variant="outline" onClick={e => { e.stopPropagation(); handleView(r); }}>{t('admin.list.table.view')}</Button>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </CardContent>
-              ) : (
-                <CardContent className="py-10 text-center text-sm text-[var(--text-faint)]">{t('admin.list.viewExisting.emptyState')}</CardContent>
-              )}
-            </Card>
-          )}
         </TabsContent>
       </Tabs>
     </div>

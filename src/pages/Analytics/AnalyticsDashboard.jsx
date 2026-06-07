@@ -1,10 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import PageHeader from '@/components/common/PageHeader';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
+import FilterBar from '@/components/filters/FilterBar';
+import { useFilters } from '@/hooks/useFilters';
+import { buildItemsSchema, ITEMS_DEFAULTS, filterItems, distinctValues } from './itemStatsFilters';
 import {
   AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell,
@@ -128,8 +131,9 @@ export default function AnalyticsDashboard() {
   const [allSessions, setAllSessions] = useState(null);
   const [, setSessionMetrics] = useState(null);
   const [error, setError] = useState('');
-  const [itemSearch, setItemSearch] = useState('');
   const [itemSort, setItemSort] = useState({ key: 'item_code', dir: 'asc' });
+
+  const itemFilters = useFilters({ defaults: ITEMS_DEFAULTS, prefix: 'items' });
 
   useEffect(() => {
     api.get('/analytics/overview').then(r => setOverview(r.data)).catch(err => {
@@ -163,21 +167,17 @@ export default function AnalyticsDashboard() {
   const confidence = overview?.confidence_distribution || {};
 
   /* item filtering / sorting */
-  const filteredItems = (itemStats || [])
-    .filter(item => {
-      if (!itemSearch) return true;
-      const q = itemSearch.toLowerCase();
-      return item.item_code?.toLowerCase().includes(q) ||
-        item.domain_id?.toLowerCase().includes(q) ||
-        item.dimension_id?.toLowerCase().includes(q) ||
-        item.method_family?.toLowerCase().includes(q);
-    })
-    .sort((a, b) => {
-      const va = a[itemSort.key] ?? '';
-      const vb = b[itemSort.key] ?? '';
+  const itemDomains = useMemo(() => distinctValues(itemStats, 'domain_id'), [itemStats]);
+  const itemMethods = useMemo(() => distinctValues(itemStats, 'method_family'), [itemStats]);
+  const itemsSchema = useMemo(() => buildItemsSchema(itemDomains, itemMethods), [itemDomains, itemMethods]);
+  const filteredItems = useMemo(() => {
+    const out = filterItems(itemStats || [], itemFilters.values);
+    return [...out].sort((a, b) => {
+      const va = a[itemSort.key] ?? ''; const vb = b[itemSort.key] ?? '';
       const cmp = typeof va === 'number' ? va - vb : String(va).localeCompare(String(vb));
       return itemSort.dir === 'asc' ? cmp : -cmp;
     });
+  }, [itemStats, itemFilters.values, itemSort]);
 
   function toggleSort(key) {
     setItemSort(prev => ({ key, dir: prev.key === key && prev.dir === 'asc' ? 'desc' : 'asc' }));
@@ -449,15 +449,9 @@ export default function AnalyticsDashboard() {
 
           {/* Item Health Table */}
           <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '300ms' }}>
-            <div className="flex items-center justify-between mb-4">
+            <div className="mb-4">
               <SectionHeader color="amber-400">{t('analytics.sections.itemHealth')}</SectionHeader>
-              <input
-                type="text"
-                placeholder={t('analytics.actions.searchItems')}
-                value={itemSearch}
-                onChange={e => setItemSearch(e.target.value)}
-                className="bg-transparent border border-[var(--divider)] rounded-lg px-3 py-1.5 text-sm text-[var(--text-secondary)] placeholder:text-[var(--text-mute2)] focus:outline-none focus:border-cyan-400/30 w-56"
-              />
+              <FilterBar schema={itemsSchema} filters={itemFilters} t={t} shown={filteredItems.length} total={itemStats?.length || 0} />
             </div>
             {itemStats === null ? (
               <button onClick={loadItemStats} className="text-sm text-cyan-400/60 hover:text-cyan-400 transition-colors">
