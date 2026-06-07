@@ -282,6 +282,19 @@ html {
     transition-duration: 150ms;
 }
 
+/* During a theme switch, kill ALL transitions/animations so the change is
+   instant. Without this, toggling light<->dark animates every element's
+   background/color/shadow at once while glass-card backdrop-blur re-rasterizes
+   — a full-page repaint that makes the toggle lag. Set by useTheme's store for
+   one frame around the switch (html.theme-switching). */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+    transition: none !important;
+    animation: none !important;
+}
+
 /* Custom scrollbar — light neumorphic */
 ::-webkit-scrollbar {
     width: 12px;

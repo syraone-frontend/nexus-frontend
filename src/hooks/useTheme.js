@@ -44,9 +44,21 @@ function setThemeInternal(next) {
   if (next !== 'dark' && next !== 'light') return;
   if (next === _theme) return;
   _theme = next;
+  // Suppress the global `*` transition (background/color/shadow) for the instant
+  // of the switch. Otherwise every element on the page animates at once while the
+  // glass cards' backdrop-blur re-rasterizes — a full-page repaint that makes the
+  // toggle feel laggy. The class is removed after paint so hover/interaction
+  // transitions resume normally.
+  const html = typeof document !== 'undefined' ? document.documentElement : null;
+  if (html) html.classList.add('theme-switching');
   applyTheme(_theme);
   try { window.localStorage.setItem(STORAGE_KEY, _theme); } catch { /* ignore quota */ }
   listeners.forEach((l) => l());
+  if (html && typeof window !== 'undefined') {
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => html.classList.remove('theme-switching'));
+    });
+  }
 }
 
 function subscribe(cb) {
