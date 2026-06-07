@@ -15,11 +15,11 @@ export default function Toaster() {
 
   return (
     <div className="fixed top-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none w-[360px] max-w-[calc(100vw-2rem)]">
-      {toasts.map((t) => {
-        const s = TYPE_STYLES[t.type] || TYPE_STYLES.info;
+      {toasts.map((toast) => {
+        const s = TYPE_STYLES[toast.type] || TYPE_STYLES.info;
         return (
           <div
-            key={t.id}
+            key={toast.id}
             role="status"
             className={`pointer-events-auto flex items-start gap-3 rounded-lg border ${s.border} ${s.bg} backdrop-blur-md px-4 py-3 shadow-lg animate-in slide-in-from-right-4 fade-in`}
             style={{ animationDuration: '220ms' }}
@@ -31,13 +31,13 @@ export default function Toaster() {
               {s.icon}
             </span>
             <div className={`flex-1 min-w-0 text-sm ${s.text}`}>
-              {t.title && (
-                <div className="font-semibold text-[var(--text-primary)] mb-0.5">{t.title}</div>
+              {toast.title && (
+                <div className="font-semibold text-[var(--text-primary)] mb-0.5">{toast.title}</div>
               )}
-              <div className="text-[var(--text-secondary)] break-words">{t.message}</div>
+              <div className="text-[var(--text-secondary)] break-words">{toast.message}</div>
             </div>
             <button
-              onClick={() => dismiss(t.id)}
+              onClick={() => dismiss(toast.id)}
               aria-label={t('toaster.dismiss')}
               className="shrink-0 text-[var(--text-faint)] hover:text-[var(--text-primary)] text-lg leading-none transition-colors"
             >

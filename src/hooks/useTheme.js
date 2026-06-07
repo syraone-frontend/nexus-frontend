@@ -7,12 +7,12 @@ const STORAGE_KEY = 'nexus_theme';
  * Safe to call before React mounts — used by the boot init in main.jsx.
  */
 export function getStoredTheme() {
-  if (typeof window === 'undefined') return 'light';
+  if (typeof window === 'undefined') return 'dark';
   const stored = window.localStorage.getItem(STORAGE_KEY);
   if (stored === 'light' || stored === 'dark') return stored;
-  // Fallback to system preference the first time
-  if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) return 'dark';
-  return 'light';
+  // Dark-glass is the global default; first-time users land on it and can
+  // still switch to light via the topbar toggle (their choice then persists).
+  return 'dark';
 }
 
 /**

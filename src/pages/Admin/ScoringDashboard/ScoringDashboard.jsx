@@ -321,7 +321,7 @@ export default function ScoringDashboard() {
 
       {/* Empty state when no data loaded */}
       {!scoresData && !scoresError && !runResult && !triggerError && (
-        <EmptyState icon="\u25CE" title={t('scoring.empty.title')} description={t('scoring.empty.description')} />
+        <EmptyState icon="◎" title={t('scoring.empty.title')} description={t('scoring.empty.description')} />
       )}
 
       {/* Score Results */}

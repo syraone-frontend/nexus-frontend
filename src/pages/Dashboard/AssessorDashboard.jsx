@@ -132,12 +132,12 @@ export default function AssessorDashboard() {
           <Link
             to="/admin/agent-intake"
             className="glass-card p-6 group hover-float relative overflow-hidden"
-            style={{ borderColor: 'hsl(250 85% 65% / 0.4)' }}
+            style={{ borderColor: 'hsl(152 72% 47% / 0.4)' }}
           >
-            <span aria-hidden className="absolute left-0 top-0 bottom-0" style={{ width: 3, background: 'linear-gradient(180deg, hsl(250 85% 68%), transparent 88%)' }} />
+            <span aria-hidden className="absolute left-0 top-0 bottom-0" style={{ width: 3, background: 'linear-gradient(180deg, hsl(152 72% 47%), transparent 88%)' }} />
             <div className="flex items-center gap-2">
-              <span aria-hidden style={{ fontSize: 15, lineHeight: 1, color: 'hsl(250 85% 72%)' }}>＋</span>
-              <p className="text-sm font-semibold transition-colors" style={{ color: 'hsl(250 85% 78%)' }}>{t('assessor.links.createAssessment')}</p>
+              <span aria-hidden style={{ fontSize: 15, lineHeight: 1, color: 'hsl(152 65% 58%)' }}>＋</span>
+              <p className="text-sm font-semibold transition-colors" style={{ color: 'hsl(152 65% 64%)' }}>{t('assessor.links.createAssessment')}</p>
             </div>
             <p className="text-xs text-[var(--text-faint)] mt-1.5 leading-relaxed">{t('assessor.links.createAssessmentDesc')}</p>
           </Link>
@@ -233,14 +233,14 @@ function SectionLabel({ children }) {
   );
 }
 
-// Zedny neon palette (matches the new-theme design system).
+// Deep-space palette: signal green + neon cyan / amber / lavender.
 const STAT_ACCENT = {
-  teal: 'hsl(185 90% 52%)',     // secondary cyan
-  amber: 'hsl(50 100% 60%)',    // xp yellow
-  emerald: 'hsl(145 75% 52%)',  // success green
+  teal: 'hsl(186 70% 56%)',     // neon cyan
+  amber: 'hsl(42 95% 57%)',     // amber yellow
+  emerald: 'hsl(186 70% 56%)',  // cyan (completion)
   rose: 'hsl(0 80% 64%)',       // destructive
-  primary: 'hsl(250 85% 68%)',  // neon purple
-  accent: 'hsl(310 90% 64%)',   // neon magenta
+  primary: 'hsl(152 72% 47%)',  // signal green
+  accent: 'hsl(258 70% 74%)',   // lavender
 };
 
 function StatCard({ label, value, sub, color }) {

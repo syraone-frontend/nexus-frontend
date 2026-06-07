@@ -424,7 +424,7 @@ export default function Sessions() {
             ) : sessions.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7}>
-                  <EmptyState icon="\u25CE" title={t('sessions.emptyTitle')} description={t('sessions.emptyDescription')} />
+                  <EmptyState icon="◎" title={t('sessions.emptyTitle')} description={t('sessions.emptyDescription')} />
                 </TableCell>
               </TableRow>
             ) : (

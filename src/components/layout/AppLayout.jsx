@@ -503,13 +503,12 @@ export default function AppLayout() {
   const isDark = theme === 'dark';
   const role = user?.role || 'candidate';
   const isAdmin = role === 'admin';
-  // Assessor (the sold-operator) gets the Zedny dark-glass / neon theme.
-  const isZedny = role === 'assessor';
   const isReportRoute = location.pathname.startsWith('/reports/');
-  // Deep-space treatment (starfield + green/cyan/amber/lavender palette + glass
-  // + larger type) applies to every dark surface, but never to the Salma-owned
-  // cinematic report viewer.
-  const deepSpace = (isZedny || isDark) && !isReportRoute;
+  // The dark-glass / starfield treatment (Zedny base + deep-space palette +
+  // larger type) is the global default look. It is driven purely by the theme
+  // toggle — every role gets the identical look in dark mode — and never paints
+  // the Salma-owned cinematic report viewer.
+  const spaceTheme = isDark && !isReportRoute;
 
   const [openGroups, setOpenGroups] = useState(() => {
     const initial = new Set();
@@ -554,9 +553,9 @@ export default function AppLayout() {
   const roleLabel = t(`glossary:role.name.${role}`, { defaultValue: role });
 
   return (
-    <div className={[isZedny && 'zedny-theme', deepSpace && 'deep-space'].filter(Boolean).join(' ') || undefined} style={{ minHeight: '100vh', display: 'flex', background: 'var(--nr-bg)', position: 'relative' }}>
+    <div className={[spaceTheme && 'zedny-theme', spaceTheme && 'deep-space'].filter(Boolean).join(' ') || undefined} style={{ minHeight: '100vh', display: 'flex', background: 'var(--nr-bg)', position: 'relative' }}>
       {/* Animated deep-space backdrop — paints behind all content (z-index 0). */}
-      {deepSpace && <Starfield />}
+      {spaceTheme && <Starfield />}
 
       {/* ── Responsive behavior (scoped) ── */}
       <style>{`
