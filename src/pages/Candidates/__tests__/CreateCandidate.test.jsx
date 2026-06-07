@@ -98,4 +98,30 @@ describe('CreateCandidate', () => {
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/auth/register',
       expect.objectContaining({ role: 'candidate', email: 'jane@x.com', role_blueprint_id: 'bp1' })));
   });
+
+  it('shows each candidate role and filters the list by role', async () => {
+    api.get.mockImplementation((url) => {
+      if (url.startsWith('/forms')) return Promise.resolve({ data: [] });
+      if (url.startsWith('/blueprints')) return Promise.resolve({ data: [] });
+      if (url.startsWith('/admin/users')) return Promise.resolve({ data: [
+        { id: 'u1', full_name: 'Alice', email: 'alice@x.com', role_blueprint_id: 'bp1', role_title: 'Software Engineer' },
+        { id: 'u2', full_name: 'Bob', email: 'bob@x.com', role_blueprint_id: 'bp2', role_title: 'Data Scientist' },
+        { id: 'u3', full_name: 'Carol', email: 'carol@x.com', role_blueprint_id: null, role_title: null },
+      ] });
+      return Promise.resolve({ data: [] });
+    });
+    renderPage();
+
+    // All three candidates visible, each role rendered.
+    await screen.findByText('Alice');
+    expect(screen.getByText('Software Engineer')).toBeTruthy();
+    expect(screen.getByText('Data Scientist')).toBeTruthy();
+
+    // Filter to "Software Engineer" → only Alice remains.
+    fireEvent.click(screen.getByLabelText('list.filterByRole'));
+    fireEvent.click(await screen.findByText('Software Engineer · 1'));
+    expect(screen.getByText('Alice')).toBeTruthy();
+    expect(screen.queryByText('Bob')).toBeNull();
+    expect(screen.queryByText('Carol')).toBeNull();
+  });
 });

@@ -30,6 +30,7 @@ export default function CreateCandidate() {
 
   const [candidates, setCandidates] = useState([]);
   const [listLoading, setListLoading] = useState(true);
+  const [roleFilter, setRoleFilter] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
@@ -136,6 +137,23 @@ export default function CreateCandidate() {
       label: [b.role_title, b.role_level, b.job_family].filter(Boolean).join(' · '),
     }));
 
+  const roleCounts = candidates.reduce((acc, c) => {
+    if (c.role_blueprint_id) {
+      acc[c.role_blueprint_id] = acc[c.role_blueprint_id] || { id: c.role_blueprint_id, title: c.role_title, n: 0 };
+      acc[c.role_blueprint_id].n += 1;
+    }
+    return acc;
+  }, {});
+  const roleFilterOptions = [
+    { value: '', label: t('list.allRoles') },
+    ...Object.values(roleCounts)
+      .sort((a, b) => (a.title || '').localeCompare(b.title || ''))
+      .map((r) => ({ value: r.id, label: `${r.title} · ${r.n}` })),
+  ];
+  const visibleCandidates = roleFilter
+    ? candidates.filter((c) => c.role_blueprint_id === roleFilter)
+    : candidates;
+
   return (
     <div className="space-y-8 max-w-4xl">
       <PageHeader title={t('heading')} subtitle={t('subtitle')} glowColor="cyan" />
@@ -222,13 +240,27 @@ export default function CreateCandidate() {
 
       <section className="space-y-3">
         <h3 className="text-[10px] text-[var(--text-faint)] uppercase tracking-[0.22em] font-mono">{t('list.heading')}</h3>
+        {candidates.length > 0 && (
+          <div className="max-w-xs">
+            <Dropdown
+              ariaLabel={t('list.filterByRole')}
+              value={roleFilter}
+              onChange={setRoleFilter}
+              placeholder={t('list.allRoles')}
+              options={roleFilterOptions}
+            />
+          </div>
+        )}
         {listLoading && <p className="text-xs text-[var(--text-faint)]">{t('list.loading')}</p>}
         {!listLoading && candidates.length === 0 && <p className="text-xs text-[var(--text-faint)]">{t('list.empty')}</p>}
         <div className="space-y-2">
-          {candidates.map((c) => (
+          {visibleCandidates.map((c) => (
             <div key={c.id} className="glass-card p-3 flex items-baseline justify-between gap-3">
               <span className="text-sm text-[var(--text-primary)]">{c.full_name}</span>
-              <span className="text-xs text-[var(--text-faint)] font-mono">{c.email}</span>
+              <span className="flex items-baseline gap-3">
+                <span className="text-xs text-[var(--text-secondary)]">{c.role_title || '—'}</span>
+                <span className="text-xs text-[var(--text-faint)] font-mono">{c.email}</span>
+              </span>
             </div>
           ))}
         </div>
