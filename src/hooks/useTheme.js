@@ -1,9 +1,9 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 
 const STORAGE_KEY = 'nexus_theme';
 
 /**
- * Read the persisted theme (or system preference fallback).
+ * Read the persisted theme (or the default).
  * Safe to call before React mounts — used by the boot init in main.jsx.
  */
 export function getStoredTheme() {
@@ -29,25 +29,46 @@ export function applyTheme(theme) {
   }
 }
 
+// ── Shared theme store ──────────────────────────────────────────────
+// Single source of truth for every useTheme() consumer. Previously each call
+// owned its own useState, so the topbar ThemeToggle and AppLayout's deep-space
+// layer desynced: toggling updated the button + <html> class + localStorage but
+// NOT AppLayout's `isDark`, leaving the starfield/glass layer stuck until a full
+// page reload. Backing the hook with one module-level store + useSyncExternalStore
+// makes all consumers re-render together on toggle.
+let _theme = getStoredTheme();
+applyTheme(_theme);
+const listeners = new Set();
+
+function setThemeInternal(next) {
+  if (next !== 'dark' && next !== 'light') return;
+  if (next === _theme) return;
+  _theme = next;
+  applyTheme(_theme);
+  try { window.localStorage.setItem(STORAGE_KEY, _theme); } catch { /* ignore quota */ }
+  listeners.forEach((l) => l());
+}
+
+function subscribe(cb) {
+  listeners.add(cb);
+  return () => listeners.delete(cb);
+}
+function getSnapshot() { return _theme; }
+function getServerSnapshot() { return 'dark'; }
+
 /**
- * React hook for reading and toggling the theme.
- * Persists to localStorage and syncs the <html class="dark"> flag.
+ * React hook for reading and toggling the theme. All instances share one
+ * store, so a toggle from anywhere updates every consumer in the same tick.
  */
 export function useTheme() {
-  const [theme, setThemeState] = useState(() => getStoredTheme());
-
-  // Keep the DOM in sync whenever theme state changes
-  useEffect(() => {
-    applyTheme(theme);
-    try { window.localStorage.setItem(STORAGE_KEY, theme); } catch { /* ignore quota */ }
-  }, [theme]);
+  const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   const toggleTheme = useCallback(() => {
-    setThemeState((t) => (t === 'dark' ? 'light' : 'dark'));
+    setThemeInternal(_theme === 'dark' ? 'light' : 'dark');
   }, []);
 
   const setTheme = useCallback((next) => {
-    if (next === 'dark' || next === 'light') setThemeState(next);
+    setThemeInternal(next);
   }, []);
 
   return { theme, toggleTheme, setTheme };
