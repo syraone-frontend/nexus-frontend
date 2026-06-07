@@ -89,7 +89,13 @@ export default function CreateCandidate() {
       }
     } catch (regErr) {
       if (regErr.response?.status === 409) {
-        setResult({ error: true, reason: t('quota.limitReached', { limit: quota?.limit ?? '' }) });
+        // Prefer the localized message when we know the cap; otherwise fall back
+        // to the backend detail (e.g. "Candidate limit reached (2/2). …") so the
+        // number is never blank if the quota hasn't loaded yet.
+        const reason = quota?.limit != null
+          ? t('quota.limitReached', { limit: quota.limit })
+          : (regErr.response?.data?.detail || regErr.message);
+        setResult({ error: true, reason });
         loadQuota();
       } else {
         setResult({ error: true, reason: regErr.response?.data?.detail || regErr.message });
