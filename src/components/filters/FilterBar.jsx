@@ -43,38 +43,62 @@ export default function FilterBar({ schema, filters, t, shown, total }) {
     chips.unshift({ key: searchEntry.key, label: t('common:filters.searchLabel'), valueLabel: `"${values[searchEntry.key]}"` });
   }
 
+  // One renderer for every control type, so both rows draw from the same switch.
+  const renderControl = (s) => {
+    const val = values[s.key];
+    const onChange = (v) => set(s.key, v);
+    switch (s.type) {
+      case 'search':
+        return <SearchFilter key={s.key} value={val} onChange={onChange} placeholder={t(s.placeholderKey)} />;
+      case 'segmented':
+        return <SegmentedFilter key={s.key} value={val} options={resolveOptions(t, s.options)} onChange={onChange} />;
+      case 'select':
+      case 'bucket':
+        return <SelectFilter key={s.key} label={t(s.labelKey)} value={val} options={resolveOptions(t, s.options)} onChange={onChange} allValue={s.allValue} />;
+      case 'dateRange':
+        return <DateRangeFilter key={s.key} value={val} labels={t(s.labelsKey, { returnObjects: true })} onChange={onChange} />;
+      case 'toggle':
+        return <ToggleFilter key={s.key} label={t(s.labelKey)} checked={val === 'true'} onChange={(on) => set(s.key, on ? 'true' : '')} />;
+      default:
+        return null;
+    }
+  };
+
+  // Split the schema into three groups so the toolbar lays out predictably:
+  //   • top row  — search (grows to fill) + sort control + the "showing X of Y" count, right-aligned
+  //   • filter row — segmented toggles + dropdowns, left-aligned, wrapping as needed
+  // This keeps sort/count anchored together instead of stranding them alone on a
+  // wrapped line when there are several filters.
+  const searchControls = schema.filter((s) => s.type === 'search');
+  const sortSchema = schema.find((s) => s.type === 'sort');
+  const filterControls = schema.filter((s) => s.type !== 'search' && s.type !== 'sort');
+
   return (
-    <div className="mb-[18px]">
-      <div className="flex gap-3 items-center flex-wrap">
-        {schema.map((s) => {
-          const val = values[s.key];
-          const onChange = (v) => set(s.key, v);
-          switch (s.type) {
-            case 'search':
-              return <SearchFilter key={s.key} value={val} onChange={onChange} placeholder={t(s.placeholderKey)} />;
-            case 'segmented':
-              return <SegmentedFilter key={s.key} value={val} options={resolveOptions(t, s.options)} onChange={onChange} />;
-            case 'select':
-            case 'bucket':
-              return <SelectFilter key={s.key} label={t(s.labelKey)} value={val} options={resolveOptions(t, s.options)} onChange={onChange} allValue={s.allValue} />;
-            case 'dateRange':
-              return <DateRangeFilter key={s.key} value={val} labels={t(s.labelsKey, { returnObjects: true })} onChange={onChange} />;
-            case 'sort':
-              return (
-                <div key={s.key} className="ms-auto flex items-center gap-3">
-                  <SortControl label={t(s.labelKey)} value={val} options={resolveOptions(t, s.options)} onChange={onChange} allValue={s.allValue} />
-                  <span className="font-mono text-[11.5px] text-[var(--text-faint)] whitespace-nowrap">
-                    {t('common:filters.showing', { shown, total })}
-                  </span>
-                </div>
-              );
-            case 'toggle':
-              return <ToggleFilter key={s.key} label={t(s.labelKey)} checked={val === 'true'} onChange={(on) => set(s.key, on ? 'true' : '')} />;
-            default:
-              return null;
-          }
-        })}
-      </div>
+    <div className="mb-[18px] space-y-3">
+      {(searchControls.length > 0 || sortSchema) && (
+        <div className="flex gap-3 items-center flex-wrap">
+          {searchControls.map(renderControl)}
+          {sortSchema && (
+            <div className="ms-auto flex items-center gap-3">
+              <SortControl
+                label={t(sortSchema.labelKey)}
+                value={values[sortSchema.key]}
+                options={resolveOptions(t, sortSchema.options)}
+                onChange={(v) => set(sortSchema.key, v)}
+                allValue={sortSchema.allValue}
+              />
+              <span className="font-mono text-[11.5px] text-[var(--text-faint)] whitespace-nowrap">
+                {t('common:filters.showing', { shown, total })}
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+      {filterControls.length > 0 && (
+        <div className="flex gap-3 items-center flex-wrap">
+          {filterControls.map(renderControl)}
+        </div>
+      )}
       <ActiveChips
         chips={chips}
         labels={{ active: t('common:filters.active'), clearAll: t('common:filters.clearAll'), remove: t('common:filters.removeFilter') }}
