@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -31,11 +31,21 @@ export default function CreateCandidate() {
 
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
+  const [quota, setQuota] = useState(null); // { limit, used, remaining } | null
+
+  const loadQuota = useCallback(() => {
+    api.get('/auth/me/candidate-quota')
+      .then((r) => setQuota(r.data))
+      .catch(() => setQuota(null));
+  }, []);
 
   useEffect(() => {
     api.get('/forms').then((r) => setForms(Array.isArray(r.data) ? r.data : [])).catch(() => setForms([]));
     loadCandidates();
-  }, []);
+    loadQuota();
+  }, [loadQuota]);
+
+  const atCap = quota && quota.limit != null && quota.remaining <= 0;
 
   async function loadCandidates() {
     setListLoading(true);
@@ -71,12 +81,19 @@ export default function CreateCandidate() {
         setResult({ ok: true, name: reg.data?.full_name || form.full_name, sessionId });
         setForm({ email: '', full_name: '', password: '' });
         loadCandidates();
+        loadQuota();
       } catch (assignErr) {
         setResult({ partial: true, email: form.email, reason: assignErr.response?.data?.detail || assignErr.message });
         loadCandidates();
+        loadQuota();
       }
     } catch (regErr) {
-      setResult({ error: true, reason: regErr.response?.data?.detail || regErr.message });
+      if (regErr.response?.status === 409) {
+        setResult({ error: true, reason: t('quota.limitReached', { limit: quota?.limit ?? '' }) });
+        loadQuota();
+      } else {
+        setResult({ error: true, reason: regErr.response?.data?.detail || regErr.message });
+      }
     } finally {
       setSubmitting(false);
     }
@@ -101,6 +118,14 @@ export default function CreateCandidate() {
   return (
     <div className="space-y-8 max-w-4xl">
       <PageHeader title={t('heading')} subtitle={t('subtitle')} glowColor="cyan" />
+
+      {quota && (
+        <p className="text-xs text-[var(--text-faint)] font-mono -mt-4">
+          {quota.limit == null
+            ? t('quota.unlimited')
+            : t('quota.used', { used: quota.used, limit: quota.limit })}
+        </p>
+      )}
 
       {result?.ok && (
         <div className="glass-card p-4 border-emerald-400/30">
@@ -154,10 +179,15 @@ export default function CreateCandidate() {
             {t('form.allDomains')}
           </label>
         </div>
-        <button type="submit" disabled={submitting}
+        <button type="submit" disabled={submitting || atCap}
           className="px-4 py-2 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-sm hover:bg-cyan-500/30 disabled:opacity-50 transition-colors">
           {submitting ? t('form.submitting') : t('form.submit')}
         </button>
+        {atCap && (
+          <p className="text-xs text-rose-300 mt-2">
+            {t('quota.limitReached', { limit: quota.limit })}
+          </p>
+        )}
       </form>
 
       <section className="space-y-3">
