@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+// eslint-disable-next-line no-unused-vars -- used as JSX namespace (<motion.div>, <motion.h1>, etc.)
 import { motion } from 'framer-motion'
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'

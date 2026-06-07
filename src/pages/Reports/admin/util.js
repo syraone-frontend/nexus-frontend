@@ -1,5 +1,5 @@
 // admin/util.js — shared helpers for the cinematic admin report
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 // ── Stats / data ───────────────────────────────────────────────
 
@@ -300,6 +300,8 @@ export function useCountUp(target, { trigger, duration = 1200 } = {}) {
   const [val, setVal] = useState(0);
   useEffect(() => {
     if (!trigger) return;
+    // Intentional sync-on-dependency-change: seeds/finalizes the rAF count-up value; cannot be derived in render without losing the animation.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (target == null) { setVal(0); return; }
     if (prefersReducedMotion()) { setVal(Math.round(target)); return; }
     const start = performance.now();

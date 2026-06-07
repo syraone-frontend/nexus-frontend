@@ -33,7 +33,7 @@ export default function AssessmentAgent() {
   const [loading, setLoading] = useState(false);
   const [assigning, setAssigning] = useState(false);
   const [error, setError] = useState(null);
-  const [assigned, setAssigned] = useState(null);
+  const [, setAssigned] = useState(null);
   const [assignModalOpen, setAssignModalOpen] = useState(false);
   const [users, setUsers] = useState([]);
   const [usersLoading, setUsersLoading] = useState(false);
@@ -56,7 +56,7 @@ export default function AssessmentAgent() {
     try {
       const res = await api.get('/admin/users');
       setUsers((res.data || []).filter(u => u.role === 'candidate' || u.role === 'user'));
-    } catch (err) {
+    } catch {
       setUsers([]);
     }
     setUsersLoading(false);

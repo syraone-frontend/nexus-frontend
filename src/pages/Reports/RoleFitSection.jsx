@@ -102,27 +102,32 @@ export default function RoleFitSection({ data: externalData }) {
   const { sessionId, blueprintId } = useParams();
   const navigate = useNavigate();
 
-  const [fitData, setFitData] = useState(externalData || null);
+  const [fetchedData, setFetchedData] = useState(null);
   const [loading, setLoading] = useState(!externalData);
   const [error, setError] = useState('');
 
   const isStandalone = !externalData;
+  // When embedded, externalData is the source of truth (derived during render);
+  // otherwise fall back to the standalone fetch result.
+  const fitData = externalData || fetchedData;
 
   useEffect(() => {
     if (externalData) {
-      setFitData(externalData);
       return;
     }
     if (!sessionId || !blueprintId) return;
 
     let cancelled = false;
+    // Reset loading/error before each fetch when sessionId/blueprintId changes;
+    // intentional sync-on-dependency-change, not derivable during render.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
     setError('');
 
     api
       .get(`/role-fit/${sessionId}/${blueprintId}`)
       .then((res) => {
-        if (!cancelled) setFitData(res.data);
+        if (!cancelled) setFetchedData(res.data);
       })
       .catch((err) => {
         if (!cancelled) {

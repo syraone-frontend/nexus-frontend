@@ -1,4 +1,5 @@
 import { useRef, useState, useCallback, useEffect } from 'react'
+// eslint-disable-next-line no-unused-vars -- `motion` is used as JSX namespace `<motion.div>` below
 import { motion, useSpring, useTransform } from 'framer-motion'
 import { cn } from '@/lib/utils'
 

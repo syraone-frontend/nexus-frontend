@@ -104,6 +104,7 @@ export default function CandidateDashboardHome() {
                 <span className="w-2 h-2 rounded-full bg-[#2DB4A5] animate-glow-pulse" style={{color: '#2DB4A5'}} />
                 <p className="text-sm font-medium text-[var(--text-secondary)]">{t('candidateHome.assessmentWaiting')}</p>
               </div>
+              {/* eslint-disable-next-line react-hooks/rules-of-hooks -- useCaseLabel is a plain i18n helper, not a React hook */}
               <p className="text-xs text-[var(--text-faint)] mt-1">{useCaseLabel(latestPending.use_case)}</p>
               <p className="text-xs text-[var(--text-faint)] mt-1">
                 {latestPending.status === 'not_started'
@@ -152,6 +153,7 @@ export default function CandidateDashboardHome() {
             {completed.slice(0, 3).map(s => (
               <div key={s.id} className="bg-[var(--surface-base)] border border-[var(--divider)] rounded-lg p-4 flex items-center justify-between">
                 <div>
+                  {/* eslint-disable-next-line react-hooks/rules-of-hooks -- useCaseLabel is a plain i18n helper, not a React hook */}
                   <p className="text-sm text-[var(--text-muted)]">{useCaseLabel(s.use_case)}</p>
                   <p className="text-xs text-[var(--text-faint)]">{s.completed_at ? new Date(s.completed_at).toLocaleDateString(localeTag) : '—'}</p>
                 </div>

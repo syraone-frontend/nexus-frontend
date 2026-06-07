@@ -524,7 +524,9 @@ export default function AppLayout() {
 
   // Mobile navigation: sidebar collapses below 960px and slides in on toggle.
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  // Close the mobile nav whenever the route changes.
+  // Close the mobile nav whenever the route changes. Intentional sync-on-route-change:
+  // closing the drawer is a side effect of navigation, not a derivable render value.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setMobileNavOpen(false); }, [location.pathname]);
   // Lock body scroll when the mobile drawer is open.
   useEffect(() => {

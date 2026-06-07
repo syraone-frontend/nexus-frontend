@@ -43,6 +43,9 @@ export default function SessionDetail() {
 
   useEffect(() => {
     if (!sessionId) return;
+    // Intentional reset-on-id-change before re-fetching; clears prior session's
+    // data so stale results never flash while the new fetches resolve.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
     setDetail(null);
     setPipelineStatus(null);

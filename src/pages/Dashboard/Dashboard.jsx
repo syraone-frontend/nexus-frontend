@@ -753,6 +753,7 @@ export default function Dashboard() {
           id: String(s.id).slice(0, 8),
           status: sessionStatusLabel(s.status),
         }),
+        // eslint-disable-next-line react-hooks/rules-of-hooks -- useCaseLabel is a plain i18n helper, not a React hook
         detail: useCaseLabel(s.use_case),
         time: formatRelativeTime(s.last_activity || s.started_at || s.completed_at, td),
         color: statusColors[(s.status || '').toLowerCase()] || '#2DB4A5',

@@ -15,7 +15,6 @@ export function GlassEffect({
   href,
   target = '_blank',
   onClick,
-  as = 'div',
 }) {
   const glassStyle = {
     boxShadow: '0 6px 6px rgba(0, 0, 0, 0.2), 0 0 20px rgba(0, 0, 0, 0.1)',

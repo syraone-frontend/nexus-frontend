@@ -13,6 +13,7 @@
  *     <StaggerItem>…</StaggerItem>
  *   </StaggerGroup>
  */
+// eslint-disable-next-line no-unused-vars -- `motion` is used via JSX as <motion.div>, which the linter doesn't detect
 import { motion, useScroll, useSpring } from 'framer-motion'
 
 const EASE = [0.16, 1, 0.3, 1]

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { groupByDomain, bandClass, useReveal, prefersReducedMotion, domainLabel, dimName, dimDesc } from './util';
+import { groupByDomain, bandClass, useReveal, dimName, dimDesc } from './util';
 
 export default function DimensionProfileChart({ visibleDims, onDomainHover }) {
   const { t } = useTranslation('reports');

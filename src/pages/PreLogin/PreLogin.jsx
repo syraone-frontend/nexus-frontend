@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+// eslint-disable-next-line no-unused-vars -- used in JSX as <motion.div>, <motion.h1>, etc.
 import { motion } from 'framer-motion'
 import { SplineScene } from '@/components/ui/spline-scene'
 import { Spotlight } from '@/components/ui/spotlight'

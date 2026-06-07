@@ -250,7 +250,7 @@ function rdForDim(dimId, form) {
 // ---------------------------------------------------------------------------
 // ReviewersPanel — admin panel to manage blueprint reviewers & view agreement
 // ---------------------------------------------------------------------------
-function ReviewersPanel({ blueprintId, form, bqSubscores, bqMethodNotes }) {
+function ReviewersPanel({ blueprintId, form, bqSubscores }) {
   const { t } = useTranslation(['admin']);
   const [reviewers, setReviewers] = useState([]);
   const [agreement, setAgreement] = useState(null);
@@ -265,6 +265,7 @@ function ReviewersPanel({ blueprintId, form, bqSubscores, bqMethodNotes }) {
     setReviewers(r);
     setAgreement(a);
   }
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch-on-blueprintId-change; state is set after await, not synchronously during render
   useEffect(() => { load(); }, [blueprintId]);
 
   async function invite() {

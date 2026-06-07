@@ -46,6 +46,7 @@ export default function NotificationBell() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async mount fetch; value comes from network, not derivable in render.
     fetchUnread();
     // Poll every 60s — quiet, not realtime, no SSE needed for v1.
     const id = setInterval(fetchUnread, 60_000);

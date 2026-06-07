@@ -16,8 +16,6 @@ export default function BlueprintEndorsement() {
   const [error, setError] = useState(null);
   const [submitted, setSubmitted] = useState(false);
 
-  useEffect(() => { load(); }, [id]);
-
   async function load() {
     setError(null);
     try {
@@ -44,7 +42,9 @@ export default function BlueprintEndorsement() {
         try {
           const a = await api.get(`/blueprints/${id}/agreement`);
           setAgreement(a.data);
-        } catch (_) {}
+        } catch {
+          // agreement not yet available (needs >=2 reviewers); ignore and leave it null
+        }
       }
       // Initialize vote state from existing endorsements (if any) or blank
       const init = {};
@@ -57,6 +57,11 @@ export default function BlueprintEndorsement() {
       setError(e.response?.data?.detail || e.message);
     }
   }
+
+  // Intentional sync-on-mount/id-change: load() performs async API fetches and sets
+  // state when they resolve (external-system synchronization, not a derivable value).
+  // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, [id]);
 
   function setVote(dim, key, val) {
     setVotes(v => ({ ...v, [dim]: { ...v[dim], [key]: val } }));

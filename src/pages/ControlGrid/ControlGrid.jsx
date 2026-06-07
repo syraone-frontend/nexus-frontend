@@ -119,6 +119,9 @@ const bandAccent = {
 function useCountUp(target, { duration = 900, decimals = 0 } = {}) {
   const [value, setValue] = useState(0);
   useEffect(() => {
+    // Intentional sync: when target clears, reset the animated frame to null.
+    // No animation runs in this branch, so the RAF loop can't derive it.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (target == null || Number.isNaN(target)) { setValue(null); return; }
     const start = performance.now();
     const from = 0;
@@ -146,16 +149,7 @@ function SkeletonBlock({ h = 60, w = '100%' }) {
 }
 
 function CompositeTile({ scores, t }) {
-  if (!scores) {
-    return (
-      <div className="cg-tile cg-tile-composite">
-        <div className="cg-tile-label">{t('controlGrid.tiles.composite')}</div>
-        <SkeletonBlock h={92} />
-      </div>
-    );
-  }
-
-  const dims = scores.dimension_scores || [];
+  const dims = scores?.dimension_scores || [];
   const visible = dims.filter(
     (d) => typeof d.standardized_score === 'number'
   );
@@ -170,8 +164,18 @@ function CompositeTile({ scores, t }) {
   ).length;
   const highPct = visible.length > 0 ? (highCount / visible.length) * 100 : null;
 
+  // Hooks must run unconditionally before any early return (rules-of-hooks).
   const animatedAvg = useCountUp(avg, { duration: 1100 });
   const animatedHigh = useCountUp(highPct, { duration: 900 });
+
+  if (!scores) {
+    return (
+      <div className="cg-tile cg-tile-composite">
+        <div className="cg-tile-label">{t('controlGrid.tiles.composite')}</div>
+        <SkeletonBlock h={92} />
+      </div>
+    );
+  }
 
   return (
     <div className="cg-tile cg-tile-composite cg-fade-in">

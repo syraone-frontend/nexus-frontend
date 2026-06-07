@@ -38,6 +38,8 @@ export default function AgentIntake() {
   // Show DimensionPreview automatically when translation_output becomes available
   useEffect(() => {
     if (session?.translation_output) {
+      // Intentional one-way open when output appears; user can still dismiss via onClose.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setShowPreview(true);
     }
   }, [session?.translation_output]);
