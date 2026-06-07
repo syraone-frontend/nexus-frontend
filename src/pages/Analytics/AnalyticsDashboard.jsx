@@ -8,6 +8,7 @@ import LoadingSpinner from '@/components/common/LoadingSpinner';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import { buildItemsSchema, ITEMS_DEFAULTS, filterItems, distinctValues } from './itemStatsFilters';
+import { buildDimensionsSchema, DIMENSIONS_DEFAULTS, filterDimensions } from './dimensionsFilters';
 import {
   AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell,
@@ -134,6 +135,7 @@ export default function AnalyticsDashboard() {
   const [itemSort, setItemSort] = useState({ key: 'item_code', dir: 'asc' });
 
   const itemFilters = useFilters({ defaults: ITEMS_DEFAULTS, prefix: 'items' });
+  const dimFilters = useFilters({ defaults: DIMENSIONS_DEFAULTS, prefix: 'dims' });
 
   useEffect(() => {
     api.get('/analytics/overview').then(r => setOverview(r.data)).catch(err => {
@@ -178,6 +180,11 @@ export default function AnalyticsDashboard() {
       return itemSort.dir === 'asc' ? cmp : -cmp;
     });
   }, [itemStats, itemFilters.values, itemSort]);
+
+  /* dimension filtering / sorting */
+  const dimDomains = useMemo(() => distinctValues(dimensions, 'domain_id'), [dimensions]);
+  const dimensionsSchema = useMemo(() => buildDimensionsSchema(dimDomains), [dimDomains]);
+  const filteredDimensions = useMemo(() => filterDimensions(dimensions || [], dimFilters.values), [dimensions, dimFilters.values]);
 
   function toggleSort(key) {
     setItemSort(prev => ({ key, dir: prev.key === key && prev.dir === 'asc' ? 'desc' : 'asc' }));
@@ -533,12 +540,17 @@ export default function AnalyticsDashboard() {
 
           {/* Dimension Table */}
           <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '200ms' }}>
-            <SectionHeader color="cyan-400">{t('analytics.sections.dimensionDetail')}</SectionHeader>
+            <div className="mb-4">
+              <SectionHeader color="cyan-400">{t('analytics.sections.dimensionDetail')}</SectionHeader>
+              {dimensions !== null && dimensions.length > 0 && (
+                <FilterBar schema={dimensionsSchema} filters={dimFilters} t={t} shown={filteredDimensions.length} total={dimensions.length} />
+              )}
+            </div>
             {dimensions === null ? (
               <button onClick={loadDimensions} className="text-sm text-cyan-400/60 hover:text-cyan-400 transition-colors">
                 {t('analytics.actions.loadDimensions')}
               </button>
-            ) : dimensions.length === 0 ? (
+            ) : filteredDimensions.length === 0 ? (
               <p className="text-sm text-[var(--text-faint)]">{t('analytics.empty.noDimensionDataDetail')}</p>
             ) : (
               <div className="overflow-auto rounded-xl border border-[var(--divider)]">
@@ -556,7 +568,7 @@ export default function AnalyticsDashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {dimensions.map(dim => {
+                    {filteredDimensions.map(dim => {
                       const meanPct = dim.mean != null && dim.max != null && dim.max > 0 ? (dim.mean / dim.max) * 100 : 50;
                       const domColor = DOMAIN_COLORS[dim.domain_id] || COLORS.cyan;
                       return (

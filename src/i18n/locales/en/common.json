@@ -339,6 +339,21 @@
         "methodLabel": "Method",
         "allMethods": "All methods"
       }
+    },
+    "dimensions": {
+      "filters": {
+        "searchPlaceholder": "Search dimensions…",
+        "domainLabel": "Domain",
+        "allDomains": "All domains",
+        "sortLabel": "Sort",
+        "sort": {
+          "dimension": "Dimension A→Z",
+          "nDesc": "Most responses",
+          "meanDesc": "Highest mean",
+          "meanAsc": "Lowest mean",
+          "sdDesc": "Highest variance"
+        }
+      }
     }
   },
   "sweep": {

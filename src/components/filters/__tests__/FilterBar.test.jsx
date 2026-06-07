@@ -30,6 +30,22 @@ describe('FilterBar', () => {
     expect(screen.getByRole('button', { name: 'Completed' })).toBeInTheDocument();
     expect(screen.getByText('Showing 1 of 3')).toBeInTheDocument();
   });
+  it('still shows the count when there is a search but NO sort control (regression)', () => {
+    // The two-tier layout once nested the count inside the sort block, so pages
+    // with search but no sort (Notifications, Analytics items, Blueprints) lost it.
+    const noSort = [
+      { type: 'search', key: 'search', placeholderKey: 'ph' },
+      { type: 'select', key: 'kind', labelKey: 'k.label', allValue: 'all', options: [{ value: 'all', i18nKey: 'k.all' }] },
+    ];
+    render(<FilterBar schema={noSort} filters={makeFilters({ search: '', kind: 'all' })} t={t} shown={1} total={3} />);
+    expect(screen.getByPlaceholderText('Search…')).toBeInTheDocument();
+    expect(screen.getByText('Showing 1 of 3')).toBeInTheDocument();
+  });
+  it('omits the count when total is not provided', () => {
+    const searchOnly = [{ type: 'search', key: 'search', placeholderKey: 'ph' }];
+    render(<FilterBar schema={searchOnly} filters={makeFilters({ search: '' })} t={t} shown={undefined} total={undefined} />);
+    expect(screen.queryByText(/Showing/)).not.toBeInTheDocument();
+  });
   it('shows a chip for an active filter and removing it calls clearOne', () => {
     const f = makeFilters({ search: '', status: 'completed', sort: 'newest' });
     render(<FilterBar schema={SCHEMA} filters={f} t={t} shown={1} total={3} />);

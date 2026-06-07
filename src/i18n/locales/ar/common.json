@@ -349,6 +349,21 @@
         "methodLabel": "الطريقة",
         "allMethods": "كل الطرق"
       }
+    },
+    "dimensions": {
+      "filters": {
+        "searchPlaceholder": "ابحث عن الأبعاد…",
+        "domainLabel": "النطاق",
+        "allDomains": "كل النطاقات",
+        "sortLabel": "ترتيب",
+        "sort": {
+          "dimension": "البُعد أ→ي",
+          "nDesc": "الأكثر استجابات",
+          "meanDesc": "الأعلى متوسطًا",
+          "meanAsc": "الأدنى متوسطًا",
+          "sdDesc": "الأعلى تباينًا"
+        }
+      }
     }
   },
   "sweep": {

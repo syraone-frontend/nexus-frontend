@@ -78,8 +78,11 @@ export default function FilterBar({ schema, filters, t, shown, total }) {
       {(searchControls.length > 0 || sortSchema) && (
         <div className="flex gap-3 items-center flex-wrap">
           {searchControls.map(renderControl)}
-          {sortSchema && (
-            <div className="ms-auto flex items-center gap-3">
+          {/* Sort + "showing X of Y" are anchored together on the right. The count
+              is independent of sort so pages that have search but no sort control
+              (e.g. Notifications, Analytics items, Blueprints) still show it. */}
+          <div className="ms-auto flex items-center gap-3">
+            {sortSchema && (
               <SortControl
                 label={t(sortSchema.labelKey)}
                 value={values[sortSchema.key]}
@@ -87,11 +90,13 @@ export default function FilterBar({ schema, filters, t, shown, total }) {
                 onChange={(v) => set(sortSchema.key, v)}
                 allValue={sortSchema.allValue}
               />
+            )}
+            {total != null && (
               <span className="font-mono text-[11.5px] text-[var(--text-faint)] whitespace-nowrap">
                 {t('common:filters.showing', { shown, total })}
               </span>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       )}
       {filterControls.length > 0 && (
