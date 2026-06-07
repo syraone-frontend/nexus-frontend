@@ -64,4 +64,38 @@ describe('CreateCandidate', () => {
     fireEvent.click(screen.getByText('form.submit'));
     await screen.findByText(/result.partial/);
   });
+
+  it('lists only approved/validated roles and sends role_blueprint_id on register', async () => {
+    api.get.mockImplementation((url) => {
+      if (url.startsWith('/forms')) return Promise.resolve({ data: [{ id: 'f1', name: 'Form One', version: '1' }] });
+      if (url.startsWith('/admin/users')) return Promise.resolve({ data: [] });
+      if (url.startsWith('/blueprints')) return Promise.resolve({ data: [
+        { id: 'bp1', role_title: 'Software Engineer', role_level: 'Professional', job_family: 'Engineering', approval_status: 'validated' },
+        { id: 'bp2', role_title: 'Draft Role', role_level: 'IC', job_family: 'Product', approval_status: 'draft' },
+      ] });
+      return Promise.resolve({ data: [] });
+    });
+    api.post.mockImplementation((url) => {
+      if (url === '/auth/register') return Promise.resolve({ data: { full_name: 'Jane', email: 'jane@x.com' } });
+      if (url === '/sessions/assign') return Promise.resolve({ data: { id: 'sess-1' } });
+      return Promise.reject(new Error('unexpected'));
+    });
+    renderPage();
+    await screen.findByText('form.assessment');
+
+    fireEvent.change(screen.getByLabelText('form.email'), { target: { value: 'jane@x.com' } });
+    fireEvent.change(screen.getByLabelText('form.fullName'), { target: { value: 'Jane' } });
+    fireEvent.change(screen.getByLabelText('form.password'), { target: { value: 'pw123456' } });
+    fireEvent.click(screen.getByLabelText('form.assessment'));
+    fireEvent.click(await screen.findByText('Form One · v1'));
+
+    // Open the role dropdown: only the validated blueprint is listed.
+    fireEvent.click(screen.getByLabelText('form.role'));
+    expect(screen.queryByText('Draft Role · IC · Product')).toBeNull();
+    fireEvent.click(await screen.findByText('Software Engineer · Professional · Engineering'));
+
+    fireEvent.click(screen.getByText('form.submit'));
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/auth/register',
+      expect.objectContaining({ role: 'candidate', email: 'jane@x.com', role_blueprint_id: 'bp1' })));
+  });
 });

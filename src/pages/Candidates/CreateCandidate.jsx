@@ -24,6 +24,8 @@ export default function CreateCandidate() {
   const [forms, setForms] = useState([]);
   const [formId, setFormId] = useState('');
   const [useCase, setUseCase] = useState('developmental');
+  const [blueprints, setBlueprints] = useState([]);
+  const [roleBlueprintId, setRoleBlueprintId] = useState('');
   const [allDomains, setAllDomains] = useState(true);
 
   const [candidates, setCandidates] = useState([]);
@@ -41,6 +43,12 @@ export default function CreateCandidate() {
 
   useEffect(() => {
     api.get('/forms').then((r) => setForms(Array.isArray(r.data) ? r.data : [])).catch(() => setForms([]));
+    api.get('/blueprints')
+      .then((r) => {
+        const list = Array.isArray(r.data) ? r.data : [];
+        setBlueprints(list.filter((b) => ['approved', 'validated'].includes(b.approval_status)));
+      })
+      .catch(() => setBlueprints([]));
     loadCandidates();
     loadQuota();
   }, [loadQuota]);
@@ -75,11 +83,12 @@ export default function CreateCandidate() {
     setSubmitting(true);
     setResult(null);
     try {
-      const reg = await api.post('/auth/register', { ...form, role: 'candidate' });
+      const reg = await api.post('/auth/register', { ...form, role: 'candidate', role_blueprint_id: roleBlueprintId || undefined });
       try {
         const sessionId = await assign(form.email);
         setResult({ ok: true, name: reg.data?.full_name || form.full_name, sessionId });
         setForm({ email: '', full_name: '', password: '' });
+        setRoleBlueprintId('');
         loadCandidates();
         loadQuota();
       } catch (assignErr) {
@@ -120,6 +129,12 @@ export default function CreateCandidate() {
 
   const assessmentOptions = forms.map((f) => ({ value: f.id, label: `${f.name} · v${f.version}` }));
   const useCaseOptions = USE_CASES.map((u) => ({ value: u.value, label: t(`glossary:useCase.${u.key}`) }));
+  const roleOptions = [...blueprints]
+    .sort((a, b) => (a.role_title || '').localeCompare(b.role_title || ''))
+    .map((b) => ({
+      value: b.id,
+      label: [b.role_title, b.role_level, b.job_family].filter(Boolean).join(' · '),
+    }));
 
   return (
     <div className="space-y-8 max-w-4xl">
@@ -177,6 +192,15 @@ export default function CreateCandidate() {
               value={useCase}
               onChange={setUseCase}
               options={useCaseOptions}
+            />
+          </FieldShell>
+          <FieldShell label={t('form.role')}>
+            <Dropdown
+              ariaLabel={t('form.role')}
+              value={roleBlueprintId}
+              onChange={setRoleBlueprintId}
+              placeholder={t('form.selectRole')}
+              options={roleOptions}
             />
           </FieldShell>
           <label className="flex items-center gap-2 text-sm text-[var(--text-secondary)] self-end pb-2 cursor-pointer">
