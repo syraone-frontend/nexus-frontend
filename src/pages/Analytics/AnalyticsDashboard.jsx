@@ -211,7 +211,7 @@ export default function AnalyticsDashboard() {
   const radarData = (() => {
     if (!dimensions || !Array.isArray(dimensions) || dimensions.length === 0) return null;
     return dimensions.slice(0, 8).map(dim => ({
-      dimension: dim.dimension_id || 'Unknown',
+      dimension: dim.dimension_id || t('analytics.labels.unknown'),
       score: dim.mean != null ? Math.round((dim.mean / 5) * 100) : 0,
       fullMark: 100,
     }));
@@ -236,7 +236,7 @@ export default function AnalyticsDashboard() {
     if (!itemStats || !Array.isArray(itemStats) || itemStats.length === 0) return null;
     const methodMap = {};
     itemStats.forEach(item => {
-      const method = item.method_family || 'Unknown';
+      const method = item.method_family || t('analytics.labels.unknown');
       methodMap[method] = (methodMap[method] || 0) + 1;
     });
     return Object.entries(methodMap).map(([name, value], i) => ({
@@ -251,7 +251,7 @@ export default function AnalyticsDashboard() {
     if (!itemStats || !Array.isArray(itemStats) || itemStats.length === 0) return null;
     const stateMap = {};
     itemStats.forEach(item => {
-      const state = item.bank_state || 'Unknown';
+      const state = item.bank_state || t('analytics.labels.unknown');
       stateMap[state] = (stateMap[state] || 0) + 1;
     });
     return Object.entries(stateMap).map(([name, value], i) => ({
@@ -265,7 +265,7 @@ export default function AnalyticsDashboard() {
   const dimensionScoreData = (() => {
     if (!dimensions || !Array.isArray(dimensions) || dimensions.length === 0) return null;
     return dimensions.map(dim => ({
-      name: dim.dimension_id || 'Unknown',
+      name: dim.dimension_id || t('analytics.labels.unknown'),
       domain: dim.domain_id,
       score: dim.mean != null ? Math.round((dim.mean / 5) * 100) : 0,
       n: dim.n || 0,

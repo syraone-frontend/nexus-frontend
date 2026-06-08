@@ -943,7 +943,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > HelpCenter renders i
       class="relative mb-8"
     >
       <div
-        class="absolute -top-20 -left-20 w-64 h-64 bg-[#2DB4A5]/[0.08] rounded-full blur-[100px] pointer-events-none"
+        class="absolute -top-20 -left-20 w-64 h-64 bg-[var(--primary)]/[0.08] rounded-full blur-[100px] pointer-events-none"
       />
       <div
         class="relative"
@@ -3250,7 +3250,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > ReportList renders i
       class="relative mb-8"
     >
       <div
-        class="absolute -top-20 -left-20 w-64 h-64 bg-[#2DB4A5]/[0.08] rounded-full blur-[100px] pointer-events-none"
+        class="absolute -top-20 -left-20 w-64 h-64 bg-[var(--primary)]/[0.08] rounded-full blur-[100px] pointer-events-none"
       />
       <div
         class="relative"
@@ -3339,7 +3339,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > ReportList renders i
                 data-slot="table-header"
               >
                 <tr
-                  class="border-b transition-all duration-200 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:scale-[1.01] hover:z-10 hover:relative has-aria-expanded:bg-purple-500/10 data-[state=selected]:bg-purple-500/15 border-[var(--divider)] hover:bg-transparent"
+                  class="border-b transition-all duration-200 hover:scale-[1.01] hover:z-10 hover:relative has-aria-expanded:bg-[var(--primary)]/10 data-[state=selected]:bg-[var(--primary)]/15 border-[var(--divider)] hover:bg-transparent"
                   data-slot="table-row"
                 >
                   <th
@@ -3385,7 +3385,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > ReportList renders i
                 data-slot="table-body"
               >
                 <tr
-                  class="border-b transition-all duration-200 hover:bg-purple-500/10 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:scale-[1.01] hover:z-10 hover:relative has-aria-expanded:bg-purple-500/10 data-[state=selected]:bg-purple-500/15"
+                  class="border-b transition-all duration-200 hover:bg-[var(--primary)]/10 hover:scale-[1.01] hover:z-10 hover:relative has-aria-expanded:bg-[var(--primary)]/10 data-[state=selected]:bg-[var(--primary)]/15"
                   data-slot="table-row"
                 >
                   <td
@@ -3430,7 +3430,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Settings renders in 
       class="relative mb-8"
     >
       <div
-        class="absolute -top-20 -left-20 w-64 h-64 bg-[#2DB4A5]/[0.08] rounded-full blur-[100px] pointer-events-none"
+        class="absolute -top-20 -left-20 w-64 h-64 bg-[var(--primary)]/[0.08] rounded-full blur-[100px] pointer-events-none"
       />
       <div
         class="relative"
@@ -3957,7 +3957,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > UserManagement rende
       class="relative mb-8"
     >
       <div
-        class="absolute -top-20 -left-20 w-64 h-64 bg-[#2DB4A5]/[0.08] rounded-full blur-[100px] pointer-events-none"
+        class="absolute -top-20 -left-20 w-64 h-64 bg-[var(--primary)]/[0.08] rounded-full blur-[100px] pointer-events-none"
       />
       <div
         class="relative"

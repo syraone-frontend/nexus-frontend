@@ -175,8 +175,20 @@
       "viewReport": "View Report"
     },
     "filters": {
-      "status": { "label": "Status", "all": "All", "not_started": "Not started", "in_progress": "In progress", "completed": "Completed", "paused": "Paused" },
-      "sort": { "label": "Sort", "newest": "Newest", "oldest": "Oldest", "completion": "Most complete" }
+      "status": {
+        "label": "Status",
+        "all": "All",
+        "not_started": "Not started",
+        "in_progress": "In progress",
+        "completed": "Completed",
+        "paused": "Paused"
+      },
+      "sort": {
+        "label": "Sort",
+        "newest": "Newest",
+        "oldest": "Oldest",
+        "completion": "Most complete"
+      }
     }
   },
   "candidateHome": {
@@ -276,7 +288,8 @@
       "completionGauge": "Completion",
       "sessionsByUseCase": "Sessions by use case",
       "noData": "No data yet",
-      "total": "total"
+      "total": "total",
+      "completed": "Completed"
     },
     "links": {
       "createAssessment": "Create assessment →",

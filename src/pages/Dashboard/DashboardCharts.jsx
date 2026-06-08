@@ -179,6 +179,7 @@ function DonutCard({ title, data, loading, emptyLabel, centerSubLabel }) {
 
 // ── Radial completion gauge ──
 function GaugeCard({ title, pct, loading }) {
+  const { t } = useTranslation('dashboard');
   const data = [{ name: 'completion', value: pct, fill: 'hsl(145 75% 52%)' }];
   return (
     <div className="glass-card p-6">
@@ -198,7 +199,7 @@ function GaugeCard({ title, pct, loading }) {
         </ResponsiveContainer>
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
           <span className="text-3xl font-mono tabular-nums leading-none" style={{ color: 'hsl(145 75% 55%)', textShadow: '0 0 24px hsl(145 75% 52% / 0.45)' }}>{loading ? '—' : `${pct}%`}</span>
-          <span className="text-[9px] text-[var(--text-faint)] uppercase tracking-widest font-mono mt-1.5">completed</span>
+          <span className="text-[9px] text-[var(--text-faint)] uppercase tracking-widest font-mono mt-1.5">{t('assessor.charts.completed')}</span>
         </div>
       </div>
     </div>

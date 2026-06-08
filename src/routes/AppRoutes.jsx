@@ -78,7 +78,7 @@ export default function AppRoutes() {
   return (
     <BrowserRouter>
       <ErrorBoundary>
-        <Suspense fallback={<LoadingSpinner text="Loading…" />}>
+        <Suspense fallback={<LoadingSpinner />}>
           <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/unauthorized" element={<Unauthorized />} />

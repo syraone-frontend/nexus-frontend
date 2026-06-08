@@ -143,7 +143,8 @@
       "kindLabel": "Type",
       "kindAny": "All types",
       "unreadOnly": "Unread only"
-    }
+    },
+    "emptyState": "No notifications yet."
   },
   "onboarding": {
     "title": "Getting started",
@@ -279,7 +280,8 @@
       "qcHealthScore": "QC Health Score"
     },
     "labels": {
-      "high": "High"
+      "high": "High",
+      "unknown": "Unknown"
     },
     "empty": {
       "noSession": "No session data available",
@@ -376,5 +378,6 @@
       "d7": "Last 7 days",
       "d30": "Last 30 days"
     }
-  }
+  },
+  "close": "Close"
 }

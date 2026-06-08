@@ -4,10 +4,10 @@ export default function PageHeader({ title, subtitle, glowColor = "gold", eyebro
   void glowColor;
   return (
     <div className="relative mb-8">
-      <div className="absolute -top-20 -left-20 w-64 h-64 bg-[#2DB4A5]/[0.08] rounded-full blur-[100px] pointer-events-none" />
+      <div className="absolute -top-20 -left-20 w-64 h-64 bg-[var(--primary)]/[0.08] rounded-full blur-[100px] pointer-events-none" />
       <div className="relative">
         {eyebrow && (
-          <p className="text-[10px] text-[#2DB4A5] uppercase tracking-[0.28em] mb-2 font-mono">{eyebrow}</p>
+          <p className="text-[10px] text-[var(--primary)] uppercase tracking-[0.28em] mb-2 font-mono">{eyebrow}</p>
         )}
         <h1
           className="text-[var(--text-primary)] tracking-tight"

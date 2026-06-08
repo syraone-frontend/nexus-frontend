@@ -175,8 +175,20 @@
       "viewReport": "عرض التقرير"
     },
     "filters": {
-      "status": { "label": "الحالة", "all": "الكل", "not_started": "لم تبدأ", "in_progress": "قيد التقدّم", "completed": "مكتملة", "paused": "متوقّفة" },
-      "sort": { "label": "ترتيب", "newest": "الأحدث", "oldest": "الأقدم", "completion": "الأكثر اكتمالاً" }
+      "status": {
+        "label": "الحالة",
+        "all": "الكل",
+        "not_started": "لم تبدأ",
+        "in_progress": "قيد التقدّم",
+        "completed": "مكتملة",
+        "paused": "متوقّفة"
+      },
+      "sort": {
+        "label": "ترتيب",
+        "newest": "الأحدث",
+        "oldest": "الأقدم",
+        "completion": "الأكثر اكتمالاً"
+      }
     }
   },
   "candidateHome": {
@@ -276,7 +288,8 @@
       "completionGauge": "الإكمال",
       "sessionsByUseCase": "الجلسات حسب حالة الاستخدام",
       "noData": "لا توجد بيانات بعد",
-      "total": "الإجمالي"
+      "total": "الإجمالي",
+      "completed": "مكتمل"
     },
     "links": {
       "createAssessment": "إنشاء تقييم ←",

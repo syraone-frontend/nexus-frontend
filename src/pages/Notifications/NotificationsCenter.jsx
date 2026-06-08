@@ -34,20 +34,9 @@ function timeAgo(ts, t) {
   return t('timeAgo.daysAgo', { count: Math.floor(s / 86400) });
 }
 
-const MOCK_EVENTS = [
-  { id: 'm1', kind: 'session_completed', title: 'Salma El-Marsfawy completed assessment', detail: 'Composite 75/100 · 18 visible dimensions', ts: Date.now() - 1000 * 60 * 7,  sessionId: '06372e35-6e7a-4727-9d9f-4794e518cceb' },
-  { id: 'm2', kind: 'qc_flag',         title: '2 QC flags raised on session #f4a2…', detail: 'Item-level inconsistency detected — review before release', ts: Date.now() - 1000 * 60 * 22 },
-  { id: 'm3', kind: 'blueprint_approved', title: 'Senior PM blueprint approved', detail: 'BQ 0.78 · ready for selection-grade use', ts: Date.now() - 1000 * 60 * 60 * 2 },
-  { id: 'm4', kind: 'audit_recovered', title: 'Audit circuit breaker recovered', detail: '/health probe successful — all routes resumed', ts: Date.now() - 1000 * 60 * 60 * 3 },
-  { id: 'm5', kind: 'gate_blocked',    title: 'Role-fit gate blocked — Engineering Lead', detail: 'BQ below threshold (0.32) — selection use prohibited', ts: Date.now() - 1000 * 60 * 60 * 5 },
-  { id: 'm6', kind: 'reviewer_assigned', title: '2 reviewers assigned to Marketing Director blueprint', detail: 'Awaiting agreement — current η = 0.61', ts: Date.now() - 1000 * 60 * 60 * 8 },
-  { id: 'm7', kind: 'scoring_finished',  title: 'Pipeline run completed for batch #B-204', detail: '12 sessions scored · 3 routed to QC', ts: Date.now() - 1000 * 60 * 60 * 14 },
-];
-
 export default function NotificationsCenter() {
   const { t } = useTranslation('common');
   const [events, setEvents] = useState(null);
-  const [usingMock, setUsingMock] = useState(false);
   const [error, setError] = useState('');
   const filters = useFilters({ defaults: NOTIF_DEFAULTS });
 
@@ -55,24 +44,19 @@ export default function NotificationsCenter() {
     try {
       const r = await api.get('/notifications');
       const rows = Array.isArray(r.data) ? r.data : [];
-      if (rows.length === 0) {
-        setEvents(MOCK_EVENTS);
-        setUsingMock(true);
-      } else {
-        setEvents(rows.map(n => ({
-          id: n.id,
-          kind: n.kind,
-          title: n.title,
-          detail: n.detail,
-          ts: n.created_at,
-          sessionId: n.session_id,
-          read_at: n.read_at,
-        })));
-        setUsingMock(false);
-      }
+      setError('');
+      setEvents(rows.map(n => ({
+        id: n.id,
+        kind: n.kind,
+        title: n.title,
+        detail: n.detail,
+        ts: n.created_at,
+        sessionId: n.session_id,
+        read_at: n.read_at,
+      })));
     } catch (e) {
-      setEvents(MOCK_EVENTS);
-      setUsingMock(true);
+      // No synthetic fallback — show a real empty feed + an error note on 5xx.
+      setEvents([]);
       setError(e.response?.status >= 500 ? t('notifications.loadError') : '');
     }
   }
@@ -82,10 +66,6 @@ export default function NotificationsCenter() {
   const visible = useMemo(() => (events ? filterNotifications(events, filters.values) : null), [events, filters.values]);
 
   async function markRead(id) {
-    if (usingMock) {
-      setEvents(events.map(e => e.id === id ? { ...e, read_at: new Date().toISOString() } : e));
-      return;
-    }
     try {
       await api.post(`/notifications/${id}/read`);
       setEvents(events.map(e => e.id === id ? { ...e, read_at: new Date().toISOString() } : e));
@@ -93,11 +73,6 @@ export default function NotificationsCenter() {
   }
 
   async function markAllRead() {
-    if (usingMock) {
-      const now = new Date().toISOString();
-      setEvents(events.map(e => ({ ...e, read_at: now })));
-      return;
-    }
     try {
       await api.post('/notifications/mark-all-read');
       await refresh();
@@ -105,10 +80,6 @@ export default function NotificationsCenter() {
   }
 
   async function dismiss(id) {
-    if (usingMock) {
-      setEvents(events.filter(e => e.id !== id));
-      return;
-    }
     try {
       await api.delete(`/notifications/${id}`);
       setEvents(events.filter(e => e.id !== id));
@@ -125,12 +96,6 @@ export default function NotificationsCenter() {
         glowColor="amber"
       />
 
-      {usingMock && (
-        <div className="bg-amber-400/[0.05] border border-amber-400/20 rounded-lg p-3 text-xs text-[var(--text-secondary)]">
-          <strong className="text-amber-400">{t('notifications.sampleBannerTitle')}</strong> {t('notifications.sampleBannerBody')}
-        </div>
-      )}
-
       <div className="flex items-center gap-3 flex-wrap">
         <Button variant="outline" size="sm" onClick={markAllRead} disabled={unreadCount === 0}>{t('notifications.markAllRead')}</Button>
         <Button variant="outline" size="sm" onClick={refresh}>{t('notifications.refresh')}</Button>
@@ -142,7 +107,7 @@ export default function NotificationsCenter() {
 
       {visible === null && <p className="text-sm text-[var(--text-faint)]">{t('notifications.loading')}</p>}
       {visible && visible.length === 0 && (
-        <Card className="bg-transparent border-white/[0.08]"><CardContent className="p-12 text-center text-sm text-[var(--text-faint)]">{t('notifications.noMatching')}</CardContent></Card>
+        <Card className="bg-transparent border-white/[0.08]"><CardContent className="p-12 text-center text-sm text-[var(--text-faint)]">{events.length === 0 ? t('notifications.emptyState') : t('notifications.noMatching')}</CardContent></Card>
       )}
 
       <div className="space-y-2">

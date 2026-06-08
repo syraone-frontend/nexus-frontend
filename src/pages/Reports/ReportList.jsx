@@ -52,9 +52,9 @@ function AudienceBadge({ audience, t }) {
 function AudienceCheckbox({ option, checked, onChange }) {
   return (
     <label className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
-      checked ? 'border-[#2DB4A5]/40 bg-[#2DB4A5]/10' : 'border-[var(--divider)] hover:border-[#2DB4A5]/20'
+      checked ? 'border-[var(--primary)]/40 bg-[var(--primary)]/10' : 'border-[var(--divider)] hover:border-[var(--primary)]/20'
     }`}>
-      <input type="checkbox" className="mt-0.5 size-4 accent-[#2DB4A5]"
+      <input type="checkbox" className="mt-0.5 size-4 accent-[var(--primary)]"
         checked={checked} onChange={(e) => onChange(option.id, e.target.checked)} />
       <div>
         <p className="text-sm font-medium text-[var(--text-primary)]">{option.label}</p>
@@ -119,8 +119,8 @@ function CandidateReports() {
         <Card className="bg-[var(--surface-base)] border-[var(--divider)]">
           <CardContent className="p-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#2DB4A5]/10 flex items-center justify-center">
-                <svg className="w-5 h-5 text-[#2DB4A5]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+              <div className="w-10 h-10 rounded-xl bg-[var(--primary)]/10 flex items-center justify-center">
+                <svg className="w-5 h-5 text-[var(--primary)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
@@ -138,13 +138,13 @@ function CandidateReports() {
           {sessionsWithReports.map(session => {
             const report = reports[session.id];
             return (
-              <Card key={session.id} className="bg-[var(--surface-base)] border-[var(--divider)] hover:border-[#2DB4A5]/20 cursor-pointer"
+              <Card key={session.id} className="bg-[var(--surface-base)] border-[var(--divider)] hover:border-[var(--primary)]/20 cursor-pointer"
                 onClick={() => navigate(`/reports/${session.id}/candidate`)}>
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-[#2DB4A5]/10 flex items-center justify-center">
-                        <svg className="w-6 h-6 text-[#2DB4A5]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                      <div className="w-12 h-12 rounded-xl bg-[var(--primary)]/10 flex items-center justify-center">
+                        <svg className="w-6 h-6 text-[var(--primary)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
                         </svg>
                       </div>
@@ -159,7 +159,7 @@ function CandidateReports() {
                     </div>
                     <div className="flex items-center gap-3">
                       <ValidityBadge state={report.validity_state} />
-                      <Button size="sm" className="bg-[#2DB4A5] text-white hover:bg-[#1A968A] font-semibold">
+                      <Button size="sm" className="bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--nr-primary-deep)] font-semibold">
                         {t('list.card.viewReport')}
                       </Button>
                     </div>
@@ -317,7 +317,7 @@ function AdminReports() {
                 </div>
               </div>
               <Button onClick={handleGenerate} disabled={generating || !canGenerate}
-                className="bg-[#2DB4A5] text-white hover:bg-[#1A968A] font-semibold">
+                className="bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--nr-primary-deep)] font-semibold">
                 {generating ? t('admin.list.generate.submitting') : t('admin.list.generate.submit')}
               </Button>
               {generateSuccess && <div className="rounded-md border border-emerald-400/20 bg-emerald-400/10 px-3 py-2.5 text-sm text-emerald-400">{generateSuccess}</div>}
