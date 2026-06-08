@@ -112,6 +112,15 @@ function ReadableEvidence({ data }) {
  *   blueprint   pre-fetched blueprint detail (optional, saves a round-trip)
  *   sessionFormId UUID of the auto-created SessionForm (or null)
  */
+// The 5 canonical domains (D-prefix → display name). Stable proper nouns.
+const DOMAIN_LABELS = {
+  D1: 'Character & Work Style',
+  D2: 'Thinking & Problem Solving',
+  D3: 'Drivers & Motivation',
+  D4: 'Emotional Intelligence',
+  D5: 'Workplace Effectiveness',
+};
+
 export default function BlueprintSummary({
   blueprintId,
   evidence = {},
@@ -279,11 +288,22 @@ export default function BlueprintSummary({
       : '—';
 
   const tier = gateReport?.validity_tier ?? null;
+  // Humanise the validity-tier enum (no raw snake_case in the UI).
+  const humanTier = (tt) =>
+    tt
+      ? t(`agentIntake.summary.tierLabel.${tt}`, { defaultValue: tt.replace(/_/g, ' ') })
+      : null;
+  // Only a genuine selection_ready tier reads as "ready"; everything else
+  // (advisory_only / blocked) is honestly advisory.
   const statusPillLabel = approved
-    ? tier === 'advisory_only'
-      ? t('agentIntake.summary.statusReadyAdvisory')
-      : t('agentIntake.summary.statusReady')
+    ? tier === 'selection_ready'
+      ? t('agentIntake.summary.statusReady')
+      : t('agentIntake.summary.statusReadyAdvisory')
     : t('agentIntake.summary.statusReviewNeeded');
+
+  // Domain rollup: distinct D-prefixes of the proposed dimensions.
+  const domainOf = (id) => (id || '').split('-')[0];
+  const proposedDomains = [...new Set(proposed.map((d) => domainOf(d.dimension_id)).filter(Boolean))].sort();
 
   return (
     <div className="bps-shell">
@@ -366,7 +386,24 @@ export default function BlueprintSummary({
           <h2 id="bps-dim-heading">
             {t('agentIntake.summary.proposedDimensions', { count: proposed.length })}
           </h2>
+          {proposed.length > 0 && (
+            <span className="bps-section-meta" data-testid="bps-domain-count">
+              {t('agentIntake.summary.domainCount', { count: proposedDomains.length })}
+            </span>
+          )}
         </header>
+        {proposed.length > 0 && (
+          <div className="bps-domain-rollup">
+            {proposedDomains.map((dom) => {
+              const n = proposed.filter((d) => domainOf(d.dimension_id) === dom).length;
+              return (
+                <span key={dom} className="bps-domain-chip">
+                  <strong>{dom}</strong> {DOMAIN_LABELS[dom] || ''} · {n}
+                </span>
+              );
+            })}
+          </div>
+        )}
         {proposed.length === 0 ? (
           <p className="bps-empty">{t('agentIntake.summary.noDimensionsProposed')}</p>
         ) : (
@@ -452,7 +489,7 @@ export default function BlueprintSummary({
               }`}
             >
               {gateReport.overall_passed ? t('agentIntake.summary.gateVerdictPass') : t('agentIntake.summary.gateVerdictBlocked')} ·{' '}
-              {gateReport.validity_tier}
+              {humanTier(gateReport.validity_tier)}
             </span>
           </header>
           <ul className="bps-gate-checks">

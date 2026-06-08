@@ -1610,6 +1610,12 @@
       "notCaptured": "لم يتم الالتقاط",
       "noDataCaptured": "لم يتم التقاط بيانات.",
       "proposedDimensions": "الأبعاد المقترحة ({{count}})",
+      "domainCount": "{{count}} مجالات",
+      "tierLabel": {
+        "selection_ready": "جاهز للاختيار",
+        "advisory_only": "استرشادي فقط",
+        "blocked": "محظور — أدلة غير كافية"
+      },
       "noDimensionsProposed": "لم تُقترح أي أبعاد.",
       "table": {
         "dimension": "البُعد",

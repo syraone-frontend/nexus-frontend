@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi, describe, test, expect, beforeEach, beforeAll } from 'vitest';
 import i18n from '@/i18n';
@@ -143,6 +143,27 @@ describe('BlueprintSummary', () => {
     expect(rows).toHaveLength(2);
     expect(screen.getByText('D2-DC')).toBeInTheDocument();
     expect(screen.getByText('D1-AA')).toBeInTheDocument();
+  });
+
+  test('shows the domain rollup count (distinct D-prefixes of proposed dims)', async () => {
+    renderSummary({ gateReport: PASSING_GATE_REPORT, approved: true, blueprint: FAKE_BP });
+    await screen.findByRole('heading', { level: 1, name: 'Senior Product Manager' });
+    // proposed dims D2-DC + D1-AA => domains D1 + D2 => 2 domains
+    expect(screen.getByTestId('bps-domain-count')).toHaveTextContent('2');
+  });
+
+  test('humanises the validity tier instead of showing the raw enum', async () => {
+    const advisory = {
+      overall_passed: false,
+      validity_tier: 'advisory_only',
+      checks: [{ name: 'relevance', passed: false, severity: 'blocking', details: {} }],
+    };
+    renderSummary({ gateReport: advisory, approved: true, blueprint: FAKE_BP });
+    await screen.findByRole('heading', { level: 1, name: 'Senior Product Manager' });
+    const gate = screen.getByTestId('bps-gate-report');
+    // The gate verdict must humanise the tier — no raw snake_case enum.
+    expect(within(gate).queryByText(/advisory_only/)).not.toBeInTheDocument();
+    expect(within(gate).getByText(/Advisory only/i)).toBeInTheDocument();
   });
 
   test('approved: shows Assign-to-candidate primary CTA and inline gate report', async () => {

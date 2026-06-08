@@ -1590,6 +1590,12 @@
       "notCaptured": "not captured",
       "noDataCaptured": "No data captured.",
       "proposedDimensions": "Proposed dimensions ({{count}})",
+      "domainCount": "{{count}} domains",
+      "tierLabel": {
+        "selection_ready": "Selection-ready",
+        "advisory_only": "Advisory only",
+        "blocked": "Blocked — insufficient evidence"
+      },
       "noDimensionsProposed": "No dimensions proposed.",
       "table": {
         "dimension": "Dimension",
