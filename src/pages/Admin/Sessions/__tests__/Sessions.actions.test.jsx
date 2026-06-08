@@ -1,0 +1,67 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import '@/i18n';
+import Sessions from '../Sessions';
+
+vi.mock('@/lib/http', () => ({
+  default: {
+    get: vi.fn((url) => {
+      if (url === '/sessions/admin/all') {
+        return Promise.resolve({
+          data: [
+            {
+              id: 'sess-1',
+              candidate_name: 'Jane',
+              candidate_email: 'jane@x.com',
+              use_case: 'developmental',
+              status: 'in_progress',
+              completion_ratio: 0.3,
+              started_at: new Date().toISOString(),
+            },
+          ],
+        });
+      }
+      return Promise.resolve({ data: [] });
+    }),
+    post: vi.fn(),
+    delete: vi.fn(() => Promise.resolve({ data: { status: 'voided' } })),
+    patch: vi.fn(),
+  },
+}));
+
+function renderPage() {
+  return render(
+    <MemoryRouter initialEntries={['/admin/sessions']}>
+      <Sessions />
+    </MemoryRouter>
+  );
+}
+
+describe('Sessions row actions', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('clicking Delete opens confirm dialog and Confirm calls api.delete', async () => {
+    const { default: api } = await import('@/lib/http');
+
+    renderPage();
+
+    // Wait for the session row to appear
+    await waitFor(() => expect(screen.getByText('Jane')).toBeInTheDocument());
+
+    // Click the Delete button
+    const deleteBtn = screen.getByRole('button', { name: /delete/i });
+    fireEvent.click(deleteBtn);
+
+    // Wait for confirm dialog to appear
+    const confirmBtn = await screen.findByRole('button', { name: /confirm/i });
+
+    // Click Confirm
+    fireEvent.click(confirmBtn);
+
+    // Assert api.delete was called with the correct URL
+    await waitFor(() =>
+      expect(api.delete).toHaveBeenCalledWith('/sessions/sess-1')
+    );
+  });
+});

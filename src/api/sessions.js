@@ -29,3 +29,28 @@ export async function getSessionDetail(sessionId) {
   const res = await api.get(`/sessions/${sessionId}/detail`);
   return res.data;
 }
+
+export async function voidSession(sessionId) {
+  const res = await api.delete(`/sessions/${sessionId}`);
+  return res.data;
+}
+
+export async function resetSession(sessionId) {
+  const res = await api.post(`/sessions/${sessionId}/reset`);
+  return res.data;
+}
+
+export async function reopenSession(sessionId) {
+  const res = await api.post(`/sessions/${sessionId}/reopen`);
+  return res.data;
+}
+
+export async function updateSession(sessionId, patch) {
+  const res = await api.patch(`/sessions/${sessionId}`, patch);
+  return res.data;
+}
+
+export async function updateCandidate(userId, patch) {
+  const res = await api.patch(`/admin/users/${userId}`, patch);
+  return res.data;
+}

@@ -3,6 +3,7 @@ import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import { getSessionForm } from '@/api/sessionForms';
+import { voidSession, resetSession, reopenSession } from '@/api/sessions';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -73,6 +74,26 @@ export default function Sessions() {
   const [assignResults, setAssignResults] = useState([]);
   const [userSearch, setUserSearch] = useState('');
   const [forceAllDomains, setForceAllDomains] = useState(true);
+
+  const [confirm, setConfirm] = useState(null); // { action, sessionId }
+  const [actionBusy, setActionBusy] = useState('');
+
+  async function runConfirmedAction() {
+    if (!confirm) return;
+    setActionBusy(confirm.sessionId);
+    setError('');
+    try {
+      if (confirm.action === 'void') await voidSession(confirm.sessionId);
+      else if (confirm.action === 'reset') await resetSession(confirm.sessionId);
+      else if (confirm.action === 'reopen') await reopenSession(confirm.sessionId);
+      setConfirm(null);
+      await loadSessions();
+    } catch (err) {
+      setError(err.response?.data?.detail || err.message);
+    } finally {
+      setActionBusy('');
+    }
+  }
 
   const filters = useFilters({ defaults: SESSIONS_DEFAULTS });
   const visibleSessions = useMemo(
@@ -534,6 +555,26 @@ export default function Sessions() {
                       >
                         {t('sessions.actions.score')}
                       </Button>
+                      {['completed', 'voided', 'expired'].includes(s.status) && (
+                        <Button variant="ghost" size="sm"
+                          onClick={() => setConfirm({ action: 'reopen', sessionId: s.id })}
+                          className="text-xs text-sky-400/70 hover:text-sky-300 h-7 px-2">
+                          {t('sessions.actions.reopen', { defaultValue: 'Reopen' })}
+                        </Button>
+                      )}
+                      {['not_started', 'in_progress', 'paused'].includes(s.status) && (
+                        <Button variant="ghost" size="sm"
+                          onClick={() => setConfirm({ action: 'reset', sessionId: s.id })}
+                          className="text-xs text-amber-400/70 hover:text-amber-300 h-7 px-2">
+                          {t('sessions.actions.reset', { defaultValue: 'Reset' })}
+                        </Button>
+                      )}
+                      <Button variant="ghost" size="sm"
+                        disabled={actionBusy === s.id}
+                        onClick={() => setConfirm({ action: 'void', sessionId: s.id })}
+                        className="text-xs text-rose-400/70 hover:text-rose-300 h-7 px-2">
+                        {t('sessions.actions.delete', { defaultValue: 'Delete' })}
+                      </Button>
                       <Link
                         to={`/admin/sessions/${s.id}`}
                         className="text-xs text-[var(--text-faint)] hover:text-[var(--text-primary)] transition-colors h-7 px-2 flex items-center"
@@ -548,6 +589,33 @@ export default function Sessions() {
           </TableBody>
         </Table>
       </div>
+
+      {confirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
+             onClick={() => setConfirm(null)}>
+          <div className="bg-[var(--surface-raised)] border border-[var(--divider-strong)] rounded-xl p-6 max-w-sm space-y-4"
+               onClick={(e) => e.stopPropagation()}>
+            <p className="text-sm text-[var(--text-primary)]">
+              {t(`sessions.confirm.${confirm.action}`, {
+                defaultValue: {
+                  void: 'Delete this session? It will be hidden but recoverable by an admin.',
+                  reset: 'Reset this session? All the candidate\'s responses will be erased.',
+                  reopen: 'Reopen this session back to in-progress?',
+                }[confirm.action],
+              })}
+            </p>
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" size="sm" onClick={() => setConfirm(null)}>
+                {t('sessions.confirm.cancel', { defaultValue: 'Cancel' })}
+              </Button>
+              <Button size="sm" onClick={runConfirmedAction}
+                className="bg-rose-500/20 text-rose-200 border border-rose-400/30">
+                {t('sessions.confirm.confirm', { defaultValue: 'Confirm' })}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
