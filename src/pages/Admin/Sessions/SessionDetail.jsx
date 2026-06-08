@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { getPipelineStatus, getAssessmentBundle, getSessionDetail } from "@/api/sessions";
+import { getPipelineStatus, getAssessmentBundle, getSessionDetail, voidSession, resetSession, reopenSession, updateSession, updateCandidate } from "@/api/sessions";
 import { PipelineStatus } from "@/components/PipelineStatus";
 import AssessmentBundleView from "./AssessmentBundleView";
 import PageHeader from "@/components/common/PageHeader";
@@ -34,12 +34,57 @@ export default function SessionDetail() {
   const { sessionId } = useParams();
   const { t, i18n } = useTranslation(["admin", "glossary"]);
 
+  const navigate = useNavigate();
   const [detail, setDetail] = useState(null);
   const [pipelineStatus, setPipelineStatus] = useState(null);
   const [pipelineError, setPipelineError] = useState(null);
   const [bundle, setBundle] = useState(null);
   const [bundleError, setBundleError] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [editUseCase, setEditUseCase] = useState('');
+  const [editName, setEditName] = useState('');
+  const [editEmail, setEditEmail] = useState('');
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [actionError, setActionError] = useState('');
+
+  useEffect(() => {
+    if (detail) {
+      setEditUseCase(detail.use_case || '');
+      setEditName(detail.candidate_name || '');
+      setEditEmail(detail.candidate_email || '');
+    }
+  }, [detail]);
+
+  async function saveEdits() {
+    setSavingEdit(true);
+    setActionError('');
+    try {
+      if (editUseCase && editUseCase !== detail.use_case) {
+        await updateSession(sessionId, { use_case: editUseCase });
+      }
+      if (detail.user_id &&
+          (editName !== detail.candidate_name || editEmail !== detail.candidate_email)) {
+        await updateCandidate(detail.user_id, { full_name: editName, email: editEmail });
+      }
+      navigate(0);
+    } catch (err) {
+      setActionError(err.response?.data?.detail || err.message);
+    } finally {
+      setSavingEdit(false);
+    }
+  }
+
+  async function lifecycle(action) {
+    setActionError('');
+    try {
+      if (action === 'void') await voidSession(sessionId);
+      else if (action === 'reset') await resetSession(sessionId);
+      else if (action === 'reopen') await reopenSession(sessionId);
+      navigate('/admin/sessions');
+    } catch (err) {
+      setActionError(err.response?.data?.detail || err.message);
+    }
+  }
 
   useEffect(() => {
     if (!sessionId) return;
@@ -158,6 +203,62 @@ export default function SessionDetail() {
             <TimeStat label={t("sessions.detail.started", { defaultValue: "Started" })} value={fmtDate(detail.started_at, i18n.language)} />
             <TimeStat label={t("sessions.detail.completed", { defaultValue: "Completed" })} value={fmtDate(detail.completed_at, i18n.language)} />
             <TimeStat label={t("sessions.detail.lastActivity", { defaultValue: "Last activity" })} value={fmtDate(detail.last_activity, i18n.language)} />
+          </div>
+        </section>
+      )}
+
+      {detail && (
+        <section className="glass-card p-6 space-y-4">
+          <SectionLabel>{t('sessions.detail.manageHeading', { defaultValue: 'Manage' })}</SectionLabel>
+          {actionError && <p className="text-sm text-rose-300">{actionError}</p>}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label className="block">
+              <span className="text-[10px] uppercase tracking-[0.2em] text-[var(--text-faint)]">
+                {t('sessions.detail.useCaseLabel', { defaultValue: 'Use case' })}
+              </span>
+              <select value={editUseCase} onChange={(e) => setEditUseCase(e.target.value)}
+                className="mt-1 w-full px-3 py-2 rounded bg-[var(--surface-raised)] border border-[var(--divider-strong)] text-sm">
+                {['developmental','hiring_support_validated_blueprint','coaching',
+                  'succession_planning','team_development','self_reflection',
+                  'onboarding','promotion_readiness'].map((u) => (
+                  <option key={u} value={u}>{u.replace(/_/g, ' ')}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="text-[10px] uppercase tracking-[0.2em] text-[var(--text-faint)]">
+                {t('sessions.detail.candidate', { defaultValue: 'Candidate' })}
+              </span>
+              <input value={editName} onChange={(e) => setEditName(e.target.value)}
+                className="mt-1 w-full px-3 py-2 rounded bg-[var(--surface-raised)] border border-[var(--divider-strong)] text-sm" />
+              <input value={editEmail} onChange={(e) => setEditEmail(e.target.value)}
+                className="mt-2 w-full px-3 py-2 rounded bg-[var(--surface-raised)] border border-[var(--divider-strong)] text-sm" />
+              <span className="text-[10px] text-[var(--text-faint)]">
+                {t('sessions.detail.candidateEditNote', { defaultValue: 'Editing the candidate changes them across every session.' })}
+              </span>
+            </label>
+          </div>
+          <div className="flex flex-wrap gap-2 pt-2 border-t border-[var(--divider)]">
+            <button onClick={saveEdits} disabled={savingEdit}
+              className="px-3 py-1.5 text-sm rounded bg-cyan-500/20 text-cyan-200 border border-cyan-400/30">
+              {savingEdit ? t('sessions.detail.saving', { defaultValue: 'Saving…' }) : t('sessions.detail.saveEdits', { defaultValue: 'Save changes' })}
+            </button>
+            {['completed','voided','expired'].includes((detail.status || '').toLowerCase()) && (
+              <button onClick={() => lifecycle('reopen')}
+                className="px-3 py-1.5 text-sm rounded text-sky-300 border border-sky-400/30">
+                {t('sessions.actions.reopen', { defaultValue: 'Reopen' })}
+              </button>
+            )}
+            {['not_started','in_progress','paused'].includes((detail.status || '').toLowerCase()) && (
+              <button onClick={() => { if (window.confirm(t('sessions.confirm.reset', { defaultValue: 'Reset and erase all responses?' }))) lifecycle('reset'); }}
+                className="px-3 py-1.5 text-sm rounded text-amber-300 border border-amber-400/30">
+                {t('sessions.actions.reset', { defaultValue: 'Reset' })}
+              </button>
+            )}
+            <button onClick={() => { if (window.confirm(t('sessions.confirm.void', { defaultValue: 'Delete this session?' }))) lifecycle('void'); }}
+              className="px-3 py-1.5 text-sm rounded text-rose-300 border border-rose-400/30">
+              {t('sessions.actions.delete', { defaultValue: 'Delete' })}
+            </button>
           </div>
         </section>
       )}
