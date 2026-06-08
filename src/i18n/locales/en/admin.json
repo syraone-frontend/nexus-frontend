@@ -1428,7 +1428,18 @@
       "saveButton": "Save for reuse",
       "saving": "Saving…",
       "savedConfirm": "Saved as \"{{name}}\".",
-      "saveNameRequired": "Please enter a name for this assessment."
+      "saveNameRequired": "Please enter a name for this assessment.",
+      "savedAt": "saved {{when}}",
+      "groupHeading": "Saved assessments — reuse questions"
+    },
+    "draft": {
+      "heading": "Drafts — resume editing",
+      "resume": "Resume",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this draft?",
+      "saveButton": "Save as draft",
+      "savedConfirm": "Draft saved as \"{{name}}\".",
+      "untitled": "Untitled draft"
     }
   },
   "domainSixCompute": {

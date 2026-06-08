@@ -45,10 +45,13 @@ export default function AssessmentAgent() {
   const [saveName, setSaveName] = useState('');
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState(null);
+  const [draftList, setDraftList] = useState([]);
+  const [draftMsg, setDraftMsg] = useState(null);
 
   useEffect(() => {
     api.get('/assessment-agent/issue-tags').then(r => setIssueTags(r.data.tags)).catch(() => {});
     api.get('/assessment-agent/saved').then(r => setSavedList(r.data.saved || [])).catch(() => {});
+    api.get('/assessment-agent/drafts').then(r => setDraftList(r.data.drafts || [])).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -184,6 +187,40 @@ export default function AssessmentAgent() {
     }
   };
 
+  const fmtDate = (iso) => {
+    if (!iso) return '';
+    try { return new Date(iso).toLocaleString(); } catch { return ''; }
+  };
+
+  const handleSaveDraft = async () => {
+    const name = (form.assessment_name || '').trim() || t('assessmentAgent.draft.untitled');
+    setError(null);
+    try {
+      await api.post('/assessment-agent/drafts', { name, payload: form });
+      setDraftMsg(t('assessmentAgent.draft.savedConfirm', { name }));
+      const r = await api.get('/assessment-agent/drafts');
+      setDraftList(r.data.drafts || []);
+    } catch (err) {
+      setError(err.response?.data?.detail || t('assessmentAgent.errors.createFailed'));
+    }
+  };
+
+  const resumeDraft = (draft) => {
+    const p = draft.payload || {};
+    setForm(prev => ({ ...prev, ...p }));
+    setDraftMsg(null);
+  };
+
+  const deleteDraft = async (draftId) => {
+    if (!window.confirm(t('assessmentAgent.draft.deleteConfirm'))) return;
+    try {
+      await api.delete(`/assessment-agent/drafts/${draftId}`);
+      setDraftList(prev => prev.filter(d => d.draft_id !== draftId));
+    } catch (err) {
+      setError(err.response?.data?.detail || t('assessmentAgent.errors.createFailed'));
+    }
+  };
+
   const inp = { width: '100%', padding: '8px 12px', borderRadius: 6, background: 'var(--surface-raised)', border: '1px solid var(--divider-strong)', color: 'var(--text-secondary)', fontSize: 14, outline: 'none' };
   const lbl = { display: 'block', marginBottom: 4, color: 'var(--text-muted)', fontSize: 13, fontWeight: 500 };
 
@@ -200,27 +237,51 @@ export default function AssessmentAgent() {
 
       {!result ? (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, maxWidth: 800 }}>
-          {savedList.length > 0 && (
-            <div style={{ gridColumn: 'span 2', padding: 16, borderRadius: 8, background: 'var(--surface-raised)', border: '1px solid var(--divider-strong)' }}>
-              <label style={lbl}>{t('assessmentAgent.saved.loadHeading')}</label>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {savedList.map(s => (
-                  <div key={s.form_id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span style={{ flex: 1, fontSize: 14, color: 'var(--text-secondary)' }}>
-                      {s.name} <span style={{ color: 'var(--text-faint)', fontSize: 12 }}>· {t('assessmentAgent.saved.itemsLabel', { count: s.item_count })}</span>
-                    </span>
-                    <button onClick={() => loadExactQuestions(s)} style={{ padding: '6px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer', background: GOLD, color: '#06302c', border: 'none' }}>
-                      {t('assessmentAgent.saved.useExact')}
-                    </button>
-                    <button onClick={() => loadSettings(s)} style={{ padding: '6px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer', background: 'var(--surface-base)', color: 'var(--text-secondary)', border: '1px solid var(--divider-strong)' }}>
-                      {t('assessmentAgent.saved.loadSettings')}
-                    </button>
-                    <button onClick={() => deleteSaved(s.form_id)} aria-label={t('assessmentAgent.saved.delete')} style={{ padding: '6px 10px', borderRadius: 6, fontSize: 12, cursor: 'pointer', background: 'transparent', color: 'var(--text-faint)', border: '1px solid var(--divider-strong)' }}>
-                      ✕
-                    </button>
+          {(draftList.length > 0 || savedList.length > 0) && (
+            <div style={{ gridColumn: 'span 2', padding: 16, borderRadius: 8, background: 'var(--surface-raised)', border: '1px solid var(--divider-strong)', display: 'flex', flexDirection: 'column', gap: 16 }}>
+              {draftList.length > 0 && (
+                <div>
+                  <label style={lbl}>{t('assessmentAgent.draft.heading')}</label>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {draftList.map(d => (
+                      <div key={d.draft_id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ flex: 1, fontSize: 14, color: 'var(--text-secondary)' }}>
+                          {d.name} <span style={{ color: 'var(--text-faint)', fontSize: 12 }}>· {t('assessmentAgent.saved.savedAt', { when: fmtDate(d.created_at) })}</span>
+                        </span>
+                        <button onClick={() => resumeDraft(d)} style={{ padding: '6px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer', background: GOLD, color: '#06302c', border: 'none' }}>
+                          {t('assessmentAgent.draft.resume')}
+                        </button>
+                        <button onClick={() => deleteDraft(d.draft_id)} aria-label={t('assessmentAgent.draft.delete')} style={{ padding: '6px 10px', borderRadius: 6, fontSize: 12, cursor: 'pointer', background: 'transparent', color: 'var(--text-faint)', border: '1px solid var(--divider-strong)' }}>
+                          ✕
+                        </button>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                </div>
+              )}
+              {savedList.length > 0 && (
+                <div>
+                  <label style={lbl}>{t('assessmentAgent.saved.groupHeading')}</label>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {savedList.map(s => (
+                      <div key={s.form_id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ flex: 1, fontSize: 14, color: 'var(--text-secondary)' }}>
+                          {s.name} <span style={{ color: 'var(--text-faint)', fontSize: 12 }}>· {t('assessmentAgent.saved.itemsLabel', { count: s.item_count })} · {t('assessmentAgent.saved.savedAt', { when: fmtDate(s.created_at) })}</span>
+                        </span>
+                        <button onClick={() => loadExactQuestions(s)} style={{ padding: '6px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer', background: GOLD, color: '#06302c', border: 'none' }}>
+                          {t('assessmentAgent.saved.useExact')}
+                        </button>
+                        <button onClick={() => loadSettings(s)} style={{ padding: '6px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer', background: 'var(--surface-base)', color: 'var(--text-secondary)', border: '1px solid var(--divider-strong)' }}>
+                          {t('assessmentAgent.saved.loadSettings')}
+                        </button>
+                        <button onClick={() => deleteSaved(s.form_id)} aria-label={t('assessmentAgent.saved.delete')} style={{ padding: '6px 10px', borderRadius: 6, fontSize: 12, cursor: 'pointer', background: 'transparent', color: 'var(--text-faint)', border: '1px solid var(--divider-strong)' }}>
+                          ✕
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
           <div style={{ gridColumn: 'span 2' }}>
@@ -303,6 +364,10 @@ export default function AssessmentAgent() {
               padding: '10px 28px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer',
               background: GOLD, color: 'var(--surface-base)', border: 'none', opacity: loading || !form.candidate_name || !form.role_title ? 0.5 : 1,
             }}>{loading ? t('assessmentAgent.actions.generating') : t('assessmentAgent.actions.generate')}</button>
+            <button onClick={handleSaveDraft} style={{ padding: '10px 28px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer', background: 'var(--surface-raised)', color: 'var(--text-secondary)', border: '1px solid var(--divider-strong)', marginInlineStart: 12 }}>
+              {t('assessmentAgent.draft.saveButton')}
+            </button>
+            {draftMsg && <div style={{ color: GOLD, fontSize: 13, marginTop: 8, gridColumn: 'span 2' }}>{draftMsg}</div>}
           </div>
           {error && <div style={{ gridColumn: 'span 2', color: '#ef4444', fontSize: 13, padding: 12, background: 'rgba(239,68,68,0.1)', borderRadius: 8 }}>{error}</div>}
         </div>
