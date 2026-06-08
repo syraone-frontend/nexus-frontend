@@ -1631,7 +1631,8 @@
         "formsLoadFailed": "تعذّر تحميل النماذج: {{message}}",
         "noPublishedForms": "لا توجد نماذج منشورة بعد. افتح المحرر لإرفاق نموذج.",
         "formLabel": "النموذج",
-        "continueToAssign": "المتابعة إلى التعيين"
+        "continueToAssign": "المتابعة إلى التعيين",
+        "continueToCustomize": "المتابعة إلى التخصيص"
       },
       "actions": {
         "ariaLabel": "الإجراءات التالية",

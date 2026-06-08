@@ -47,4 +47,21 @@ describe('useIntakeSession', () => {
       expect(result.current.session.current_stage).toBe('job_purpose')
     );
   });
+
+  test('resume loads an existing session by id', async () => {
+    api.getSession.mockResolvedValue({
+      id: 's-existing',
+      current_stage: 'key_duties',
+      turns: [{ turn_index: 0, role: 'assistant', content: 'welcome back' }],
+      evidence: { role_identity: { role_title: 'X' } },
+      status: 'in_progress',
+    });
+    const { result } = renderHook(() => useIntakeSession());
+    await act(async () => {
+      await result.current.resume('s-existing');
+    });
+    await waitFor(() => expect(result.current.session.id).toBe('s-existing'));
+    expect(api.getSession).toHaveBeenCalledWith('s-existing');
+    expect(result.current.session.current_stage).toBe('key_duties');
+  });
 });

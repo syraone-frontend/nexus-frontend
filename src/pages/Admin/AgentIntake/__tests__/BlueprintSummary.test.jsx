@@ -189,6 +189,45 @@ describe('BlueprintSummary', () => {
     );
   });
 
+  test('approved: Customize CTA opens picker, confirming clones a session form and routes to its editor', async () => {
+    mockGet.mockImplementation((url) => {
+      if (url === '/forms') {
+        return Promise.resolve({
+          data: [
+            { id: 'form-A', name: 'Default base form A' },
+            { id: 'form-B', name: 'Long form B' },
+          ],
+        });
+      }
+      return Promise.resolve({ data: FAKE_BP });
+    });
+    mockPost.mockResolvedValue({ data: { id: 'sf-new-789' } });
+
+    renderSummary({ gateReport: PASSING_GATE_REPORT, approved: true, blueprint: FAKE_BP });
+    await screen.findByRole('heading', { level: 1, name: 'Senior Product Manager' });
+
+    fireEvent.click(screen.getByTestId('bps-customize'));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('bps-form-picker')).toBeInTheDocument()
+    );
+
+    const select = await screen.findByTestId('bps-form-select');
+    expect(select.value).toBe('form-A');
+
+    fireEvent.click(screen.getByTestId('bps-confirm-customize'));
+
+    await waitFor(() =>
+      expect(mockPost).toHaveBeenCalledWith('/session-forms/', {
+        blueprint_id: 'bp-uuid-123',
+        base_form_id: 'form-A',
+      })
+    );
+    await waitFor(() =>
+      expect(mockNavigate).toHaveBeenCalledWith('/admin/session-forms/sf-new-789')
+    );
+  });
+
   test('not-approved: shows Review-needed pill, gate report, and Open in editor as the only CTA', async () => {
     renderSummary({
       gateReport: BLOCKED_GATE_REPORT,

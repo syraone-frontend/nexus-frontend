@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback, Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
+import { createSessionForm } from '@/api/sessionForms';
 import { useIntakeCategories } from '@/constants/intakeCategories';
 import './BlueprintSummary.css';
 
@@ -135,6 +136,10 @@ export default function BlueprintSummary({
   const [formsError, setFormsError] = useState(null);
   const [selectedFormId, setSelectedFormId] = useState(null);
   const [showFormPicker, setShowFormPicker] = useState(false);
+  // The base-form picker drives two flows: 'assign' (use a global form as-is)
+  // and 'customize' (clone a per-session SessionForm, then edit its questions).
+  const [pickerMode, setPickerMode] = useState('assign');
+  const [creatingForm, setCreatingForm] = useState(false);
 
   const gateReport = initialGateReport;
   // Approved is true when the finalize response told us so explicitly, OR
@@ -193,6 +198,7 @@ export default function BlueprintSummary({
   }, [forms.length, formsLoading, selectedFormId]);
 
   const openAssignPanel = useCallback(async () => {
+    setPickerMode('assign');
     setShowFormPicker(true);
     await ensureForms();
   }, [ensureForms]);
@@ -206,10 +212,31 @@ export default function BlueprintSummary({
     navigate(`/admin/sessions?${params.toString()}`);
   }, [selectedFormId, blueprintId, navigate]);
 
-  const openCustomize = useCallback(() => {
+  const openCustomize = useCallback(async () => {
     if (!blueprintId) return;
-    navigate(`/admin/blueprints/${blueprintId}/form`);
-  }, [blueprintId, navigate]);
+    setPickerMode('customize');
+    setShowFormPicker(true);
+    await ensureForms();
+  }, [blueprintId, ensureForms]);
+
+  // Clone the chosen base form into a per-session SessionForm, then open its
+  // editor so the admin can remove / reorder / author questions for this run.
+  const confirmCustomize = useCallback(async () => {
+    if (!selectedFormId || !blueprintId || creatingForm) return;
+    setCreatingForm(true);
+    setFormsError(null);
+    try {
+      const sf = await createSessionForm({
+        blueprintId,
+        baseFormId: selectedFormId,
+      });
+      navigate(`/admin/session-forms/${sf.id}`);
+    } catch (e) {
+      setFormsError(e);
+    } finally {
+      setCreatingForm(false);
+    }
+  }, [selectedFormId, blueprintId, creatingForm, navigate]);
 
   const openEditor = useCallback(() => {
     if (!blueprintId) return;
@@ -494,15 +521,27 @@ export default function BlueprintSummary({
                   </option>
                 ))}
               </select>
-              <button
-                type="button"
-                className="bps-btn bps-btn-primary"
-                onClick={confirmAssign}
-                disabled={!selectedFormId}
-                data-testid="bps-confirm-assign"
-              >
-                {t('agentIntake.summary.formPicker.continueToAssign')}
-              </button>
+              {pickerMode === 'customize' ? (
+                <button
+                  type="button"
+                  className="bps-btn bps-btn-primary"
+                  onClick={confirmCustomize}
+                  disabled={!selectedFormId || creatingForm}
+                  data-testid="bps-confirm-customize"
+                >
+                  {t('agentIntake.summary.formPicker.continueToCustomize')}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="bps-btn bps-btn-primary"
+                  onClick={confirmAssign}
+                  disabled={!selectedFormId}
+                  data-testid="bps-confirm-assign"
+                >
+                  {t('agentIntake.summary.formPicker.continueToAssign')}
+                </button>
+              )}
             </div>
           )}
         </section>

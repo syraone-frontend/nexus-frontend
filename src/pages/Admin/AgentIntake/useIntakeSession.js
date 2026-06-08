@@ -56,6 +56,18 @@ export function useIntakeSession() {
     }
   }, [session]);
 
+  const resume = useCallback(async (sessionId) => {
+    setPending(true);
+    setError(null);
+    try {
+      setSession(await api.getSession(sessionId));
+    } catch (e) {
+      setError(e);
+    } finally {
+      setPending(false);
+    }
+  }, []);
+
   const finalize = useCallback(async () => {
     if (!session) return;
     setPending(true);
@@ -69,5 +81,5 @@ export function useIntakeSession() {
     }
   }, [session]);
 
-  return { session, error, pending, start, postTurn, finalize, fetchSuggestions };
+  return { session, error, pending, start, resume, postTurn, finalize, fetchSuggestions };
 }

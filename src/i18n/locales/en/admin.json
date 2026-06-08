@@ -1611,7 +1611,8 @@
         "formsLoadFailed": "Failed to load forms: {{message}}",
         "noPublishedForms": "No published forms yet. Open the editor to attach one.",
         "formLabel": "Form",
-        "continueToAssign": "Continue to assign"
+        "continueToAssign": "Continue to assign",
+        "continueToCustomize": "Continue to customize"
       },
       "actions": {
         "ariaLabel": "Next actions",

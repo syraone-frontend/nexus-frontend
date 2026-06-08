@@ -22,7 +22,7 @@ import './AgentIntake.css';
  */
 export default function AgentIntake() {
   const { t } = useTranslation('admin');
-  const { session, error, pending, start, postTurn, finalize, fetchSuggestions } = useIntakeSession();
+  const { session, error, pending, start, resume, postTurn, finalize, fetchSuggestions } = useIntakeSession();
   const startedRef = useRef(false);
   const [showPreview, setShowPreview] = useState(false);
   const intakeCategories = useIntakeCategories();
@@ -31,7 +31,12 @@ export default function AgentIntake() {
   useEffect(() => {
     if (!startedRef.current) {
       startedRef.current = true;
-      start();
+      const resumeId = new URLSearchParams(window.location.search).get('resume');
+      if (resumeId) {
+        resume(resumeId);
+      } else {
+        start();
+      }
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
