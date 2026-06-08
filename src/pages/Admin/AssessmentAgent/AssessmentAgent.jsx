@@ -41,7 +41,7 @@ export default function AssessmentAgent() {
   const [extraEmails, setExtraEmails] = useState('');
   const [assignResults, setAssignResults] = useState([]);
   const [userSearch, setUserSearch] = useState('');
-  const [, setSavedList] = useState([]);
+  const [savedList, setSavedList] = useState([]);
   const [saveName, setSaveName] = useState('');
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState(null);
@@ -146,6 +146,43 @@ export default function AssessmentAgent() {
     setSaving(false);
   };
 
+  const loadSettings = (saved) => {
+    const i = saved.recipe?.inputs || {};
+    setForm(prev => ({
+      ...prev,
+      role_title: i.role_title ?? prev.role_title,
+      job_level: i.job_level ?? prev.job_level,
+      use_case: i.use_case ?? prev.use_case,
+      issue_tags: i.issue_tags ?? [],
+      issue_free_text: i.issue_free_text ?? '',
+      force_all_domains: i.force_all_domains ?? false,
+      assessment_name: saved.name,
+    }));
+  };
+
+  const loadExactQuestions = (saved) => {
+    setResult({
+      form_id: saved.form_id,
+      blueprint_id: saved.recipe?.blueprint_id || '',
+      blueprint_auto_generated: false,
+      coverage_report: { total_items: saved.item_count, behavioral_count: 0, cognitive_count: 0, stop_reason: '', dimensions: {} },
+      items_summary: {},
+      agent_context: saved.recipe?.agent_context || {},
+    });
+    setSavedMsg(null);
+    openAssignModal();
+  };
+
+  const deleteSaved = async (formId) => {
+    if (!window.confirm(t('assessmentAgent.saved.deleteConfirm'))) return;
+    try {
+      await api.delete(`/assessment-agent/saved/${formId}`);
+      setSavedList(prev => prev.filter(s => s.form_id !== formId));
+    } catch (err) {
+      setError(err.response?.data?.detail || t('assessmentAgent.errors.createFailed'));
+    }
+  };
+
   const inp = { width: '100%', padding: '8px 12px', borderRadius: 6, background: 'var(--surface-raised)', border: '1px solid var(--divider-strong)', color: 'var(--text-secondary)', fontSize: 14, outline: 'none' };
   const lbl = { display: 'block', marginBottom: 4, color: 'var(--text-muted)', fontSize: 13, fontWeight: 500 };
 
@@ -162,6 +199,29 @@ export default function AssessmentAgent() {
 
       {!result ? (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, maxWidth: 800 }}>
+          {savedList.length > 0 && (
+            <div style={{ gridColumn: 'span 2', padding: 16, borderRadius: 8, background: 'var(--surface-raised)', border: '1px solid var(--divider-strong)' }}>
+              <label style={lbl}>{t('assessmentAgent.saved.loadHeading')}</label>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {savedList.map(s => (
+                  <div key={s.form_id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <span style={{ flex: 1, fontSize: 14, color: 'var(--text-secondary)' }}>
+                      {s.name} <span style={{ color: 'var(--text-faint)', fontSize: 12 }}>· {t('assessmentAgent.saved.itemsLabel', { count: s.item_count })}</span>
+                    </span>
+                    <button onClick={() => loadExactQuestions(s)} style={{ padding: '6px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer', background: GOLD, color: '#06302c', border: 'none' }}>
+                      {t('assessmentAgent.saved.useExact')}
+                    </button>
+                    <button onClick={() => loadSettings(s)} style={{ padding: '6px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer', background: 'var(--surface-base)', color: 'var(--text-secondary)', border: '1px solid var(--divider-strong)' }}>
+                      {t('assessmentAgent.saved.loadSettings')}
+                    </button>
+                    <button onClick={() => deleteSaved(s.form_id)} aria-label={t('assessmentAgent.saved.delete')} style={{ padding: '6px 10px', borderRadius: 6, fontSize: 12, cursor: 'pointer', background: 'transparent', color: 'var(--text-faint)', border: '1px solid var(--divider-strong)' }}>
+                      ✕
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
           <div style={{ gridColumn: 'span 2' }}>
             <label style={lbl}>{t('assessmentAgent.fields.assessmentName')}</label>
             <input style={inp} value={form.assessment_name} onChange={e => handleChange('assessment_name', e.target.value)} placeholder={t('assessmentAgent.fields.assessmentNamePlaceholder')} />
