@@ -107,8 +107,17 @@
     },
     "filters": {
       "searchPlaceholder": "Search name or email…",
-      "role": { "label": "Role", "any": "Any role" },
-      "sort": { "label": "Sort", "name": "Name A–Z", "newest": "Newest", "oldest": "Oldest", "role": "Role" }
+      "role": {
+        "label": "Role",
+        "any": "Any role"
+      },
+      "sort": {
+        "label": "Sort",
+        "name": "Name A–Z",
+        "newest": "Newest",
+        "oldest": "Oldest",
+        "role": "Role"
+      }
     },
     "roleReference": {
       "heading": "Role Reference"
@@ -399,7 +408,10 @@
       "adminPdf": "Admin PDF",
       "adminReport": "Admin Report",
       "opening": "Opening…",
-      "preparing": "Preparing…"
+      "preparing": "Preparing…",
+      "reopen": "Reopen",
+      "reset": "Reset",
+      "delete": "Delete"
     },
     "table": {
       "candidate": "Candidate",
@@ -491,7 +503,11 @@
       "pipelineLoadError": "Could not load pipeline status.",
       "bundleHeading": "ASSESSMENT BUNDLE",
       "bundleNotAvailable": "Bundle not available yet. The candidate may not have submitted, or the pipeline did not run.",
-      "bundleLoadError": "Could not load bundle."
+      "bundleLoadError": "Could not load bundle.",
+      "manageHeading": "Manage",
+      "saveEdits": "Save changes",
+      "saving": "Saving…",
+      "candidateEditNote": "Editing the candidate changes them across every session."
     },
     "bundle": {
       "previewNote": "Preview view — full styled report coming in Phase D2.",
@@ -538,6 +554,13 @@
           "weakFit": "Not recommended — significant gaps across key role dimensions."
         }
       }
+    },
+    "confirm": {
+      "void": "Delete this session? It will be hidden but recoverable by an admin.",
+      "reset": "Reset this session? All the candidate's responses will be erased.",
+      "reopen": "Reopen this session back to in-progress?",
+      "confirm": "Confirm",
+      "cancel": "Cancel"
     }
   },
   "assessmentManagement": {
@@ -560,8 +583,17 @@
       "searchPlaceholder": "Search by name, email, or session ID...",
       "resultsCount": "{{count}} results",
       "statusLabel": "Status",
-      "useCase": { "label": "Use case", "any": "Any use case" },
-      "sort": { "label": "Sort", "newest": "Newest", "oldest": "Oldest", "completion": "Most complete", "name": "Name A–Z" }
+      "useCase": {
+        "label": "Use case",
+        "any": "Any use case"
+      },
+      "sort": {
+        "label": "Sort",
+        "newest": "Newest",
+        "oldest": "Oldest",
+        "completion": "Most complete",
+        "name": "Name A–Z"
+      }
     },
     "useCase": {
       "developmental": "Developmental",
