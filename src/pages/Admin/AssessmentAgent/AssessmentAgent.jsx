@@ -41,10 +41,20 @@ export default function AssessmentAgent() {
   const [extraEmails, setExtraEmails] = useState('');
   const [assignResults, setAssignResults] = useState([]);
   const [userSearch, setUserSearch] = useState('');
+  const [, setSavedList] = useState([]);
+  const [saveName, setSaveName] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [savedMsg, setSavedMsg] = useState(null);
 
   useEffect(() => {
     api.get('/assessment-agent/issue-tags').then(r => setIssueTags(r.data.tags)).catch(() => {});
+    api.get('/assessment-agent/saved').then(r => setSavedList(r.data.saved || [])).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (result) { setSaveName(form.assessment_name || ''); setSavedMsg(null); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result]);
 
   const openAssignModal = async () => {
     setAssignModalOpen(true);
@@ -108,6 +118,32 @@ export default function AssessmentAgent() {
       setError(err.response?.data?.detail || t('assessmentAgent.errors.createFailed'));
     }
     setLoading(false);
+  };
+
+  const buildRecipe = () => ({
+    inputs: {
+      role_title: form.role_title, job_level: form.job_level, use_case: form.use_case,
+      issue_tags: form.issue_tags, issue_free_text: form.issue_free_text,
+      force_all_domains: form.force_all_domains,
+    },
+    blueprint_id: result?.blueprint_id || null,
+    agent_context: result?.agent_context || {},
+  });
+
+  const handleSaveForReuse = async () => {
+    if (!result) return;
+    const name = (saveName || form.assessment_name || '').trim();
+    if (!name) { setError(t('assessmentAgent.saved.saveNamePlaceholder')); return; }
+    setSaving(true); setError(null);
+    try {
+      await api.post(`/assessment-agent/save/${result.form_id}`, { name, recipe: buildRecipe() });
+      setSavedMsg(t('assessmentAgent.saved.savedConfirm', { name }));
+      const r = await api.get('/assessment-agent/saved');
+      setSavedList(r.data.saved || []);
+    } catch (err) {
+      setError(err.response?.data?.detail || t('assessmentAgent.errors.createFailed'));
+    }
+    setSaving(false);
   };
 
   const inp = { width: '100%', padding: '8px 12px', borderRadius: 6, background: 'var(--surface-raised)', border: '1px solid var(--divider-strong)', color: 'var(--text-secondary)', fontSize: 14, outline: 'none' };
@@ -260,7 +296,23 @@ export default function AssessmentAgent() {
               </div>
             ))}
           </div>
-          <div style={{ display: 'flex', gap: 12 }}>
+            <div style={{ marginTop: 24, padding: 16, borderRadius: 8, background: 'var(--surface-raised)', border: '1px solid var(--divider-strong)' }}>
+              <div style={{ ...lbl, marginBottom: 8 }}>{t('assessmentAgent.saved.saveHeading')}</div>
+              {savedMsg ? (
+                <div style={{ color: GOLD, fontSize: 13 }}>{savedMsg}</div>
+              ) : (
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <input style={{ ...inp, flex: 1 }} value={saveName}
+                    onChange={e => setSaveName(e.target.value)}
+                    placeholder={t('assessmentAgent.saved.saveNamePlaceholder')} />
+                  <button onClick={handleSaveForReuse} disabled={saving}
+                    style={{ padding: '8px 20px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer', background: GOLD, color: '#06302c', border: 'none', opacity: saving ? 0.6 : 1 }}>
+                    {saving ? t('assessmentAgent.saved.saving') : t('assessmentAgent.saved.saveButton')}
+                  </button>
+                </div>
+              )}
+            </div>
+          <div style={{ display: 'flex', gap: 12, marginTop: 16 }}>
             <button onClick={openAssignModal} disabled={assigning} style={{
               padding: '10px 28px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer',
               background: GOLD, color: 'var(--surface-base)', border: 'none', opacity: assigning ? 0.5 : 1,
