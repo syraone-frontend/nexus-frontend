@@ -244,7 +244,7 @@ export default function SessionDetail() {
               {savingEdit ? t('sessions.detail.saving', { defaultValue: 'Saving…' }) : t('sessions.detail.saveEdits', { defaultValue: 'Save changes' })}
             </button>
             {['completed','voided','expired'].includes((detail.status || '').toLowerCase()) && (
-              <button onClick={() => lifecycle('reopen')}
+              <button onClick={() => { if (window.confirm(t('sessions.confirm.reopen', { defaultValue: 'Reopen this session back to in-progress?' }))) lifecycle('reopen'); }}
                 className="px-3 py-1.5 text-sm rounded text-sky-300 border border-sky-400/30">
                 {t('sessions.actions.reopen', { defaultValue: 'Reopen' })}
               </button>

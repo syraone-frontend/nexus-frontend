@@ -167,7 +167,7 @@ export default function Sessions() {
     setLoading(true);
     setError('');
     try {
-      const res = await api.get('/sessions/admin/all');
+      const res = await api.get('/sessions/admin/all?include_voided=true');
       setSessions(res.data);
     } catch (err) {
       setError(err.response?.data?.detail || err.message || t('sessions.errors.loadFailed'));

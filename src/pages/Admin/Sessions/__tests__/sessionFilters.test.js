@@ -12,6 +12,11 @@ const ROWS = [
   { id: '4', candidate_name: 'Yousef Adel', candidate_email: 'yousef@acme.io', use_case: 'developmental', status: 'not_started', completion_ratio: 0, started_at: iso(40) },
 ];
 
+const ROWS_WITH_VOIDED = [
+  { id: '1', candidate_name: 'Layla Hassan', candidate_email: 'layla@acme.io', use_case: 'developmental', status: 'completed', completion_ratio: 1, started_at: iso(0.1) },
+  { id: '5', candidate_name: 'Void User', candidate_email: 'void@acme.io', use_case: 'developmental', status: 'voided', completion_ratio: 0, started_at: iso(1) },
+];
+
 describe('filterSessions', () => {
   it('returns all rows for defaults (newest first)', () => {
     expect(filterSessions(ROWS, SESSIONS_DEFAULTS, NOW).map((r) => r.id)).toEqual(['1', '2', '3', '4']);
@@ -47,5 +52,14 @@ describe('filterSessions', () => {
       const key = o.i18nKey.replace('glossary:useCase.', '');
       expect(glossary.useCase[key], `missing glossary:useCase.${key}`).toBeTruthy();
     }
+  });
+  it('status=all excludes voided rows', () => {
+    const result = filterSessions(ROWS_WITH_VOIDED, { ...SESSIONS_DEFAULTS, status: 'all' }, NOW);
+    expect(result.map((r) => r.id)).not.toContain('5');
+    expect(result.map((r) => r.id)).toContain('1');
+  });
+  it('status=voided shows only voided rows', () => {
+    const result = filterSessions(ROWS_WITH_VOIDED, { ...SESSIONS_DEFAULTS, status: 'voided' }, NOW);
+    expect(result.map((r) => r.id)).toEqual(['5']);
   });
 });

@@ -5,7 +5,7 @@ export const SESSIONS_DEFAULTS = {
   search: '', status: 'all', useCase: 'any', completion: 'any', date: 'any', sort: 'newest',
 };
 
-const STATUS_VALUES = ['not_started', 'in_progress', 'completed', 'paused'];
+const STATUS_VALUES = ['not_started', 'in_progress', 'completed', 'paused', 'voided'];
 const DAYS = { d1: 1, d7: 7, d30: 30 };
 
 // Schema consumed by <FilterBar>. labelKey/i18nKey resolved with t(['admin','glossary']).
@@ -37,7 +37,8 @@ export const SESSIONS_FILTER_SCHEMA = [
 export function filterSessions(rows, v, now = Date.now()) {
   let out = rows.filter((r) => {
     if (!(textIncludes(r.candidate_name, v.search) || textIncludes(r.candidate_email, v.search))) return false;
-    if (v.status !== 'all' && r.status !== v.status) return false;
+    if (v.status === 'all') { if (r.status === 'voided') return false; }
+    else if (r.status !== v.status) return false;
     if (v.useCase !== 'any' && r.use_case !== v.useCase) return false;
     if (v.completion !== 'any' && !completionBucketMatch(r.completion_ratio, v.completion)) return false;
     if (v.date !== 'any' && !withinDays(r.started_at, DAYS[v.date], now)) return false;

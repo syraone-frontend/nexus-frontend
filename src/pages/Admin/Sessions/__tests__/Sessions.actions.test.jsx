@@ -7,7 +7,7 @@ import Sessions from '../Sessions';
 vi.mock('@/lib/http', () => ({
   default: {
     get: vi.fn((url) => {
-      if (url === '/sessions/admin/all') {
+      if (url === '/sessions/admin/all?include_voided=true') {
         return Promise.resolve({
           data: [
             {

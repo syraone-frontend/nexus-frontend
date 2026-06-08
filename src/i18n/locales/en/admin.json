@@ -441,7 +441,8 @@
         "not_started": "Not started",
         "in_progress": "In progress",
         "completed": "Completed",
-        "paused": "Paused"
+        "paused": "Paused",
+        "voided": "Voided"
       },
       "useCase": {
         "label": "Use case",

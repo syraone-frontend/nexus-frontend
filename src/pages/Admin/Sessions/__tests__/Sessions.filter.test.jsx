@@ -7,7 +7,7 @@ import Sessions from '../Sessions';
 vi.mock('@/lib/http', () => ({
   default: {
     get: vi.fn((url) => {
-      if (url === '/sessions/admin/all') {
+      if (url === '/sessions/admin/all?include_voided=true') {
         return Promise.resolve({ data: [
           { id: 'a1', candidate_name: 'Layla Hassan', candidate_email: 'layla@acme.io', use_case: 'developmental', status: 'completed', completion_ratio: 1, started_at: new Date().toISOString() },
           { id: 'b2', candidate_name: 'Omar Farouk', candidate_email: 'omar@nw.co', use_case: 'hiring', status: 'in_progress', completion_ratio: 0.6, started_at: new Date().toISOString() },

@@ -449,7 +449,8 @@
         "not_started": "لم تبدأ",
         "in_progress": "قيد التقدّم",
         "completed": "مكتملة",
-        "paused": "متوقّفة"
+        "paused": "متوقّفة",
+        "voided": "ملغاة"
       },
       "useCase": {
         "label": "الاستخدام",
