@@ -47,6 +47,7 @@ export default function AssessmentAgent() {
   const [savedMsg, setSavedMsg] = useState(null);
   const [draftList, setDraftList] = useState([]);
   const [draftMsg, setDraftMsg] = useState(null);
+  const [savingDraft, setSavingDraft] = useState(false);
 
   useEffect(() => {
     api.get('/assessment-agent/issue-tags').then(r => setIssueTags(r.data.tags)).catch(() => {});
@@ -194,7 +195,7 @@ export default function AssessmentAgent() {
 
   const handleSaveDraft = async () => {
     const name = (form.assessment_name || '').trim() || t('assessmentAgent.draft.untitled');
-    setError(null);
+    setError(null); setSavingDraft(true);
     try {
       await api.post('/assessment-agent/drafts', { name, payload: form });
       setDraftMsg(t('assessmentAgent.draft.savedConfirm', { name }));
@@ -203,6 +204,7 @@ export default function AssessmentAgent() {
     } catch (err) {
       setError(err.response?.data?.detail || t('assessmentAgent.errors.createFailed'));
     }
+    setSavingDraft(false);
   };
 
   const resumeDraft = (draft) => {
@@ -364,7 +366,7 @@ export default function AssessmentAgent() {
               padding: '10px 28px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer',
               background: GOLD, color: 'var(--surface-base)', border: 'none', opacity: loading || !form.candidate_name || !form.role_title ? 0.5 : 1,
             }}>{loading ? t('assessmentAgent.actions.generating') : t('assessmentAgent.actions.generate')}</button>
-            <button onClick={handleSaveDraft} style={{ padding: '10px 28px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer', background: 'var(--surface-raised)', color: 'var(--text-secondary)', border: '1px solid var(--divider-strong)', marginInlineStart: 12 }}>
+            <button onClick={handleSaveDraft} disabled={savingDraft} style={{ padding: '10px 28px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer', background: 'var(--surface-raised)', color: 'var(--text-secondary)', border: '1px solid var(--divider-strong)', marginInlineStart: 12, opacity: savingDraft ? 0.6 : 1 }}>
               {t('assessmentAgent.draft.saveButton')}
             </button>
             {draftMsg && <div style={{ color: GOLD, fontSize: 13, marginTop: 8, gridColumn: 'span 2' }}>{draftMsg}</div>}
