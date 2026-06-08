@@ -189,6 +189,16 @@ describe('BlueprintSummary', () => {
     );
   });
 
+  test('Customize questions navigates to a registered editor route (regression: not /form 404)', async () => {
+    renderSummary({ gateReport: PASSING_GATE_REPORT, approved: true, blueprint: FAKE_BP });
+    await screen.findByRole('heading', { level: 1, name: 'Senior Product Manager' });
+
+    fireEvent.click(screen.getByTestId('bps-customize'));
+    // Must target an existing route (/admin/blueprints/:id/advanced), never the
+    // unregistered /admin/blueprints/:id/form which fell through to the 404 page.
+    expect(mockNavigate).toHaveBeenCalledWith('/admin/blueprints/bp-uuid-123/advanced');
+  });
+
   test('not-approved: shows Review-needed pill, gate report, and Open in editor as the only CTA', async () => {
     renderSummary({
       gateReport: BLOCKED_GATE_REPORT,

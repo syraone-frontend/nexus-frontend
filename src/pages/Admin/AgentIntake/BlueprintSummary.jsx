@@ -208,7 +208,9 @@ export default function BlueprintSummary({
 
   const openCustomize = useCallback(() => {
     if (!blueprintId) return;
-    navigate(`/admin/blueprints/${blueprintId}/form`);
+    // Route to the registered advanced blueprint editor. The old `/form` path
+    // was never registered in AppRoutes and fell through to the 404 page.
+    navigate(`/admin/blueprints/${blueprintId}/advanced`);
   }, [blueprintId, navigate]);
 
   const openEditor = useCallback(() => {
