@@ -52,7 +52,7 @@ export default function AssessmentAgent() {
   }, []);
 
   useEffect(() => {
-    if (result) { setSaveName(form.assessment_name || ''); setSavedMsg(null); }
+    if (result) { setSaveName(prev => prev || form.assessment_name || ''); setSavedMsg(null); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result]);
 
@@ -133,7 +133,7 @@ export default function AssessmentAgent() {
   const handleSaveForReuse = async () => {
     if (!result) return;
     const name = (saveName || form.assessment_name || '').trim();
-    if (!name) { setError(t('assessmentAgent.saved.saveNamePlaceholder')); return; }
+    if (!name) { setError(t('assessmentAgent.saved.saveNameRequired')); return; }
     setSaving(true); setError(null);
     try {
       await api.post(`/assessment-agent/save/${result.form_id}`, { name, recipe: buildRecipe() });
@@ -170,6 +170,7 @@ export default function AssessmentAgent() {
       agent_context: saved.recipe?.agent_context || {},
     });
     setSavedMsg(null);
+    setSaveName(saved.name || '');
     openAssignModal();
   };
 

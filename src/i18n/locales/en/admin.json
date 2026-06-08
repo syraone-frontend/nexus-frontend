@@ -1418,18 +1418,17 @@
     },
     "saved": {
       "loadHeading": "Load a saved assessment",
-      "loadPlaceholder": "— Select a saved assessment —",
       "useExact": "Use exact questions",
       "loadSettings": "Load settings to edit",
       "delete": "Delete",
       "deleteConfirm": "Remove this saved assessment? Forms already assigned to candidates are kept.",
-      "empty": "No saved assessments yet.",
       "itemsLabel": "{{count}} items",
       "saveHeading": "Save this assessment for reuse?",
       "saveNamePlaceholder": "Name this assessment (e.g., Q2 Sales Leadership)",
       "saveButton": "Save for reuse",
       "saving": "Saving…",
-      "savedConfirm": "Saved as \"{{name}}\"."
+      "savedConfirm": "Saved as \"{{name}}\".",
+      "saveNameRequired": "Please enter a name for this assessment."
     }
   },
   "domainSixCompute": {

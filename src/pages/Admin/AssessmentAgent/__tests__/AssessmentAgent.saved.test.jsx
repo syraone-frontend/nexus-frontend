@@ -42,4 +42,20 @@ describe('AssessmentAgent saved assessments', () => {
     fireEvent.click(screen.getByText(/load settings/i));
     await waitFor(() => expect(screen.getByDisplayValue('Sales Manager')).toBeInTheDocument());
   });
+
+  it('saving a reused assessment posts to the save endpoint', async () => {
+    renderPage();
+    await waitFor(() => expect(screen.getByText('Q2 Sales Leadership')).toBeInTheDocument());
+    // "Use exact questions" sets the result, which renders the result screen + save box
+    fireEvent.click(screen.getByText(/use exact questions/i));
+    const nameInput = await screen.findByPlaceholderText(/name this assessment/i);
+    fireEvent.change(nameInput, { target: { value: 'Reused Q3' } });
+    fireEvent.click(screen.getByRole('button', { name: /save for reuse/i }));
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith(
+        '/assessment-agent/save/form-123',
+        expect.objectContaining({ name: 'Reused Q3' }),
+      ),
+    );
+  });
 });

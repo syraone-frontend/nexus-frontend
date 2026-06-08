@@ -1438,18 +1438,17 @@
     },
     "saved": {
       "loadHeading": "تحميل تقييم محفوظ",
-      "loadPlaceholder": "— اختر تقييمًا محفوظًا —",
       "useExact": "استخدام نفس الأسئلة",
       "loadSettings": "تحميل الإعدادات للتعديل",
       "delete": "حذف",
       "deleteConfirm": "إزالة هذا التقييم المحفوظ؟ تبقى النماذج المُسندة بالفعل للمرشحين.",
-      "empty": "لا توجد تقييمات محفوظة بعد.",
       "itemsLabel": "{{count}} عنصرًا",
       "saveHeading": "حفظ هذا التقييم لإعادة استخدامه؟",
       "saveNamePlaceholder": "سمِّ هذا التقييم (مثال: تقييم قيادة المبيعات للربع الثاني)",
       "saveButton": "حفظ لإعادة الاستخدام",
       "saving": "جارٍ الحفظ…",
-      "savedConfirm": "تم الحفظ باسم \"{{name}}\"."
+      "savedConfirm": "تم الحفظ باسم \"{{name}}\".",
+      "saveNameRequired": "يرجى إدخال اسم لهذا التقييم."
     }
   },
   "domainSixCompute": {
