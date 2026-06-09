@@ -30,6 +30,19 @@ function splitList(text) {
   return text.split('\n').map((s) => s.trim()).filter(Boolean);
 }
 
+/** critical_tasks may be structured {name, importance} objects (from intake) or
+ *  legacy plain strings. Normalise to {name, importance} for editing. */
+function normalizeTasks(val) {
+  if (!Array.isArray(val)) return [];
+  return val
+    .map((t) =>
+      t && typeof t === 'object'
+        ? { name: String(t.name ?? '').trim(), importance: Number(t.importance) || 3 }
+        : { name: String(t ?? '').trim(), importance: 3 }
+    )
+    .filter((t) => t.name);
+}
+
 /**
  * Validate the quick-edit form. Pure function so it's trivial to test.
  * Returns the first translation key that fails, or null if valid.
@@ -53,7 +66,7 @@ export default function QuickBlueprintEdit() {
     role_level: '',
     job_family: '',
     critical_outcomes: '',
-    critical_tasks: '',
+    critical_tasks: [],
     context_flags: { regulated: false, innovation_heavy: false, high_stakes: false, customer_facing: false },
   });
 
@@ -70,7 +83,7 @@ export default function QuickBlueprintEdit() {
           role_level: bp.role_level || '',
           job_family: bp.job_family || '',
           critical_outcomes: joinList(bp.critical_outcomes),
-          critical_tasks: joinList(bp.critical_tasks),
+          critical_tasks: normalizeTasks(bp.critical_tasks),
           context_flags: {
             regulated: !!bp.context_flags?.regulated,
             innovation_heavy: !!bp.context_flags?.innovation_heavy,
@@ -93,6 +106,15 @@ export default function QuickBlueprintEdit() {
   const handleField = (k, v) => setForm((p) => ({ ...p, [k]: v }));
   const handleFlag = (k, v) =>
     setForm((p) => ({ ...p, context_flags: { ...p.context_flags, [k]: v } }));
+  const addTask = () =>
+    setForm((p) => ({ ...p, critical_tasks: [...p.critical_tasks, { name: '', importance: 3 }] }));
+  const updateTask = (i, patch) =>
+    setForm((p) => ({
+      ...p,
+      critical_tasks: p.critical_tasks.map((t, idx) => (idx === i ? { ...t, ...patch } : t)),
+    }));
+  const removeTask = (i) =>
+    setForm((p) => ({ ...p, critical_tasks: p.critical_tasks.filter((_, idx) => idx !== i) }));
 
   const handleSave = async () => {
     const validationKey = validateQuickEdit(form);
@@ -104,7 +126,9 @@ export default function QuickBlueprintEdit() {
         role_level: form.role_level,
         job_family: form.job_family,
         critical_outcomes: splitList(form.critical_outcomes),
-        critical_tasks: splitList(form.critical_tasks),
+        critical_tasks: form.critical_tasks
+          .map((t) => ({ name: t.name.trim(), importance: t.importance }))
+          .filter((t) => t.name),
         context_flags: form.context_flags,
       });
       toast.success(t('admin:blueprint.quickEdit.toast.saved'));
@@ -198,13 +222,49 @@ export default function QuickBlueprintEdit() {
           </div>
           <div>
             <Label>{t('admin:blueprint.quickEdit.criticalTasksLabel')}</Label>
-            <textarea
-              rows={4}
-              value={form.critical_tasks}
-              onChange={(e) => handleField('critical_tasks', e.target.value)}
-              placeholder={t('admin:blueprint.quickEdit.criticalTasksPlaceholder')}
-              className="w-full px-3 py-2 rounded bg-[var(--surface-base)] border border-[var(--divider-strong)] text-sm text-[var(--text-primary)] outline-none focus:border-cyan-400/50"
-            />
+            <div className="space-y-2">
+              {form.critical_tasks.length === 0 && (
+                <p className="text-sm text-[var(--text-faint)]">
+                  {t('admin:blueprint.quickEdit.noTasks')}
+                </p>
+              )}
+              {form.critical_tasks.map((task, i) => (
+                <div key={i} className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={task.name}
+                    onChange={(e) => updateTask(i, { name: e.target.value })}
+                    placeholder={t('admin:blueprint.quickEdit.taskNamePlaceholder')}
+                    className="flex-1 px-3 py-2 rounded bg-[var(--surface-base)] border border-[var(--divider-strong)] text-sm text-[var(--text-primary)] outline-none focus:border-cyan-400/50"
+                  />
+                  <select
+                    value={task.importance}
+                    onChange={(e) => updateTask(i, { importance: Number(e.target.value) })}
+                    aria-label={t('admin:blueprint.quickEdit.taskImportanceLabel')}
+                    className="px-2 py-2 rounded bg-[var(--surface-base)] border border-[var(--divider-strong)] text-sm text-[var(--text-primary)] outline-none focus:border-cyan-400/50"
+                  >
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <option key={n} value={n}>{'★'.repeat(n)}</option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => removeTask(i)}
+                    aria-label={t('admin:blueprint.quickEdit.removeTask')}
+                    className="px-2 py-2 text-[var(--text-faint)] hover:text-red-400"
+                  >
+                    {'✕'}
+                  </button>
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={addTask}
+                className="text-sm text-cyan-300 hover:text-cyan-200"
+              >
+                + {t('admin:blueprint.quickEdit.addTask')}
+              </button>
+            </div>
           </div>
         </CardContent>
       </Card>
