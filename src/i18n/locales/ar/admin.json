@@ -251,7 +251,9 @@
       "domains": {
         "d1Personality": "D1 الشخصية",
         "d2Cognitive": "D2 المعرفي",
-        "d4Leadership": "D4 القيادة"
+        "d3Drivers": "D3 الدوافع والتحفيز",
+        "d4Leadership": "D4 القيادة",
+        "d5Workplace": "D5 الفعالية في مكان العمل"
       },
       "fields": {
         "assessmentCodeLabel": "رمز التقييم",

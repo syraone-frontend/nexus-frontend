@@ -3,7 +3,7 @@
  * Multi-step form for creating / editing role blueprints.
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
@@ -18,6 +18,7 @@ import { Separator } from '@/components/ui/separator';
 import PageHeader from '@/components/common/PageHeader';
 import { GateReportPanel } from '@/pages/Admin/Blueprints/GateReportPanel';
 import { ValidityTierPill } from '@/components/ValidityTierPill';
+import { DIMENSIONS, ALL_DIMENSION_IDS, DOMAIN_GROUPS } from './dimensions';
 
 // Backend-submitted enum values stay as English literals; only the rendered
 // label is translated via t('admin:contextForm.jobFamily.*' / '.jobLevel.*').
@@ -42,32 +43,6 @@ const JOB_LEVELS = [
   { value: 'Director', labelKey: 'contextForm.jobLevel.director' },
   { value: 'Executive', labelKey: 'contextForm.jobLevel.executive' },
 ];
-
-// Dimension labels resolve via glossary at render time:
-// t(`glossary:dimension.name.${nameKey}`). `id` stays as the canonical
-// backend dimension code; `domain` keys map to `admin:blueprint.editor.domains.*`.
-const DIMENSIONS = [
-  { id: 'D1-CE', nameKey: 'd1Ce', domain: 'D1 Personality' },
-  { id: 'D1-EO', nameKey: 'd1Eo', domain: 'D1 Personality' },
-  { id: 'D1-ES', nameKey: 'd1Es', domain: 'D1 Personality' },
-  { id: 'D1-IN', nameKey: 'd1In', domain: 'D1 Personality' },
-  { id: 'D1-IO', nameKey: 'd1Io', domain: 'D1 Personality' },
-  { id: 'D1-SA', nameKey: 'd1Sa', domain: 'D1 Personality' },
-  { id: 'D2-AR', nameKey: 'd2Ar', domain: 'D2 Cognitive' },
-  { id: 'D2-DC', nameKey: 'd2Dc', domain: 'D2 Cognitive' },
-  { id: 'D2-LA', nameKey: 'd2La', domain: 'D2 Cognitive' },
-  { id: 'D2-NR', nameKey: 'd2Nr', domain: 'D2 Cognitive' },
-  { id: 'D2-SST', nameKey: 'd2Sst', domain: 'D2 Cognitive' },
-  { id: 'D2-VR', nameKey: 'd2Vr', domain: 'D2 Cognitive' },
-  { id: 'D4-RC', nameKey: 'd4Rc', domain: 'D4 Leadership' },
-  { id: 'D4-RM', nameKey: 'd4Rm', domain: 'D4 Leadership' },
-  { id: 'D4-SA', nameKey: 'd4Sa', domain: 'D4 Leadership' },
-  { id: 'D4-SO', nameKey: 'd4So', domain: 'D4 Leadership' },
-  { id: 'D4-SR', nameKey: 'd4Sr', domain: 'D4 Leadership' },
-  { id: 'D4-TC', nameKey: 'd4Tc', domain: 'D4 Leadership' },
-];
-
-const ALL_DIMENSION_IDS = DIMENSIONS.map((d) => d.id);
 
 const STEP_KEYS = [
   'roleIdentity',
@@ -418,6 +393,9 @@ export default function BlueprintEditor() {
 
   const [step, setStep] = useState(0);
   const [form, setForm] = useState(INITIAL_FORM);
+  // critical_tasks may be {name, importance} objects; the textarea edits names
+  // only, so we remember each task's importance by name to round-trip it on save.
+  const taskImportanceRef = useRef({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -457,7 +435,19 @@ export default function BlueprintEditor() {
           role_level: bp.role_level,
           job_family: bp.job_family,
           critical_outcomes: (bp.critical_outcomes || []).join('\n'),
-          critical_tasks: (bp.critical_tasks || []).join('\n'),
+          // Tasks can be {name, importance} objects — show names (never
+          // "[object Object]") and stash importance for round-trip on save.
+          critical_tasks: (bp.critical_tasks || [])
+            .map((task) => {
+              if (task && typeof task === 'object') {
+                const nm = String(task.name ?? '').trim();
+                if (nm) taskImportanceRef.current[nm] = Number(task.importance) || 3;
+                return nm;
+              }
+              return String(task ?? '').trim();
+            })
+            .filter(Boolean)
+            .join('\n'),
           evidence_sources: (bp.evidence_sources || []).join('\n'),
           confidence_score: bp.confidence_score != null ? String(bp.confidence_score) : '',
           context_flags: bp.context_flags || INITIAL_FORM.context_flags,
@@ -537,7 +527,12 @@ export default function BlueprintEditor() {
       role_level: form.role_level,
       job_family: form.job_family,
       critical_outcomes: lines(form.critical_outcomes),
-      critical_tasks: lines(form.critical_tasks),
+      // Round-trip as {name, importance} objects, restoring each task's
+      // remembered importance (default 3 for newly-typed tasks).
+      critical_tasks: lines(form.critical_tasks).map((name) => ({
+        name,
+        importance: taskImportanceRef.current[name] ?? 3,
+      })),
       evidence_sources: lines(form.evidence_sources),
       confidence_score: form.confidence_score ? Number(form.confidence_score) : null,
       context_flags: form.context_flags,
@@ -917,11 +912,7 @@ export default function BlueprintEditor() {
                     {t('admin:blueprint.editor.dimensions.selectionHelp', { count: enabledDimCount })}
                   </p>
                   <div className="space-y-4">
-                    {[
-                      { domain: 'D1 Personality', i18nKey: 'd1Personality' },
-                      { domain: 'D2 Cognitive', i18nKey: 'd2Cognitive' },
-                      { domain: 'D4 Leadership', i18nKey: 'd4Leadership' },
-                    ].map(({ domain, i18nKey }) => (
+                    {DOMAIN_GROUPS.map(({ domain, i18nKey }) => (
                       <div key={domain}>
                         <h3 className="mb-2 text-sm font-semibold text-[var(--text-muted)]">
                           {t(`admin:blueprint.editor.domains.${i18nKey}`)}

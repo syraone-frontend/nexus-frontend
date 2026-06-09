@@ -243,7 +243,9 @@
       "domains": {
         "d1Personality": "D1 Personality",
         "d2Cognitive": "D2 Cognitive",
-        "d4Leadership": "D4 Leadership"
+        "d3Drivers": "D3 Drivers & Motivation",
+        "d4Leadership": "D4 Leadership",
+        "d5Workplace": "D5 Workplace Effectiveness"
       },
       "fields": {
         "assessmentCodeLabel": "Assessment Code",
