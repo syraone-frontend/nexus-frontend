@@ -57,6 +57,17 @@ describe('AppLayout', () => {
     expect(within(sidebar).queryByRole('link', { name: /users/i })).not.toBeInTheDocument();
   });
 
+  it('gives the assessor a link to their saved Assessments (blueprint list)', () => {
+    // Assessors create + own blueprints but had no sidebar link back to them.
+    renderAt('/dashboard', {
+      user: { full_name: 'Asr', email: 'asr@n.com', role: 'assessor' },
+      logout: vi.fn(),
+    });
+    const sidebar = screen.getByRole('navigation');
+    const link = within(sidebar).getByRole('link', { name: /^assessments$/i });
+    expect(link).toHaveAttribute('href', '/admin/blueprints');
+  });
+
   it('renders admin nav and marks the active link with aria-current', () => {
     renderAt('/admin/users', {
       user: { full_name: 'Ada', email: 'a@n.com', role: 'admin' },

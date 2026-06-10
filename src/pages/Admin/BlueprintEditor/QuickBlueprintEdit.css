@@ -1,0 +1,624 @@
+/* ================================================================
+   QuickBlueprintEdit — "blueprint studio" layout.
+   Matches the approved portal mockup (editor-redesign-v3-portal-fonts):
+   sticky header · left section rail · main canvas · right readout rail.
+
+   Theme: binds to the app's shared tokens (--nr-fg, --nr-fg-muted,
+   --nr-primary cyan, --nr-primary-dark violet). Panels reuse the global
+   `.glass-card` class, which under `.zedny-theme` becomes translucent dark
+   glass over the existing Starfield — so we add NO background/starfield here.
+   Fonts are global (Outfit headings · Inter body · JetBrains Mono mono);
+   we never @import a typeface.
+   ================================================================ */
+
+.qbe {
+  --qbe-line: var(--nr-line, rgba(255, 255, 255, 0.09));
+  --qbe-line2: rgba(127, 127, 140, 0.28);
+  --qbe-field-bg: rgba(0, 0, 0, 0.18);
+  position: relative;
+  z-index: 1;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 22px clamp(16px, 3vw, 28px) 64px;
+  color: var(--nr-fg);
+}
+
+/* Deep-glass field surface only when the deep-space/zedny portal is active. */
+.zedny-theme .qbe,
+.deep-space .qbe {
+  --qbe-field-bg: rgba(0, 0, 0, 0.32);
+  --qbe-line: rgba(255, 255, 255, 0.09);
+  --qbe-line2: rgba(255, 255, 255, 0.16);
+}
+
+/* ── Sticky header ───────────────────────────────────────────── */
+.qbe-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 10px;
+  margin-bottom: 14px;
+  /* Scrim so scrolling glass cards don't bleed through the sticky title/actions. */
+  background: linear-gradient(180deg, color-mix(in srgb, var(--nr-bg, #0a0a12) 78%, transparent), color-mix(in srgb, var(--nr-bg, #0a0a12) 55%, transparent));
+  border-bottom: 1px solid var(--nr-border, rgba(127, 127, 140, 0.16));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.qbe-topbar__title small {
+  display: block;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--nr-fg-mute2, var(--nr-fg-faint));
+}
+.qbe-topbar__title h1 {
+  font-size: clamp(22px, 3vw, 30px);
+  margin: 3px 0 0;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.qbe-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ── Status pill ─────────────────────────────────────────────── */
+.qbe-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  padding: 3px 10px;
+  border-radius: 20px;
+  text-transform: lowercase;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.qbe-pill::before {
+  content: '●';
+  font-size: 8px;
+}
+.qbe-pill--draft { background: rgba(127, 127, 140, 0.14); color: var(--nr-fg-muted); }
+.qbe-pill--under_review { background: hsl(38 100% 60% / 0.16); color: hsl(38 100% 64%); }
+.qbe-pill--approved,
+.qbe-pill--validated { background: hsl(145 75% 50% / 0.16); color: hsl(145 70% 60%); }
+.qbe-pill--deprecated,
+.qbe-pill--archived { background: rgba(127, 127, 140, 0.14); color: var(--nr-fg-faint); }
+
+/* ── 3-column grid ───────────────────────────────────────────── */
+.qbe-grid {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 296px;
+  gap: 18px;
+  align-items: start;
+}
+
+/* ── Left rail ───────────────────────────────────────────────── */
+.qbe-rail {
+  position: sticky;
+  top: 86px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.qbe-rail__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 0 4px;
+}
+.qbe-rail__logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-family: 'Outfit', 'Inter', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: #04110f;
+  background: linear-gradient(140deg, var(--nr-primary), var(--nr-primary-dark));
+}
+.qbe-rail__brandtext { line-height: 1.2; }
+.qbe-rail__brandtext b { font-size: 13px; font-weight: 600; }
+.qbe-rail__eyebrow {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--nr-fg-mute2, var(--nr-fg-faint));
+}
+.qbe-nav {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  color: var(--nr-fg-muted);
+  font-size: 13px;
+  text-align: start;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: none;
+  width: 100%;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+.qbe-nav__n {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  color: var(--nr-fg-mute2, var(--nr-fg-faint));
+  width: 16px;
+  flex: none;
+}
+.qbe-nav:hover { background: rgba(127, 127, 140, 0.08); color: var(--nr-fg); }
+.qbe-nav.is-active {
+  background: rgba(127, 127, 140, 0.12);
+  color: var(--nr-fg);
+  border-color: var(--qbe-line);
+}
+.qbe-nav.is-active .qbe-nav__n { color: var(--nr-primary); }
+
+/* ── Main canvas ─────────────────────────────────────────────── */
+.qbe-main { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.qbe-card { padding: 22px 24px; scroll-margin-top: 90px; }
+.qbe-card h2 {
+  font-size: clamp(18px, 2.2vw, 23px);
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.qbe-card__sub {
+  color: var(--nr-fg-muted);
+  font-size: 12.5px;
+  margin-top: 3px;
+}
+
+/* ── Fields ──────────────────────────────────────────────────── */
+.qbe-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 16px;
+}
+.qbe-fld { min-width: 0; }
+.qbe-fld--full { grid-column: 1 / -1; }
+.qbe-fld label {
+  display: block;
+  font-size: 11px;
+  color: var(--nr-fg-muted);
+  margin-bottom: 5px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  letter-spacing: 0.04em;
+}
+.qbe-hint {
+  margin-inline-start: 8px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--nr-primary);
+  border: 1px solid hsl(185 90% 50% / 0.35);
+  background: hsl(185 90% 50% / 0.12);
+  padding: 1px 6px;
+  border-radius: 20px;
+}
+.qbe-inp,
+.qbe-textarea,
+.qbe-select {
+  width: 100%;
+  background: var(--qbe-field-bg);
+  border: 1px solid var(--qbe-line);
+  border-radius: 9px;
+  padding: 9px 12px;
+  color: var(--nr-fg);
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.qbe-textarea { resize: vertical; min-height: 84px; }
+.qbe-inp:focus,
+.qbe-textarea:focus,
+.qbe-select:focus { outline: none; border-color: var(--nr-primary); }
+.qbe-inp::placeholder,
+.qbe-textarea::placeholder { color: var(--nr-fg-faint); }
+.qbe-select option { background: #0c0c14; color: var(--nr-fg); }
+
+/* ── Sliders (decision scope, stakeholder loads) ─────────────── */
+.qbe-sld {
+  display: grid;
+  grid-template-columns: 150px 1fr 34px;
+  align-items: center;
+  gap: 12px;
+  margin: 11px 0;
+}
+.qbe-sld__t { font-size: 13px; }
+.qbe-sld__t small {
+  display: block;
+  color: var(--nr-fg-mute2, var(--nr-fg-faint));
+  font-size: 10.5px;
+}
+.qbe-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 6px;
+  background: var(--qbe-field-bg);
+  cursor: pointer;
+}
+.qbe-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 4px hsl(185 90% 50% / 0.25);
+  cursor: pointer;
+}
+.qbe-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 4px hsl(185 90% 50% / 0.25);
+  cursor: pointer;
+}
+.qbe-range--violet::-webkit-slider-thumb { box-shadow: 0 0 0 4px hsl(250 85% 70% / 0.28); }
+.qbe-range--violet::-moz-range-thumb { box-shadow: 0 0 0 4px hsl(250 85% 70% / 0.28); }
+.qbe-sld__v {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13px;
+  color: var(--nr-primary);
+  text-align: end;
+}
+/* Unset slider: the thumb is parked at the midpoint only so the track renders —
+   dim it and mute the "—" readout so it never reads as a deliberate 3. */
+.qbe-sld--unset .qbe-range { opacity: 0.4; }
+.qbe-sld--unset .qbe-range::-webkit-slider-thumb { background: var(--nr-fg-faint, #8a8a99); box-shadow: none; }
+.qbe-sld--unset .qbe-range::-moz-range-thumb { background: var(--nr-fg-faint, #8a8a99); box-shadow: none; }
+.qbe-sld--unset .qbe-sld__v { color: var(--nr-fg-faint, #8a8a99); }
+
+/* ── String-list editor ──────────────────────────────────────── */
+.qbe-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.qbe-list__row { display: flex; align-items: center; gap: 8px; }
+.qbe-list__empty {
+  font-size: 12.5px;
+  color: var(--nr-fg-faint);
+}
+.qbe-iconbtn {
+  flex: none;
+  background: none;
+  border: 1px solid var(--qbe-line);
+  border-radius: 8px;
+  color: var(--nr-fg-faint);
+  padding: 7px 10px;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.qbe-iconbtn:hover { color: hsl(0 80% 64%); border-color: hsl(0 80% 62% / 0.4); }
+.qbe-addbtn {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  color: var(--nr-primary);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 4px 0;
+}
+.qbe-addbtn:hover { filter: brightness(1.15); }
+
+/* Critical tasks: name + importance + remove */
+.qbe-task { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+
+/* ── Context flags ───────────────────────────────────────────── */
+.qbe-flags { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.qbe-flag {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--qbe-line);
+  cursor: pointer;
+  font-size: 13px;
+  background: var(--qbe-field-bg);
+  transition: border-color 0.15s ease;
+}
+.qbe-flag:hover { border-color: var(--qbe-line2); }
+.qbe-flag input { accent-color: var(--nr-primary); width: 16px; height: 16px; }
+
+/* ── Dimension priorities ────────────────────────────────────── */
+.qbe-dom { margin-top: 18px; }
+.qbe-dom:first-child { margin-top: 6px; }
+.qbe-dom__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--qbe-line);
+  padding-bottom: 7px;
+  margin-bottom: 6px;
+}
+.qbe-dom__nm { font-family: 'Outfit', 'Inter', sans-serif; font-size: 17px; font-weight: 600; }
+.qbe-dom__ct {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  color: var(--nr-fg-mute2, var(--nr-fg-faint));
+  white-space: nowrap;
+}
+.qbe-dim {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.4fr) minmax(120px, 1.6fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(127, 127, 140, 0.08);
+}
+.qbe-dim:last-child { border-bottom: none; }
+.qbe-dim.is-excluded { opacity: 0.45; }
+.qbe-dim__nm { font-size: 13px; min-width: 0; }
+.qbe-dim__nm small {
+  display: block;
+  color: var(--nr-fg-mute2, var(--nr-fg-faint));
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+}
+.qbe-dim__weight { display: flex; align-items: center; gap: 8px; }
+.qbe-dim__weight .qbe-range { flex: 1; }
+.qbe-dim__wv {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--nr-primary-dark);
+  width: 26px;
+  text-align: end;
+  flex: none;
+}
+.qbe-seg {
+  display: inline-flex;
+  border: 1px solid var(--qbe-line2);
+  border-radius: 7px;
+  overflow: hidden;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+}
+.qbe-seg button {
+  background: none;
+  border: none;
+  padding: 4px 8px;
+  color: var(--nr-fg-mute2, var(--nr-fg-faint));
+  cursor: pointer;
+  line-height: 1;
+}
+.qbe-seg button + button { border-inline-start: 1px solid var(--qbe-line2); }
+.qbe-seg button.is-on { background: var(--nr-primary); color: #04110f; }
+.qbe-tog {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  color: var(--nr-fg-muted);
+  border: 1px solid var(--qbe-line2);
+  border-radius: 7px;
+  padding: 4px 9px;
+  text-align: center;
+  cursor: pointer;
+  background: none;
+  white-space: nowrap;
+}
+.qbe-tog.is-required { color: var(--nr-primary); border-color: hsl(185 90% 50% / 0.4); }
+.qbe-tog.is-excluded { color: hsl(0 80% 64%); border-color: hsl(0 80% 62% / 0.4); }
+.qbe-legend {
+  font-size: 11px;
+  color: var(--nr-fg-mute2, var(--nr-fg-faint));
+  margin-top: 14px;
+  text-align: center;
+}
+.qbe-empty { font-size: 13px; color: var(--nr-fg-faint); margin-top: 12px; }
+
+/* ── Right readout rail ──────────────────────────────────────── */
+.qbe-side {
+  position: sticky;
+  top: 86px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.qbe-side__card { padding: 18px 20px; }
+.qbe-side__card--center { text-align: center; }
+.qbe-side__eyebrow {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--nr-fg-mute2, var(--nr-fg-faint));
+}
+.qbe-ring {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin: 10px auto;
+}
+.qbe-ring__in {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  /* Theme token, not a hardcoded near-black — readable in the light theme too. */
+  background: var(--nr-bg, #0a0a12);
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+.qbe-ring__in b { font-family: 'Outfit', 'Inter', sans-serif; font-size: 28px; font-weight: 600; line-height: 1; color: var(--nr-fg); }
+.qbe-ring__in span {
+  display: block;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  color: var(--nr-fg-mute2, var(--nr-fg-faint));
+  margin-top: 3px;
+}
+.qbe-kv {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--qbe-line);
+}
+.qbe-kv:last-child { border-bottom: none; }
+.qbe-kv__k { color: var(--nr-fg-muted); }
+.qbe-kv__v { color: var(--nr-fg); font-variant-numeric: tabular-nums; text-align: end; }
+.qbe-kv__v small {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  color: var(--nr-fg-mute2, var(--nr-fg-faint));
+}
+
+/* ── Buttons ─────────────────────────────────────────────────── */
+.qbe-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--qbe-line2);
+  color: var(--nr-fg);
+  background: none;
+  text-decoration: none;
+  transition: filter 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+}
+.qbe-btn:hover { background: rgba(127, 127, 140, 0.1); }
+.qbe-btn--primary {
+  background: var(--nr-primary);
+  color: #04110f;
+  border-color: var(--nr-primary);
+}
+.qbe-btn--primary:hover { filter: brightness(1.08); background: var(--nr-primary); }
+.qbe-btn--block { display: flex; width: 100%; margin-top: 8px; }
+.qbe-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.qbe-btn--ghost { font-size: 12px; padding: 6px 10px; color: var(--nr-fg-faint); }
+.qbe-btn--ghost:hover { color: var(--nr-fg); background: none; text-decoration: underline; text-underline-offset: 4px; }
+
+.qbe-loading { padding: 64px 24px; text-align: center; color: var(--nr-fg-muted); }
+
+/* ── Responsive ──────────────────────────────────────────────── */
+@media (max-width: 1180px) {
+  /* Keep a section navigator: collapse the left rail into a horizontal,
+     scrollable chip strip pinned across the top instead of hiding it. */
+  .qbe-grid { grid-template-columns: minmax(0, 1fr) 280px; }
+  .qbe-rail {
+    grid-column: 1 / -1;
+    position: sticky;
+    top: 64px;
+    z-index: 10;
+    flex-direction: row;
+    align-items: center;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 6px 2px;
+    background: color-mix(in srgb, var(--nr-bg, #0a0a12) 70%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .qbe-rail__brand { display: none; }
+  .qbe-rail .qbe-nav { flex: 0 0 auto; white-space: nowrap; }
+}
+@media (max-width: 880px) {
+  .qbe-grid { grid-template-columns: minmax(0, 1fr); }
+  .qbe-side { position: static; }
+  .qbe-row { grid-template-columns: 1fr; }
+  .qbe-sld { grid-template-columns: 1fr; gap: 6px; }
+  .qbe-sld__v { text-align: start; }
+  .qbe-dim { grid-template-columns: 1fr; gap: 8px; }
+  .qbe-flags { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qbe-nav, .qbe-flag, .qbe-iconbtn, .qbe-btn { transition: none; }
+}
+
+/* ── Audit polish (2026-06-10) ───────────────────────────────────── */
+
+/* Lift small muted-text contrast within the editor (scoped, not global). */
+.qbe { --nr-fg-mute2: hsl(0 0% 62%); }
+
+/* Visible keyboard focus for EVERY interactive control (WCAG 2.4.7). The
+   `:focus { outline:none }` rules above only suppress the mouse-focus ring. */
+.qbe-inp:focus-visible,
+.qbe-textarea:focus-visible,
+.qbe-select:focus-visible,
+.qbe-nav:focus-visible,
+.qbe-seg button:focus-visible,
+.qbe-tog:focus-visible,
+.qbe-iconbtn:focus-visible,
+.qbe-addbtn:focus-visible,
+.qbe-btn:focus-visible,
+.qbe-flag input:focus-visible,
+.qbe-range:focus-visible {
+  outline: 2px solid var(--nr-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Excluded dimension's weight slider reads as disabled. */
+.qbe-range:disabled { cursor: not-allowed; opacity: 0.45; }
+.qbe-range:disabled::-webkit-slider-thumb { box-shadow: none; background: var(--nr-fg-faint, #8a8a99); }
+.qbe-range:disabled::-moz-range-thumb { box-shadow: none; background: var(--nr-fg-faint, #8a8a99); }
+
+/* This is a dense form, not a dashboard tile — drop the glass hover lift/sheen. */
+.qbe-card:hover { transform: none; }
+.qbe-card:hover::before { opacity: 0; }
+
+/* Readout values may be long (domain lists) — let them wrap in the 296px rail. */
+.qbe-kv { align-items: flex-start; }
+.qbe-kv__k { flex: 0 0 auto; }
+.qbe-kv__v { min-width: 0; word-break: break-word; }
+
+/* Unsaved-changes badge + estimate states. */
+.qbe-dirty { color: var(--nr-warn, #d4a23c); }
+.qbe-seg__cur {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--nr-fg-mute2, #9a9aa6);
+  margin-inline-start: 6px;
+  align-self: center;
+}
+.qbe-est-empty,
+.qbe-est-stale {
+  font-size: 12px;
+  margin: 4px 0 0;
+}
+.qbe-est-empty { color: var(--nr-fg-mute2, #9a9aa6); }
+.qbe-est-stale { color: var(--nr-warn, #d4a23c); }
+
+/* "Approve to assign" hint, shown in place of the Assign button on drafts. */
+.qbe-assign-hint {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--nr-fg-mute2, #9a9aa6);
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--nr-border, rgba(127, 127, 140, 0.16));
+}

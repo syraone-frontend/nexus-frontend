@@ -140,6 +140,7 @@
     },
     "cell": {
       "hidden": "Hidden",
+      "notReliable": "Not reliably measured",
       "perHundred": "/ 100"
     },
     "clusterInsight": "Your profile anchors on {{strongest}} (average {{strongestAvg}}), with focused development opportunity in {{weakest}} (average {{weakestAvg}})."

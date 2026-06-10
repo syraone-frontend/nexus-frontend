@@ -140,6 +140,7 @@
     },
     "cell": {
       "hidden": "مخفي",
+      "notReliable": "غير مُقاس بموثوقية",
       "perHundred": "/ 100"
     },
     "clusterInsight": "يرتكز ملفك على {{strongest}} (بمتوسط {{strongestAvg}})، مع فرصة تطوير مُركَّزة في {{weakest}} (بمتوسط {{weakestAvg}})."

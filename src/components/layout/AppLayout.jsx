@@ -79,6 +79,9 @@ const ROLE_NAV = {
   assessor: [
     { labelKey: 'dashboard', path: '/dashboard' },
     { labelKey: 'createAssessment', path: '/admin/agent-intake' },
+    // Assessors create + own blueprints; this is their list of saved assessments
+    // to reuse (open → Customize, or Assign to a candidate).
+    { labelKey: 'assessments', path: '/admin/blueprints' },
     { labelKey: 'sessions', path: '/admin/sessions' },
     { labelKey: 'candidates', path: '/candidates' },
     { labelKey: 'reports', path: '/reports' },

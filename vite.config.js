@@ -25,6 +25,8 @@ export default defineConfig({
     // Chrome) and can't be raised without root, so the native watcher dies
     // with ENOSPC. Polling sidesteps inotify entirely.
     watch: { usePolling: true, interval: 300 },
+    // TEMP local-viewing proxy (do NOT commit): browser → local patched backend.
+    proxy: { '/api': { target: 'http://127.0.0.1:8000', changeOrigin: true } },
   },
   resolve: {
     alias: {

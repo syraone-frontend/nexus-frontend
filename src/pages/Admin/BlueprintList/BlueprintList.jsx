@@ -6,6 +6,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '@/hooks/useAuth';
 import api, { translateError } from '@/lib/http';
 import { toast } from '@/store/toastStore';
 import FilterBar from '@/components/filters/FilterBar';
@@ -115,6 +116,10 @@ function BQBadge({ score, t }) {
 export default function BlueprintList() {
   const { t } = useTranslation('admin');
   const navigate = useNavigate();
+  const { user } = useAuth();
+  // Submit/Approve/Validate/Deprecate are admin/governance-only on the backend —
+  // hiding them from assessors avoids dead buttons that 403 ("not authorized").
+  const canManageLifecycle = ['admin', 'governance'].includes(user?.role);
   const [blueprints, setBlueprints] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -251,7 +256,7 @@ export default function BlueprintList() {
                     <TableCell className="text-center text-[var(--text-muted)]">{bp.dimensions?.length || 0}</TableCell>
                     <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                       <div className="flex justify-end gap-1">
-                        {bp.approval_status === 'draft' && (
+                        {canManageLifecycle && bp.approval_status === 'draft' && (
                           <Button
                             variant="outline"
                             size="sm"
@@ -261,7 +266,7 @@ export default function BlueprintList() {
                             {t('blueprintList.actions.submit')}
                           </Button>
                         )}
-                        {bp.approval_status === 'under_review' && (
+                        {canManageLifecycle && bp.approval_status === 'under_review' && (
                           <Button
                             variant="outline"
                             size="sm"
@@ -271,7 +276,7 @@ export default function BlueprintList() {
                             {t('blueprintList.actions.approve')}
                           </Button>
                         )}
-                        {bp.approval_status === 'approved' && (
+                        {canManageLifecycle && bp.approval_status === 'approved' && (
                           <Button
                             variant="outline"
                             size="sm"
@@ -281,7 +286,7 @@ export default function BlueprintList() {
                             {t('blueprintList.actions.validate')}
                           </Button>
                         )}
-                        {['approved', 'validated'].includes(bp.approval_status) && (
+                        {canManageLifecycle && ['approved', 'validated'].includes(bp.approval_status) && (
                           <Button
                             variant="outline"
                             size="sm"

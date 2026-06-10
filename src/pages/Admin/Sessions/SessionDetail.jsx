@@ -255,7 +255,7 @@ export default function SessionDetail() {
                 {t('sessions.actions.reset', { defaultValue: 'Reset' })}
               </button>
             )}
-            <button onClick={() => { if (window.confirm(t('sessions.confirm.void', { defaultValue: 'Delete this session?' }))) lifecycle('void'); }}
+            <button onClick={() => { if (window.confirm(t('sessions.confirm.void', { defaultValue: 'Permanently delete this session? This cannot be undone.' }))) lifecycle('void'); }}
               className="px-3 py-1.5 text-sm rounded text-rose-300 border border-rose-400/30">
               {t('sessions.actions.delete', { defaultValue: 'Delete' })}
             </button>

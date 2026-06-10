@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NEXUS · Deep-Space Observatory — Global UI Enhancement (Phase 1 mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   DEEP-SPACE OBSERVATORY — Phase 1 mockup
+   Scope mirrors the live `.zedny-theme` (assessor surface).
+   Everything here is meant to drop into src/index.css under
+   the .zedny-theme scope + one <Starfield/> React component.
+   ============================================================ */
+
+:root {
+  /* —— palette: signal green + neon cyan (primary), amber (secondary), lavender (tertiary) —— */
+  --primary:   152 72% 47%;   /* signal green — primary */
+  --secondary: 186 70% 56%;   /* subtle neon cyan — cool UI accent */
+  --amber:      42 95% 57%;   /* amber yellow — secondary (warm) */
+  --lavender:  258 70% 74%;   /* lavender — tertiary */
+  --accent:    258 70% 74%;   /* alias → lavender */
+  --success:   152 72% 47%;
+  --warning:    42 95% 57%;
+  --xp:         42 95% 57%;
+
+  /* —— void surfaces —— */
+  --void:        #050509;
+  --text-primary: hsl(0 0% 98%);
+  --text-secondary: hsl(0 0% 82%);
+  --text-muted:  hsl(0 0% 66%);
+  --text-faint:  hsl(0 0% 54%);
+
+  /* ============================================================
+     TYPE SCALE  (the readability fix — Latin)
+     OLD values shown in comments. Everything steps up ~25-40%,
+     and the micro 10px labels are retired.
+     ============================================================ */
+  /* EN scale — bumped +3px from the previous pass per Salma */
+  --fz-eyebrow:   1rem;       /* 16px */
+  --fz-label:     0.9375rem;  /* 15px */
+  --fz-meta:      1rem;       /* 16px */
+  --fz-body:      1.125rem;   /* 18px */
+  --fz-body-lg:   1.25rem;    /* 20px */
+  --fz-stat:      2.9375rem;  /* 47px */
+  --fz-h3:        1.25rem;    /* 20px */
+  --fz-h2:        1.9375rem;  /* 31px */
+  --fz-h1:        2.6875rem;  /* 43px */
+  --lh-tight: 1.15;
+  --lh-body:  1.6;
+  --tracking-label: 0.16em;   /* eased for legibility */
+
+  --font-display: 'Outfit', 'Inter', system-ui, sans-serif;
+  --font-body:    'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono:    'IBM Plex Mono', ui-monospace, monospace;
+  --font-serif:   'Instrument Serif', Georgia, serif;
+
+  --radius: 1rem;
+}
+
+/* ============================================================
+   ARABIC OVERRIDES — bigger, looser, zero negative tracking.
+   Arabic script has no uppercase and breaks under letter-spacing,
+   so all `tracking` is neutralised and sizes step up again.
+   ============================================================ */
+html[lang="ar"] {
+  /* AR scale — bumped +4px (Arabic needs the most size) */
+  --fz-eyebrow: 1.1875rem;  /* 19px */
+  --fz-label:   1.125rem;   /* 18px */
+  --fz-meta:    1.1875rem;  /* 19px */
+  --fz-body:    1.3125rem;  /* 21px */
+  --fz-body-lg: 1.4375rem;  /* 23px */
+  --fz-stat:    3.125rem;   /* 50px */
+  --fz-h3:      1.4375rem;  /* 23px */
+  --fz-h2:      2.1875rem;  /* 35px */
+  --fz-h1:      2.875rem;   /* 46px */
+  --lh-body:    1.85;       /* Arabic needs more leading */
+  --tracking-label: 0;      /* never letter-space Arabic */
+  --font-body:    'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-display: 'Noto Naskh Arabic', 'IBM Plex Sans Arabic', serif;
+  --font-mono:    'IBM Plex Sans Arabic', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--fz-body);
+  line-height: var(--lh-body);
+  color: var(--text-primary);
+  background: var(--void);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ============================================================
+   THE VOID  +  STARFIELD
+   Layer order (back → front):
+     1. <canvas> starfield (drift + twinkle + lantern lights)
+     2. nebula gradient wash (slow hue drift)
+     3. app content
+   ============================================================ */
+#starfield {
+  position: fixed; inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.nebula {
+  position: fixed; inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* thinner, calmer wash — green + cyan only, low alpha */
+  background:
+    radial-gradient(1000px circle at 12% -8%, hsl(152 72% 47% / 0.07), transparent 50%),
+    radial-gradient(900px circle at 92% 110%, hsl(186 70% 56% / 0.06), transparent 52%);
+  animation: nebulaDrift 32s ease-in-out infinite alternate;
+}
+@keyframes nebulaDrift {
+  from { transform: translate3d(0,0,0) scale(1); opacity: .85; }
+  to   { transform: translate3d(-2.5%, 1.5%, 0) scale(1.06); opacity: 1; }
+}
+
+.app { position: relative; z-index: 1; display: flex; min-height: 100vh; }
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+.sidebar {
+  width: 256px; flex-shrink: 0;
+  padding: 26px 18px;
+  border-inline-end: 1px solid rgba(255,255,255,0.06);
+  background: linear-gradient(180deg, rgba(10,10,16,0.72), rgba(5,5,9,0.55));
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  display: flex; flex-direction: column; gap: 28px;
+  position: sticky; top: 0; height: 100vh;
+}
+.brand { display: flex; flex-direction: column; gap: 3px; }
+.brand .mark {
+  font-family: var(--font-serif);
+  font-size: 1.9rem; line-height: 1;
+  letter-spacing: .02em;
+  background: linear-gradient(120deg, hsl(var(--secondary)), hsl(var(--primary)) 60%, hsl(var(--accent)));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.brand .sub {
+  font-family: var(--font-mono);
+  font-size: var(--fz-label);
+  color: var(--text-faint);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.nav { display: flex; flex-direction: column; gap: 4px; }
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 13px; border-radius: 11px;
+  color: var(--text-muted);
+  font-size: var(--fz-body); font-weight: 500;
+  text-decoration: none; cursor: pointer;
+  transition: background .25s, color .25s;
+}
+.nav-item:hover { color: var(--text-primary); background: rgba(255,255,255,0.04); }
+.nav-item.active {
+  color: var(--text-primary);
+  background: linear-gradient(90deg, hsl(var(--primary) / 0.18), transparent);
+  box-shadow: inset 2px 0 0 hsl(var(--secondary));
+}
+.nav-item .dot { width: 7px; height: 7px; border-radius: 999px; background: currentColor; flex-shrink: 0; }
+.nav-item.active .dot { background: hsl(var(--secondary)); box-shadow: 0 0 10px hsl(var(--secondary)); }
+.nav-group-label {
+  font-family: var(--font-mono);
+  font-size: var(--fz-label);
+  text-transform: uppercase; letter-spacing: var(--tracking-label);
+  color: var(--text-faint); padding: 16px 13px 6px;
+}
+
+/* ============================================================
+   MAIN
+   ============================================================ */
+.main { flex: 1; min-width: 0; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 36px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  backdrop-filter: blur(10px);
+  position: sticky; top: 0; z-index: 5;
+  background: rgba(5,5,9,0.5);
+}
+.topbar .crumb { font-family: var(--font-mono); font-size: var(--fz-meta); color: var(--text-muted); letter-spacing: var(--tracking-label); }
+.controls { display: flex; gap: 10px; align-items: center; }
+.lang-toggle {
+  font-family: var(--font-mono); font-size: var(--fz-label);
+  display: flex; border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden;
+}
+.lang-toggle button {
+  background: transparent; color: var(--text-muted); border: none; cursor: pointer;
+  padding: 7px 16px; font: inherit; transition: .2s;
+}
+.lang-toggle button.on { background: hsl(var(--secondary) / 0.2); color: hsl(var(--secondary)); }
+
+.content { padding: 40px 36px 80px; max-width: 1240px; }
+
+/* —— page header —— */
+.page-header { margin-bottom: 40px; }
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fz-eyebrow);
+  text-transform: uppercase; letter-spacing: var(--tracking-label);
+  color: hsl(var(--secondary)); margin-bottom: 12px;
+  display: inline-flex; align-items: center; gap: 9px;
+}
+.eyebrow::before { content: ''; width: 7px; height: 7px; border-radius: 999px; background: hsl(var(--secondary)); box-shadow: 0 0 12px hsl(var(--secondary)); }
+h1.title {
+  font-family: var(--font-display);
+  font-size: var(--fz-h1); font-weight: 700; line-height: var(--lh-tight);
+  letter-spacing: -0.01em; margin-bottom: 12px;
+}
+html[lang="ar"] h1.title { letter-spacing: 0; font-weight: 600; }
+.subtitle { font-size: var(--fz-body-lg); color: var(--text-muted); max-width: 60ch; }
+
+/* —— section label —— */
+.section { margin-bottom: 40px; }
+.section-label {
+  display: flex; align-items: center; gap: 13px; margin-bottom: 18px;
+}
+.section-label .glow { width: 7px; height: 7px; border-radius: 999px; background: hsl(var(--secondary)); box-shadow: 0 0 11px hsl(var(--secondary)); flex-shrink: 0; }
+.section-label h3 {
+  font-family: var(--font-mono);
+  font-size: var(--fz-label);
+  text-transform: uppercase; letter-spacing: var(--tracking-label);
+  color: var(--text-secondary); white-space: nowrap; font-weight: 500;
+}
+html[lang="ar"] .section-label h3 { text-transform: none; }
+.section-label .rule { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(148,163,184,0.28), transparent); }
+html[lang="ar"] .section-label .rule { background: linear-gradient(270deg, rgba(148,163,184,0.28), transparent); }
+
+/* ============================================================
+   GLASS CARD — floats in the void, catches starlight
+   ============================================================ */
+.grid { display: grid; gap: 18px; }
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-2 { grid-template-columns: repeat(2, 1fr); }
+
+.glass-card {
+  position: relative;
+  border-radius: var(--radius);
+  padding: 26px;
+  /* lighter, clearer glass — more transparent so the void reads through cleanly */
+  background: linear-gradient(180deg, rgba(46,54,64,0.30) 0%, rgba(16,20,28,0.40) 100%);
+  border: 1px solid rgba(255,255,255,0.13);
+  /* heavier frost blur = cleaner, calmer surface; starlight becomes a soft wash */
+  backdrop-filter: blur(22px) saturate(1.2);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.10);
+  overflow: hidden;
+  transition: transform .5s cubic-bezier(.16,1,.3,1), box-shadow .5s cubic-bezier(.16,1,.3,1), border-color .4s;
+}
+/* specular top edge + a faint cyan "life" tint along the bottom */
+.glass-card::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background:
+    radial-gradient(130% 70% at 50% -15%, rgba(255,255,255,0.12), transparent 65%),
+    radial-gradient(120% 80% at 30% 120%, hsl(var(--secondary) / 0.07), transparent 60%);
+  opacity: .9;
+}
+/* diagonal sheen sweep on hover */
+.glass-card::before {
+  content: ''; position: absolute; top: 0; left: -60%; width: 45%; height: 100%;
+  background: linear-gradient(105deg, transparent, hsl(var(--secondary)/0.10) 45%, rgba(255,255,255,0.16) 50%, hsl(var(--primary)/0.12) 55%, transparent);
+  transform: translateX(0) skewX(-18deg); transition: transform 1.1s cubic-bezier(.2,.7,.2,1);
+  mix-blend-mode: screen; opacity: 0; z-index: 1;
+}
+.glass-card:hover::before { opacity: 1; transform: translateX(280%) skewX(-18deg); }
+.glass-card:hover {
+  transform: translateY(-4px);
+  border-color: hsl(var(--secondary) / 0.4);
+  box-shadow: 0 22px 56px rgba(0,0,0,0.6), 0 0 38px hsl(var(--secondary) / 0.16), inset 0 1px 0 rgba(255,255,255,0.10);
+}
+.glass-card > * { position: relative; z-index: 2; }
+
+/* —— stat card —— */
+.stat .rail { position: absolute; inset-inline-start: 0; top: 0; bottom: 0; width: 3px; z-index: 2; }
+.stat .head { display: flex; align-items: center; gap: 9px; margin-bottom: 16px; }
+.stat .head .gd { width: 7px; height: 7px; border-radius: 999px; flex-shrink: 0; }
+.stat .head .lbl {
+  font-family: var(--font-mono); font-size: var(--fz-label);
+  text-transform: uppercase; letter-spacing: var(--tracking-label); color: var(--text-faint);
+}
+html[lang="ar"] .stat .head .lbl { text-transform: none; }
+.stat .val {
+  font-family: var(--font-mono); font-size: var(--fz-stat); line-height: 1;
+  font-variant-numeric: tabular-nums; font-weight: 400;
+}
+.stat .sub { font-family: var(--font-mono); font-size: var(--fz-meta); color: var(--text-faint); margin-top: 14px; }
+html[lang="ar"] .stat .val { font-family: var(--font-mono); }
+
+/* —— quick action —— */
+.qa .qa-title { font-size: var(--fz-body-lg); font-weight: 600; margin-bottom: 7px; display: flex; align-items: center; gap: 8px; }
+.qa .qa-desc { font-size: var(--fz-body); color: var(--text-muted); }
+.qa.feature { border-color: hsl(var(--primary) / 0.4); }
+.qa.feature .rail { position: absolute; inset-inline-start: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(180deg, hsl(var(--primary)), transparent 88%); }
+.qa.feature .qa-title { color: hsl(var(--primary)); }
+
+/* —— list rows —— */
+.list-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+.list-head h4 { font-family: var(--font-mono); font-size: var(--fz-label); text-transform: uppercase; letter-spacing: var(--tracking-label); color: var(--text-faint); font-weight: 500; }
+html[lang="ar"] .list-head h4 { text-transform: none; }
+.list-head a { font-family: var(--font-mono); font-size: var(--fz-label); color: hsl(var(--secondary)); text-decoration: none; letter-spacing: var(--tracking-label); }
+.row { display: block; padding: 15px 16px; border-radius: 12px; text-decoration: none; margin-bottom: 9px; }
+.row .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.row .name { font-size: var(--fz-body); color: var(--text-primary); }
+.row .status { font-family: var(--font-mono); font-size: var(--fz-meta); flex-shrink: 0; letter-spacing: .04em; }
+.row .meta { font-family: var(--font-mono); font-size: var(--fz-meta); color: var(--text-faint); margin-top: 7px; display: flex; gap: 9px; }
+.s-done { color: hsl(var(--success)); }
+.s-prog { color: hsl(var(--warning)); }
+
+/* —— type-scale comparison strip —— */
+.compare {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+  border-radius: var(--radius); overflow: hidden; border: 1px solid rgba(255,255,255,0.09);
+}
+.compare > div { padding: 24px 26px; }
+.compare .before { background: rgba(8,8,14,0.5); }
+.compare .after  { background: rgba(20,20,32,0.5); border-inline-start: 1px solid rgba(255,255,255,0.09); }
+.compare .tag { font-family: var(--font-mono); font-size: var(--fz-label); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-bottom: 16px; }
+.compare .before .tag { color: hsl(var(--warning)); }
+.compare .after .tag  { color: hsl(var(--success)); }
+/* the literal old micro type */
+.old-eyebrow { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--text-faint); }
+.old-val { font-family: var(--font-mono); font-size: 32px; line-height: 1; }
+.old-meta { font-family: var(--font-mono); font-size: 10px; color: var(--text-faint); margin-top: 6px; }
+
+/* helper classes remapped to new palette: green (primary), amber, cyan, lavender */
+.accent-purple { background: linear-gradient(180deg, hsl(var(--primary)), transparent 88%); }   /* green */
+.accent-amber  { background: linear-gradient(180deg, hsl(var(--amber)), transparent 88%); }
+.accent-green  { background: linear-gradient(180deg, hsl(var(--secondary)), transparent 88%); }  /* cyan */
+.accent-mag    { background: linear-gradient(180deg, hsl(var(--lavender)), transparent 88%); }
+.c-purple { color: hsl(var(--primary));   text-shadow: 0 0 22px hsl(var(--primary) / .35); }   /* green */
+.c-amber  { color: hsl(var(--amber));     text-shadow: 0 0 22px hsl(var(--amber) / .35); }
+.c-green  { color: hsl(var(--secondary)); text-shadow: 0 0 22px hsl(var(--secondary) / .35); } /* cyan */
+.c-mag    { color: hsl(var(--lavender));  text-shadow: 0 0 22px hsl(var(--lavender) / .35); }
+.g-purple { background: hsl(var(--primary));   box-shadow: 0 0 9px hsl(var(--primary)); }   /* green */
+.g-amber  { background: hsl(var(--amber));     box-shadow: 0 0 9px hsl(var(--amber)); }
+.g-green  { background: hsl(var(--secondary)); box-shadow: 0 0 9px hsl(var(--secondary)); } /* cyan */
+.g-mag    { background: hsl(var(--lavender));  box-shadow: 0 0 9px hsl(var(--lavender)); }
+
+/* ============================================================
+   COMPONENT VOCABULARY — proving the system across all dark surfaces.
+   These are the dense surfaces (tables/forms) where the old 10-12px
+   type hurt most, especially in Arabic.
+   ============================================================ */
+
+/* tabs */
+.tabs { display: flex; gap: 4px; padding: 5px; border-radius: 12px; background: rgba(255,255,255,0.04); width: fit-content; margin-bottom: 18px; }
+.tab {
+  font-family: var(--font-mono); font-size: var(--fz-body); padding: 9px 18px; border-radius: 9px;
+  color: var(--text-muted); cursor: pointer; border: none; background: transparent; transition: .2s; font-weight: 500;
+}
+.tab.on { color: var(--text-primary); background: hsl(var(--secondary) / 0.16); box-shadow: inset 0 0 0 1px hsl(var(--secondary) / 0.3); }
+
+/* data table */
+.tbl-wrap { overflow: hidden; }
+table.data { width: 100%; border-collapse: collapse; }
+table.data thead th {
+  text-align: start; padding: 0 16px 14px;
+  font-family: var(--font-mono); font-size: var(--fz-label); /* 12px, was 10px */
+  text-transform: uppercase; letter-spacing: var(--tracking-label);
+  color: var(--text-faint); font-weight: 500; border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+html[lang="ar"] table.data thead th { text-transform: none; }
+table.data tbody td { padding: 16px; font-size: var(--fz-body); border-bottom: 1px solid rgba(255,255,255,0.05); }
+table.data tbody tr { transition: background .2s; }
+table.data tbody tr:hover { background: rgba(255,255,255,0.03); }
+table.data .mono { font-family: var(--font-mono); font-size: var(--fz-meta); color: var(--text-muted); }
+
+/* status pill */
+.pill {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px;
+  font-family: var(--font-mono); font-size: var(--fz-meta); letter-spacing: .03em; white-space: nowrap;
+}
+html[lang="ar"] .pill { letter-spacing: 0; }
+.pill::before { content: ''; width: 6px; height: 6px; border-radius: 999px; background: currentColor; box-shadow: 0 0 8px currentColor; }
+.pill.done { color: hsl(var(--success)); background: hsl(var(--success) / 0.12); }
+.pill.prog { color: hsl(var(--warning)); background: hsl(var(--warning) / 0.12); }
+.pill.idle { color: var(--text-faint); background: rgba(255,255,255,0.05); }
+
+/* form fields */
+.field { margin-bottom: 18px; }
+.field label {
+  display: block; margin-bottom: 9px;
+  font-family: var(--font-mono); font-size: var(--fz-label); /* 12px */
+  text-transform: uppercase; letter-spacing: var(--tracking-label); color: var(--text-muted);
+}
+html[lang="ar"] .field label { text-transform: none; }
+.field input, .field select, .field textarea {
+  width: 100%; font-family: var(--font-body); font-size: var(--fz-body); /* readable 15/17px */
+  color: var(--text-primary); padding: 13px 15px; border-radius: 11px;
+  background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.1);
+  transition: border-color .2s, box-shadow .2s;
+}
+.field input::placeholder { color: var(--text-faint); }
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none; border-color: hsl(var(--secondary) / 0.5); box-shadow: 0 0 0 3px hsl(var(--secondary) / 0.14);
+}
+
+/* buttons */
+.btn-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.btn {
+  font-family: var(--font-body); font-size: var(--fz-body); font-weight: 600;
+  padding: 12px 22px; border-radius: 999px; border: none; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px; transition: transform .2s, box-shadow .2s, background .2s;
+}
+.btn.primary { color: #050509; background: linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--primary))); box-shadow: 0 6px 22px hsl(var(--primary) / 0.4); }
+.btn.primary:hover { transform: translateY(-2px); box-shadow: 0 10px 30px hsl(var(--primary) / 0.5); }
+.btn.ghost { color: var(--text-secondary); background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); }
+.btn.ghost:hover { color: var(--text-primary); border-color: hsl(var(--secondary) / 0.5); }
+
+@media (max-width: 1080px) { .grid-4 { grid-template-columns: repeat(2,1fr); } .grid-3 { grid-template-columns: 1fr; } .grid-2 { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) {
+  .nebula { animation: none; }
+  .glass-card { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+<div class="nebula"></div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="mark">NEXUS</span>
+      <span class="sub" data-i18n="brandSub">Assessor Portal</span>
+    </div>
+    <nav class="nav">
+      <a class="nav-item active"><span class="dot"></span><span data-i18n="nav.dashboard">Dashboard</span></a>
+      <a class="nav-item"><span class="dot"></span><span data-i18n="nav.create">Create Assessment</span></a>
+      <a class="nav-item"><span class="dot"></span><span data-i18n="nav.sessions">Sessions</span></a>
+      <a class="nav-item"><span class="dot"></span><span data-i18n="nav.reports">Reports</span></a>
+      <div class="nav-group-label" data-i18n="nav.insights">Insights</div>
+      <a class="nav-item"><span class="dot"></span><span data-i18n="nav.compare">Compare Candidates</span></a>
+      <a class="nav-item"><span class="dot"></span><span data-i18n="nav.guide">Interview Guide</span></a>
+      <a class="nav-item"><span class="dot"></span><span data-i18n="nav.devplan">Development Plan</span></a>
+      <a class="nav-item"><span class="dot"></span><span data-i18n="nav.cohort">Cohort Analytics</span></a>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <span class="crumb" data-i18n="crumb">NEXUS / DASHBOARD</span>
+      <div class="controls">
+        <div class="lang-toggle">
+          <button id="btn-en" class="on" onclick="setLang('en')">EN</button>
+          <button id="btn-ar" onclick="setLang('ar')">عربي</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- PAGE HEADER -->
+      <header class="page-header">
+        <div class="eyebrow" data-i18n="eyebrow">Assessor Portal</div>
+        <h1 class="title" data-i18n="welcome">Welcome back, Salma</h1>
+        <p class="subtitle" data-i18n="subtitle">Session throughput + recent reports ready for review.</p>
+      </header>
+
+      <!-- OVERVIEW -->
+      <section class="section">
+        <div class="section-label"><span class="glow"></span><h3 data-i18n="sec.overview">Overview</h3><span class="rule"></span></div>
+        <div class="grid grid-4">
+          <div class="glass-card stat">
+            <span class="rail accent-purple"></span>
+            <div class="head"><span class="gd g-purple"></span><span class="lbl" data-i18n="st.total">Total Sessions</span></div>
+            <div class="val c-purple">248</div>
+            <div class="sub" data-i18n="st.totalSub">All time</div>
+          </div>
+          <div class="glass-card stat">
+            <span class="rail accent-amber"></span>
+            <div class="head"><span class="gd g-amber"></span><span class="lbl" data-i18n="st.prog">In Progress</span></div>
+            <div class="val c-amber">17</div>
+            <div class="sub" data-i18n="st.progSub">Candidates assessing now</div>
+          </div>
+          <div class="glass-card stat">
+            <span class="rail accent-green"></span>
+            <div class="head"><span class="gd g-green"></span><span class="lbl" data-i18n="st.rate">Completion Rate</span></div>
+            <div class="val c-green">86%</div>
+            <div class="sub" data-i18n="st.rateSub">Of all sessions</div>
+          </div>
+          <div class="glass-card stat">
+            <span class="rail accent-mag"></span>
+            <div class="head"><span class="gd g-mag"></span><span class="lbl" data-i18n="st.reports">Reports</span></div>
+            <div class="val c-mag">203</div>
+            <div class="sub" data-i18n="st.reportsSub">Ready to view</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TYPE SCALE — before / after -->
+      <section class="section">
+        <div class="section-label"><span class="glow"></span><h3 data-i18n="sec.type">Typography — before / after</h3><span class="rule"></span></div>
+        <div class="compare">
+          <div class="before">
+            <div class="tag" data-i18n="cmp.before">Before · current build</div>
+            <div class="old-eyebrow" data-i18n="st.total">Total Sessions</div>
+            <div class="old-val" style="color:hsl(var(--primary))">248</div>
+            <div class="old-meta" data-i18n="st.totalSub">All time</div>
+            <p style="font-size:12px;color:var(--text-muted);margin-top:18px;line-height:1.5;" data-i18n="cmp.beforeBody">10px mono labels, 32px values, 0.26em tracking. Cramped in English, and the tight letter-spacing fractures Arabic glyphs.</p>
+          </div>
+          <div class="after">
+            <div class="tag" data-i18n="cmp.after">After · enhanced</div>
+            <div class="stat" style="position:relative">
+              <div class="head"><span class="gd g-purple"></span><span class="lbl" data-i18n="st.total">Total Sessions</span></div>
+              <div class="val c-purple">248</div>
+              <div class="sub" data-i18n="st.totalSub">All time</div>
+            </div>
+            <p style="font-size:var(--fz-body);color:var(--text-muted);margin-top:18px;" data-i18n="cmp.afterBody">12px labels, 44px values, eased tracking. Arabic gets its own larger scale with zero letter-spacing and 1.85 line-height.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUICK ACTIONS -->
+      <section class="section">
+        <div class="section-label"><span class="glow"></span><h3 data-i18n="sec.actions">Quick Actions</h3><span class="rule"></span></div>
+        <div class="grid grid-3">
+          <a class="glass-card qa feature">
+            <span class="rail"></span>
+            <div class="qa-title"><span>＋</span><span data-i18n="qa.create">Create Assessment</span></div>
+            <div class="qa-desc" data-i18n="qa.createDesc">Spin up a new assessment via the smart intake agent.</div>
+          </a>
+          <a class="glass-card qa">
+            <div class="qa-title" data-i18n="qa.sessions">All Sessions →</div>
+            <div class="qa-desc" data-i18n="qa.sessionsDesc">Filter by status, use case, and candidate.</div>
+          </a>
+          <a class="glass-card qa">
+            <div class="qa-title" data-i18n="qa.reports">Reports →</div>
+            <div class="qa-desc" data-i18n="qa.reportsDesc">Cinematic view + PDF download.</div>
+          </a>
+        </div>
+      </section>
+
+      <!-- LISTS -->
+      <section class="section">
+        <div class="grid grid-2">
+          <div class="glass-card">
+            <div class="list-head"><h4 data-i18n="ls.recent">Recent Sessions</h4><a data-i18n="ls.all">All →</a></div>
+            <a class="row">
+              <div class="top"><span class="name">khalid.n@acme.io</span><span class="status s-done" data-i18n="ls.done">COMPLETED</span></div>
+              <div class="meta"><span data-i18n="uc.hiring">HIRING</span><span>· <span data-i18n="ls.pct">100% complete</span></span><span>· 2h</span></div>
+            </a>
+            <a class="row">
+              <div class="top"><span class="name">l.haddad@northwind.co</span><span class="status s-prog" data-i18n="ls.prog">IN PROGRESS</span></div>
+              <div class="meta"><span data-i18n="uc.dev">DEVELOPMENT</span><span>· 64%</span><span>· 5h</span></div>
+            </a>
+            <a class="row">
+              <div class="top"><span class="name">m.farouk@zedny.com</span><span class="status s-done" data-i18n="ls.done">COMPLETED</span></div>
+              <div class="meta"><span data-i18n="uc.hiring">HIRING</span><span>· 100%</span><span>· 1d</span></div>
+            </a>
+          </div>
+          <div class="glass-card">
+            <div class="list-head"><h4 data-i18n="ls.activity">Recent Activity</h4><a data-i18n="ls.all">All →</a></div>
+            <div class="row">
+              <div class="top"><span class="name" data-i18n="ac.1">Report generated</span><span class="status" style="color:var(--text-faint)">3m</span></div>
+              <div class="meta" style="color:var(--text-muted)"><span data-i18n="ac.1d">Role-fit report for khalid.n is ready.</span></div>
+            </div>
+            <div class="row">
+              <div class="top"><span class="name" data-i18n="ac.2">Session completed</span><span class="status" style="color:var(--text-faint)">2h</span></div>
+              <div class="meta" style="color:var(--text-muted)"><span data-i18n="ac.2d">l.haddad finished the cognitive module.</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COMPONENT COVERAGE — proving "all dark surfaces" -->
+      <section class="section">
+        <div class="section-label"><span class="glow"></span><h3 data-i18n="sec.coverage">Across all surfaces — tables, forms, controls</h3><span class="rule"></span></div>
+
+        <div class="tabs">
+          <button class="tab on" data-i18n="tab.sessions">Sessions</button>
+          <button class="tab" data-i18n="tab.create">Create</button>
+          <button class="tab" data-i18n="tab.cohort">Cohort</button>
+        </div>
+
+        <div class="grid grid-2" style="align-items:start">
+          <!-- Sessions table -->
+          <div class="glass-card tbl-wrap" style="padding:20px 8px 8px">
+            <table class="data">
+              <thead><tr>
+                <th data-i18n="tb.candidate">Candidate</th>
+                <th data-i18n="tb.usecase">Use case</th>
+                <th data-i18n="tb.status">Status</th>
+                <th data-i18n="tb.progress">Progress</th>
+              </tr></thead>
+              <tbody>
+                <tr><td>khalid.n@acme.io</td><td class="mono" data-i18n="uc.hiring">HIRING</td><td><span class="pill done" data-i18n="ls.done">COMPLETED</span></td><td class="mono">100%</td></tr>
+                <tr><td>l.haddad@northwind.co</td><td class="mono" data-i18n="uc.dev">DEVELOPMENT</td><td><span class="pill prog" data-i18n="ls.prog">IN PROGRESS</span></td><td class="mono">64%</td></tr>
+                <tr><td>m.farouk@zedny.com</td><td class="mono" data-i18n="uc.hiring">HIRING</td><td><span class="pill done" data-i18n="ls.done">COMPLETED</span></td><td class="mono">100%</td></tr>
+                <tr><td>s.nasr@globex.com</td><td class="mono" data-i18n="uc.dev">DEVELOPMENT</td><td><span class="pill idle" data-i18n="tb.invited">INVITED</span></td><td class="mono">0%</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Create form -->
+          <div class="glass-card">
+            <div class="field">
+              <label data-i18n="fm.candidate">Candidate email</label>
+              <input type="email" placeholder="candidate@company.com" />
+            </div>
+            <div class="field">
+              <label data-i18n="fm.usecase">Use case</label>
+              <select><option data-i18n="fm.opt1">Hiring — Role fit</option><option data-i18n="fm.opt2">Development — Growth plan</option></select>
+            </div>
+            <div class="field">
+              <label data-i18n="fm.notes">Context notes</label>
+              <textarea rows="3" placeholder="Optional context for the intake agent…"></textarea>
+            </div>
+            <div class="btn-row">
+              <button class="btn primary" data-i18n="fm.launch">Launch assessment</button>
+              <button class="btn ghost" data-i18n="fm.save">Save draft</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   STARFIELD — canvas, ports 1:1 to a React <Starfield/>.
+   Three parallax depth layers + a few bright "lantern" stars
+   that act as the light source the glass reflects.
+   ============================================================ */
+(function () {
+  const canvas = document.getElementById('starfield');
+  const ctx = canvas.getContext('2d');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w, h, dpr, stars = [], lanterns = [], shooting = null, shootTimer = 0;
+
+  // deterministic-ish pseudo-random (no Math.random dependency concerns for a mockup; fine here)
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  function build() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = canvas.width = innerWidth * dpr;
+    h = canvas.height = innerHeight * dpr;
+    canvas.style.width = innerWidth + 'px';
+    canvas.style.height = innerHeight + 'px';
+
+    const count = Math.round((innerWidth * innerHeight) / 15000); // sparser, calmer density
+    stars = Array.from({ length: count }, () => {
+      const depth = rand(0.2, 1);              // parallax depth
+      return {
+        x: rand(0, w), y: rand(0, h),
+        r: depth * rand(0.5, 1.3) * dpr,
+        depth,
+        drift: depth * rand(0.015, 0.06) * dpr, // slower drift
+        tw: rand(0, Math.PI * 2),               // twinkle phase
+        twSpeed: rand(0.4, 1.1),                 // gentler twinkle
+        // mostly white, an occasional faint green / cyan tint
+        hue: Math.random() < 0.14 ? rand(150, 165) : (Math.random() < 0.12 ? rand(180, 195) : 0),
+      };
+    });
+
+    // 2 soft lantern lights only — green + cyan, dimmer
+    lanterns = [
+      { x: w * 0.16, y: h * 0.20, hue: 152, base: 60 * dpr, t: 0, sp: 0.4 },
+      { x: w * 0.84, y: h * 0.32, hue: 186, base: 72 * dpr, t: 2, sp: 0.3 },
+    ];
+  }
+
+  function draw(time) {
+    ctx.clearRect(0, 0, w, h);
+    const t = time / 1000;
+
+    // lantern glows (soft radial light blooms)
+    for (const L of lanterns) {
+      const pulse = 0.6 + 0.4 * Math.sin(t * L.sp + L.t);
+      const R = L.base * (1 + 0.12 * Math.sin(t * L.sp + L.t));
+      const g = ctx.createRadialGradient(L.x, L.y, 0, L.x, L.y, R);
+      g.addColorStop(0, `hsla(${L.hue}, 80%, 68%, ${0.09 * pulse})`);
+      g.addColorStop(0.5, `hsla(${L.hue}, 80%, 58%, ${0.035 * pulse})`);
+      g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(L.x, L.y, R, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // stars
+    for (const s of stars) {
+      s.x -= s.drift;
+      if (s.x < -2) s.x = w + 2;
+      const tw = reduced ? 0.7 : (0.25 + 0.45 * (0.5 + 0.5 * Math.sin(t * s.twSpeed + s.tw)));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      if (s.hue) {
+        ctx.fillStyle = `hsla(${s.hue}, 70%, 80%, ${tw})`;
+        ctx.shadowColor = `hsla(${s.hue}, 70%, 72%, ${tw})`;
+        ctx.shadowBlur = 4 * s.depth * dpr;
+      } else {
+        ctx.fillStyle = `rgba(255,255,255,${tw})`;
+        ctx.shadowColor = `rgba(255,255,255,${tw * 0.7})`;
+        ctx.shadowBlur = 3 * s.depth * dpr;
+      }
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+
+    // (shooting stars removed for a calmer, cleaner backdrop)
+
+    requestAnimationFrame(draw);
+  }
+
+  build();
+  addEventListener('resize', build);
+  requestAnimationFrame(draw);
+})();
+
+/* ============================================================
+   i18n — demonstrates the EN ↔ AR readability difference live
+   ============================================================ */
+const STR = {
+  en: {
+    brandSub: 'Assessor Portal', 'nav.dashboard': 'Dashboard', 'nav.create': 'Create Assessment',
+    'nav.sessions': 'Sessions', 'nav.reports': 'Reports', 'nav.insights': 'Insights',
+    'nav.compare': 'Compare Candidates', 'nav.guide': 'Interview Guide', 'nav.devplan': 'Development Plan', 'nav.cohort': 'Cohort Analytics',
+    crumb: 'NEXUS / DASHBOARD', eyebrow: 'Assessor Portal', welcome: 'Welcome back, Salma',
+    subtitle: 'Session throughput + recent reports ready for review.',
+    'sec.overview': 'Overview', 'sec.type': 'Typography — before / after', 'sec.actions': 'Quick Actions',
+    'st.total': 'Total Sessions', 'st.totalSub': 'All time', 'st.prog': 'In Progress', 'st.progSub': 'Candidates assessing now',
+    'st.rate': 'Completion Rate', 'st.rateSub': 'Of all sessions', 'st.reports': 'Reports', 'st.reportsSub': 'Ready to view',
+    'cmp.before': 'Before · current build', 'cmp.after': 'After · enhanced',
+    'cmp.beforeBody': '10px mono labels, 32px values, 0.26em tracking. Cramped in English, and the tight letter-spacing fractures Arabic glyphs.',
+    'cmp.afterBody': '12px labels, 44px values, eased tracking. Arabic gets its own larger scale with zero letter-spacing and 1.85 line-height.',
+    'qa.create': 'Create Assessment', 'qa.createDesc': 'Spin up a new assessment via the smart intake agent.',
+    'qa.sessions': 'All Sessions →', 'qa.sessionsDesc': 'Filter by status, use case, and candidate.',
+    'qa.reports': 'Reports →', 'qa.reportsDesc': 'Cinematic view + PDF download.',
+    'ls.recent': 'Recent Sessions', 'ls.activity': 'Recent Activity', 'ls.all': 'All →',
+    'ls.done': 'COMPLETED', 'ls.prog': 'IN PROGRESS', 'ls.pct': '100% complete',
+    'uc.hiring': 'HIRING', 'uc.dev': 'DEVELOPMENT',
+    'ac.1': 'Report generated', 'ac.1d': 'Role-fit report for khalid.n is ready.',
+    'ac.2': 'Session completed', 'ac.2d': 'l.haddad finished the cognitive module.',
+    'sec.coverage': 'Across all surfaces — tables, forms, controls',
+    'tab.sessions': 'Sessions', 'tab.create': 'Create', 'tab.cohort': 'Cohort',
+    'tb.candidate': 'Candidate', 'tb.usecase': 'Use case', 'tb.status': 'Status', 'tb.progress': 'Progress', 'tb.invited': 'INVITED',
+    'fm.candidate': 'Candidate email', 'fm.usecase': 'Use case', 'fm.notes': 'Context notes',
+    'fm.opt1': 'Hiring — Role fit', 'fm.opt2': 'Development — Growth plan',
+    'fm.launch': 'Launch assessment', 'fm.save': 'Save draft',
+  },
+  ar: {
+    brandSub: 'بوابة المقيِّم', 'nav.dashboard': 'لوحة التحكم', 'nav.create': 'إنشاء تقييم',
+    'nav.sessions': 'الجلسات', 'nav.reports': 'التقارير', 'nav.insights': 'رؤى تحليلية',
+    'nav.compare': 'مقارنة المرشّحين', 'nav.guide': 'دليل المقابلة', 'nav.devplan': 'خطة التطوير', 'nav.cohort': 'تحليلات المجموعة',
+    crumb: 'نكسس / لوحة التحكم', eyebrow: 'بوابة المقيِّم', welcome: 'مرحبًا بعودتك، سلمى',
+    subtitle: 'إنتاجية الجلسات + التقارير الأخيرة الجاهزة للمراجعة.',
+    'sec.overview': 'نظرة عامة', 'sec.type': 'الخطوط — قبل / بعد', 'sec.actions': 'إجراءات سريعة',
+    'st.total': 'إجمالي الجلسات', 'st.totalSub': 'كل الأوقات', 'st.prog': 'قيد التنفيذ', 'st.progSub': 'المرشّحون يجرون التقييم حاليًا',
+    'st.rate': 'معدّل الإكمال', 'st.rateSub': 'من جميع الجلسات', 'st.reports': 'التقارير', 'st.reportsSub': 'جاهزة للعرض',
+    'cmp.before': 'قبل · النسخة الحالية', 'cmp.after': 'بعد · بعد التحسين',
+    'cmp.beforeBody': 'عناوين بحجم ١٠ بكسل، أرقام ٣٢ بكسل، وتباعد حروف ٠٫٢٦. مزدحم في الإنجليزية، والتباعد الضيّق يكسر حروف العربية.',
+    'cmp.afterBody': 'عناوين ١٤ بكسل، أرقام ٤٤ بكسل، بلا تباعد حروف للعربية مع ارتفاع سطر ١٫٨٥ لقراءة مريحة.',
+    'qa.create': 'إنشاء تقييم', 'qa.createDesc': 'أنشئ تقييمًا جديدًا عبر وكيل الإدخال الذكي.',
+    'qa.sessions': '→ جميع الجلسات', 'qa.sessionsDesc': 'تصفية حسب الحالة وحالة الاستخدام والمرشّح.',
+    'qa.reports': '→ التقارير', 'qa.reportsDesc': 'عرض سينمائي + تنزيل PDF.',
+    'ls.recent': 'الجلسات الأخيرة', 'ls.activity': 'النشاط الأخير', 'ls.all': '→ الكل',
+    'ls.done': 'مكتملة', 'ls.prog': 'قيد التنفيذ', 'ls.pct': '١٠٠٪ مكتمل',
+    'uc.hiring': 'توظيف', 'uc.dev': 'تطوير',
+    'ac.1': 'تم إنشاء تقرير', 'ac.1d': 'تقرير ملاءمة الدور لـ khalid.n جاهز.',
+    'ac.2': 'اكتملت الجلسة', 'ac.2d': 'أنهى l.haddad وحدة القدرات المعرفية.',
+    'sec.coverage': 'عبر جميع الأسطح — الجداول والنماذج وعناصر التحكم',
+    'tab.sessions': 'الجلسات', 'tab.create': 'إنشاء', 'tab.cohort': 'المجموعة',
+    'tb.candidate': 'المرشّح', 'tb.usecase': 'حالة الاستخدام', 'tb.status': 'الحالة', 'tb.progress': 'التقدّم', 'tb.invited': 'مدعوّ',
+    'fm.candidate': 'البريد الإلكتروني للمرشّح', 'fm.usecase': 'حالة الاستخدام', 'fm.notes': 'ملاحظات السياق',
+    'fm.opt1': 'توظيف — ملاءمة الدور', 'fm.opt2': 'تطوير — خطة النمو',
+    'fm.launch': 'إطلاق التقييم', 'fm.save': 'حفظ مسودة',
+  },
+};
+
+function setLang(lang) {
+  const html = document.documentElement;
+  html.lang = lang;
+  html.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.getElementById('btn-en').classList.toggle('on', lang === 'en');
+  document.getElementById('btn-ar').classList.toggle('on', lang === 'ar');
+  const dict = STR[lang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (dict[k] != null) el.textContent = dict[k];
+  });
+}
+</script>
+</body>
+</html>

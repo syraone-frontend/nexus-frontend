@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FilterBar — Phase 1 mockup (Sessions)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+/* ===================================================================
+   Token mirror of frontend/src/index.css (neumorphic light + dark)
+   =================================================================== */
+:root{
+  --background:#EDF1F4; --foreground:#1A2332;
+  --primary:#2DB4A5;
+  --text-primary:#1A2332; --text-secondary:#334457; --text-muted:#4E5E72;
+  --text-faint:#637486; --text-mute2:#7A8A9A;
+  --surface-base:#EDF1F4; --surface-sunken:#E3E8EC; --surface-raised:#F4F7F9; --surface-elevated:#FFFFFF;
+  --divider:#D5DCE3; --divider-strong:#C7D0D9; --divider-hard:#B9C4CF;
+  --nr-primary:#4DD4C5; --nr-primary-dark:#2DB4A5; --nr-primary-deep:#1A968A; --nr-primary-soft:#D8F3EF;
+  --nr-high:#2DA87B; --nr-moderate:#D29333; --nr-low:#C94D49;
+  --nr-sh-light:255,255,255; --nr-sh-dark:183,198,215;
+  --nr-raised-xs:-2px -2px 4px rgba(var(--nr-sh-light),.85),2px 2px 4px rgba(var(--nr-sh-dark),.35);
+  --nr-raised-sm:-3px -3px 6px rgba(var(--nr-sh-light),.85),3px 3px 6px rgba(var(--nr-sh-dark),.4);
+  --nr-raised:-6px -6px 14px rgba(var(--nr-sh-light),.9),6px 6px 14px rgba(var(--nr-sh-dark),.4);
+  --nr-pressed-sm:inset -2px -2px 5px rgba(var(--nr-sh-light),.85),inset 2px 2px 5px rgba(var(--nr-sh-dark),.35);
+  --nr-pressed:inset -4px -4px 8px rgba(var(--nr-sh-light),.85),inset 4px 4px 8px rgba(var(--nr-sh-dark),.4);
+  --accent-ring:rgba(45,180,165,.45);
+}
+html.dark{
+  --background:#12161E; --foreground:#F0F4F8;
+  --primary:#4DD4C5;
+  --text-primary:#F0F4F8; --text-secondary:#C4CDD9; --text-muted:#8A95A4;
+  --text-faint:#6E7988; --text-mute2:#4A5564;
+  --surface-base:#12161E; --surface-sunken:#0B0E14; --surface-raised:#1A1F2B; --surface-elevated:#252B38;
+  --divider:rgba(255,255,255,.09); --divider-strong:rgba(255,255,255,.14); --divider-hard:rgba(255,255,255,.20);
+  --nr-primary:#4DD4C5; --nr-primary-dark:#2DB4A5; --nr-primary-deep:#7AE1D7; --nr-primary-soft:#1A3836;
+  --nr-high:#4ED39C; --nr-moderate:#FFC857; --nr-low:#E86B6B;
+  --nr-raised-xs:-2px -2px 4px rgba(255,255,255,.03),2px 2px 4px rgba(0,0,0,.5);
+  --nr-raised-sm:-3px -3px 6px rgba(255,255,255,.035),3px 3px 6px rgba(0,0,0,.55);
+  --nr-raised:-6px -6px 14px rgba(255,255,255,.04),6px 6px 14px rgba(0,0,0,.6);
+  --nr-pressed-sm:inset -2px -2px 5px rgba(255,255,255,.025),inset 2px 2px 5px rgba(0,0,0,.5);
+  --nr-pressed:inset -4px -4px 8px rgba(255,255,255,.03),inset 4px 4px 8px rgba(0,0,0,.55);
+  --accent-ring:rgba(77,212,197,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0;
+  transition:background-color .15s cubic-bezier(.4,0,.2,1),border-color .15s,color .15s,box-shadow .15s;}
+body{background:var(--background);color:var(--text-primary);
+  font-family:'Inter','Noto Sans Arabic',system-ui,sans-serif;letter-spacing:-.003em;
+  -webkit-font-smoothing:antialiased;padding:40px 32px 80px;}
+[dir=rtl] body,[dir=rtl]{font-family:'Noto Sans Arabic','Inter',sans-serif;}
+.wrap{max-width:1180px;margin:0 auto;}
+
+/* ---- top control strip (mockup-only chrome) ---- */
+.demo-bar{display:flex;gap:10px;justify-content:flex-end;margin-bottom:28px;flex-wrap:wrap;}
+.demo-bar button{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;
+  text-transform:uppercase;padding:8px 14px;border-radius:9px;border:none;cursor:pointer;
+  background:var(--surface-raised);color:var(--text-muted);box-shadow:var(--nr-raised-sm);}
+.demo-bar button:hover{color:var(--text-primary);}
+.demo-bar button.on{color:var(--primary);box-shadow:var(--nr-pressed-sm);}
+
+/* ---- page header (mirror of PageHeader.jsx) ---- */
+.ph{position:relative;margin-bottom:26px;}
+.ph .glow{position:absolute;top:-80px;left:-80px;width:256px;height:256px;border-radius:50%;
+  background:rgba(45,180,165,.08);filter:blur(100px);pointer-events:none;}
+[dir=rtl] .ph .glow{left:auto;right:-80px;}
+.ph .eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--primary);
+  text-transform:uppercase;letter-spacing:.28em;margin-bottom:8px;}
+.ph h1{font-family:'Instrument Serif',Georgia,serif;font-size:2.25rem;font-weight:400;
+  letter-spacing:-.02em;line-height:1.1;color:var(--text-primary);}
+.ph p{font-size:.875rem;color:var(--text-faint);margin-top:8px;}
+
+/* ===================================================================
+   THE FILTERBAR  — the actual thing being designed
+   =================================================================== */
+.filterbar{margin-bottom:18px;}
+.fb-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+
+/* search */
+.fb-search{position:relative;flex:1 1 260px;min-width:220px;}
+.fb-search svg{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);
+  width:16px;height:16px;color:var(--text-faint);pointer-events:none;}
+.fb-search input{width:100%;height:42px;border:none;border-radius:11px;
+  padding-inline:40px 14px;font-size:13.5px;font-family:inherit;
+  background:var(--surface-sunken);color:var(--text-primary);box-shadow:var(--nr-pressed-sm);outline:none;}
+.fb-search input::placeholder{color:var(--text-mute2);}
+.fb-search input:focus{box-shadow:var(--nr-pressed-sm),0 0 0 2px var(--accent-ring);}
+
+/* segmented control (status) */
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-sunken);
+  box-shadow:var(--nr-pressed-sm);gap:2px;}
+.seg button{border:none;cursor:pointer;background:transparent;color:var(--text-muted);
+  font-size:12px;font-weight:500;font-family:inherit;padding:7px 13px;border-radius:9px;white-space:nowrap;}
+.seg button:hover{color:var(--text-primary);}
+.seg button.on{color:var(--primary);background:var(--surface-raised);box-shadow:var(--nr-raised-xs);font-weight:600;}
+
+/* dropdown select (custom, to match neumorphic look) */
+.fb-select{position:relative;}
+.fb-select>button{display:inline-flex;align-items:center;gap:8px;height:42px;border:none;cursor:pointer;
+  border-radius:11px;padding:0 13px;font-size:13px;font-family:inherit;
+  background:var(--surface-raised);color:var(--text-secondary);box-shadow:var(--nr-raised-sm);white-space:nowrap;}
+.fb-select>button .lbl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--text-mute2);}
+.fb-select>button .val{font-weight:600;color:var(--text-primary);}
+.fb-select>button.active .val{color:var(--primary);}
+.fb-select>button .chev{width:14px;height:14px;color:var(--text-faint);transition:transform .15s;}
+.fb-select.open>button{box-shadow:var(--nr-pressed-sm);}
+.fb-select.open>button .chev{transform:rotate(180deg);}
+.fb-menu{position:absolute;z-index:30;top:calc(100% + 8px);inset-inline-start:0;min-width:200px;
+  background:var(--surface-elevated);border:1px solid var(--divider);border-radius:12px;
+  box-shadow:0 16px 40px rgba(0,0,0,.18);padding:6px;display:none;}
+html.dark .fb-menu{box-shadow:0 16px 44px rgba(0,0,0,.6);}
+.fb-select.open .fb-menu{display:block;animation:pop .12s ease;}
+@keyframes pop{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
+.fb-menu button{display:flex;width:100%;align-items:center;gap:10px;border:none;cursor:pointer;
+  background:transparent;color:var(--text-secondary);font-size:13px;font-family:inherit;
+  padding:9px 11px;border-radius:8px;text-align:start;}
+.fb-menu button:hover{background:var(--surface-sunken);color:var(--text-primary);}
+.fb-menu button .tick{width:14px;height:14px;color:var(--primary);opacity:0;flex:none;}
+.fb-menu button.sel{color:var(--primary);font-weight:600;}
+.fb-menu button.sel .tick{opacity:1;}
+.fb-menu .dot{width:8px;height:8px;border-radius:50%;flex:none;}
+
+/* sort control sits at the far end */
+.fb-spacer{flex:1 1 auto;}
+.fb-count{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--text-faint);
+  white-space:nowrap;letter-spacing:.02em;}
+.fb-count b{color:var(--text-primary);font-weight:700;}
+
+/* active filter chips row */
+.fb-chips{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:13px;min-height:30px;}
+.fb-chips .lead{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--text-mute2);}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:5px 8px 5px 11px;border-radius:8px;
+  background:var(--nr-primary-soft);color:var(--nr-primary-deep);font-size:12px;font-weight:500;}
+[dir=rtl] .chip{padding:5px 11px 5px 8px;}
+.chip .k{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.08em;
+  text-transform:uppercase;opacity:.7;}
+.chip button{border:none;cursor:pointer;background:transparent;color:inherit;display:flex;
+  width:16px;height:16px;border-radius:5px;align-items:center;justify-content:center;opacity:.7;}
+.chip button:hover{opacity:1;background:rgba(0,0,0,.08);}
+html.dark .chip button:hover{background:rgba(255,255,255,.12);}
+.chip svg{width:12px;height:12px;}
+.clear-all{border:none;cursor:pointer;background:transparent;color:var(--text-faint);
+  font-size:12px;font-weight:500;font-family:inherit;text-decoration:underline;text-underline-offset:2px;padding:4px;}
+.clear-all:hover{color:var(--nr-low);}
+
+/* ===================================================================
+   table (mirror of Sessions.jsx Table)
+   =================================================================== */
+.tablewrap{border-radius:14px;border:1px solid var(--divider);overflow:hidden;margin-top:6px;}
+table{width:100%;border-collapse:collapse;}
+th{text-align:start;font-size:11px;font-weight:500;color:var(--text-faint);
+  padding:13px 16px;border-bottom:1px solid var(--divider);}
+td{padding:13px 16px;border-bottom:1px solid var(--divider);font-size:13px;color:var(--text-secondary);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+.cand{color:var(--text-primary);font-weight:500;}
+.cand .em{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-faint);font-weight:400;}
+.sb{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500;padding:3px 10px;border-radius:999px;}
+.sb .dot{width:7px;height:7px;border-radius:50%;}
+.sb.completed{color:var(--nr-high);background:color-mix(in srgb,var(--nr-high) 14%,transparent);}
+.sb.in_progress{color:var(--nr-moderate);background:color-mix(in srgb,var(--nr-moderate) 14%,transparent);}
+.sb.not_started{color:var(--text-muted);background:color-mix(in srgb,var(--text-muted) 14%,transparent);}
+.sb.paused{color:var(--nr-low);background:color-mix(in srgb,var(--nr-low) 14%,transparent);}
+.prog{display:flex;align-items:center;gap:9px;}
+.prog .track{width:72px;height:6px;border-radius:99px;background:var(--surface-sunken);overflow:hidden;box-shadow:var(--nr-pressed-sm);}
+.prog .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--nr-primary),var(--nr-high));}
+.prog .pct{font-size:11px;color:var(--text-faint);font-family:'JetBrains Mono',monospace;}
+.mono{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-muted);}
+.created{font-size:11.5px;color:var(--text-faint);}
+.empty{padding:54px 16px;text-align:center;color:var(--text-faint);}
+.empty .ico{font-size:30px;opacity:.4;margin-bottom:10px;}
+.empty .t{color:var(--text-secondary);font-weight:500;margin-bottom:4px;}
+.note{margin-top:26px;font-size:12px;color:var(--text-mute2);line-height:1.7;
+  border-top:1px dashed var(--divider);padding-top:16px;}
+.note b{color:var(--text-muted);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="demo-bar">
+    <button id="t-theme">◐ Dark</button>
+    <button id="t-lang">ع Arabic</button>
+  </div>
+
+  <!-- PageHeader -->
+  <div class="ph">
+    <div class="glow"></div>
+    <div class="eyebrow" data-i="eyebrow">ASSESSMENT OPERATIONS</div>
+    <h1 data-i="title">Sessions</h1>
+    <p data-i="sub">Every assessment session across the platform.</p>
+  </div>
+
+  <!-- ============ FILTERBAR ============ -->
+  <div class="filterbar">
+    <div class="fb-row">
+      <!-- search -->
+      <div class="fb-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="f-search" type="text" data-ph="search" placeholder="Search candidate or email…" />
+      </div>
+
+      <!-- status segmented -->
+      <div class="seg" id="f-status" role="tablist"></div>
+
+      <!-- use-case select -->
+      <div class="fb-select" data-key="useCase"></div>
+
+      <!-- completion select -->
+      <div class="fb-select" data-key="completion"></div>
+
+      <!-- date range select -->
+      <div class="fb-select" data-key="date"></div>
+
+      <div class="fb-spacer"></div>
+
+      <!-- sort select -->
+      <div class="fb-select" data-key="sort"></div>
+
+      <span class="fb-count" id="f-count"></span>
+    </div>
+
+    <!-- active chips -->
+    <div class="fb-chips" id="f-chips"></div>
+  </div>
+
+  <!-- ============ TABLE ============ -->
+  <div class="tablewrap">
+    <table>
+      <thead><tr id="thead"></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <b>What this mockup demonstrates:</b> one reusable <b>&lt;FilterBar&gt;</b> — a debounced search field, a segmented status toggle, categorical dropdown filters, a date-range preset, and a sort control — plus removable active-filter chips, a live "showing X of Y" count, and a Clear-all. Try the <b>Dark</b> and <b>Arabic (RTL)</b> toggles. In the real app, every filter would also live in the URL so a filtered view is shareable.
+  </div>
+</div>
+
+<script>
+/* ---------------- i18n strings ---------------- */
+const I = {
+  en:{eyebrow:'ASSESSMENT OPERATIONS',title:'Sessions',sub:'Every assessment session across the platform.',
+      search:'Search candidate or email…',count:(s,t)=>`Showing <b>${s}</b> of ${t}`,
+      activeLead:'ACTIVE',clearAll:'Clear all',
+      th:['Candidate','Use case','Status','Completion','CB','Created'],
+      status:{all:'All',not_started:'Not started',in_progress:'In progress',completed:'Completed',paused:'Paused'},
+      useCaseLbl:'USE CASE',useCaseAll:'Any use case',
+      completionLbl:'PROGRESS',completionAll:'Any progress',
+      compOpts:{any:'Any progress',zero:'Not begun (0%)',low:'Under 50%',mid:'50–99%',done:'Complete (100%)'},
+      dateLbl:'CREATED',dateAll:'Any time',
+      dateOpts:{any:'Any time',d1:'Last 24 hours',d7:'Last 7 days',d30:'Last 30 days'},
+      sortLbl:'SORT',sortOpts:{newest:'Newest first',oldest:'Oldest first',completion:'Most complete',name:'Name A–Z'},
+      useCases:{developmental:'Developmental',hiring:'Hiring support',coaching:'Coaching',succession:'Succession',onboarding:'Onboarding'},
+      empty:'No sessions match',emptySub:'Try widening or clearing your filters.'},
+  ar:{eyebrow:'عمليات التقييم',title:'الجلسات',sub:'كل جلسات التقييم عبر المنصة.',
+      search:'ابحث بالاسم أو البريد…',count:(s,t)=>`عرض <b>${s}</b> من ${t}`,
+      activeLead:'نشط',clearAll:'مسح الكل',
+      th:['المرشّح','حالة الاستخدام','الحالة','الإكمال','التوازن','أُنشئت'],
+      status:{all:'الكل',not_started:'لم تبدأ',in_progress:'قيد التقدّم',completed:'مكتملة',paused:'متوقّفة'},
+      useCaseLbl:'الاستخدام',useCaseAll:'أي استخدام',
+      completionLbl:'التقدّم',completionAll:'أي تقدّم',
+      compOpts:{any:'أي تقدّم',zero:'لم تبدأ (٠٪)',low:'أقل من ٥٠٪',mid:'٥٠–٩٩٪',done:'مكتملة (١٠٠٪)'},
+      dateLbl:'التاريخ',dateAll:'أي وقت',
+      dateOpts:{any:'أي وقت',d1:'آخر ٢٤ ساعة',d7:'آخر ٧ أيام',d30:'آخر ٣٠ يوماً'},
+      sortLbl:'ترتيب',sortOpts:{newest:'الأحدث أولاً',oldest:'الأقدم أولاً',completion:'الأكثر اكتمالاً',name:'الاسم أ–ي'},
+      useCases:{developmental:'تطويري',hiring:'دعم التوظيف',coaching:'إرشاد',succession:'تعاقب وظيفي',onboarding:'تهيئة'},
+      empty:'لا توجد جلسات مطابقة',emptySub:'جرّب توسيع عوامل التصفية أو مسحها.'}
+};
+
+/* ---------------- sample data ---------------- */
+const NOW = Date.now(), H=3600e3, D=24*H;
+const DATA = [
+  {name:'Layla Hassan',  email:'layla.hassan@acme.io',   uc:'developmental', st:'completed',  comp:1.0, cb:'AB', ago:2*H},
+  {name:'Omar Farouk',   email:'omar.f@northwind.co',    uc:'hiring',        st:'in_progress',comp:0.62,cb:'BA', ago:6*H},
+  {name:'Sara Mansour',  email:'sara.m@brightpath.org',  uc:'coaching',      st:'completed',  comp:1.0, cb:'AB', ago:30*H},
+  {name:'Yousef Adel',   email:'yousef.adel@acme.io',    uc:'developmental', st:'not_started',comp:0.0, cb:'—',  ago:3*D},
+  {name:'Mariam Khalil', email:'mariam.k@helios.io',     uc:'succession',    st:'in_progress',comp:0.34,cb:'BA', ago:5*D},
+  {name:'Tarek Nabil',   email:'tarek.nabil@acme.io',    uc:'onboarding',    st:'paused',     comp:0.18,cb:'AB', ago:9*D},
+  {name:'Nour El-Din',   email:'nour@brightpath.org',    uc:'hiring',        st:'completed',  comp:1.0, cb:'BA', ago:12*D},
+  {name:'Hana Said',     email:'hana.said@northwind.co', uc:'coaching',      st:'in_progress',comp:0.81,cb:'AB', ago:14*D},
+  {name:'Karim Wael',    email:'karim.w@helios.io',      uc:'developmental', st:'not_started',comp:0.0, cb:'—',  ago:20*D},
+  {name:'Dina Roshdy',   email:'dina.r@acme.io',         uc:'succession',    st:'completed',  comp:1.0, cb:'AB', ago:26*D},
+  {name:'Ziad Hatem',    email:'ziad.hatem@helios.io',   uc:'onboarding',    st:'in_progress',comp:0.49,cb:'BA', ago:40*D},
+  {name:'Aya Mostafa',   email:'aya.m@brightpath.org',   uc:'coaching',      st:'paused',     comp:0.27,cb:'AB', ago:55*D},
+];
+
+/* ---------------- filter state ---------------- */
+const S = {search:'',status:'all',useCase:'any',completion:'any',date:'any',sort:'newest'};
+let lang='en', dark=false;
+
+const $=s=>document.querySelector(s);
+const tick='<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg>';
+const chev='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>';
+const xicon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+const ucColor={developmental:'#4DD4C5',hiring:'#D29333',coaching:'#7AE1D7',succession:'#C94D49',onboarding:'#2DB4A5'};
+
+/* ---------------- option models ---------------- */
+function selectModel(key){
+  const t=I[lang];
+  if(key==='useCase')return{label:t.useCaseLbl,all:'any',allText:t.useCaseAll,
+    opts:[['any',t.useCaseAll,null],...Object.keys(t.useCases).map(k=>[k,t.useCases[k],ucColor[k]])]};
+  if(key==='completion')return{label:t.completionLbl,all:'any',allText:t.compOpts.any,
+    opts:Object.keys(t.compOpts).map(k=>[k,t.compOpts[k],null])};
+  if(key==='date')return{label:t.dateLbl,all:'any',allText:t.dateOpts.any,
+    opts:Object.keys(t.dateOpts).map(k=>[k,t.dateOpts[k],null])};
+  if(key==='sort')return{label:t.sortLbl,all:'newest',allText:t.sortOpts.newest,
+    opts:Object.keys(t.sortOpts).map(k=>[k,t.sortOpts[k],null])};
+}
+
+/* ---------------- render selects ---------------- */
+function renderSelects(){
+  document.querySelectorAll('.fb-select').forEach(el=>{
+    const key=el.dataset.key, m=selectModel(key), cur=S[key];
+    const curText=(m.opts.find(o=>o[0]===cur)||m.opts[0])[1];
+    const active=key!=='sort'&&cur!==m.all;
+    el.innerHTML=`<button class="${active?'active':''}">
+        <span class="lbl">${m.label}</span><span class="val">${curText}</span>${chev}</button>
+      <div class="fb-menu">${m.opts.map(o=>`<button data-v="${o[0]}" class="${o[0]===cur?'sel':''}">
+        ${tick}${o[2]?`<span class="dot" style="background:${o[2]}"></span>`:''}<span>${o[1]}</span></button>`).join('')}</div>`;
+    el.querySelector('button').onclick=e=>{e.stopPropagation();toggleOpen(el);};
+    el.querySelectorAll('.fb-menu button').forEach(b=>b.onclick=e=>{
+      e.stopPropagation();S[key]=b.dataset.v;el.classList.remove('open');renderAll();});
+  });
+}
+function toggleOpen(el){const open=el.classList.contains('open');
+  document.querySelectorAll('.fb-select').forEach(x=>x.classList.remove('open'));
+  if(!open)el.classList.add('open');}
+document.addEventListener('click',()=>document.querySelectorAll('.fb-select').forEach(x=>x.classList.remove('open')));
+
+/* ---------------- status segmented ---------------- */
+function renderStatus(){
+  const t=I[lang],keys=['all','not_started','in_progress','completed','paused'];
+  $('#f-status').innerHTML=keys.map(k=>`<button data-v="${k}" class="${S.status===k?'on':''}">${t.status[k]}</button>`).join('');
+  $('#f-status').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.status=b.dataset.v;renderAll();});
+}
+
+/* ---------------- chips ---------------- */
+function renderChips(){
+  const t=I[lang],box=$('#f-chips'),chips=[];
+  if(S.search)chips.push(['search','SEARCH',`"${S.search}"`]);
+  if(S.status!=='all')chips.push(['status',t.status.all==='الكل'?'الحالة':'STATUS',t.status[S.status]]);
+  if(S.useCase!=='any')chips.push(['useCase',t.useCaseLbl,t.useCases[S.useCase]]);
+  if(S.completion!=='any')chips.push(['completion',t.completionLbl,t.compOpts[S.completion]]);
+  if(S.date!=='any')chips.push(['date',t.dateLbl,t.dateOpts[S.date]]);
+  if(!chips.length){box.innerHTML='';return;}
+  box.innerHTML=`<span class="lead">${t.activeLead}</span>`+
+    chips.map(c=>`<span class="chip" data-k="${c[0]}"><span class="k">${c[1]}</span>${c[2]}
+      <button aria-label="remove">${xicon}</button></span>`).join('')+
+    `<button class="clear-all">${t.clearAll}</button>`;
+  box.querySelectorAll('.chip button').forEach(b=>b.onclick=()=>{
+    const k=b.closest('.chip').dataset.k;S[k]=(k==='status')?'all':(k==='search')?'':'any';
+    if(k==='search')$('#f-search').value='';renderAll();});
+  box.querySelector('.clear-all').onclick=()=>{
+    Object.assign(S,{search:'',status:'all',useCase:'any',completion:'any',date:'any'});
+    $('#f-search').value='';renderAll();};
+}
+
+/* ---------------- the actual filtering ---------------- */
+function apply(){
+  let rows=DATA.slice();
+  const q=S.search.trim().toLowerCase();
+  if(q)rows=rows.filter(r=>r.name.toLowerCase().includes(q)||r.email.toLowerCase().includes(q));
+  if(S.status!=='all')rows=rows.filter(r=>r.st===S.status);
+  if(S.useCase!=='any')rows=rows.filter(r=>r.uc===S.useCase);
+  if(S.completion!=='any')rows=rows.filter(r=>{const c=r.comp;
+    return S.completion==='zero'?c===0:S.completion==='low'?(c>0&&c<.5):S.completion==='mid'?(c>=.5&&c<1):c===1;});
+  if(S.date!=='any'){const lim={d1:1*D,d7:7*D,d30:30*D}[S.date];rows=rows.filter(r=>r.ago<=lim);}
+  rows.sort((a,b)=>S.sort==='newest'?a.ago-b.ago:S.sort==='oldest'?b.ago-a.ago:
+    S.sort==='completion'?b.comp-a.comp:a.name.localeCompare(b.name));
+  return rows;
+}
+
+/* ---------------- table render ---------------- */
+function fmtAgo(ms){const d=Math.floor(ms/D);if(d<1)return Math.floor(ms/H)+'h ago';return d+'d ago';}
+function renderTable(){
+  const t=I[lang],rows=apply();
+  $('#thead').innerHTML=t.th.map(h=>`<th>${h}</th>`).join('');
+  const tb=$('#tbody');
+  if(!rows.length){tb.innerHTML=`<tr><td colspan="6"><div class="empty">
+    <div class="ico">◎</div><div class="t">${t.empty}</div><div>${t.emptySub}</div></div></td></tr>`;}
+  else tb.innerHTML=rows.map(r=>`<tr>
+    <td><div class="cand">${r.name}</div><div class="em">${r.email}</div></td>
+    <td>${t.useCases[r.uc]}</td>
+    <td><span class="sb ${r.st}"><span class="dot" style="background:currentColor"></span>${t.status[r.st]}</span></td>
+    <td><div class="prog"><div class="track"><div class="fill" style="width:${Math.round(r.comp*100)}%"></div></div>
+      <span class="pct">${Math.round(r.comp*100)}%</span></div></td>
+    <td class="mono">${r.cb}</td>
+    <td class="created">${fmtAgo(r.ago)}</td></tr>`).join('');
+  $('#f-count').innerHTML=t.count(rows.length,DATA.length);
+}
+
+/* ---------------- static i18n ---------------- */
+function renderStatic(){
+  const t=I[lang];
+  document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t[el.dataset.i]);
+  $('#f-search').placeholder=t.search;
+}
+
+function renderAll(){renderStatic();renderStatus();renderSelects();renderChips();renderTable();}
+
+/* search input (debounced feel) */
+let deb;$('#f-search').addEventListener('input',e=>{clearTimeout(deb);const v=e.target.value;
+  deb=setTimeout(()=>{S.search=v;renderChips();renderTable();},180);});
+
+/* toggles */
+$('#t-theme').onclick=()=>{dark=!dark;document.documentElement.classList.toggle('dark',dark);
+  $('#t-theme').textContent=dark?'◑ Light':'◐ Dark';$('#t-theme').classList.toggle('on',dark);};
+$('#t-lang').onclick=()=>{lang=lang==='en'?'ar':'en';
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  $('#t-lang').textContent=lang==='ar'?'EN English':'ع Arabic';$('#t-lang').classList.toggle('on',lang==='ar');
+  renderAll();};
+
+renderAll();
+</script>
+</body>
+</html>

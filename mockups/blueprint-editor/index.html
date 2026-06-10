@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Blueprint Editor — friendly redesign (Phase 1 mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0a0c11;
+    --surface-base:#12161E;
+    --surface-raised:#1A1F2B;
+    --divider:rgba(255,255,255,0.09);
+    --divider-strong:rgba(255,255,255,0.14);
+    --text-primary:#F0F4F8;
+    --text-muted:#8A95A4;
+    --text-faint:#6E7988;
+    --accent:#7AE1D7;
+    --accent-dim:rgba(122,225,215,0.14);
+    --accent-line:rgba(122,225,215,0.32);
+    --star:#7AE1D7;
+    --danger:#f8a5a5;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(122,225,215,0.05), transparent 60%),
+      radial-gradient(900px 500px at 10% 110%, rgba(122,225,215,0.04), transparent 60%),
+      var(--bg);
+    color:var(--text-primary);
+    font-family:"IBM Plex Sans",system-ui,sans-serif;
+    min-height:100vh;padding:48px 24px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+  .pagehead{margin-bottom:28px;}
+  .pagehead h1{
+    font-family:"Instrument Serif",serif;font-weight:400;
+    font-size:34px;letter-spacing:.3px;margin:0 0 6px;
+  }
+  .pagehead p{color:var(--text-muted);font-size:14px;margin:0;}
+  .switch{float:right;color:var(--text-faint);font-size:12px;text-decoration:underline;text-underline-offset:4px;cursor:pointer;margin-top:10px;}
+
+  .card{
+    background:linear-gradient(180deg, rgba(255,255,255,0.018), transparent), var(--surface-raised);
+    border:1px solid var(--divider);
+    border-radius:16px;padding:24px 26px;margin-bottom:20px;
+    box-shadow:0 1px 0 rgba(255,255,255,0.03) inset, 0 18px 40px -28px rgba(0,0,0,0.8);
+  }
+  .card h2{
+    font-family:"Instrument Serif",serif;font-weight:400;font-size:22px;
+    margin:0 0 4px;letter-spacing:.2px;
+  }
+  .card .hint{color:var(--text-faint);font-size:12.5px;margin:0 0 18px;}
+
+  label.fld{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--text-muted);margin:0 0 7px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  input.txt, select.txt{
+    width:100%;background:var(--surface-base);border:1px solid var(--divider-strong);
+    color:var(--text-primary);font:inherit;font-size:14px;border-radius:10px;
+    padding:11px 13px;outline:none;transition:border-color .15s, box-shadow .15s;
+  }
+  input.txt:focus, select.txt:focus{border-color:var(--accent-line);box-shadow:0 0 0 3px var(--accent-dim);}
+  select.txt{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--text-muted) 50%),linear-gradient(135deg,var(--text-muted) 50%,transparent 50%);background-position:calc(100% - 18px) 18px,calc(100% - 13px) 18px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;}
+
+  /* list editor rows */
+  .field-block{margin-bottom:22px;}
+  .field-block:last-child{margin-bottom:0;}
+  .rows{display:flex;flex-direction:column;gap:9px;margin-top:4px;}
+  .row{
+    display:flex;align-items:center;gap:10px;
+    background:var(--surface-base);border:1px solid var(--divider-strong);
+    border-radius:10px;padding:7px 8px 7px 12px;transition:border-color .15s;
+  }
+  .row:focus-within{border-color:var(--accent-line);}
+  .row .bullet{color:var(--accent);font-size:13px;opacity:.7;}
+  .row input{flex:1;background:transparent;border:none;color:var(--text-primary);font:inherit;font-size:14px;outline:none;padding:4px 0;}
+  .stars{display:flex;gap:2px;align-items:center;padding:0 4px;}
+  .stars .s{cursor:pointer;font-size:16px;line-height:1;color:var(--text-faint);user-select:none;transition:color .12s, transform .12s;}
+  .stars .s.on{color:var(--star);}
+  .stars .s:hover{transform:scale(1.18);}
+  .imp-label{font-size:11px;color:var(--text-faint);min-width:54px;text-align:right;}
+  .x{
+    border:none;background:transparent;color:var(--text-faint);cursor:pointer;
+    width:28px;height:28px;border-radius:8px;font-size:15px;display:grid;place-items:center;transition:background .15s,color .15s;
+  }
+  .x:hover{background:rgba(248,165,165,0.12);color:var(--danger);}
+  .add{
+    margin-top:11px;display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+    background:var(--accent-dim);border:1px solid var(--accent-line);color:var(--accent);
+    font:inherit;font-size:13px;font-weight:500;border-radius:9px;padding:8px 14px;transition:background .15s;
+  }
+  .add:hover{background:rgba(122,225,215,0.2);}
+
+  /* context toggles */
+  .toggles{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+  .toggle{
+    display:flex;align-items:center;gap:11px;cursor:pointer;
+    background:var(--surface-base);border:1px solid var(--divider-strong);
+    border-radius:11px;padding:13px 15px;transition:border-color .15s,background .15s;
+  }
+  .toggle:hover{border-color:var(--divider-hard);}
+  .toggle.on{border-color:var(--accent-line);background:linear-gradient(180deg,var(--accent-dim),transparent);}
+  .knob{
+    width:38px;height:22px;border-radius:999px;background:var(--surface-raised);border:1px solid var(--divider-strong);
+    position:relative;flex:0 0 auto;transition:background .18s,border-color .18s;
+  }
+  .knob::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--text-faint);transition:transform .18s,background .18s;}
+  .toggle.on .knob{background:var(--accent-dim);border-color:var(--accent-line);}
+  .toggle.on .knob::after{transform:translateX(16px);background:var(--accent);}
+  .toggle .tl{font-size:14px;}
+
+  .bar{display:flex;justify-content:flex-end;gap:12px;margin-top:26px;}
+  .btn{font:inherit;font-size:14px;border-radius:10px;padding:10px 20px;cursor:pointer;border:1px solid var(--divider-strong);background:transparent;color:var(--text-muted);transition:all .15s;}
+  .btn:hover{color:var(--text-primary);border-color:var(--divider-hard);}
+  .btn.primary{background:var(--accent-dim);border-color:var(--accent-line);color:var(--accent);font-weight:600;}
+  .btn.primary:hover{background:rgba(122,225,215,0.22);}
+  .tag{display:inline-block;font-size:11px;color:var(--accent);border:1px solid var(--accent-line);border-radius:999px;padding:2px 10px;margin-left:10px;vertical-align:middle;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="pagehead">
+    <span class="switch">Switch to advanced editor</span>
+    <h1>Edit role blueprint <span class="tag">Phase 1 mockup</span></h1>
+    <p>Refine what this role needs before you assign or customize the assessment.</p>
+  </div>
+
+  <!-- Role basics -->
+  <div class="card">
+    <h2>Role basics</h2>
+    <p class="hint">The identity of the role this blueprint describes.</p>
+    <div class="field-block">
+      <label class="fld">Role title</label>
+      <input class="txt" value="Senior Platform Engineer" />
+    </div>
+    <div class="grid2">
+      <div>
+        <label class="fld">Job family</label>
+        <select class="txt"><option>Engineering</option><option>Product</option><option>Operations</option></select>
+      </div>
+      <div>
+        <label class="fld">Role level</label>
+        <select class="txt"><option>Senior Manager</option><option>Manager</option><option>Director</option></select>
+      </div>
+    </div>
+  </div>
+
+  <!-- What matters -->
+  <div class="card">
+    <h2>What matters in this role</h2>
+    <p class="hint">The outcomes that define success and the tasks the role spends time on.</p>
+
+    <div class="field-block">
+      <label class="fld">Critical outcomes</label>
+      <div class="rows" id="outcomes"></div>
+      <button class="add" onclick="addOutcome()">＋ add outcome</button>
+    </div>
+
+    <div class="field-block">
+      <label class="fld">Critical tasks &nbsp;·&nbsp; rate how important each one is</label>
+      <div class="rows" id="tasks"></div>
+      <button class="add" onclick="addTask()">＋ add task</button>
+    </div>
+  </div>
+
+  <!-- Context -->
+  <div class="card">
+    <h2>Context</h2>
+    <p class="hint">Conditions that shape how the role operates.</p>
+    <div class="toggles" id="toggles"></div>
+  </div>
+
+  <div class="bar">
+    <button class="btn">Cancel</button>
+    <button class="btn primary">Save changes</button>
+  </div>
+</div>
+
+<script>
+  // --- seed data (the Senior Platform Engineer blueprint) ---
+  const outcomes = [
+    "99.95% platform uptime SLO",
+    "p95 provisioning time under 10 minutes",
+    "30% reduction in manual toil year over year",
+    "developer NPS above 40",
+  ];
+  const tasks = [
+    { name:"Design and maintain Kubernetes-based platform services", importance:5 },
+    { name:"Build CI/CD and IaC tooling", importance:4 },
+    { name:"On-call incident response and reliability engineering", importance:4 },
+    { name:"Mentor product engineers on platform best practices", importance:3 },
+  ];
+  const flags = [
+    { key:"regulated", label:"Regulated environment", on:true },
+    { key:"innovation_heavy", label:"Innovation heavy", on:true },
+    { key:"high_stakes", label:"High-stakes decisions", on:false },
+    { key:"customer_facing", label:"Customer facing", on:true },
+  ];
+
+  const elO = document.getElementById('outcomes');
+  const elT = document.getElementById('tasks');
+  const elF = document.getElementById('toggles');
+
+  function rowOutcome(val){
+    const r=document.createElement('div');r.className='row';
+    r.innerHTML=`<span class="bullet">◆</span><input value="${val.replace(/"/g,'&quot;')}" placeholder="Describe an outcome…"/>`;
+    const x=document.createElement('button');x.className='x';x.textContent='✕';x.onclick=()=>r.remove();
+    r.appendChild(x);return r;
+  }
+  function stars(importance){
+    const wrap=document.createElement('div');wrap.className='stars';
+    const lbl=document.createElement('span');lbl.className='imp-label';
+    const setLabel=(n)=>lbl.textContent = n>=5?'critical':n>=4?'high':n>=3?'medium':n>=2?'low':'minor';
+    for(let i=1;i<=5;i++){
+      const s=document.createElement('span');s.className='s'+(i<=importance?' on':'');s.textContent='★';
+      s.onclick=()=>{[...wrap.querySelectorAll('.s')].forEach((el,idx)=>el.classList.toggle('on',idx<i));setLabel(i);};
+      wrap.appendChild(s);
+    }
+    setLabel(importance);
+    const holder=document.createElement('div');holder.style.display='flex';holder.style.alignItems='center';holder.style.gap='4px';
+    holder.appendChild(wrap);holder.appendChild(lbl);return holder;
+  }
+  function rowTask(t){
+    const r=document.createElement('div');r.className='row';
+    r.innerHTML=`<span class="bullet">◆</span><input value="${t.name.replace(/"/g,'&quot;')}" placeholder="Describe a task…"/>`;
+    r.appendChild(stars(t.importance));
+    const x=document.createElement('button');x.className='x';x.textContent='✕';x.onclick=()=>r.remove();
+    r.appendChild(x);return r;
+  }
+  function toggle(f){
+    const d=document.createElement('div');d.className='toggle'+(f.on?' on':'');
+    d.innerHTML=`<span class="knob"></span><span class="tl">${f.label}</span>`;
+    d.onclick=()=>d.classList.toggle('on');return d;
+  }
+  function addOutcome(){elO.appendChild(rowOutcome(''));elO.lastChild.querySelector('input').focus();}
+  function addTask(){elT.appendChild(rowTask({name:'',importance:3}));elT.lastChild.querySelector('input').focus();}
+
+  outcomes.forEach(o=>elO.appendChild(rowOutcome(o)));
+  tasks.forEach(t=>elT.appendChild(rowTask(t)));
+  flags.forEach(f=>elF.appendChild(toggle(f)));
+</script>
+</body>
+</html>

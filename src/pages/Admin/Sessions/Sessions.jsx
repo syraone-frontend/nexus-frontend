@@ -598,7 +598,7 @@ export default function Sessions() {
             <p className="text-sm text-[var(--text-primary)]">
               {t(`sessions.confirm.${confirm.action}`, {
                 defaultValue: {
-                  void: 'Delete this session? It will be hidden but recoverable by an admin.',
+                  void: 'Permanently delete this session? This cannot be undone.',
                   reset: 'Reset this session? All the candidate\'s responses will be erased.',
                   reopen: 'Reopen this session back to in-progress?',
                 }[confirm.action],
