@@ -284,6 +284,9 @@
       "previewReport": "معاينة التقرير",
       "assignToCandidates": "إسناد إلى المرشحين ←",
       "assignDraftHint": "اعتمد هذا المخطط لتتمكن من إسناده إلى المرشحين.",
+      "generateForm": "إنشاء نموذج التقييم ←",
+      "generatingForm": "جارٍ الإنشاء…",
+      "generateFormHint": "أنشئ نموذج التقييم لهذا المخطط، ثم أسنده إلى المرشحين.",
       "customizeForm": "تخصيص النموذج ←",
       "readout": {
         "qualityHeading": "جودة المخطط",
@@ -326,7 +329,10 @@
         "saveFailedTitle": "فشل الحفظ",
         "noFormForBlueprint": "لا يتوفر نموذج تقييم لهذا المخطط بعد.",
         "customizeFailed": "تعذّر فتح محرر النموذج",
-        "cannotAssign": "تعذّر فتح الإسناد — لا يوجد نموذج تقييم لهذا المخطط بعد."
+        "cannotAssign": "تعذّر فتح الإسناد — لا يوجد نموذج تقييم لهذا المخطط بعد.",
+        "formBuilt": "نموذج التقييم جاهز — يمكنك الآن إسناده إلى المرشحين.",
+        "buildFormFailed": "تعذّر إنشاء نموذج تقييم لهذا المخطط.",
+        "buildFormFailedTitle": "فشل إنشاء النموذج"
       }
     },
     "editor": {

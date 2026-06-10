@@ -101,46 +101,9 @@ describe('QuickBlueprintEdit actions', () => {
     expect(mockPost).not.toHaveBeenCalledWith('/session-forms/', expect.anything());
   });
 
-  test('F: Customize the form clones a base form when none exists yet', async () => {
-    setupGet({ session_form_id: null, base_form_id: 'form-9' });
-    mockPost.mockResolvedValue({ data: { id: 'sf-new' } });
-    renderEdit();
-    await screen.findByRole('button', { name: /customize the form/i });
-
-    fireEvent.click(screen.getByRole('button', { name: /customize the form/i }));
-
-    await waitFor(() => expect(mockPost).toHaveBeenCalled());
-    expect(mockPost).toHaveBeenCalledWith('/session-forms/', {
-      blueprint_id: 'bp-1',
-      base_form_id: 'form-9',
-    });
-    await screen.findByText('SESSION FORM EDITOR');
-    expect(screen.getByTestId('loc').textContent).toBe('/admin/session-forms/sf-new');
-  });
-
-  test('F: Customize the form shows a guidance warning (not a red error) when no form exists yet', async () => {
-    // A draft blueprint has no session form yet -> the endpoint 404s with a
-    // helpful message. That is guidance, not a failure: warn + stay put.
-    mockGet.mockImplementation((url) => {
-      if (String(url).includes('/latest-session-form')) {
-        return Promise.reject({ response: { status: 404, data: { detail: 'No assessment form exists for this blueprint yet.' } } });
-      }
-      if (String(url).includes('/length-estimate')) {
-        return Promise.resolve({ data: { item_count: 40, duration_minutes: 45, domains: ['D1'] } });
-      }
-      return Promise.resolve({ data: BP });
-    });
-    renderEdit();
-    await screen.findByRole('button', { name: /customize the form/i });
-
-    fireEvent.click(screen.getByRole('button', { name: /customize the form/i }));
-
-    await waitFor(() => expect(toast.warning).toHaveBeenCalled());
-    expect(toast.error).not.toHaveBeenCalled();
-    expect(mockPost).not.toHaveBeenCalledWith('/session-forms/', expect.anything());
-    // stayed on the editor page
-    expect(screen.getByTestId('loc').textContent).toBe('/admin/blueprints/bp-1');
-  });
+  // The "no form yet" path no longer routes through Customize — it is the
+  // owner-driven "Generate assessment form" flow, covered end-to-end in
+  // QuickBlueprintEdit.buildform.test.jsx.
 
   test('G: Back returns to the blueprints list', async () => {
     setupGet({ session_form_id: 'sf-existing' });
@@ -264,13 +227,23 @@ describe('QuickBlueprintEdit perfection fixes', () => {
     expect(loc).toContain('blueprint_id=bp-1');
   });
 
-  test('Assign: a draft blueprint shows the approve-to-assign hint, not an Assign button', async () => {
-    setupGet({ session_form_id: 'sf-1' }); // BP is draft
+  test('Assign: a draft with no form shows Generate (owner-finishable), not Assign', async () => {
+    // A finalized draft has no SessionForm yet. The owner builds it in place via
+    // "Generate assessment form" — assignment unlocks once a form exists.
+    mockGet.mockImplementation((url) => {
+      if (String(url).includes('/latest-session-form')) {
+        return Promise.reject({ response: { status: 404, data: { detail: 'No assessment form exists for this blueprint yet.' } } });
+      }
+      if (String(url).includes('/length-estimate')) {
+        return Promise.resolve({ data: { item_count: 40, duration_minutes: 45, domains: ['D1'] } });
+      }
+      return Promise.resolve({ data: BP }); // draft
+    });
     renderEdit();
-    await screen.findByRole('button', { name: /customize the form/i });
+    await screen.findByRole('button', { name: /generate assessment form/i });
 
     expect(screen.queryByRole('button', { name: /assign to candidates/i })).not.toBeInTheDocument();
-    expect(screen.getByText(/approve this blueprint to assign/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /customize the form/i })).not.toBeInTheDocument();
   });
 
   test('F8: navigating away with unsaved edits prompts and can be cancelled', async () => {

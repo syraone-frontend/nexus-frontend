@@ -149,6 +149,10 @@ export default function QuickBlueprintEdit() {
   const [saving, setSaving] = useState(false);
   const [customizing, setCustomizing] = useState(false);
   const [assigning, setAssigning] = useState(false);
+  const [building, setBuilding] = useState(false);
+  // The blueprint's assessment SessionForm id, or null when none exists yet.
+  // Drives the action card: no form → "Generate"; form → "Assign" + "Customize".
+  const [sessionFormId, setSessionFormId] = useState(null);
   const [form, setForm] = useState(() => parseBlueprint(null));
   // Full response fields we surface in the readout rail (real values only).
   const [meta, setMeta] = useState(null);
@@ -235,17 +239,30 @@ export default function QuickBlueprintEdit() {
     }
   }, [blueprintId]);
 
+  // Resolve whether an assessment SessionForm already exists for this blueprint.
+  // A 404 ("no form yet") is the expected draft state — record null, not an error.
+  const loadSessionForm = useCallback(async () => {
+    if (!blueprintId) return;
+    try {
+      const res = await api.get(`/blueprints/${blueprintId}/latest-session-form`);
+      setSessionFormId(res.data?.session_form_id || null);
+    } catch {
+      setSessionFormId(null);
+    }
+  }, [blueprintId]);
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
       const parsed = await loadBlueprint();
       if (!cancelled && parsed) fetchEstimate(parsed.dimensions);
+      if (!cancelled) loadSessionForm();
     })();
     return () => {
       cancelled = true;
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [loadBlueprint, fetchEstimate]);
+  }, [loadBlueprint, fetchEstimate, loadSessionForm]);
 
   // Dirty = the editable payload differs from the last loaded/saved snapshot.
   const isDirty = useMemo(() => {
@@ -318,8 +335,6 @@ export default function QuickBlueprintEdit() {
   const bqPercent = bq == null ? 0 : Math.max(0, Math.min(100, Math.round(bq * 100)));
   const validityTier = deriveValidityTier(meta);
   const approvalStatus = meta?.approval_status || null;
-  // A blueprint is assignable once approved/validated (approval builds its form).
-  const isAssignable = approvalStatus === 'approved' || approvalStatus === 'validated';
 
   const items = estimate?.total_items;
   const minutes = estimate?.total_minutes;
@@ -365,68 +380,67 @@ export default function QuickBlueprintEdit() {
     }
   };
 
-  // "Customize the form" opens the SESSION-FORM editor for this blueprint:
-  // reuse the latest session form if one exists, else clone the recommended base
-  // form into a fresh draft (the real customize flow — distinct from "Switch to
-  // advanced editor", which edits the blueprint itself).
+  // "Generate assessment form" builds the SessionForm for this blueprint so its
+  // OWNER can assign it without a separate governance approval (assignment only
+  // needs a form to exist). Decoupled from approval; honest about a bank that has
+  // no eligible items (422) rather than producing an empty assessment.
+  const handleBuildForm = async () => {
+    if (building) return;
+    setBuilding(true);
+    try {
+      const res = await api.post(`/blueprints/${blueprintId}/build-form`);
+      const newId = res.data?.session_form_id;
+      if (!newId) {
+        toast.error(t('admin:blueprint.quickEdit.toast.buildFormFailed'));
+        return;
+      }
+      setSessionFormId(newId);
+      toast.success(t('admin:blueprint.quickEdit.toast.formBuilt'));
+    } catch (err) {
+      // 422 carries an honest reason (e.g. no eligible items for some dimensions).
+      toast.error(
+        err.response?.data?.detail || t('admin:blueprint.quickEdit.toast.buildFormFailed'),
+        { title: t('admin:blueprint.quickEdit.toast.buildFormFailedTitle') },
+      );
+    } finally {
+      setBuilding(false);
+    }
+  };
+
+  // "Customize the form" opens the SESSION-FORM editor for this blueprint's form
+  // (distinct from "Switch to advanced editor", which edits the blueprint itself).
+  // Only shown once a form exists, so the id is already resolved.
   const handleCustomizeForm = async () => {
     if (customizing) return;
     if (!confirmLeave()) return;
+    if (!sessionFormId) {
+      toast.warning(t('admin:blueprint.quickEdit.toast.noFormForBlueprint'));
+      return;
+    }
     setCustomizing(true);
     try {
-      const res = await api.get(`/blueprints/${blueprintId}/latest-session-form`);
-      const existing = res.data?.session_form_id;
-      if (existing) {
-        navigate(`/admin/session-forms/${existing}`);
-        return;
-      }
-      const baseFormId = res.data?.base_form_id;
-      if (!baseFormId) {
-        toast.warning(t('admin:blueprint.quickEdit.toast.noFormForBlueprint'));
-        return;
-      }
-      const created = await api.post('/session-forms/', {
-        blueprint_id: blueprintId,
-        base_form_id: baseFormId,
-      });
-      const newId = created.data?.id;
-      if (!newId) {
-        toast.error(t('admin:blueprint.quickEdit.toast.customizeFailed'));
-        return;
-      }
-      navigate(`/admin/session-forms/${newId}`);
-    } catch (err) {
-      const detail = err.response?.data?.detail;
-      // A 404 here is guidance ("no form for this blueprint yet"), not a failure —
-      // a draft has no form until it is finalized/approved. Warn, don't alarm.
-      if (err.response?.status === 404) {
-        toast.warning(detail || t('admin:blueprint.quickEdit.toast.noFormForBlueprint'));
-      } else {
-        toast.error(detail || t('admin:blueprint.quickEdit.toast.customizeFailed'));
-      }
+      navigate(`/admin/session-forms/${sessionFormId}`);
     } finally {
       setCustomizing(false);
     }
   };
 
   // "Assign to candidates" → the Sessions page, pre-loaded with this blueprint's
-  // form (mirrors the blueprint-list Assign action). Only meaningful once the
-  // blueprint is approved/validated (approval auto-builds the assessment form).
+  // form. Available once a SessionForm exists (the backend assign flow only needs
+  // a form, not an approval).
   const handleAssign = async () => {
     if (assigning) return;
     if (!confirmLeave()) return;
+    if (!sessionFormId) {
+      toast.error(t('admin:blueprint.quickEdit.toast.cannotAssign'));
+      return;
+    }
     setAssigning(true);
     try {
-      const res = await api.get(`/blueprints/${blueprintId}/latest-session-form`);
       const params = new URLSearchParams();
-      if (res.data?.session_form_id) params.set('session_form_id', res.data.session_form_id);
-      else if (res.data?.base_form_id) params.set('form_id', res.data.base_form_id);
+      params.set('session_form_id', sessionFormId);
       params.set('blueprint_id', blueprintId);
       navigate(`/admin/sessions?${params.toString()}`);
-    } catch (err) {
-      toast.error(
-        err.response?.data?.detail || t('admin:blueprint.quickEdit.toast.cannotAssign'),
-      );
     } finally {
       setAssigning(false);
     }
@@ -974,26 +988,40 @@ export default function QuickBlueprintEdit() {
                 )}
               </>
             )}
-            {isAssignable ? (
-              <button
-                type="button"
-                className="qbe-btn qbe-btn--block qbe-btn--primary"
-                onClick={handleAssign}
-                disabled={assigning}
-              >
-                {t('admin:blueprint.quickEdit.assignToCandidates')}
-              </button>
+            {sessionFormId ? (
+              <>
+                <button
+                  type="button"
+                  className="qbe-btn qbe-btn--block qbe-btn--primary"
+                  onClick={handleAssign}
+                  disabled={assigning}
+                >
+                  {t('admin:blueprint.quickEdit.assignToCandidates')}
+                </button>
+                <button
+                  type="button"
+                  className="qbe-btn qbe-btn--block"
+                  onClick={handleCustomizeForm}
+                  disabled={customizing}
+                >
+                  {t('admin:blueprint.quickEdit.customizeForm')}
+                </button>
+              </>
             ) : (
-              <p className="qbe-assign-hint">{t('admin:blueprint.quickEdit.assignDraftHint')}</p>
+              <>
+                <button
+                  type="button"
+                  className="qbe-btn qbe-btn--block qbe-btn--primary"
+                  onClick={handleBuildForm}
+                  disabled={building || noActiveDims}
+                >
+                  {building
+                    ? t('admin:blueprint.quickEdit.generatingForm')
+                    : t('admin:blueprint.quickEdit.generateForm')}
+                </button>
+                <p className="qbe-assign-hint">{t('admin:blueprint.quickEdit.generateFormHint')}</p>
+              </>
             )}
-            <button
-              type="button"
-              className="qbe-btn qbe-btn--block"
-              onClick={handleCustomizeForm}
-              disabled={customizing}
-            >
-              {t('admin:blueprint.quickEdit.customizeForm')}
-            </button>
           </div>
         </aside>
       </div>

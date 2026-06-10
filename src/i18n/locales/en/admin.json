@@ -276,6 +276,9 @@
       "previewReport": "Preview report",
       "assignToCandidates": "Assign to candidates →",
       "assignDraftHint": "Approve this blueprint to assign it to candidates.",
+      "generateForm": "Generate assessment form →",
+      "generatingForm": "Generating…",
+      "generateFormHint": "Build the assessment form for this blueprint, then assign it to candidates.",
       "customizeForm": "Customize the form →",
       "readout": {
         "qualityHeading": "blueprint quality",
@@ -318,7 +321,10 @@
         "saveFailedTitle": "Save failed",
         "noFormForBlueprint": "No assessment form is available for this blueprint yet.",
         "customizeFailed": "Could not open the form editor",
-        "cannotAssign": "Couldn't open the assign flow — this blueprint has no assessment form yet."
+        "cannotAssign": "Couldn't open the assign flow — this blueprint has no assessment form yet.",
+        "formBuilt": "Assessment form ready — you can now assign it to candidates.",
+        "buildFormFailed": "Could not build an assessment form for this blueprint.",
+        "buildFormFailedTitle": "Form build failed"
       }
     },
     "editor": {
