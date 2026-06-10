@@ -1580,6 +1580,31 @@
     "errors": {
       "createFailed": "فشل إنشاء التقييم",
       "selectAtLeastOne": "اختر مستخدمًا واحدًا على الأقل أو أدخل بريدًا إلكترونيًا"
+    },
+    "saved": {
+      "loadHeading": "تحميل تقييم محفوظ",
+      "useExact": "استخدام نفس الأسئلة",
+      "loadSettings": "تحميل الإعدادات للتعديل",
+      "delete": "حذف",
+      "deleteConfirm": "إزالة هذا التقييم المحفوظ؟ تبقى النماذج المُسندة بالفعل للمرشحين.",
+      "itemsLabel": "{{count}} عنصرًا",
+      "saveHeading": "حفظ هذا التقييم لإعادة استخدامه؟",
+      "saveNamePlaceholder": "سمِّ هذا التقييم (مثال: تقييم قيادة المبيعات للربع الثاني)",
+      "saveButton": "حفظ لإعادة الاستخدام",
+      "saving": "جارٍ الحفظ…",
+      "savedConfirm": "تم الحفظ باسم \"{{name}}\".",
+      "saveNameRequired": "يرجى إدخال اسم لهذا التقييم.",
+      "savedAt": "حُفظ {{when}}",
+      "groupHeading": "التقييمات المحفوظة — إعادة استخدام الأسئلة"
+    },
+    "draft": {
+      "heading": "المسودات — متابعة التحرير",
+      "resume": "متابعة",
+      "delete": "حذف",
+      "deleteConfirm": "حذف هذه المسودة؟",
+      "saveButton": "حفظ كمسودة",
+      "savedConfirm": "تم حفظ المسودة باسم \"{{name}}\".",
+      "untitled": "مسودة بدون عنوان"
     }
   },
   "domainSixCompute": {

@@ -41,10 +41,24 @@ export default function AssessmentAgent() {
   const [extraEmails, setExtraEmails] = useState('');
   const [assignResults, setAssignResults] = useState([]);
   const [userSearch, setUserSearch] = useState('');
+  const [savedList, setSavedList] = useState([]);
+  const [saveName, setSaveName] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [savedMsg, setSavedMsg] = useState(null);
+  const [draftList, setDraftList] = useState([]);
+  const [draftMsg, setDraftMsg] = useState(null);
+  const [savingDraft, setSavingDraft] = useState(false);
 
   useEffect(() => {
     api.get('/assessment-agent/issue-tags').then(r => setIssueTags(r.data.tags)).catch(() => {});
+    api.get('/assessment-agent/saved').then(r => setSavedList(r.data.saved || [])).catch(() => {});
+    api.get('/assessment-agent/drafts').then(r => setDraftList(r.data.drafts || [])).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (result) { setSaveName(prev => prev || form.assessment_name || ''); setSavedMsg(null); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result]);
 
   const openAssignModal = async () => {
     setAssignModalOpen(true);
@@ -110,6 +124,105 @@ export default function AssessmentAgent() {
     setLoading(false);
   };
 
+  const buildRecipe = () => ({
+    inputs: {
+      role_title: form.role_title, job_level: form.job_level, use_case: form.use_case,
+      issue_tags: form.issue_tags, issue_free_text: form.issue_free_text,
+      force_all_domains: form.force_all_domains,
+    },
+    blueprint_id: result?.blueprint_id || null,
+    agent_context: result?.agent_context || {},
+  });
+
+  const handleSaveForReuse = async () => {
+    if (!result) return;
+    const name = (saveName || form.assessment_name || '').trim();
+    if (!name) { setError(t('assessmentAgent.saved.saveNameRequired')); return; }
+    setSaving(true); setError(null);
+    try {
+      await api.post(`/assessment-agent/save/${result.form_id}`, { name, recipe: buildRecipe() });
+      setSavedMsg(t('assessmentAgent.saved.savedConfirm', { name }));
+      const r = await api.get('/assessment-agent/saved');
+      setSavedList(r.data.saved || []);
+    } catch (err) {
+      setError(err.response?.data?.detail || t('assessmentAgent.errors.createFailed'));
+    }
+    setSaving(false);
+  };
+
+  const loadSettings = (saved) => {
+    const i = saved.recipe?.inputs || {};
+    setForm(prev => ({
+      ...prev,
+      role_title: i.role_title ?? prev.role_title,
+      job_level: i.job_level ?? prev.job_level,
+      use_case: i.use_case ?? prev.use_case,
+      issue_tags: i.issue_tags ?? [],
+      issue_free_text: i.issue_free_text ?? '',
+      force_all_domains: i.force_all_domains ?? false,
+      assessment_name: saved.name,
+    }));
+  };
+
+  const loadExactQuestions = (saved) => {
+    setResult({
+      form_id: saved.form_id,
+      blueprint_id: saved.recipe?.blueprint_id || '',
+      blueprint_auto_generated: false,
+      coverage_report: { total_items: saved.item_count, behavioral_count: 0, cognitive_count: 0, stop_reason: '', dimensions: {} },
+      items_summary: {},
+      agent_context: saved.recipe?.agent_context || {},
+    });
+    setSavedMsg(null);
+    setSaveName(saved.name || '');
+    openAssignModal();
+  };
+
+  const deleteSaved = async (formId) => {
+    if (!window.confirm(t('assessmentAgent.saved.deleteConfirm'))) return;
+    try {
+      await api.delete(`/assessment-agent/saved/${formId}`);
+      setSavedList(prev => prev.filter(s => s.form_id !== formId));
+    } catch (err) {
+      setError(err.response?.data?.detail || t('assessmentAgent.errors.createFailed'));
+    }
+  };
+
+  const fmtDate = (iso) => {
+    if (!iso) return '';
+    try { return new Date(iso).toLocaleString(); } catch { return ''; }
+  };
+
+  const handleSaveDraft = async () => {
+    const name = (form.assessment_name || '').trim() || t('assessmentAgent.draft.untitled');
+    setError(null); setSavingDraft(true);
+    try {
+      await api.post('/assessment-agent/drafts', { name, payload: form });
+      setDraftMsg(t('assessmentAgent.draft.savedConfirm', { name }));
+      const r = await api.get('/assessment-agent/drafts');
+      setDraftList(r.data.drafts || []);
+    } catch (err) {
+      setError(err.response?.data?.detail || t('assessmentAgent.errors.createFailed'));
+    }
+    setSavingDraft(false);
+  };
+
+  const resumeDraft = (draft) => {
+    const p = draft.payload || {};
+    setForm(prev => ({ ...prev, ...p }));
+    setDraftMsg(null);
+  };
+
+  const deleteDraft = async (draftId) => {
+    if (!window.confirm(t('assessmentAgent.draft.deleteConfirm'))) return;
+    try {
+      await api.delete(`/assessment-agent/drafts/${draftId}`);
+      setDraftList(prev => prev.filter(d => d.draft_id !== draftId));
+    } catch (err) {
+      setError(err.response?.data?.detail || t('assessmentAgent.errors.createFailed'));
+    }
+  };
+
   const inp = { width: '100%', padding: '8px 12px', borderRadius: 6, background: 'var(--surface-raised)', border: '1px solid var(--divider-strong)', color: 'var(--text-secondary)', fontSize: 14, outline: 'none' };
   const lbl = { display: 'block', marginBottom: 4, color: 'var(--text-muted)', fontSize: 13, fontWeight: 500 };
 
@@ -126,6 +239,53 @@ export default function AssessmentAgent() {
 
       {!result ? (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, maxWidth: 800 }}>
+          {(draftList.length > 0 || savedList.length > 0) && (
+            <div style={{ gridColumn: 'span 2', padding: 16, borderRadius: 8, background: 'var(--surface-raised)', border: '1px solid var(--divider-strong)', display: 'flex', flexDirection: 'column', gap: 16 }}>
+              {draftList.length > 0 && (
+                <div>
+                  <label style={lbl}>{t('assessmentAgent.draft.heading')}</label>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {draftList.map(d => (
+                      <div key={d.draft_id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ flex: 1, fontSize: 14, color: 'var(--text-secondary)' }}>
+                          {d.name} <span style={{ color: 'var(--text-faint)', fontSize: 12 }}>· {t('assessmentAgent.saved.savedAt', { when: fmtDate(d.created_at) })}</span>
+                        </span>
+                        <button onClick={() => resumeDraft(d)} style={{ padding: '6px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer', background: GOLD, color: '#06302c', border: 'none' }}>
+                          {t('assessmentAgent.draft.resume')}
+                        </button>
+                        <button onClick={() => deleteDraft(d.draft_id)} aria-label={t('assessmentAgent.draft.delete')} style={{ padding: '6px 10px', borderRadius: 6, fontSize: 12, cursor: 'pointer', background: 'transparent', color: 'var(--text-faint)', border: '1px solid var(--divider-strong)' }}>
+                          ✕
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {savedList.length > 0 && (
+                <div>
+                  <label style={lbl}>{t('assessmentAgent.saved.groupHeading')}</label>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {savedList.map(s => (
+                      <div key={s.form_id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ flex: 1, fontSize: 14, color: 'var(--text-secondary)' }}>
+                          {s.name} <span style={{ color: 'var(--text-faint)', fontSize: 12 }}>· {t('assessmentAgent.saved.itemsLabel', { count: s.item_count })} · {t('assessmentAgent.saved.savedAt', { when: fmtDate(s.created_at) })}</span>
+                        </span>
+                        <button onClick={() => loadExactQuestions(s)} style={{ padding: '6px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer', background: GOLD, color: '#06302c', border: 'none' }}>
+                          {t('assessmentAgent.saved.useExact')}
+                        </button>
+                        <button onClick={() => loadSettings(s)} style={{ padding: '6px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer', background: 'var(--surface-base)', color: 'var(--text-secondary)', border: '1px solid var(--divider-strong)' }}>
+                          {t('assessmentAgent.saved.loadSettings')}
+                        </button>
+                        <button onClick={() => deleteSaved(s.form_id)} aria-label={t('assessmentAgent.saved.delete')} style={{ padding: '6px 10px', borderRadius: 6, fontSize: 12, cursor: 'pointer', background: 'transparent', color: 'var(--text-faint)', border: '1px solid var(--divider-strong)' }}>
+                          ✕
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
           <div style={{ gridColumn: 'span 2' }}>
             <label style={lbl}>{t('assessmentAgent.fields.assessmentName')}</label>
             <input style={inp} value={form.assessment_name} onChange={e => handleChange('assessment_name', e.target.value)} placeholder={t('assessmentAgent.fields.assessmentNamePlaceholder')} />
@@ -206,6 +366,10 @@ export default function AssessmentAgent() {
               padding: '10px 28px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer',
               background: GOLD, color: 'var(--surface-base)', border: 'none', opacity: loading || !form.candidate_name || !form.role_title ? 0.5 : 1,
             }}>{loading ? t('assessmentAgent.actions.generating') : t('assessmentAgent.actions.generate')}</button>
+            <button onClick={handleSaveDraft} disabled={savingDraft} style={{ padding: '10px 28px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer', background: 'var(--surface-raised)', color: 'var(--text-secondary)', border: '1px solid var(--divider-strong)', marginInlineStart: 12, opacity: savingDraft ? 0.6 : 1 }}>
+              {t('assessmentAgent.draft.saveButton')}
+            </button>
+            {draftMsg && <div style={{ color: GOLD, fontSize: 13, marginTop: 8, gridColumn: 'span 2' }}>{draftMsg}</div>}
           </div>
           {error && <div style={{ gridColumn: 'span 2', color: '#ef4444', fontSize: 13, padding: 12, background: 'rgba(239,68,68,0.1)', borderRadius: 8 }}>{error}</div>}
         </div>
@@ -260,7 +424,23 @@ export default function AssessmentAgent() {
               </div>
             ))}
           </div>
-          <div style={{ display: 'flex', gap: 12 }}>
+            <div style={{ marginTop: 24, padding: 16, borderRadius: 8, background: 'var(--surface-raised)', border: '1px solid var(--divider-strong)' }}>
+              <div style={{ ...lbl, marginBottom: 8 }}>{t('assessmentAgent.saved.saveHeading')}</div>
+              {savedMsg ? (
+                <div style={{ color: GOLD, fontSize: 13 }}>{savedMsg}</div>
+              ) : (
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <input style={{ ...inp, flex: 1 }} value={saveName}
+                    onChange={e => setSaveName(e.target.value)}
+                    placeholder={t('assessmentAgent.saved.saveNamePlaceholder')} />
+                  <button onClick={handleSaveForReuse} disabled={saving}
+                    style={{ padding: '8px 20px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer', background: GOLD, color: '#06302c', border: 'none', opacity: saving ? 0.6 : 1 }}>
+                    {saving ? t('assessmentAgent.saved.saving') : t('assessmentAgent.saved.saveButton')}
+                  </button>
+                </div>
+              )}
+            </div>
+          <div style={{ display: 'flex', gap: 12, marginTop: 16 }}>
             <button onClick={openAssignModal} disabled={assigning} style={{
               padding: '10px 28px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer',
               background: GOLD, color: 'var(--surface-base)', border: 'none', opacity: assigning ? 0.5 : 1,

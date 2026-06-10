@@ -1560,6 +1560,31 @@
     "errors": {
       "createFailed": "Failed to create assessment",
       "selectAtLeastOne": "Select at least one user or enter an email"
+    },
+    "saved": {
+      "loadHeading": "Load a saved assessment",
+      "useExact": "Use exact questions",
+      "loadSettings": "Load settings to edit",
+      "delete": "Delete",
+      "deleteConfirm": "Remove this saved assessment? Forms already assigned to candidates are kept.",
+      "itemsLabel": "{{count}} items",
+      "saveHeading": "Save this assessment for reuse?",
+      "saveNamePlaceholder": "Name this assessment (e.g., Q2 Sales Leadership)",
+      "saveButton": "Save for reuse",
+      "saving": "Saving…",
+      "savedConfirm": "Saved as \"{{name}}\".",
+      "saveNameRequired": "Please enter a name for this assessment.",
+      "savedAt": "saved {{when}}",
+      "groupHeading": "Saved assessments — reuse questions"
+    },
+    "draft": {
+      "heading": "Drafts — resume editing",
+      "resume": "Resume",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this draft?",
+      "saveButton": "Save as draft",
+      "savedConfirm": "Draft saved as \"{{name}}\".",
+      "untitled": "Untitled draft"
     }
   },
   "domainSixCompute": {
