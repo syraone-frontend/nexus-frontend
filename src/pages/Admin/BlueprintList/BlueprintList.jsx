@@ -176,6 +176,20 @@ export default function BlueprintList() {
     }
   };
 
+  const handleDelete = async (id, roleTitle) => {
+    if (!window.confirm(t('blueprintList.confirm.delete', { title: roleTitle }))) return;
+    try {
+      await api.delete(`/blueprints/${id}`);
+      toast.success(t('blueprintList.toast.deleted'));
+      fetchBlueprints();
+    } catch (err) {
+      // 409 ("in use by N session(s)") and other failures surface the backend detail.
+      toast.error(err.response?.data?.detail || translateError(err) || t('blueprintList.toast.deleteFailed'), {
+        title: t('blueprintList.toast.deleteFailedTitle'),
+      });
+    }
+  };
+
   const visibleRows = useMemo(() => filterBlueprintsClient(blueprints, filters.values), [blueprints, filters.values]);
 
   return (
@@ -313,6 +327,14 @@ export default function BlueprintList() {
                         >
                           {t('blueprintList.actions.history')}
                         </Link>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="text-rose-400 border-rose-400/30 hover:bg-rose-400/10"
+                          onClick={(e) => { e.stopPropagation(); handleDelete(bp.id, bp.role_title); }}
+                        >
+                          {t('blueprintList.actions.delete')}
+                        </Button>
                       </div>
                     </TableCell>
                   </TableRow>

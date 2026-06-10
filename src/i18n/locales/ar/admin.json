@@ -882,7 +882,11 @@
       "validate": "تحقق",
       "deprecate": "إلغاء الصلاحية",
       "assign": "تعيين",
-      "history": "السجل"
+      "history": "السجل",
+      "delete": "حذف"
+    },
+    "confirm": {
+      "delete": "حذف \"{{title}}\" نهائيًا؟ لا يمكن التراجع عن هذا الإجراء."
     },
     "errors": {
       "loadFailed": "فشل تحميل التقييمات"
@@ -892,7 +896,10 @@
       "cannotAssignTitle": "تعذر التعيين",
       "actionSucceeded": "نجح إجراء {{action}} على المخطط",
       "actionFailed": "فشل تنفيذ الإجراء {{action}}",
-      "actionFailedTitle": "فشل الإجراء"
+      "actionFailedTitle": "فشل الإجراء",
+      "deleted": "تم حذف المخطط",
+      "deleteFailed": "فشل حذف المخطط",
+      "deleteFailedTitle": "فشل الحذف"
     }
   },
   "blueprintHistory": {

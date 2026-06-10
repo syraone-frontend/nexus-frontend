@@ -874,7 +874,11 @@
       "validate": "Validate",
       "deprecate": "Deprecate",
       "assign": "Assign",
-      "history": "History"
+      "history": "History",
+      "delete": "Delete"
+    },
+    "confirm": {
+      "delete": "Permanently delete \"{{title}}\"? This cannot be undone."
     },
     "errors": {
       "loadFailed": "Failed to load assessments"
@@ -884,7 +888,10 @@
       "cannotAssignTitle": "Cannot assign",
       "actionSucceeded": "Blueprint {{action}} succeeded",
       "actionFailed": "Failed to {{action}}",
-      "actionFailedTitle": "Action failed"
+      "actionFailedTitle": "Action failed",
+      "deleted": "Blueprint deleted",
+      "deleteFailed": "Failed to delete blueprint",
+      "deleteFailedTitle": "Delete failed"
     }
   },
   "blueprintHistory": {
