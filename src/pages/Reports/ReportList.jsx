@@ -225,9 +225,17 @@ function AdminReports() {
     setGenerating(true); setGenerateError(''); setGenerateSuccess('');
     const audienceParams = [...selectedAudiences].map((a) => `audiences=${a}`).join('&');
     try {
-      await api.post(`/reports/generate/${id}?${audienceParams}`);
-      setGenerateSuccess(t('admin.list.generate.successPrefix', { audiences: [...selectedAudiences].join(', ') }));
-      await loadAll();
+      const res = await api.post(`/reports/generate/${id}?${audienceParams}`);
+      const results = Array.isArray(res.data?.reports) ? res.data.reports : [];
+      const failed = results.filter((r) => r.ok === false);
+      const succeeded = results.filter((r) => r.ok !== false);
+      if (failed.length > 0) {
+        setGenerateError(failed.map((r) => r.detail).filter(Boolean).join(' '));
+      }
+      if (succeeded.length > 0) {
+        setGenerateSuccess(t('admin.list.generate.successPrefix', { audiences: succeeded.map((r) => r.audience).join(', ') }));
+        await loadAll();
+      }
     } catch (err) {
       setGenerateError(err.response?.data?.detail || t('admin.list.generate.errorFallback'));
     } finally {
