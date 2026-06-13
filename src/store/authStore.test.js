@@ -94,4 +94,31 @@ describe('authStore', () => {
     expect(state.token).toBeNull();
     expect(localStorage.getItem('nexus_token')).toBeNull();
   });
+
+  it('login also stores the refresh token', async () => {
+    vi.resetModules();
+    const { default: api } = await import('../lib/http');
+    const { default: useAuthStore } = await import('./authStore.js');
+
+    api.post.mockResolvedValueOnce({ data: { access_token: 'tok-abc', refresh_token: 'ref-xyz' } });
+    api.get.mockResolvedValueOnce({ data: { id: 1, email: 'a@b.c', role: 'admin' } });
+
+    await useAuthStore.getState().login('a@b.c', 'pw');
+
+    expect(localStorage.getItem('nexus_refresh')).toBe('ref-xyz');
+  });
+
+  it('logout revokes the session server-side and clears the refresh token', async () => {
+    vi.resetModules();
+    localStorage.setItem('nexus_token', 'tok');
+    localStorage.setItem('nexus_refresh', 'ref');
+    const { default: api } = await import('../lib/http');
+    const { default: useAuthStore } = await import('./authStore.js');
+
+    useAuthStore.getState().logout();
+
+    expect(api.post).toHaveBeenCalledWith('/auth/logout');
+    expect(localStorage.getItem('nexus_token')).toBeNull();
+    expect(localStorage.getItem('nexus_refresh')).toBeNull();
+  });
 });

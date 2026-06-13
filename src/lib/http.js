@@ -58,14 +58,74 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Response interceptor — redirect to login on 401/403
+// ── Silent refresh ──────────────────────────────────────────────────────────
+// A short-lived access token expires every ~15 min. Rather than bounce the user
+// to /login mid-task, a 401 triggers a one-shot exchange of the refresh token
+// for a new access token, then the original request is retried transparently.
+// Concurrent 401s share a single in-flight refresh (single-flight) so we don't
+// fire N parallel /auth/refresh calls.
+let refreshInFlight = null;
+
+function clearSession() {
+  localStorage.removeItem('nexus_token');
+  localStorage.removeItem('nexus_refresh');
+}
+
+async function performRefresh() {
+  const refreshToken = localStorage.getItem('nexus_refresh');
+  if (!refreshToken) throw new Error('no refresh token');
+  // Bare axios (not `api`) so this call bypasses the interceptors below and
+  // can't recurse on its own 401.
+  const { data } = await axios.post(`${API_BASE_URL}/auth/refresh`, {
+    refresh_token: refreshToken,
+  });
+  if (!data?.access_token) throw new Error('refresh returned no access token');
+  localStorage.setItem('nexus_token', data.access_token);
+  if (data.refresh_token) localStorage.setItem('nexus_refresh', data.refresh_token);
+  return data.access_token;
+}
+
+function refreshAccessToken() {
+  if (!refreshInFlight) {
+    refreshInFlight = performRefresh().finally(() => {
+      refreshInFlight = null;
+    });
+  }
+  return refreshInFlight;
+}
+
+// Response interceptor — silent refresh on 401, else redirect to login.
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    const url = error.config?.url || '';
-    const isAuthEndpoint = url.includes('/auth/login') || url.includes('/auth/register');
-    if (error.response?.status === 401 && !isAuthEndpoint) {
-      localStorage.removeItem('nexus_token');
+  async (error) => {
+    const original = error.config || {};
+    const url = original.url || '';
+    const isAuthEndpoint =
+      url.includes('/auth/login') ||
+      url.includes('/auth/register') ||
+      url.includes('/auth/refresh');
+    const status = error.response?.status;
+
+    if (status === 401 && !isAuthEndpoint && !original._retry) {
+      original._retry = true;
+      if (localStorage.getItem('nexus_refresh')) {
+        try {
+          await refreshAccessToken();
+          // The request interceptor re-reads the (now refreshed) token from
+          // localStorage, so the retry carries the new Authorization header.
+          return api(original);
+        } catch {
+          clearSession();
+          if (window.location.pathname !== '/login') {
+            window.location.href = '/login';
+          }
+          return Promise.reject(error);
+        }
+      }
+    }
+
+    if (status === 401 && !isAuthEndpoint) {
+      clearSession();
       if (window.location.pathname !== '/login') {
         window.location.href = '/login';
       }

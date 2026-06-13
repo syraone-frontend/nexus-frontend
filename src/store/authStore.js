@@ -38,6 +38,9 @@ const useAuthStore = create((set) => ({
         throw new Error(i18n.t('auth:errors.noToken'));
       }
       localStorage.setItem('nexus_token', data.access_token);
+      if (data.refresh_token) {
+        localStorage.setItem('nexus_refresh', data.refresh_token);
+      }
       set({ token: data.access_token });
       try {
         const userResp = await api.get('/auth/me');
@@ -45,6 +48,7 @@ const useAuthStore = create((set) => ({
         hydrateLanguageFromUser(userResp.data);
       } catch (meErr) {
         localStorage.removeItem('nexus_token');
+        localStorage.removeItem('nexus_refresh');
         set({ token: null, user: null, isLoading: false, error: formatAuthError(meErr) });
         throw meErr;
       }
@@ -55,7 +59,11 @@ const useAuthStore = create((set) => ({
   },
 
   logout: () => {
+    // Best-effort server-side revoke (bumps token_version, killing the refresh
+    // token). Fire-and-forget so local cleanup never blocks on the network.
+    Promise.resolve(api.post('/auth/logout')).catch(() => {});
     localStorage.removeItem('nexus_token');
+    localStorage.removeItem('nexus_refresh');
     set({ user: null, token: null });
     window.location.href = '/login';
   },
@@ -68,6 +76,7 @@ const useAuthStore = create((set) => ({
     } catch {
       set({ user: null, token: null });
       localStorage.removeItem('nexus_token');
+      localStorage.removeItem('nexus_refresh');
     }
   },
 }));
