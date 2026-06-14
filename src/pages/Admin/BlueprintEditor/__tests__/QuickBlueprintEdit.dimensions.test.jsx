@@ -87,18 +87,20 @@ describe('QuickBlueprintEdit add-dimension control', () => {
     // Wait for the component to load and render the add-dimension select
     await waitFor(() => expect(screen.getByTestId('qbe-add-dimension')).toBeInTheDocument());
 
-    const select = screen.getByTestId('qbe-add-dimension');
+    const trigger = screen.getByTestId('qbe-add-dimension');
 
-    // A present dim (D1-CE) is NOT an option in the add control
-    expect(within(select).queryByRole('option', { name: /D1-CE/ })).toBeNull();
+    // Open the custom dark-glass dropdown.
+    fireEvent.click(trigger);
+    const listbox = await screen.findByRole('listbox');
 
-    // An absent dim (D3-PU) IS an option
-    expect(within(select).getByRole('option', { name: /D3-PU/ })).toBeInTheDocument();
+    // A present dim (D1-CE) is NOT offered; an absent dim (D3-PU) IS.
+    expect(within(listbox).queryByRole('option', { name: /D1-CE/ })).toBeNull();
+    const opt = within(listbox).getByRole('option', { name: /D3-PU/ });
+    expect(opt).toBeInTheDocument();
 
-    // Selecting D3-PU adds it
-    fireEvent.change(select, { target: { value: 'D3-PU' } });
-
-    // The added dim renders in its domain group (its id label appears)
+    // Choosing it adds the dimension and closes the dropdown.
+    fireEvent.click(opt);
+    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
     await waitFor(() => expect(screen.getByText('D3-PU')).toBeInTheDocument());
   });
 });

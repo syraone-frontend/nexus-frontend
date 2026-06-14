@@ -10,6 +10,7 @@ import {
   buildPayload,
   CONTEXT_FLAG_KEYS,
 } from './blueprintForm';
+import AddDimensionSelect from './AddDimensionSelect';
 import { DIMENSIONS } from './dimensions';
 import './QuickBlueprintEdit.css';
 
@@ -913,26 +914,12 @@ export default function QuickBlueprintEdit() {
             ))}
             {addableGroups.length > 0 && (
               <div className="qbe-add-dimension-row">
-                <select
-                  data-testid="qbe-add-dimension"
-                  className="qbe-inp"
-                  value=""
-                  aria-label={t('admin:blueprint.quickEdit.addDimension.aria', { defaultValue: 'Add a dimension' })}
-                  onChange={(e) => { addDimension(e.target.value); e.target.value = ''; }}
-                >
-                  <option value="">
-                    {t('admin:blueprint.quickEdit.addDimension.placeholder', { defaultValue: '+ Add a dimension…' })}
-                  </option>
-                  {addableGroups.map((g) => (
-                    <optgroup key={g.domain} label={g.domain}>
-                      {g.dims.map((dim) => (
-                        <option key={dim.id} value={dim.id}>
-                          {(DIM_DISPLAY[dim.id]?.name || dim.id)} ({dim.id})
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
+                <AddDimensionSelect
+                  groups={addableGroups}
+                  onAdd={addDimension}
+                  placeholder={t('admin:blueprint.quickEdit.addDimension.placeholder', { defaultValue: '+ Add a dimension…' })}
+                  ariaLabel={t('admin:blueprint.quickEdit.addDimension.aria', { defaultValue: 'Add a dimension' })}
+                />
               </div>
             )}
             {totalDims > 0 && (

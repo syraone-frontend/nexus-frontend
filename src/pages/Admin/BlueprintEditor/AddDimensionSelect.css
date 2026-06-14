@@ -1,0 +1,124 @@
+/* Add-dimension dropdown — matches the Blueprint editor's deep-glass /
+   Scientific-Instrument surface (binds to the same --nr-* / --qbe-* tokens
+   as QuickBlueprintEdit.css; teal = --nr-primary, mono = JetBrains Mono). */
+
+.adim {
+  position: relative;
+  width: 100%;
+}
+
+/* Trigger — styled like .qbe-inp (deep-glass field), but interactive. */
+.adim__trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--qbe-field-bg);
+  border: 1px solid var(--qbe-line);
+  border-radius: 9px;
+  padding: 9px 12px;
+  color: var(--nr-fg-muted, var(--nr-fg));
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+}
+.adim__trigger:hover {
+  border-color: var(--qbe-line2);
+  color: var(--nr-fg);
+}
+.adim__trigger[aria-expanded='true'] {
+  border-color: var(--nr-primary);
+}
+.adim__plus {
+  color: var(--nr-primary);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1;
+}
+.adim__label {
+  flex: 1;
+  text-align: left;
+}
+.adim__chev {
+  color: var(--nr-fg-faint);
+  font-size: 11px;
+  transition: transform 0.2s ease, color 0.18s ease;
+}
+.adim__trigger[aria-expanded='true'] .adim__chev {
+  transform: rotate(180deg);
+  color: var(--nr-primary);
+}
+
+/* Popover listbox — translucent dark glass over the Starfield. */
+.adim__pop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 40;
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 6px;
+  background: color-mix(in srgb, var(--nr-bg, #0a0a12) 90%, transparent);
+  border: 1px solid var(--qbe-line2, var(--qbe-line));
+  border-radius: 12px;
+  box-shadow: 0 20px 56px -14px rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  animation: adim-pop-in 0.14s ease;
+}
+@keyframes adim-pop-in {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.adim__group + .adim__group {
+  margin-top: 4px;
+  border-top: 1px solid var(--qbe-line);
+  padding-top: 4px;
+}
+.adim__grouphdr {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--nr-fg-faint);
+  padding: 8px 10px 5px;
+}
+
+.adim__opt {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.adim__opt.is-active,
+.adim__opt:hover {
+  background: color-mix(in srgb, var(--nr-primary) 14%, transparent);
+}
+.adim__optname {
+  font-size: 13px;
+  color: var(--nr-fg);
+  min-width: 0;
+}
+.adim__opt.is-active .adim__optname {
+  color: var(--nr-primary);
+}
+.adim__optcode {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  color: var(--nr-fg-faint);
+  white-space: nowrap;
+}
+
+.adim__pop::-webkit-scrollbar { width: 8px; }
+.adim__pop::-webkit-scrollbar-track { background: transparent; }
+.adim__pop::-webkit-scrollbar-thumb {
+  background: var(--qbe-line2);
+  border-radius: 8px;
+}
