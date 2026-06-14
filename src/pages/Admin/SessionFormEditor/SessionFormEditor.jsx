@@ -16,6 +16,9 @@ import DomainConfigCard from './DomainConfigCard';
 import './SessionFormEditor.css';
 
 const MODULES = ['D1', 'D2', 'D3', 'D4', 'D5'];
+// Mirrors backend MIN_SESSION_ITEMS: a session can't be scored/completed below
+// this many questions, so the editor surfaces progress toward it.
+const SCORING_FLOOR = 75;
 
 function StatusBadge({ status }) {
   const { t } = useTranslation('admin');
@@ -210,6 +213,15 @@ export default function SessionFormEditor() {
             </span>
             <span aria-hidden="true">·</span>
             <span>{t('sessionFormEditor.itemsCount', { count: totalCount })}</span>
+            <span aria-hidden="true">·</span>
+            <span
+              data-testid="sfe-scoring-floor"
+              style={{ color: totalCount >= SCORING_FLOOR ? 'var(--emerald-400, #34d399)' : 'var(--amber-400, #fbbf24)' }}
+            >
+              {totalCount >= SCORING_FLOOR
+                ? t('sessionFormEditor.floorMet', { min: SCORING_FLOOR, defaultValue: `meets the ${SCORING_FLOOR}-question scoring minimum` })
+                : t('sessionFormEditor.floorLow', { need: SCORING_FLOOR - totalCount, min: SCORING_FLOOR, defaultValue: `${SCORING_FLOOR - totalCount} more needed to reach the ${SCORING_FLOOR}-question scoring minimum` })}
+            </span>
             <span aria-hidden="true">·</span>
             <StatusBadge status={bundle.status} />
           </div>
