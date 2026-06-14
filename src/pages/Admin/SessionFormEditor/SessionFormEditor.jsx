@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '@/hooks/useAuth';
 import {
   getSessionForm,
   addBankItem,
@@ -16,9 +17,6 @@ import DomainConfigCard from './DomainConfigCard';
 import './SessionFormEditor.css';
 
 const MODULES = ['D1', 'D2', 'D3', 'D4', 'D5'];
-// Mirrors backend MIN_SESSION_ITEMS: a session can't be scored/completed below
-// this many questions, so the editor surfaces progress toward it.
-const SCORING_FLOOR = 75;
 
 function StatusBadge({ status }) {
   const { t } = useTranslation('admin');
@@ -34,6 +32,8 @@ export default function SessionFormEditor() {
   const { t } = useTranslation('admin');
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const canEditItems = user?.role !== 'assessor';
 
   const [bundle, setBundle] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -214,15 +214,6 @@ export default function SessionFormEditor() {
             <span aria-hidden="true">·</span>
             <span>{t('sessionFormEditor.itemsCount', { count: totalCount })}</span>
             <span aria-hidden="true">·</span>
-            <span
-              data-testid="sfe-scoring-floor"
-              style={{ color: totalCount >= SCORING_FLOOR ? 'var(--emerald-400, #34d399)' : 'var(--amber-400, #fbbf24)' }}
-            >
-              {totalCount >= SCORING_FLOOR
-                ? t('sessionFormEditor.floorMet', { min: SCORING_FLOOR, defaultValue: `meets the ${SCORING_FLOOR}-question scoring minimum` })
-                : t('sessionFormEditor.floorLow', { need: SCORING_FLOOR - totalCount, min: SCORING_FLOOR, defaultValue: `${SCORING_FLOOR - totalCount} more needed to reach the ${SCORING_FLOOR}-question scoring minimum` })}
-            </span>
-            <span aria-hidden="true">·</span>
             <StatusBadge status={bundle.status} />
           </div>
         </div>
@@ -337,24 +328,32 @@ export default function SessionFormEditor() {
               <p className="sfe-empty-desc">
                 {t('sessionFormEditor.expandedEmpty.description')}
               </p>
-              <div className="sfe-empty-actions">
-                <button
-                  type="button"
-                  className="sfe-btn sfe-btn--primary"
-                  disabled={isLocked}
-                  onClick={() => setShowBank(true)}
-                >
-                  {t('sessionFormEditor.actions.addFromBank')}
-                </button>
-                <button
-                  type="button"
-                  className="sfe-btn"
-                  disabled={isLocked}
-                  onClick={() => setShowCustom(true)}
-                >
-                  {t('sessionFormEditor.actions.writeCustom')}
-                </button>
-              </div>
+              {canEditItems ? (
+                <div className="sfe-empty-actions">
+                  <button
+                    type="button"
+                    className="sfe-btn sfe-btn--primary"
+                    disabled={isLocked}
+                    onClick={() => setShowBank(true)}
+                  >
+                    {t('sessionFormEditor.actions.addFromBank')}
+                  </button>
+                  <button
+                    type="button"
+                    className="sfe-btn"
+                    disabled={isLocked}
+                    onClick={() => setShowCustom(true)}
+                  >
+                    {t('sessionFormEditor.actions.writeCustom')}
+                  </button>
+                </div>
+              ) : (
+                <p className="sfe-empty-desc">
+                  {t('sessionFormEditor.assessorAutoNote', {
+                    defaultValue: 'Items are generated automatically from the role blueprint.',
+                  })}
+                </p>
+              )}
             </div>
           ) : (
             <ItemList
@@ -375,12 +374,47 @@ export default function SessionFormEditor() {
           <p className="sfe-empty-desc">
             {t('sessionFormEditor.empty.description')}
           </p>
-          <div className="sfe-empty-actions">
+          {canEditItems ? (
+            <div className="sfe-empty-actions">
+              <button
+                type="button"
+                className="sfe-btn sfe-btn--primary"
+                disabled={isLocked}
+                onClick={() => setShowBank(true)}
+              >
+                {t('sessionFormEditor.actions.addFromBank')}
+              </button>
+              <button
+                type="button"
+                className="sfe-btn"
+                disabled={isLocked}
+                onClick={() => setShowCustom(true)}
+              >
+                {t('sessionFormEditor.actions.writeCustom')}
+              </button>
+            </div>
+          ) : (
+            <p className="sfe-empty-desc">
+              {t('sessionFormEditor.assessorAutoNote', {
+                defaultValue: 'Items are generated automatically from the role blueprint.',
+              })}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Footer */}
+      <div className="sfe-footer">
+        {canEditItems && (
+          <div className="sfe-footer-actions">
             <button
               type="button"
-              className="sfe-btn sfe-btn--primary"
+              className="sfe-btn"
               disabled={isLocked}
-              onClick={() => setShowBank(true)}
+              onClick={() => {
+                setReplaceTarget(null);
+                setShowBank(true);
+              }}
             >
               {t('sessionFormEditor.actions.addFromBank')}
             </button>
@@ -393,32 +427,7 @@ export default function SessionFormEditor() {
               {t('sessionFormEditor.actions.writeCustom')}
             </button>
           </div>
-        </div>
-      )}
-
-      {/* Footer */}
-      <div className="sfe-footer">
-        <div className="sfe-footer-actions">
-          <button
-            type="button"
-            className="sfe-btn"
-            disabled={isLocked}
-            onClick={() => {
-              setReplaceTarget(null);
-              setShowBank(true);
-            }}
-          >
-            {t('sessionFormEditor.actions.addFromBank')}
-          </button>
-          <button
-            type="button"
-            className="sfe-btn"
-            disabled={isLocked}
-            onClick={() => setShowCustom(true)}
-          >
-            {t('sessionFormEditor.actions.writeCustom')}
-          </button>
-        </div>
+        )}
         <button
           type="button"
           className="sfe-btn sfe-btn--primary"

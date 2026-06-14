@@ -17,6 +17,11 @@ vi.mock('@/api/sessionForms', () => ({
   updateDomainConfig: vi.fn(),
 }));
 
+let mockRole = 'admin';
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({ user: { role: mockRole }, isAuthenticated: true }),
+}));
+
 vi.mock('@/lib/http', () => ({
   default: {
     get: vi.fn().mockResolvedValue({ data: [] }),
@@ -72,6 +77,7 @@ const draftBundle = {
 describe('SessionFormEditor', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockRole = 'admin';
   });
 
   it('calls getSessionForm on mount with the URL :id', async () => {
@@ -188,5 +194,56 @@ describe('SessionFormEditor', () => {
     renderAt();
     await screen.findByText('Q2 Sales Form'); // wait for render
     expect(screen.queryByTestId('sfe-coverage-gap-banner')).toBeNull();
+  });
+
+  it('hides Add-from-bank and Write-custom from assessors', async () => {
+    mockRole = 'assessor';
+    sfApi.getSessionForm.mockResolvedValue(draftBundle);
+    renderAt();
+    await screen.findByText('Q2 Sales Form');
+    expect(screen.queryByText(i18n.t('sessionFormEditor.actions.addFromBank', { ns: 'admin' }))).toBeNull();
+    expect(screen.queryByText(i18n.t('sessionFormEditor.actions.writeCustom', { ns: 'admin' }))).toBeNull();
+  });
+
+  it('assessor sees assessorAutoNote and no add-buttons in expanded empty-state', async () => {
+    mockRole = 'assessor';
+    // Empty items but a D2 target so only the D2 card renders (not all five).
+    sfApi.getSessionForm.mockResolvedValue({
+      ...draftBundle,
+      items: [],
+      target_counts: { D2: 2 },
+      domain_timers: { D2: 600 },
+    });
+    renderAt();
+
+    // Wait for the card to appear, then expand it.
+    const d2Card = await screen.findByTestId('dcc-D2');
+    const toggleBtn = d2Card.querySelector('button.dcc-head');
+    fireEvent.click(toggleBtn);
+
+    // The expanded empty-state should show the assessor note.
+    await waitFor(() =>
+      expect(
+        screen.getByText(i18n.t('admin:sessionFormEditor.assessorAutoNote'))
+      ).toBeInTheDocument()
+    );
+
+    // Add-from-bank and Write-custom must not be present.
+    expect(
+      screen.queryByText(i18n.t('admin:sessionFormEditor.actions.addFromBank'))
+    ).toBeNull();
+    expect(
+      screen.queryByText(i18n.t('admin:sessionFormEditor.actions.writeCustom'))
+    ).toBeNull();
+  });
+
+  it('shows Add-from-bank and Write-custom for admins', async () => {
+    mockRole = 'admin';
+    sfApi.getSessionForm.mockResolvedValue(draftBundle);
+    renderAt();
+    await screen.findByText('Q2 Sales Form');
+    expect(
+      screen.getAllByText(i18n.t('sessionFormEditor.actions.addFromBank', { ns: 'admin' })).length
+    ).toBeGreaterThan(0);
   });
 });

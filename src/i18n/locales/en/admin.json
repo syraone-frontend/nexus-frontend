@@ -1034,6 +1034,7 @@
       "title": "No items yet",
       "description": "Start by adding items from the bank or write a custom question."
     },
+    "assessorAutoNote": "Items are generated automatically from the role blueprint.",
     "actions": {
       "addFromBank": "Add from bank",
       "writeCustom": "Write custom question",
