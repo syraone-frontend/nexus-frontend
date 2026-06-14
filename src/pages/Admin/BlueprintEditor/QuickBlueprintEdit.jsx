@@ -10,6 +10,7 @@ import {
   buildPayload,
   CONTEXT_FLAG_KEYS,
 } from './blueprintForm';
+import { DIMENSIONS } from './dimensions';
 import './QuickBlueprintEdit.css';
 
 const ROLE_LEVELS = ['IC', 'Professional', 'Manager', 'Senior Manager', 'Director', 'Executive'];
@@ -303,6 +304,22 @@ export default function QuickBlueprintEdit() {
     scheduleEstimate(next);
   }, [scheduleEstimate]);
 
+  const addDimension = useCallback((dimensionId) => {
+    if (!dimensionId) return;
+    setForm((p) =>
+      p.dimensions.some((d) => d.dimension_id === dimensionId)
+        ? p
+        : {
+            ...p,
+            dimensions: [
+              ...p.dimensions,
+              { dimension_id: dimensionId, weight: 1, target_level: 75,
+                required: false, excluded: false, addressed_demands: [], rationale: '' },
+            ],
+          },
+    );
+  }, []);
+
   // ── Derived readouts (REAL values) ──────────────────────────
   const dimensions = form.dimensions;
   const totalDims = dimensions.length;
@@ -328,6 +345,18 @@ export default function QuickBlueprintEdit() {
         weighted: dims.filter((d) => !d.excluded && Number(d.weight) > 0).length,
         excluded: dims.filter((d) => d.excluded).length,
       }));
+  }, [dimensions]);
+
+  // Absent dims (not yet in form.dimensions) grouped by domain — drives the add control.
+  const addableGroups = useMemo(() => {
+    const present = new Set(dimensions.map((d) => d.dimension_id));
+    const byDomain = new Map();
+    for (const dim of DIMENSIONS) {
+      if (present.has(dim.id)) continue;
+      if (!byDomain.has(dim.domain)) byDomain.set(dim.domain, []);
+      byDomain.get(dim.domain).push(dim);
+    }
+    return Array.from(byDomain.entries()).map(([domain, dims]) => ({ domain, dims }));
   }, [dimensions]);
 
   const bq = meta?.blueprint_quality_score;
@@ -882,6 +911,30 @@ export default function QuickBlueprintEdit() {
                 })}
               </div>
             ))}
+            {addableGroups.length > 0 && (
+              <div className="qbe-add-dimension-row">
+                <select
+                  data-testid="qbe-add-dimension"
+                  className="qbe-inp"
+                  value=""
+                  aria-label={t('admin:blueprint.quickEdit.addDimension.aria', { defaultValue: 'Add a dimension' })}
+                  onChange={(e) => { addDimension(e.target.value); e.target.value = ''; }}
+                >
+                  <option value="">
+                    {t('admin:blueprint.quickEdit.addDimension.placeholder', { defaultValue: '+ Add a dimension…' })}
+                  </option>
+                  {addableGroups.map((g) => (
+                    <optgroup key={g.domain} label={g.domain}>
+                      {g.dims.map((dim) => (
+                        <option key={dim.id} value={dim.id}>
+                          {(DIM_DISPLAY[dim.id]?.name || dim.id)} ({dim.id})
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </div>
+            )}
             {totalDims > 0 && (
               <p className="qbe-legend">{t('admin:blueprint.quickEdit.dimensions.legend')}</p>
             )}

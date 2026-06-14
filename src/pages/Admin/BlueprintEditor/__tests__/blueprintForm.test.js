@@ -162,6 +162,7 @@ describe('parseBlueprint', () => {
       excluded: false,
       target_level: 78,
       rationale: 'Complex platform decisions demand integrative reasoning.',
+      addressed_demands: [],
     });
     expect(form.dimensions[1].excluded).toBe(true);
     expect(form.dimensions[1].weight).toBe(0.14);
@@ -248,6 +249,7 @@ describe('buildPayload', () => {
         excluded: false,
         target_level: 78,
         rationale: 'Complex platform decisions demand integrative reasoning.',
+        addressed_demands: [],
       },
       {
         dimension_id: 'D2-AR',
@@ -256,6 +258,7 @@ describe('buildPayload', () => {
         excluded: true,
         target_level: null,
         rationale: '',
+        addressed_demands: [],
       },
     ]);
   });
@@ -355,6 +358,25 @@ describe('round-trip preserves data the editor does not render (data-loss regres
     // the 4 editor booleans are still present + normalized
     expect(payload.context_flags.regulated).toBe(false);
     expect(payload.context_flags.customer_facing).toBe(false);
+  });
+});
+
+describe('addressed_demands round-trip', () => {
+  test('addressed_demands round-trips through parse then build (not wiped on save)', () => {
+    const resp = { role_title: 'R', dimensions: [
+      { dimension_id: 'D1-CE', weight: 1.5, required: true, excluded: false, target_level: 80,
+        rationale: 'r', addressed_demands: [{ source: 'critical_outcomes', index: 0 }] },
+    ]};
+    const form = parseBlueprint(resp);
+    expect(form.dimensions[0].addressed_demands).toEqual([{ source: 'critical_outcomes', index: 0 }]);
+    const payload = buildPayload(form);
+    expect(payload.dimensions[0].addressed_demands).toEqual([{ source: 'critical_outcomes', index: 0 }]);
+  });
+
+  test('missing addressed_demands defaults to [] (added/legacy dims)', () => {
+    const form = parseBlueprint({ dimensions: [{ dimension_id: 'D2-AR', weight: 1 }] });
+    expect(form.dimensions[0].addressed_demands).toEqual([]);
+    expect(buildPayload(form).dimensions[0].addressed_demands).toEqual([]);
   });
 });
 

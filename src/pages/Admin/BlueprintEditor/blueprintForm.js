@@ -343,6 +343,7 @@ function parseDimensions(dimensions) {
       excluded: Boolean(row.excluded),
       target_level: numOrNull(row.target_level),
       rationale: row.rationale == null ? '' : str(row.rationale),
+      addressed_demands: Array.isArray(row.addressed_demands) ? row.addressed_demands : [],
     };
   });
 }
@@ -358,6 +359,7 @@ function buildDimensions(dimensions) {
       excluded: Boolean(row.excluded),
       target_level: numOrNull(row.target_level),
       rationale: row.rationale == null ? '' : str(row.rationale),
+      addressed_demands: Array.isArray(row.addressed_demands) ? row.addressed_demands : [],
     };
   });
 }
