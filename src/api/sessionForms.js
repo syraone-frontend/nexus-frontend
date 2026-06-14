@@ -69,6 +69,16 @@ export async function authorCustomItem(id, payload) {
 }
 
 /**
+ * Auto-replace an item with another from the same dimension (fallback domain).
+ * @param {string} id  session form id
+ * @param {string} sfiId  session form item id
+ */
+export async function replaceItem(id, sfiId) {
+  const res = await api.post(`/session-forms/${id}/items/${sfiId}/replace`);
+  return res.data;
+}
+
+/**
  * Update per-domain count and/or timer on a draft session form.
  * @param {string} id
  * @param {{module: string, target_count?: number, time_seconds?: number}} payload

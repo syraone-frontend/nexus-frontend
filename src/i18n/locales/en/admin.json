@@ -1087,7 +1087,9 @@
       "removeAria": "Remove item",
       "removeTitle": "Remove",
       "replace": "Replace"
-    }
+    },
+    "replaceNoAlternative": "No other question available for this dimension.",
+    "replaceFailed": "Could not replace the question. Please try again."
   },
   "contextForm": {
     "title": "Context Form",

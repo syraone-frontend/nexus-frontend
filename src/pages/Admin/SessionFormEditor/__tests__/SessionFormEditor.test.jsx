@@ -15,6 +15,7 @@ vi.mock('@/api/sessionForms', () => ({
   reorderItem: vi.fn(),
   authorCustomItem: vi.fn(),
   updateDomainConfig: vi.fn(),
+  replaceItem: vi.fn(),
 }));
 
 let mockRole = 'admin';
@@ -245,5 +246,55 @@ describe('SessionFormEditor', () => {
     expect(
       screen.getAllByText(i18n.t('sessionFormEditor.actions.addFromBank', { ns: 'admin' })).length
     ).toBeGreaterThan(0);
+  });
+
+  it('REPLACE auto-replaces via API and refetches, without opening the bank dialog', async () => {
+    mockRole = 'admin';
+    sfApi.getSessionForm.mockResolvedValue(draftBundle);
+    sfApi.replaceItem.mockResolvedValue({});
+    renderAt();
+    await waitFor(() => expect(screen.getByText('Q2 Sales Form')).toBeInTheDocument());
+
+    // Expand the D2 card so the ItemList (and its REPLACE buttons) is visible
+    const d2Card = screen.getByTestId('dcc-D2');
+    const toggleBtn = d2Card.querySelector('button.dcc-head');
+    fireEvent.click(toggleBtn);
+
+    const replaceBtn = await screen.findAllByText(
+      i18n.t('admin:sessionFormEditor.itemList.replace')
+    );
+    fireEvent.click(replaceBtn[0]);
+
+    await waitFor(() => expect(sfApi.replaceItem).toHaveBeenCalledTimes(1));
+    // Must pass the session-form id + the SessionFormItem row id (not the bank item_id)
+    expect(sfApi.replaceItem).toHaveBeenCalledWith('sf-1', 'i1');
+    // The bank-picker dialog must not have opened
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('shows a message when no replacement is available (409)', async () => {
+    mockRole = 'admin';
+    sfApi.getSessionForm.mockResolvedValue(draftBundle);
+    sfApi.replaceItem.mockRejectedValue({
+      response: { status: 409, data: { detail: { error: 'no_replacement_available' } } },
+    });
+    renderAt();
+    await waitFor(() => expect(screen.getByText('Q2 Sales Form')).toBeInTheDocument());
+
+    // Expand the D2 card so the ItemList (and its REPLACE buttons) is visible
+    const d2Card = screen.getByTestId('dcc-D2');
+    const toggleBtn = d2Card.querySelector('button.dcc-head');
+    fireEvent.click(toggleBtn);
+
+    const replaceBtn = await screen.findAllByText(
+      i18n.t('admin:sessionFormEditor.itemList.replace')
+    );
+    fireEvent.click(replaceBtn[0]);
+
+    await waitFor(() =>
+      expect(
+        screen.getByText(i18n.t('admin:sessionFormEditor.replaceNoAlternative'))
+      ).toBeInTheDocument()
+    );
   });
 });

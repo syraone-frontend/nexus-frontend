@@ -1107,7 +1107,9 @@
       "removeAria": "إزالة العنصر",
       "removeTitle": "إزالة",
       "replace": "استبدال"
-    }
+    },
+    "replaceNoAlternative": "لا يوجد سؤال آخر متاح لهذا البُعد.",
+    "replaceFailed": "تعذّر استبدال السؤال. حاول مرة أخرى."
   },
   "contextForm": {
     "title": "نموذج السياق",

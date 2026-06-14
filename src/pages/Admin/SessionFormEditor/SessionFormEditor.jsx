@@ -9,6 +9,7 @@ import {
   reorderItem,
   authorCustomItem,
   updateDomainConfig,
+  replaceItem,
 } from '@/api/sessionForms';
 import ItemList from './ItemList';
 import AddFromBankDialog from './AddFromBankDialog';
@@ -41,7 +42,7 @@ export default function SessionFormEditor() {
   const [expandedModule, setExpandedModule] = useState(null);
   const [showBank, setShowBank] = useState(false);
   const [showCustom, setShowCustom] = useState(false);
-  const [replaceTarget, setReplaceTarget] = useState(null);
+  const [replaceMsg, setReplaceMsg] = useState(null);
 
   const refetch = useCallback(async () => {
     if (!id) return;
@@ -140,19 +141,29 @@ export default function SessionFormEditor() {
     await refetch();
   };
 
-  const handleReplace = (item) => {
-    setReplaceTarget(item);
-    setShowBank(true);
+  const handleReplace = async (item) => {
+    setReplaceMsg(null);
+    try {
+      await replaceItem(id, item.id);
+      await refetch();
+    } catch (err) {
+      if (err?.response?.status === 409) {
+        setReplaceMsg(
+          t('sessionFormEditor.replaceNoAlternative', {
+            defaultValue: 'No other question available for this dimension.',
+          })
+        );
+      } else {
+        setReplaceMsg(
+          t('sessionFormEditor.replaceFailed', {
+            defaultValue: 'Could not replace the question. Please try again.',
+          })
+        );
+      }
+    }
   };
 
   const handleAddBankRows = async (rows) => {
-    if (replaceTarget) {
-      try {
-        await removeItem(id, replaceTarget.id);
-      } catch {
-        /* ignore */
-      }
-    }
     for (const row of rows) {
       try {
         await addBankItem(id, row.item_id, row.module);
@@ -160,7 +171,6 @@ export default function SessionFormEditor() {
         /* swallow per-row to allow partial success */
       }
     }
-    setReplaceTarget(null);
     await refetch();
   };
 
@@ -223,6 +233,13 @@ export default function SessionFormEditor() {
       {isLocked && (
         <div className="sfe-locked-banner" role="status">
           {t('sessionFormEditor.lockedBanner')}
+        </div>
+      )}
+
+      {/* Replace result message */}
+      {replaceMsg && (
+        <div className="sfe-locked-banner" role="status">
+          {replaceMsg}
         </div>
       )}
 
@@ -411,10 +428,7 @@ export default function SessionFormEditor() {
               type="button"
               className="sfe-btn"
               disabled={isLocked}
-              onClick={() => {
-                setReplaceTarget(null);
-                setShowBank(true);
-              }}
+              onClick={() => setShowBank(true)}
             >
               {t('sessionFormEditor.actions.addFromBank')}
             </button>
@@ -443,10 +457,7 @@ export default function SessionFormEditor() {
       <AddFromBankDialog
         open={showBank}
         defaultModule={expandedModule || cardModules[0] || 'D1'}
-        onClose={() => {
-          setShowBank(false);
-          setReplaceTarget(null);
-        }}
+        onClose={() => setShowBank(false)}
         onAdd={handleAddBankRows}
       />
       <CustomItemAuthor
