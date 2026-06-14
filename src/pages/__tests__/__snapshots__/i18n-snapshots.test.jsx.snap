@@ -2693,7 +2693,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Login renders in Ara
               مشفّر · JWT HS256
             </span>
             <span>
-              صلاحية الجلسة 60 دقيقة
+              جلسة تتجدّد تلقائيًا
             </span>
           </div>
         </div>
