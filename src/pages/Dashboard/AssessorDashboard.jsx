@@ -100,19 +100,10 @@ export default function AssessorDashboard() {
       {/* People */}
       <section className="space-y-4">
         <SectionLabel>{t('assessor.sections.people')}</SectionLabel>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <StatCard
-            label={t('assessor.stats.totalUsers')}
-            value={metrics.totalUsers}
-            sub={t('assessor.stats.totalUsersSub')}
-            color="primary"
-          />
-          <StatCard
-            label={t('assessor.stats.admins')}
-            value={metrics.admins}
-            sub={t('assessor.stats.adminsSub')}
-            color="amber"
-          />
+        {/* Assessor data is candidate-scoped, so platform-wide "Total users" and
+            "Admins" tiles are always 0/duplicative here — show only the
+            assessor's own candidate count. */}
+        <div className="grid grid-cols-1 gap-4">
           <StatCard
             label={t('assessor.stats.candidates')}
             value={metrics.candidates}

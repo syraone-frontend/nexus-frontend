@@ -125,12 +125,12 @@ export default function Profile() {
         </CardHeader>
         <CardContent className="pt-6">
           {pwSuccess && (
-            <div className="rounded-lg border border-emerald-400/20 bg-emerald-400/5 px-4 py-3 mb-5">
+            <div role="status" aria-live="polite" className="rounded-lg border border-emerald-400/20 bg-emerald-400/5 px-4 py-3 mb-5">
               <p className="text-xs text-emerald-400">{pwSuccess}</p>
             </div>
           )}
           {pwError && (
-            <div className="rounded-lg border border-rose-400/20 bg-rose-400/5 px-4 py-3 mb-5">
+            <div role="alert" aria-live="assertive" className="rounded-lg border border-rose-400/20 bg-rose-400/5 px-4 py-3 mb-5">
               <p className="text-xs text-rose-400">{pwError}</p>
             </div>
           )}

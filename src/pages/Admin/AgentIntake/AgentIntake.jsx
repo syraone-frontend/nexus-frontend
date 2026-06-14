@@ -6,6 +6,8 @@ import { EvidencePane } from './EvidencePane';
 import { DimensionPreview } from './DimensionPreview';
 import BlueprintSummary from './BlueprintSummary';
 import { useIntakeCategories } from '@/constants/intakeCategories';
+import { toast } from '@/store/toastStore';
+import { translateError } from '@/lib/http';
 import './AgentIntake.css';
 
 /**
@@ -26,6 +28,15 @@ export default function AgentIntake() {
   const startedRef = useRef(false);
   const [showPreview, setShowPreview] = useState(false);
   const intakeCategories = useIntakeCategories();
+
+  // Surface mid-session failures (turn / finalize / suggestions). The full-page
+  // guard below only covers the initial-load error (error && !session); once a
+  // session exists, errors were silently swallowed, so toast them here.
+  useEffect(() => {
+    if (error && session) {
+      toast.error(translateError(error));
+    }
+  }, [error]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Auto-start on mount — guarded against React 18 StrictMode double-invoke
   useEffect(() => {

@@ -547,14 +547,16 @@ export default function Sessions() {
                           </Button>
                         </>
                       )}
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => triggerScoring(s.id)}
-                        className="text-xs text-amber-400/70 hover:text-amber-300 hover:bg-amber-500/10 h-7 px-2"
-                      >
-                        {t('sessions.actions.score')}
-                      </Button>
+                      {s.status === 'completed' && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => triggerScoring(s.id)}
+                          className="text-xs text-amber-400/70 hover:text-amber-300 hover:bg-amber-500/10 h-7 px-2"
+                        >
+                          {t('sessions.actions.score')}
+                        </Button>
+                      )}
                       {['completed', 'voided', 'expired'].includes(s.status) && (
                         <Button variant="ghost" size="sm"
                           onClick={() => setConfirm({ action: 'reopen', sessionId: s.id })}

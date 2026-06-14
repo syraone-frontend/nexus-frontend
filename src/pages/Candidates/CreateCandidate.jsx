@@ -167,7 +167,7 @@ export default function CreateCandidate() {
       )}
 
       {result?.ok && (
-        <div className="glass-card p-4 border-emerald-400/30">
+        <div role="status" aria-live="polite" className="glass-card p-4 border-emerald-400/30">
           <p className="text-sm text-emerald-300">{t('result.success', { name: result.name })}</p>
           {result.sessionId && (
             <Link to={`/admin/sessions/${result.sessionId}`} className="text-xs text-cyan-400 hover:text-cyan-300">
@@ -177,7 +177,7 @@ export default function CreateCandidate() {
         </div>
       )}
       {result?.partial && (
-        <div className="glass-card p-4 border-amber-400/30">
+        <div role="status" aria-live="polite" className="glass-card p-4 border-amber-400/30">
           <p className="text-sm text-amber-300">{t('result.partial', { reason: result.reason })}</p>
           <button onClick={retryAssign} disabled={submitting} className="text-xs text-cyan-400 hover:text-cyan-300 mt-1">
             {t('result.retry')}
@@ -185,7 +185,7 @@ export default function CreateCandidate() {
         </div>
       )}
       {result?.error && (
-        <div className="glass-card p-4 border-rose-400/30">
+        <div role="alert" aria-live="assertive" className="glass-card p-4 border-rose-400/30">
           <p className="text-sm text-rose-300">{t('result.createFailed', { reason: result.reason })}</p>
         </div>
       )}
