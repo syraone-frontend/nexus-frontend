@@ -268,7 +268,7 @@
         "msg4": "حد التسجيل · 75 استجابة غير مُهملة",
         "msg5": "سينمائي · أداة علمية"
       },
-      "subjectFallback": "الموضوع",
+      "subjectFallback": "المرشح",
       "actions": {
         "allReports": "← جميع التقارير",
         "downloadPdf": "↓ تنزيل PDF",

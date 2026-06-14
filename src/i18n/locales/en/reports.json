@@ -268,7 +268,7 @@
         "msg4": "SCORING FLOOR · 75 NON-OMITTED RESPONSES",
         "msg5": "CINEMATIC · SCIENTIFIC INSTRUMENT"
       },
-      "subjectFallback": "Subject",
+      "subjectFallback": "Candidate",
       "actions": {
         "allReports": "← ALL REPORTS",
         "downloadPdf": "↓ DOWNLOAD PDF",
