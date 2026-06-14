@@ -1,27 +1,30 @@
 import { useState, useRef, useEffect, useCallback, useMemo, useId } from 'react';
+import { createPortal } from 'react-dom';
 import { DIM_DISPLAY } from '@/pages/Reports/admin/util';
 import './AddDimensionSelect.css';
 
 /**
  * Theme-matched, accessible "add a dimension" dropdown.
  *
- * Replaces a native <select> (whose open option list can't be themed) with a
- * dark-glass listbox that matches the Blueprint editor's Scientific-Instrument
- * surface: deep-glass field trigger, teal accent, JetBrains-Mono group headers.
+ * The open menu is rendered in a PORTAL to document.body, fixed-positioned to
+ * the trigger — so it escapes the editor's glass-card overflow clipping (which
+ * otherwise cut the menu off / let the next section cover it). Matches the
+ * Scientific-Instrument surface: deep-glass trigger, opaque menu, teal accent,
+ * JetBrains-Mono group headers.
  *
  * Props:
  *   groups: [{ domain: string, dims: [{ id }] }]  — absent dims grouped by domain
- *   onAdd(dimensionId): void                       — called when an option is chosen
- *   placeholder: string                            — trigger label
+ *   onAdd(dimensionId): void
+ *   placeholder, ariaLabel: string
  */
 export default function AddDimensionSelect({ groups, onAdd, placeholder, ariaLabel }) {
   const [open, setOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(-1);
-  const rootRef = useRef(null);
+  const [pos, setPos] = useState(null);
+  const triggerRef = useRef(null);
   const popRef = useRef(null);
   const listboxId = useId();
 
-  // Flat option list (group order) for keyboard navigation + active tracking.
   const flat = useMemo(
     () => groups.flatMap((g) => g.dims.map((d) => d.id)),
     [groups],
@@ -32,6 +35,19 @@ export default function AddDimensionSelect({ groups, onAdd, placeholder, ariaLab
     setActiveIdx(-1);
   }, []);
 
+  const measure = useCallback(() => {
+    const el = triggerRef.current;
+    if (!el || typeof el.getBoundingClientRect !== 'function') return;
+    const r = el.getBoundingClientRect();
+    setPos({ top: r.bottom + 6, left: r.left, width: r.width });
+  }, []);
+
+  const openMenu = useCallback(() => {
+    measure();
+    setOpen(true);
+    setActiveIdx(0);
+  }, [measure]);
+
   const choose = useCallback(
     (id) => {
       onAdd(id);
@@ -40,11 +56,25 @@ export default function AddDimensionSelect({ groups, onAdd, placeholder, ariaLab
     [onAdd, close],
   );
 
-  // Close on outside click.
+  // Reposition while open (scroll in any ancestor, or resize).
+  useEffect(() => {
+    if (!open) return undefined;
+    const onMove = () => measure();
+    window.addEventListener('resize', onMove);
+    window.addEventListener('scroll', onMove, true);
+    return () => {
+      window.removeEventListener('resize', onMove);
+      window.removeEventListener('scroll', onMove, true);
+    };
+  }, [open, measure]);
+
+  // Close on outside click (the portal menu lives outside the trigger root).
   useEffect(() => {
     if (!open) return undefined;
     const onDoc = (e) => {
-      if (rootRef.current && !rootRef.current.contains(e.target)) close();
+      if (triggerRef.current && triggerRef.current.contains(e.target)) return;
+      if (popRef.current && popRef.current.contains(e.target)) return;
+      close();
     };
     document.addEventListener('mousedown', onDoc);
     return () => document.removeEventListener('mousedown', onDoc);
@@ -56,11 +86,6 @@ export default function AddDimensionSelect({ groups, onAdd, placeholder, ariaLab
     const el = popRef.current.querySelector(`[data-optidx="${activeIdx}"]`);
     if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest' });
   }, [open, activeIdx]);
-
-  const openMenu = () => {
-    setOpen(true);
-    setActiveIdx(0);
-  };
 
   const onTriggerKey = (e) => {
     if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
@@ -87,12 +112,53 @@ export default function AddDimensionSelect({ groups, onAdd, placeholder, ariaLab
 
   if (!groups || groups.length === 0) return null;
 
+  const menu =
+    open && pos
+      ? createPortal(
+          <div
+            className="adim__pop"
+            id={listboxId}
+            role="listbox"
+            aria-label={ariaLabel}
+            ref={popRef}
+            style={{ position: 'fixed', top: pos.top, left: pos.left, width: pos.width }}
+            onKeyDown={onKeyDown}
+          >
+            {groups.map((g) => (
+              <div className="adim__group" key={g.domain}>
+                <div className="adim__grouphdr">{g.domain}</div>
+                {g.dims.map((dim) => {
+                  const idx = flat.indexOf(dim.id);
+                  const name = DIM_DISPLAY[dim.id]?.name || dim.id;
+                  return (
+                    <div
+                      key={dim.id}
+                      role="option"
+                      aria-selected={idx === activeIdx}
+                      data-optidx={idx}
+                      className={`adim__opt${idx === activeIdx ? ' is-active' : ''}`}
+                      onMouseEnter={() => setActiveIdx(idx)}
+                      onClick={() => choose(dim.id)}
+                    >
+                      <span className="adim__optname">{name}</span>
+                      <span className="adim__optcode">{dim.id}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>,
+          document.body,
+        )
+      : null;
+
   return (
-    <div className="adim" ref={rootRef} onKeyDown={open ? onKeyDown : undefined}>
+    <div className="adim">
       <button
         type="button"
         className="adim__trigger"
         data-testid="qbe-add-dimension"
+        ref={triggerRef}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listboxId : undefined}
@@ -104,40 +170,7 @@ export default function AddDimensionSelect({ groups, onAdd, placeholder, ariaLab
         <span className="adim__label">{placeholder}</span>
         <span className="adim__chev" aria-hidden="true">▾</span>
       </button>
-
-      {open && (
-        <div
-          className="adim__pop"
-          id={listboxId}
-          role="listbox"
-          aria-label={ariaLabel}
-          ref={popRef}
-        >
-          {groups.map((g) => (
-            <div className="adim__group" key={g.domain}>
-              <div className="adim__grouphdr" role="presentation">{g.domain}</div>
-              {g.dims.map((dim) => {
-                const idx = flat.indexOf(dim.id);
-                const name = DIM_DISPLAY[dim.id]?.name || dim.id;
-                return (
-                  <div
-                    key={dim.id}
-                    role="option"
-                    aria-selected={idx === activeIdx}
-                    data-optidx={idx}
-                    className={`adim__opt${idx === activeIdx ? ' is-active' : ''}`}
-                    onMouseEnter={() => setActiveIdx(idx)}
-                    onClick={() => choose(dim.id)}
-                  >
-                    <span className="adim__optname">{name}</span>
-                    <span className="adim__optcode">{dim.id}</span>
-                  </div>
-                );
-              })}
-            </div>
-          ))}
-        </div>
-      )}
+      {menu}
     </div>
   );
 }
