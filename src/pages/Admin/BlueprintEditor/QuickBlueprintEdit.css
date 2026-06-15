@@ -191,6 +191,56 @@
   margin-top: 3px;
 }
 
+/* ── Collapsible card header ─────────────────────────────────── */
+/* The whole title block is a button that folds the section. The body is every
+   direct child of the card after the header, so collapsing just hides those. */
+.qbe-card__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: start;
+  color: inherit;
+}
+.qbe-card__head-text { flex: 1; min-width: 0; }
+.qbe-card__head:hover h2 { color: var(--nr-primary); }
+.qbe-card__head:focus-visible {
+  outline: 2px solid var(--nr-primary);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+.qbe-card__chev {
+  flex: none;
+  color: var(--nr-fg-muted);
+  transition: transform 0.22s ease, color 0.18s ease;
+}
+.qbe-card__head:hover .qbe-card__chev { color: var(--nr-primary); }
+/* Collapsed: rotate the chevron and hide every child except the header. */
+.qbe-card.is-collapsed .qbe-card__chev { transform: rotate(-90deg); }
+.qbe-card.is-collapsed > :not(.qbe-card__head) { display: none; }
+
+/* Collapse/expand-all control at the foot of the section rail. */
+.qbe-rail__foldall {
+  margin-top: 8px;
+  padding: 7px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--qbe-line);
+  background: none;
+  color: var(--nr-fg-muted);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+.qbe-rail__foldall:hover { background: rgba(127, 127, 140, 0.1); color: var(--nr-fg); }
+
 /* ── Fields ──────────────────────────────────────────────────── */
 .qbe-row {
   display: grid;

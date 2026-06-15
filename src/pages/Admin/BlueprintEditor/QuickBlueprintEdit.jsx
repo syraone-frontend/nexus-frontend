@@ -141,6 +141,33 @@ function StringListEditor({ label, items, onChange, addLabel, removeLabel, empty
   );
 }
 
+// Clickable card header — toggles the section's collapsed state. The body is
+// hidden purely in CSS (.qbe-card.is-collapsed > :not(.qbe-card__head)), so the
+// section markup stays unchanged; we only swap the old <h2>/<p> pair for this.
+function CardHead({ id, title, subtitle, collapsed, onToggle, headingId }) {
+  const { t } = useTranslation('admin');
+  return (
+    <button
+      type="button"
+      className="qbe-card__head"
+      aria-expanded={!collapsed}
+      aria-controls={id}
+      aria-label={collapsed
+        ? t('blueprint.quickEdit.expandSection', { defaultValue: 'Expand section', section: title })
+        : t('blueprint.quickEdit.collapseSection', { defaultValue: 'Collapse section', section: title })}
+      onClick={() => onToggle(id)}
+    >
+      <span className="qbe-card__head-text">
+        <h2 id={headingId}>{title}</h2>
+        {subtitle && <p className="qbe-card__sub">{subtitle}</p>}
+      </span>
+      <svg className="qbe-card__chev" viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <path d="M4 6l4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  );
+}
+
 export default function QuickBlueprintEdit() {
   const { t } = useTranslation(['admin', 'common']);
   const params = useParams();
@@ -164,6 +191,20 @@ export default function QuickBlueprintEdit() {
   const [estimating, setEstimating] = useState(false);
   const [estimateError, setEstimateError] = useState(false);
   const [activeSection, setActiveSection] = useState(SECTIONS[0].id);
+  // Per-section fold state — a Set of collapsed section ids (all expanded by default).
+  const [collapsed, setCollapsed] = useState(() => new Set());
+  const toggleCollapse = useCallback((id) => {
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+  const allCollapsed = collapsed.size === SECTIONS.length;
+  const toggleAll = useCallback(() => {
+    setCollapsed((prev) => (prev.size === SECTIONS.length ? new Set() : new Set(SECTIONS.map((s) => s.id))));
+  }, []);
 
   const debounceRef = useRef(null);
   const estReqRef = useRef(0);
@@ -508,6 +549,13 @@ export default function QuickBlueprintEdit() {
 
   const scrollTo = (id) => {
     setActiveSection(id);
+    // Expand the target if it was folded, so the nav always reveals the section.
+    setCollapsed((prev) => {
+      if (!prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     document.getElementById(id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   };
@@ -592,14 +640,24 @@ export default function QuickBlueprintEdit() {
               {t(`admin:blueprint.quickEdit.sections.${s.labelKey}`)}
             </button>
           ))}
+          <button type="button" className="qbe-rail__foldall" onClick={toggleAll}>
+            {allCollapsed
+              ? t('admin:blueprint.quickEdit.expandAll', { defaultValue: 'Expand all' })
+              : t('admin:blueprint.quickEdit.collapseAll', { defaultValue: 'Collapse all' })}
+          </button>
         </nav>
 
         {/* ── Main canvas ── */}
         <main className="qbe-main">
           {/* 1. Role identity */}
-          <section id="role-identity" className="glass-card qbe-card">
-            <h2>{t('admin:blueprint.quickEdit.sections.roleIdentity')}</h2>
-            <p className="qbe-card__sub">{t('admin:blueprint.quickEdit.sectionSubs.roleIdentity')}</p>
+          <section id="role-identity" className={`glass-card qbe-card${collapsed.has('role-identity') ? ' is-collapsed' : ''}`}>
+            <CardHead
+              id="role-identity"
+              title={t('admin:blueprint.quickEdit.sections.roleIdentity')}
+              subtitle={t('admin:blueprint.quickEdit.sectionSubs.roleIdentity')}
+              collapsed={collapsed.has('role-identity')}
+              onToggle={toggleCollapse}
+            />
             <div className="qbe-row">
               <div className="qbe-fld">
                 <label htmlFor="qbe-role-title">{t('admin:blueprint.quickEdit.roleTitleLabel')}</label>
@@ -674,9 +732,14 @@ export default function QuickBlueprintEdit() {
           </section>
 
           {/* 2. Purpose & outcomes */}
-          <section id="purpose-outcomes" className="glass-card qbe-card">
-            <h2>{t('admin:blueprint.quickEdit.sections.purposeOutcomes')}</h2>
-            <p className="qbe-card__sub">{t('admin:blueprint.quickEdit.sectionSubs.purposeOutcomes')}</p>
+          <section id="purpose-outcomes" className={`glass-card qbe-card${collapsed.has('purpose-outcomes') ? ' is-collapsed' : ''}`}>
+            <CardHead
+              id="purpose-outcomes"
+              title={t('admin:blueprint.quickEdit.sections.purposeOutcomes')}
+              subtitle={t('admin:blueprint.quickEdit.sectionSubs.purposeOutcomes')}
+              collapsed={collapsed.has('purpose-outcomes')}
+              onToggle={toggleCollapse}
+            />
             <div className="qbe-row">
               <div className="qbe-fld qbe-fld--full">
                 <label htmlFor="qbe-mission">{t('admin:blueprint.quickEdit.missionLabel')}</label>
@@ -704,9 +767,14 @@ export default function QuickBlueprintEdit() {
           </section>
 
           {/* 3. Critical tasks */}
-          <section id="critical-tasks" className="glass-card qbe-card">
-            <h2>{t('admin:blueprint.quickEdit.sections.criticalTasks')}</h2>
-            <p className="qbe-card__sub">{t('admin:blueprint.quickEdit.sectionSubs.criticalTasks')}</p>
+          <section id="critical-tasks" className={`glass-card qbe-card${collapsed.has('critical-tasks') ? ' is-collapsed' : ''}`}>
+            <CardHead
+              id="critical-tasks"
+              title={t('admin:blueprint.quickEdit.sections.criticalTasks')}
+              subtitle={t('admin:blueprint.quickEdit.sectionSubs.criticalTasks')}
+              collapsed={collapsed.has('critical-tasks')}
+              onToggle={toggleCollapse}
+            />
             <div className="qbe-list">
               {tasks.length === 0 && <p className="qbe-list__empty">{t('admin:blueprint.quickEdit.noTasks')}</p>}
               {tasks.map((task, i) => (
@@ -749,9 +817,14 @@ export default function QuickBlueprintEdit() {
           </section>
 
           {/* 4. Decision scope */}
-          <section id="decision-scope" className="glass-card qbe-card">
-            <h2>{t('admin:blueprint.quickEdit.sections.decisionScope')}</h2>
-            <p className="qbe-card__sub">{t('admin:blueprint.quickEdit.sectionSubs.decisionScope')}</p>
+          <section id="decision-scope" className={`glass-card qbe-card${collapsed.has('decision-scope') ? ' is-collapsed' : ''}`}>
+            <CardHead
+              id="decision-scope"
+              title={t('admin:blueprint.quickEdit.sections.decisionScope')}
+              subtitle={t('admin:blueprint.quickEdit.sectionSubs.decisionScope')}
+              collapsed={collapsed.has('decision-scope')}
+              onToggle={toggleCollapse}
+            />
             {DECISION_SLIDERS.map((s) => (
               <Slider
                 key={s.key}
@@ -764,9 +837,14 @@ export default function QuickBlueprintEdit() {
           </section>
 
           {/* 5. Stakeholders */}
-          <section id="stakeholders" className="glass-card qbe-card">
-            <h2>{t('admin:blueprint.quickEdit.sections.stakeholders')}</h2>
-            <p className="qbe-card__sub">{t('admin:blueprint.quickEdit.sectionSubs.stakeholders')}</p>
+          <section id="stakeholders" className={`glass-card qbe-card${collapsed.has('stakeholders') ? ' is-collapsed' : ''}`}>
+            <CardHead
+              id="stakeholders"
+              title={t('admin:blueprint.quickEdit.sections.stakeholders')}
+              subtitle={t('admin:blueprint.quickEdit.sectionSubs.stakeholders')}
+              collapsed={collapsed.has('stakeholders')}
+              onToggle={toggleCollapse}
+            />
             <div className="qbe-row">
               <StringListEditor
                 label={t('admin:blueprint.quickEdit.stakeholderFields.internal')}
@@ -800,9 +878,14 @@ export default function QuickBlueprintEdit() {
           </section>
 
           {/* 6. Success / Risks / Non-negotiables */}
-          <section id="success-risks" className="glass-card qbe-card">
-            <h2>{t('admin:blueprint.quickEdit.sections.successRisks')}</h2>
-            <p className="qbe-card__sub">{t('admin:blueprint.quickEdit.sectionSubs.successRisks')}</p>
+          <section id="success-risks" className={`glass-card qbe-card${collapsed.has('success-risks') ? ' is-collapsed' : ''}`}>
+            <CardHead
+              id="success-risks"
+              title={t('admin:blueprint.quickEdit.sections.successRisks')}
+              subtitle={t('admin:blueprint.quickEdit.sectionSubs.successRisks')}
+              collapsed={collapsed.has('success-risks')}
+              onToggle={toggleCollapse}
+            />
             <div className="qbe-row">
               <StringListEditor
                 label={t('admin:blueprint.quickEdit.successFields.metrics')}
@@ -832,9 +915,14 @@ export default function QuickBlueprintEdit() {
           </section>
 
           {/* 7. Dimension priorities */}
-          <section id="dimension-priorities" className="glass-card qbe-card">
-            <h2>{t('admin:blueprint.quickEdit.sections.dimensionPriorities')}</h2>
-            <p className="qbe-card__sub">{t('admin:blueprint.quickEdit.sectionSubs.dimensionPriorities')}</p>
+          <section id="dimension-priorities" className={`glass-card qbe-card${collapsed.has('dimension-priorities') ? ' is-collapsed' : ''}`}>
+            <CardHead
+              id="dimension-priorities"
+              title={t('admin:blueprint.quickEdit.sections.dimensionPriorities')}
+              subtitle={t('admin:blueprint.quickEdit.sectionSubs.dimensionPriorities')}
+              collapsed={collapsed.has('dimension-priorities')}
+              onToggle={toggleCollapse}
+            />
             {totalDims === 0 && (
               <p className="qbe-empty">{t('admin:blueprint.quickEdit.dimensions.empty')}</p>
             )}
@@ -958,9 +1046,15 @@ export default function QuickBlueprintEdit() {
           </section>
 
           {/* 8. Context flags */}
-          <section id="context-flags" className="glass-card qbe-card">
-            <h2 id="qbe-context-flags-h">{t('admin:blueprint.quickEdit.sections.contextFlags')}</h2>
-            <p className="qbe-card__sub">{t('admin:blueprint.quickEdit.sectionSubs.contextFlags')}</p>
+          <section id="context-flags" className={`glass-card qbe-card${collapsed.has('context-flags') ? ' is-collapsed' : ''}`}>
+            <CardHead
+              id="context-flags"
+              headingId="qbe-context-flags-h"
+              title={t('admin:blueprint.quickEdit.sections.contextFlags')}
+              subtitle={t('admin:blueprint.quickEdit.sectionSubs.contextFlags')}
+              collapsed={collapsed.has('context-flags')}
+              onToggle={toggleCollapse}
+            />
             <div className="qbe-flags" role="group" aria-labelledby="qbe-context-flags-h">
               {CONTEXT_FLAG_KEYS.filter((k) => VALID_FLAG_KEYS.has(k)).map((key) => (
                 <label key={key} className="qbe-flag">
