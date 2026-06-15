@@ -275,23 +275,23 @@ function NavGroup({ item, pathname, openGroups, toggle }) {
           width: '100%',
           display: 'flex',
           alignItems: 'center',
-          gap: 10,
-          padding: '10px 14px',
+          gap: 12,
+          padding: '13px 16px',
           borderRadius: 12,
           background: 'transparent',
           border: 'none',
           cursor: 'pointer',
           textAlign: 'left',
-          color: hasActiveChild ? 'var(--nr-primary-dark)' : isMuted ? 'var(--nr-fg-faint)' : 'var(--nr-fg-muted)',
+          color: hasActiveChild ? 'var(--nr-primary-dark)' : isMuted ? 'var(--nr-fg-muted)' : 'var(--nr-fg)',
           fontFamily: 'var(--font-mono, monospace)',
-          fontSize: isMuted ? 9.5 : 10.5,
-          fontWeight: isMuted ? 500 : 600,
+          fontSize: isMuted ? 11 : 12.5,
+          fontWeight: isMuted ? 600 : 700,
           letterSpacing: '0.12em',
           textTransform: 'uppercase',
           transition: 'all 0.2s',
         }}
-        onMouseEnter={(e) => { if (!hasActiveChild) e.currentTarget.style.color = 'var(--nr-fg-muted)'; }}
-        onMouseLeave={(e) => { if (!hasActiveChild) e.currentTarget.style.color = isMuted ? 'var(--nr-fg-faint)' : 'var(--nr-fg-muted)'; }}
+        onMouseEnter={(e) => { if (!hasActiveChild) e.currentTarget.style.color = 'var(--nr-primary-dark)'; }}
+        onMouseLeave={(e) => { if (!hasActiveChild) e.currentTarget.style.color = isMuted ? 'var(--nr-fg-muted)' : 'var(--nr-fg)'; }}
       >
         <span
           style={{
@@ -317,7 +317,7 @@ function NavGroup({ item, pathname, openGroups, toggle }) {
         style={{
           overflow: 'hidden',
           transition: 'all 0.25s ease-out',
-          maxHeight: isOpen ? `${item.children.length * 40}px` : 0,
+          maxHeight: isOpen ? `${item.children.length * 48}px` : 0,
           opacity: isOpen ? 1 : 0,
         }}
       >
@@ -346,12 +346,12 @@ function NavGroup({ item, pathname, openGroups, toggle }) {
                   display: 'flex',
                   alignItems: 'center',
                   gap: 10,
-                  padding: '8px 12px',
-                  marginTop: 3,
+                  padding: '10px 14px',
+                  marginTop: 4,
                   borderRadius: 999,
-                  fontSize: 12,
-                  fontWeight: isActive ? 600 : 500,
-                  color: isActive ? 'var(--nr-primary-dark)' : 'var(--nr-fg-muted)',
+                  fontSize: 14,
+                  fontWeight: isActive ? 650 : 550,
+                  color: isActive ? 'var(--nr-primary-dark)' : 'var(--nr-fg)',
                   textDecoration: 'none',
                   background: 'var(--nr-bg)',
                   boxShadow: isActive ? 'var(--nr-pressed-sm)' : 'none',
@@ -365,7 +365,7 @@ function NavGroup({ item, pathname, openGroups, toggle }) {
                 }}
                 onMouseLeave={(e) => {
                   if (!isActive) {
-                    e.currentTarget.style.color = 'var(--nr-fg-muted)';
+                    e.currentTarget.style.color = 'var(--nr-fg)';
                     e.currentTarget.style.boxShadow = 'none';
                   }
                 }}
@@ -408,15 +408,15 @@ function NavLink({ item, pathname, showCode = false }) {
       style={{
         display: 'flex',
         alignItems: 'center',
-        gap: 10,
-        padding: '10px 14px',
+        gap: 12,
+        padding: '13px 16px',
         borderRadius: 999,
         textDecoration: 'none',
         background: 'var(--nr-bg)',
         boxShadow: isActive ? 'var(--nr-pressed-sm)' : 'var(--nr-raised-xs)',
-        color: isActive ? 'var(--nr-primary-dark)' : 'var(--nr-fg-muted)',
-        fontSize: 12,
-        fontWeight: showCode ? 600 : 500,
+        color: isActive ? 'var(--nr-primary-dark)' : 'var(--nr-fg)',
+        fontSize: 15,
+        fontWeight: showCode ? 650 : 600,
         letterSpacing: showCode ? '0.08em' : 'normal',
         textTransform: showCode ? 'uppercase' : 'none',
         transition: 'all 0.2s',
@@ -429,7 +429,7 @@ function NavLink({ item, pathname, showCode = false }) {
       }}
       onMouseLeave={(e) => {
         if (!isActive) {
-          e.currentTarget.style.color = 'var(--nr-fg-muted)';
+          e.currentTarget.style.color = 'var(--nr-fg)';
           e.currentTarget.style.boxShadow = 'var(--nr-raised-xs)';
         }
       }}
