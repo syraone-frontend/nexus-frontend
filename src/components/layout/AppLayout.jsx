@@ -635,6 +635,12 @@ export default function AppLayout() {
   const role = user?.role || 'candidate';
   const isAdmin = role === 'admin';
   const isReportRoute = location.pathname.startsWith('/reports/');
+  // The agent-intake screen is an immersive, viewport-locked workspace: it owns
+  // its own internal scroll (chat transcript / rails) and pins a bottom action
+  // bar (Finalise). It must fill exactly the area under the 64px topbar with no
+  // page padding, otherwise its 100%-height shell overflows and the bottom bar
+  // drops below the fold. Treated like the report route's full-bleed handling.
+  const isIntakeRoute = location.pathname === '/admin/agent-intake';
   // The dark-glass / starfield treatment (Zedny base + deep-space palette +
   // larger type) is the global default look. It is driven purely by the theme
   // toggle — every role gets the identical look in dark mode — and never paints
@@ -1246,7 +1252,13 @@ export default function AppLayout() {
             // column wider than the viewport so child overflow-x containers scroll
             // internally instead of the whole page.
             minWidth: 0,
-            padding: isReportRoute ? '32px 32px 0' : 32,
+            // Intake owns the full content area edge-to-edge and never lets the
+            // page scroll — its height:100% shell fills exactly here and pins its
+            // own bottom (Finalise) bar.
+            padding: isIntakeRoute ? 0 : (isReportRoute ? '32px 32px 0' : 32),
+            // Lock vertical (keeps Finalise pinned in view) but keep horizontal
+            // scroll for the shell's 1280px min-width on narrow screens.
+            ...(isIntakeRoute ? { overflowY: 'hidden', overflowX: 'auto', minHeight: 0 } : null),
             position: 'relative',
             zIndex: 1,
           }}

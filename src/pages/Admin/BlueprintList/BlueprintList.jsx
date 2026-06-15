@@ -183,8 +183,26 @@ export default function BlueprintList() {
       toast.success(t('blueprintList.toast.deleted'));
       fetchBlueprints();
     } catch (err) {
-      // 409 ("in use by N session(s)") and other failures surface the backend detail.
-      toast.error(err.response?.data?.detail || translateError(err) || t('blueprintList.toast.deleteFailed'), {
+      const detail = err.response?.data?.detail;
+      // Structured 409 "in use": offer a second confirm to force-delete the
+      // blueprint along with its dependent sessions and reports.
+      if (err.response?.status === 409 && detail?.error === 'blueprint_in_use') {
+        const count = detail.session_count ?? 0;
+        if (!window.confirm(t('blueprintList.confirm.deleteWithSessions', { count }))) return;
+        try {
+          await api.delete(`/blueprints/${id}`, { params: { force: true } });
+          toast.success(t('blueprintList.toast.deleted'));
+          fetchBlueprints();
+        } catch (forceErr) {
+          const fd = forceErr.response?.data?.detail;
+          toast.error(fd?.message || (typeof fd === 'string' ? fd : null) || translateError(forceErr) || t('blueprintList.toast.deleteFailed'), {
+            title: t('blueprintList.toast.deleteFailedTitle'),
+          });
+        }
+        return;
+      }
+      // Other failures surface the backend detail (string) or a generic fallback.
+      toast.error(detail?.message || (typeof detail === 'string' ? detail : null) || translateError(err) || t('blueprintList.toast.deleteFailed'), {
         title: t('blueprintList.toast.deleteFailedTitle'),
       });
     }

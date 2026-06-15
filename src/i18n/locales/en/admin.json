@@ -884,7 +884,8 @@
       "delete": "Delete"
     },
     "confirm": {
-      "delete": "Permanently delete \"{{title}}\"? This cannot be undone."
+      "delete": "Permanently delete \"{{title}}\"? This cannot be undone.",
+      "deleteWithSessions": "This blueprint is used by {{count}} assessment session(s). Deleting it will permanently remove those sessions and their reports. This cannot be undone. Continue?"
     },
     "errors": {
       "loadFailed": "Failed to load assessments"

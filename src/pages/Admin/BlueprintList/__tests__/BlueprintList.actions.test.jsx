@@ -18,11 +18,13 @@ const ROWS = [
   { id: '1', role_title: 'Approved Role', blueprint_code: 'AR-01', role_level: 'Manager', approval_status: 'approved', blueprint_version: 1, dimensions: [] },
 ];
 const getMock = vi.fn(() => Promise.resolve({ data: ROWS }));
+const deleteMock = vi.fn();
 vi.mock('@/lib/http', () => ({
-  default: { get: (...a) => getMock(...a), post: vi.fn(), delete: vi.fn() },
+  default: { get: (...a) => getMock(...a), post: vi.fn(), delete: (...a) => deleteMock(...a) },
   translateError: (e) => e?.message || 'error',
 }));
 
+import userEvent from '@testing-library/user-event';
 import BlueprintList from '../BlueprintList';
 
 function renderAs(role) {
@@ -31,7 +33,7 @@ function renderAs(role) {
 }
 
 describe('BlueprintList action RBAC', () => {
-  beforeEach(() => { getMock.mockClear(); useAuth.mockReset(); });
+  beforeEach(() => { getMock.mockClear(); deleteMock.mockReset(); useAuth.mockReset(); });
 
   it('hides governance-only lifecycle actions from an assessor but keeps Assign', async () => {
     renderAs('assessor');
@@ -49,5 +51,41 @@ describe('BlueprintList action RBAC', () => {
     const row = screen.getByText('Approved Role').closest('tr');
     expect(within(row).getByRole('button', { name: /validate/i })).toBeInTheDocument();
     expect(within(row).getByRole('button', { name: /deprecate/i })).toBeInTheDocument();
+  });
+
+  it('on a 409 "in use" it asks a second time and force-deletes on confirm', async () => {
+    // First delete is blocked (in use); the forced second delete succeeds.
+    deleteMock
+      .mockRejectedValueOnce({ response: { status: 409, data: { detail: { error: 'blueprint_in_use', session_count: 2 } } } })
+      .mockResolvedValueOnce({});
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    renderAs('governance');
+    await waitFor(() => expect(screen.getByText('Approved Role')).toBeInTheDocument());
+    const row = screen.getByText('Approved Role').closest('tr');
+    await userEvent.click(within(row).getByRole('button', { name: /delete/i }));
+
+    // Two confirms: the initial one + the "this will also delete sessions" warning.
+    await waitFor(() => expect(confirmSpy).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(deleteMock).toHaveBeenCalledTimes(2));
+    // The retry passes force=true.
+    expect(deleteMock).toHaveBeenLastCalledWith('/blueprints/1', { params: { force: true } });
+    confirmSpy.mockRestore();
+  });
+
+  it('does not force-delete if the user cancels the second confirm', async () => {
+    deleteMock.mockRejectedValueOnce({ response: { status: 409, data: { detail: { error: 'blueprint_in_use', session_count: 2 } } } });
+    // First confirm true (proceed), second confirm false (cancel the cascade).
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValueOnce(true).mockReturnValueOnce(false);
+
+    renderAs('governance');
+    await waitFor(() => expect(screen.getByText('Approved Role')).toBeInTheDocument());
+    const row = screen.getByText('Approved Role').closest('tr');
+    await userEvent.click(within(row).getByRole('button', { name: /delete/i }));
+
+    await waitFor(() => expect(confirmSpy).toHaveBeenCalledTimes(2));
+    // Only the initial (blocked) delete fired — no forced retry.
+    expect(deleteMock).toHaveBeenCalledTimes(1);
+    confirmSpy.mockRestore();
   });
 });
