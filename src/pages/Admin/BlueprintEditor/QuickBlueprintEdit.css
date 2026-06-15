@@ -15,6 +15,11 @@
   --qbe-line: var(--nr-line, rgba(255, 255, 255, 0.09));
   --qbe-line2: rgba(127, 127, 140, 0.28);
   --qbe-field-bg: rgba(0, 0, 0, 0.18);
+  /* Height of the AppLayout global topbar (see components/layout/AppLayout.jsx
+     <header> height:64). Our sticky chrome must park BELOW it — the editor lives
+     inside #main-content (z-index:1), which stacks under the global header
+     (z-index:10), so a sticky element at top:0 hides behind that opaque bar. */
+  --qbe-app-header: 64px;
   position: relative;
   z-index: 1;
   max-width: 1500px;
@@ -34,7 +39,7 @@
 /* ── Sticky header ───────────────────────────────────────────── */
 .qbe-topbar {
   position: sticky;
-  top: 0;
+  top: var(--qbe-app-header);
   z-index: 20;
   display: flex;
   align-items: center;
@@ -107,7 +112,7 @@
 /* ── Left rail ───────────────────────────────────────────────── */
 .qbe-rail {
   position: sticky;
-  top: 86px;
+  top: calc(var(--qbe-app-header) + 86px);
   align-self: start;
   display: flex;
   flex-direction: column;
@@ -173,7 +178,7 @@
 
 /* ── Main canvas ─────────────────────────────────────────────── */
 .qbe-main { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.qbe-card { padding: 22px 24px; scroll-margin-top: 90px; }
+.qbe-card { padding: 22px 24px; scroll-margin-top: calc(var(--qbe-app-header) + 90px); }
 .qbe-card h2 {
   font-size: clamp(18px, 2.2vw, 23px);
   margin: 0;
@@ -433,7 +438,7 @@
 /* ── Right readout rail ──────────────────────────────────────── */
 .qbe-side {
   position: sticky;
-  top: 86px;
+  top: calc(var(--qbe-app-header) + 86px);
   align-self: start;
   display: flex;
   flex-direction: column;
@@ -531,7 +536,7 @@
   .qbe-rail {
     grid-column: 1 / -1;
     position: sticky;
-    top: 64px;
+    top: calc(var(--qbe-app-header) + 64px);
     z-index: 10;
     flex-direction: row;
     align-items: center;
