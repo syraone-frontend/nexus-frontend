@@ -67,12 +67,22 @@ test('shows typing indicator when pending', () => {
   expect(screen.getByLabelText('Agent is typing')).toBeInTheDocument();
 });
 
-test('Cmd+Enter submits the composer', () => {
+test('plain Enter submits the composer', () => {
   const onSubmit = vi.fn();
   const session = { turns: [], current_stage: 'role_identity' };
   render(<ChatPane session={session} pending={false} onSubmit={onSubmit} />);
   const textarea = screen.getByRole('textbox');
   fireEvent.change(textarea, { target: { value: 'Hello' } });
-  fireEvent.keyDown(textarea, { key: 'Enter', metaKey: true });
+  fireEvent.keyDown(textarea, { key: 'Enter' });
   expect(onSubmit).toHaveBeenCalledWith('Hello');
+});
+
+test('Shift+Enter does NOT submit (inserts a newline)', () => {
+  const onSubmit = vi.fn();
+  const session = { turns: [], current_stage: 'role_identity' };
+  render(<ChatPane session={session} pending={false} onSubmit={onSubmit} />);
+  const textarea = screen.getByRole('textbox');
+  fireEvent.change(textarea, { target: { value: 'Hello' } });
+  fireEvent.keyDown(textarea, { key: 'Enter', shiftKey: true });
+  expect(onSubmit).not.toHaveBeenCalled();
 });

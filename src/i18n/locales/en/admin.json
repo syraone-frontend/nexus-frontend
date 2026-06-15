@@ -1730,7 +1730,7 @@
       "placeholder": "Type your response…",
       "send": "Send",
       "sendAriaLabel": "Send message",
-      "sendHint": "⌘ Enter / Ctrl + Enter to send · Enter for newline",
+      "sendHint": "Enter to send · Shift + Enter for newline",
       "suggestionLabel": "Suggested answer for {{name}}",
       "suggestionTitle": "Click to paste — you can edit before sending",
       "suggestionCta": "Use this →"

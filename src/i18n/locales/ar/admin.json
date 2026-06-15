@@ -1750,7 +1750,7 @@
       "placeholder": "اكتب ردك…",
       "send": "إرسال",
       "sendAriaLabel": "إرسال الرسالة",
-      "sendHint": "⌘ Enter / Ctrl + Enter للإرسال · Enter لسطر جديد",
+      "sendHint": "Enter للإرسال · Shift + Enter لسطر جديد",
       "suggestionLabel": "إجابة مقترحة لـ {{name}}",
       "suggestionTitle": "اضغط للصق — يمكنك التعديل قبل الإرسال",
       "suggestionCta": "استخدم هذا ←"

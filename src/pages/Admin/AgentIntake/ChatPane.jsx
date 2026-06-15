@@ -37,11 +37,12 @@ export function ChatPane({ session, pending, onSubmit }) {
   };
 
   const handleKeyDown = (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+    // Enter sends; Shift+Enter inserts a newline. (IME composition guarded so
+    // Enter that confirms a candidate, e.g. Arabic/Asian input, doesn't submit.)
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
       handleSend();
     }
-    // plain Enter inserts newline (default textarea behaviour) — no action needed
   };
 
   // Compute rows (1–5) from newline count in draft
