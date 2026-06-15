@@ -896,6 +896,12 @@ export default function AppLayout() {
       <main
         style={{
           flex: 1,
+          // min-width:0 lets this flex item shrink below its content's intrinsic
+          // width. Without it, a wide child (e.g. the 11-column blueprint table)
+          // forces <main> past the viewport, scrolling the whole page sideways
+          // instead of scrolling inside the table — which drags the sticky
+          // sidebar out of view and strands far-right action buttons.
+          minWidth: 0,
           display: 'flex',
           flexDirection: 'column',
           minHeight: isReportRoute ? 0 : '100vh',
@@ -1031,6 +1037,10 @@ export default function AppLayout() {
           id="main-content"
           style={{
             flex: isReportRoute ? '0 0 auto' : 1,
+            // Same reason as <main>: keep wide content (tables) from forcing the
+            // column wider than the viewport so child overflow-x containers scroll
+            // internally instead of the whole page.
+            minWidth: 0,
             padding: isReportRoute ? '32px 32px 0' : 32,
             position: 'relative',
             zIndex: 1,
