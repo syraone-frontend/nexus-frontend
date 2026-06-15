@@ -1271,6 +1271,8 @@
       "skipToContent": "Skip to main content",
       "openMenu": "Open menu",
       "closeMenu": "Close menu",
+      "collapseSidebar": "Collapse sidebar",
+      "expandSidebar": "Expand sidebar",
       "switchToLightTheme": "Switch to light theme",
       "switchToDarkTheme": "Switch to dark theme",
       "lightMode": "Light mode",

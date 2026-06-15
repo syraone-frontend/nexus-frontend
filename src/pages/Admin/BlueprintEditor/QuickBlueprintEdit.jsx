@@ -191,8 +191,8 @@ export default function QuickBlueprintEdit() {
   const [estimating, setEstimating] = useState(false);
   const [estimateError, setEstimateError] = useState(false);
   const [activeSection, setActiveSection] = useState(SECTIONS[0].id);
-  // Per-section fold state — a Set of collapsed section ids (all expanded by default).
-  const [collapsed, setCollapsed] = useState(() => new Set());
+  // Per-section fold state — a Set of collapsed section ids (all collapsed by default).
+  const [collapsed, setCollapsed] = useState(() => new Set(SECTIONS.map((s) => s.id)));
   const toggleCollapse = useCallback((id) => {
     setCollapsed((prev) => {
       const next = new Set(prev);

@@ -164,6 +164,111 @@ function MoonIcon() {
   );
 }
 
+// Double-chevron used by the sidebar collapse/expand toggle. Points left when
+// expanded (click to fold away), right when collapsed (click to reveal).
+function CollapseToggleIcon({ collapsed }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      style={{ transform: collapsed ? 'rotate(180deg)' : 'none', transition: 'transform 0.25s ease' }}
+    >
+      <polyline points="13 17 8 12 13 7" />
+      <polyline points="18 17 13 12 18 7" />
+    </svg>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════
+// Nav icons — keyed by the item's `labelKey`. Each glyph is a 24×24
+// feather-style stroke icon; `currentColor` lets the link/group control
+// the tint. Unknown keys fall back to a neutral dot so a new nav entry
+// never renders blank.
+// ══════════════════════════════════════════════════════════════════
+
+function NavIcon({ name, size = 20 }) {
+  const p = {
+    width: size,
+    height: size,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.8,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    'aria-hidden': true,
+    style: { flexShrink: 0 },
+  };
+  switch (name) {
+    case 'dashboard':
+      return <svg {...p}><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /></svg>;
+    case 'createAssessment':
+      return <svg {...p}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><line x1="12" y1="11" x2="12" y2="17" /><line x1="9" y1="14" x2="15" y2="14" /></svg>;
+    case 'sessions':
+      return <svg {...p}><path d="M12 2 2 7l10 5 10-5-10-5z" /><path d="M2 17l10 5 10-5" /><path d="M2 12l10 5 10-5" /></svg>;
+    case 'reports':
+      return <svg {...p}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /><line x1="8" y1="13" x2="16" y2="13" /><line x1="8" y1="17" x2="13" y2="17" /></svg>;
+    case 'insights':
+      return <svg {...p}><line x1="9" y1="18" x2="15" y2="18" /><line x1="10" y1="22" x2="14" y2="22" /><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z" /></svg>;
+    case 'advanced':
+    case 'contextOverride':
+      return <svg {...p}><line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" /><line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" /><line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" /><line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" /></svg>;
+    case 'reference':
+      return <svg {...p}><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>;
+    case 'compareCandidates':
+      return <svg {...p}><rect x="3" y="3" width="7" height="18" rx="1.5" /><rect x="14" y="3" width="7" height="18" rx="1.5" /></svg>;
+    case 'interviewGuide':
+      return <svg {...p}><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z" /></svg>;
+    case 'developmentPlan':
+      return <svg {...p}><polyline points="23 6 13.5 15.5 8.5 10.5 1 18" /><polyline points="17 6 23 6 23 12" /></svg>;
+    case 'cohortAnalytics':
+      return <svg {...p}><path d="M21.2 15.9A10 10 0 1 1 8 2.8" /><path d="M22 12A10 10 0 0 0 12 2v10z" /></svg>;
+    case 'blueprints':
+      return <svg {...p}><rect x="3" y="3" width="18" height="18" rx="2" /><line x1="3" y1="9" x2="21" y2="9" /><line x1="9" y1="21" x2="9" y2="9" /></svg>;
+    case 'qcReview':
+      return <svg {...p}><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1" /><polyline points="22 4 12 14 9 11" /></svg>;
+    case 'scoring':
+    case 'roleFitOverride':
+      return <svg {...p}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.5" /></svg>;
+    case 'analytics':
+      return <svg {...p}><line x1="12" y1="20" x2="12" y2="10" /><line x1="18" y1="20" x2="18" y2="4" /><line x1="6" y1="20" x2="6" y2="15" /></svg>;
+    case 'aiCoach':
+      return <svg {...p}><rect x="4" y="4" width="16" height="16" rx="2" /><rect x="9" y="9" width="6" height="6" /><line x1="9" y1="1" x2="9" y2="4" /><line x1="15" y1="1" x2="15" y2="4" /><line x1="9" y1="20" x2="9" y2="23" /><line x1="15" y1="20" x2="15" y2="23" /><line x1="20" y1="9" x2="23" y2="9" /><line x1="20" y1="14" x2="23" y2="14" /><line x1="1" y1="9" x2="4" y2="9" /><line x1="1" y1="14" x2="4" y2="14" /></svg>;
+    case 'controlGrid':
+      return <svg {...p}><rect x="3" y="3" width="18" height="18" rx="2" /><line x1="9" y1="3" x2="9" y2="21" /><line x1="15" y1="3" x2="15" y2="21" /><line x1="3" y1="9" x2="21" y2="9" /><line x1="3" y1="15" x2="21" y2="15" /></svg>;
+    case 'users':
+    case 'candidates':
+      return <svg {...p}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.9" /><path d="M16 3.1a4 4 0 0 1 0 7.8" /></svg>;
+    case 'auditTrail':
+      return <svg {...p}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><line x1="9" y1="9" x2="15" y2="9" /><line x1="9" y1="12.5" x2="15" y2="12.5" /></svg>;
+    case 'domain6Override':
+      return <svg {...p}><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /></svg>;
+    case 'normsBenchmarks':
+      return <svg {...p}><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>;
+    case 'helpCenter':
+      return <svg {...p}><circle cx="12" cy="12" r="10" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>;
+    case 'governance':
+      return <svg {...p}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><polyline points="9 12 11 14 15 10" /></svg>;
+    case 'assessments':
+      return <svg {...p}><rect x="8" y="2" width="8" height="4" rx="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /></svg>;
+    case 'profile':
+      return <svg {...p}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>;
+    case 'settings':
+      return <svg {...p}><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z" /></svg>;
+    case 'notifications':
+      return <svg {...p}><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 0 1-3.4 0" /></svg>;
+    default:
+      return <svg {...p}><circle cx="12" cy="12" r="3" /></svg>;
+  }
+}
+
 // ══════════════════════════════════════════════════════════════════
 // Theme toggle — neumorphic pill with sun/moon crossfade
 // ══════════════════════════════════════════════════════════════════
@@ -258,11 +363,42 @@ function ThemeToggle() {
 // Nav group (collapsible)
 // ══════════════════════════════════════════════════════════════════
 
-function NavGroup({ item, pathname, openGroups, toggle }) {
+function NavGroup({ item, pathname, openGroups, toggle, collapsed = false, onRequestExpand }) {
   const { t } = useTranslation('admin');
   const isOpen = openGroups.has(item.code);
   const hasActiveChild = item.children.some((c) => pathname === c.path);
   const isMuted = !!item.muted;
+  const label = t(`appLayout.nav.${item.labelKey}`);
+
+  // Collapsed rail: the group can't expand inline (no room for children), so its
+  // icon button re-opens the sidebar and pops that group open in one click.
+  if (collapsed) {
+    return (
+      <button
+        type="button"
+        onClick={() => onRequestExpand?.(item.code)}
+        title={label}
+        aria-label={label}
+        style={{
+          width: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '13px 0',
+          borderRadius: 12,
+          background: 'transparent',
+          border: 'none',
+          cursor: 'pointer',
+          color: hasActiveChild ? 'var(--nr-primary-dark)' : isMuted ? 'var(--nr-fg-muted)' : 'var(--nr-fg)',
+          transition: 'all 0.2s',
+        }}
+        onMouseEnter={(e) => { if (!hasActiveChild) e.currentTarget.style.color = 'var(--nr-primary-dark)'; }}
+        onMouseLeave={(e) => { if (!hasActiveChild) e.currentTarget.style.color = isMuted ? 'var(--nr-fg-muted)' : 'var(--nr-fg)'; }}
+      >
+        <NavIcon name={item.labelKey} />
+      </button>
+    );
+  }
 
   return (
     <div>
@@ -295,11 +431,20 @@ function NavGroup({ item, pathname, openGroups, toggle }) {
       >
         <span
           style={{
+            display: 'inline-flex',
+            opacity: isMuted ? 0.7 : 1,
+            color: hasActiveChild ? 'var(--nr-primary)' : 'inherit',
+          }}
+        >
+          <NavIcon name={item.labelKey} size={18} />
+        </span>
+        <span
+          style={{
             fontFamily: 'var(--font-mono, monospace)',
             fontSize: 9,
             fontWeight: isMuted ? 500 : 800,
             letterSpacing: '0.18em',
-            width: 20,
+            width: 18,
             textAlign: 'center',
             color: hasActiveChild ? 'var(--nr-primary)' : 'var(--nr-fg-faint)',
             opacity: isMuted ? 0.6 : 1,
@@ -307,7 +452,7 @@ function NavGroup({ item, pathname, openGroups, toggle }) {
         >
           {item.code}
         </span>
-        <span style={{ flex: 1 }}>{t(`appLayout.nav.${item.labelKey}`)}</span>
+        <span style={{ flex: 1 }}>{label}</span>
         <ChevronIcon open={isOpen} />
       </button>
 
@@ -370,19 +515,9 @@ function NavGroup({ item, pathname, openGroups, toggle }) {
                   }
                 }}
               >
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    style={{
-                      width: 6,
-                      height: 6,
-                      borderRadius: '50%',
-                      background: 'var(--nr-primary)',
-                      boxShadow: '0 0 8px var(--nr-primary)',
-                      flexShrink: 0,
-                    }}
-                  />
-                )}
+                <span style={{ display: 'inline-flex', color: isActive ? 'var(--nr-primary)' : 'var(--nr-fg-faint)' }}>
+                  <NavIcon name={child.labelKey} size={17} />
+                </span>
                 <span>{t(`appLayout.nav.${child.labelKey}`)}</span>
               </Link>
             );
@@ -397,19 +532,22 @@ function NavGroup({ item, pathname, openGroups, toggle }) {
 // Nav link (standalone)
 // ══════════════════════════════════════════════════════════════════
 
-function NavLink({ item, pathname, showCode = false }) {
+function NavLink({ item, pathname, showCode = false, collapsed = false }) {
   const { t } = useTranslation('admin');
   const isActive = pathname === item.path;
+  const label = t(`appLayout.nav.${item.labelKey}`);
 
   return (
     <Link
       to={item.path}
       aria-current={isActive ? 'page' : undefined}
+      title={collapsed ? label : undefined}
       style={{
         display: 'flex',
         alignItems: 'center',
-        gap: 12,
-        padding: '13px 16px',
+        justifyContent: collapsed ? 'center' : 'flex-start',
+        gap: collapsed ? 0 : 12,
+        padding: collapsed ? '13px 0' : '13px 16px',
         borderRadius: 999,
         textDecoration: 'none',
         background: 'var(--nr-bg)',
@@ -434,7 +572,10 @@ function NavLink({ item, pathname, showCode = false }) {
         }
       }}
     >
-      {showCode && item.code && (
+      <span style={{ display: 'inline-flex', color: isActive ? 'var(--nr-primary)' : 'var(--nr-fg-faint)' }}>
+        <NavIcon name={item.labelKey} size={collapsed ? 20 : 18} />
+      </span>
+      {!collapsed && showCode && item.code && (
         <span
           aria-hidden="true"
           style={{
@@ -442,7 +583,7 @@ function NavLink({ item, pathname, showCode = false }) {
             fontSize: 9,
             fontWeight: 800,
             letterSpacing: '0.16em',
-            width: 20,
+            width: 18,
             textAlign: 'center',
             color: isActive ? 'var(--nr-primary)' : 'var(--nr-fg-faint)',
           }}
@@ -450,20 +591,7 @@ function NavLink({ item, pathname, showCode = false }) {
           {item.code}
         </span>
       )}
-      {isActive && !showCode && (
-        <span
-          aria-hidden="true"
-          style={{
-            width: 6,
-            height: 6,
-            borderRadius: '50%',
-            background: 'var(--nr-primary)',
-            boxShadow: '0 0 8px var(--nr-primary)',
-            flexShrink: 0,
-          }}
-        />
-      )}
-      <span>{t(`appLayout.nav.${item.labelKey}`)}</span>
+      {!collapsed && <span>{label}</span>}
     </Link>
   );
 }
@@ -525,6 +653,30 @@ export default function AppLayout() {
     return initial;
   });
 
+  // Desktop sidebar fold — persisted so the choice survives reloads. The rail
+  // shrinks to an icon-only strip. Ignored on narrow viewports, where the
+  // sidebar is already a full-label slide-in drawer.
+  const [collapsedPref, setCollapsedPref] = useState(() => {
+    try { return localStorage.getItem('nexus-sidebar-collapsed') === '1'; } catch { return false; }
+  });
+  const [isNarrow, setIsNarrow] = useState(() => {
+    try { return !!(window.matchMedia && window.matchMedia('(max-width: 960px)').matches); } catch { return false; }
+  });
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    let mq;
+    try { mq = window.matchMedia('(max-width: 960px)'); } catch { return undefined; }
+    const handler = (e) => setIsNarrow(e.matches);
+    mq.addEventListener?.('change', handler);
+    return () => mq.removeEventListener?.('change', handler);
+  }, []);
+  const collapsed = collapsedPref && !isNarrow;
+  const persistCollapsed = useCallback((next) => {
+    setCollapsedPref(next);
+    try { localStorage.setItem('nexus-sidebar-collapsed', next ? '1' : '0'); } catch { /* ignore */ }
+  }, []);
+  const toggleCollapsed = useCallback(() => persistCollapsed(!collapsedPref), [persistCollapsed, collapsedPref]);
+
   // Mobile navigation: sidebar collapses below 960px and slides in on toggle.
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   // Close the mobile nav whenever the route changes. Intentional sync-on-route-change:
@@ -547,6 +699,13 @@ export default function AppLayout() {
       return next;
     });
   }, []);
+
+  // Clicking a group icon while the rail is folded: reveal the sidebar and pop
+  // that group open so the children are immediately reachable.
+  const expandAndOpenGroup = useCallback((code) => {
+    persistCollapsed(false);
+    setOpenGroups((prev) => new Set(prev).add(code));
+  }, [persistCollapsed]);
 
   const pageLabelKey = findLabelKey(location.pathname, role);
   const pageLabel = pageLabelKey
@@ -582,6 +741,7 @@ export default function AppLayout() {
           main .glass-card, main [class*="grid-cols-"] {
             grid-template-columns: minmax(0, 1fr) !important;
           }
+          .sidebar-fold-btn { display: none !important; }
         }
         .mobile-menu-btn { display: none; }
       `}</style>
@@ -625,15 +785,16 @@ export default function AppLayout() {
       <aside
         aria-label={t('appLayout.aria.primary')}
         style={{
-          width: 248,
+          width: collapsed ? 88 : 248,
           flexShrink: 0,
           display: 'flex',
           flexDirection: 'column',
-          padding: 18,
+          padding: collapsed ? 12 : 18,
           position: 'sticky',
           top: 0,
           height: '100vh',
           zIndex: 5,
+          transition: 'width 0.28s cubic-bezier(0.16, 1, 0.3, 1), padding 0.28s ease',
         }}
       >
         <div
@@ -644,18 +805,20 @@ export default function AppLayout() {
             background: 'var(--nr-bg)',
             borderRadius: 24,
             boxShadow: 'var(--nr-raised-lg)',
-            padding: 20,
+            padding: collapsed ? 10 : 20,
             overflow: 'hidden',
+            transition: 'padding 0.28s ease',
           }}
         >
           {/* Logo */}
-          <div style={{ paddingBottom: 20, borderBottom: '2px solid transparent', position: 'relative' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ paddingBottom: collapsed ? 12 : 20, borderBottom: '2px solid transparent', position: 'relative' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, justifyContent: collapsed ? 'center' : 'flex-start' }}>
               <div
                 style={{
                   width: 40,
                   height: 40,
                   borderRadius: 12,
+                  flexShrink: 0,
                   background: 'linear-gradient(135deg, #5DE0D1, #2DB4A5)',
                   display: 'grid',
                   placeItems: 'center',
@@ -665,36 +828,68 @@ export default function AppLayout() {
               >
                 <span style={{ fontSize: 16, fontWeight: 800, color: '#FFF', letterSpacing: '-0.04em' }}>N</span>
               </div>
-              <div>
-                <h1
-                  style={{
-                    fontSize: 14,
-                    fontWeight: 800,
-                    letterSpacing: '0.2em',
-                    color: 'var(--nr-fg)',
-                    margin: 0,
-                  }}
-                >
-                  NEXUS
-                </h1>
-                <p
-                  style={{
-                    fontSize: 9,
-                    color: 'var(--nr-fg-muted)',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.15em',
-                    margin: '2px 0 0',
-                    fontFamily: 'var(--font-mono, monospace)',
-                  }}
-                >
-                  {t('appLayout.brandSub', { role: roleLabel })}
-                </p>
-              </div>
+              {!collapsed && (
+                <div>
+                  <h1
+                    style={{
+                      fontSize: 14,
+                      fontWeight: 800,
+                      letterSpacing: '0.2em',
+                      color: 'var(--nr-fg)',
+                      margin: 0,
+                    }}
+                  >
+                    NEXUS
+                  </h1>
+                  <p
+                    style={{
+                      fontSize: 9,
+                      color: 'var(--nr-fg-muted)',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.15em',
+                      margin: '2px 0 0',
+                      fontFamily: 'var(--font-mono, monospace)',
+                    }}
+                  >
+                    {t('appLayout.brandSub', { role: roleLabel })}
+                  </p>
+                </div>
+              )}
             </div>
+
+            {/* Fold / unfold the rail — hidden on narrow viewports (drawer mode). */}
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              title={collapsed ? t('appLayout.actions.expandSidebar', { defaultValue: 'Expand sidebar' }) : t('appLayout.actions.collapseSidebar', { defaultValue: 'Collapse sidebar' })}
+              aria-label={collapsed ? t('appLayout.actions.expandSidebar', { defaultValue: 'Expand sidebar' }) : t('appLayout.actions.collapseSidebar', { defaultValue: 'Collapse sidebar' })}
+              aria-expanded={!collapsed}
+              className="sidebar-fold-btn"
+              style={{
+                marginTop: 14,
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '8px 0',
+                borderRadius: 12,
+                background: 'var(--nr-bg)',
+                border: 'none',
+                cursor: 'pointer',
+                color: 'var(--nr-fg-muted)',
+                boxShadow: 'var(--nr-raised-xs)',
+                transition: 'all 0.2s',
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--nr-primary-dark)'; e.currentTarget.style.boxShadow = 'var(--nr-raised-sm)'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--nr-fg-muted)'; e.currentTarget.style.boxShadow = 'var(--nr-raised-xs)'; }}
+            >
+              <CollapseToggleIcon collapsed={collapsed} />
+            </button>
+
             <div
               aria-hidden="true"
               style={{
-                marginTop: 18,
+                marginTop: collapsed ? 12 : 18,
                 height: 2,
                 background: 'var(--nr-bg)',
                 boxShadow: 'var(--nr-pressed-sm)',
@@ -725,9 +920,11 @@ export default function AppLayout() {
                       pathname={location.pathname}
                       openGroups={openGroups}
                       toggle={toggleGroup}
+                      collapsed={collapsed}
+                      onRequestExpand={expandAndOpenGroup}
                     />
                   ) : (
-                    <NavLink key={item.path} item={item} pathname={location.pathname} showCode />
+                    <NavLink key={item.path} item={item} pathname={location.pathname} showCode collapsed={collapsed} />
                   )
                 )}
               </>
@@ -740,9 +937,11 @@ export default function AppLayout() {
                     pathname={location.pathname}
                     openGroups={openGroups}
                     toggle={toggleGroup}
+                    collapsed={collapsed}
+                    onRequestExpand={expandAndOpenGroup}
                   />
                 ) : (
-                  <NavLink key={item.path} item={item} pathname={location.pathname} />
+                  <NavLink key={item.path} item={item} pathname={location.pathname} collapsed={collapsed} />
                 )
               )
             )}
@@ -775,7 +974,7 @@ export default function AppLayout() {
                 }}
               />
               {ADMIN_BOTTOM.map((item) => (
-                <NavLink key={item.path} item={item} pathname={location.pathname} />
+                <NavLink key={item.path} item={item} pathname={location.pathname} collapsed={collapsed} />
               ))}
             </div>
           )}
@@ -805,11 +1004,13 @@ export default function AppLayout() {
               style={{
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: collapsed ? 'center' : 'flex-start',
                 gap: 10,
-                padding: '10px 4px 12px',
+                padding: collapsed ? '10px 0 12px' : '10px 4px 12px',
               }}
             >
               <div
+                title={collapsed ? user?.full_name : undefined}
                 style={{
                   width: 36,
                   height: 36,
@@ -827,44 +1028,48 @@ export default function AppLayout() {
               >
                 {user?.full_name?.charAt(0)?.toUpperCase() || '?'}
               </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <p
-                  style={{
-                    fontSize: 12,
-                    fontWeight: 600,
-                    color: 'var(--nr-fg)',
-                    margin: 0,
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                  }}
-                >
-                  {user?.full_name}
-                </p>
-                <p
-                  style={{
-                    fontSize: 10,
-                    color: 'var(--nr-fg-muted)',
-                    margin: '2px 0 0',
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                  }}
-                >
-                  {user?.email}
-                </p>
-              </div>
+              {!collapsed && (
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <p
+                    style={{
+                      fontSize: 12,
+                      fontWeight: 600,
+                      color: 'var(--nr-fg)',
+                      margin: 0,
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}
+                  >
+                    {user?.full_name}
+                  </p>
+                  <p
+                    style={{
+                      fontSize: 10,
+                      color: 'var(--nr-fg-muted)',
+                      margin: '2px 0 0',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}
+                  >
+                    {user?.email}
+                  </p>
+                </div>
+              )}
             </div>
             <button
               type="button"
               onClick={logout}
+              title={collapsed ? t('appLayout.actions.signOut') : undefined}
+              aria-label={t('appLayout.actions.signOut')}
               style={{
                 width: '100%',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: 8,
-                padding: '10px 14px',
+                gap: collapsed ? 0 : 8,
+                padding: collapsed ? '10px 0' : '10px 14px',
                 borderRadius: 999,
                 background: 'var(--nr-bg)',
                 color: 'var(--nr-fg-muted)',
@@ -886,7 +1091,7 @@ export default function AppLayout() {
                 e.currentTarget.style.boxShadow = 'var(--nr-raised-xs)';
               }}
             >
-              <LogoutIcon /> {t('appLayout.actions.signOut')}
+              <LogoutIcon />{!collapsed && <> {t('appLayout.actions.signOut')}</>}
             </button>
           </div>
         </div>
