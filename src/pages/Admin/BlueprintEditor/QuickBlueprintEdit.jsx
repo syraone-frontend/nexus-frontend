@@ -155,6 +155,8 @@ export default function QuickBlueprintEdit() {
   // The blueprint's assessment SessionForm id, or null when none exists yet.
   // Drives the action card: no form → "Generate"; form → "Assign" + "Customize".
   const [sessionFormId, setSessionFormId] = useState(null);
+  const [remixState, setRemixState] = useState(null); // null | { count }
+  const [remixing, setRemixing] = useState(false);
   const [form, setForm] = useState(() => parseBlueprint(null));
   // Full response fields we surface in the readout rail (real values only).
   const [meta, setMeta] = useState(null);
@@ -387,6 +389,17 @@ export default function QuickBlueprintEdit() {
     if (key) { toast.warning(t(key)); return; }
     setSaving(true);
     try {
+      // If candidates are already assigned, editing in place would change the
+      // assessment they're taking. Offer a Remix (new version) instead.
+      let usage = { in_use: false, assigned_count: 0 };
+      try {
+        const u = await api.get(`/blueprints/${blueprintId}/usage`);
+        usage = u.data || usage;
+      } catch { /* usage check is best-effort; fall through to normal save */ }
+      if (usage.in_use) {
+        setRemixState({ count: usage.assigned_count });
+        return; // wait for modal confirm/cancel
+      }
       const { data } = await api.put(`/blueprints/${blueprintId}`, buildPayload(form));
       toast.success(t('admin:blueprint.quickEdit.toast.saved'));
       // A non-draft edit versions into a NEW blueprint id; the same-id re-GET would
@@ -434,6 +447,23 @@ export default function QuickBlueprintEdit() {
       );
     } finally {
       setBuilding(false);
+    }
+  };
+
+  const handleRemixConfirm = async () => {
+    if (remixing) return;
+    setRemixing(true);
+    try {
+      const { data } = await api.post(`/blueprints/${blueprintId}/remix`, buildPayload(form));
+      toast.success(t('admin:blueprint.quickEdit.remixToastCreated'));
+      pristineRef.current = JSON.stringify(buildPayload(form)); // not dirty leaving
+      setRemixState(null);
+      if (data?.id) navigate(`/admin/blueprints/${data.id}`);
+    } catch (err) {
+      const detail = err.response?.data?.detail;
+      toast.error(detail || t('admin:blueprint.quickEdit.remixToastFailed'));
+    } finally {
+      setRemixing(false);
     }
   };
 
@@ -1065,6 +1095,25 @@ export default function QuickBlueprintEdit() {
           </div>
         </aside>
       </div>
+
+      {remixState && (
+        <div className="qbe-modal-overlay" role="dialog" aria-modal="true">
+          <div className="qbe-modal">
+            <h3 className="qbe-modal__title">{t('admin:blueprint.quickEdit.remixTitle')}</h3>
+            <p className="qbe-modal__body">
+              {t('admin:blueprint.quickEdit.remixBody', { count: remixState.count })}
+            </p>
+            <div className="qbe-modal__actions">
+              <button type="button" className="qbe-btn" onClick={() => setRemixState(null)} disabled={remixing}>
+                {t('admin:blueprint.quickEdit.remixCancel')}
+              </button>
+              <button type="button" className="qbe-btn qbe-btn--primary" onClick={handleRemixConfirm} disabled={remixing}>
+                {t('admin:blueprint.quickEdit.remixConfirm')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
