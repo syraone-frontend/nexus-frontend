@@ -73,7 +73,10 @@
 .ai-shell {
   display: grid;
   grid-template-columns: var(--ai-rail-left) 1fr var(--ai-rail-right);
-  grid-template-rows: 1fr var(--ai-bar-bottom);
+  /* minmax(0, …) (not the default minmax(auto, …)) lets the content row shrink
+     below its content size so the rails/chat scroll INTERNALLY instead of growing
+     the shell past the viewport and scrolling the whole page. */
+  grid-template-rows: minmax(0, 1fr) var(--ai-bar-bottom);
   grid-template-areas:
     "left  center right"
     "bar   bar    bar";
@@ -118,6 +121,7 @@
 
 .ai-stepper {
   flex: 1;
+  min-height: 0; /* allow this flex child to shrink so overflow-y scrolls it, not the page */
   overflow-y: auto;
   padding: var(--ai-sp-3) 0;
   scrollbar-width: thin;
@@ -287,6 +291,7 @@
 
 .ai-transcript {
   flex: 1;
+  min-height: 0; /* allow this flex child to shrink so overflow-y scrolls it, not the page */
   overflow-y: auto;
   padding: var(--ai-sp-8) var(--ai-sp-8);
   display: flex;
@@ -542,6 +547,7 @@
 
 .ai-evidence-list {
   flex: 1;
+  min-height: 0; /* allow this flex child to shrink so overflow-y scrolls it, not the page */
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--ai-border-mid) transparent;
