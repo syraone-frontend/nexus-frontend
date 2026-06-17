@@ -106,7 +106,7 @@ export default function AgentIntake() {
   if (error && !session) {
     return (
       <div className="ai-error" role="alert">
-        {t('agentIntake.sessionLoadFailed', { message: error.message ?? String(error) })}
+        {t('agentIntake.sessionLoadFailed', { message: translateError(error) })}
       </div>
     );
   }
