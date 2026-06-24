@@ -186,7 +186,7 @@ export default function CandidateDashboard() {
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => navigate(`/reports/${session.id || session.session_id}`)}
+                          onClick={() => navigate(`/reports/${session.id || session.session_id}/admin`)}
                         >
                           {t('candidate.actions.viewReport')}
                         </Button>

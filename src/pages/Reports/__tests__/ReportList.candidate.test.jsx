@@ -1,0 +1,44 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import '@/i18n';
+
+const navigateSpy = vi.fn();
+vi.mock('react-router-dom', async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, useNavigate: () => navigateSpy };
+});
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { role: 'candidate', full_name: 'Cand' } }) }));
+vi.mock('@/lib/http', () => ({
+  default: {
+    get: vi.fn((url) => {
+      if (url === '/sessions/my/sessions') {
+        return Promise.resolve({ data: [
+          { id: 's1', status: 'completed', use_case: 'developmental', completed_at: new Date().toISOString() },
+        ] });
+      }
+      if (url === '/reports/session/s1') {
+        return Promise.resolve({ data: [
+          { id: 'rA', audience_type: 'admin', validity_state: 'VALID' },
+          { id: 'rC', audience_type: 'candidate', validity_state: 'VALID' },
+        ] });
+      }
+      return Promise.resolve({ data: [] });
+    }),
+    post: vi.fn(),
+  },
+}));
+
+import ReportList from '../ReportList';
+
+describe('CandidateReports list', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('opens the full admin report when a session card is clicked', async () => {
+    render(<MemoryRouter initialEntries={['/reports']}><ReportList /></MemoryRouter>);
+    const card = await screen.findByText('Assessment Report');
+    fireEvent.click(card);
+    await waitFor(() =>
+      expect(navigateSpy).toHaveBeenCalledWith('/reports/s1/admin'));
+  });
+});

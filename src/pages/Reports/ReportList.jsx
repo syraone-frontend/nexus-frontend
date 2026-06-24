@@ -84,9 +84,9 @@ function CandidateReports() {
         for (const s of completedSessions) {
           try {
             const repResp = await api.get(`/reports/session/${s.id}`);
-            const candidateReports = (repResp.data || []).filter(r => r.audience_type === 'candidate');
-            if (candidateReports.length > 0) {
-              reportMap[s.id] = candidateReports[0];
+            const fullReports = (repResp.data || []).filter(r => r.audience_type === 'admin');
+            if (fullReports.length > 0) {
+              reportMap[s.id] = fullReports[0];
             }
           } catch {} // eslint-disable-line no-empty
         }
@@ -139,7 +139,7 @@ function CandidateReports() {
             const report = reports[session.id];
             return (
               <Card key={session.id} className="bg-[var(--surface-base)] border-[var(--divider)] hover:border-[var(--primary)]/20 cursor-pointer"
-                onClick={() => navigate(`/reports/${session.id}/candidate`)}>
+                onClick={() => navigate(`/reports/${session.id}/admin`)}>
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
@@ -177,6 +177,7 @@ function CandidateReports() {
 // ── Staff: browse-all reports + generate ──
 function AdminReports() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { t, i18n } = useTranslation(['reports', 'glossary', 'common']);
 
   // All-reports list
@@ -242,7 +243,12 @@ function AdminReports() {
     return new Date(isoStr).toLocaleDateString(loc, { month: 'short', day: '2-digit', year: 'numeric' });
   }
   function camel(s) { return (s || '').replace(/_([a-z])/g, (_, c) => c.toUpperCase()); }
-  const openReport = (r) => navigate(`/reports/${r.session_id}/${r.audience_type}`);
+  // Assessors are routed to the admin-audience (full) report; other staff
+  // roles (admin/governance/analytics) open the row's own audience.
+  const openReport = (r) => {
+    const audience = user?.role === 'assessor' ? 'admin' : r.audience_type;
+    navigate(`/reports/${r.session_id}/${audience}`);
+  };
 
   return (
     <div className="space-y-6">

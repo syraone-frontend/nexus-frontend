@@ -1,0 +1,37 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, act } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+
+const navigateSpy = vi.fn();
+vi.mock('react-router-dom', async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, useNavigate: () => navigateSpy };
+});
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k) => k }) }));
+vi.mock('@/lib/http', () => ({ default: { get: vi.fn() } }));
+
+import api from '@/lib/http';
+import CompletionScreen from '../CompletionScreen';
+
+describe('CompletionScreen', () => {
+  beforeEach(() => { vi.clearAllMocks(); vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('opens the full admin report after completion', async () => {
+    api.get.mockResolvedValue({ data: [
+      { id: 'rC', audience_type: 'candidate' },
+      { id: 'rA', audience_type: 'admin' },
+    ] });
+
+    render(<MemoryRouter><CompletionScreen sessionId="s1" /></MemoryRouter>);
+
+    // Advance 2s initial delay then flush promises so checkReport runs
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2100);
+    });
+
+    const viewBtn = screen.getByText('completion.viewReport');
+    fireEvent.click(viewBtn);
+    expect(navigateSpy).toHaveBeenCalledWith('/reports/s1/admin');
+  });
+});

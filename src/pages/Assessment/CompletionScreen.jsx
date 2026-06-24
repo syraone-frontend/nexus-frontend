@@ -22,9 +22,9 @@ export default function CompletionScreen({ sessionId }) {
       try {
         const resp = await api.get(`/reports/session/${sessionId}`);
         const reports = resp.data || [];
-        const candidateReport = reports.find(r => r.audience_type === 'candidate');
-        if (candidateReport) {
-          setReportId(candidateReport.id);
+        const fullReport = reports.find(r => r.audience_type === 'admin');
+        if (fullReport) {
+          setReportId(fullReport.id);
           setReportReady(true);
           setChecking(false);
           return;
@@ -97,7 +97,7 @@ export default function CompletionScreen({ sessionId }) {
 
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button
-                onClick={() => navigate(`/reports/${sessionId}/candidate`)}
+                onClick={() => navigate(`/reports/${sessionId}/admin`)}
                 className="bg-[#2DB4A5] text-white hover:bg-[#1A968A] font-semibold"
               >
                 <svg className="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
