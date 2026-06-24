@@ -86,7 +86,7 @@ export default function CinematicHero({
         <div className="hero-id">{sid} · {t('admin.cinematic.hero.adminView')}</div>
       </div>
       <div ref={titleRef} className="hero-title">
-        {t('admin.cinematic.hero.title')}<em>{t('admin.cinematic.hero.titleEmphasis')}</em>
+        {t('admin.cinematic.hero.title')}<em>{subjectName || t('admin.cinematic.hero.titleEmphasis')}</em>
       </div>
       <div className="hero-grid">
         <div>
