@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
 
 // All assessment use cases the backend `UseCase` enum supports, mapped to their
@@ -93,22 +93,24 @@ export default function CreateCandidate() {
         loadCandidates();
         loadQuota();
       } catch (assignErr) {
-        setResult({ partial: true, email: form.email, reason: assignErr.response?.data?.detail || assignErr.message });
+        setResult({ partial: true, email: form.email, reason: translateError(assignErr) });
         loadCandidates();
         loadQuota();
       }
     } catch (regErr) {
-      if (regErr.response?.status === 409) {
+      const code = regErr.response?.data?.error_code;
+      const isLimit = code === 'CANDIDATE_LIMIT_REACHED' || (!code && regErr.response?.status === 409);
+      if (isLimit) {
         // Prefer the localized message when we know the cap; otherwise fall back
-        // to the backend detail (e.g. "Candidate limit reached (2/2). …") so the
-        // number is never blank if the quota hasn't loaded yet.
+        // to the translated backend error (e.g. "Candidate limit reached (2/2). …")
+        // so the number is never blank if the quota hasn't loaded yet.
         const reason = quota?.limit != null
           ? t('quota.limitReached', { limit: quota.limit })
-          : (regErr.response?.data?.detail || regErr.message);
+          : translateError(regErr);
         setResult({ error: true, reason });
         loadQuota();
       } else {
-        setResult({ error: true, reason: regErr.response?.data?.detail || regErr.message });
+        setResult({ error: true, reason: translateError(regErr) });
       }
     } finally {
       setSubmitting(false);
@@ -122,7 +124,7 @@ export default function CreateCandidate() {
       const sessionId = await assign(result.email);
       setResult({ ok: true, name: result.email, sessionId });
     } catch (err) {
-      setResult({ partial: true, email: result.email, reason: err.response?.data?.detail || err.message });
+      setResult({ partial: true, email: result.email, reason: translateError(err) });
     } finally {
       setSubmitting(false);
     }

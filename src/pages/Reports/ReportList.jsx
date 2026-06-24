@@ -9,7 +9,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import { REPORT_DEFAULTS, buildReportSchema, filterReports, distinctValues } from './reportFilters';
@@ -199,7 +199,7 @@ function AdminReports() {
       const res = await api.get('/reports');
       setAllReports(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
-      setError(err.response?.data?.detail || t('allReports.loadError'));
+      setError(translateError(err) || t('allReports.loadError'));
     } finally {
       setLoading(false);
     }
@@ -237,7 +237,7 @@ function AdminReports() {
         await loadAll();
       }
     } catch (err) {
-      setGenerateError(err.response?.data?.detail || t('admin.list.generate.errorFallback'));
+      setGenerateError(translateError(err) || t('admin.list.generate.errorFallback'));
     } finally {
       setGenerating(false);
     }

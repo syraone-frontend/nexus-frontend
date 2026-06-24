@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -55,9 +55,9 @@ export default function NotificationsCenter() {
         read_at: n.read_at,
       })));
     } catch (e) {
-      // No synthetic fallback — show a real empty feed + an error note on 5xx.
+      // No synthetic fallback — show a real empty feed + a translated error note.
       setEvents([]);
-      setError(e.response?.status >= 500 ? t('notifications.loadError') : '');
+      setError(translateError(e) || t('notifications.loadError'));
     }
   }
 

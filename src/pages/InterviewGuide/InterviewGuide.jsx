@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import { getBestSessionReport, dedupeReportsBySession } from '@/api/sessionReport';
 import PageHeader from '@/components/common/PageHeader';
 import EmptyState from '@/components/common/EmptyState';
@@ -91,10 +91,10 @@ export default function InterviewGuide() {
     if (!sessionId) {
       api.get('/reports')
         .then(r => setReports(dedupeReportsBySession(Array.isArray(r.data) ? r.data : (r.data?.reports || []))))
-        .catch(e => { setReports([]); setError(e.response?.data?.detail || t('interviewGuide.errors.loadReport')); });
+        .catch(e => { setReports([]); setError(translateError(e) || t('interviewGuide.errors.loadReport')); });
       return;
     }
-    getBestSessionReport(sessionId).then(setReport).catch(e => setError(e.code === 'NO_FULL_REPORT' ? t('interviewGuide.errors.noFullReport') : (e.response?.data?.detail || t('interviewGuide.errors.loadReport'))));
+    getBestSessionReport(sessionId).then(setReport).catch(e => setError(e.code === 'NO_FULL_REPORT' ? t('interviewGuide.errors.noFullReport') : (translateError(e) || t('interviewGuide.errors.loadReport'))));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionId]);
 

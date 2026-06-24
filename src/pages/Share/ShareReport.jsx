@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState, lazy, Suspense } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -67,7 +67,7 @@ export default function ShareReport() {
       setShares([r.data, ...shares]);
       setRecipientEmail('');
     } catch (e) {
-      setError(e.response?.data?.detail || t('share.errors.generate'));
+      setError(translateError(e) || t('share.errors.generate'));
     } finally {
       setSubmitting(false);
     }
@@ -78,7 +78,7 @@ export default function ShareReport() {
       await api.delete(`/shares/${id}`);
       setShares(shares.map(s => s.id === id ? { ...s, is_active: false, revoked_at: new Date().toISOString() } : s));
     } catch (e) {
-      setError(e.response?.data?.detail || t('share.errors.revoke'));
+      setError(translateError(e) || t('share.errors.revoke'));
     }
   }
 
@@ -257,10 +257,10 @@ export function SharedReportViewer() {
         if (r) setReport(r.data);
       })
       .catch((e) => {
-        if (e.response?.status === 410) {
+        if (e.response?.data?.error_code === 'SHARE_LINK_EXPIRED' || e.response?.status === 410) {
           setExpired(true);
         } else {
-          setError(e.response?.data?.detail || t('share.viewer.errorFallback'));
+          setError(translateError(e) || t('share.viewer.errorFallback'));
         }
       });
   }, [token, t]);

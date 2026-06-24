@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import ItemRenderer from '@/components/assessment/ItemRenderer';
@@ -50,7 +50,7 @@ export default function AssessmentShell() {
           setIsCompleted(true);
         }
       } catch (err) {
-        setError(err.response?.data?.detail || t('errors.loadSession'));
+        setError(translateError(err) || t('errors.loadSession'));
       } finally {
         setLoading(false);
       }
@@ -87,7 +87,7 @@ export default function AssessmentShell() {
       const progressResp = await api.get(`/sessions/${sessionId}/progress`);
       setProgress(progressResp.data);
     } catch (err) {
-      setError(err.response?.data?.detail || t('errors.loadModule'));
+      setError(translateError(err) || t('errors.loadModule'));
     } finally {
       setLoading(false);
     }
@@ -108,7 +108,7 @@ export default function AssessmentShell() {
       });
       setConsentGiven(true);
     } catch (err) {
-      setError(err.response?.data?.detail || t('errors.recordConsent'));
+      setError(translateError(err) || t('errors.recordConsent'));
     } finally {
       setConsentSubmitting(false);
     }
@@ -164,7 +164,7 @@ export default function AssessmentShell() {
 
       await loadModule();
     } catch (err) {
-      setError(err.response?.data?.detail || t('errors.submitResponses'));
+      setError(translateError(err) || t('errors.submitResponses'));
     } finally {
       setSubmitting(false);
     }
@@ -176,7 +176,7 @@ export default function AssessmentShell() {
       await api.put(`/sessions/${sessionId}/pause`);
       navigate('/dashboard');
     } catch (err) {
-      setError(err.response?.data?.detail || t('errors.pauseSession'));
+      setError(translateError(err) || t('errors.pauseSession'));
     } finally {
       setPausing(false);
     }

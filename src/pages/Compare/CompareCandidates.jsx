@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import { getBestSessionReport, dedupeReportsBySession } from '@/api/sessionReport';
 import PageHeader from '@/components/common/PageHeader';
 import EmptyState from '@/components/common/EmptyState';
@@ -39,7 +39,7 @@ export default function CompareCandidates() {
   useEffect(() => {
     api.get('/reports').then(r => {
       setAllReports(dedupeReportsBySession(Array.isArray(r.data) ? r.data : (r.data?.reports || [])));
-    }).catch((e) => setError(e.response?.data?.detail || t('compare.errors.loadReports')));
+    }).catch((e) => setError(translateError(e) || t('compare.errors.loadReports')));
   }, [t]);
 
   async function toggleSelect(sessionId) {

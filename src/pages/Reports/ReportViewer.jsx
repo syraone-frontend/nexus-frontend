@@ -14,7 +14,7 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import { useAuth } from '@/hooks/useAuth';
 
 import './report-theme.css';
@@ -1083,7 +1083,7 @@ export default function ReportViewer() {
     api.get(`/reports/session/${sessionId}/audience/${audience}`)
       .then((res) => { if (!cancelled) setReport(res.data); })
       .catch((err) => {
-        if (!cancelled) setError(err.response?.data?.detail || err.message || 'Failed to load report.');
+        if (!cancelled) setError(translateError(err));
       })
       .finally(() => { if (!cancelled) setLoading(false); });
 

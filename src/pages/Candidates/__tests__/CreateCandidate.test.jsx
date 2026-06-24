@@ -6,10 +6,18 @@ import api from '@/lib/http';
 
 vi.mock('@/lib/http', () => ({
   default: { get: vi.fn(), post: vi.fn() },
+  translateError: vi.fn((err) => {
+    const code = err?.response?.data?.error_code;
+    if (code) return `translated:${code}`;
+    return err?.response?.data?.detail || err?.message || 'translated:GENERIC_ERROR';
+  }),
 }));
 
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (k, o) => (o?.name ? `${k}:${o.name}` : k), i18n: { language: 'en' } }),
+  useTranslation: () => ({
+    t: (k, o) => (o?.name ? `${k}:${o.name}` : o?.reason != null ? `${k}:${o.reason}` : k),
+    i18n: { language: 'en' },
+  }),
 }));
 
 function renderPage() {
@@ -48,10 +56,10 @@ describe('CreateCandidate', () => {
     await screen.findByText(/result.success/);
   });
 
-  it('shows a partial-failure message when assignment fails', async () => {
+  it('shows a translated partial-failure message when assignment fails (error_code wins over raw detail)', async () => {
     api.post.mockImplementation((url) => {
       if (url === '/auth/register') return Promise.resolve({ data: { full_name: 'Jane', email: 'jane@x.com' } });
-      if (url === '/sessions/assign') return Promise.reject({ response: { data: { detail: 'boom' } } });
+      if (url === '/sessions/assign') return Promise.reject({ response: { status: 404, data: { detail: 'boom', error_code: 'FORM_NOT_FOUND' } } });
       return Promise.reject(new Error('unexpected'));
     });
     renderPage();
@@ -62,7 +70,9 @@ describe('CreateCandidate', () => {
     fireEvent.click(screen.getByLabelText('form.assessment'));
     fireEvent.click(await screen.findByText('Form One · v1'));
     fireEvent.click(screen.getByText('form.submit'));
-    await screen.findByText(/result.partial/);
+    // Reason must be the translateError output, never the raw backend detail.
+    await screen.findByText('result.partial:translated:FORM_NOT_FOUND');
+    expect(screen.queryByText(/boom/)).toBeNull();
   });
 
   it('lists only approved/validated roles and sends role_blueprint_id on register', async () => {
@@ -123,5 +133,43 @@ describe('CreateCandidate', () => {
     expect(screen.getByText('Alice')).toBeTruthy();
     expect(screen.queryByText('Bob')).toBeNull();
     expect(screen.queryByText('Carol')).toBeNull();
+  });
+
+  it('shows the translated EMAIL_TAKEN error on a coded register 409 (not the quota message)', async () => {
+    api.post.mockImplementation((url) => {
+      if (url === '/auth/register') return Promise.reject({ response: { status: 409, data: { detail: 'Email already registered', error_code: 'EMAIL_TAKEN' } } });
+      return Promise.reject(new Error('unexpected'));
+    });
+    renderPage();
+    await screen.findByText('form.assessment');
+    fireEvent.change(screen.getByLabelText('form.email'), { target: { value: 'jane@x.com' } });
+    fireEvent.change(screen.getByLabelText('form.fullName'), { target: { value: 'Jane' } });
+    fireEvent.change(screen.getByLabelText('form.password'), { target: { value: 'pw123456' } });
+    fireEvent.click(screen.getByLabelText('form.assessment'));
+    fireEvent.click(await screen.findByText('Form One · v1'));
+    fireEvent.click(screen.getByText('form.submit'));
+    await screen.findByText('result.createFailed:translated:EMAIL_TAKEN');
+  });
+
+  it('keeps the localized quota message for a codeless 409 when the cap is known (status fallback)', async () => {
+    api.get.mockImplementation((url) => {
+      if (url.startsWith('/forms')) return Promise.resolve({ data: [{ id: 'f1', name: 'Form One', version: '1' }] });
+      if (url.startsWith('/auth/me/candidate-quota')) return Promise.resolve({ data: { limit: 2, used: 1, remaining: 1 } });
+      if (url.startsWith('/admin/users')) return Promise.resolve({ data: [] });
+      return Promise.resolve({ data: [] });
+    });
+    api.post.mockImplementation((url) => {
+      if (url === '/auth/register') return Promise.reject({ response: { status: 409, data: { detail: 'Candidate limit reached (2/2).' } } });
+      return Promise.reject(new Error('unexpected'));
+    });
+    renderPage();
+    await screen.findByText('form.assessment');
+    fireEvent.change(screen.getByLabelText('form.email'), { target: { value: 'jane@x.com' } });
+    fireEvent.change(screen.getByLabelText('form.fullName'), { target: { value: 'Jane' } });
+    fireEvent.change(screen.getByLabelText('form.password'), { target: { value: 'pw123456' } });
+    fireEvent.click(screen.getByLabelText('form.assessment'));
+    fireEvent.click(await screen.findByText('Form One · v1'));
+    fireEvent.click(screen.getByText('form.submit'));
+    await screen.findByText('result.createFailed:quota.limitReached');
   });
 });

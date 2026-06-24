@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import { getBestSessionReport, dedupeReportsBySession } from '@/api/sessionReport';
 import PageHeader from '@/components/common/PageHeader';
 import EmptyState from '@/components/common/EmptyState';
@@ -86,11 +86,11 @@ export default function DevelopmentPlan() {
     if (!sessionId) {
       api.get('/reports')
         .then(r => setReports(dedupeReportsBySession(Array.isArray(r.data) ? r.data : (r.data?.reports || []))))
-        .catch(e => { setReports([]); setError(e.response?.data?.detail || t('devPlan.errors.loadReport')); });
+        .catch(e => { setReports([]); setError(translateError(e) || t('devPlan.errors.loadReport')); });
       return;
     }
     // Load the session's report + any existing plan for the current user.
-    getBestSessionReport(sessionId).then(setReport).catch(e => setError(e.code === 'NO_FULL_REPORT' ? t('devPlan.errors.noFullReport') : (e.response?.data?.detail || t('devPlan.errors.loadReport'))));
+    getBestSessionReport(sessionId).then(setReport).catch(e => setError(e.code === 'NO_FULL_REPORT' ? t('devPlan.errors.noFullReport') : (translateError(e) || t('devPlan.errors.loadReport'))));
     api.get(`/dev-plans/mine/${sessionId}`).then(r => {
       if (r.data) {
         setPlan(r.data.entries || {});

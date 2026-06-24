@@ -762,6 +762,10 @@
       "noDimsTitle": "No dimension scores",
       "noDimsBody": "This scoring run returned an empty dimension_scores array."
     },
+    "errors": {
+      "loadSessions": "Failed to load sessions",
+      "noScoringRun": "No scoring run found for this session"
+    },
     "groupCount_one": "{{count}} dim",
     "groupCount_other": "{{count}} dims",
     "drill": {

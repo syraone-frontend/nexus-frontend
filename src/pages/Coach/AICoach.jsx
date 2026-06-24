@@ -6,7 +6,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 
 const SUGGESTED_QUESTION_KEYS = [
   'strengths',
@@ -75,7 +75,7 @@ export default function AICoach() {
     } catch (err) {
       setMessages((m) => [...m, {
         role: 'coach',
-        text: `${t('coach.errorPrefix')} (${err.response?.data?.detail || err.message}).`,
+        text: `${t('coach.errorPrefix')} (${translateError(err)}).`,
         error: true,
       }]);
     }
