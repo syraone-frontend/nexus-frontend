@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 
 /**
  * RoleTemplatePicker — optional "Use a role template" link that opens a
@@ -34,7 +34,7 @@ export default function RoleTemplatePicker({
       const res = await api.get('/role-templates');
       setTemplates(Array.isArray(res.data) ? res.data : []);
     } catch (e) {
-      setError(e?.response?.data?.detail || e.message || t('agentIntake.roleTemplatePicker.errors.loadFailed'));
+      setError(translateError(e));
     } finally {
       setLoading(false);
     }
@@ -62,7 +62,7 @@ export default function RoleTemplatePicker({
       if (onApplied) onApplied(res.data, tpl);
       setOpen(false);
     } catch (e) {
-      setError(e?.response?.data?.detail || e.message || t('agentIntake.roleTemplatePicker.errors.applyFailed'));
+      setError(translateError(e));
     } finally {
       setApplying(false);
     }

@@ -154,7 +154,7 @@ export default function UserManagement() {
       setFormData({ email: '', full_name: '', password: '', role: 'candidate' });
       loadUsers();
     } catch (err) {
-      setRegError(err.response?.data?.detail || t('userManagement.register.failure'));
+      setRegError(translateError(err));
     } finally {
       setRegistering(false);
     }

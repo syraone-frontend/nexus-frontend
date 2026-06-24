@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import { getSessionForm } from '@/api/sessionForms';
 import { voidSession, resetSession, reopenSession } from '@/api/sessions';
 import { Button } from '@/components/ui/button';
@@ -89,7 +89,7 @@ export default function Sessions() {
       setConfirm(null);
       await loadSessions();
     } catch (err) {
-      setError(err.response?.data?.detail || err.message);
+      setError(translateError(err));
     } finally {
       setActionBusy('');
     }
@@ -139,7 +139,7 @@ export default function Sessions() {
         const res = await api.post('/sessions/assign', body);
         results.push({ email, ok: true, session_id: res.data?.id || '' });
       } catch (err) {
-        results.push({ email, ok: false, error: err.response?.data?.detail || err.message });
+        results.push({ email, ok: false, error: translateError(err) });
       }
     }
     setAssignResults(results);
@@ -170,7 +170,7 @@ export default function Sessions() {
       const res = await api.get('/sessions/admin/all?include_voided=true');
       setSessions(res.data);
     } catch (err) {
-      setError(err.response?.data?.detail || err.message || t('sessions.errors.loadFailed'));
+      setError(translateError(err));
     } finally {
       setLoading(false);
     }
@@ -185,7 +185,7 @@ export default function Sessions() {
         runId: (res.data?.id || res.data?.run_id || 'N/A').toString().slice(0, 8),
       }));
     } catch (err) {
-      setError(err.response?.data?.detail || t('sessions.errors.scoringFailed'));
+      setError(translateError(err));
     }
   }
 
@@ -231,7 +231,7 @@ export default function Sessions() {
       await ensureAdminReport(sessionId);
       navigate(`/reports/${sessionId}/admin`);
     } catch (err) {
-      setError(err.response?.data?.detail || err.message || t('sessions.errors.openAdminReportFailed'));
+      setError(translateError(err));
     } finally {
       setReportBusyKey('');
     }
@@ -245,7 +245,7 @@ export default function Sessions() {
       const adminReport = await ensureAdminReport(sessionId);
       await downloadReportPdf(adminReport.id);
     } catch (err) {
-      setError(err.response?.data?.detail || err.message || t('sessions.errors.downloadAdminReportFailed'));
+      setError(translateError(err));
     } finally {
       setReportBusyKey('');
     }

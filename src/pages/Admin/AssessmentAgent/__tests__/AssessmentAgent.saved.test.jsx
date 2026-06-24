@@ -11,6 +11,7 @@ const saved = [
 ];
 
 vi.mock('@/lib/http', () => ({
+  translateError: (e) => e?.message || 'error',
   default: {
     get: vi.fn((url) => {
       if (url === '/assessment-agent/issue-tags') return Promise.resolve({ data: { tags: [] } });

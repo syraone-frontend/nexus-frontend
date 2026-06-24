@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getPipelineStatus, getAssessmentBundle, getSessionDetail, voidSession, resetSession, reopenSession, updateSession, updateCandidate } from "@/api/sessions";
+import { translateError } from "@/lib/http";
 import { PipelineStatus } from "@/components/PipelineStatus";
 import AssessmentBundleView from "./AssessmentBundleView";
 import PageHeader from "@/components/common/PageHeader";
@@ -68,7 +69,7 @@ export default function SessionDetail() {
       }
       navigate(0);
     } catch (err) {
-      setActionError(err.response?.data?.detail || err.message);
+      setActionError(translateError(err));
     } finally {
       setSavingEdit(false);
     }
@@ -82,7 +83,7 @@ export default function SessionDetail() {
       else if (action === 'reopen') await reopenSession(sessionId);
       navigate('/admin/sessions');
     } catch (err) {
-      setActionError(err.response?.data?.detail || err.message);
+      setActionError(translateError(err));
     }
   }
 
@@ -104,11 +105,17 @@ export default function SessionDetail() {
 
     const fetchPipeline = getPipelineStatus(sessionId)
       .then((data) => setPipelineStatus(data))
-      .catch((err) => setPipelineError(err?.response?.status === 404 ? "404" : "error"));
+      .catch((err) => setPipelineError(
+        err?.response?.data?.error_code === "PIPELINE_NOT_STARTED" || err?.response?.status === 404
+          ? "404" : "error",
+      ));
 
     const fetchBundle = getAssessmentBundle(sessionId)
       .then((data) => setBundle(data))
-      .catch((err) => setBundleError(err?.response?.status === 404 ? "404" : "error"));
+      .catch((err) => setBundleError(
+        err?.response?.data?.error_code === "RESULTS_NOT_READY" || err?.response?.status === 404
+          ? "404" : "error",
+      ));
 
     Promise.all([fetchDetail, fetchPipeline, fetchBundle]).finally(() => setLoading(false));
   }, [sessionId]);

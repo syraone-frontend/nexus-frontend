@@ -6,6 +6,7 @@ import UserManagement from '../UserManagement';
 
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { full_name: 'Admin', email: 'a@x.io', role: 'admin' } }) }));
 vi.mock('@/lib/http', () => ({
+  translateError: (e) => e?.message || 'error',
   default: {
     get: vi.fn((url) => url === '/auth/users'
       ? Promise.resolve({ data: [

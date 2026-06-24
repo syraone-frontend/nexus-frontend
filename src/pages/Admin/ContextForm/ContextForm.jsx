@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -135,7 +135,7 @@ export default function ContextForm() {
       const res = await api.post('/contexts', payload);
       setSuccess(t('contextForm.result.success', { id: res.data.id }));
     } catch (err) {
-      setError(err.response?.data?.detail || err.message || t('contextForm.errors.createFailed'));
+      setError(translateError(err));
     } finally {
       setLoading(false);
     }

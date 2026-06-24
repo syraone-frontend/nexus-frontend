@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
 
 const ALL_DOMAINS = [
@@ -70,7 +70,7 @@ export default function FormBuilder() {
       });
       setResult(data);
     } catch (err) {
-      setError(err.response?.data?.detail || t('formBuilder.errors.assemblyFailed'));
+      setError(translateError(err));
     } finally {
       setAssembling(false);
     }

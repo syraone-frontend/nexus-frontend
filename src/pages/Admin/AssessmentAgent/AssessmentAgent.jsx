@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 
 const GOLD = '#2DB4A5';
 const JOB_LEVELS = [
@@ -100,7 +100,7 @@ export default function AssessmentAgent() {
         });
         results.push({ email, ok: true, session_id: res.data.session_id });
       } catch (err) {
-        results.push({ email, ok: false, error: err.response?.data?.detail || err.message });
+        results.push({ email, ok: false, error: translateError(err) });
       }
     }
     setAssignResults(results);
@@ -119,7 +119,7 @@ export default function AssessmentAgent() {
       const res = await api.post('/assessment-agent/create', { ...form, age: parseInt(form.age) || 0 });
       setResult(res.data);
     } catch (err) {
-      setError(err.response?.data?.detail || t('assessmentAgent.errors.createFailed'));
+      setError(translateError(err));
     }
     setLoading(false);
   };
@@ -145,7 +145,7 @@ export default function AssessmentAgent() {
       const r = await api.get('/assessment-agent/saved');
       setSavedList(r.data.saved || []);
     } catch (err) {
-      setError(err.response?.data?.detail || t('assessmentAgent.errors.createFailed'));
+      setError(translateError(err));
     }
     setSaving(false);
   };
@@ -184,7 +184,7 @@ export default function AssessmentAgent() {
       await api.delete(`/assessment-agent/saved/${formId}`);
       setSavedList(prev => prev.filter(s => s.form_id !== formId));
     } catch (err) {
-      setError(err.response?.data?.detail || t('assessmentAgent.errors.createFailed'));
+      setError(translateError(err));
     }
   };
 
@@ -202,7 +202,7 @@ export default function AssessmentAgent() {
       const r = await api.get('/assessment-agent/drafts');
       setDraftList(r.data.drafts || []);
     } catch (err) {
-      setError(err.response?.data?.detail || t('assessmentAgent.errors.createFailed'));
+      setError(translateError(err));
     }
     setSavingDraft(false);
   };
@@ -219,7 +219,7 @@ export default function AssessmentAgent() {
       await api.delete(`/assessment-agent/drafts/${draftId}`);
       setDraftList(prev => prev.filter(d => d.draft_id !== draftId));
     } catch (err) {
-      setError(err.response?.data?.detail || t('assessmentAgent.errors.createFailed'));
+      setError(translateError(err));
     }
   };
 

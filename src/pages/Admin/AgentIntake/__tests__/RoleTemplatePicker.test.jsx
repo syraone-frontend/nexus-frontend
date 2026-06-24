@@ -1,16 +1,21 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { vi, describe, test, expect, beforeEach } from 'vitest';
+import i18n from '@/i18n';
 
 // Mock the axios-based service layer.
 const mockGet = vi.fn();
 const mockPost = vi.fn();
 
-vi.mock('@/lib/http', () => ({
-  default: {
-    get: (...a) => mockGet(...a),
-    post: (...a) => mockPost(...a),
-  },
-}));
+vi.mock('@/lib/http', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    default: {
+      get: (...a) => mockGet(...a),
+      post: (...a) => mockPost(...a),
+    },
+  };
+});
 
 import RoleTemplatePicker from '../RoleTemplatePicker';
 
@@ -37,6 +42,7 @@ describe('RoleTemplatePicker', () => {
   beforeEach(() => {
     mockGet.mockReset();
     mockPost.mockReset();
+    i18n.changeLanguage('en');
   });
 
   test('renders trigger button closed by default', () => {
@@ -91,20 +97,27 @@ describe('RoleTemplatePicker', () => {
     );
   });
 
-  test('surfaces error when template load fails', async () => {
-    mockGet.mockRejectedValueOnce({ response: { data: { detail: 'boom' } } });
+  test('surfaces a translated error when template load fails', async () => {
+    i18n.addResourceBundle('en', 'errors', { SERVER_ERROR: 'TRANSLATED SERVER_ERROR' }, true, true);
+    mockGet.mockRejectedValueOnce({
+      response: { status: 500, data: { detail: 'boom', error_code: 'SERVER_ERROR' } },
+    });
     render(<RoleTemplatePicker sessionId="sess-1" />);
     fireEvent.click(screen.getByTestId('role-template-picker-trigger'));
 
     await waitFor(() =>
-      expect(screen.getByTestId('role-template-picker-error')).toHaveTextContent('boom'),
+      expect(screen.getByTestId('role-template-picker-error')).toHaveTextContent(
+        'TRANSLATED SERVER_ERROR',
+      ),
     );
+    expect(screen.getByTestId('role-template-picker-error')).not.toHaveTextContent('boom');
   });
 
-  test('surfaces error when apply fails', async () => {
+  test('surfaces a translated error when apply fails', async () => {
+    i18n.addResourceBundle('en', 'errors', { SESSION_NOT_FOUND: 'TRANSLATED SESSION_NOT_FOUND' }, true, true);
     mockGet.mockResolvedValueOnce({ data: FAKE_TEMPLATES });
     mockPost.mockRejectedValueOnce({
-      response: { data: { detail: 'Session not found' } },
+      response: { status: 404, data: { detail: 'Session not found', error_code: 'SESSION_NOT_FOUND' } },
     });
 
     render(<RoleTemplatePicker sessionId="sess-x" />);
@@ -118,7 +131,7 @@ describe('RoleTemplatePicker', () => {
 
     await waitFor(() =>
       expect(screen.getByTestId('role-template-picker-error')).toHaveTextContent(
-        'Session not found',
+        'TRANSLATED SESSION_NOT_FOUND',
       ),
     );
   });

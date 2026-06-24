@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -91,7 +91,7 @@ export default function ScoringDashboard() {
       const res = await api.post(`/scoring/trigger/${triggerSessionId.trim()}`);
       setRunResult(res.data);
     } catch (err) {
-      setTriggerError(err.response?.data?.detail || err.message || t('scoring.errors.triggerFailed'));
+      setTriggerError(translateError(err));
     } finally {
       setTriggerLoading(false);
     }
@@ -113,7 +113,7 @@ export default function ScoringDashboard() {
       setScoresData(scoresRes.data);
       setAvailableReports(Array.isArray(reportsRes.data) ? reportsRes.data : []);
     } catch (err) {
-      setScoresError(err.response?.data?.detail || err.message || t('scoring.errors.loadFailed'));
+      setScoresError(translateError(err));
     } finally {
       setScoresLoading(false);
     }
@@ -167,7 +167,7 @@ export default function ScoringDashboard() {
       await ensureAdminReport(sessionId);
       navigate(`/reports/${sessionId}/admin`);
     } catch (err) {
-      setReportActionError(err.response?.data?.detail || err.message || t('scoring.errors.openAdminReportFailed'));
+      setReportActionError(translateError(err));
     } finally {
       setReportActionLoading('');
     }
@@ -182,7 +182,7 @@ export default function ScoringDashboard() {
       const adminReport = await ensureAdminReport(sessionId);
       await downloadReportPdf(adminReport.id);
     } catch (err) {
-      setReportActionError(err.response?.data?.detail || err.message || t('scoring.errors.downloadAdminReportFailed'));
+      setReportActionError(translateError(err));
     } finally {
       setReportActionLoading('');
     }
@@ -197,7 +197,7 @@ export default function ScoringDashboard() {
       await api.post(`/reports/generate/${sessionId}?audiences=candidate&audiences=admin`);
       await fetchReportsForSession(sessionId);
     } catch (err) {
-      setReportActionError(err.response?.data?.detail || err.message || t('scoring.errors.generateReportsFailed'));
+      setReportActionError(translateError(err));
     } finally {
       setReportActionLoading('');
     }

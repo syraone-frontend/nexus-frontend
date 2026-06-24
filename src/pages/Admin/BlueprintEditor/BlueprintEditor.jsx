@@ -6,7 +6,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import { gateCheck } from '@/api/blueprints';
 import { createSessionForm } from '@/api/sessionForms';
 
@@ -250,7 +250,7 @@ function ReviewersPanel({ blueprintId, form, bqSubscores }) {
       setInviteUserId("");
       await load();
     } catch (e) {
-      setError(e.response?.data?.detail || e.message);
+      setError(translateError(e));
     }
   }
 
@@ -563,7 +563,15 @@ export default function BlueprintEditor() {
       }
       navigate('/admin/blueprints');
     } catch (err) {
-      setError(err.response?.data?.detail || t('admin:blueprint.editor.saveFailed'));
+      const data = err.response?.data;
+      // Structured gate 422s carry a top-level GATE_* error_code and a dict
+      // detail (rule_violated / missing / gate_report) — show the gate panel.
+      if (typeof data?.error_code === 'string' && data.error_code.startsWith('GATE_')
+          && data.detail && typeof data.detail === 'object') {
+        setGateErrors(data.detail);
+      } else {
+        setError(translateError(err));
+      }
     } finally {
       setLoading(false);
     }
@@ -622,7 +630,7 @@ export default function BlueprintEditor() {
       setBaseForms(list);
       if (list.length > 0) setSelectedBaseFormId(list[0].id);
     } catch (e) {
-      setBaseFormsError(e?.response?.data?.detail || e.message || t('admin:blueprint.editor.customizeForm.loadingForms'));
+      setBaseFormsError(translateError(e));
     } finally {
       setBaseFormsLoading(false);
     }
@@ -642,7 +650,7 @@ export default function BlueprintEditor() {
       });
       navigate(`/admin/session-forms/${sf.id}`);
     } catch (e) {
-      setCloneError(e?.response?.data?.detail || e.message || t('admin:blueprint.editor.customizeForm.createSessionFormFailed'));
+      setCloneError(translateError(e));
     } finally {
       setCloneLoading(false);
     }

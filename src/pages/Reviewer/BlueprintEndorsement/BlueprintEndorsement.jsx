@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import api from "@/lib/http";
+import api, { translateError } from "@/lib/http";
 
 const VOTE_KEYS = ["endorse", "reject", "abstain"];
 
@@ -54,7 +54,7 @@ export default function BlueprintEndorsement() {
       }
       setVotes(init);
     } catch (e) {
-      setError(e.response?.data?.detail || e.message);
+      setError(translateError(e));
     }
   }
 
@@ -80,7 +80,7 @@ export default function BlueprintEndorsement() {
       const a = await api.get(`/blueprints/${id}/agreement`);
       setAgreement(a.data);
     } catch (e) {
-      setError(e.response?.data?.detail || e.message);
+      setError(translateError(e));
     }
   }
 

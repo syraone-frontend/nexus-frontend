@@ -28,7 +28,7 @@ const getMock = vi.fn((url) => {
   }
   return Promise.resolve({ data: {} });
 });
-vi.mock('@/lib/http', () => ({ default: { get: (...a) => getMock(...a) } }));
+vi.mock('@/lib/http', () => ({ default: { get: (...a) => getMock(...a) }, translateError: (e) => e?.message || 'error' }));
 
 function renderPage(entry = '/admin/audit') {
   return render(<MemoryRouter initialEntries={[entry]}><AuditTrail /></MemoryRouter>);

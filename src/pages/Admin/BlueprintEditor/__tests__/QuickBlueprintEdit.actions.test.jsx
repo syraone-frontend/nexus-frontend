@@ -16,13 +16,17 @@ import i18n from '@/i18n';
 const mockGet = vi.fn();
 const mockPost = vi.fn();
 const mockPut = vi.fn();
-vi.mock('@/lib/http', () => ({
-  default: {
-    get: (...a) => mockGet(...a),
-    post: (...a) => mockPost(...a),
-    put: (...a) => mockPut(...a),
-  },
-}));
+vi.mock('@/lib/http', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    default: {
+      get: (...a) => mockGet(...a),
+      post: (...a) => mockPost(...a),
+      put: (...a) => mockPut(...a),
+    },
+  };
+});
 vi.mock('@/store/toastStore', () => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
 }));
@@ -259,5 +263,59 @@ describe('QuickBlueprintEdit perfection fixes', () => {
     // declined → stayed on the editor
     expect(screen.getByTestId('loc').textContent).toBe('/admin/blueprints/bp-1');
     confirmSpy.mockRestore();
+  });
+
+  test('F: save failure uses translateError (error_code wins over raw detail)', async () => {
+    // Verify that save uses translateError (not raw detail) when an error_code is present.
+    i18n.addResourceBundle(
+      'en',
+      'errors',
+      { VALIDATION_ERROR: 'TRANSLATED VALIDATION_ERROR' },
+      true,
+      true,
+    );
+    setupGet({ session_form_id: 'sf-existing' });
+    mockPut.mockRejectedValueOnce({
+      response: {
+        status: 422,
+        data: {
+          detail: 'raw validation message',
+          error_code: 'VALIDATION_ERROR',
+        },
+      },
+    });
+    renderEdit();
+    await screen.findByRole('button', { name: /save changes/i });
+
+    fireEvent.click(screen.getByRole('button', { name: /save changes/i }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    // The toast text is the i18n mapping of the error_code, NOT the raw backend detail.
+    expect(toast.error).toHaveBeenCalledWith(
+      'TRANSLATED VALIDATION_ERROR',
+      expect.objectContaining({ title: expect.any(String) }),
+    );
+    expect(toast.error).not.toHaveBeenCalledWith(
+      expect.stringContaining('raw validation message'),
+      expect.anything(),
+    );
+  });
+
+  test('F: save failure falls back to status message when no error_code is present', async () => {
+    setupGet({ session_form_id: 'sf-existing' });
+    mockPut.mockRejectedValueOnce({
+      response: { status: 500, data: { detail: 'Internal server error.' } },
+    });
+    renderEdit();
+    await screen.findByRole('button', { name: /save changes/i });
+
+    fireEvent.click(screen.getByRole('button', { name: /save changes/i }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    // Falls back gracefully (STATUS.500 or the detail when no code registered).
+    expect(toast.error).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ title: expect.any(String) }),
+    );
   });
 });

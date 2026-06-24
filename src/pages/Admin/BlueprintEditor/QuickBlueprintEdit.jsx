@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo, useCallback, useId } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import { toast } from '@/store/toastStore';
 import { ValidityTierPill } from '@/components/ValidityTierPill';
 import { DIM_DISPLAY, domainLabel } from '@/pages/Reports/admin/util';
@@ -153,6 +153,7 @@ export default function QuickBlueprintEdit() {
   // The blueprint's assessment SessionForm id, or null when none exists yet.
   // Drives the action card: no form → "Generate"; form → "Assign" + "Customize".
   const [sessionFormId, setSessionFormId] = useState(null);
+  const sessionFormErrRef = useRef(null);
   const [form, setForm] = useState(() => parseBlueprint(null));
   // Full response fields we surface in the readout rail (real values only).
   const [meta, setMeta] = useState(null);
@@ -229,10 +230,9 @@ export default function QuickBlueprintEdit() {
     } catch (err) {
       // tRef avoids putting `t` in deps (a language switch must not reload + wipe edits).
       const t = tRef.current;
-      toast.error(
-        err.response?.data?.detail || t('admin:blueprint.quickEdit.toast.loadFailed'),
-        { title: t('admin:blueprint.quickEdit.toast.loadFailedTitle') },
-      );
+      toast.error(translateError(err), {
+        title: t('admin:blueprint.quickEdit.toast.loadFailedTitle'),
+      });
       return null;
     } finally {
       setLoading(false);
@@ -246,8 +246,10 @@ export default function QuickBlueprintEdit() {
     try {
       const res = await api.get(`/blueprints/${blueprintId}/latest-session-form`);
       setSessionFormId(res.data?.session_form_id || null);
-    } catch {
+      sessionFormErrRef.current = null;
+    } catch (err) {
       setSessionFormId(null);
+      sessionFormErrRef.current = err;
     }
   }, [blueprintId]);
 
@@ -369,12 +371,7 @@ export default function QuickBlueprintEdit() {
       const parsed = await loadBlueprint();
       if (parsed) fetchEstimate(parsed.dimensions);
     } catch (err) {
-      const detail = err.response?.data?.detail;
-      const fallback = t('admin:blueprint.quickEdit.toast.saveFailed');
-      const msg = Array.isArray(detail)
-        ? detail.map((d) => d.msg || JSON.stringify(d)).join('; ')
-        : (detail || err.message || fallback);
-      toast.error(msg, { title: t('admin:blueprint.quickEdit.toast.saveFailedTitle') });
+      toast.error(translateError(err), { title: t('admin:blueprint.quickEdit.toast.saveFailedTitle') });
     } finally {
       setSaving(false);
     }
@@ -414,7 +411,14 @@ export default function QuickBlueprintEdit() {
     if (customizing) return;
     if (!confirmLeave()) return;
     if (!sessionFormId) {
-      toast.warning(t('admin:blueprint.quickEdit.toast.noFormForBlueprint'));
+      const data = sessionFormErrRef.current?.response?.data;
+      // A 404 here is guidance ("no form for this blueprint yet"), not a failure —
+      // a draft has no form until it is finalized/approved. Warn, don't alarm.
+      if (data?.error_code === 'SESSION_FORM_NOT_FOUND' || sessionFormErrRef.current?.response?.status === 404) {
+        toast.warning(translateError(sessionFormErrRef.current));
+      } else {
+        toast.warning(t('admin:blueprint.quickEdit.toast.noFormForBlueprint'));
+      }
       return;
     }
     setCustomizing(true);
@@ -432,7 +436,7 @@ export default function QuickBlueprintEdit() {
     if (assigning) return;
     if (!confirmLeave()) return;
     if (!sessionFormId) {
-      toast.error(t('admin:blueprint.quickEdit.toast.cannotAssign'));
+      toast.error(translateError(sessionFormErrRef.current) || t('admin:blueprint.quickEdit.toast.cannotAssign'));
       return;
     }
     setAssigning(true);
