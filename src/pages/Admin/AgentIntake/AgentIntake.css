@@ -893,3 +893,88 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* ─────────────────────────────────────────────────────────────────────
+   FINALIZE CONFIRM MODAL — pops when the intake is ready to finalise
+   (reuses .ai-dim-backdrop for the scrim)
+───────────────────────────────────────────────────────────────────── */
+.ai-finalize-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 60;
+  width: min(440px, calc(100vw - 48px));
+  background: var(--ai-bg-elevated);
+  border: 1px solid var(--ai-border-hi);
+  border-radius: 6px;
+  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(93, 216, 208, 0.08);
+  padding: var(--ai-sp-8) var(--ai-sp-8) var(--ai-sp-6);
+  animation: aiFinalizeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes aiFinalizeIn {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.96); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.ai-finalize-eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: var(--ai-text-2xs);
+  color: var(--ai-accent);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: var(--ai-sp-2);
+  margin-bottom: var(--ai-sp-3);
+}
+.ai-finalize-eyebrow::before {
+  content: '';
+  width: 22px;
+  height: 1px;
+  background: var(--ai-accent);
+}
+
+.ai-finalize-title {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: var(--ai-text-2xl);
+  font-weight: 400;
+  color: var(--ai-text-primary);
+  letter-spacing: -0.015em;
+  line-height: 1.05;
+  margin: 0;
+}
+
+.ai-finalize-body {
+  margin-top: var(--ai-sp-3);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: var(--ai-text-sm);
+  line-height: 1.6;
+  color: var(--ai-text-secondary);
+}
+
+.ai-finalize-error {
+  margin-top: var(--ai-sp-4);
+  padding: var(--ai-sp-3) var(--ai-sp-4);
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  background: rgba(248, 113, 113, 0.07);
+  border-radius: 3px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: var(--ai-text-2xs);
+  color: #f87171;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+}
+
+.ai-finalize-actions {
+  margin-top: var(--ai-sp-8);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ai-sp-3);
+}
+.ai-finalize-actions .ai-btn { height: 38px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-finalize-modal { animation: none; }
+}

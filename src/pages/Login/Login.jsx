@@ -1,21 +1,18 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-// eslint-disable-next-line no-unused-vars -- used as JSX namespace (<motion.div>, <motion.h1>, etc.)
-import { motion } from 'framer-motion'
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.jsx'
+import { SplineScene } from '@/components/ui/spline-scene'
 
-const FADE = (delay = 0) => ({
-  initial: { opacity: 0, y: 20 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.8, delay, ease: [0.16, 1, 0.3, 1] },
-})
+// The robot — same Spline scene the retired pre-login page used.
+const ROBOT_SCENE = 'https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode'
 
 export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [focused, setFocused] = useState(null)
   const [now, setNow] = useState(new Date())
   const { login, isLoading, error } = useAuth()
@@ -24,8 +21,64 @@ export default function Login() {
   const { t, i18n } = useTranslation('auth')
 
   useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 1000)
-    return () => clearInterval(t)
+    const id = setInterval(() => setNow(new Date()), 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  // Forward pointer moves to the Spline canvas ONLY when the cursor is outside
+  // the robot column — so the robot tracks the cursor while you're on the card,
+  // and Spline handles drag/zoom natively when the cursor is over it. (Ported
+  // from the retired PreLogin page.)
+  useEffect(() => {
+    let raf = null
+    let pending = null
+    let cursorInside = false
+    const FLAG = '__nexusForwarded'
+
+    const flush = () => {
+      raf = null
+      if (!pending) return
+      const canvas = document.querySelector('.login-robot canvas')
+      if (!canvas) return
+      const rect = canvas.getBoundingClientRect()
+      if (rect.width === 0 || rect.height === 0) return
+      const { x, y } = pending
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+      const mappedX = rect.left + (x / vw) * rect.width
+      const mappedY = rect.top + (y / vh) * rect.height
+      const init = {
+        clientX: mappedX, clientY: mappedY,
+        bubbles: false, cancelable: false, composed: false,
+        pointerType: 'mouse', isPrimary: true, pointerId: 1,
+      }
+      try {
+        const pe = new PointerEvent('pointermove', init)
+        pe[FLAG] = true
+        canvas.dispatchEvent(pe)
+      } catch { /* noop */ }
+    }
+
+    const onMove = (e) => {
+      if (e[FLAG] || cursorInside) return
+      pending = { x: e.clientX, y: e.clientY }
+      if (raf == null) raf = requestAnimationFrame(flush)
+    }
+
+    const robotEl = document.querySelector('.login-robot')
+    const onEnter = () => { cursorInside = true }
+    const onLeave = () => { cursorInside = false }
+
+    window.addEventListener('pointermove', onMove)
+    robotEl?.addEventListener('pointerenter', onEnter)
+    robotEl?.addEventListener('pointerleave', onLeave)
+
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      robotEl?.removeEventListener('pointerenter', onEnter)
+      robotEl?.removeEventListener('pointerleave', onLeave)
+      if (raf != null) cancelAnimationFrame(raf)
+    }
   }, [])
 
   const handleSubmit = async (e) => {
@@ -58,6 +111,7 @@ export default function Login() {
           <span className="login-meta-sep">·</span>
           <span className="login-meta-item">{t('login.topbar.geo')}</span>
           <button
+            type="button"
             className="login-theme-toggle"
             onClick={toggleTheme}
             aria-label={t('login.topbar.themeToggleSwitchTo', {
@@ -81,50 +135,11 @@ export default function Login() {
         </div>
       </header>
 
-      {/* Split composition */}
+      {/* Split — card LEFT · robot RIGHT */}
       <main className="login-split">
-        {/* Left — editorial statement */}
-        <aside className="login-left">
-          <motion.div {...FADE(0.1)} className="login-kicker">
-            <span className="login-kicker-line" />
-            {t('login.left.kicker')}
-          </motion.div>
-
-          <motion.h1 {...FADE(0.25)} className="login-headline">
-            {t('login.left.headlineLine1')}<br />
-            {t('login.left.headlineLine2Pre')}<em>{t('login.left.headlineLine2Em')}</em>
-          </motion.h1>
-
-          <motion.p {...FADE(0.4)} className="login-sub">
-            {t('login.left.subLine1')}<br />
-            {t('login.left.subLine2')}
-          </motion.p>
-
-          <motion.div {...FADE(0.55)} className="login-credits">
-            <div className="login-credit-row">
-              <span className="login-credit-label">{t('login.left.credits.methodLabel')}</span>
-              <span className="login-credit-val">{t('login.left.credits.methodValue')}</span>
-            </div>
-            <div className="login-credit-row">
-              <span className="login-credit-label">{t('login.left.credits.releaseLabel')}</span>
-              <span className="login-credit-val">{t('login.left.credits.releaseValue')}</span>
-            </div>
-            <div className="login-credit-row">
-              <span className="login-credit-label">{t('login.left.credits.governanceLabel')}</span>
-              <span className="login-credit-val">{t('login.left.credits.governanceValue')}</span>
-            </div>
-          </motion.div>
-
-          <motion.div {...FADE(0.7)} className="login-marquee">
-            <div className="login-marquee-track">
-              {t('login.left.marquee').repeat(3)}
-            </div>
-          </motion.div>
-        </aside>
-
-        {/* Right — the form */}
-        <section className="login-right">
-          <motion.div {...FADE(0.35)} className="login-card">
+        {/* Left — the form card */}
+        <section className="login-formcol">
+          <div className="login-card">
             <div className="login-card-corners" aria-hidden>
               <span className="login-corner tl" />
               <span className="login-corner tr" />
@@ -139,65 +154,79 @@ export default function Login() {
             <div className="login-card-head">
               <span className="login-card-eyebrow">{t('login.card.eyebrow')}</span>
               <h2 className="login-card-title">{t('login.card.title')}</h2>
-              <p className="login-card-desc">
-                {t('login.card.desc')}
-              </p>
+              <p className="login-card-desc">{t('login.card.desc')}</p>
             </div>
 
             <form onSubmit={handleSubmit} className="login-form">
               {error && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.98 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.3 }}
-                  className="login-error"
-                >
+                <div className="login-error">
                   <span className="login-error-dot" />
                   {error}
-                </motion.div>
+                </div>
               )}
 
-              <label className="login-field">
-                <span className="login-field-label">
+              <div className="login-field">
+                <label htmlFor="login-email" className="login-field-label">
                   <span className="login-field-index">01</span>
                   {t('login.form.emailLabel')}
-                </span>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  onFocus={() => setFocused('email')}
-                  onBlur={() => setFocused(null)}
-                  placeholder={t('login.form.emailPlaceholder')}
-                  required
-                  autoComplete="email"
-                  className={`login-input ${focused === 'email' ? 'is-focused' : ''}`}
-                />
-              </label>
+                </label>
+                <div className="login-input-wrap">
+                  <input
+                    id="login-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    onFocus={() => setFocused('email')}
+                    onBlur={() => setFocused(null)}
+                    placeholder={t('login.form.emailPlaceholder')}
+                    required
+                    autoComplete="email"
+                    className={`login-input ${focused === 'email' ? 'is-focused' : ''}`}
+                  />
+                </div>
+              </div>
 
-              <label className="login-field">
-                <span className="login-field-label">
+              <div className="login-field">
+                <label htmlFor="login-password" className="login-field-label">
                   <span className="login-field-index">02</span>
                   {t('login.form.passwordLabel')}
-                </span>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  onFocus={() => setFocused('password')}
-                  onBlur={() => setFocused(null)}
-                  placeholder={t('login.form.passwordPlaceholder')}
-                  required
-                  autoComplete="current-password"
-                  className={`login-input ${focused === 'password' ? 'is-focused' : ''}`}
-                />
-              </label>
+                </label>
+                <div className="login-input-wrap">
+                  <input
+                    id="login-password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    onFocus={() => setFocused('password')}
+                    onBlur={() => setFocused(null)}
+                    placeholder={t('login.form.passwordPlaceholder')}
+                    required
+                    autoComplete="current-password"
+                    className={`login-input has-toggle ${focused === 'password' ? 'is-focused' : ''}`}
+                  />
+                  <button
+                    type="button"
+                    className="login-pw-toggle"
+                    onClick={() => setShowPassword((s) => !s)}
+                    aria-label={showPassword ? t('login.form.hidePassword') : t('login.form.showPassword')}
+                    aria-pressed={showPassword}
+                  >
+                    {showPassword ? (
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-7-11-7a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                        <line x1="1" y1="1" x2="23" y2="23" />
+                      </svg>
+                    ) : (
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    )}
+                  </button>
+                </div>
+              </div>
 
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="login-submit"
-              >
+              <button type="submit" disabled={isLoading} className="login-submit">
                 <span className="login-submit-label">
                   {isLoading ? t('login.form.submitting') : t('login.form.submit')}
                 </span>
@@ -214,8 +243,23 @@ export default function Login() {
               <span>{t('login.cardFoot.encryption')}</span>
               <span>{t('login.cardFoot.session')}</span>
             </div>
-          </motion.div>
+          </div>
         </section>
+
+        {/* Right — the robot */}
+        <aside className="login-robotcol" aria-hidden="true">
+          <div className="login-robot-spot" />
+          <div className="login-robot-grid" />
+          <div className="login-robot">
+            <SplineScene scene={ROBOT_SCENE} className="login-robot-canvas" />
+          </div>
+          <div className="login-robot-veil" />
+          <div className="login-robot-seam" />
+          <div className="login-robot-caption">
+            <div className="login-robot-cap-line">{t('login.robot.line1')}</div>
+            <div className="login-robot-cap-line accent">{t('login.robot.line2')}</div>
+          </div>
+        </aside>
       </main>
 
       <footer className="login-footer">
@@ -246,8 +290,6 @@ export default function Login() {
           --rule-2: rgba(201,144,90,0.12);
           --rule-3: rgba(201,144,90,0.18);
           --rule-strong: rgba(201,144,90,0.32);
-          --grain-opacity: 0.035;
-          --grain-blend: overlay;
           --card-border: rgba(201,144,90,0.35);
           --card-glow: rgba(201,144,90,0.22);
           --card-shadow-1: 0 1px 0 rgba(255,255,255,0.06) inset;
@@ -286,8 +328,6 @@ export default function Login() {
           --rule-2: rgba(168,106,44,0.18);
           --rule-3: rgba(168,106,44,0.24);
           --rule-strong: rgba(168,106,44,0.4);
-          --grain-opacity: 0.05;
-          --grain-blend: multiply;
           --card-border: rgba(168,106,44,0.35);
           --card-glow: rgba(168,106,44,0.18);
           --card-shadow-1: 0 1px 0 rgba(255,255,255,1) inset;
@@ -309,13 +349,13 @@ export default function Login() {
           content: ''; position: absolute; inset: -200px;
           pointer-events: none; z-index: 0;
           background:
-            radial-gradient(ellipse 600px 400px at 30% 20%, var(--rule), transparent 70%),
-            radial-gradient(ellipse 500px 350px at 80% 80%, rgba(201,144,90,0.05), transparent 70%);
+            radial-gradient(ellipse 600px 400px at 22% 26%, var(--rule), transparent 70%),
+            radial-gradient(ellipse 520px 360px at 78% 78%, rgba(var(--accent-rgb),0.05), transparent 70%);
         }
 
         /* Topbar */
         .login-topbar {
-          position: relative; z-index: 10;
+          position: relative; z-index: 30;
           display: flex; justify-content: space-between; align-items: center;
           padding: 16px 32px;
           border-bottom: 1px solid var(--rule);
@@ -344,9 +384,7 @@ export default function Login() {
         }
         [dir="rtl"] .login-brand-sub {
           font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
-          font-size: 12.5px;
-          letter-spacing: 0;
-          text-transform: none;
+          font-size: 12.5px; letter-spacing: 0; text-transform: none;
         }
         .login-topbar-meta {
           display: flex; align-items: center; gap: 10px;
@@ -360,16 +398,12 @@ export default function Login() {
 
         /* Theme toggle — small accent-bordered circular button */
         .login-theme-toggle {
-          margin-left: 8px;
-          width: 32px; height: 32px;
-          border-radius: 50%;
-          background: transparent;
-          border: 1px solid var(--rule-3);
-          color: var(--accent);
-          cursor: pointer;
-          display: inline-grid; place-items: center;
+          margin-inline-start: 8px;
+          width: 32px; height: 32px; border-radius: 50%;
+          background: transparent; border: 1px solid var(--rule-3);
+          color: var(--accent); cursor: pointer;
+          display: inline-grid; place-items: center; padding: 0;
           transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-          padding: 0;
         }
         .login-theme-toggle:hover {
           background: rgba(var(--accent-rgb), 0.1);
@@ -379,120 +413,28 @@ export default function Login() {
         }
         .login-theme-toggle svg { display: block; }
 
-        /* Split layout */
+        /* Split — card LEFT · robot RIGHT */
         .login-split {
           position: relative; z-index: 5;
           display: grid;
-          grid-template-columns: 1fr 640px;
-          align-items: center;
-          padding: 24px 48px;
-          gap: 80px;
+          grid-template-columns: minmax(440px, 0.92fr) 1.08fr;
           min-height: 0;
         }
 
-        /* Left */
-        .login-left {
-          padding-right: 20px;
-          max-width: 680px;
-        }
-        .login-kicker {
-          font-family: 'IBM Plex Mono', monospace;
-          font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
-          color: var(--accent);
-          display: flex; align-items: center; gap: 12px;
-          margin-bottom: 24px;
-        }
-        .login-kicker-line {
-          width: 32px; height: 1px; background: var(--accent); display: block;
-        }
-        .login-headline {
-          font-family: 'Instrument Serif', serif;
-          font-size: clamp(48px, 5.5vw, 88px);
-          font-weight: 400; line-height: 0.92;
-          letter-spacing: -0.022em;
-          margin: 0;
-          background: linear-gradient(180deg, var(--fg) 20%, var(--fg-3) 100%);
-          -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-          background-clip: text;
-        }
-        .login-headline em {
-          font-style: italic;
-          -webkit-text-fill-color: var(--accent);
-          text-shadow: 0 0 40px rgba(201,144,90,0.22);
-        }
-        .login-sub {
-          margin-top: 20px;
-          font-family: 'IBM Plex Mono', monospace;
-          font-size: 11.5px; letter-spacing: 0.16em; text-transform: uppercase;
-          color: var(--fg-3); line-height: 1.9;
-        }
-        [dir="rtl"] .login-sub {
-          font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
-          font-size: 14px;
-          letter-spacing: 0;
-          text-transform: none;
-          line-height: 1.85;
-          color: var(--fg-3);
-        }
-
-        .login-credits {
-          margin-top: 36px;
-          padding-top: 20px;
-          border-top: 1px solid var(--rule-2);
-          display: flex; flex-direction: column; gap: 10px;
-          max-width: 380px;
-        }
-        .login-credit-row {
-          display: flex; justify-content: space-between;
-          font-family: 'IBM Plex Mono', monospace;
-          font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
-        }
-        .login-credit-label { color: var(--fg-3); }
-        .login-credit-val { color: var(--fg); }
-        [dir="rtl"] .login-credit-row {
-          font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
-          font-size: 13px;
-          letter-spacing: 0;
-          text-transform: none;
-        }
-
-        .login-marquee {
-          margin-top: 36px;
-          overflow: hidden;
-          border-top: 1px solid var(--rule);
-          border-bottom: 1px solid var(--rule);
-          padding: 10px 0;
-          max-width: 540px;
-        }
-        .login-marquee-track {
-          display: inline-block; white-space: nowrap;
-          font-family: 'IBM Plex Mono', monospace;
-          font-size: 10px; letter-spacing: 0.26em;
-          color: var(--fg-4);
-          animation: loginMarquee 60s linear infinite;
-        }
-        [dir="rtl"] .login-marquee-track {
-          font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
-          font-size: 12px;
-          letter-spacing: 0.05em;
-          color: var(--fg-3);
-        }
-        @keyframes loginMarquee {
-          from { transform: translateX(0); }
-          to   { transform: translateX(-33.33%); }
-        }
-
-        /* Right — card */
-        .login-right {
-          display: flex; justify-content: center;
+        /* Left column — form card, vertically centered */
+        .login-formcol {
+          position: relative; z-index: 6;
+          display: flex; align-items: center; justify-content: center;
+          padding: 24px 56px;
         }
         .login-card {
           position: relative;
-          width: 100%; max-width: 580px;
+          width: 100%; max-width: 520px;
+          animation: loginFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
           background:
             linear-gradient(135deg, var(--bg-card-1) 0%, var(--bg-card-2) 55%, var(--bg-card-3) 100%);
           border: 1px solid var(--card-border);
-          padding: 56px 52px 44px;
+          padding: 52px 48px 40px;
           box-shadow:
             var(--card-shadow-1),
             0 0 0 1px var(--rule-2),
@@ -500,7 +442,6 @@ export default function Login() {
             var(--card-shadow-2),
             var(--card-shadow-3);
         }
-        /* subtle inner top-light so the card reads like a lit panel */
         .login-card::before {
           content: '';
           position: absolute; inset: 0;
@@ -508,144 +449,90 @@ export default function Login() {
           background: radial-gradient(ellipse 400px 120px at 50% 0%, var(--rule-2), transparent 70%);
         }
         .login-card-corners { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
-        .login-corner {
-          position: absolute; width: 22px; height: 22px;
-        }
-        .login-corner.tl {
-          top: -1px; left: -1px;
-          border-top: 2px solid var(--accent); border-left: 2px solid var(--accent);
-          box-shadow: -3px -3px 10px rgba(201,144,90,0.4);
-        }
-        .login-corner.tr {
-          top: -1px; right: -1px;
-          border-top: 2px solid var(--accent); border-right: 2px solid var(--accent);
-          box-shadow: 3px -3px 10px rgba(201,144,90,0.4);
-        }
-        .login-corner.bl {
-          bottom: -1px; left: -1px;
-          border-bottom: 2px solid var(--accent); border-left: 2px solid var(--accent);
-          box-shadow: -3px 3px 10px rgba(201,144,90,0.4);
-        }
-        .login-corner.br {
-          bottom: -1px; right: -1px;
-          border-bottom: 2px solid var(--accent); border-right: 2px solid var(--accent);
-          box-shadow: 3px 3px 10px rgba(201,144,90,0.4);
-        }
+        .login-corner { position: absolute; width: 22px; height: 22px; }
+        .login-corner.tl { top: -1px; left: -1px; border-top: 2px solid var(--accent); border-left: 2px solid var(--accent); box-shadow: -3px -3px 10px rgba(201,144,90,0.4); }
+        .login-corner.tr { top: -1px; right: -1px; border-top: 2px solid var(--accent); border-right: 2px solid var(--accent); box-shadow: 3px -3px 10px rgba(201,144,90,0.4); }
+        .login-corner.bl { bottom: -1px; left: -1px; border-bottom: 2px solid var(--accent); border-left: 2px solid var(--accent); box-shadow: -3px 3px 10px rgba(201,144,90,0.4); }
+        .login-corner.br { bottom: -1px; right: -1px; border-bottom: 2px solid var(--accent); border-right: 2px solid var(--accent); box-shadow: 3px 3px 10px rgba(201,144,90,0.4); }
 
-        /* Language switcher inside the card — top-right (top-left in RTL) */
         .login-card-lang {
-          position: absolute;
-          top: 16px;
-          right: 20px;
-          z-index: 3;
-          color: var(--fg-3);
+          position: absolute; top: 16px; right: 20px; z-index: 3; color: var(--fg-3);
         }
-        [dir="rtl"] .login-card-lang {
-          right: auto;
-          left: 20px;
-        }
+        [dir="rtl"] .login-card-lang { right: auto; left: 20px; }
 
         .login-card-head {
-          padding-bottom: 24px;
-          border-bottom: 1px solid var(--rule-2);
-          margin-bottom: 24px;
+          padding-bottom: 24px; border-bottom: 1px solid var(--rule-2); margin-bottom: 24px;
         }
         .login-card-eyebrow {
           font-family: 'IBM Plex Mono', monospace;
           font-size: 9px; letter-spacing: 0.24em; text-transform: uppercase;
-          color: var(--accent);
-          display: block; margin-bottom: 10px;
+          color: var(--accent); display: block; margin-bottom: 10px;
         }
         .login-card-title {
           font-family: 'Instrument Serif', serif;
-          font-size: 38px; line-height: 1.1;
-          font-weight: 400; font-style: italic;
-          margin: 0;
-          color: var(--fg);
-          letter-spacing: -0.015em;
+          font-size: 38px; line-height: 1.1; font-weight: 400; font-style: italic;
+          margin: 0; color: var(--fg); letter-spacing: -0.015em;
         }
         .login-card-desc {
-          margin-top: 14px;
-          font-size: 14px; line-height: 1.65;
-          color: var(--fg-4);
-          max-width: 420px;
+          margin-top: 14px; font-size: 14px; line-height: 1.65; color: var(--fg-4); max-width: 420px;
         }
 
-        .login-form {
-          display: flex; flex-direction: column; gap: 20px;
-        }
+        .login-form { display: flex; flex-direction: column; gap: 20px; }
 
         .login-error {
           background: rgba(255,100,100,0.06);
           border: 1px solid rgba(255,100,100,0.2);
           padding: 10px 14px;
           font-family: 'IBM Plex Mono', monospace;
-          font-size: 11px; letter-spacing: 0.08em;
-          color: #ff8080;
+          font-size: 11px; letter-spacing: 0.08em; color: #ff8080;
           display: flex; align-items: center; gap: 10px;
         }
         .login-error-dot {
           width: 6px; height: 6px; border-radius: 50%;
-          background: #ff8080;
-          box-shadow: 0 0 8px #ff8080;
-          flex-shrink: 0;
+          background: #ff8080; box-shadow: 0 0 8px #ff8080; flex-shrink: 0;
         }
 
-        .login-field {
-          display: flex; flex-direction: column; gap: 8px;
-        }
+        .login-field { display: flex; flex-direction: column; gap: 8px; }
         .login-field-label {
           display: flex; align-items: center; gap: 8px;
           font-family: 'IBM Plex Mono', monospace;
-          font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
-          color: var(--fg-3);
+          font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--fg-3);
         }
         .login-field-index {
-          color: var(--accent);
-          font-variant-numeric: tabular-nums;
-          border: 1px solid rgba(201,144,90,0.25);
-          padding: 1px 6px;
-          letter-spacing: 0.12em;
+          color: var(--accent); font-variant-numeric: tabular-nums;
+          border: 1px solid rgba(201,144,90,0.25); padding: 1px 6px; letter-spacing: 0.12em;
         }
+        .login-input-wrap { position: relative; display: flex; }
         .login-input {
-          width: 100%; height: 56px;
-          padding: 0 20px;
-          background: var(--input-bg);
-          border: 1px solid var(--rule-2);
-          font-family: 'IBM Plex Sans', sans-serif;
-          font-size: 14px;
-          color: var(--fg);
-          outline: none;
-          transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+          width: 100%; height: 56px; padding: 0 20px;
+          background: var(--input-bg); border: 1px solid var(--rule-2);
+          font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; color: var(--fg);
+          outline: none; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
+        .login-input.has-toggle { padding-inline-end: 56px; }
         .login-input::placeholder {
-          color: var(--fg-6);
-          font-family: 'IBM Plex Mono', monospace;
-          font-size: 12px;
-          letter-spacing: 0.1em;
+          color: var(--fg-6); font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.1em;
         }
-        .login-input:hover {
-          border-color: rgba(201,144,90,0.25);
+        .login-input:hover { border-color: rgba(201,144,90,0.25); }
+        .login-input.is-focused, .login-input:focus {
+          border-color: var(--accent); background: var(--input-bg-focus);
+          box-shadow: 0 0 0 1px rgba(201,144,90,0.4), 0 0 30px rgba(201,144,90,0.15);
         }
-        .login-input.is-focused,
-        .login-input:focus {
-          border-color: var(--accent);
-          background: var(--input-bg-focus);
-          box-shadow:
-            0 0 0 1px rgba(201,144,90,0.4),
-            0 0 30px rgba(201,144,90,0.15);
+        .login-pw-toggle {
+          position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%);
+          width: 40px; height: 40px; display: grid; place-items: center;
+          background: none; border: none; cursor: pointer; color: var(--fg-5); padding: 0;
+          transition: color 0.2s;
         }
+        .login-pw-toggle:hover { color: var(--accent); }
+        .login-pw-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
 
         .login-submit {
-          margin-top: 14px;
-          height: 60px;
-          background: var(--submit-bg);
-          color: var(--submit-fg);
-          border: none;
-          cursor: pointer;
+          margin-top: 14px; height: 60px;
+          background: var(--submit-bg); color: var(--submit-fg);
+          border: none; cursor: pointer;
           font-family: 'IBM Plex Mono', monospace;
-          font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
-          font-weight: 500;
+          font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 500;
           display: flex; align-items: center; justify-content: center; gap: 12px;
           position: relative; overflow: hidden;
           transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
@@ -656,97 +543,141 @@ export default function Login() {
           transform: translateX(-101%);
           transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
         }
+        [dir="rtl"] .login-submit::before { transform: translateX(101%); }
         .login-submit:hover:not(:disabled)::before { transform: translateX(0); }
         .login-submit:hover:not(:disabled) {
-          box-shadow:
-            0 16px 48px rgba(201,144,90,0.35),
-            0 0 0 1px rgba(201,144,90,0.3);
+          box-shadow: 0 16px 48px rgba(201,144,90,0.35), 0 0 0 1px rgba(201,144,90,0.3);
           transform: translateY(-2px);
         }
-        .login-submit:disabled {
-          opacity: 0.7; cursor: wait;
-        }
-        .login-submit-label, .login-submit svg, .login-submit-spinner {
-          position: relative; z-index: 2;
-        }
+        .login-submit:disabled { opacity: 0.7; cursor: wait; }
+        .login-submit-label, .login-submit svg, .login-submit-spinner { position: relative; z-index: 2; }
         .login-submit-spinner {
           width: 14px; height: 14px;
-          border: 2px solid rgba(7,8,12,0.2);
-          border-top-color: var(--submit-fg);
-          border-radius: 50%;
-          animation: loginSpin 0.9s linear infinite;
+          border: 2px solid rgba(7,8,12,0.2); border-top-color: var(--submit-fg);
+          border-radius: 50%; animation: loginSpin 0.9s linear infinite;
         }
         @keyframes loginSpin { to { transform: rotate(360deg); } }
+        @keyframes loginFadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
 
         .login-card-foot {
-          margin-top: 24px;
-          padding-top: 18px;
-          border-top: 1px solid var(--rule);
+          margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--rule);
           display: flex; justify-content: space-between;
           font-family: 'IBM Plex Mono', monospace;
-          font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
-          color: var(--fg-3);
+          font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--fg-3);
         }
         [dir="rtl"] .login-card-foot {
           font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
-          font-size: 12px;
-          letter-spacing: 0;
-          text-transform: none;
+          font-size: 12px; letter-spacing: 0; text-transform: none;
+        }
+
+        /* Right column — robot */
+        .login-robotcol {
+          position: relative; z-index: 4; overflow: hidden;
+          border-inline-start: 1px solid var(--rule-2);
+        }
+        .login-robot {
+          position: absolute; inset: 0; z-index: 3;
+        }
+        .login-robot-canvas { width: 100% !important; height: 100% !important; display: block; }
+        /* Spline's default loading fallback */
+        .login-robot .loader {
+          position: absolute; top: 50%; left: 50%;
+          width: 48px; height: 48px; margin: -24px 0 0 -24px;
+          border: 1.5px solid var(--rule-3); border-top-color: var(--accent);
+          border-radius: 50%; animation: loginSpin 1.1s linear infinite;
+        }
+        .login-robot-spot {
+          position: absolute; inset: 0; z-index: 1; pointer-events: none;
+          background: radial-gradient(ellipse 70% 60% at 60% 42%, rgba(var(--accent-rgb),0.10), transparent 72%);
+        }
+        .login-robot-grid {
+          position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0.5;
+          background-image:
+            linear-gradient(var(--rule) 1px, transparent 1px),
+            linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+          background-size: 64px 64px;
+          -webkit-mask-image: radial-gradient(ellipse 80% 80% at 60% 50%, #000 30%, transparent 80%);
+          mask-image: radial-gradient(ellipse 80% 80% at 60% 50%, #000 30%, transparent 80%);
+        }
+        .login-robot-veil {
+          position: absolute; inset: 0; z-index: 4; pointer-events: none;
+          background:
+            linear-gradient(90deg, var(--bg) 0%, rgba(7,8,12,0.55) 14%, rgba(7,8,12,0.10) 34%, transparent 52%),
+            linear-gradient(180deg, rgba(7,8,12,0.65) 0%, transparent 16%, transparent 78%, var(--bg) 100%);
+        }
+        [dir="rtl"] .login-robot-veil {
+          background:
+            linear-gradient(270deg, var(--bg) 0%, rgba(7,8,12,0.55) 14%, rgba(7,8,12,0.10) 34%, transparent 52%),
+            linear-gradient(180deg, rgba(7,8,12,0.65) 0%, transparent 16%, transparent 78%, var(--bg) 100%);
+        }
+        .login-root[data-theme="light"] .login-robot-veil {
+          background:
+            linear-gradient(90deg, var(--bg) 0%, rgba(245,240,230,0.55) 14%, rgba(245,240,230,0.10) 34%, transparent 52%),
+            linear-gradient(180deg, rgba(245,240,230,0.6) 0%, transparent 16%, transparent 80%, var(--bg) 100%);
+        }
+        .login-robot-seam {
+          position: absolute; inset-inline-start: 0; top: 0; bottom: 0; width: 2px; z-index: 5;
+          background: linear-gradient(180deg, transparent 8%, var(--accent) 42%, var(--accent) 58%, transparent 92%);
+          opacity: 0.45;
+        }
+        .login-robot-caption {
+          position: absolute; inset-inline-end: 28px; bottom: 22px; z-index: 6; text-align: end;
+        }
+        .login-robot-cap-line {
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--fg-5);
+        }
+        .login-robot-cap-line.accent { color: var(--accent); margin-top: 4px; }
+        [dir="rtl"] .login-robot-cap-line {
+          font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; letter-spacing: 0; text-transform: none;
         }
 
         /* Footer */
         .login-footer {
-          position: relative; z-index: 10;
+          position: relative; z-index: 30;
           display: flex; justify-content: space-between;
-          padding: 14px 32px;
-          border-top: 1px solid var(--rule);
+          padding: 14px 32px; border-top: 1px solid var(--rule);
           font-family: 'IBM Plex Mono', monospace;
-          font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
-          color: var(--fg-4);
+          font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--fg-4);
         }
         [dir="rtl"] .login-footer {
           font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
-          font-size: 12px;
-          letter-spacing: 0;
-          text-transform: none;
-          color: var(--fg-3);
+          font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--fg-3);
         }
 
-        @media (max-width: 900px) {
-          /* The desktop layout pins the page to the viewport and clips overflow.
-             On a phone the stacked hero + form is taller than the screen, so the
-             root becomes a flex-column scroll container; children keep their
-             natural height (flex:0 0 auto) so nothing collapses or overlaps. */
+        @media (max-width: 980px) {
+          /* Stack: robot becomes a top band, card below; the root scrolls. */
           .login-root {
-            display: flex;
-            flex-direction: column;
-            overflow-y: auto;
-            overflow-x: hidden;
-            -webkit-overflow-scrolling: touch;
+            display: flex; flex-direction: column;
+            overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
           }
           .login-topbar, .login-split, .login-footer { flex: 0 0 auto; }
-          .login-split {
-            grid-template-columns: 1fr;
-            gap: 28px;
-            padding: 28px 20px 40px;
-            align-items: start;
-            min-height: auto;
+          .login-split { grid-template-columns: 1fr; }
+          .login-robotcol {
+            order: -1; height: 38vh; min-height: 280px;
+            border-inline-start: none; border-bottom: 1px solid var(--rule-2);
           }
-          .login-left { padding-right: 0; text-align: center; }
-          .login-kicker, .login-credits, .login-marquee, .login-sub { display: none; }
-          .login-headline { font-size: clamp(34px, 9vw, 52px); }
+          .login-robot-veil {
+            background: linear-gradient(180deg, rgba(7,8,12,0.5) 0%, transparent 22%, transparent 70%, var(--bg) 100%);
+          }
+          .login-robot-seam { display: none; }
+          .login-formcol { padding: 32px 22px 44px; }
           .login-topbar { padding: 14px 20px; }
           .login-topbar-meta { display: none; }
           .login-footer { flex-direction: column; gap: 6px; text-align: center; }
         }
-
         @media (max-width: 560px) {
           .login-card { padding: 32px 22px 28px; }
           .login-card-title { font-size: 30px; }
           .login-card-desc { font-size: 13px; }
           .login-input { height: 52px; padding: 0 16px; }
+          .login-input.has-toggle { padding-inline-end: 52px; }
           .login-submit { height: 54px; }
-          .login-card-foot { gap: 8px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .login-submit::before { transition: none; }
+          .login-card { animation: none; }
         }
       `}</style>
     </div>

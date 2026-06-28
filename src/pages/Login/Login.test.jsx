@@ -20,6 +20,12 @@ vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => authState,
 }));
 
+// The Spline 3D robot can't mount in jsdom (no WebGL/ResizeObserver) and is
+// irrelevant to the auth flow — stub it out.
+vi.mock('@/components/ui/spline-scene', () => ({
+  SplineScene: () => null,
+}));
+
 import Login from './Login.jsx';
 
 function renderLogin() {

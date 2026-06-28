@@ -27,6 +27,9 @@ export default function AgentIntake() {
   const { session, error, pending, start, resume, postTurn, finalize, fetchSuggestions } = useIntakeSession();
   const startedRef = useRef(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [showFinalizeConfirm, setShowFinalizeConfirm] = useState(false);
+  const [prevCanFinalize, setPrevCanFinalize] = useState(false);
+  const finalizeConfirmBtnRef = useRef(null);
   const intakeCategories = useIntakeCategories();
 
   // Surface mid-session failures (turn / finalize / suggestions). The full-page
@@ -75,6 +78,28 @@ export default function AgentIntake() {
   const canFinalize =
     session?.current_stage === 'translation' &&
     session?.status === 'in_progress';
+
+  // Auto-open the confirm modal the moment the intake becomes finalisable (all
+  // questions answered → translation stage). Adjusts state during render on the
+  // canFinalize transition (no effect, no cascading render), so it fires once
+  // per transition — dismissing the modal doesn't re-trigger it while still
+  // finalisable, and it auto-closes if the agent re-opens an earlier stage.
+  if (canFinalize !== prevCanFinalize) {
+    setPrevCanFinalize(canFinalize);
+    setShowFinalizeConfirm(canFinalize);
+  }
+
+  // While the modal is open: focus the primary action and close on Escape
+  // (unless a finalize request is already in flight).
+  useEffect(() => {
+    if (!showFinalizeConfirm) return;
+    finalizeConfirmBtnRef.current?.focus();
+    const onKey = (e) => {
+      if (e.key === 'Escape' && !pending) setShowFinalizeConfirm(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showFinalizeConfirm, pending]);
 
   // Stepper state helper
   function stepStatus(catKey) {
@@ -195,7 +220,8 @@ export default function AgentIntake() {
             type="button"
             className="ai-btn ai-btn-primary"
             disabled={!canFinalize || pending}
-            onClick={finalize}
+            onClick={() => setShowFinalizeConfirm(true)}
+            aria-haspopup="dialog"
             aria-label={t('agentIntake.actionBar.finalizeAriaLabel')}
           >
             {t('agentIntake.actionBar.finalize')}
@@ -209,6 +235,64 @@ export default function AgentIntake() {
           proposal={session.translation_output}
           onClose={() => setShowPreview(false)}
         />
+      )}
+
+      {/* ── FINALIZE CONFIRM MODAL — pops once the intake is ready to finalise ── */}
+      {showFinalizeConfirm && (
+        <>
+          <div
+            className="ai-dim-backdrop"
+            onClick={() => { if (!pending) setShowFinalizeConfirm(false); }}
+            aria-hidden="true"
+          />
+          <div
+            className="ai-finalize-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('agentIntake.actionBar.finalizeModal.dialogAriaLabel')}
+            aria-labelledby="ai-finalize-title"
+            aria-describedby="ai-finalize-body"
+          >
+            <span className="ai-finalize-eyebrow">
+              {t('agentIntake.actionBar.finalizeModal.eyebrow')}
+            </span>
+            <h2 id="ai-finalize-title" className="ai-finalize-title">
+              {t('agentIntake.actionBar.finalizeModal.title')}
+            </h2>
+            <p id="ai-finalize-body" className="ai-finalize-body">
+              {t('agentIntake.actionBar.finalizeModal.body')}
+            </p>
+
+            {error && (
+              <div className="ai-finalize-error" role="alert">
+                {translateError(error)}
+              </div>
+            )}
+
+            <div className="ai-finalize-actions">
+              <button
+                type="button"
+                className="ai-btn ai-btn-secondary"
+                disabled={pending}
+                onClick={() => setShowFinalizeConfirm(false)}
+              >
+                {t('agentIntake.actionBar.finalizeModal.cancel')}
+              </button>
+              <button
+                ref={finalizeConfirmBtnRef}
+                type="button"
+                className="ai-btn ai-btn-primary"
+                disabled={pending}
+                onClick={finalize}
+                aria-label={t('agentIntake.actionBar.finalizeAriaLabel')}
+              >
+                {pending
+                  ? t('agentIntake.actionBar.finalizeModal.finalising')
+                  : t('agentIntake.actionBar.finalizeModal.confirm')}
+              </button>
+            </div>
+          </div>
+        </>
       )}
     </div>
   );

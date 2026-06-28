@@ -1739,7 +1739,17 @@
       "session": "SESSION {{id}}",
       "finalizeUnavailable": "Available after all 10 categories captured",
       "finalize": "Finalise Assessment",
-      "finalizeAriaLabel": "Finalise assessment and generate dimension proposals"
+      "finalizeAriaLabel": "Finalise assessment and generate dimension proposals",
+      "finalizeModal": {
+        "eyebrow": "Intake complete",
+        "title": "Finalise assessment?",
+        "body": "You've answered all the intake questions. Do you want to finalise the assessment and move to the next step?",
+        "confirm": "Finalise & continue",
+        "finalising": "Finalising…",
+        "cancel": "Keep editing",
+        "dialogAriaLabel": "Confirm finalising the assessment",
+        "closeAriaLabel": "Close"
+      }
     },
     "summary": {
       "statusReady": "Ready to assign",
