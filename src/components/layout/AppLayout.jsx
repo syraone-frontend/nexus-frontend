@@ -471,7 +471,7 @@ function NavGroup({ item, pathname, openGroups, toggle, collapsed = false, onReq
           opacity: isOpen ? 1 : 0,
         }}
       >
-        <div style={{ marginLeft: 28, paddingLeft: 14, paddingTop: 4, paddingBottom: 4, position: 'relative' }}>
+        <div style={{ marginLeft: 18, paddingLeft: 12, paddingTop: 4, paddingBottom: 4, position: 'relative' }}>
           <span
             aria-hidden="true"
             style={{
@@ -499,7 +499,7 @@ function NavGroup({ item, pathname, openGroups, toggle, collapsed = false, onReq
                   padding: '10px 14px',
                   marginTop: 4,
                   borderRadius: 999,
-                  fontSize: 14,
+                  fontSize: 13,
                   fontWeight: isActive ? 650 : 550,
                   color: isActive ? 'var(--nr-primary-dark)' : 'var(--nr-fg)',
                   textDecoration: 'none',
@@ -520,10 +520,10 @@ function NavGroup({ item, pathname, openGroups, toggle, collapsed = false, onReq
                   }
                 }}
               >
-                <span style={{ display: 'inline-flex', color: isActive ? 'var(--nr-primary)' : 'var(--nr-fg-faint)' }}>
+                <span style={{ display: 'inline-flex', flexShrink: 0, color: isActive ? 'var(--nr-primary)' : 'var(--nr-fg-faint)' }}>
                   <NavIcon name={child.labelKey} size={17} />
                 </span>
-                <span>{t(`appLayout.nav.${child.labelKey}`)}</span>
+                <span style={{ minWidth: 0, overflowWrap: 'break-word', lineHeight: 1.3 }}>{t(`appLayout.nav.${child.labelKey}`)}</span>
               </Link>
             );
           })}
@@ -577,7 +577,7 @@ function NavLink({ item, pathname, showCode = false, collapsed = false }) {
         }
       }}
     >
-      <span style={{ display: 'inline-flex', color: isActive ? 'var(--nr-primary)' : 'var(--nr-fg-faint)' }}>
+      <span style={{ display: 'inline-flex', flexShrink: 0, color: isActive ? 'var(--nr-primary)' : 'var(--nr-fg-faint)' }}>
         <NavIcon name={item.labelKey} size={collapsed ? 20 : 18} />
       </span>
       {!collapsed && showCode && item.code && (
@@ -589,6 +589,7 @@ function NavLink({ item, pathname, showCode = false, collapsed = false }) {
             fontWeight: 800,
             letterSpacing: '0.16em',
             width: 18,
+            flexShrink: 0,
             textAlign: 'center',
             color: isActive ? 'var(--nr-primary)' : 'var(--nr-fg-faint)',
           }}
@@ -596,7 +597,7 @@ function NavLink({ item, pathname, showCode = false, collapsed = false }) {
           {item.code}
         </span>
       )}
-      {!collapsed && <span>{label}</span>}
+      {!collapsed && <span style={{ minWidth: 0, overflowWrap: 'break-word' }}>{label}</span>}
     </Link>
   );
 }
