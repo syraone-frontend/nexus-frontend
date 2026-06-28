@@ -462,7 +462,12 @@ function NavGroup({ item, pathname, openGroups, toggle, collapsed = false, onReq
         style={{
           overflow: 'hidden',
           transition: 'all 0.25s ease-out',
-          maxHeight: isOpen ? `${item.children.length * 48}px` : 0,
+          // A rendered child link is ~68px tall (icon + 10px y-padding + 4px
+          // gap), not 48 — the old estimate clamped the panel shorter than its
+          // content and clipped the last item(s) with no way to scroll to them.
+          // 80px/item + a small base keeps comfortable headroom (incl. any
+          // label wrap) so every child is always visible.
+          maxHeight: isOpen ? `${item.children.length * 80 + 12}px` : 0,
           opacity: isOpen ? 1 : 0,
         }}
       >
@@ -908,6 +913,10 @@ export default function AppLayout() {
           <nav
             style={{
               flex: 1,
+              // Without min-height:0 a flex child won't shrink below its content,
+              // so overflowY:auto can't kick in — the long admin nav (groups +
+              // bottom links) gets pushed past the fold instead of scrolling.
+              minHeight: 0,
               marginTop: 16,
               display: 'flex',
               flexDirection: 'column',
@@ -1006,14 +1015,23 @@ export default function AppLayout() {
                 borderRadius: 2,
               }}
             />
-            <div
+            <Link
+              to="/profile"
+              aria-label={t('appLayout.actions.openProfile')}
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: collapsed ? 'center' : 'flex-start',
                 gap: 10,
                 padding: collapsed ? '10px 0 12px' : '10px 4px 12px',
+                textDecoration: 'none',
+                color: 'inherit',
+                borderRadius: 12,
+                cursor: 'pointer',
+                transition: 'box-shadow 0.2s',
               }}
+              onMouseEnter={(e) => { e.currentTarget.style.boxShadow = 'var(--nr-pressed-sm)'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.boxShadow = 'none'; }}
             >
               <div
                 title={collapsed ? user?.full_name : undefined}
@@ -1063,7 +1081,7 @@ export default function AppLayout() {
                   </p>
                 </div>
               )}
-            </div>
+            </Link>
             <button
               type="button"
               onClick={logout}

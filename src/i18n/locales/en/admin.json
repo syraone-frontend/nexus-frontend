@@ -1269,6 +1269,7 @@
     },
     "actions": {
       "signOut": "Sign Out",
+      "openProfile": "Open profile",
       "skipToContent": "Skip to main content",
       "openMenu": "Open menu",
       "closeMenu": "Close menu",

@@ -25,14 +25,14 @@ export default function Login() {
     return () => clearInterval(id)
   }, [])
 
-  // Forward pointer moves to the Spline canvas ONLY when the cursor is outside
-  // the robot column — so the robot tracks the cursor while you're on the card,
-  // and Spline handles drag/zoom natively when the cursor is over it. (Ported
-  // from the retired PreLogin page.)
+  // Map the global cursor onto the Spline canvas every frame so the robot tracks
+  // the mouse EVERYWHERE on the page — all the time, including when the pointer is
+  // over the robot itself (no dead zone). The whole viewport maps onto the canvas,
+  // so the robot scans toward wherever the cursor is. (Ported from PreLogin; the
+  // "pause while hovering the robot for native drag" gate was removed on request.)
   useEffect(() => {
     let raf = null
     let pending = null
-    let cursorInside = false
     const FLAG = '__nexusForwarded'
 
     const flush = () => {
@@ -60,23 +60,14 @@ export default function Login() {
     }
 
     const onMove = (e) => {
-      if (e[FLAG] || cursorInside) return
+      if (e[FLAG]) return // ignore our own synthetic events (avoid a feedback loop)
       pending = { x: e.clientX, y: e.clientY }
       if (raf == null) raf = requestAnimationFrame(flush)
     }
 
-    const robotEl = document.querySelector('.login-robot')
-    const onEnter = () => { cursorInside = true }
-    const onLeave = () => { cursorInside = false }
-
     window.addEventListener('pointermove', onMove)
-    robotEl?.addEventListener('pointerenter', onEnter)
-    robotEl?.addEventListener('pointerleave', onLeave)
-
     return () => {
       window.removeEventListener('pointermove', onMove)
-      robotEl?.removeEventListener('pointerenter', onEnter)
-      robotEl?.removeEventListener('pointerleave', onLeave)
       if (raf != null) cancelAnimationFrame(raf)
     }
   }, [])

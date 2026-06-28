@@ -1289,6 +1289,7 @@
     },
     "actions": {
       "signOut": "تسجيل الخروج",
+      "openProfile": "فتح الملف الشخصي",
       "skipToContent": "تخطّي إلى المحتوى الرئيسي",
       "openMenu": "فتح القائمة",
       "closeMenu": "إغلاق القائمة",
