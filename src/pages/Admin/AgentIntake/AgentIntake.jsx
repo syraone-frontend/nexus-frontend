@@ -270,14 +270,8 @@ export default function AgentIntake() {
             )}
 
             <div className="ai-finalize-actions">
-              <button
-                type="button"
-                className="ai-btn ai-btn-secondary"
-                disabled={pending}
-                onClick={() => setShowFinalizeConfirm(false)}
-              >
-                {t('agentIntake.actionBar.finalizeModal.cancel')}
-              </button>
+              {/* "Keep editing" button removed for now — modal is still
+                  dismissible via Escape or backdrop click. */}
               <button
                 ref={finalizeConfirmBtnRef}
                 type="button"

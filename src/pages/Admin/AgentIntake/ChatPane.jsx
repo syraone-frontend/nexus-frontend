@@ -16,12 +16,25 @@ export function ChatPane({ session, pending, onSubmit }) {
   const { t } = useTranslation('admin');
   const [draft, setDraft] = useState('');
   const transcriptRef = useRef(null);
+  // Whether the transcript should stick to the bottom on new content. Starts
+  // true (fresh chat is at the bottom); flips to false once the user scrolls up
+  // to read history, so incoming turns don't yank their view back down.
+  const stickToBottomRef = useRef(true);
   const intakeCategories = useIntakeCategories();
 
-  // Auto-scroll transcript to bottom when new turns arrive or pending changes
+  const handleTranscriptScroll = () => {
+    const el = transcriptRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    stickToBottomRef.current = distanceFromBottom < 80;
+  };
+
+  // Keep the newest turn in view ONLY when the user is already at the bottom.
+  // The scroll is contained to the transcript element, so the page never moves.
   useEffect(() => {
-    if (transcriptRef.current) {
-      transcriptRef.current.scrollTop = transcriptRef.current.scrollHeight;
+    const el = transcriptRef.current;
+    if (el && stickToBottomRef.current) {
+      el.scrollTop = el.scrollHeight;
     }
   }, [session?.turns?.length, pending]);
 
@@ -80,6 +93,7 @@ export function ChatPane({ session, pending, onSubmit }) {
         aria-live="polite"
         aria-label={t('agentIntake.transcriptAriaLabel')}
         aria-atomic="false"
+        onScroll={handleTranscriptScroll}
       >
         {turns.filter((turn) => turn.content && turn.content.trim()).map((turn) => {
           const isAgent = turn.role === 'assistant';

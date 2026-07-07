@@ -35,10 +35,27 @@ export function useIntakeSession() {
       if (!session) return;
       setPending(true);
       setError(null);
+      // Optimistically append the user's turn so it shows in the transcript
+      // immediately, rather than only appearing once the agent's reply returns.
+      setSession((prev) => {
+        if (!prev) return prev;
+        const turns = prev.turns ?? [];
+        const nextIndex = turns.reduce((max, tn) => Math.max(max, tn.turn_index ?? -1), -1) + 1;
+        return {
+          ...prev,
+          turns: [...turns, { turn_index: nextIndex, role: 'user', content: message, _optimistic: true }],
+        };
+      });
       try {
+        // Server returns the authoritative session (incl. the real user turn +
+        // agent reply); this full replace clears the optimistic placeholder.
         setSession(await api.postTurn(session.id, message));
       } catch (e) {
         setError(e);
+        // Roll the optimistic turn back if the request failed.
+        setSession((prev) =>
+          prev ? { ...prev, turns: (prev.turns ?? []).filter((tn) => !tn._optimistic) } : prev
+        );
       } finally {
         setPending(false);
       }

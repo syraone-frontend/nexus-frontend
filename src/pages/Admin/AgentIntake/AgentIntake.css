@@ -293,6 +293,8 @@
   flex: 1;
   min-height: 0; /* allow this flex child to shrink so overflow-y scrolls it, not the page */
   overflow-y: auto;
+  /* Keep scroll momentum inside the transcript — never let it chain to the page. */
+  overscroll-behavior: contain;
   padding: var(--ai-sp-8) var(--ai-sp-8);
   display: flex;
   flex-direction: column;
