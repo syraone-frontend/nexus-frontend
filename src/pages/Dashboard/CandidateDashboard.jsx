@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -46,7 +46,7 @@ export default function CandidateDashboard() {
         const resp = await api.get('/sessions/my/sessions');
         setSessions(resp.data || []);
       } catch (err) {
-        setError(err.response?.data?.detail || t('candidate.loadError'));
+        setError(translateError(err) || t('candidate.loadError'));
       } finally {
         setLoading(false);
       }

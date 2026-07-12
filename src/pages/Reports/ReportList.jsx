@@ -9,7 +9,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import { REPORT_DEFAULTS, buildReportSchema, filterReports, distinctValues } from './reportFilters';
@@ -200,7 +200,7 @@ function AdminReports() {
       const res = await api.get('/reports');
       setAllReports(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
-      setError(err.response?.data?.detail || t('allReports.loadError'));
+      setError(translateError(err) || t('allReports.loadError'));
     } finally {
       setLoading(false);
     }
@@ -226,11 +226,19 @@ function AdminReports() {
     setGenerating(true); setGenerateError(''); setGenerateSuccess('');
     const audienceParams = [...selectedAudiences].map((a) => `audiences=${a}`).join('&');
     try {
-      await api.post(`/reports/generate/${id}?${audienceParams}`);
-      setGenerateSuccess(t('admin.list.generate.successPrefix', { audiences: [...selectedAudiences].join(', ') }));
-      await loadAll();
+      const res = await api.post(`/reports/generate/${id}?${audienceParams}`);
+      const results = Array.isArray(res.data?.reports) ? res.data.reports : [];
+      const failed = results.filter((r) => r.ok === false);
+      const succeeded = results.filter((r) => r.ok !== false);
+      if (failed.length > 0) {
+        setGenerateError(failed.map((r) => r.detail).filter(Boolean).join(' '));
+      }
+      if (succeeded.length > 0) {
+        setGenerateSuccess(t('admin.list.generate.successPrefix', { audiences: succeeded.map((r) => r.audience).join(', ') }));
+        await loadAll();
+      }
     } catch (err) {
-      setGenerateError(err.response?.data?.detail || t('admin.list.generate.errorFallback'));
+      setGenerateError(translateError(err) || t('admin.list.generate.errorFallback'));
     } finally {
       setGenerating(false);
     }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -38,7 +38,7 @@ export default function QCDashboard() {
       const res = await api.get(`/scoring/sessions/${id}/governance`);
       setGovernance(res.data);
     } catch (err) {
-      setError(err.response?.data?.detail || err.message || t('qc.errors.loadFailed'));
+      setError(translateError(err));
     } finally {
       setLoading(false);
     }

@@ -3,7 +3,8 @@ import { useEffect, useRef, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
+import { toast } from '@/store/toastStore';
 import './cinematic.css';
 import Particles from './Particles';
 import StickyTicker from './StickyTicker';
@@ -113,7 +114,7 @@ export default function CinematicAdminReport({ report, embedded = false }) {
       a.remove();
       window.URL.revokeObjectURL(url);
     } catch (err) {
-      alert(t('admin.cinematic.actions.pdfFailedPrefix') + (err.response?.data?.detail || err.message));
+      toast.error(t('admin.cinematic.actions.pdfFailedPrefix') + translateError(err));
     } finally {
       setPdfLoading(false);
     }

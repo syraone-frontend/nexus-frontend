@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import PageHeader from '@/components/common/PageHeader';
@@ -139,7 +139,7 @@ export default function AnalyticsDashboard() {
 
   useEffect(() => {
     api.get('/analytics/overview').then(r => setOverview(r.data)).catch(err => {
-      setError(err.response?.data?.detail || err.message || t('analytics.errors.loadFailed'));
+      setError(translateError(err) || t('analytics.errors.loadFailed'));
     });
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, []);
@@ -147,14 +147,14 @@ export default function AnalyticsDashboard() {
   function loadItemStats() {
     if (itemStats) return;
     api.get('/analytics/items/stats').then(r => setItemStats(r.data)).catch(err => {
-      setError(err.response?.data?.detail || err.message || t('analytics.errors.loadItemStatsFailed'));
+      setError(translateError(err) || t('analytics.errors.loadItemStatsFailed'));
     });
   }
 
   function loadDimensions() {
     if (dimensions) return;
     api.get('/analytics/dimensions/distributions').then(r => setDimensions(r.data)).catch(err => {
-      setError(err.response?.data?.detail || err.message || t('analytics.errors.loadDimensionsFailed'));
+      setError(translateError(err) || t('analytics.errors.loadDimensionsFailed'));
     });
   }
 

@@ -51,7 +51,7 @@ vi.mock('@/lib/http', () => {
     return Promise.resolve({ data: mockBlueprintData });
   });
   const put = vi.fn().mockResolvedValue({ data: {} });
-  return { default: { get, put, defaults: { headers: { common: {} } } } };
+  return { translateError: (e) => e?.message || 'error', default: { get, put, defaults: { headers: { common: {} } } } };
 });
 
 // ── Mock gateCheck to return a blocked report ───────────────────────────────

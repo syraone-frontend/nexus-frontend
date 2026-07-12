@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -41,8 +41,7 @@ export default function OnboardingWizard() {
       if (workspaceName.trim()) localStorage.setItem(WORKSPACE_KEY, workspaceName.trim());
       setI(i + 1);
     } catch (e) {
-      const detail = e.response?.data?.detail;
-      setError(typeof detail === 'string' ? detail : t('onboarding.couldNotCreateBlueprint'));
+      setError(translateError(e) || t('onboarding.couldNotCreateBlueprint'));
     } finally {
       setSubmitting(false);
     }

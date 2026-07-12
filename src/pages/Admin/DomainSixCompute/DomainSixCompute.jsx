@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -70,7 +70,7 @@ export default function DomainSixCompute() {
       const res = await api.post(`/scoring/sessions/${sid}/domain6`, params);
       setResult(res.data);
     } catch (err) {
-      setError(err.response?.data?.detail || err.message || t('domainSixCompute.errors.computeFailed'));
+      setError(translateError(err));
     } finally {
       setComputing(false);
     }

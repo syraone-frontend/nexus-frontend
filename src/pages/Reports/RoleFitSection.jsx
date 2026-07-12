@@ -10,7 +10,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -131,11 +131,7 @@ export default function RoleFitSection({ data: externalData }) {
       })
       .catch((err) => {
         if (!cancelled) {
-          setError(
-            err.response?.data?.detail ||
-              err.message ||
-              t('roleFit.errors.loadFailed')
-          );
+          setError(translateError(err) || t('roleFit.errors.loadFailed'));
         }
       })
       .finally(() => {

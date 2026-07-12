@@ -2,7 +2,7 @@
 // and lands in the audit_events table. This page is the read-side.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -55,7 +55,7 @@ export default function AuditTrail() {
       setEvents(r.data.events || []);
       setTotal(r.data.total || 0);
     } catch (e) {
-      setError(e.response?.data?.detail || t('auditTrail.errors.loadFailed'));
+      setError(translateError(e));
     } finally {
       setLoading(false);
     }

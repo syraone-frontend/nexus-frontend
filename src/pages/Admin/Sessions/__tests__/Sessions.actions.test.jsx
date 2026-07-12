@@ -5,6 +5,7 @@ import '@/i18n';
 import Sessions from '../Sessions';
 
 vi.mock('@/lib/http', () => ({
+  translateError: (e) => e?.message || 'error',
   default: {
     get: vi.fn((url) => {
       if (url === '/sessions/admin/all?include_voided=true') {

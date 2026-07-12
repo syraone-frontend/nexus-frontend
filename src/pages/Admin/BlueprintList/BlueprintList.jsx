@@ -135,7 +135,7 @@ export default function BlueprintList() {
       const res = await api.get('/blueprints', { params: filters.params });
       setBlueprints(Array.isArray(res.data) ? res.data : (res.data?.blueprints || []));
     } catch (err) {
-      setError(err.response?.data?.detail || t('blueprintList.errors.loadFailed'));
+      setError(translateError(err));
     } finally {
       setLoading(false);
     }
@@ -155,10 +155,9 @@ export default function BlueprintList() {
       params.set('blueprint_id', id);
       navigate(`/admin/sessions?${params.toString()}`);
     } catch (err) {
-      toast.error(
-        err.response?.data?.detail || t('blueprintList.toast.noFormForBlueprint'),
-        { title: t('blueprintList.toast.cannotAssignTitle') }
-      );
+      toast.error(translateError(err), {
+        title: t('blueprintList.toast.cannotAssignTitle'),
+      });
     }
   };
 
@@ -169,8 +168,7 @@ export default function BlueprintList() {
       toast.success(t('blueprintList.toast.actionSucceeded', { action: actionLabel }));
       fetchBlueprints();
     } catch (err) {
-      const fallback = t('blueprintList.toast.actionFailed', { action: actionLabel });
-      toast.error(err.response?.data?.detail || translateError(err) || fallback, {
+      toast.error(translateError(err), {
         title: t('blueprintList.toast.actionFailedTitle'),
       });
     }

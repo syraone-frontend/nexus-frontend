@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -50,7 +50,7 @@ export default function Profile() {
       setPwSuccess(t('profile.passwordUpdated', { defaultValue: 'Password updated.' }));
       setPw({ current_password: '', new_password: '', confirm: '' });
     } catch (err) {
-      setPwError(err.response?.data?.detail || t('profile.passwordUpdateFailed', { defaultValue: 'Could not update password.' }));
+      setPwError(translateError(err) || t('profile.passwordUpdateFailed', { defaultValue: 'Could not update password.' }));
     } finally {
       setPwBusy(false);
     }

@@ -3,7 +3,7 @@
 // distribution per dimension, top strengths/gaps, and team composition.
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 import { getBestSessionReport, dedupeReportsBySession } from '@/api/sessionReport';
 import PageHeader from '@/components/common/PageHeader';
 import EmptyState from '@/components/common/EmptyState';
@@ -44,7 +44,7 @@ export default function CohortAnalytics() {
         setProgress(Math.round((done / Math.min(50, list.length)) * 100));
       }
       setDetails(d);
-    }).catch((e) => setError(e.response?.data?.detail || t('cohort.errors.loadReports')));
+    }).catch((e) => setError(translateError(e) || t('cohort.errors.loadReports')));
   }, [t]);
 
   const useCases = useMemo(() => {

@@ -17,7 +17,7 @@
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Static dimension metadata — names copied from BlueprintEditor.jsx.
@@ -485,7 +485,7 @@ export default function ControlGrid() {
         }
       } catch (err) {
         if (!cancelled) {
-          setSessionsError(err.response?.data?.detail || err.message || 'Failed to load sessions');
+          setSessionsError(translateError(err) || t('controlGrid.errors.loadSessions'));
           setSessions([]);
         }
       }
@@ -529,7 +529,7 @@ export default function ControlGrid() {
           setScores(scoresRes.value.data);
         } else {
           const err = scoresRes.reason;
-          setScoresError(err.response?.data?.detail || err.message || 'No scoring run found for this session');
+          setScoresError(translateError(err) || t('controlGrid.errors.noScoringRun'));
         }
 
         if (govRes.status === 'fulfilled') {

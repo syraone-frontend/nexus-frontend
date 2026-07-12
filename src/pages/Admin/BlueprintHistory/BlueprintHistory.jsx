@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
 
 import { Card, CardContent } from '@/components/ui/card';
 import PageHeader from '@/components/common/PageHeader';
@@ -62,7 +62,7 @@ export default function BlueprintHistory() {
         setBp(bpResp.data);
         setAudit(auditResp.data);
       } catch (e) {
-        setError(e.response?.data?.detail || e.message);
+        setError(translateError(e));
       } finally {
         setLoading(false);
       }

@@ -762,6 +762,10 @@
       "noDimsTitle": "لا توجد درجات أبعاد",
       "noDimsBody": "أعاد تشغيل التسجيل هذا مصفوفة dimension_scores فارغة."
     },
+    "errors": {
+      "loadSessions": "تعذّر تحميل الجلسات",
+      "noScoringRun": "لم يُعثر على تشغيل تسجيل لهذه الجلسة"
+    },
     "groupCount_one": "بُعد واحد",
     "groupCount_other": "{{count}} أبعاد",
     "drill": {
