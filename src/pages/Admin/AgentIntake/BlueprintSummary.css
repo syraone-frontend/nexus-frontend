@@ -18,7 +18,14 @@
   --bps-green:       #3db87a;
   --bps-red:         #e86b6b;
 
-  min-height: 100vh;
+  /* This review renders inside the /admin/agent-intake route, which AppLayout
+     viewport-locks (main overflow:hidden) for the chat shell's internal scroll.
+     As a long document, .bps-shell must own its OWN vertical scroll — otherwise
+     everything below the fold (the Assign panel) is clipped with no scrollbar.
+     Fill the locked content area and scroll internally instead of min-height:100vh
+     (which overflowed the locked parent and got clipped). */
+  height: 100%;
+  overflow-y: auto;
   background: var(--bps-bg-base);
   color: var(--bps-text);
   font-family: 'IBM Plex Sans', system-ui, sans-serif;
