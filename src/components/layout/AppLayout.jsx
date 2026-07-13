@@ -1135,6 +1135,12 @@ export default function AppLayout() {
           display: 'flex',
           flexDirection: 'column',
           minHeight: isReportRoute ? 0 : '100vh',
+          // Intake is a viewport-locked workspace. Give <main> a DEFINITE height
+          // (not just min-height) so its flex-child #main-content gets a resolved
+          // height, the chat shell's height:100% resolves against it, and the
+          // transcript scrolls INTERNALLY. Without this, .ai-shell falls back to
+          // content height and every new message grows the whole page.
+          ...(isIntakeRoute ? { height: '100vh', minHeight: 0, overflow: 'hidden' } : null),
           position: 'relative',
         }}
       >
