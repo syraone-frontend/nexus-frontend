@@ -2,9 +2,69 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { vi, beforeAll } from 'vitest';
 import i18n from '@/i18n';
 import { ChatPane } from '../ChatPane';
+import { redirectWheelToTranscript } from '../wheelRedirect';
 
 beforeAll(() => {
   i18n.changeLanguage('en');
+});
+
+// ── Wheel redirection ─────────────────────────────────────────────────────
+// The transcript is the only vertically-scrollable region in the chat column;
+// the pinned header, composer and surrounding gaps are overflow:hidden, so a
+// wheel over them scrolls nothing ("scrolling only works in a specific area").
+// redirectWheelToTranscript, attached to the center pane, forwards those wheels
+// to the transcript.
+describe('redirectWheelToTranscript', () => {
+  const makeEvent = ({ deltaY, transcript, contains = () => false, composer = null }) => ({
+    deltaY,
+    currentTarget: { querySelector: (sel) => (sel === '.ai-transcript' ? transcript : null) },
+    target: { closest: (sel) => (sel === '.ai-composer-input' ? composer : null) },
+    __contains: contains,
+  });
+
+  test('a wheel over a dead zone scrolls the transcript by deltaY', () => {
+    const transcript = { scrollTop: 20, contains: () => false };
+    redirectWheelToTranscript(makeEvent({ deltaY: 100, transcript }));
+    expect(transcript.scrollTop).toBe(120);
+  });
+
+  test('a wheel already over the transcript is left to native scrolling', () => {
+    const transcript = { scrollTop: 20, contains: () => true };
+    redirectWheelToTranscript(makeEvent({ deltaY: 100, transcript }));
+    expect(transcript.scrollTop).toBe(20); // untouched — browser handles it
+  });
+
+  test('a scrollable composer textarea keeps its own scroll (not redirected)', () => {
+    const transcript = { scrollTop: 0, contains: () => false };
+    const composer = { scrollTop: 0, clientHeight: 44, scrollHeight: 200 }; // can scroll down
+    redirectWheelToTranscript(makeEvent({ deltaY: 50, transcript, composer }));
+    expect(transcript.scrollTop).toBe(0);
+  });
+
+  test('a composer textarea already at the bottom redirects downward wheels to the transcript', () => {
+    const transcript = { scrollTop: 0, contains: () => false };
+    const composer = { scrollTop: 156, clientHeight: 44, scrollHeight: 200 }; // at bottom
+    redirectWheelToTranscript(makeEvent({ deltaY: 50, transcript, composer }));
+    expect(transcript.scrollTop).toBe(50);
+  });
+
+  test('is wired to the center pane so a wheel over the header scrolls the transcript', () => {
+    const session = { turns: [], current_stage: 'role_identity' };
+    render(
+      <main className="ai-center-pane" onWheel={redirectWheelToTranscript}>
+        <ChatPane session={session} pending={false} onSubmit={vi.fn()} />
+      </main>,
+    );
+    const transcript = document.querySelector('.ai-transcript');
+    let written = null;
+    Object.defineProperty(transcript, 'scrollTop', {
+      configurable: true,
+      get: () => written ?? 0,
+      set: (v) => { written = v; },
+    });
+    fireEvent.wheel(document.querySelector('.ai-center-header'), { deltaY: 90 });
+    expect(written).toBe(90);
+  });
 });
 
 test('renders transcript and submits composer', () => {

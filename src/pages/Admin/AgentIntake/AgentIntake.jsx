@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useIntakeSession } from './useIntakeSession';
 import { ChatPane } from './ChatPane';
+import { redirectWheelToTranscript } from './wheelRedirect';
 import { EvidencePane } from './EvidencePane';
 import { DimensionPreview } from './DimensionPreview';
 import BlueprintSummary from './BlueprintSummary';
@@ -187,7 +188,10 @@ export default function AgentIntake() {
       </aside>
 
       {/* ── CENTER PANE — CHAT ── */}
-      <main className="ai-center-pane">
+      {/* onWheel: the transcript is the only scrollable child, so a wheel over
+          the pinned header/composer/gaps would otherwise scroll nothing. Redirect
+          those wheels to the transcript so scrolling works across the column. */}
+      <main className="ai-center-pane" onWheel={redirectWheelToTranscript}>
         <ChatPane
           session={session}
           pending={pending}
