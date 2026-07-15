@@ -43,6 +43,7 @@
   "NETWORK_ERROR": "Could not reach the server. Check your connection.",
   "NOT_FOUND": "The requested resource was not found.",
   "PASSWORD_TOO_SHORT": "That password is too short. Please choose a longer one.",
+  "PASSWORD_UNCHANGED": "Your new password must be different from your current password.",
   "PIPELINE_INVALID_STATE": "The pipeline isn't in the right state for that step. Refresh to see its current progress.",
   "PIPELINE_NOT_STARTED": "The pipeline hasn't started yet. Start it first.",
   "PIPELINE_RERUN_FAILED": "Re-running the pipeline failed. Try again, or contact support if it keeps failing.",
