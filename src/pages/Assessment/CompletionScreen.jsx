@@ -19,7 +19,7 @@ export default function CompletionScreen({ sessionId }) {
     // Poll for report availability (scoring may take a moment)
     let attempts = 0;
     const maxAttempts = 30;
-    const reportLanguage = normalizeLanguage(localStorage.getItem('i18nextLng') || i18n.language);
+    const reportLanguage = normalizeLanguage(localStorage.getItem('lang') || i18n.language);
     let cancelled = false;
 
     async function checkReport() {

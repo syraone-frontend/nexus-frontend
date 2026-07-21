@@ -38,7 +38,7 @@ export default function AICoach() {
         const sessionsRes = await api.get('/sessions/my/sessions');
         const sessions = sessionsRes.data || [];
         const allReports = [];
-        const reportLanguage = normalizeLanguage(localStorage.getItem('i18nextLng') || i18n.language);
+        const reportLanguage = normalizeLanguage(localStorage.getItem('lang') || i18n.language);
         for (const s of sessions) {
           try {
             const r = await api.get(`/reports/session/${s.id}?language=${reportLanguage}`);

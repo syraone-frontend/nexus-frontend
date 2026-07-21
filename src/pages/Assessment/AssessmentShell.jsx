@@ -71,7 +71,7 @@ export default function AssessmentShell() {
       const data = resp.data;
 
       if (data.completed) {
-        const reportLanguage = normalizeLanguage(localStorage.getItem('i18nextLng') || i18n.language);
+        const reportLanguage = normalizeLanguage(localStorage.getItem('lang') || i18n.language);
         await api.put(`/sessions/${sessionId}/complete?language=${reportLanguage}`);
         setIsCompleted(true);
       } else {

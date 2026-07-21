@@ -123,7 +123,7 @@ function timeAgo(dateStr, tCommon) {
 
 export default function AssessmentManagement() {
   const { t, i18n } = useTranslation(['admin', 'common', 'glossary']);
-  const reportLanguage = normalizeLanguage(localStorage.getItem('i18nextLng') || i18n.language);
+  const reportLanguage = normalizeLanguage(localStorage.getItem('lang') || i18n.language);
   const navigate = useNavigate();
   const [sessions, setSessions] = useState([]);
   const [users, setUsers] = useState({});

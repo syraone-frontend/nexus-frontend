@@ -1053,6 +1053,32 @@ function DownloadIcon() {
   );
 }
 
+function localizeReportLabels(report, t) {
+  if (!report) return report;
+  const layerB = report.layer_b || {};
+  const dimensions = Array.isArray(layerB.dimensions)
+    ? layerB.dimensions.map((dim) => ({
+        ...dim,
+        name: localizedDimName(dim, t),
+        description: localizedDimDesc(dim, t) || dim.description,
+        domain_label: localizedDomainLabel(dim.domain_id, t),
+      }))
+    : layerB.dimensions;
+  const layerC = report.layer_c || {};
+  const domainSummaries = Array.isArray(layerC.domain_summaries)
+    ? layerC.domain_summaries.map((domain) => ({
+        ...domain,
+        domain_label: localizedDomainLabel(domain.domain_id, t),
+      }))
+    : layerC.domain_summaries;
+
+  return {
+    ...report,
+    layer_b: { ...layerB, dimensions },
+    layer_c: { ...layerC, domain_summaries: domainSummaries },
+  };
+}
+
 // ══════════════════════════════════════════════════════════════════
 // MAIN COMPONENT
 // ══════════════════════════════════════════════════════════════════
@@ -1083,7 +1109,7 @@ export default function ReportViewer() {
     setReport(null);
     setSelectedDimId(null);
 
-    const reportLanguage = normalizeLanguage(localStorage.getItem('i18nextLng') || i18n.language);
+    const reportLanguage = normalizeLanguage(localStorage.getItem('lang') || i18n.language);
     const reportUrl = `/reports/session/${sessionId}/audience/${audience}?language=${reportLanguage}`;
 
     async function loadReport() {
@@ -1097,7 +1123,7 @@ export default function ReportViewer() {
           await api.post(`/reports/generate/${sessionId}?audiences=${audience}&language=${reportLanguage}`);
           res = await api.get(reportUrl);
         }
-        if (!cancelled) setReport(res.data);
+        if (!cancelled) setReport(localizeReportLabels(res.data, t));
       } catch (err) {
         if (!cancelled) setError(translateError(err));
       } finally {
@@ -1108,7 +1134,7 @@ export default function ReportViewer() {
     loadReport();
 
     return () => { cancelled = true; };
-  }, [sessionId, audience, i18n.language, user?.role]);
+  }, [sessionId, audience, i18n.language, user?.role, t]);
 
   // Auto-select top salience dimension once data loads
   useEffect(() => {

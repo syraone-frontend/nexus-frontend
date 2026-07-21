@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import '@/i18n';
+import i18n from '@/i18n';
 
 vi.stubGlobal('IntersectionObserver', class {
   observe() {}
@@ -67,6 +67,7 @@ const report = {
 
 describe('CinematicAdminReport i18n', () => {
   it('does not render raw cinematic translation keys', async () => {
+    await i18n.changeLanguage('en');
     const { container } = render(
       <MemoryRouter>
         <CinematicAdminReport report={report} />
@@ -79,5 +80,24 @@ describe('CinematicAdminReport i18n', () => {
     expect(container.textContent).not.toContain('cinematic.hero');
     expect(container.textContent).not.toContain('cinematic.summary');
     expect(container.textContent).not.toContain('admin.cinematic');
+  });
+
+  it('renders domain and dimension labels in Arabic when Arabic is active', async () => {
+    await i18n.changeLanguage('ar');
+    const { container } = render(
+      <MemoryRouter>
+        <CinematicAdminReport report={report} />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByRole('button', { name: /PDF/i })).toBeInTheDocument();
+    expect(container.textContent).toContain('الشخصية وأسلوب العمل');
+    expect(container.textContent).toContain('التفكير وحل المشكلات');
+    expect(container.textContent).toContain('الفاعلية في بيئة العمل');
+    expect(container.textContent).toContain('النزاهة');
+    expect(container.textContent).not.toContain('Character & Work Style');
+    expect(container.textContent).not.toContain('Thinking & Problem Solving');
+    expect(container.textContent).not.toContain('Workplace Effectiveness');
+    await i18n.changeLanguage('en');
   });
 });

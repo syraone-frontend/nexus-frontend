@@ -67,7 +67,7 @@ function truncateUuid(uuid) {
 
 export default function ScoringDashboard() {
   const { t, i18n } = useTranslation('admin');
-  const reportLanguage = normalizeLanguage(localStorage.getItem('i18nextLng') || i18n.language);
+  const reportLanguage = normalizeLanguage(localStorage.getItem('lang') || i18n.language);
   const navigate = useNavigate();
   const [triggerSessionId, setTriggerSessionId] = useState('');
   const [triggerLoading, setTriggerLoading] = useState(false);

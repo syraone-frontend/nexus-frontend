@@ -81,7 +81,7 @@ function CandidateReports() {
         setSessions(completedSessions);
 
         // Load reports for each completed session
-        const reportLanguage = normalizeLanguage(localStorage.getItem('i18nextLng') || i18n.language);
+        const reportLanguage = normalizeLanguage(localStorage.getItem('lang') || i18n.language);
         const reportMap = {};
         for (const s of completedSessions) {
           try {
@@ -222,7 +222,7 @@ function AdminReports() {
   function toggleAudience(id, checked) {
     setSelectedAudiences((prev) => { const next = new Set(prev); if (checked) next.add(id); else next.delete(id); return next; });
   }
-  const reportLanguage = normalizeLanguage(localStorage.getItem('i18nextLng') || i18n.language);
+  const reportLanguage = normalizeLanguage(localStorage.getItem('lang') || i18n.language);
   async function handleGenerate() {
     const id = sessionId.trim();
     if (!id || selectedAudiences.size === 0) return;
