@@ -3,13 +3,18 @@ import { normalizeLanguage } from './userPreferences.js';
 
 const BASE = '/agent-intake/sessions';
 
+function activeLanguage(language) {
+  const stored = typeof localStorage !== 'undefined' ? localStorage.getItem('lang') : null;
+  return normalizeLanguage(stored || language);
+}
+
 /**
  * Create a new agent-intake session.
  * @param {string} language - User's active language (e.g., 'en', 'ar')
  * @returns {Promise<object>} Session object
  */
 export async function createSession(language = 'en') {
-  const res = await api.post(BASE, { language: normalizeLanguage(language) });
+  const res = await api.post(BASE, { language: activeLanguage(language) });
   return res.data;
 }
 
@@ -42,7 +47,7 @@ export async function finalize(sessionId) {
  * @returns {Promise<{suggestions: Record<string,string>}>}
  */
 export async function getSuggestions(sessionId, language = 'en') {
-  const res = await api.post(`${BASE}/${sessionId}/suggestions`, { language: normalizeLanguage(language) });
+  const res = await api.post(`${BASE}/${sessionId}/suggestions`, { language: activeLanguage(language) });
   return res.data;
 }
 
