@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
+import { normalizeLanguage } from '@/api/userPreferences';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -65,7 +66,7 @@ function truncateUuid(uuid) {
 }
 
 export default function ScoringDashboard() {
-  const { t } = useTranslation('admin');
+  const { t, i18n } = useTranslation('admin');
   const navigate = useNavigate();
   const [triggerSessionId, setTriggerSessionId] = useState('');
   const [triggerLoading, setTriggerLoading] = useState(false);
@@ -120,13 +121,15 @@ export default function ScoringDashboard() {
   }
 
   async function fetchReportsForSession(sessionId) {
-    const res = await api.get(`/reports/session/${sessionId}`);
+    const reportLanguage = normalizeLanguage(i18n.language);
+    const res = await api.get(`/reports/session/${sessionId}?language=${reportLanguage}`);
     const sessionReports = Array.isArray(res.data) ? res.data : [];
     setAvailableReports(sessionReports);
     return sessionReports;
   }
 
   async function ensureAdminReport(sessionId) {
+    const reportLanguage = normalizeLanguage(i18n.language);
     let sessionReports = availableReports;
     if (!Array.isArray(sessionReports) || sessionReports.length === 0) {
       sessionReports = await fetchReportsForSession(sessionId);
@@ -134,7 +137,7 @@ export default function ScoringDashboard() {
 
     let adminReport = sessionReports.find((report) => report.audience_type === 'admin');
     if (!adminReport) {
-      await api.post(`/reports/generate/${sessionId}?audiences=candidate&audiences=admin`);
+      await api.post(`/reports/generate/${sessionId}?audiences=candidate&audiences=admin&language=${reportLanguage}`);
       sessionReports = await fetchReportsForSession(sessionId);
       adminReport = sessionReports.find((report) => report.audience_type === 'admin');
     }
@@ -193,8 +196,9 @@ export default function ScoringDashboard() {
     if (!sessionId) return;
     setReportActionLoading('generate');
     setReportActionError('');
+    const reportLanguage = normalizeLanguage(i18n.language);
     try {
-      await api.post(`/reports/generate/${sessionId}?audiences=candidate&audiences=admin`);
+      await api.post(`/reports/generate/${sessionId}?audiences=candidate&audiences=admin&language=${reportLanguage}`);
       await fetchReportsForSession(sessionId);
     } catch (err) {
       setReportActionError(translateError(err));

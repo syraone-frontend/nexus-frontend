@@ -10,6 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import api, { translateError } from '@/lib/http';
+import { normalizeLanguage } from '@/api/userPreferences';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import { REPORT_DEFAULTS, buildReportSchema, filterReports, distinctValues } from './reportFilters';
@@ -220,13 +221,14 @@ function AdminReports() {
   function toggleAudience(id, checked) {
     setSelectedAudiences((prev) => { const next = new Set(prev); if (checked) next.add(id); else next.delete(id); return next; });
   }
+  const reportLanguage = normalizeLanguage(i18n.language);
   async function handleGenerate() {
     const id = sessionId.trim();
     if (!id || selectedAudiences.size === 0) return;
     setGenerating(true); setGenerateError(''); setGenerateSuccess('');
     const audienceParams = [...selectedAudiences].map((a) => `audiences=${a}`).join('&');
     try {
-      const res = await api.post(`/reports/generate/${id}?${audienceParams}`);
+      const res = await api.post(`/reports/generate/${id}?${audienceParams}&language=${reportLanguage}`);
       const results = Array.isArray(res.data?.reports) ? res.data.reports : [];
       const failed = results.filter((r) => r.ok === false);
       const succeeded = results.filter((r) => r.ok !== false);

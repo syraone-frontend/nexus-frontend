@@ -22,7 +22,7 @@ function dimToGlossaryKey(code) {
 }
 
 export default function CohortAnalytics() {
-  const { t } = useTranslation('reports');
+  const { t, i18n } = useTranslation('reports');
   const dimLabel = (code) => t(`glossary:dimension.name.${dimToGlossaryKey(code)}`, { defaultValue: code });
   const [reports, setReports] = useState(null);
   const [details, setDetails] = useState({}); // session_id -> full report
@@ -38,14 +38,14 @@ export default function CohortAnalytics() {
       let done = 0;
       for (const item of list.slice(0, 50)) {
         try {
-          d[item.session_id] = await getBestSessionReport(item.session_id);
+          d[item.session_id] = await getBestSessionReport(item.session_id, ['admin', 'assessor'], i18n.language);
         } catch { /* no full report for this session — skip */ }
         done++;
         setProgress(Math.round((done / Math.min(50, list.length)) * 100));
       }
       setDetails(d);
     }).catch((e) => setError(translateError(e) || t('cohort.errors.loadReports')));
-  }, [t]);
+  }, [t, i18n.language]);
 
   const useCases = useMemo(() => {
     if (!reports) return [];

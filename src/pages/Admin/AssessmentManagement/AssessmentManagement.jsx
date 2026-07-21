@@ -6,6 +6,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
+import { normalizeLanguage } from '@/api/userPreferences';
 import { Button } from '@/components/ui/button';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import FilterBar from '@/components/filters/FilterBar';
@@ -121,7 +122,7 @@ function timeAgo(dateStr, tCommon) {
 }
 
 export default function AssessmentManagement() {
-  const { t } = useTranslation(['admin', 'common', 'glossary']);
+  const { t, i18n } = useTranslation(['admin', 'common', 'glossary']);
   const navigate = useNavigate();
   const [sessions, setSessions] = useState([]);
   const [users, setUsers] = useState({});
@@ -177,10 +178,11 @@ export default function AssessmentManagement() {
 
   async function handleTriggerScoring(sessionId) {
     setScoringSession(sessionId);
+    const reportLanguage = normalizeLanguage(i18n.language);
     try {
       await api.post(`/scoring/trigger/${sessionId}`);
       // Generate reports after scoring
-      await api.post(`/reports/generate/${sessionId}?audiences=candidate&audiences=admin`);
+      await api.post(`/reports/generate/${sessionId}?audiences=candidate&audiences=admin&language=${reportLanguage}`);
       // Reload reports
       const resp = await api.get(`/reports/session/${sessionId}`);
       setReports(prev => ({ ...prev, [sessionId]: resp.data || [] }));
@@ -192,8 +194,9 @@ export default function AssessmentManagement() {
 
   async function handleGenerateReport(sessionId) {
     setGeneratingReport(sessionId);
+    const reportLanguage = normalizeLanguage(i18n.language);
     try {
-      await api.post(`/reports/generate/${sessionId}?audiences=candidate&audiences=admin`);
+      await api.post(`/reports/generate/${sessionId}?audiences=candidate&audiences=admin&language=${reportLanguage}`);
       const resp = await api.get(`/reports/session/${sessionId}`);
       setReports(prev => ({ ...prev, [sessionId]: resp.data || [] }));
     } catch (e) {

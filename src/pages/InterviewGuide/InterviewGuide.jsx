@@ -94,9 +94,9 @@ export default function InterviewGuide() {
         .catch(e => { setReports([]); setError(translateError(e) || t('interviewGuide.errors.loadReport')); });
       return;
     }
-    getBestSessionReport(sessionId).then(setReport).catch(e => setError(e.code === 'NO_FULL_REPORT' ? t('interviewGuide.errors.noFullReport') : (translateError(e) || t('interviewGuide.errors.loadReport'))));
+    getBestSessionReport(sessionId, ['admin', 'assessor'], i18n.language).then(setReport).catch(e => setError(e.code === 'NO_FULL_REPORT' ? t('interviewGuide.errors.noFullReport') : (translateError(e) || t('interviewGuide.errors.loadReport'))));
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionId]);
+  }, [sessionId, i18n.language]);
 
   const visibleDims = useMemo(() => {
     if (!report) return [];

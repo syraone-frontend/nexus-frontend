@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
+import { normalizeLanguage } from '@/api/userPreferences';
 import { getSessionForm } from '@/api/sessionForms';
 import { voidSession, resetSession, reopenSession } from '@/api/sessions';
 import { Button } from '@/components/ui/button';
@@ -190,16 +191,18 @@ export default function Sessions() {
   }
 
   async function fetchReportsForSession(sessionId) {
-    const res = await api.get(`/reports/session/${sessionId}`);
+    const reportLanguage = normalizeLanguage(i18n.language);
+    const res = await api.get(`/reports/session/${sessionId}?language=${reportLanguage}`);
     return Array.isArray(res.data) ? res.data : [];
   }
 
   async function ensureAdminReport(sessionId) {
+    const reportLanguage = normalizeLanguage(i18n.language);
     let sessionReports = await fetchReportsForSession(sessionId);
     let adminReport = sessionReports.find((report) => report.audience_type === 'admin');
 
     if (!adminReport) {
-      await api.post(`/reports/generate/${sessionId}?audiences=candidate&audiences=admin`);
+      await api.post(`/reports/generate/${sessionId}?audiences=candidate&audiences=admin&language=${reportLanguage}`);
       sessionReports = await fetchReportsForSession(sessionId);
       adminReport = sessionReports.find((report) => report.audience_type === 'admin');
     }

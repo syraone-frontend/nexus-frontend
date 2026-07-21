@@ -27,7 +27,7 @@ function dimToGlossaryKey(code) {
 }
 
 export default function CompareCandidates() {
-  const { t } = useTranslation('reports');
+  const { t, i18n } = useTranslation('reports');
   const dimLabel = (code) => t(`glossary:dimension.name.${dimToGlossaryKey(code)}`, { defaultValue: code });
   const [allReports, setAllReports] = useState(null);
   const pickFilters = useFilters({ defaults: PICKER_DEFAULTS });
@@ -52,7 +52,7 @@ export default function CompareCandidates() {
     if (!reportData[sessionId]) {
       setLoadingIds((s) => new Set([...s, sessionId]));
       try {
-        const data = await getBestSessionReport(sessionId);
+        const data = await getBestSessionReport(sessionId, ['admin', 'assessor'], i18n.language);
         setReportData((prev) => ({ ...prev, [sessionId]: data }));
       } catch (e) {
         setError(e.code === 'NO_FULL_REPORT'

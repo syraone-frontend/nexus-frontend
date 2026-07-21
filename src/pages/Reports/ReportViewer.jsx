@@ -16,6 +16,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
 import { useAuth } from '@/hooks/useAuth';
+import { normalizeLanguage } from '@/api/userPreferences';
 
 import './report-theme.css';
 import CinematicAdminReport from './admin/CinematicAdminReport';
@@ -1058,7 +1059,7 @@ export default function ReportViewer() {
   const { sessionId, audience } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { t } = useTranslation('reports');
+  const { t, i18n } = useTranslation('reports');
 
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -1080,15 +1081,32 @@ export default function ReportViewer() {
     setReport(null);
     setSelectedDimId(null);
 
-    api.get(`/reports/session/${sessionId}/audience/${audience}`)
-      .then((res) => { if (!cancelled) setReport(res.data); })
-      .catch((err) => {
+    const reportLanguage = normalizeLanguage(i18n.language);
+    const reportUrl = `/reports/session/${sessionId}/audience/${audience}?language=${reportLanguage}`;
+
+    async function loadReport() {
+      try {
+        let res;
+        try {
+          res = await api.get(reportUrl);
+        } catch (err) {
+          const canGenerate = user?.role === 'admin' || user?.role === 'assessor';
+          if (err?.response?.status !== 404 || !canGenerate) throw err;
+          await api.post(`/reports/generate/${sessionId}?audiences=${audience}&language=${reportLanguage}`);
+          res = await api.get(reportUrl);
+        }
+        if (!cancelled) setReport(res.data);
+      } catch (err) {
         if (!cancelled) setError(translateError(err));
-      })
-      .finally(() => { if (!cancelled) setLoading(false); });
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    loadReport();
 
     return () => { cancelled = true; };
-  }, [sessionId, audience]);
+  }, [sessionId, audience, i18n.language, user?.role]);
 
   // Auto-select top salience dimension once data loads
   useEffect(() => {

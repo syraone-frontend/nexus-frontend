@@ -1,4 +1,5 @@
 import api from '@/lib/http';
+import { normalizeLanguage } from '@/api/userPreferences';
 
 /**
  * Fetch the most useful report for a session for the staff insight views
@@ -37,8 +38,9 @@ export function dedupeReportsBySession(reports) {
   return out;
 }
 
-export async function getBestSessionReport(sessionId, prefer = ['admin', 'assessor']) {
-  const { data } = await api.get(`/reports/session/${sessionId}`);
+export async function getBestSessionReport(sessionId, prefer = ['admin', 'assessor'], language = 'en') {
+  const reportLanguage = normalizeLanguage(language);
+  const { data } = await api.get(`/reports/session/${sessionId}?language=${reportLanguage}`);
   const list = Array.isArray(data) ? data : [];
   const picked = prefer.find((a) => list.some((r) => r.audience_type === a));
   if (!picked) {
@@ -47,6 +49,6 @@ export async function getBestSessionReport(sessionId, prefer = ['admin', 'assess
     err.available = list.map((r) => r.audience_type);
     throw err;
   }
-  const full = await api.get(`/reports/session/${sessionId}/audience/${picked}`);
+  const full = await api.get(`/reports/session/${sessionId}/audience/${picked}?language=${reportLanguage}`);
   return full.data;
 }

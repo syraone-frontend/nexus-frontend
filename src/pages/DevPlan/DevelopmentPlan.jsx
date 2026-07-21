@@ -90,7 +90,7 @@ export default function DevelopmentPlan() {
       return;
     }
     // Load the session's report + any existing plan for the current user.
-    getBestSessionReport(sessionId).then(setReport).catch(e => setError(e.code === 'NO_FULL_REPORT' ? t('devPlan.errors.noFullReport') : (translateError(e) || t('devPlan.errors.loadReport'))));
+    getBestSessionReport(sessionId, ['admin', 'assessor'], i18n.language).then(setReport).catch(e => setError(e.code === 'NO_FULL_REPORT' ? t('devPlan.errors.noFullReport') : (translateError(e) || t('devPlan.errors.loadReport'))));
     api.get(`/dev-plans/mine/${sessionId}`).then(r => {
       if (r.data) {
         setPlan(r.data.entries || {});
@@ -99,7 +99,7 @@ export default function DevelopmentPlan() {
       }
     }).catch(() => { /* no existing plan */ });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionId]);
+  }, [sessionId, i18n.language]);
 
   // Debounced autosave — every change schedules a POST 800ms later.
   function scheduleSave(nextPlan, nextHorizon) {
