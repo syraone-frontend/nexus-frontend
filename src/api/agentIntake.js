@@ -4,10 +4,11 @@ const BASE = '/agent-intake/sessions';
 
 /**
  * Create a new agent-intake session.
+ * @param {string} language - User's active language (e.g., 'en', 'ar')
  * @returns {Promise<object>} Session object
  */
-export async function createSession() {
-  const res = await api.post(BASE);
+export async function createSession(language = 'en') {
+  const res = await api.post(BASE, { language });
   return res.data;
 }
 

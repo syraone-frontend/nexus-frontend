@@ -2,6 +2,10 @@ import { useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../../../api/agentIntake';
 
+function baseLanguage(language) {
+  return language?.startsWith('ar') ? 'ar' : 'en';
+}
+
 /**
  * Hook that manages a single agent-intake session lifecycle.
  *
@@ -24,13 +28,13 @@ export function useIntakeSession() {
     setPending(true);
     setError(null);
     try {
-      setSession(await api.createSession());
+      setSession(await api.createSession(baseLanguage(i18n.language)));
     } catch (e) {
       setError(e);
     } finally {
       setPending(false);
     }
-  }, []);
+  }, [i18n.language]);
 
   const postTurn = useCallback(
     async (message) => {

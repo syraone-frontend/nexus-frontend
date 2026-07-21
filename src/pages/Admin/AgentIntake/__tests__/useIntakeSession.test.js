@@ -1,11 +1,17 @@
-import { describe, test, expect, vi } from 'vitest';
+import { beforeEach, describe, test, expect, vi } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
+import i18n from '@/i18n';
 import { useIntakeSession } from '../useIntakeSession';
 import * as api from '../../../../api/agentIntake';
 
 vi.mock('../../../../api/agentIntake');
 
 describe('useIntakeSession', () => {
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    await i18n.changeLanguage('en');
+  });
+
   test('start creates a session and stores it', async () => {
     api.createSession.mockResolvedValue({
       id: 's1',
@@ -19,6 +25,25 @@ describe('useIntakeSession', () => {
       await result.current.start();
     });
     await waitFor(() => expect(result.current.session.id).toBe('s1'));
+    expect(api.createSession).toHaveBeenCalledWith('en');
+  });
+
+  test('start passes Arabic when Arabic is the active UI language', async () => {
+    await i18n.changeLanguage('ar');
+    api.createSession.mockResolvedValue({
+      id: 's1',
+      current_stage: 'role_identity',
+      turns: [],
+      evidence: {},
+      status: 'in_progress',
+    });
+
+    const { result } = renderHook(() => useIntakeSession());
+    await act(async () => {
+      await result.current.start();
+    });
+
+    expect(api.createSession).toHaveBeenCalledWith('ar');
   });
 
   test('postTurn updates session', async () => {
