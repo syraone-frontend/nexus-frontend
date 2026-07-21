@@ -36,10 +36,11 @@ export async function finalize(sessionId) {
  * Generate (or fetch cached) per-step suggestions for an intake session.
  * Requires role_identity.role_title to be captured first.
  * @param {string} sessionId
+ * @param {string} language - User's preferred language (e.g., 'en', 'ar')
  * @returns {Promise<{suggestions: Record<string,string>}>}
  */
-export async function getSuggestions(sessionId) {
-  const res = await api.post(`${BASE}/${sessionId}/suggestions`);
+export async function getSuggestions(sessionId, language = 'en') {
+  const res = await api.post(`${BASE}/${sessionId}/suggestions`, { language });
   return res.data;
 }
 

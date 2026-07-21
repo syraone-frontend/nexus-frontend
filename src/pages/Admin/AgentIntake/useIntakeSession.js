@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import * as api from '../../../api/agentIntake';
 
 /**
@@ -14,6 +15,7 @@ import * as api from '../../../api/agentIntake';
  * }}
  */
 export function useIntakeSession() {
+  const { i18n } = useTranslation();
   const [session, setSession] = useState(null);
   const [error, setError] = useState(null);
   const [pending, setPending] = useState(false);
@@ -66,12 +68,12 @@ export function useIntakeSession() {
   const fetchSuggestions = useCallback(async () => {
     if (!session) return;
     try {
-      const data = await api.getSuggestions(session.id);
+      const data = await api.getSuggestions(session.id, i18n.language);
       setSession((prev) => (prev ? { ...prev, suggestions: data.suggestions || {} } : prev));
     } catch {
       // suggestions are optional; ignore failures silently
     }
-  }, [session]);
+  }, [session, i18n.language]);
 
   const resume = useCallback(async (sessionId) => {
     setPending(true);
