@@ -112,15 +112,6 @@ function ReadableEvidence({ data }) {
  *   blueprint   pre-fetched blueprint detail (optional, saves a round-trip)
  *   sessionFormId UUID of the auto-created SessionForm (or null)
  */
-// The 5 canonical domains (D-prefix → display name). Stable proper nouns.
-const DOMAIN_LABELS = {
-  D1: 'Character & Work Style',
-  D2: 'Thinking & Problem Solving',
-  D3: 'Drivers & Motivation',
-  D4: 'Emotional Intelligence',
-  D5: 'Workplace Effectiveness',
-};
-
 export default function BlueprintSummary({
   blueprintId,
   evidence = {},
@@ -130,7 +121,7 @@ export default function BlueprintSummary({
   sessionFormId = null,
 }) {
   const navigate = useNavigate();
-  const { t } = useTranslation('admin');
+  const { t } = useTranslation(['admin', 'glossary']);
   const intakeCategories = useIntakeCategories();
   const [blueprint, setBlueprint] = useState(initialBlueprint);
   const [bpError, setBpError] = useState(null);
@@ -398,7 +389,7 @@ export default function BlueprintSummary({
               const n = proposed.filter((d) => domainOf(d.dimension_id) === dom).length;
               return (
                 <span key={dom} className="bps-domain-chip">
-                  <strong>{dom}</strong> {DOMAIN_LABELS[dom] || ''} · {n}
+                  <strong>{dom}</strong> {domainLabel(dom, t)} · {n}
                 </span>
               );
             })}
@@ -418,24 +409,32 @@ export default function BlueprintSummary({
               </tr>
             </thead>
             <tbody>
-              {proposed.map((d) => (
-                <tr key={d.id} data-testid="bps-dim-row">
-                  <td className="bps-dim-id">{d.dimension_id}</td>
-                  <td>{formatNumber(d.weight, 2)}</td>
-                  <td>{d.target_level ?? '—'}</td>
-                  <td>
-                    {typeof d.confidence === 'number'
-                      ? formatNumber(d.confidence, 2)
-                      : '—'}
-                  </td>
-                  <td
-                    className="bps-dim-rationale"
-                    title={d.rationale ?? ''}
-                  >
-                    {truncate(d.rationale, 80)}
-                  </td>
-                </tr>
-              ))}
+              {proposed.map((d) => {
+                const dimLabel = dimensionLabel(d.dimension_id, t);
+                return (
+                  <tr key={d.id} data-testid="bps-dim-row">
+                    <td className="bps-dim-id">
+                      <span>{d.dimension_id}</span>
+                      {dimLabel !== d.dimension_id && (
+                        <span className="bps-dim-name">{dimLabel}</span>
+                      )}
+                    </td>
+                    <td>{formatNumber(d.weight, 2)}</td>
+                    <td>{d.target_level ?? '—'}</td>
+                    <td>
+                      {typeof d.confidence === 'number'
+                        ? formatNumber(d.confidence, 2)
+                        : '—'}
+                    </td>
+                    <td
+                      className="bps-dim-rationale"
+                      title={d.rationale ?? ''}
+                    >
+                      {truncate(localizeRationale(d, t), 120)}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         )}
@@ -495,12 +494,12 @@ export default function BlueprintSummary({
           <ul className="bps-gate-checks">
             {(gateReport.checks ?? []).map((c) => (
               <li key={c.name} className={c.passed ? 'pass' : 'fail'}>
-                <span className="bps-gate-name">{c.name}</span>
+                <span className="bps-gate-name">{gateCheckLabel(c.name, t)}</span>
                 <span className="bps-gate-status">
-                  {c.passed ? '\u2713' : '\u2717'} {c.severity}
+                  {c.passed ? '\u2713' : '\u2717'} {gateSeverityLabel(c.severity, t)}
                 </span>
                 {c.remediation && !c.passed && (
-                  <span className="bps-gate-fix">{c.remediation}</span>
+                  <span className="bps-gate-fix">{gateRemediationLabel(c.remediation, t)}</span>
                 )}
               </li>
             ))}
@@ -689,4 +688,62 @@ function truncate(str, max) {
 function formatNumber(n, digits) {
   if (typeof n !== 'number' || Number.isNaN(n)) return '—';
   return n.toFixed(digits);
+}
+
+function dimensionKey(id) {
+  const [domain, rawCode] = String(id || '').split('-');
+  if (!domain || !rawCode) return '';
+  const code = rawCode.toLowerCase();
+  return `${domain.toLowerCase()}${code.charAt(0).toUpperCase()}${code.slice(1)}`;
+}
+
+function dimensionLabel(id, t) {
+  const key = dimensionKey(id);
+  return key ? t(`glossary:dimension.name.${key}`, { defaultValue: id }) : id;
+}
+
+function domainLabel(id, t) {
+  const key = String(id || '').toLowerCase();
+  return t(`glossary:domain.${key}`, { defaultValue: id });
+}
+
+function gateCheckLabel(name, t) {
+  return t(`agentIntake.summary.gates.checks.${name}`, {
+    defaultValue: humanizeKey(name),
+  });
+}
+
+function gateSeverityLabel(severity, t) {
+  return t(`agentIntake.summary.gates.severity.${severity}`, {
+    defaultValue: humanizeKey(severity),
+  });
+}
+
+function gateRemediationLabel(remediation, t) {
+  if (!remediation) return '';
+  const text = String(remediation);
+  if (text.includes('Evidence sources are thin')) {
+    return t('agentIntake.summary.gates.remediation.evidenceThin', { defaultValue: text });
+  }
+  return text;
+}
+
+const RATIONALE_KEYS = [
+  ['Conscientious Execution', 'd1Ce'],
+  ['Interpersonal Orientation', 'd1Io'],
+  ['Decision Complexity', 'd2Dc'],
+  ['Achievement Drive', 'd3Ad'],
+  ['Relationship Management', 'd4Rm'],
+  ['Social Awareness', 'd4So'],
+  ['Execution Discipline', 'd5Ed'],
+];
+
+function localizeRationale(dim, t) {
+  const raw = dim?.rationale ? String(dim.rationale) : '';
+  const match = RATIONALE_KEYS.find(([phrase]) => raw.includes(phrase));
+  if (!match) return raw;
+  return t(`agentIntake.summary.rationale.${match[1]}`, {
+    defaultValue: raw,
+    dimension: dimensionLabel(dim.dimension_id, t),
+  });
 }

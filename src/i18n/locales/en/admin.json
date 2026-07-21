@@ -1782,6 +1782,31 @@
       "gateReportHeading": "Validity gate report",
       "gateVerdictPass": "PASS",
       "gateVerdictBlocked": "BLOCKED",
+      "gates": {
+        "checks": {
+          "relevance": "Relevance",
+          "two_source": "Two-source evidence",
+          "rationale": "Rationale coverage",
+          "agreement": "Agreement",
+          "evidence_quality": "Evidence quality"
+        },
+        "severity": {
+          "blocking": "Blocking",
+          "informational": "Informational"
+        },
+        "remediation": {
+          "evidenceThin": "Evidence sources are thin; add more for a stronger blueprint."
+        }
+      },
+      "rationale": {
+        "d1Ce": "{{dimension}} is vital for maintaining high standards in prioritizing and execution.",
+        "d1Io": "{{dimension}} is important for managing customer and stakeholder relationships.",
+        "d2Dc": "{{dimension}} is relevant for handling varied and complex conditions.",
+        "d3Ad": "{{dimension}} is crucial for meeting agreed-upon targets.",
+        "d4Rm": "{{dimension}} helps in effectively navigating communication and coordination.",
+        "d4So": "{{dimension}} supports understanding and addressing emotional and service cues.",
+        "d5Ed": "{{dimension}} is necessary for adhering to regulations and maintaining execution discipline."
+      },
       "formPicker": {
         "heading": "Choose base form",
         "cancelAriaLabel": "Cancel assigning",

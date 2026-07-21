@@ -1802,6 +1802,31 @@
       "gateReportHeading": "تقرير بوابة الصلاحية",
       "gateVerdictPass": "اجتاز",
       "gateVerdictBlocked": "محجوب",
+      "gates": {
+        "checks": {
+          "relevance": "الملاءمة",
+          "two_source": "دليل من مصدرين",
+          "rationale": "تغطية المبررات",
+          "agreement": "الاتفاق",
+          "evidence_quality": "جودة الأدلة"
+        },
+        "severity": {
+          "blocking": "حاجب",
+          "informational": "معلوماتي"
+        },
+        "remediation": {
+          "evidenceThin": "مصادر الأدلة محدودة؛ أضف المزيد لبناء مخطط أقوى."
+        }
+      },
+      "rationale": {
+        "d1Ce": "{{dimension}} مهم للحفاظ على معايير عالية في ترتيب الأولويات والتنفيذ.",
+        "d1Io": "{{dimension}} مهم لإدارة علاقات العملاء وأصحاب المصلحة.",
+        "d2Dc": "{{dimension}} مناسب للتعامل مع ظروف متنوعة ومعقدة.",
+        "d3Ad": "{{dimension}} أساسي لتحقيق الأهداف المتفق عليها.",
+        "d4Rm": "{{dimension}} يساعد على إدارة التواصل والتنسيق بفاعلية.",
+        "d4So": "{{dimension}} يدعم فهم الإشارات العاطفية والخدمية والتعامل معها.",
+        "d5Ed": "{{dimension}} ضروري للالتزام باللوائح والحفاظ على انضباط التنفيذ."
+      },
       "formPicker": {
         "heading": "اختر النموذج الأساسي",
         "cancelAriaLabel": "إلغاء التعيين",
