@@ -14,7 +14,7 @@ import StrengthsGrowthGrid from './StrengthsGrowthGrid';
 import DomainBreakdownGrid from './DomainBreakdownGrid';
 import GovernancePanel from './GovernancePanel';
 import Domain6Panel from './Domain6Panel';
-import { getVisibleDims, computeBands, computeComposite, useScrollSpy, interpretComposite, topN, bottomN, dimName } from './util';
+import { getVisibleDims, computeBands, computeComposite, useScrollSpy, interpretComposite, topN, bottomN, localizedDimName } from './util';
 
 const SECTION_KEYS = [
   { id: 'sec-summary',     num: '01', key: 'summary' },
@@ -30,7 +30,7 @@ const EASTER_KEYS = ['msg1', 'msg2', 'msg3', 'msg4', 'msg5'];
 
 export default function CinematicAdminReport({ report, embedded = false }) {
   const navigate = useNavigate();
-  const { t } = useTranslation('reports');
+  const { t } = useTranslation(['reports', 'glossary']);
   const SECTIONS = SECTION_KEYS.map((s) => ({ ...s, label: t(`admin.cinematic.sections.${s.key}`) }));
   const EASTER_MESSAGES = EASTER_KEYS.map((k) => t(`admin.cinematic.easter.${k}`));
   const [linkedDomain, setLinkedDomain] = useState(null);
@@ -271,7 +271,7 @@ export default function CinematicAdminReport({ report, embedded = false }) {
                 {leadStrength && (
                   <div className="interp-lead">
                     <span className="lbl">{t('admin.cinematic.summary.highestDim')}</span>
-                    <strong>{dimName(leadStrength)}</strong>
+                    <strong>{localizedDimName(leadStrength, t)}</strong>
                     <span className="v">{Math.round(leadStrength.standardized_score)}</span>
                   </div>
                 )}

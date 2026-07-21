@@ -20,6 +20,7 @@ import { normalizeLanguage } from '@/api/userPreferences';
 
 import './report-theme.css';
 import CinematicAdminReport from './admin/CinematicAdminReport';
+import { localizedDimName, localizedDimDesc, localizedDomainLabel } from './admin/util';
 
 // ══════════════════════════════════════════════════════════════════
 // UTILITIES
@@ -378,7 +379,7 @@ function ExecutiveSummary({ summary, clusterInsight }) {
 // ══════════════════════════════════════════════════════════════════
 
 function DimensionGrid({ dimensions, salienceScores, selectedId, onSelect }) {
-  const { t } = useTranslation('reports');
+  const { t } = useTranslation(['reports', 'glossary']);
   // Group by domain
   const byDomain = useMemo(() => {
     const groups = new Map();
@@ -405,7 +406,7 @@ function DimensionGrid({ dimensions, salienceScores, selectedId, onSelect }) {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
         {Array.from(byDomain.entries()).map(([domainId, dims]) => {
-          const domainLabel = dims[0]?.domain_label || domainId;
+          const domainLabel = localizedDomainLabel(domainId, t);
           const avg = dims.reduce((s, d) => s + (d.standardized_score || 0), 0) / dims.length;
           return (
             <div key={domainId}>
@@ -441,7 +442,7 @@ function DimensionGrid({ dimensions, salienceScores, selectedId, onSelect }) {
 }
 
 function DimensionCell({ d, salience, selected, onSelect }) {
-  const { t } = useTranslation('reports');
+  const { t } = useTranslation(['reports', 'glossary']);
   const score = d.standardized_score ?? 0;
   const band = bandCSSVar(score);
   const isCaution = d.output_state === 'VISIBLE_WITH_CAUTION' || d.caution;
@@ -454,7 +455,7 @@ function DimensionCell({ d, salience, selected, onSelect }) {
         <div className="nr-cell-head">
           <span className="nr-cell-id">{d.dimension_id}</span>
         </div>
-        <div className="nr-cell-name" style={{ color: 'var(--nr-fg-muted)' }}>{d.name}</div>
+        <div className="nr-cell-name" style={{ color: 'var(--nr-fg-muted)' }}>{localizedDimName(d, t)}</div>
         <div className="nr-cell-foot">
           <span className="nr-label">{t('viewer.cell.hidden')}</span>
         </div>
@@ -474,7 +475,7 @@ function DimensionCell({ d, salience, selected, onSelect }) {
           <span className="nr-cell-salience">{salience}</span>
         )}
       </div>
-      <div className="nr-cell-name">{d.name}</div>
+      <div className="nr-cell-name">{localizedDimName(d, t)}</div>
       <div className="nr-cell-foot">
         <span className="nr-cell-score">
           {isDowngraded ? '—' : Math.round(score)}
@@ -509,7 +510,7 @@ function Legend() {
 // ══════════════════════════════════════════════════════════════════
 
 function DimensionDrilldown({ dimension, narrative, isAdmin, facetDetail }) {
-  const { t } = useTranslation('reports');
+  const { t } = useTranslation(['reports', 'glossary']);
   if (!dimension) return null;
 
   const score = dimension.standardized_score ?? 0;
@@ -520,12 +521,12 @@ function DimensionDrilldown({ dimension, narrative, isAdmin, facetDetail }) {
     <div id="sec-drill" className="nr-drill" style={{ '--drill-c': band.c }}>
       <div className="nr-drill-head">
         <div>
-          <div className="nr-label" style={{ color: band.c }}>{dimension.dimension_id} · {dimension.domain_label}</div>
+          <div className="nr-label" style={{ color: band.c }}>{dimension.dimension_id} · {localizedDomainLabel(dimension.domain_id, t)}</div>
           <h3 className="nr-display nr-display-md" style={{ marginTop: 6 }}>
-            {dimension.name}
+            {localizedDimName(dimension, t)}
           </h3>
           <p className="nr-body" style={{ marginTop: 8, maxWidth: 640 }}>
-            {dimension.description || t('viewer.drilldown.fallbackDescription')}
+            {localizedDimDesc(dimension, t) || t('viewer.drilldown.fallbackDescription')}
           </p>
           <div className="nr-drill-meta">
             <span className={bandChipClass(dimension.confidence_band)}>
@@ -674,6 +675,7 @@ function GrowthSection({ narrativeBlocks, dimensions }) {
 }
 
 function NarrativeCard({ block, dimensions, accent, index, icon }) {
+  const { t } = useTranslation(['reports', 'glossary']);
   const sourceDims = (block.source_scores || [])
     .map((id) => dimensions.find((d) => d.dimension_id === id))
     .filter(Boolean);
@@ -694,7 +696,7 @@ function NarrativeCard({ block, dimensions, accent, index, icon }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
           <span className="nr-label" style={{ color: accent }}>0{index}</span>
           {sourceDims.map((sd) => (
-            <span key={sd.dimension_id} className="nr-chip">{sd.dimension_id} · {sd.name}</span>
+            <span key={sd.dimension_id} className="nr-chip">{sd.dimension_id} · {localizedDimName(sd, t)}</span>
           ))}
         </div>
         <p className="nr-body-lg" style={{ color: 'var(--nr-fg)', lineHeight: 1.55 }}>
@@ -719,7 +721,7 @@ function NarrativeCard({ block, dimensions, accent, index, icon }) {
 // ══════════════════════════════════════════════════════════════════
 
 function DomainBreakdown({ layerC, dimensions }) {
-  const { t } = useTranslation('reports');
+  const { t } = useTranslation(['reports', 'glossary']);
   const summaries = layerC?.domain_summaries ?? [];
 
   const bySource = useMemo(() => {
@@ -755,7 +757,7 @@ function DomainBreakdown({ layerC, dimensions }) {
             <div key={dom.domain_id} className="nr-card" style={{ padding: 24 }}>
               <div className="nr-label" style={{ color: band.c }}>{dom.domain_id}</div>
               <h3 className="nr-display nr-display-sm" style={{ marginTop: 4, marginBottom: 12 }}>
-                {dims[0]?.domain_label || dom.domain_id}
+                {localizedDomainLabel(dom.domain_id, t)}
               </h3>
 
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 16 }}>
@@ -774,7 +776,7 @@ function DomainBreakdown({ layerC, dimensions }) {
                         {d.dimension_id}
                       </span>
                       <span style={{ fontSize: 12, color: 'var(--nr-fg-2)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {d.name}
+                        {localizedDimName(d, t)}
                       </span>
                       <span className="nr-mono" style={{ fontSize: 12, fontWeight: 600, color: db.c, minWidth: 28, textAlign: 'right' }}>
                         {Math.round(d.standardized_score || 0)}
@@ -929,7 +931,7 @@ function GovKV({ label, value, mono }) {
 // ══════════════════════════════════════════════════════════════════
 
 function FacetSection({ layerD, dimensions }) {
-  const { t } = useTranslation('reports');
+  const { t } = useTranslation(['reports', 'glossary']);
   const details = layerD?.facet_details ?? [];
   if (details.length === 0) return null;
 
@@ -963,7 +965,7 @@ function FacetSection({ layerD, dimensions }) {
               return (
                 <tr key={row.dimension_id}>
                   <td className="nr-mono" style={{ fontSize: 12 }}>{row.dimension_id}</td>
-                  <td style={{ fontWeight: 500 }}>{dim?.name || '—'}</td>
+                  <td style={{ fontWeight: 500 }}>{dim ? localizedDimName(dim, t) : '—'}</td>
                   <td className="nr-mono">{row.item_count}</td>
                   <td><span className="nr-chip">{row.mv_flag}</span></td>
                   <td><span className="nr-chip">{row.rq_level}</span></td>
@@ -1059,7 +1061,7 @@ export default function ReportViewer() {
   const { sessionId, audience } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { t, i18n } = useTranslation('reports');
+  const { t, i18n } = useTranslation(['reports', 'glossary']);
 
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -1161,7 +1163,7 @@ export default function ReportViewer() {
     const byDomain = new Map();
     visibleDims.forEach((d) => {
       const k = d.domain_id;
-      if (!byDomain.has(k)) byDomain.set(k, { total: 0, count: 0, label: d.domain_label });
+      if (!byDomain.has(k)) byDomain.set(k, { total: 0, count: 0, label: localizedDomainLabel(k, t) });
       const e = byDomain.get(k);
       e.total += d.standardized_score || 0;
       e.count += 1;

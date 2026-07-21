@@ -1,10 +1,10 @@
 // admin/StrengthsGrowthGrid.jsx — Sections 03 / 04 — top or bottom 5 cards
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCountUp, useReveal, bandClass, prefersReducedMotion, topN, bottomN, dimName, dimDesc } from './util';
+import { useCountUp, useReveal, bandClass, prefersReducedMotion, topN, bottomN, localizedDimName, localizedDimDesc } from './util';
 
 function TiltCard({ idx, dim }) {
-  const { t } = useTranslation('reports');
+  const { t } = useTranslation(['reports', 'glossary']);
   const ref = useRef(null);
   const cls = 'sg-card ' + bandClass(dim.standardized_score);
   const score = useCountUp(dim.standardized_score, { trigger: true, duration: 1200 + idx * 80 });
@@ -48,14 +48,14 @@ function TiltCard({ idx, dim }) {
     };
   }, []);
 
-  const desc = dimDesc(dim);
+  const desc = localizedDimDesc(dim, t);
   return (
     <div ref={ref} className={cls} title={desc}>
       <div className="rank">{t('admin.cinematic.strengthsGrowth.rank', { n: String(idx + 1).padStart(2, '0') })}</div>
       <div className="score">{score}</div>
       <div>
         <div className="id">{dim.dimension_id}</div>
-        <div className="name">{dimName(dim)}</div>
+        <div className="name">{localizedDimName(dim, t)}</div>
         {desc && <div className="desc">{desc}</div>}
       </div>
     </div>
@@ -63,7 +63,7 @@ function TiltCard({ idx, dim }) {
 }
 
 export default function StrengthsGrowthGrid({ kind, visibleDims }) {
-  const { t } = useTranslation('reports');
+  const { t } = useTranslation(['reports', 'glossary']);
   const ref = useRef(null);
   const [revealed, setRevealed] = useState(false);
   useReveal(ref, () => setRevealed(true));

@@ -2,10 +2,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { groupByDomain, bandClass, useReveal, dimName, dimDesc } from './util';
+import { groupByDomain, bandClass, useReveal, localizedDimName, localizedDimDesc } from './util';
 
 export default function DimensionProfileChart({ visibleDims, onDomainHover }) {
-  const { t } = useTranslation('reports');
+  const { t } = useTranslation(['reports', 'glossary']);
   const ref = useRef(null);
   const tooltipRef = useRef(null);
   const [revealed, setRevealed] = useState(false);
@@ -22,13 +22,13 @@ export default function DimensionProfileChart({ visibleDims, onDomainHover }) {
     });
   }, [revealed]);
 
-  const groups = groupByDomain(visibleDims);
+  const groups = groupByDomain(visibleDims, t);
 
   function showTip(e, dim) {
     const tt = tooltipRef.current;
     if (!tt) return;
-    tt.querySelector('.tt-name').textContent = dimName(dim);
-    tt.querySelector('.tt-desc').textContent = dimDesc(dim) || '';
+    tt.querySelector('.tt-name').textContent = localizedDimName(dim, t);
+    tt.querySelector('.tt-desc').textContent = localizedDimDesc(dim, t) || '';
     tt.querySelector('.tt-score').textContent = Math.round(dim.standardized_score);
     tt.querySelector('.tt-conf').textContent = dim.confidence_band || '—';
     tt.classList.add('show');
@@ -96,7 +96,7 @@ export default function DimensionProfileChart({ visibleDims, onDomainHover }) {
               >
                 <span className="name">
                   <span className="id">{d.dimension_id?.split('-')[1] || ''}</span>
-                  {dimName(d)}
+                  {localizedDimName(d, t)}
                 </span>
                 <div className="bar">
                   <div className="gridlines" />

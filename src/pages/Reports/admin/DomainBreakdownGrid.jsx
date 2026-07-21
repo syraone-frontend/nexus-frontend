@@ -1,7 +1,7 @@
 // admin/DomainBreakdownGrid.jsx — Section 05 — per-domain cards with mini bar charts
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { groupByDomain, bandClass, useCountUp, useReveal, prefersReducedMotion, dimName, dimDesc } from './util';
+import { groupByDomain, bandClass, useCountUp, useReveal, prefersReducedMotion, localizedDimName, localizedDimDesc } from './util';
 
 function localizedBandLabel(t, score) {
   if (score == null) return t('admin.cinematic.domainGrid.bands.unknown');
@@ -11,6 +11,7 @@ function localizedBandLabel(t, score) {
 }
 
 function MiniRow({ dim, idx, revealed }) {
+  const { t } = useTranslation(['reports', 'glossary']);
   const v = useCountUp(dim.standardized_score, { trigger: revealed, duration: 1000 + idx * 60 });
   const ref = useRef(null);
   const band = bandClass(dim.standardized_score);
@@ -21,12 +22,12 @@ function MiniRow({ dim, idx, revealed }) {
     setTimeout(() => { fill.style.width = (dim.standardized_score || 0) + '%'; }, 80 + idx * 40);
   }, [revealed, dim.standardized_score, idx]);
 
-  const desc = dimDesc(dim);
+  const desc = localizedDimDesc(dim, t);
   return (
     <div className="dom-mini-row" title={desc}>
       <span className="name">
         <span className="id">{dim.dimension_id?.split('-')[1] || ''}</span>
-        {dimName(dim)}
+        {localizedDimName(dim, t)}
       </span>
       <span className="bar">
         <span ref={ref} className={'fill ' + band} />
@@ -37,7 +38,7 @@ function MiniRow({ dim, idx, revealed }) {
 }
 
 function DomCard({ group, linkedDomain }) {
-  const { t } = useTranslation('reports');
+  const { t } = useTranslation(['reports', 'glossary']);
   const ref = useRef(null);
   const [revealed, setRevealed] = useState(false);
   useReveal(ref, () => setRevealed(true));
@@ -91,12 +92,12 @@ function DomCard({ group, linkedDomain }) {
 }
 
 export default function DomainBreakdownGrid({ visibleDims, linkedDomain }) {
-  const { t } = useTranslation('reports');
+  const { t } = useTranslation(['reports', 'glossary']);
   const ref = useRef(null);
   const [revealed, setRevealed] = useState(false);
   useReveal(ref, () => setRevealed(true));
 
-  const groups = groupByDomain(visibleDims);
+  const groups = groupByDomain(visibleDims, t);
 
   return (
     <section id="sec-domains" data-name={t('admin.cinematic.sections.domains')} data-anim ref={ref} className={revealed ? 'in' : ''}>

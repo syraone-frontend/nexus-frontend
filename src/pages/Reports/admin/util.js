@@ -42,6 +42,25 @@ export function domainLabel(id) {
   return DOMAIN_LABELS[id] || id;
 }
 
+function domainKey(id) {
+  return String(id || '').toLowerCase();
+}
+
+function dimensionKey(id) {
+  const [domain, rawCode] = String(id || '').split('-');
+  if (!domain || !rawCode) return '';
+  const code = rawCode.toLowerCase();
+  return `${domain.toLowerCase()}${code.charAt(0).toUpperCase()}${code.slice(1)}`;
+}
+
+export function localizedDomainLabel(id, t) {
+  if (typeof t !== 'function') return domainLabel(id);
+  const key = domainKey(id);
+  return t(`glossary:domain.${key}`, {
+    defaultValue: t(`glossary:domainGroup.${key}`, { defaultValue: domainLabel(id) }),
+  });
+}
+
 /** Canonical display names + short descriptions for every dimension in the
  * Nexus bank. Names are sourced from nexus_master_bank.csv (the authoritative
  * item bank) — not from the backend's DIMENSION_DISPLAY map, which is
@@ -102,14 +121,32 @@ export function dimName(dim) {
   return DIM_DISPLAY[id]?.name || dim.name || id || '';
 }
 
+export function localizedDimName(dim, t) {
+  if (!dim) return '';
+  if (typeof t !== 'function') return dimName(dim);
+  const key = dimensionKey(dim.dimension_id);
+  return key
+    ? t(`glossary:dimension.name.${key}`, { defaultValue: dimName(dim) })
+    : dimName(dim);
+}
+
 /** Resolve a dimension's short description for tooltips. */
 export function dimDesc(dim) {
   if (!dim) return '';
   return DIM_DISPLAY[dim.dimension_id]?.desc || dim.description || dim.explanation || '';
 }
 
+export function localizedDimDesc(dim, t) {
+  if (!dim) return '';
+  if (typeof t !== 'function') return dimDesc(dim);
+  const key = dimensionKey(dim.dimension_id);
+  return key
+    ? t(`glossary:dimension.definition.${key}`, { defaultValue: dimDesc(dim) })
+    : dimDesc(dim);
+}
+
 /** Group visible dims by domain_id; preserves insertion order; computes mean per domain. */
-export function groupByDomain(visibleDims) {
+export function groupByDomain(visibleDims, t) {
   const map = new Map();
   visibleDims.forEach((d) => {
     const key = d.domain_id || 'D?';
@@ -124,7 +161,7 @@ export function groupByDomain(visibleDims) {
       : 0;
     return {
       id,
-      label: domainLabel(id),
+      label: localizedDomainLabel(id, t),
       dims,
       mean: dims.length ? Math.round(sum / dims.length) : 0,
       itemCount,
