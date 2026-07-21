@@ -1,4 +1,5 @@
 import api from '@/lib/http';
+import { normalizeLanguage } from './userPreferences.js';
 
 const BASE = '/agent-intake/sessions';
 
@@ -8,7 +9,7 @@ const BASE = '/agent-intake/sessions';
  * @returns {Promise<object>} Session object
  */
 export async function createSession(language = 'en') {
-  const res = await api.post(BASE, { language });
+  const res = await api.post(BASE, { language: normalizeLanguage(language) });
   return res.data;
 }
 
@@ -41,7 +42,7 @@ export async function finalize(sessionId) {
  * @returns {Promise<{suggestions: Record<string,string>}>}
  */
 export async function getSuggestions(sessionId, language = 'en') {
-  const res = await api.post(`${BASE}/${sessionId}/suggestions`, { language });
+  const res = await api.post(`${BASE}/${sessionId}/suggestions`, { language: normalizeLanguage(language) });
   return res.data;
 }
 
