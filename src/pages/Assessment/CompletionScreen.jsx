@@ -2,10 +2,11 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
+import { normalizeLanguage } from '@/api/userPreferences';
 import { Button } from '@/components/ui/button';
 
 export default function CompletionScreen({ sessionId }) {
-  const { t } = useTranslation('assessment');
+  const { t, i18n } = useTranslation('assessment');
   const navigate = useNavigate();
   const [reportReady, setReportReady] = useState(false);
   const [reportId, setReportId] = useState(null);
@@ -17,10 +18,11 @@ export default function CompletionScreen({ sessionId }) {
     // Poll for report availability (scoring may take a moment)
     let attempts = 0;
     const maxAttempts = 10;
+    const reportLanguage = normalizeLanguage(localStorage.getItem('i18nextLng') || i18n.language);
 
     async function checkReport() {
       try {
-        const resp = await api.get(`/reports/session/${sessionId}`);
+        const resp = await api.get(`/reports/session/${sessionId}?language=${reportLanguage}`);
         const reports = resp.data || [];
         const fullReport = reports.find(r => r.audience_type === 'admin');
         if (fullReport) {
@@ -41,7 +43,7 @@ export default function CompletionScreen({ sessionId }) {
 
     // Wait 2s for scoring to complete, then start checking
     setTimeout(checkReport, 2000);
-  }, [sessionId]);
+  }, [sessionId, i18n.language]);
 
   async function handleDownloadPdf() {
     if (!reportId) return;

@@ -123,6 +123,7 @@ function timeAgo(dateStr, tCommon) {
 
 export default function AssessmentManagement() {
   const { t, i18n } = useTranslation(['admin', 'common', 'glossary']);
+  const reportLanguage = normalizeLanguage(localStorage.getItem('i18nextLng') || i18n.language);
   const navigate = useNavigate();
   const [sessions, setSessions] = useState([]);
   const [users, setUsers] = useState({});
@@ -159,7 +160,7 @@ export default function AssessmentManagement() {
     if (reports[sessionId]) return;
     setLoadingReports(prev => ({ ...prev, [sessionId]: true }));
     try {
-      const resp = await api.get(`/reports/session/${sessionId}`);
+      const resp = await api.get(`/reports/session/${sessionId}?language=${reportLanguage}`);
       setReports(prev => ({ ...prev, [sessionId]: resp.data || [] }));
     } catch {
       setReports(prev => ({ ...prev, [sessionId]: [] }));
@@ -178,13 +179,12 @@ export default function AssessmentManagement() {
 
   async function handleTriggerScoring(sessionId) {
     setScoringSession(sessionId);
-    const reportLanguage = normalizeLanguage(i18n.language);
     try {
       await api.post(`/scoring/trigger/${sessionId}`);
       // Generate reports after scoring
       await api.post(`/reports/generate/${sessionId}?audiences=candidate&audiences=admin&language=${reportLanguage}`);
       // Reload reports
-      const resp = await api.get(`/reports/session/${sessionId}`);
+      const resp = await api.get(`/reports/session/${sessionId}?language=${reportLanguage}`);
       setReports(prev => ({ ...prev, [sessionId]: resp.data || [] }));
     } catch (e) {
       console.error('Scoring failed:', e);
@@ -194,10 +194,9 @@ export default function AssessmentManagement() {
 
   async function handleGenerateReport(sessionId) {
     setGeneratingReport(sessionId);
-    const reportLanguage = normalizeLanguage(i18n.language);
     try {
       await api.post(`/reports/generate/${sessionId}?audiences=candidate&audiences=admin&language=${reportLanguage}`);
-      const resp = await api.get(`/reports/session/${sessionId}`);
+      const resp = await api.get(`/reports/session/${sessionId}?language=${reportLanguage}`);
       setReports(prev => ({ ...prev, [sessionId]: resp.data || [] }));
     } catch (e) {
       console.error('Report generation failed:', e);

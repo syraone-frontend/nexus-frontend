@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
+import { normalizeLanguage } from '@/api/userPreferences';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import ItemRenderer from '@/components/assessment/ItemRenderer';
@@ -9,7 +10,7 @@ import ConsentScreen from './ConsentScreen';
 import CompletionScreen from './CompletionScreen';
 
 export default function AssessmentShell() {
-  const { t } = useTranslation('assessment');
+  const { t, i18n } = useTranslation('assessment');
   const { sessionId } = useParams();
   const navigate = useNavigate();
 
@@ -70,7 +71,8 @@ export default function AssessmentShell() {
       const data = resp.data;
 
       if (data.completed) {
-        await api.put(`/sessions/${sessionId}/complete`);
+        const reportLanguage = normalizeLanguage(localStorage.getItem('i18nextLng') || i18n.language);
+        await api.put(`/sessions/${sessionId}/complete?language=${reportLanguage}`);
         setIsCompleted(true);
       } else {
         setCurrentItems(data.items || []);
@@ -91,7 +93,7 @@ export default function AssessmentShell() {
     } finally {
       setLoading(false);
     }
-  }, [consentGiven, isCompleted, session?.status, sessionId, t]);
+  }, [consentGiven, isCompleted, session?.status, sessionId, t, i18n.language]);
 
   useEffect(() => {
     if (consentGiven && !isCompleted) {

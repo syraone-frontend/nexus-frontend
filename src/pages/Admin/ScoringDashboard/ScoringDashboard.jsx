@@ -67,6 +67,7 @@ function truncateUuid(uuid) {
 
 export default function ScoringDashboard() {
   const { t, i18n } = useTranslation('admin');
+  const reportLanguage = normalizeLanguage(localStorage.getItem('i18nextLng') || i18n.language);
   const navigate = useNavigate();
   const [triggerSessionId, setTriggerSessionId] = useState('');
   const [triggerLoading, setTriggerLoading] = useState(false);
@@ -109,7 +110,7 @@ export default function ScoringDashboard() {
       const sessionId = viewSessionId.trim();
       const [scoresRes, reportsRes] = await Promise.all([
         api.get(`/scoring/sessions/${sessionId}/scores`),
-        api.get(`/reports/session/${sessionId}`).catch(() => ({ data: [] })),
+        api.get(`/reports/session/${sessionId}?language=${reportLanguage}`).catch(() => ({ data: [] })),
       ]);
       setScoresData(scoresRes.data);
       setAvailableReports(Array.isArray(reportsRes.data) ? reportsRes.data : []);
@@ -121,7 +122,6 @@ export default function ScoringDashboard() {
   }
 
   async function fetchReportsForSession(sessionId) {
-    const reportLanguage = normalizeLanguage(i18n.language);
     const res = await api.get(`/reports/session/${sessionId}?language=${reportLanguage}`);
     const sessionReports = Array.isArray(res.data) ? res.data : [];
     setAvailableReports(sessionReports);
@@ -129,7 +129,6 @@ export default function ScoringDashboard() {
   }
 
   async function ensureAdminReport(sessionId) {
-    const reportLanguage = normalizeLanguage(i18n.language);
     let sessionReports = availableReports;
     if (!Array.isArray(sessionReports) || sessionReports.length === 0) {
       sessionReports = await fetchReportsForSession(sessionId);

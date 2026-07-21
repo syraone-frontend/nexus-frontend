@@ -7,6 +7,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import api, { translateError } from '@/lib/http';
+import { normalizeLanguage } from '@/api/userPreferences';
 
 const SUGGESTED_QUESTION_KEYS = [
   'strengths',
@@ -37,9 +38,10 @@ export default function AICoach() {
         const sessionsRes = await api.get('/sessions/my/sessions');
         const sessions = sessionsRes.data || [];
         const allReports = [];
+        const reportLanguage = normalizeLanguage(localStorage.getItem('i18nextLng') || i18n.language);
         for (const s of sessions) {
           try {
-            const r = await api.get(`/reports/session/${s.id}`);
+            const r = await api.get(`/reports/session/${s.id}?language=${reportLanguage}`);
             if (Array.isArray(r.data)) allReports.push(...r.data);
           } catch { /* ignore */ }
         }
@@ -50,7 +52,7 @@ export default function AICoach() {
     }
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id]);
+  }, [user?.id, i18n.language]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });

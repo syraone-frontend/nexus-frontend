@@ -68,7 +68,7 @@ function AudienceCheckbox({ option, checked, onChange }) {
 // ── Candidate Reports View ──
 function CandidateReports() {
   const navigate = useNavigate();
-  const { t } = useTranslation('reports');
+  const { t, i18n } = useTranslation('reports');
   const [sessions, setSessions] = useState([]);
   const [reports, setReports] = useState({});
   const [loading, setLoading] = useState(true);
@@ -81,10 +81,11 @@ function CandidateReports() {
         setSessions(completedSessions);
 
         // Load reports for each completed session
+        const reportLanguage = normalizeLanguage(localStorage.getItem('i18nextLng') || i18n.language);
         const reportMap = {};
         for (const s of completedSessions) {
           try {
-            const repResp = await api.get(`/reports/session/${s.id}`);
+            const repResp = await api.get(`/reports/session/${s.id}?language=${reportLanguage}`);
             const fullReports = (repResp.data || []).filter(r => r.audience_type === 'admin');
             if (fullReports.length > 0) {
               reportMap[s.id] = fullReports[0];
@@ -96,7 +97,7 @@ function CandidateReports() {
       setLoading(false);
     }
     load();
-  }, []);
+  }, [i18n.language]);
 
   if (loading) return <LoadingSpinner text={t('list.loading')} />;
 
@@ -221,7 +222,7 @@ function AdminReports() {
   function toggleAudience(id, checked) {
     setSelectedAudiences((prev) => { const next = new Set(prev); if (checked) next.add(id); else next.delete(id); return next; });
   }
-  const reportLanguage = normalizeLanguage(i18n.language);
+  const reportLanguage = normalizeLanguage(localStorage.getItem('i18nextLng') || i18n.language);
   async function handleGenerate() {
     const id = sessionId.trim();
     if (!id || selectedAudiences.size === 0) return;

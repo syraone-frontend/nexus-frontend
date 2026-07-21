@@ -191,13 +191,13 @@ export default function Sessions() {
   }
 
   async function fetchReportsForSession(sessionId) {
-    const reportLanguage = normalizeLanguage(i18n.language);
+    const reportLanguage = normalizeLanguage(localStorage.getItem('i18nextLng') || i18n.language);
     const res = await api.get(`/reports/session/${sessionId}?language=${reportLanguage}`);
     return Array.isArray(res.data) ? res.data : [];
   }
 
   async function ensureAdminReport(sessionId) {
-    const reportLanguage = normalizeLanguage(i18n.language);
+    const reportLanguage = normalizeLanguage(localStorage.getItem('i18nextLng') || i18n.language);
     let sessionReports = await fetchReportsForSession(sessionId);
     let adminReport = sessionReports.find((report) => report.audience_type === 'admin');
 

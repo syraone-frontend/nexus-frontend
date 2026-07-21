@@ -17,7 +17,7 @@ vi.mock('@/lib/http', () => ({
           { id: 's1', status: 'completed', use_case: 'developmental', completed_at: new Date().toISOString() },
         ] });
       }
-      if (url === '/reports/session/s1') {
+      if (url === '/reports/session/s1?language=en') {
         return Promise.resolve({ data: [
           { id: 'rA', audience_type: 'admin', validity_state: 'VALID' },
           { id: 'rC', audience_type: 'candidate', validity_state: 'VALID' },

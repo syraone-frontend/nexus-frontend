@@ -1081,7 +1081,7 @@ export default function ReportViewer() {
     setReport(null);
     setSelectedDimId(null);
 
-    const reportLanguage = normalizeLanguage(i18n.language);
+    const reportLanguage = normalizeLanguage(localStorage.getItem('i18nextLng') || i18n.language);
     const reportUrl = `/reports/session/${sessionId}/audience/${audience}?language=${reportLanguage}`;
 
     async function loadReport() {
