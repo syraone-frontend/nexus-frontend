@@ -1274,7 +1274,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > HelpCenter renders i
                 <div
                   class="text-sm font-medium text-[var(--text-primary)]"
                 >
-                  الانفتاح الاستكشافي
+                  الانفتاح العاطفي
                 </div>
                 <div
                   class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
@@ -1324,7 +1324,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > HelpCenter renders i
                 <div
                   class="text-sm font-medium text-[var(--text-primary)]"
                 >
-                  التوجه نحو النزاهة
+                  النزاهة
                 </div>
                 <div
                   class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
@@ -1435,7 +1435,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > HelpCenter renders i
                 <div
                   class="text-sm font-medium text-[var(--text-primary)]"
                 >
-                  تعقيد القرار
+                  معايرة القرار
                 </div>
                 <div
                   class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
@@ -1857,7 +1857,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > HelpCenter renders i
                 <div
                   class="text-sm font-medium text-[var(--text-primary)]"
                 >
-                  الوعي الاجتماعي
+                  التوجه الاجتماعي
                 </div>
                 <div
                   class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1"
@@ -2390,7 +2390,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Login renders in Ara
         >
           15:00:00
            
-          ت‌ع‌م
+          UTC
         </span>
         <span
           class="login-meta-sep"
@@ -2519,7 +2519,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Login renders in Ara
             <h2
               class="login-card-title"
             >
-              سجّل الدخول إلى حسابك
+              أدخل بيانات اعتمادك
             </h2>
             <p
               class="login-card-desc"
@@ -2542,7 +2542,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Login renders in Ara
                 >
                   01
                 </span>
-                البريد الإلكتروني
+                البريد الإلكتروني للمشغل
               </label>
               <div
                 class="login-input-wrap"
@@ -2570,7 +2570,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Login renders in Ara
                 >
                   02
                 </span>
-                كلمة المرور
+                مفتاح الوصول
               </label>
               <div
                 class="login-input-wrap"
@@ -2619,7 +2619,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Login renders in Ara
               <span
                 class="login-submit-label"
               >
-                تسجيل الدخول
+                ادخل المنصة
               </span>
               <svg
                 fill="none"
@@ -2642,7 +2642,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Login renders in Ara
               مشفّر · JWT HS256
             </span>
             <span>
-              جلسة تتجدّد تلقائيًا
+              جلسة 60 دقيقة
             </span>
           </div>
         </div>
