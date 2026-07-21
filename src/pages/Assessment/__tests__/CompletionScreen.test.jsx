@@ -7,7 +7,7 @@ vi.mock('react-router-dom', async (importOriginal) => {
   const actual = await importOriginal();
   return { ...actual, useNavigate: () => navigateSpy };
 });
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k) => k }) }));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k) => k, i18n: { language: 'en' } }) }));
 vi.mock('@/lib/http', () => ({ default: { get: vi.fn() } }));
 
 import api from '@/lib/http';
@@ -18,10 +18,12 @@ describe('CompletionScreen', () => {
   afterEach(() => { vi.useRealTimers(); });
 
   it('opens the full admin report after completion', async () => {
-    api.get.mockResolvedValue({ data: [
-      { id: 'rC', audience_type: 'candidate' },
-      { id: 'rA', audience_type: 'admin' },
-    ] });
+    api.get
+      .mockResolvedValueOnce({ data: [
+        { id: 'rC', audience_type: 'candidate' },
+        { id: 'rA', audience_type: 'admin' },
+      ] })
+      .mockResolvedValueOnce({ data: new Uint8Array([37, 80, 68, 70]) });
 
     render(<MemoryRouter><CompletionScreen sessionId="s1" /></MemoryRouter>);
 

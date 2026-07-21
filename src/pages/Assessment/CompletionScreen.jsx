@@ -10,6 +10,7 @@ export default function CompletionScreen({ sessionId }) {
   const navigate = useNavigate();
   const [reportReady, setReportReady] = useState(false);
   const [reportId, setReportId] = useState(null);
+  const [pdfBlob, setPdfBlob] = useState(null);
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
@@ -17,8 +18,9 @@ export default function CompletionScreen({ sessionId }) {
 
     // Poll for report availability (scoring may take a moment)
     let attempts = 0;
-    const maxAttempts = 10;
+    const maxAttempts = 30;
     const reportLanguage = normalizeLanguage(localStorage.getItem('i18nextLng') || i18n.language);
+    let cancelled = false;
 
     async function checkReport() {
       try {
@@ -26,7 +28,10 @@ export default function CompletionScreen({ sessionId }) {
         const reports = resp.data || [];
         const fullReport = reports.find(r => r.audience_type === 'admin');
         if (fullReport) {
+          const pdfResp = await api.get(`/reports/${fullReport.id}/pdf`, { responseType: 'blob' });
+          if (cancelled) return;
           setReportId(fullReport.id);
+          setPdfBlob(new Blob([pdfResp.data], { type: 'application/pdf' }));
           setReportReady(true);
           setChecking(false);
           return;
@@ -42,14 +47,18 @@ export default function CompletionScreen({ sessionId }) {
     }
 
     // Wait 2s for scoring to complete, then start checking
-    setTimeout(checkReport, 2000);
+    const initialTimer = setTimeout(checkReport, 2000);
+    return () => {
+      cancelled = true;
+      clearTimeout(initialTimer);
+    };
   }, [sessionId, i18n.language]);
 
   async function handleDownloadPdf() {
     if (!reportId) return;
     try {
-      const resp = await api.get(`/reports/${reportId}/pdf`, { responseType: 'blob' });
-      const url = window.URL.createObjectURL(new Blob([resp.data]));
+      const blob = pdfBlob || new Blob([(await api.get(`/reports/${reportId}/pdf`, { responseType: 'blob' })).data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = `nexus-report-${new Date().toISOString().slice(0, 10)}.pdf`;
