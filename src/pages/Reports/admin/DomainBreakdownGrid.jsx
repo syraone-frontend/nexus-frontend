@@ -4,10 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { groupByDomain, bandClass, useCountUp, useReveal, prefersReducedMotion, dimName, dimDesc } from './util';
 
 function localizedBandLabel(t, score) {
-  if (score == null) return t('cinematic.domainGrid.bands.unknown');
-  if (score >= 65) return t('cinematic.domainGrid.bands.strong');
-  if (score >= 40) return t('cinematic.domainGrid.bands.moderate');
-  return t('cinematic.domainGrid.bands.developing');
+  if (score == null) return t('admin.cinematic.domainGrid.bands.unknown');
+  if (score >= 65) return t('admin.cinematic.domainGrid.bands.strong');
+  if (score >= 40) return t('admin.cinematic.domainGrid.bands.moderate');
+  return t('admin.cinematic.domainGrid.bands.developing');
 }
 
 function MiniRow({ dim, idx, revealed }) {
@@ -84,7 +84,7 @@ function DomCard({ group, linkedDomain }) {
         {group.dims.map((d, i) => <MiniRow key={d.dimension_id} dim={d} idx={i} revealed={revealed} />)}
       </div>
       <div className="dom-card-foot">
-        <span>{t('cinematic.domainGrid.dimensions')}<strong>{group.dims.length}</strong></span>
+        <span>{t('admin.cinematic.domainGrid.dimensions')}<strong>{group.dims.length}</strong></span>
       </div>
     </div>
   );
@@ -99,18 +99,18 @@ export default function DomainBreakdownGrid({ visibleDims, linkedDomain }) {
   const groups = groupByDomain(visibleDims);
 
   return (
-    <section id="sec-domains" data-name={t('cinematic.sections.domains')} data-anim ref={ref} className={revealed ? 'in' : ''}>
+    <section id="sec-domains" data-name={t('admin.cinematic.sections.domains')} data-anim ref={ref} className={revealed ? 'in' : ''}>
       <div className="section-head">
-        <div className="section-num">{t('cinematic.domainGrid.sectionNum')}</div>
-        <div className="section-title">{t('cinematic.domainGrid.title')}</div>
+        <div className="section-num">{t('admin.cinematic.domainGrid.sectionNum')}</div>
+        <div className="section-title">{t('admin.cinematic.domainGrid.title')}</div>
         <div className="section-blurb">
-          {t('cinematic.domainGrid.blurb')}
+          {t('admin.cinematic.domainGrid.blurb')}
         </div>
       </div>
       <div className="dom-grid">
         {groups.length === 0 && (
           <div style={{ gridColumn: '1 / -1', color: 'var(--ink-3)', fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, padding: 24, textAlign: 'center' }}>
-            {t('cinematic.domainGrid.empty')}
+            {t('admin.cinematic.domainGrid.empty')}
           </div>
         )}
         {groups.map((g) => <DomCard key={g.id} group={g} linkedDomain={linkedDomain} />)}

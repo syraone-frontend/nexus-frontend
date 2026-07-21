@@ -24,41 +24,41 @@ export default function GovernancePanel({ report }) {
   const methodLabel = methods.length ? methods.join(' / ') : '—';
 
   return (
-    <section id="sec-governance" data-name={t('cinematic.sections.governance')} data-anim ref={ref} className={revealed ? 'in' : ''}>
+    <section id="sec-governance" data-name={t('admin.cinematic.sections.governance')} data-anim ref={ref} className={revealed ? 'in' : ''}>
       <div className="section-head">
-        <div className="section-num">{t('cinematic.governance.sectionNum')}</div>
-        <div className="section-title">{t('cinematic.governance.title')}</div>
+        <div className="section-num">{t('admin.cinematic.governance.sectionNum')}</div>
+        <div className="section-title">{t('admin.cinematic.governance.title')}</div>
         <div className="section-blurb">
-          {t('cinematic.governance.blurb')}
+          {t('admin.cinematic.governance.blurb')}
         </div>
       </div>
       <div className="gov-grid">
         <div className="gov-card">
-          <div className="title">{t('cinematic.governance.cards.validityRelease')}</div>
-          <div className="gov-row"><span className="k">{t('cinematic.governance.labels.validityState')}</span><span className={'v ' + (validityState === 'VALID' ? 'green' : 'gold')}>{validityState}</span></div>
-          <div className="gov-row"><span className="k">{t('cinematic.governance.labels.releaseDecision')}</span><span className="v"><span className="gov-status-pill">{releaseDecision}</span></span></div>
-          <div className="gov-row"><span className="k">{t('cinematic.governance.labels.qcFlags')}</span><span className="v">{layerE.qc_flag_count ?? 0}</span></div>
-          <div className="gov-row"><span className="k">{t('cinematic.governance.labels.humanReview')}</span><span className="v">{releaseDecision.includes('HOLD') ? t('cinematic.governance.labels.humanReviewRequired') : t('cinematic.governance.labels.humanReviewNotRequired')}</span></div>
+          <div className="title">{t('admin.cinematic.governance.cards.validityRelease')}</div>
+          <div className="gov-row"><span className="k">{t('admin.cinematic.governance.labels.validityState')}</span><span className={'v ' + (validityState === 'VALID' ? 'green' : 'gold')}>{validityState}</span></div>
+          <div className="gov-row"><span className="k">{t('admin.cinematic.governance.labels.releaseDecision')}</span><span className="v"><span className="gov-status-pill">{releaseDecision}</span></span></div>
+          <div className="gov-row"><span className="k">{t('admin.cinematic.governance.labels.qcFlags')}</span><span className="v">{layerE.qc_flag_count ?? 0}</span></div>
+          <div className="gov-row"><span className="k">{t('admin.cinematic.governance.labels.humanReview')}</span><span className="v">{releaseDecision.includes('HOLD') ? t('admin.cinematic.governance.labels.humanReviewRequired') : t('admin.cinematic.governance.labels.humanReviewNotRequired')}</span></div>
         </div>
         <div className="gov-card">
-          <div className="title">{t('cinematic.governance.cards.scoring')}</div>
-          <div className="gov-row"><span className="k">{t('cinematic.governance.labels.method')}</span><span className="v teal">{methodLabel}</span></div>
-          <div className="gov-row"><span className="k">{t('cinematic.governance.labels.version')}</span><span className="v">{scoringVersion}</span></div>
-          <div className="gov-row"><span className="k">{t('cinematic.governance.labels.dimensions')}</span><span className="v">{visible} / {dimensions.length}</span></div>
+          <div className="title">{t('admin.cinematic.governance.cards.scoring')}</div>
+          <div className="gov-row"><span className="k">{t('admin.cinematic.governance.labels.method')}</span><span className="v teal">{methodLabel}</span></div>
+          <div className="gov-row"><span className="k">{t('admin.cinematic.governance.labels.version')}</span><span className="v">{scoringVersion}</span></div>
+          <div className="gov-row"><span className="k">{t('admin.cinematic.governance.labels.dimensions')}</span><span className="v">{visible} / {dimensions.length}</span></div>
         </div>
         <div className="gov-card">
-          <div className="title">{t('cinematic.governance.cards.policy')}</div>
-          <div className="gov-row"><span className="k">{t('cinematic.governance.labels.version')}</span><span className="v">{policyVersion}</span></div>
-          <div className="gov-row"><span className="k">{t('cinematic.governance.labels.useCase')}</span><span className="v">{useCase}</span></div>
-          <div className="gov-row"><span className="k">{t('cinematic.governance.labels.visibleDims')}</span><span className="v">{visible}</span></div>
-          <div className="gov-row"><span className="k">{t('cinematic.governance.labels.hiddenByGate')}</span><span className="v">{hidden}</span></div>
+          <div className="title">{t('admin.cinematic.governance.cards.policy')}</div>
+          <div className="gov-row"><span className="k">{t('admin.cinematic.governance.labels.version')}</span><span className="v">{policyVersion}</span></div>
+          <div className="gov-row"><span className="k">{t('admin.cinematic.governance.labels.useCase')}</span><span className="v">{useCase}</span></div>
+          <div className="gov-row"><span className="k">{t('admin.cinematic.governance.labels.visibleDims')}</span><span className="v">{visible}</span></div>
+          <div className="gov-row"><span className="k">{t('admin.cinematic.governance.labels.hiddenByGate')}</span><span className="v">{hidden}</span></div>
         </div>
       </div>
       <div className="disclaimers">
-        <span><strong>{t('cinematic.governance.disclaimers.scales')}</strong>{t('cinematic.governance.disclaimers.scalesValue')}</span>
-        <span><strong>{t('cinematic.governance.disclaimers.bands')}</strong>{t('cinematic.governance.disclaimers.bandsValue')}</span>
-        <span><strong>{t('cinematic.governance.disclaimers.confidence')}</strong>{t('cinematic.governance.disclaimers.confidenceValue')}</span>
-        <span><strong>{t('cinematic.governance.disclaimers.framework')}</strong>{t('cinematic.governance.disclaimers.frameworkValue')}</span>
+        <span><strong>{t('admin.cinematic.governance.disclaimers.scales')}</strong>{t('admin.cinematic.governance.disclaimers.scalesValue')}</span>
+        <span><strong>{t('admin.cinematic.governance.disclaimers.bands')}</strong>{t('admin.cinematic.governance.disclaimers.bandsValue')}</span>
+        <span><strong>{t('admin.cinematic.governance.disclaimers.confidence')}</strong>{t('admin.cinematic.governance.disclaimers.confidenceValue')}</span>
+        <span><strong>{t('admin.cinematic.governance.disclaimers.framework')}</strong>{t('admin.cinematic.governance.disclaimers.frameworkValue')}</span>
       </div>
     </section>
   );

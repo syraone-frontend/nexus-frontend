@@ -56,7 +56,7 @@ function PrimaryCard({ idx, code, name, desc, score, revealed }) {
 
   return (
     <div ref={ref} className={cls} title={desc}>
-      <div className="d6-primary-tag">{t('cinematic.domain6.primaryTag', { code })}</div>
+      <div className="d6-primary-tag">{t('admin.cinematic.domain6.primaryTag', { code })}</div>
       <div className="d6-primary-name">{name}</div>
       <div className="d6-primary-score">
         <span className="big">{v}</span>
@@ -85,7 +85,7 @@ function SecondaryRow({ code, name, desc, score, inverted, revealed, idx }) {
       <div className="d6-sec-meta">
         <span className="code">{code}</span>
         <span className="name">{name}</span>
-        {inverted && <span className="risk-tag">{t('cinematic.domain6.riskTag')}</span>}
+        {inverted && <span className="risk-tag">{t('admin.cinematic.domain6.riskTag')}</span>}
       </div>
       <div className="d6-sec-bar">
         <div ref={ref} className={'fill ' + band} />
@@ -103,27 +103,27 @@ export default function Domain6Panel({ domain6 }) {
 
   if (!domain6 || typeof domain6 !== 'object') {
     return (
-      <section id="sec-d6" data-name={t('cinematic.sections.domain6')} data-anim ref={ref} className={revealed ? 'in' : ''}>
+      <section id="sec-d6" data-name={t('admin.cinematic.sections.domain6')} data-anim ref={ref} className={revealed ? 'in' : ''}>
         <div className="section-head">
-          <div className="section-num">{t('cinematic.domain6.sectionNum')}</div>
-          <div className="section-title">{t('cinematic.domain6.missingTitle')}</div>
+          <div className="section-num">{t('admin.cinematic.domain6.sectionNum')}</div>
+          <div className="section-title">{t('admin.cinematic.domain6.missingTitle')}</div>
           <div className="section-blurb">
-            {t('cinematic.domain6.missingBlurb')}
+            {t('admin.cinematic.domain6.missingBlurb')}
           </div>
         </div>
       </section>
     );
   }
 
-  const confidence = domain6.confidence || t('cinematic.domain6.confidenceDefault');
+  const confidence = domain6.confidence || t('admin.cinematic.domain6.confidenceDefault');
 
   return (
-    <section id="sec-d6" data-name={t('cinematic.sections.domain6')} data-anim ref={ref} className={revealed ? 'in' : ''}>
+    <section id="sec-d6" data-name={t('admin.cinematic.sections.domain6')} data-anim ref={ref} className={revealed ? 'in' : ''}>
       <div className="section-head">
-        <div className="section-num">{t('cinematic.domain6.sectionNum')}</div>
-        <div className="section-title">{t('cinematic.domain6.title')}</div>
+        <div className="section-num">{t('admin.cinematic.domain6.sectionNum')}</div>
+        <div className="section-title">{t('admin.cinematic.domain6.title')}</div>
         <div className="section-blurb">
-          {t('cinematic.domain6.blurbPrefix')}<strong style={{ color: 'var(--ink-2)' }}>{t('cinematic.domain6.confidenceLabel', { value: confidence })}</strong>.
+          {t('admin.cinematic.domain6.blurbPrefix')}<strong style={{ color: 'var(--ink-2)' }}>{t('admin.cinematic.domain6.confidenceLabel', { value: confidence })}</strong>.
         </div>
       </div>
 
@@ -133,8 +133,8 @@ export default function Domain6Panel({ domain6 }) {
             key={p.key}
             idx={i}
             code={p.code}
-            name={t(`cinematic.domain6.indices.${p.key}.name`)}
-            desc={t(`cinematic.domain6.indices.${p.key}.desc`)}
+            name={t(`admin.cinematic.domain6.indices.${p.key}.name`)}
+            desc={t(`admin.cinematic.domain6.indices.${p.key}.desc`)}
             score={domain6[p.key]}
             revealed={revealed}
           />
@@ -142,14 +142,14 @@ export default function Domain6Panel({ domain6 }) {
       </div>
 
       <div className="d6-secondaries">
-        <div className="d6-sec-head">{t('cinematic.domain6.secondariesHead')}</div>
+        <div className="d6-sec-head">{t('admin.cinematic.domain6.secondariesHead')}</div>
         {D6.secondaries.map((s, i) => (
           <SecondaryRow
             key={s.key}
             idx={i}
             code={s.code}
-            name={t(`cinematic.domain6.indices.${s.key}.name`)}
-            desc={t(`cinematic.domain6.indices.${s.key}.desc`)}
+            name={t(`admin.cinematic.domain6.indices.${s.key}.name`)}
+            desc={t(`admin.cinematic.domain6.indices.${s.key}.desc`)}
             score={domain6[s.key]}
             inverted={s.inverted}
             revealed={revealed}

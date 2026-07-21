@@ -51,7 +51,7 @@ function TiltCard({ idx, dim }) {
   const desc = dimDesc(dim);
   return (
     <div ref={ref} className={cls} title={desc}>
-      <div className="rank">{t('cinematic.strengthsGrowth.rank', { n: String(idx + 1).padStart(2, '0') })}</div>
+      <div className="rank">{t('admin.cinematic.strengthsGrowth.rank', { n: String(idx + 1).padStart(2, '0') })}</div>
       <div className="score">{score}</div>
       <div>
         <div className="id">{dim.dimension_id}</div>
@@ -70,12 +70,12 @@ export default function StrengthsGrowthGrid({ kind, visibleDims }) {
 
   const list = kind === 'strengths' ? topN(visibleDims, 5) : bottomN(visibleDims, 5);
   const sectionId = kind === 'strengths' ? 'sec-strengths' : 'sec-growth';
-  const sectionName = kind === 'strengths' ? t('cinematic.strengthsGrowth.strengths.name') : t('cinematic.strengthsGrowth.growth.name');
-  const sectionNum = kind === 'strengths' ? t('cinematic.strengthsGrowth.strengths.section') : t('cinematic.strengthsGrowth.growth.section');
-  const title = kind === 'strengths' ? t('cinematic.strengthsGrowth.strengths.title') : t('cinematic.strengthsGrowth.growth.title');
+  const sectionName = kind === 'strengths' ? t('admin.cinematic.strengthsGrowth.strengths.name') : t('admin.cinematic.strengthsGrowth.growth.name');
+  const sectionNum = kind === 'strengths' ? t('admin.cinematic.strengthsGrowth.strengths.section') : t('admin.cinematic.strengthsGrowth.growth.section');
+  const title = kind === 'strengths' ? t('admin.cinematic.strengthsGrowth.strengths.title') : t('admin.cinematic.strengthsGrowth.growth.title');
   const blurb = kind === 'strengths'
-    ? t('cinematic.strengthsGrowth.strengths.blurb')
-    : t('cinematic.strengthsGrowth.growth.blurb');
+    ? t('admin.cinematic.strengthsGrowth.strengths.blurb')
+    : t('admin.cinematic.strengthsGrowth.growth.blurb');
 
   return (
     <section id={sectionId} data-name={sectionName} data-anim ref={ref} className={revealed ? 'in' : ''}>
@@ -87,7 +87,7 @@ export default function StrengthsGrowthGrid({ kind, visibleDims }) {
       <div className="sg-grid">
         {list.length === 0 && (
           <div style={{ gridColumn: '1 / -1', color: 'var(--ink-3)', fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, padding: 24, textAlign: 'center' }}>
-            {t('cinematic.strengthsGrowth.empty')}
+            {t('admin.cinematic.strengthsGrowth.empty')}
           </div>
         )}
         {list.map((d, i) => <TiltCard key={d.dimension_id} idx={i} dim={d} />)}

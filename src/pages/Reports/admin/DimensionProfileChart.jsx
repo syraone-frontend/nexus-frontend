@@ -58,19 +58,19 @@ export default function DimensionProfileChart({ visibleDims, onDomainHover }) {
   }
 
   return (
-    <section id="sec-dims" data-name={t('cinematic.sections.dimensions')} data-anim ref={ref} className={revealed ? 'in' : ''}>
+    <section id="sec-dims" data-name={t('admin.cinematic.sections.dimensions')} data-anim ref={ref} className={revealed ? 'in' : ''}>
       <div className="section-head">
-        <div className="section-num">{t('cinematic.dimChart.sectionNum')}</div>
-        <div className="section-title">{t('cinematic.dimChart.title')}</div>
+        <div className="section-num">{t('admin.cinematic.dimChart.sectionNum')}</div>
+        <div className="section-title">{t('admin.cinematic.dimChart.title')}</div>
         <div className="section-blurb">
-          {t('cinematic.dimChart.blurbPrefix')}<strong style={{ color: 'var(--ink-2)' }}>{t('cinematic.dimChart.thresholdLow')}</strong>{t('cinematic.dimChart.blurbMid')}<strong style={{ color: 'var(--teal)' }}>{t('cinematic.dimChart.thresholdHigh')}</strong>{t('cinematic.dimChart.blurbSuffix')}
+          {t('admin.cinematic.dimChart.blurbPrefix')}<strong style={{ color: 'var(--ink-2)' }}>{t('admin.cinematic.dimChart.thresholdLow')}</strong>{t('admin.cinematic.dimChart.blurbMid')}<strong style={{ color: 'var(--teal)' }}>{t('admin.cinematic.dimChart.thresholdHigh')}</strong>{t('admin.cinematic.dimChart.blurbSuffix')}
         </div>
       </div>
 
       <div className={'dim-chart' + (hoverDomain ? ' has-hover' : '')}>
         {groups.length === 0 && (
           <div style={{ color: 'var(--ink-3)', fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, padding: 24, textAlign: 'center' }}>
-            {t('cinematic.dimChart.insufficient')}
+            {t('admin.cinematic.dimChart.insufficient')}
           </div>
         )}
         {groups.map((g) => (
@@ -84,7 +84,7 @@ export default function DimensionProfileChart({ visibleDims, onDomainHover }) {
                 <span className="dh-id">{g.id}</span>
                 <span className="dh-name">{g.label}</span>
               </div>
-              <div className="dh-mean">{t('cinematic.dimChart.domainMean')}<strong>{g.mean}</strong></div>
+              <div className="dh-mean">{t('admin.cinematic.dimChart.domainMean')}<strong>{g.mean}</strong></div>
             </div>
             {g.dims.map((d) => (
               <div
@@ -114,8 +114,8 @@ export default function DimensionProfileChart({ visibleDims, onDomainHover }) {
           <div ref={tooltipRef} className="dim-tooltip">
             <div className="tt-name">—</div>
             <div className="tt-desc"></div>
-            <div className="tt-row"><span>{t('cinematic.dimChart.tooltip.score')}</span><span className="tt-score">—</span></div>
-            <div className="tt-row"><span>{t('cinematic.dimChart.tooltip.confidence')}</span><span className="tt-conf">—</span></div>
+            <div className="tt-row"><span>{t('admin.cinematic.dimChart.tooltip.score')}</span><span className="tt-score">—</span></div>
+            <div className="tt-row"><span>{t('admin.cinematic.dimChart.tooltip.confidence')}</span><span className="tt-conf">—</span></div>
           </div>
         </div>,
         document.body

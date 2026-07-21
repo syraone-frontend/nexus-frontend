@@ -58,4 +58,16 @@ describe('CinematicHero — subjectName display', () => {
     expect(em).toBeTruthy();
     expect(em.textContent.trim().length).toBeGreaterThan(0);
   });
+
+  it('resolves the cinematic report translation keys', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <CinematicHero {...defaultProps} />
+      </MemoryRouter>
+    );
+
+    expect(container.textContent).toContain('Nexus Assessment Report');
+    expect(container.textContent).not.toContain('cinematic.hero');
+    expect(container.textContent).not.toContain('admin.cinematic.hero');
+  });
 });
