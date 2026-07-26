@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import { PICKER_FILTER_SCHEMA, PICKER_DEFAULTS, filterPicks } from '@/lib/pickerFilters';
+import { isMeasuredDimension, scoreValue } from '@/pages/Reports/dimensionVisibility';
 
 // Convert "D1-CE" -> "d1Ce" for glossary lookup.
 function dimToGlossaryKey(code) {
@@ -126,12 +127,12 @@ export default function DevelopmentPlan() {
   const visibleDims = useMemo(() => {
     if (!report) return [];
     const dims = report.layer_b?.dimensions || [];
-    return dims.filter(d => d.output_state !== 'HIDDEN' && d.standardized_score != null);
+    return dims.filter(isMeasuredDimension);
   }, [report]);
 
   const focusAreas = useMemo(() => {
     if (!visibleDims.length) return [];
-    return [...visibleDims].sort((a, b) => a.standardized_score - b.standardized_score).slice(0, 3);
+    return [...visibleDims].sort((a, b) => scoreValue(a) - scoreValue(b)).slice(0, 3);
   }, [visibleDims]);
 
   function togglePicked(dimId, action) {
@@ -170,7 +171,7 @@ export default function DevelopmentPlan() {
     ];
     for (const d of focusAreas) {
       const entry = plan[d.dimension_id] || { actions: [], notes: '' };
-      lines.push(`◆ ${dimLabel(d.dimension_id)} — ${t('devPlan.export.scoreLine', { score: Math.round(d.standardized_score) })}`);
+      lines.push(`◆ ${dimLabel(d.dimension_id)} — ${t('devPlan.export.scoreLine', { score: Math.round(scoreValue(d)) })}`);
       entry.actions.forEach(a => lines.push(`  [ ] ${a}`));
       if (entry.notes) lines.push(`  ${t('devPlan.export.notesPrefix')} ${entry.notes}`);
       lines.push('');
@@ -256,7 +257,7 @@ export default function DevelopmentPlan() {
               <div className="flex items-center gap-3 pb-3 border-b border-white/[0.06]">
                 <Badge variant="outline" className="border-rose-400/40 text-rose-400 font-mono text-[10px]">{d.dimension_id}</Badge>
                 <span className="text-base font-medium text-[var(--text-primary)] flex-1">{dimLabel(d.dimension_id)}</span>
-                <span className="text-2xl font-mono text-rose-400">{Math.round(d.standardized_score)}</span>
+                <span className="text-2xl font-mono text-rose-400">{Math.round(scoreValue(d))}</span>
                 <span className="text-[10px] text-[var(--text-faint)]">/ 100</span>
               </div>
 

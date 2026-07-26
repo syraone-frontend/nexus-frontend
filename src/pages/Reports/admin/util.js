@@ -1,32 +1,35 @@
 // admin/util.js — shared helpers for the cinematic admin report
 import { useEffect, useState } from 'react';
+import { getMeasuredDimensions, isMeasuredDimension, scoreValue } from '../dimensionVisibility';
+
+export { isMeasuredDimension };
 
 // ── Stats / data ───────────────────────────────────────────────
 
-/** Visible dimensions (everything not HIDDEN), sorted as given. */
+/** Measured dimensions eligible for score math, sorted as given. */
 export function getVisibleDims(dimensions) {
-  if (!Array.isArray(dimensions)) return [];
-  return dimensions.filter((d) => d.output_state !== 'HIDDEN');
+  return getMeasuredDimensions(dimensions);
 }
 
 /** Count of dims by score band. Pure CTT-or-IRT-agnostic — uses standardized_score. */
 export function computeBands(visibleDims) {
   let strong = 0, moderate = 0, developing = 0;
-  visibleDims.forEach((d) => {
-    const s = d.standardized_score;
-    if (s == null) return;
+  const measuredDims = getMeasuredDimensions(visibleDims);
+  measuredDims.forEach((d) => {
+    const s = scoreValue(d);
     if (s >= 65) strong++;
     else if (s >= 40) moderate++;
     else developing++;
   });
-  return { strong, moderate, developing, total: visibleDims.length };
+  return { strong, moderate, developing, total: measuredDims.length };
 }
 
-/** Composite = mean of standardized_scores across visible dims; 0 if empty. */
+/** Composite = mean of standardized_scores across measured dims; 0 if empty. */
 export function computeComposite(visibleDims) {
-  if (!visibleDims.length) return 0;
-  const sum = visibleDims.reduce((acc, d) => acc + (d.standardized_score || 0), 0);
-  return Math.round(sum / visibleDims.length);
+  const measuredDims = getMeasuredDimensions(visibleDims);
+  if (!measuredDims.length) return 0;
+  const sum = measuredDims.reduce((acc, d) => acc + scoreValue(d), 0);
+  return Math.round(sum / measuredDims.length);
 }
 
 const DOMAIN_LABELS = {
@@ -145,16 +148,16 @@ export function localizedDimDesc(dim, t) {
     : dimDesc(dim);
 }
 
-/** Group visible dims by domain_id; preserves insertion order; computes mean per domain. */
+/** Group measured dims by domain_id; preserves insertion order; computes mean per domain. */
 export function groupByDomain(visibleDims, t) {
   const map = new Map();
-  visibleDims.forEach((d) => {
+  getMeasuredDimensions(visibleDims).forEach((d) => {
     const key = d.domain_id || 'D?';
     if (!map.has(key)) map.set(key, []);
     map.get(key).push(d);
   });
   return Array.from(map.entries()).map(([id, dims]) => {
-    const sum = dims.reduce((a, x) => a + (x.standardized_score || 0), 0);
+    const sum = dims.reduce((a, x) => a + scoreValue(x), 0);
     const itemCount = dims.reduce((a, x) => a + (x.item_count || 0), 0);
     const avgSe = dims.length
       ? dims.reduce((a, x) => a + (x.standard_error || 0), 0) / dims.length
@@ -263,17 +266,15 @@ export function bandLabel(score) {
 
 /** Top-N visible dims sorted by standardized_score desc. */
 export function topN(visibleDims, n) {
-  return [...visibleDims]
-    .filter((d) => d.standardized_score != null)
-    .sort((a, b) => b.standardized_score - a.standardized_score)
+  return getMeasuredDimensions(visibleDims)
+    .sort((a, b) => scoreValue(b) - scoreValue(a))
     .slice(0, n);
 }
 
 /** Bottom-N visible dims sorted by standardized_score asc. */
 export function bottomN(visibleDims, n) {
-  return [...visibleDims]
-    .filter((d) => d.standardized_score != null)
-    .sort((a, b) => a.standardized_score - b.standardized_score)
+  return getMeasuredDimensions(visibleDims)
+    .sort((a, b) => scoreValue(a) - scoreValue(b))
     .slice(0, n);
 }
 

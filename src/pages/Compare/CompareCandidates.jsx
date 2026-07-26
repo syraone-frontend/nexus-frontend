@@ -1,7 +1,7 @@
 // Candidate Comparison — side-by-side N-way view of dimension profiles
 // Loads from /reports list, lets user select 2-5 candidates, pulls their
 // report data, and renders a comparison chart + strength/gap callouts.
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import { PICKER_FILTER_SCHEMA, PICKER_DEFAULTS, filterPicks } from '@/lib/pickerFilters';
+import { isMeasuredDimension, scoreValue } from '@/pages/Reports/dimensionVisibility';
 
 const MAX_SELECTIONS = 5;
 const PALETTE = ['#5be9d3', '#f4c772', '#e07a5f', '#a78bfa', '#34d399'];
@@ -71,16 +72,16 @@ export default function CompareCandidates() {
     const ids = new Set();
     for (const sid of selected) {
       const dims = reportData[sid]?.layer_b?.dimensions || [];
-      for (const d of dims) if (d.output_state !== 'HIDDEN') ids.add(d.dimension_id);
+      for (const d of dims) if (isMeasuredDimension(d)) ids.add(d.dimension_id);
     }
     return [...ids].sort();
   }, [selected, reportData]);
 
-  function scoreFor(sid, dimId) {
+  const scoreFor = useCallback((sid, dimId) => {
     const dims = reportData[sid]?.layer_b?.dimensions || [];
-    const d = dims.find(x => x.dimension_id === dimId);
-    return d?.standardized_score ?? null;
-  }
+    const d = dims.find(x => x.dimension_id === dimId && isMeasuredDimension(x));
+    return scoreValue(d);
+  }, [reportData]);
 
   function subjectOf(sid) {
     return reportData[sid]?.layer_a?.subject_name || allReports?.find(r => r.session_id === sid)?.subject_name || sid.slice(0, 8);
@@ -88,9 +89,9 @@ export default function CompareCandidates() {
 
   function compositeOf(sid) {
     const dims = reportData[sid]?.layer_b?.dimensions || [];
-    const vis = dims.filter(d => d.output_state !== 'HIDDEN' && d.standardized_score != null);
+    const vis = dims.filter(isMeasuredDimension);
     if (!vis.length) return null;
-    return Math.round(vis.reduce((a, d) => a + d.standardized_score, 0) / vis.length);
+    return Math.round(vis.reduce((a, d) => a + scoreValue(d), 0) / vis.length);
   }
 
   const biggestGap = useMemo(() => {
@@ -103,7 +104,7 @@ export default function CompareCandidates() {
       if (spread > bestSpread) { bestSpread = spread; bestDim = d; }
     }
     return bestDim ? { dim: bestDim, spread: Math.round(bestSpread) } : null;
-  }, [selected, dimRows, reportData]);
+  }, [selected, dimRows, scoreFor]);
 
   return (
     <div className="space-y-8 max-w-6xl">

@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import { buildCohortSchema, COHORT_DEFAULTS, filterComposites } from './cohortFilters';
+import { isMeasuredDimension, scoreValue } from '@/pages/Reports/dimensionVisibility';
 
 // Convert "D1-CE" -> "d1Ce" for glossary lookup.
 function dimToGlossaryKey(code) {
@@ -65,11 +66,12 @@ export default function CohortAnalytics() {
     for (const sid of filteredIds) {
       const dims = details[sid]?.layer_b?.dimensions || [];
       for (const d of dims) {
-        if (d.output_state === 'HIDDEN' || d.standardized_score == null) continue;
+        if (!isMeasuredDimension(d)) continue;
+        const score = scoreValue(d);
         if (!acc[d.dimension_id]) acc[d.dimension_id] = { scores: [], n_strong: 0, n_mod: 0, n_dev: 0 };
-        acc[d.dimension_id].scores.push(d.standardized_score);
-        if (d.standardized_score >= 65) acc[d.dimension_id].n_strong++;
-        else if (d.standardized_score >= 40) acc[d.dimension_id].n_mod++;
+        acc[d.dimension_id].scores.push(score);
+        if (score >= 65) acc[d.dimension_id].n_strong++;
+        else if (score >= 40) acc[d.dimension_id].n_mod++;
         else acc[d.dimension_id].n_dev++;
       }
     }
@@ -99,11 +101,11 @@ export default function CohortAnalytics() {
     }
     const out = [];
     for (const sid of filteredIds) {
-      const dims = (details[sid]?.layer_b?.dimensions || []).filter(d => d.output_state !== 'HIDDEN' && d.standardized_score != null);
+      const dims = (details[sid]?.layer_b?.dimensions || []).filter(isMeasuredDimension);
       if (!dims.length) continue;
       out.push({
         sid,
-        composite: dims.reduce((a, d) => a + d.standardized_score, 0) / dims.length,
+        composite: dims.reduce((a, d) => a + scoreValue(d), 0) / dims.length,
         name: details[sid]?.layer_a?.subject_name || nameBySession[sid] || sid.slice(0, 8),
       });
     }

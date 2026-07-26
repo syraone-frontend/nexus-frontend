@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import { PICKER_FILTER_SCHEMA, PICKER_DEFAULTS, filterPicks } from '@/lib/pickerFilters';
+import { isMeasuredDimension, scoreValue } from '@/pages/Reports/dimensionVisibility';
 
 // Question bank — one behavioral probe per dimension. Each question is
 // paired with a rubric and a flag indicating whether the intent is to
@@ -101,17 +102,17 @@ export default function InterviewGuide() {
   const visibleDims = useMemo(() => {
     if (!report) return [];
     const dims = report.layer_b?.dimensions || [];
-    return dims.filter(d => d.output_state !== 'HIDDEN' && d.standardized_score != null);
+    return dims.filter(isMeasuredDimension);
   }, [report]);
 
   const probes = useMemo(() => {
     if (!visibleDims.length) return [];
-    return [...visibleDims].sort((a, b) => a.standardized_score - b.standardized_score).slice(0, 3);
+    return [...visibleDims].sort((a, b) => scoreValue(a) - scoreValue(b)).slice(0, 3);
   }, [visibleDims]);
 
   const validations = useMemo(() => {
     if (!visibleDims.length) return [];
-    return [...visibleDims].sort((a, b) => b.standardized_score - a.standardized_score).slice(0, 3);
+    return [...visibleDims].sort((a, b) => scoreValue(b) - scoreValue(a)).slice(0, 3);
   }, [visibleDims]);
 
   const subject = report?.layer_a?.subject_name || report?.subject_name || t('interviewGuide.subjectFallback');
@@ -126,14 +127,14 @@ export default function InterviewGuide() {
       '',
     ];
     for (const d of validations) {
-      lines.push(`◆ ${dimLabel(d.dimension_id)} — ${t('interviewGuide.export.scoreLine', { score: Math.round(d.standardized_score), band: bandLabel(bandFor(d.standardized_score)) })}`);
+      lines.push(`◆ ${dimLabel(d.dimension_id)} — ${t('interviewGuide.export.scoreLine', { score: Math.round(scoreValue(d)), band: bandLabel(bandFor(scoreValue(d))) })}`);
       lines.push(`  ${t('interviewGuide.export.questionPrefix')} ${QUESTION_BANK[d.dimension_id] || t('interviewGuide.export.customProbe', { dim: d.dimension_id })}`);
       lines.push(`  ${t('interviewGuide.export.rubricPrefix')} ${t('interviewGuide.export.rubricBody')}`);
       lines.push('');
     }
     lines.push(t('interviewGuide.export.probeHeading'), '');
     for (const d of probes) {
-      lines.push(`◆ ${dimLabel(d.dimension_id)} — ${t('interviewGuide.export.scoreLine', { score: Math.round(d.standardized_score), band: bandLabel(bandFor(d.standardized_score)) })}`);
+      lines.push(`◆ ${dimLabel(d.dimension_id)} — ${t('interviewGuide.export.scoreLine', { score: Math.round(scoreValue(d)), band: bandLabel(bandFor(scoreValue(d))) })}`);
       lines.push(`  ${t('interviewGuide.export.questionPrefix')} ${QUESTION_BANK[d.dimension_id] || t('interviewGuide.export.customProbe', { dim: d.dimension_id })}`);
       lines.push(`  ${t('interviewGuide.export.watchPrefix')} ${t('interviewGuide.export.watchBody')}`);
       lines.push('');
@@ -213,7 +214,7 @@ export default function InterviewGuide() {
                     <div className="flex items-center gap-3">
                       <Badge variant="outline" className="border-emerald-400/40 text-emerald-400 font-mono text-[10px]">{d.dimension_id}</Badge>
                       <span className="text-sm text-[var(--text-primary)] flex-1">{dimLabel(d.dimension_id)}</span>
-                      <span className="text-lg font-mono text-emerald-400">{Math.round(d.standardized_score)}</span>
+                      <span className="text-lg font-mono text-emerald-400">{Math.round(scoreValue(d))}</span>
                     </div>
                     <p className="text-sm text-[var(--text-primary)] leading-relaxed italic">“{QUESTION_BANK[d.dimension_id] || t('interviewGuide.questionFallback')}”</p>
                     <p className="text-xs text-[var(--text-faint)] leading-relaxed">
@@ -235,7 +236,7 @@ export default function InterviewGuide() {
                     <div className="flex items-center gap-3">
                       <Badge variant="outline" className="border-rose-400/40 text-rose-400 font-mono text-[10px]">{d.dimension_id}</Badge>
                       <span className="text-sm text-[var(--text-primary)] flex-1">{dimLabel(d.dimension_id)}</span>
-                      <span className="text-lg font-mono text-rose-400">{Math.round(d.standardized_score)}</span>
+                      <span className="text-lg font-mono text-rose-400">{Math.round(scoreValue(d))}</span>
                     </div>
                     <p className="text-sm text-[var(--text-primary)] leading-relaxed italic">“{QUESTION_BANK[d.dimension_id] || t('interviewGuide.questionFallback')}”</p>
                     <p className="text-xs text-[var(--text-faint)] leading-relaxed">

@@ -20,6 +20,7 @@ import { normalizeLanguage } from '@/api/userPreferences';
 
 import './report-theme.css';
 import CinematicAdminReport from './admin/CinematicAdminReport';
+import { isMeasuredDimension, scoreValue } from './dimensionVisibility';
 import { localizedDimName, localizedDimDesc, localizedDomainLabel } from './admin/util';
 
 // ══════════════════════════════════════════════════════════════════
@@ -58,6 +59,21 @@ function formatDate(iso) {
 function formatValidity(state, unknownLabel = 'UNKNOWN') {
   if (!state) return unknownLabel;
   return state.replace(/_/g, ' ');
+}
+
+function isInterpretationRestricted(report) {
+  return Boolean(
+    report?.interpretation_restricted
+      ?? report?.layer_a?.interpretation_restricted
+      ?? report?.layer_e?.interpretation_restricted
+  );
+}
+
+function releaseRestrictionNotice(report) {
+  return report?.restriction_notice
+    || report?.layer_a?.restriction_notice
+    || report?.layer_e?.restriction_notice
+    || 'Interpretive conclusions are restricted pending human review because enterprise quality thresholds were not met. Use raw dimension results and governance metadata only.';
 }
 
 // ══════════════════════════════════════════════════════════════════
@@ -374,6 +390,37 @@ function ExecutiveSummary({ summary, clusterInsight }) {
   );
 }
 
+function ReleaseRestrictionNotice({ report }) {
+  if (!isInterpretationRestricted(report)) return null;
+  const reasonCodes = report?.review_reason_codes || report?.layer_a?.review_reason_codes || report?.layer_e?.review_reason_codes || [];
+  const triggers = report?.triggers_fired || report?.layer_a?.triggers_fired || report?.layer_e?.triggers_fired || [];
+  const codes = Array.from(new Set([...reasonCodes, ...triggers]));
+
+  return (
+    <section id="sec-release-restriction" className="nr-section nr-fade nr-delay-1">
+      <div className="nr-card" style={{
+        padding: '28px 32px',
+        borderLeft: '3px solid var(--nr-caution)',
+        background: 'var(--nr-caution-bg)',
+      }}>
+        <div className="nr-label" style={{ color: 'var(--nr-caution)', marginBottom: 10 }}>
+          Report Release Restricted
+        </div>
+        <p className="nr-body-lg" style={{ color: 'var(--nr-fg)', lineHeight: 1.55 }}>
+          {releaseRestrictionNotice(report)}
+        </p>
+        {codes.length > 0 && (
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 16 }}>
+            {codes.map((code) => (
+              <span key={code} className="nr-chip nr-chip-caution">{code}</span>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
 // ══════════════════════════════════════════════════════════════════
 // DIMENSION GRID (the centerpiece)
 // ══════════════════════════════════════════════════════════════════
@@ -407,7 +454,7 @@ function DimensionGrid({ dimensions, salienceScores, selectedId, onSelect }) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
         {Array.from(byDomain.entries()).map(([domainId, dims]) => {
           const domainLabel = localizedDomainLabel(domainId, t);
-          const avg = dims.reduce((s, d) => s + (d.standardized_score || 0), 0) / dims.length;
+          const avg = dims.reduce((s, d) => s + Number(d.standardized_score), 0) / dims.length;
           return (
             <div key={domainId}>
               <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 12 }}>
@@ -443,13 +490,15 @@ function DimensionGrid({ dimensions, salienceScores, selectedId, onSelect }) {
 
 function DimensionCell({ d, salience, selected, onSelect }) {
   const { t } = useTranslation(['reports', 'glossary']);
-  const score = d.standardized_score ?? 0;
+  const isMeasured = isMeasuredDimension(d);
+  const score = isMeasured ? Number(d.standardized_score) : null;
   const band = bandCSSVar(score);
   const isCaution = d.output_state === 'VISIBLE_WITH_CAUTION' || d.caution;
   const isDowngraded = d.output_state === 'DOWNGRADED' || d.downgraded;
   const isHidden = d.output_state === 'HIDDEN';
 
-  if (isHidden) {
+  if (!isMeasured) {
+    const label = isHidden ? t('viewer.cell.hidden') : (d.label || t('viewer.cell.notReliable'));
     return (
       <div className="nr-cell" style={{ '--cell-c': 'var(--nr-fg-mute2)', opacity: 0.5, cursor: 'default' }}>
         <div className="nr-cell-head">
@@ -457,7 +506,7 @@ function DimensionCell({ d, salience, selected, onSelect }) {
         </div>
         <div className="nr-cell-name" style={{ color: 'var(--nr-fg-muted)' }}>{localizedDimName(d, t)}</div>
         <div className="nr-cell-foot">
-          <span className="nr-label">{t('viewer.cell.hidden')}</span>
+          <span className="nr-label">{label}</span>
         </div>
       </div>
     );
@@ -678,7 +727,7 @@ function NarrativeCard({ block, dimensions, accent, index, icon }) {
   const { t } = useTranslation(['reports', 'glossary']);
   const sourceDims = (block.source_scores || [])
     .map((id) => dimensions.find((d) => d.dimension_id === id))
-    .filter(Boolean);
+    .filter(isMeasuredDimension);
 
   return (
     <article className="nr-card" style={{ padding: '28px 32px', display: 'grid', gridTemplateColumns: '60px 1fr auto', gap: 24, alignItems: 'start' }}>
@@ -704,10 +753,10 @@ function NarrativeCard({ block, dimensions, accent, index, icon }) {
         </p>
       </div>
 
-      {sourceDims[0]?.standardized_score != null && (
+      {scoreValue(sourceDims[0]) != null && (
         <div style={{ textAlign: 'right', minWidth: 80 }}>
           <div className="nr-display" style={{ fontSize: 44, color: accent, lineHeight: 0.9 }}>
-            {Math.round(sourceDims[0].standardized_score)}
+            {Math.round(scoreValue(sourceDims[0]))}
           </div>
           <div className="nr-label" style={{ marginTop: 4 }}>/ 100</div>
         </div>
@@ -734,7 +783,9 @@ function DomainBreakdown({ layerC, dimensions }) {
     return map;
   }, [dimensions]);
 
-  if (summaries.length === 0) return null;
+  const displaySummaries = summaries.filter((dom) => (bySource.get(dom.domain_id) || []).length > 0);
+
+  if (displaySummaries.length === 0) return null;
 
   return (
     <section id="sec-domains" className="nr-section nr-fade nr-delay-4">
@@ -749,9 +800,9 @@ function DomainBreakdown({ layerC, dimensions }) {
       </div>
 
       <div className="nr-grid-3">
-        {summaries.map((dom) => {
+        {displaySummaries.map((dom) => {
           const dims = bySource.get(dom.domain_id) || [];
-          const avg = dims.length ? dims.reduce((s, d) => s + (d.standardized_score || 0), 0) / dims.length : 0;
+          const avg = dims.reduce((s, d) => s + Number(d.standardized_score), 0) / dims.length;
           const band = bandCSSVar(avg);
           return (
             <div key={dom.domain_id} className="nr-card" style={{ padding: 24 }}>
@@ -769,7 +820,7 @@ function DomainBreakdown({ layerC, dimensions }) {
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {dims.map((d) => {
-                  const db = bandCSSVar(d.standardized_score || 0);
+                  const db = bandCSSVar(Number(d.standardized_score));
                   return (
                     <div key={d.dimension_id} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <span className="nr-mono" style={{ fontSize: 10, color: 'var(--nr-fg-muted)', minWidth: 56 }}>
@@ -779,7 +830,7 @@ function DomainBreakdown({ layerC, dimensions }) {
                         {localizedDimName(d, t)}
                       </span>
                       <span className="nr-mono" style={{ fontSize: 12, fontWeight: 600, color: db.c, minWidth: 28, textAlign: 'right' }}>
-                        {Math.round(d.standardized_score || 0)}
+                        {Math.round(Number(d.standardized_score))}
                       </span>
                     </div>
                   );
@@ -840,10 +891,18 @@ function CautionsSection({ narrativeBlocks }) {
 // GOVERNANCE (ADMIN)
 // ══════════════════════════════════════════════════════════════════
 
-function GovernanceSection({ layerE, visibilityLedger }) {
+function GovernanceSection({ layerE, visibilityLedger, report }) {
   const { t } = useTranslation('reports');
   if (!layerE) return null;
   const ledger = visibilityLedger || layerE.visibility_ledger || [];
+  const releaseDecision = layerE.release_decision || report?.release_decision || '';
+  const explicitHumanReview = report?.human_review_required
+    ?? report?.layer_a?.human_review_required
+    ?? layerE.human_review_required;
+  const humanReviewRequired = Boolean(explicitHumanReview)
+    || String(releaseDecision).toUpperCase().includes('REVIEW')
+    || String(releaseDecision).toUpperCase().includes('HOLD');
+  const reviewTriggers = layerE.review_triggers || layerE.triggers_fired || report?.triggers_fired || [];
 
   return (
     <section id="sec-governance" className="nr-section nr-fade">
@@ -860,17 +919,17 @@ function GovernanceSection({ layerE, visibilityLedger }) {
       <div className="nr-grid-3" style={{ marginBottom: 24 }}>
         <GovKV label={t('admin.viewer.governance.kv.validityState')} value={formatValidity(layerE.validity_state)} />
         <GovKV label={t('admin.viewer.governance.kv.qcFlags')} value={layerE.qc_flag_count ?? 0} />
-        <GovKV label={t('admin.viewer.governance.kv.releaseDecision')} value={layerE.release_decision || t('admin.viewer.governance.kv.releaseDecisionFallback')} />
+        <GovKV label={t('admin.viewer.governance.kv.releaseDecision')} value={releaseDecision || t('admin.viewer.governance.kv.releaseDecisionFallback')} />
         <GovKV label={t('admin.viewer.governance.kv.scoringVersion')} value={layerE.scoring_version} mono />
         <GovKV label={t('admin.viewer.governance.kv.policyVersion')} value={layerE.reporting_policy_version} mono />
-        <GovKV label={t('admin.viewer.governance.kv.humanReview')} value={layerE.human_review_required ? t('admin.viewer.governance.kv.humanReviewRequired') : t('admin.viewer.governance.kv.humanReviewNotRequired')} />
+        <GovKV label={t('admin.viewer.governance.kv.humanReview')} value={humanReviewRequired ? t('admin.viewer.governance.kv.humanReviewRequired') : t('admin.viewer.governance.kv.humanReviewNotRequired')} />
       </div>
 
-      {Array.isArray(layerE.review_triggers) && layerE.review_triggers.length > 0 && (
+      {Array.isArray(reviewTriggers) && reviewTriggers.length > 0 && (
         <div style={{ marginBottom: 24 }}>
           <div className="nr-label" style={{ marginBottom: 10 }}>{t('admin.viewer.governance.triggersFired')}</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {layerE.review_triggers.map((trig, i) => (
+            {reviewTriggers.map((trig, i) => (
               <span key={i} className="nr-chip nr-chip-caution">{trig}</span>
             ))}
           </div>
@@ -1096,9 +1155,11 @@ export default function ReportViewer() {
   const [activeSection, setActiveSection] = useState('sec-summary');
 
   const isAdmin = audience === 'admin';
-  const dimensions = report?.layer_b?.dimensions ?? [];
-  const narrativeBlocks = report?.narrative_blocks ?? [];
-  const visibleDims = dimensions.filter((d) => d.output_state !== 'HIDDEN');
+  const layerBDimensions = report?.layer_b?.dimensions;
+  const dimensions = useMemo(() => layerBDimensions ?? [], [layerBDimensions]);
+  const interpretationRestricted = isInterpretationRestricted(report);
+  const narrativeBlocks = interpretationRestricted ? [] : (report?.narrative_blocks ?? []);
+  const visibleDims = useMemo(() => dimensions.filter(isMeasuredDimension), [dimensions]);
 
   // Fetch report
   useEffect(() => {
@@ -1146,7 +1207,7 @@ export default function ReportViewer() {
 
   // Scroll-spy for nav rail
   useEffect(() => {
-    const ids = ['sec-summary', 'sec-dimensions', 'sec-strengths', 'sec-growth', 'sec-domains', 'sec-cautions'];
+    const ids = ['sec-release-restriction', 'sec-summary', 'sec-dimensions', 'sec-strengths', 'sec-growth', 'sec-domains', 'sec-cautions'];
     if (isAdmin) ids.push('sec-governance', 'sec-facets');
     ids.push('sec-disclaimers');
 
@@ -1170,13 +1231,13 @@ export default function ReportViewer() {
   // Derived data
   const compositeScore = useMemo(() => {
     if (visibleDims.length === 0) return 0;
-    return visibleDims.reduce((s, d) => s + (d.standardized_score || 0), 0) / visibleDims.length;
+    return visibleDims.reduce((s, d) => s + Number(d.standardized_score), 0) / visibleDims.length;
   }, [visibleDims]);
 
   const counts = useMemo(() => {
     let strong = 0, moderate = 0, low = 0;
     visibleDims.forEach((d) => {
-      const s = d.standardized_score || 0;
+      const s = Number(d.standardized_score);
       if (s >= 65) strong++;
       else if (s >= 40) moderate++;
       else low++;
@@ -1185,13 +1246,14 @@ export default function ReportViewer() {
   }, [visibleDims]);
 
   const clusterInsight = useMemo(() => {
+    if (interpretationRestricted) return null;
     if (visibleDims.length === 0) return null;
     const byDomain = new Map();
     visibleDims.forEach((d) => {
       const k = d.domain_id;
       if (!byDomain.has(k)) byDomain.set(k, { total: 0, count: 0, label: localizedDomainLabel(k, t) });
       const e = byDomain.get(k);
-      e.total += d.standardized_score || 0;
+      e.total += Number(d.standardized_score);
       e.count += 1;
     });
     const avgs = Array.from(byDomain.entries()).map(([id, e]) => ({
@@ -1205,12 +1267,12 @@ export default function ReportViewer() {
       weakest: weakest.label.toLowerCase(),
       weakestAvg: Math.round(weakest.avg),
     });
-  }, [visibleDims, t]);
+  }, [visibleDims, t, interpretationRestricted]);
 
   const summaryBlock = narrativeBlocks.find((n) => n.type === 'summary');
 
   const selectedDim = selectedDimId
-    ? dimensions.find((d) => d.dimension_id === selectedDimId)
+    ? visibleDims.find((d) => d.dimension_id === selectedDimId)
     : null;
 
   const selectedNarrative = selectedDimId
@@ -1287,11 +1349,12 @@ export default function ReportViewer() {
 
   if (!report) return null;
 
-  if (!loading && !error && report && audience === 'admin') {
+  if (!loading && !error && report && audience === 'admin' && !isInterpretationRestricted(report)) {
     return <CinematicAdminReport report={report} />;
   }
 
   const navSections = [
+    ...(interpretationRestricted ? [{ id: 'sec-release-restriction', label: 'Restricted' }] : []),
     { id: 'sec-summary', label: t('viewer.sections.summary.nav') },
     { id: 'sec-dimensions', label: t('viewer.sections.dimensions.nav') },
     { id: 'sec-strengths', label: t('viewer.sections.strengths.nav') },
@@ -1330,6 +1393,7 @@ export default function ReportViewer() {
           <NavRail sections={navSections} activeId={activeSection} onJump={handleJump} />
 
           <main>
+            <ReleaseRestrictionNotice report={report} />
             <ExecutiveSummary summary={summaryBlock} clusterInsight={clusterInsight} />
 
             <DimensionGrid
@@ -1350,15 +1414,16 @@ export default function ReportViewer() {
               </div>
             )}
 
-            <StrengthsSection narrativeBlocks={narrativeBlocks} dimensions={dimensions} />
-            <GrowthSection narrativeBlocks={narrativeBlocks} dimensions={dimensions} />
-            <DomainBreakdown layerC={report.layer_c} dimensions={dimensions} />
+            <StrengthsSection narrativeBlocks={narrativeBlocks} dimensions={visibleDims} />
+            <GrowthSection narrativeBlocks={narrativeBlocks} dimensions={visibleDims} />
+            <DomainBreakdown layerC={report.layer_c} dimensions={visibleDims} />
             <CautionsSection narrativeBlocks={narrativeBlocks} />
 
             {isAdmin && (
               <>
                 <GovernanceSection
                   layerE={report.layer_e}
+                  report={report}
                   visibilityLedger={report.visibility_ledger}
                 />
                 <FacetSection layerD={report.layer_d} dimensions={dimensions} />

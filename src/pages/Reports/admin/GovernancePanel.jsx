@@ -1,6 +1,7 @@
 // admin/GovernancePanel.jsx — Section 07 — three grouped cards + disclaimers
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { isMeasuredDimension } from '../dimensionVisibility';
 import { useReveal } from './util';
 
 export default function GovernancePanel({ report }) {
@@ -11,13 +12,19 @@ export default function GovernancePanel({ report }) {
 
   const layerE = report?.layer_e || report?.layer_e_governance || {};
   const dimensions = report?.layer_b?.dimensions || [];
-  const visible = dimensions.filter((d) => d.output_state !== 'HIDDEN').length;
+  const visible = dimensions.filter(isMeasuredDimension).length;
   const hidden = dimensions.length - visible;
   const releaseDecision = (report?.release_decision || '—').replace(/_/g, ' ').toUpperCase();
   const useCase = (report?.use_case || '—').replace(/_/g, ' ').toUpperCase();
   const validityState = report?.validity_state || '—';
   const policyVersion = report?.reporting_policy_version || '—';
   const scoringVersion = layerE.scoring_version || report?.layer_a?.scoring_version || '—';
+  const explicitHumanReview = report?.human_review_required
+    ?? report?.layer_a?.human_review_required
+    ?? layerE.human_review_required;
+  const humanReviewRequired = Boolean(explicitHumanReview)
+    || releaseDecision.includes('REVIEW')
+    || releaseDecision.includes('HOLD');
 
   // Methods used (deduped)
   const methods = Array.from(new Set(dimensions.map(d => d.scoring_method).filter(Boolean)));
@@ -38,7 +45,7 @@ export default function GovernancePanel({ report }) {
           <div className="gov-row"><span className="k">{t('admin.cinematic.governance.labels.validityState')}</span><span className={'v ' + (validityState === 'VALID' ? 'green' : 'gold')}>{validityState}</span></div>
           <div className="gov-row"><span className="k">{t('admin.cinematic.governance.labels.releaseDecision')}</span><span className="v"><span className="gov-status-pill">{releaseDecision}</span></span></div>
           <div className="gov-row"><span className="k">{t('admin.cinematic.governance.labels.qcFlags')}</span><span className="v">{layerE.qc_flag_count ?? 0}</span></div>
-          <div className="gov-row"><span className="k">{t('admin.cinematic.governance.labels.humanReview')}</span><span className="v">{releaseDecision.includes('HOLD') ? t('admin.cinematic.governance.labels.humanReviewRequired') : t('admin.cinematic.governance.labels.humanReviewNotRequired')}</span></div>
+          <div className="gov-row"><span className="k">{t('admin.cinematic.governance.labels.humanReview')}</span><span className="v">{humanReviewRequired ? t('admin.cinematic.governance.labels.humanReviewRequired') : t('admin.cinematic.governance.labels.humanReviewNotRequired')}</span></div>
         </div>
         <div className="gov-card">
           <div className="title">{t('admin.cinematic.governance.cards.scoring')}</div>

@@ -18,6 +18,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
+import { isMeasuredDimension, scoreValue } from '@/pages/Reports/dimensionVisibility';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Static dimension metadata — names copied from BlueprintEditor.jsx.
@@ -110,6 +111,14 @@ const bandAccent = {
   unknown:  '#525873',
 };
 
+function withOutputState(dim, outputStates = {}) {
+  if (!dim) return dim;
+  return {
+    ...dim,
+    output_state: outputStates[dim.dimension_id] || dim.output_state,
+  };
+}
+
 /**
  * useCountUp — animate a numeric display from 0 → target with easing.
  * Re-runs whenever target changes. Returns the current frame value.
@@ -148,14 +157,14 @@ function SkeletonBlock({ h = 60, w = '100%' }) {
   return <div className="cg-skel" style={{ height: h, width: w }} />;
 }
 
-function CompositeTile({ scores, t }) {
+function CompositeTile({ scores, outputStates, t }) {
   const dims = scores?.dimension_scores || [];
-  const visible = dims.filter(
-    (d) => typeof d.standardized_score === 'number'
-  );
+  const visible = dims
+    .map((d) => withOutputState(d, outputStates))
+    .filter(isMeasuredDimension);
   const avg =
     visible.length > 0
-      ? visible.reduce((s, d) => s + d.standardized_score, 0) / visible.length
+      ? visible.reduce((s, d) => s + scoreValue(d), 0) / visible.length
       : null;
 
   // Confidence proportion: fraction of dims with HIGH confidence
@@ -203,7 +212,7 @@ function CompositeTile({ scores, t }) {
   );
 }
 
-function BandCountsTile({ scores, t }) {
+function BandCountsTile({ scores, outputStates, t }) {
   if (!scores) {
     return (
       <div className="cg-tile">
@@ -215,8 +224,9 @@ function BandCountsTile({ scores, t }) {
   const dims = scores.dimension_scores || [];
   let strong = 0, mod = 0, risk = 0;
   for (const d of dims) {
-    const s = d.standardized_score;
-    if (typeof s !== 'number') continue;
+    const measuredDim = withOutputState(d, outputStates);
+    if (!isMeasuredDimension(measuredDim)) continue;
+    const s = scoreValue(measuredDim);
     if (s >= 70) strong++;
     else if (s >= 40) mod++;
     else risk++;
@@ -290,9 +300,10 @@ function ValidationTile({ governance, calibration, t }) {
 }
 
 function DimensionCell({ dim, selected, onClick, outputState, index = 0, t, dimNameOf }) {
-  const score = dim.standardized_score;
-  const hidden = outputState === 'HIDDEN' || outputState === 'BLOCKED' || outputState === 'NOT_GENERATED';
-  const band = hidden ? 'hidden' : bandOf(score);
+  const measuredDim = withOutputState(dim, { [dim.dimension_id]: outputState });
+  const measured = isMeasuredDimension(measuredDim);
+  const score = scoreValue(measuredDim);
+  const band = measured ? bandOf(score) : 'hidden';
   const accent = bandAccent[band];
   const name = dimNameOf(dim.dimension_id);
   const animatedScore = useCountUp(score, { duration: 900 });
@@ -300,7 +311,7 @@ function DimensionCell({ dim, selected, onClick, outputState, index = 0, t, dimN
   return (
     <button
       type="button"
-      className={`cg-cell cg-cell-in ${selected ? 'is-selected' : ''} ${hidden ? 'is-hidden' : ''}`}
+      className={`cg-cell cg-cell-in ${selected ? 'is-selected' : ''} ${!measured ? 'is-hidden' : ''}`}
       style={{ '--c': accent, animationDelay: `${Math.min(index * 22, 700)}ms` }}
       onClick={() => onClick(dim)}
     >
@@ -318,8 +329,8 @@ function DimensionCell({ dim, selected, onClick, outputState, index = 0, t, dimN
       </div>
       <div className="cg-cell-name">{name}</div>
       <div className="cg-cell-score-row">
-        {hidden ? (
-          <span className="cg-cell-hidden-stamp">{t('controlGrid.cell.hidden')}</span>
+        {!measured ? (
+          <span className="cg-cell-hidden-stamp">{outputState || t('controlGrid.cell.hidden')}</span>
         ) : (
           <>
             <span className="cg-cell-score">{score == null ? '—' : animatedScore}</span>
@@ -333,7 +344,7 @@ function DimensionCell({ dim, selected, onClick, outputState, index = 0, t, dimN
         <div
           className="cg-cell-bar-fill"
           style={{
-            width: score == null || hidden ? '0%' : `${Math.min(100, Math.max(0, score))}%`,
+            width: score == null || !measured ? '0%' : `${Math.min(100, Math.max(0, score))}%`,
             background: accent,
           }}
         />
@@ -360,6 +371,9 @@ function DrilldownPanel({ dim, outputState, t, dimNameOf, domainNameOf }) {
   const name = dimNameOf(dim.dimension_id);
   const domainLabel = domainNameOf(dim.domain_id);
   const facets = dim.facet_scores ? Object.entries(dim.facet_scores) : [];
+  const measuredDim = withOutputState(dim, { [dim.dimension_id]: outputState });
+  const measured = isMeasuredDimension(measuredDim);
+  const score = scoreValue(measuredDim);
 
   return (
     <aside className="cg-drill">
@@ -374,14 +388,14 @@ function DrilldownPanel({ dim, outputState, t, dimNameOf, domainNameOf }) {
 
       <div className="cg-drill-score">
         <span className="cg-drill-score-num">
-          {dim.standardized_score == null ? '—' : Math.round(dim.standardized_score)}
+          {measured && score != null ? Math.round(score) : '—'}
         </span>
         <span className="cg-drill-score-unit">{t('controlGrid.drill.scoreUnit')}</span>
       </div>
 
       <dl className="cg-drill-kv">
         <div><dt>{t('controlGrid.drill.kv.raw')}</dt><dd>{fmtNum(dim.raw_score, 2)}</dd></div>
-        <div><dt>{t('controlGrid.drill.kv.standardized')}</dt><dd>{fmtNum(dim.standardized_score, 1)}</dd></div>
+        <div><dt>{t('controlGrid.drill.kv.standardized')}</dt><dd>{fmtNum(measured ? score : null, 1)}</dd></div>
         <div><dt>{t('controlGrid.drill.kv.se')}</dt><dd>{fmtNum(dim.standard_error, 3)}</dd></div>
         <div><dt>{t('controlGrid.drill.kv.items')}</dt><dd>{dim.item_count ?? '—'}</dd></div>
         <div><dt>{t('controlGrid.drill.kv.method')}</dt><dd>{dim.scoring_method || '—'}</dd></div>
@@ -491,7 +505,7 @@ export default function ControlGrid() {
       }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [t]);
 
   // Load calibration once
   useEffect(() => {
@@ -543,7 +557,7 @@ export default function ControlGrid() {
     })();
 
     return () => { cancelled = true; };
-  }, [selectedSessionId]);
+  }, [selectedSessionId, t]);
 
   const handleSelectDim = useCallback((dim) => {
     setSelectedDim((prev) => (prev?.dimension_id === dim.dimension_id ? null : dim));
@@ -638,8 +652,8 @@ export default function ControlGrid() {
 
         {/* ========== HERO STRIP (tiles) ========== */}
         <section className="cg-hero">
-          <CompositeTile scores={scoresLoading ? null : scores} t={t} />
-          <BandCountsTile scores={scoresLoading ? null : scores} t={t} />
+          <CompositeTile scores={scoresLoading ? null : scores} outputStates={outputStates} t={t} />
+          <BandCountsTile scores={scoresLoading ? null : scores} outputStates={outputStates} t={t} />
           <ValidationTile governance={governance} calibration={calibration} t={t} />
         </section>
 
