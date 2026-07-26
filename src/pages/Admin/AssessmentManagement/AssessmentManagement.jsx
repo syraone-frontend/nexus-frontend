@@ -89,8 +89,12 @@ const STATUS_STYLES = {
   completed: { bg: 'bg-emerald-400/10', text: 'text-emerald-400', border: 'border-emerald-400/20', dot: 'bg-emerald-400' },
   in_progress: { bg: 'bg-amber-400/10', text: 'text-amber-400', border: 'border-amber-400/20', dot: 'bg-amber-400' },
   paused: { bg: 'bg-orange-400/10', text: 'text-orange-400', border: 'border-orange-400/20', dot: 'bg-orange-400' },
+  expired: { bg: 'bg-rose-400/10', text: 'text-rose-400', border: 'border-rose-400/20', dot: 'bg-rose-400' },
+  voided: { bg: 'bg-rose-400/10', text: 'text-rose-400', border: 'border-rose-400/20', dot: 'bg-rose-400' },
   not_started: { bg: 'bg-slate-400/10', text: 'text-[var(--text-faint)]', border: 'border-slate-400/20', dot: 'bg-slate-400' },
 };
+
+const REPORTABLE_STATUSES = new Set(['completed', 'expired', 'voided']);
 
 // Map snake_case session.status -> camelCase glossary key.
 function statusKey(status) {
@@ -232,7 +236,7 @@ export default function AssessmentManagement() {
   // Stats
   const stats = {
     total: sessions.length,
-    completed: sessions.filter(s => s.status === 'completed').length,
+    completed: sessions.filter(s => REPORTABLE_STATUSES.has(s.status)).length,
     in_progress: sessions.filter(s => s.status === 'in_progress').length,
     pending: sessions.filter(s => s.status === 'not_started').length,
   };
@@ -361,7 +365,7 @@ export default function AssessmentManagement() {
                       <p className="text-xs text-[var(--text-muted)] animate-pulse">{t('assessmentManagement.reports.loading')}</p>
                     )}
 
-                    {!isLoadingReports && sessionReports.length === 0 && session.status === 'completed' && (
+                    {!isLoadingReports && sessionReports.length === 0 && REPORTABLE_STATUSES.has(session.status) && (
                       <div className="flex items-center gap-3">
                         <p className="text-xs text-[var(--text-muted)]">{t('assessmentManagement.reports.noReportsCompleted')}</p>
                         <Button size="sm" onClick={() => handleGenerateReport(session.id)}
@@ -372,7 +376,7 @@ export default function AssessmentManagement() {
                       </div>
                     )}
 
-                    {!isLoadingReports && sessionReports.length === 0 && session.status !== 'completed' && (
+                    {!isLoadingReports && sessionReports.length === 0 && !REPORTABLE_STATUSES.has(session.status) && (
                       <p className="text-xs text-[var(--text-muted)]">{t('assessmentManagement.reports.noReportsPending')}</p>
                     )}
 
@@ -406,8 +410,8 @@ export default function AssessmentManagement() {
                       </div>
                     )}
 
-                    {/* Scoring action for completed sessions without reports */}
-                    {session.status === 'completed' && sessionReports.length === 0 && (
+                    {/* Scoring action for terminal sessions without reports */}
+                    {REPORTABLE_STATUSES.has(session.status) && sessionReports.length === 0 && (
                       <div className="mt-3 flex gap-2">
                         <Button size="sm" onClick={() => handleTriggerScoring(session.id)}
                           disabled={scoringSession === session.id}

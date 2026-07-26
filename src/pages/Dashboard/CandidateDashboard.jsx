@@ -24,8 +24,11 @@ const STATUS_VARIANTS = {
   in_progress: 'default',
   paused: 'outline',
   completed: 'secondary',
-  abandoned: 'destructive',
+  expired: 'destructive',
+  voided: 'destructive',
 };
+
+const REPORTABLE_STATUSES = new Set(['completed', 'expired', 'voided']);
 
 export default function CandidateDashboard() {
   const { t, i18n } = useTranslation(['dashboard', 'glossary']);
@@ -182,7 +185,7 @@ export default function CandidateDashboard() {
                           {rawStatus === 'not_started' ? t('candidate.actions.start') : t('candidate.actions.resume')}
                         </Button>
                       )}
-                      {rawStatus === 'completed' && (
+                      {REPORTABLE_STATUSES.has(rawStatus) && (
                         <Button
                           variant="outline"
                           size="sm"

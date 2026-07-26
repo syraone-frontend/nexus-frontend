@@ -49,6 +49,8 @@ function snakeToCamel(s) {
   return s.replace(/_([a-z])/g, (_, ch) => ch.toUpperCase());
 }
 
+const REPORTABLE_STATUSES = new Set(['completed', 'expired', 'voided']);
+
 export default function Sessions() {
   const { t, i18n } = useTranslation(['admin', 'glossary']);
   const navigate = useNavigate();
@@ -520,7 +522,7 @@ export default function Sessions() {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">
-                      {s.status === 'completed' && (
+                      {REPORTABLE_STATUSES.has(s.status) && (
                         <>
                           <Button
                             variant="ghost"
@@ -550,7 +552,7 @@ export default function Sessions() {
                           </Button>
                         </>
                       )}
-                      {s.status === 'completed' && (
+                      {REPORTABLE_STATUSES.has(s.status) && (
                         <Button
                           variant="ghost"
                           size="sm"

@@ -5,7 +5,7 @@ export const SESSIONS_DEFAULTS = {
   search: '', status: 'all', useCase: 'any', completion: 'any', date: 'any', sort: 'newest',
 };
 
-const STATUS_VALUES = ['not_started', 'in_progress', 'completed', 'paused', 'voided'];
+const STATUS_VALUES = ['not_started', 'in_progress', 'completed', 'paused', 'expired', 'voided'];
 const DAYS = { d1: 1, d7: 7, d30: 30 };
 
 // Schema consumed by <FilterBar>. labelKey/i18nKey resolved with t(['admin','glossary']).

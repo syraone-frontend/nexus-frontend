@@ -12,6 +12,8 @@ function snakeToCamel(s) {
   return s.replace(/_([a-z])/g, (_, ch) => ch.toUpperCase());
 }
 
+const COMPLETED_STATUSES = new Set(['completed', 'finished', 'scored', 'expired', 'voided']);
+
 export default function AssessorDashboard() {
   const { t } = useTranslation(['dashboard', 'glossary', 'common']);
   const { user } = useAuth();
@@ -40,7 +42,7 @@ export default function AssessorDashboard() {
   // Card metrics come from the aggregate /dashboard/stats endpoint (works for the
   // assessor role, counts only). Fall back to the session/report lists if it fails.
   const metrics = useMemo(() => {
-    const completedList = sessions.filter(s => ['completed', 'finished', 'scored'].includes((s.status || '').toLowerCase()));
+    const completedList = sessions.filter(s => COMPLETED_STATUSES.has((s.status || '').toLowerCase()));
     const inProgressList = sessions.filter(s => ['in_progress', 'active', 'started'].includes((s.status || '').toLowerCase()));
     const total = stats?.sessions?.total ?? sessions.length;
     const completed = stats?.sessions?.completed ?? completedList.length;
@@ -155,7 +157,7 @@ export default function AssessorDashboard() {
             {!loading && sessions.length === 0 && <p className="text-xs text-[var(--text-faint)]">{t('assessor.noSessions')}</p>}
             {sessions.slice(0, 6).map(s => {
               const status = (s.status || '').toLowerCase();
-              const statusColor = ['completed', 'finished', 'scored'].includes(status) ? 'text-emerald-400'
+              const statusColor = COMPLETED_STATUSES.has(status) ? 'text-emerald-400'
                 : ['in_progress', 'active', 'started'].includes(status) ? 'text-amber-400'
                 : 'text-[var(--text-faint)]';
               const statusLabel = s.status

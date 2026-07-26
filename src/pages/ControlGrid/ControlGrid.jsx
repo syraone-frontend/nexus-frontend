@@ -473,7 +473,7 @@ export default function ControlGrid() {
         if (cancelled) return;
         const list = Array.isArray(res.data) ? res.data : (res.data?.sessions || []);
         const completed = list
-          .filter((s) => s.status === 'completed')
+          .filter((s) => ['completed', 'expired', 'voided'].includes(s.status))
           .sort((a, b) => {
             const da = a.completed_at || a.started_at || '';
             const db = b.completed_at || b.started_at || '';

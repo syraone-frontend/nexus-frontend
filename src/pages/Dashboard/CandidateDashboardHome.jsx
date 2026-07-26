@@ -11,6 +11,8 @@ function snakeToCamel(s) {
   return s.replace(/_([a-z])/g, (_, ch) => ch.toUpperCase());
 }
 
+const REPORTABLE_STATUSES = new Set(['completed', 'expired', 'voided']);
+
 export default function CandidateDashboardHome() {
   const { t, i18n } = useTranslation(['dashboard', 'glossary']);
   const { user } = useAuth();
@@ -56,7 +58,7 @@ export default function CandidateDashboardHome() {
   }
 
   const pending = sessions.filter(s => ['not_started', 'in_progress', 'paused'].includes(s.status));
-  const completed = sessions.filter(s => s.status === 'completed');
+  const completed = sessions.filter(s => REPORTABLE_STATUSES.has(s.status));
   const latestPending = pending[0];
 
   const useCaseLabel = (uc) =>

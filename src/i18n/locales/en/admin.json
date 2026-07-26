@@ -566,6 +566,7 @@
         "in_progress": "In progress",
         "completed": "Completed",
         "paused": "Paused",
+        "expired": "Expired",
         "voided": "Voided"
       },
       "useCase": {
@@ -704,6 +705,8 @@
       "completed": "Completed",
       "inProgress": "In Progress",
       "paused": "Paused",
+      "expired": "Expired",
+      "voided": "Voided",
       "notStarted": "Not Started",
       "searchPlaceholder": "Search by name, email, or session ID...",
       "resultsCount": "{{count}} results",

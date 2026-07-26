@@ -77,13 +77,13 @@ function CandidateReports() {
     async function load() {
       try {
         const sessResp = await api.get('/sessions/my/sessions');
-        const completedSessions = (sessResp.data || []).filter(s => s.status === 'completed');
-        setSessions(completedSessions);
+        const candidateSessions = sessResp.data || [];
 
-        // Load reports for each completed session
+        // Reports outlive the "completed" status. A completed assessment may
+        // later be marked expired/voided, but its report should remain visible.
         const reportLanguage = normalizeLanguage(localStorage.getItem('lang') || i18n.language);
         const reportMap = {};
-        for (const s of completedSessions) {
+        for (const s of candidateSessions) {
           try {
             const repResp = await api.get(`/reports/session/${s.id}?language=${reportLanguage}`);
             const fullReports = (repResp.data || []).filter(r => r.audience_type === 'admin');
@@ -92,6 +92,11 @@ function CandidateReports() {
             }
           } catch {} // eslint-disable-line no-empty
         }
+        const reportSessionIds = new Set(Object.keys(reportMap));
+        const completedSessions = candidateSessions.filter(
+          (s) => s.status === 'completed' || reportSessionIds.has(s.id)
+        );
+        setSessions(completedSessions);
         setReports(reportMap);
       } catch {} // eslint-disable-line no-empty
       setLoading(false);

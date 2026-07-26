@@ -11,6 +11,8 @@ function snakeToCamel(s) {
   return s.replace(/_([a-z])/g, (_, ch) => ch.toUpperCase());
 }
 
+const COMPLETED_STATUSES = new Set(['completed', 'finished', 'scored', 'expired', 'voided']);
+
 export default function ManagerDashboard() {
   const { t } = useTranslation(['dashboard', 'glossary', 'common']);
   const { user } = useAuth();
@@ -59,10 +61,13 @@ export default function ManagerDashboard() {
     const bpDraft    = blueprints.filter(b => b.approval_status === 'draft' || b.approval_status === 'under_review').length;
 
     const now = Date.now();
-    const recentReports = reports.filter(r => r.created_at && (now - new Date(r.created_at).getTime()) < 7 * 24 * 60 * 60 * 1000).length;
+    const recentReports = reports.filter((r) => {
+      const stamp = r.generated_at || r.created_at;
+      return stamp && (now - new Date(stamp).getTime()) < 7 * 24 * 60 * 60 * 1000;
+    }).length;
 
     const inProgress = sessions.filter(s => ['in_progress', 'active', 'started'].includes(s.status?.toLowerCase())).length;
-    const completed  = sessions.filter(s => ['completed', 'finished', 'scored'].includes(s.status?.toLowerCase())).length;
+    const completed  = sessions.filter(s => COMPLETED_STATUSES.has(s.status?.toLowerCase())).length;
 
     return {
       bpTotal: blueprints.length,
@@ -164,7 +169,7 @@ export default function ManagerDashboard() {
                   </span>
                 </div>
                 <div className="text-[10px] text-[var(--text-faint)] font-mono mt-1">
-                  {r.session_id?.slice(0, 8)}{r.created_at ? ` · ${formatRelativeTime(r.created_at, t)}` : ''}
+                  {r.session_id?.slice(0, 8)}{(r.generated_at || r.created_at) ? ` · ${formatRelativeTime(r.generated_at || r.created_at, t)}` : ''}
                 </div>
               </Link>
             ))}

@@ -2,7 +2,7 @@ import { sortRows } from '@/lib/filtering';
 
 export const CAND_SESSION_DEFAULTS = { status: 'all', sort: 'newest' };
 
-const STATUS_VALUES = ['not_started', 'in_progress', 'completed', 'paused'];
+const STATUS_VALUES = ['not_started', 'in_progress', 'completed', 'paused', 'expired', 'voided'];
 
 export const CAND_SESSIONS_FILTER_SCHEMA = [
   {

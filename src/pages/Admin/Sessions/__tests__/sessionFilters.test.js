@@ -10,6 +10,7 @@ const ROWS = [
   { id: '2', candidate_name: 'Omar Farouk', candidate_email: 'omar@nw.co', use_case: 'hiring', status: 'in_progress', completion_ratio: 0.6, started_at: iso(0.25) },
   { id: '3', candidate_name: 'Sara Mansour', candidate_email: 'sara@bp.org', use_case: 'coaching', status: 'completed', completion_ratio: 1, started_at: iso(20) },
   { id: '4', candidate_name: 'Yousef Adel', candidate_email: 'yousef@acme.io', use_case: 'developmental', status: 'not_started', completion_ratio: 0, started_at: iso(40) },
+  { id: '6', candidate_name: 'Expired User', candidate_email: 'expired@acme.io', use_case: 'developmental', status: 'expired', completion_ratio: 1, started_at: iso(2) },
 ];
 
 const ROWS_WITH_VOIDED = [
@@ -19,14 +20,15 @@ const ROWS_WITH_VOIDED = [
 
 describe('filterSessions', () => {
   it('returns all rows for defaults (newest first)', () => {
-    expect(filterSessions(ROWS, SESSIONS_DEFAULTS, NOW).map((r) => r.id)).toEqual(['1', '2', '3', '4']);
+    expect(filterSessions(ROWS, SESSIONS_DEFAULTS, NOW).map((r) => r.id)).toEqual(['1', '2', '6', '3', '4']);
   });
   it('filters by status', () => {
     expect(filterSessions(ROWS, { ...SESSIONS_DEFAULTS, status: 'completed' }, NOW).map((r) => r.id)).toEqual(['1', '3']);
+    expect(filterSessions(ROWS, { ...SESSIONS_DEFAULTS, status: 'expired' }, NOW).map((r) => r.id)).toEqual(['6']);
   });
   it('searches name and email, case-insensitively', () => {
     expect(filterSessions(ROWS, { ...SESSIONS_DEFAULTS, search: 'OMAR' }, NOW).map((r) => r.id)).toEqual(['2']);
-    expect(filterSessions(ROWS, { ...SESSIONS_DEFAULTS, search: 'acme.io' }, NOW).map((r) => r.id).sort()).toEqual(['1', '4']);
+    expect(filterSessions(ROWS, { ...SESSIONS_DEFAULTS, search: 'acme.io' }, NOW).map((r) => r.id).sort()).toEqual(['1', '4', '6']);
   });
   it('combines status + use_case', () => {
     expect(filterSessions(ROWS, { ...SESSIONS_DEFAULTS, status: 'completed', useCase: 'coaching' }, NOW).map((r) => r.id)).toEqual(['3']);
@@ -36,13 +38,13 @@ describe('filterSessions', () => {
     expect(filterSessions(ROWS, { ...SESSIONS_DEFAULTS, completion: 'done' }, NOW).map((r) => r.id)).toEqual(['1', '3']);
   });
   it('filters by date preset (last 7 days)', () => {
-    expect(filterSessions(ROWS, { ...SESSIONS_DEFAULTS, date: 'd7' }, NOW).map((r) => r.id)).toEqual(['1', '2']);
+    expect(filterSessions(ROWS, { ...SESSIONS_DEFAULTS, date: 'd7' }, NOW).map((r) => r.id)).toEqual(['1', '2', '6']);
   });
   it('sorts by name', () => {
     expect(filterSessions(ROWS, { ...SESSIONS_DEFAULTS, sort: 'name' }, NOW).map((r) => r.candidate_name)[0]).toBe('Layla Hassan');
   });
   it('sorts oldest first', () => {
-    expect(filterSessions(ROWS, { ...SESSIONS_DEFAULTS, sort: 'oldest' }, NOW).map((r) => r.id)).toEqual(['4', '3', '2', '1']);
+    expect(filterSessions(ROWS, { ...SESSIONS_DEFAULTS, sort: 'oldest' }, NOW).map((r) => r.id)).toEqual(['4', '3', '6', '2', '1']);
   });
   it('every useCase option maps to a real glossary key (no raw-key labels)', () => {
     const useCaseCtrl = SESSIONS_FILTER_SCHEMA.find((s) => s.key === 'useCase');

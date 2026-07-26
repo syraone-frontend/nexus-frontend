@@ -574,6 +574,7 @@
         "in_progress": "قيد التقدّم",
         "completed": "مكتملة",
         "paused": "متوقّفة",
+        "expired": "منتهية الصلاحية",
         "voided": "ملغاة"
       },
       "useCase": {
@@ -712,6 +713,8 @@
       "completed": "مكتملة",
       "inProgress": "قيد التنفيذ",
       "paused": "متوقفة مؤقتًا",
+      "expired": "منتهية الصلاحية",
+      "voided": "ملغاة",
       "notStarted": "لم تبدأ",
       "searchPlaceholder": "ابحث بالاسم أو البريد الإلكتروني أو معرّف الجلسة...",
       "resultsCount": "{{count}} نتيجة",

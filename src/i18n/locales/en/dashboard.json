@@ -181,7 +181,9 @@
         "not_started": "Not started",
         "in_progress": "In progress",
         "completed": "Completed",
-        "paused": "Paused"
+        "paused": "Paused",
+        "expired": "Expired",
+        "voided": "Voided"
       },
       "sort": {
         "label": "Sort",

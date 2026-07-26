@@ -15,6 +15,8 @@ export const AM_FILTER_SCHEMA = [
       { value: 'in_progress', i18nKey: 'assessmentManagement.filters.inProgress' },
       { value: 'completed', i18nKey: 'assessmentManagement.filters.completed' },
       { value: 'paused', i18nKey: 'assessmentManagement.filters.paused' },
+      { value: 'expired', i18nKey: 'assessmentManagement.filters.expired' },
+      { value: 'voided', i18nKey: 'assessmentManagement.filters.voided' },
     ],
   },
   {

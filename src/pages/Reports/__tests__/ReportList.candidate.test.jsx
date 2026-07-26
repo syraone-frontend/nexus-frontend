@@ -15,12 +15,18 @@ vi.mock('@/lib/http', () => ({
       if (url === '/sessions/my/sessions') {
         return Promise.resolve({ data: [
           { id: 's1', status: 'completed', use_case: 'developmental', completed_at: new Date().toISOString() },
+          { id: 's2', status: 'expired', use_case: 'developmental', completed_at: new Date().toISOString() },
         ] });
       }
       if (url === '/reports/session/s1?language=en') {
         return Promise.resolve({ data: [
           { id: 'rA', audience_type: 'admin', validity_state: 'VALID' },
           { id: 'rC', audience_type: 'candidate', validity_state: 'VALID' },
+        ] });
+      }
+      if (url === '/reports/session/s2?language=en') {
+        return Promise.resolve({ data: [
+          { id: 'rExpired', audience_type: 'admin', validity_state: 'VALID' },
         ] });
       }
       return Promise.resolve({ data: [] });
@@ -40,5 +46,10 @@ describe('CandidateReports list', () => {
     fireEvent.click(card);
     await waitFor(() =>
       expect(navigateSpy).toHaveBeenCalledWith('/reports/s1/admin'));
+  });
+
+  it('keeps expired sessions visible when they have a persisted report', async () => {
+    render(<MemoryRouter initialEntries={['/reports']}><ReportList /></MemoryRouter>);
+    await waitFor(() => expect(screen.getAllByText('Assessment Report')).toHaveLength(2));
   });
 });
