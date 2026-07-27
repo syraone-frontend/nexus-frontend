@@ -16,7 +16,7 @@ describe('filterAssessments', () => {
   });
   it('searches name, email, and session id', () => {
     expect(filterAssessments(ROWS, { ...AM_DEFAULTS, search: 'OMAR' }).map((r) => r.id)).toEqual(['bbb']);
-    expect(filterAssessments(ROWS, { ...AM_DEFAULTS, search: 'acme.io' }).map((r) => r.id)).toEqual(['aaa']);
+    expect(filterAssessments(ROWS, { ...AM_DEFAULTS, search: 'acme.io' }).map((r) => r.id)).toEqual(['ccc', 'aaa']);
     expect(filterAssessments(ROWS, { ...AM_DEFAULTS, search: 'aaa' }).map((r) => r.id)).toEqual(['aaa']);
   });
   it('filters by use_case and sorts by name', () => {

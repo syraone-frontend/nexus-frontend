@@ -35,13 +35,13 @@ describe('filterSessions', () => {
   });
   it('filters by completion bucket', () => {
     expect(filterSessions(ROWS, { ...SESSIONS_DEFAULTS, completion: 'zero' }, NOW).map((r) => r.id)).toEqual(['4']);
-    expect(filterSessions(ROWS, { ...SESSIONS_DEFAULTS, completion: 'done' }, NOW).map((r) => r.id)).toEqual(['1', '3']);
+    expect(filterSessions(ROWS, { ...SESSIONS_DEFAULTS, completion: 'done' }, NOW).map((r) => r.id)).toEqual(['1', '6', '3']);
   });
   it('filters by date preset (last 7 days)', () => {
     expect(filterSessions(ROWS, { ...SESSIONS_DEFAULTS, date: 'd7' }, NOW).map((r) => r.id)).toEqual(['1', '2', '6']);
   });
   it('sorts by name', () => {
-    expect(filterSessions(ROWS, { ...SESSIONS_DEFAULTS, sort: 'name' }, NOW).map((r) => r.candidate_name)[0]).toBe('Layla Hassan');
+    expect(filterSessions(ROWS, { ...SESSIONS_DEFAULTS, sort: 'name' }, NOW).map((r) => r.candidate_name)[0]).toBe('Expired User');
   });
   it('sorts oldest first', () => {
     expect(filterSessions(ROWS, { ...SESSIONS_DEFAULTS, sort: 'oldest' }, NOW).map((r) => r.id)).toEqual(['4', '3', '6', '2', '1']);

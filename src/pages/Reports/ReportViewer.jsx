@@ -20,8 +20,9 @@ import { normalizeLanguage } from '@/api/userPreferences';
 
 import './report-theme.css';
 import CinematicAdminReport from './admin/CinematicAdminReport';
-import { isMeasuredDimension, scoreValue } from './dimensionVisibility';
+import { isMeasuredDimension, normalizedOutputState, scoreValue } from './dimensionVisibility';
 import { localizedDimName, localizedDimDesc, localizedDomainLabel } from './admin/util';
+import { buildQualityRows } from './reportQuality';
 
 // ══════════════════════════════════════════════════════════════════
 // UTILITIES
@@ -227,11 +228,12 @@ function ScoreRing({ value }) {
   );
 }
 
-function Hero({ layerA, report, compositeScore, counts, user }) {
+function Hero({ layerA, report, compositeScore, counts, user, restricted, dimensions }) {
   const { t } = useTranslation('reports');
+  const withheldCount = Math.max(0, dimensions.length - counts.total);
   return (
     <section className="nr-hero nr-fade">
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 56, alignItems: 'center' }}>
+      <div className="nr-hero-grid">
         <div>
           <div className="nr-eyebrow">
             {layerA?.purpose || t('viewer.hero.fallbackPurpose')} · {formatValidity(layerA?.validity_state, t('viewer.validity.unknown'))}
@@ -245,7 +247,7 @@ function Hero({ layerA, report, compositeScore, counts, user }) {
           </h1>
 
           <div style={{ display: 'flex', gap: 24, marginTop: 28, flexWrap: 'wrap' }}>
-            <KV label={t('viewer.hero.kv.subject')} value={user?.full_name || t('viewer.hero.kv.subjectFallback')} />
+            <KV label={t('viewer.hero.kv.subject')} value={report?.subject_name || user?.full_name || t('viewer.hero.kv.subjectFallback')} />
             <KV label={t('viewer.hero.kv.generated')} value={formatDate(report?.generated_at)} />
             <KV label={t('viewer.hero.kv.session')} value={report?.session_id?.slice(0, 8) + '…'} mono />
             <KV label={t('viewer.hero.kv.scoring')} value={layerA?.scoring_version || '1.0.0'} mono />
@@ -258,20 +260,41 @@ function Hero({ layerA, report, compositeScore, counts, user }) {
             gap: 14,
             flexWrap: 'wrap',
           }}>
-            <MiniStat num={counts.strong} label={t('viewer.hero.stats.strong')} color="var(--nr-high)" />
-            <MiniStat num={counts.moderate} label={t('viewer.hero.stats.moderate')} color="var(--nr-moderate)" />
-            <MiniStat num={counts.low} label={t('viewer.hero.stats.developing')} color="var(--nr-low)" />
-            <MiniStat num={counts.total} label={t('viewer.hero.stats.totalDims')} color="var(--nr-primary-dark)" />
+            {restricted ? (
+              <>
+                <MiniStat num={dimensions.length} label={t('viewer.restricted.assessed')} color="var(--nr-primary-dark)" />
+                <MiniStat num={counts.total} label={t('viewer.restricted.reportable')} color="var(--nr-high)" />
+                <MiniStat num={withheldCount} label={t('viewer.restricted.withheld')} color="var(--nr-caution)" />
+              </>
+            ) : (
+              <>
+                <MiniStat num={counts.strong} label={t('viewer.hero.stats.strong')} color="var(--nr-high)" />
+                <MiniStat num={counts.moderate} label={t('viewer.hero.stats.moderate')} color="var(--nr-moderate)" />
+                <MiniStat num={counts.low} label={t('viewer.hero.stats.developing')} color="var(--nr-low)" />
+                <MiniStat num={counts.total} label={t('viewer.hero.stats.totalDims')} color="var(--nr-primary-dark)" />
+              </>
+            )}
           </div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
-          <div className="nr-label">{t('viewer.hero.composite')}</div>
-          <ScoreRing value={compositeScore} />
-          <div className="nr-label" style={{ textAlign: 'center', color: 'var(--nr-fg-muted)' }}>
-            {t('viewer.hero.weighted', { count: counts.total })}
+        {restricted ? (
+          <div className="nr-restricted-hero-status">
+            <div className="nr-label" style={{ color: 'var(--nr-caution)' }}>{t('viewer.restricted.badge')}</div>
+            <div className="nr-restricted-hero-title">{t('viewer.restricted.humanReview')}</div>
+            <div className="nr-body" style={{ marginTop: 10 }}>{t('viewer.restricted.rawOnly')}</div>
+            <div className="nr-rule" />
+            <div className="nr-label">{t('viewer.restricted.releaseDecision')}</div>
+            <div className="nr-mono nr-restricted-decision">{report?.release_decision || layerA?.release_decision}</div>
           </div>
-        </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
+            <div className="nr-label">{t('viewer.hero.composite')}</div>
+            <ScoreRing value={compositeScore} />
+            <div className="nr-label" style={{ textAlign: 'center', color: 'var(--nr-fg-muted)' }}>
+              {t('viewer.hero.weighted', { count: counts.total })}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -390,11 +413,13 @@ function ExecutiveSummary({ summary, clusterInsight }) {
   );
 }
 
-function ReleaseRestrictionNotice({ report }) {
+function ReleaseRestrictionNotice({ report, dimensions }) {
+  const { t } = useTranslation('reports');
   if (!isInterpretationRestricted(report)) return null;
   const reasonCodes = report?.review_reason_codes || report?.layer_a?.review_reason_codes || report?.layer_e?.review_reason_codes || [];
   const triggers = report?.triggers_fired || report?.layer_a?.triggers_fired || report?.layer_e?.triggers_fired || [];
   const codes = Array.from(new Set([...reasonCodes, ...triggers]));
+  const qualityRows = buildQualityRows(report, dimensions);
 
   return (
     <section id="sec-release-restriction" className="nr-section nr-fade nr-delay-1">
@@ -404,7 +429,7 @@ function ReleaseRestrictionNotice({ report }) {
         background: 'var(--nr-caution-bg)',
       }}>
         <div className="nr-label" style={{ color: 'var(--nr-caution)', marginBottom: 10 }}>
-          Report Release Restricted
+          {t('viewer.restricted.noticeLabel')}
         </div>
         <p className="nr-body-lg" style={{ color: 'var(--nr-fg)', lineHeight: 1.55 }}>
           {releaseRestrictionNotice(report)}
@@ -416,6 +441,35 @@ function ReleaseRestrictionNotice({ report }) {
             ))}
           </div>
         )}
+        <div className="nr-quality-wrap">
+          <div className="nr-label" style={{ marginBottom: 10 }}>{t('viewer.restricted.qualityTitle')}</div>
+          <div className="nr-table-scroll">
+            <table className="nr-table nr-quality-table">
+              <thead>
+                <tr>
+                  <th>{t('viewer.restricted.table.metric')}</th>
+                  <th>{t('viewer.restricted.table.observed')}</th>
+                  <th>{t('viewer.restricted.table.required')}</th>
+                  <th>{t('viewer.restricted.table.status')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {qualityRows.map((row) => (
+                  <tr key={row.metric}>
+                    <td>{t(`viewer.restricted.metrics.${row.metric}`)}</td>
+                    <td className="nr-mono">{Math.round(row.value)}%</td>
+                    <td className="nr-mono">{Math.round(row.threshold)}%+</td>
+                    <td>
+                      <span className={`nr-chip ${row.passed ? 'nr-chip-high' : 'nr-chip-caution'}`}>
+                        {row.passed ? t('viewer.restricted.pass') : t('viewer.restricted.fail')}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -425,7 +479,7 @@ function ReleaseRestrictionNotice({ report }) {
 // DIMENSION GRID (the centerpiece)
 // ══════════════════════════════════════════════════════════════════
 
-function DimensionGrid({ dimensions, salienceScores, selectedId, onSelect }) {
+function DimensionGrid({ dimensions, salienceScores, selectedId, onSelect, restricted = false }) {
   const { t } = useTranslation(['reports', 'glossary']);
   // Group by domain
   const byDomain = useMemo(() => {
@@ -442,13 +496,19 @@ function DimensionGrid({ dimensions, salienceScores, selectedId, onSelect }) {
     <section id="sec-dimensions" className="nr-section nr-fade nr-delay-2">
       <div className="nr-section-head">
         <div>
-          <div className="nr-eyebrow">{t('viewer.sections.dimensions.eyebrow')}</div>
-          <h2 className="nr-section-title" style={{ marginTop: 8 }}>{t('viewer.sections.dimensions.title')}</h2>
+          <div className="nr-eyebrow">
+            {restricted ? t('viewer.restricted.grid.eyebrow') : t('viewer.sections.dimensions.eyebrow')}
+          </div>
+          <h2 className="nr-section-title" style={{ marginTop: 8 }}>
+            {restricted ? t('viewer.restricted.grid.title') : t('viewer.sections.dimensions.title')}
+          </h2>
           <p className="nr-section-sub">
-            {t('viewer.sections.dimensions.subtitle', { dimensions: dimensions.length, domains: byDomain.size })}
+            {restricted
+              ? t('viewer.restricted.grid.subtitle', { dimensions: dimensions.length, domains: byDomain.size })
+              : t('viewer.sections.dimensions.subtitle', { dimensions: dimensions.length, domains: byDomain.size })}
           </p>
         </div>
-        <Legend />
+        {restricted ? <RestrictedLegend /> : <Legend />}
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
@@ -462,12 +522,14 @@ function DimensionGrid({ dimensions, salienceScores, selectedId, onSelect }) {
                   <div className="nr-label" style={{ color: 'var(--nr-primary)' }}>{domainId}</div>
                   <h3 className="nr-display nr-display-sm">{domainLabel}</h3>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-                  <span className="nr-label">{t('viewer.sections.dimensions.domainAverage')}</span>
-                  <span className="nr-mono" style={{ fontSize: 18, fontWeight: 600, color: 'var(--nr-fg)' }}>
-                    {Math.round(avg)}
-                  </span>
-                </div>
+                {!restricted && (
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
+                    <span className="nr-label">{t('viewer.sections.dimensions.domainAverage')}</span>
+                    <span className="nr-mono" style={{ fontSize: 18, fontWeight: 600, color: 'var(--nr-fg)' }}>
+                      {Math.round(avg)}
+                    </span>
+                  </div>
+                )}
               </div>
               <div className="nr-grid-6">
                 {dims.map((d) => (
@@ -477,6 +539,7 @@ function DimensionGrid({ dimensions, salienceScores, selectedId, onSelect }) {
                     salience={salienceScores?.[d.dimension_id]}
                     selected={selectedId === d.dimension_id}
                     onSelect={onSelect}
+                    restricted={restricted}
                   />
                 ))}
               </div>
@@ -488,7 +551,7 @@ function DimensionGrid({ dimensions, salienceScores, selectedId, onSelect }) {
   );
 }
 
-function DimensionCell({ d, salience, selected, onSelect }) {
+function DimensionCell({ d, salience, selected, onSelect, restricted }) {
   const { t } = useTranslation(['reports', 'glossary']);
   const isMeasured = isMeasuredDimension(d);
   const score = isMeasured ? Number(d.standardized_score) : null;
@@ -496,6 +559,33 @@ function DimensionCell({ d, salience, selected, onSelect }) {
   const isCaution = d.output_state === 'VISIBLE_WITH_CAUTION' || d.caution;
   const isDowngraded = d.output_state === 'DOWNGRADED' || d.downgraded;
   const isHidden = d.output_state === 'HIDDEN';
+  const outputState = normalizedOutputState(d) || 'NOT_GENERATED';
+  const outputLabel = t(`viewer.restricted.outputStates.${outputState}`, {
+    defaultValue: outputState.replace(/_/g, ' ').toLowerCase(),
+  });
+
+  if (restricted) {
+    const showObservedScore = isMeasured && !isDowngraded;
+    return (
+      <div className={`nr-cell nr-cell-audit ${isMeasured ? 'is-reportable' : 'is-withheld'}`}>
+        <div className="nr-cell-head">
+          <span className="nr-cell-id">{d.dimension_id}</span>
+          <span className={`nr-chip ${isMeasured ? 'nr-chip-high' : 'nr-chip-caution'}`}>{outputLabel}</span>
+        </div>
+        <div className="nr-cell-name">{localizedDimName(d, t)}</div>
+        <div className="nr-cell-foot">
+          <span className="nr-cell-score">{showObservedScore ? Math.round(score) : '—'}</span>
+          <span className="nr-label">
+            {showObservedScore ? t('viewer.restricted.observedScore') : t('viewer.restricted.scoreWithheld')}
+          </span>
+        </div>
+        <div className="nr-audit-meta">
+          <span>{t('viewer.restricted.confidence')}: {d.confidence_band || '—'}</span>
+          <span>{t('viewer.restricted.items')}: {d.item_count ?? '—'}</span>
+        </div>
+      </div>
+    );
+  }
 
   if (!isMeasured) {
     const label = isHidden ? t('viewer.cell.hidden') : (d.label || t('viewer.cell.notReliable'));
@@ -550,6 +640,16 @@ function Legend() {
       <span className="nr-chip nr-chip-high nr-chip-dot">{t('viewer.legend.strong')}</span>
       <span className="nr-chip nr-chip-mod nr-chip-dot">{t('viewer.legend.moderate')}</span>
       <span className="nr-chip nr-chip-low nr-chip-dot">{t('viewer.legend.developing')}</span>
+    </div>
+  );
+}
+
+function RestrictedLegend() {
+  const { t } = useTranslation('reports');
+  return (
+    <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
+      <span className="nr-chip nr-chip-high">{t('viewer.restricted.legend.reportable')}</span>
+      <span className="nr-chip nr-chip-caution">{t('viewer.restricted.legend.withheld')}</span>
     </div>
   );
 }
@@ -1199,15 +1299,17 @@ export default function ReportViewer() {
 
   // Auto-select top salience dimension once data loads
   useEffect(() => {
-    if (!selectedDimId && visibleDims.length > 0) {
+    if (!interpretationRestricted && !selectedDimId && visibleDims.length > 0) {
       const top = [...visibleDims].sort((a, b) => (a.salience_rank || 99) - (b.salience_rank || 99))[0];
       if (top) setSelectedDimId(top.dimension_id);
     }
-  }, [visibleDims, selectedDimId]);
+  }, [visibleDims, selectedDimId, interpretationRestricted]);
 
   // Scroll-spy for nav rail
   useEffect(() => {
-    const ids = ['sec-release-restriction', 'sec-summary', 'sec-dimensions', 'sec-strengths', 'sec-growth', 'sec-domains', 'sec-cautions'];
+    const ids = interpretationRestricted
+      ? ['sec-release-restriction', 'sec-dimensions']
+      : ['sec-summary', 'sec-dimensions', 'sec-strengths', 'sec-growth', 'sec-domains', 'sec-cautions'];
     if (isAdmin) ids.push('sec-governance', 'sec-facets');
     ids.push('sec-disclaimers');
 
@@ -1226,7 +1328,7 @@ export default function ReportViewer() {
     });
 
     return () => observer.disconnect();
-  }, [isAdmin, report]);
+  }, [isAdmin, report, interpretationRestricted]);
 
   // Derived data
   const compositeScore = useMemo(() => {
@@ -1271,7 +1373,7 @@ export default function ReportViewer() {
 
   const summaryBlock = narrativeBlocks.find((n) => n.type === 'summary');
 
-  const selectedDim = selectedDimId
+  const selectedDim = !interpretationRestricted && selectedDimId
     ? visibleDims.find((d) => d.dimension_id === selectedDimId)
     : null;
 
@@ -1353,8 +1455,12 @@ export default function ReportViewer() {
     return <CinematicAdminReport report={report} />;
   }
 
-  const navSections = [
-    ...(interpretationRestricted ? [{ id: 'sec-release-restriction', label: 'Restricted' }] : []),
+  const navSections = interpretationRestricted ? [
+    { id: 'sec-release-restriction', label: t('viewer.restricted.nav') },
+    { id: 'sec-dimensions', label: t('viewer.restricted.grid.nav') },
+    ...(isAdmin && report.layer_e ? [{ id: 'sec-governance', label: t('admin.viewer.nav.governance') }] : []),
+    { id: 'sec-disclaimers', label: t('viewer.sections.disclaimers.nav') },
+  ] : [
     { id: 'sec-summary', label: t('viewer.sections.summary.nav') },
     { id: 'sec-dimensions', label: t('viewer.sections.dimensions.nav') },
     { id: 'sec-strengths', label: t('viewer.sections.strengths.nav') },
@@ -1386,6 +1492,8 @@ export default function ReportViewer() {
             compositeScore={compositeScore}
             counts={counts}
             user={user}
+            restricted={interpretationRestricted}
+            dimensions={dimensions}
           />
         </div>
 
@@ -1393,14 +1501,17 @@ export default function ReportViewer() {
           <NavRail sections={navSections} activeId={activeSection} onJump={handleJump} />
 
           <main>
-            <ReleaseRestrictionNotice report={report} />
-            <ExecutiveSummary summary={summaryBlock} clusterInsight={clusterInsight} />
+            <ReleaseRestrictionNotice report={report} dimensions={dimensions} />
+            {!interpretationRestricted && (
+              <ExecutiveSummary summary={summaryBlock} clusterInsight={clusterInsight} />
+            )}
 
             <DimensionGrid
-              dimensions={visibleDims}
+              dimensions={interpretationRestricted ? dimensions : visibleDims}
               salienceScores={report.salience_scores}
               selectedId={selectedDimId}
               onSelect={setSelectedDimId}
+              restricted={interpretationRestricted}
             />
 
             {selectedDim && (
@@ -1414,10 +1525,14 @@ export default function ReportViewer() {
               </div>
             )}
 
-            <StrengthsSection narrativeBlocks={narrativeBlocks} dimensions={visibleDims} />
-            <GrowthSection narrativeBlocks={narrativeBlocks} dimensions={visibleDims} />
-            <DomainBreakdown layerC={report.layer_c} dimensions={visibleDims} />
-            <CautionsSection narrativeBlocks={narrativeBlocks} />
+            {!interpretationRestricted && (
+              <>
+                <StrengthsSection narrativeBlocks={narrativeBlocks} dimensions={visibleDims} />
+                <GrowthSection narrativeBlocks={narrativeBlocks} dimensions={visibleDims} />
+                <DomainBreakdown layerC={report.layer_c} dimensions={visibleDims} />
+                <CautionsSection narrativeBlocks={narrativeBlocks} />
+              </>
+            )}
 
             {isAdmin && (
               <>
@@ -1426,7 +1541,7 @@ export default function ReportViewer() {
                   report={report}
                   visibilityLedger={report.visibility_ledger}
                 />
-                <FacetSection layerD={report.layer_d} dimensions={dimensions} />
+                {!interpretationRestricted && <FacetSection layerD={report.layer_d} dimensions={dimensions} />}
               </>
             )}
 

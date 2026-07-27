@@ -67,6 +67,55 @@
     "validity": {
       "unknown": "UNKNOWN"
     },
+    "restricted": {
+      "nav": "Restricted",
+      "badge": "Release restricted",
+      "humanReview": "Human review required",
+      "rawOnly": "Interpretive conclusions are unavailable. This view contains audit results and governance status only.",
+      "releaseDecision": "Release decision",
+      "assessed": "assessed",
+      "reportable": "reportable",
+      "withheld": "withheld",
+      "noticeLabel": "Report Release Restricted",
+      "qualityTitle": "Enterprise Quality Checks",
+      "metrics": {
+        "reliability": "Reliability",
+        "validity": "Validity",
+        "fairness": "Fairness",
+        "coverage": "Coverage"
+      },
+      "table": {
+        "metric": "Metric",
+        "observed": "Observed",
+        "required": "Required",
+        "status": "Status"
+      },
+      "pass": "Pass",
+      "fail": "Fail",
+      "observedScore": "observed score",
+      "scoreWithheld": "score withheld",
+      "confidence": "Confidence",
+      "items": "Items",
+      "legend": {
+        "reportable": "Reportable audit result",
+        "withheld": "Withheld by quality gate"
+      },
+      "grid": {
+        "nav": "Raw Results",
+        "eyebrow": "Audit Record",
+        "title": "Complete Score Grid",
+        "subtitle": "All {{dimensions}} session dimensions across {{domains}} domains. Unreliable scores remain withheld and each governance state stays visible."
+      },
+      "outputStates": {
+        "VISIBLE": "Reportable",
+        "VISIBLE_WITH_CAUTION": "Visible with caution",
+        "DOWNGRADED": "Downgraded",
+        "NOT_RELIABLY_MEASURED": "Not reliably measured",
+        "HIDDEN": "Hidden by governance",
+        "BLOCKED": "Blocked",
+        "NOT_GENERATED": "Not generated"
+      }
+    },
     "sections": {
       "summary": {
         "nav": "Summary",

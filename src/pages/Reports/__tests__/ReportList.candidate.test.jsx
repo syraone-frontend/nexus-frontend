@@ -42,8 +42,8 @@ describe('CandidateReports list', () => {
 
   it('opens the full admin report when a session card is clicked', async () => {
     render(<MemoryRouter initialEntries={['/reports']}><ReportList /></MemoryRouter>);
-    const card = await screen.findByText('Assessment Report');
-    fireEvent.click(card);
+    const cards = await screen.findAllByText('Assessment Report');
+    fireEvent.click(cards[0]);
     await waitFor(() =>
       expect(navigateSpy).toHaveBeenCalledWith('/reports/s1/admin'));
   });

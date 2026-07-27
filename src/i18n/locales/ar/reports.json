@@ -67,6 +67,55 @@
     "validity": {
       "unknown": "غير معروف"
     },
+    "restricted": {
+      "nav": "مقيّد",
+      "badge": "الإصدار مقيّد",
+      "humanReview": "المراجعة البشرية مطلوبة",
+      "rawOnly": "الاستنتاجات التفسيرية غير متاحة. يتضمن هذا العرض نتائج التدقيق وحالة الحوكمة فقط.",
+      "releaseDecision": "قرار الإصدار",
+      "assessed": "تم تقييمها",
+      "reportable": "قابلة للعرض",
+      "withheld": "محجوبة",
+      "noticeLabel": "إصدار التقرير مقيّد",
+      "qualityTitle": "فحوص جودة المؤسسة",
+      "metrics": {
+        "reliability": "الموثوقية",
+        "validity": "الصلاحية",
+        "fairness": "الإنصاف",
+        "coverage": "التغطية"
+      },
+      "table": {
+        "metric": "المقياس",
+        "observed": "النتيجة",
+        "required": "المطلوب",
+        "status": "الحالة"
+      },
+      "pass": "ناجح",
+      "fail": "غير ناجح",
+      "observedScore": "درجة مرصودة",
+      "scoreWithheld": "الدرجة محجوبة",
+      "confidence": "الثقة",
+      "items": "البنود",
+      "legend": {
+        "reportable": "نتيجة تدقيق قابلة للعرض",
+        "withheld": "محجوبة بواسطة بوابة الجودة"
+      },
+      "grid": {
+        "nav": "النتائج الخام",
+        "eyebrow": "سجل التدقيق",
+        "title": "شبكة الدرجات الكاملة",
+        "subtitle": "جميع أبعاد الجلسة البالغ عددها {{dimensions}} عبر {{domains}} مجالات. تبقى الدرجات غير الموثوقة محجوبة مع إظهار حالة الحوكمة لكل بُعد."
+      },
+      "outputStates": {
+        "VISIBLE": "قابلة للعرض",
+        "VISIBLE_WITH_CAUTION": "ظاهرة مع تنبيه",
+        "DOWNGRADED": "مخفّضة",
+        "NOT_RELIABLY_MEASURED": "لم تُقَس بموثوقية",
+        "HIDDEN": "محجوبة بالحوكمة",
+        "BLOCKED": "محظورة",
+        "NOT_GENERATED": "لم يتم إنشاؤها"
+      }
+    },
     "sections": {
       "summary": {
         "nav": "الملخص",

@@ -264,6 +264,36 @@
   overflow: hidden;
 }
 
+.nexus-report .nr-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 56px;
+  align-items: center;
+}
+
+.nexus-report .nr-restricted-hero-status {
+  width: min(320px, 100%);
+  padding: 28px;
+  background: var(--nr-caution-bg);
+  border-left: 3px solid var(--nr-caution);
+  box-shadow: var(--nr-raised);
+}
+
+.nexus-report .nr-restricted-hero-title {
+  margin-top: 8px;
+  color: var(--nr-fg);
+  font-family: var(--nr-font-display);
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.nexus-report .nr-restricted-decision {
+  margin-top: 8px;
+  color: var(--nr-caution);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
 /* ================================================================
    BUTTONS
    ================================================================ */
@@ -574,6 +604,42 @@
   box-shadow: 0 0 6px color-mix(in srgb, var(--cell-c) 40%, transparent);
 }
 
+.nexus-report .nr-cell-audit {
+  cursor: default;
+  min-height: 178px;
+}
+
+.nexus-report .nr-cell-audit:hover {
+  transform: none;
+  box-shadow: var(--nr-raised);
+}
+
+.nexus-report .nr-cell-audit.is-withheld {
+  border-left: 3px solid var(--nr-caution);
+}
+
+.nexus-report .nr-cell-audit.is-reportable {
+  border-left: 3px solid var(--nr-high);
+}
+
+.nexus-report .nr-cell-audit .nr-chip {
+  max-width: 70%;
+  white-space: normal;
+  text-align: right;
+  line-height: 1.35;
+}
+
+.nexus-report .nr-audit-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  color: var(--nr-fg-muted);
+  font-family: var(--nr-font-mono);
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
 /* ================================================================
    DIVIDERS
    ================================================================ */
@@ -637,6 +703,26 @@
 
 .nexus-report .nr-table tbody tr:hover td {
   color: var(--nr-primary-dark);
+}
+
+.nexus-report .nr-quality-wrap {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--nr-border);
+}
+
+.nexus-report .nr-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.nexus-report .nr-quality-table {
+  min-width: 560px;
+  margin-bottom: 0;
+}
+
+.nexus-report .nr-quality-table td {
+  background: color-mix(in srgb, var(--nr-bg) 82%, var(--nr-caution-bg));
 }
 
 /* ================================================================
@@ -1092,7 +1178,16 @@
   .nexus-report .nr-layout { grid-template-columns: 1fr; gap: 24px; }
   .nexus-report .nr-rail { position: static; padding: 16px; }
   .nexus-report .nr-hero { padding: 28px; }
+  .nexus-report .nr-hero-grid { grid-template-columns: 1fr; gap: 32px; }
+  .nexus-report .nr-restricted-hero-status { width: 100%; }
   .nexus-report .nr-drill { padding: 24px; }
+}
+
+@media (max-width: 620px) {
+  .nexus-report .nr-container { padding: 0 16px; }
+  .nexus-report .nr-grid-6 { grid-template-columns: 1fr; }
+  .nexus-report .nr-section-head { align-items: flex-start; flex-direction: column; }
+  .nexus-report .nr-cell-audit .nr-chip { max-width: 62%; }
 }
 
 /* ================================================================
