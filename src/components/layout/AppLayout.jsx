@@ -755,6 +755,17 @@ export default function AppLayout() {
           }
           .sidebar-fold-btn { display: none !important; }
         }
+        @media (max-width: 600px) {
+          main > header { padding-right: 12px !important; }
+          .app-topbar-page,
+          .app-topbar-user,
+          .app-topbar-presence { display: none !important; }
+          .app-topbar-actions {
+            min-width: 0;
+            margin-left: auto !important;
+            gap: 8px !important;
+          }
+        }
         .mobile-menu-btn { display: none; }
       `}</style>
 
@@ -1146,6 +1157,7 @@ export default function AppLayout() {
       >
         {/* Topbar */}
         <header
+          className="app-topbar"
           style={{
             height: 64,
             display: 'flex',
@@ -1200,6 +1212,7 @@ export default function AppLayout() {
           </button>
 
           <div
+            className="app-topbar-page"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -1236,6 +1249,7 @@ export default function AppLayout() {
           </div>
 
           <div
+            className="app-topbar-actions"
             style={{
               marginLeft: 'auto',
               display: 'flex',
@@ -1244,6 +1258,7 @@ export default function AppLayout() {
             }}
           >
             <span
+              className="app-topbar-user"
               style={{
                 fontSize: 12,
                 color: 'var(--nr-fg-muted)',
@@ -1253,6 +1268,7 @@ export default function AppLayout() {
               {user?.full_name}
             </span>
             <div
+              className="app-topbar-presence"
               aria-hidden="true"
               style={{
                 width: 10,
@@ -1280,7 +1296,7 @@ export default function AppLayout() {
             // Intake owns the full content area edge-to-edge and never lets the
             // page scroll — its height:100% shell fills exactly here and pins its
             // own bottom (Finalise) bar.
-            padding: isIntakeRoute ? 0 : (isReportRoute ? '32px 32px 0' : 32),
+            padding: isIntakeRoute ? 0 : (isReportRoute ? (isNarrow ? '16px 16px 0' : '32px 32px 0') : 32),
             // Lock vertical (keeps Finalise pinned in view) but keep horizontal
             // scroll for the shell's 1280px min-width on narrow screens.
             ...(isIntakeRoute ? { overflowY: 'hidden', overflowX: 'auto', minHeight: 0 } : null),

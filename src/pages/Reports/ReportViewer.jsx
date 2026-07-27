@@ -130,7 +130,7 @@ function TopBar({ audience, onAudienceChange, onBack, onDownloadPdf, isAdmin, se
         </div>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+      <div className="nr-topbar-actions">
         {AUDIENCES.length > 1 && (
           <div className="nr-segment">
             {AUDIENCES.map((a) => (
@@ -1037,7 +1037,7 @@ function GovernanceSection({ layerE, visibilityLedger, report }) {
       )}
 
       {ledger.length > 0 && (
-        <div className="nr-card" style={{ overflow: 'hidden' }}>
+        <div className="nr-card nr-table-scroll">
           <table className="nr-table">
             <thead>
               <tr>
@@ -1106,7 +1106,7 @@ function FacetSection({ layerD, dimensions }) {
         </div>
       </div>
 
-      <div className="nr-card" style={{ overflow: 'hidden' }}>
+      <div className="nr-card nr-table-scroll">
         <table className="nr-table">
           <thead>
             <tr>
