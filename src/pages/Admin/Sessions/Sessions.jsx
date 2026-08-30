@@ -70,7 +70,10 @@ export default function Sessions() {
   const [assignEmail, setAssignEmail] = useState('');
   const [assignUseCase, setAssignUseCase] = useState('developmental');
   const [assigning, setAssigning] = useState(false);
-  const [assignSuccess, setAssignSuccess] = useState('');
+  // Store the COUNT, not the translated sentence. Freezing t()'s output in
+  // state pins the message to whatever language was active when it was set, so
+  // switching language afterwards left a stale string on screen.
+  const [assignOkCount, setAssignOkCount] = useState(null);
   const [assignError, setAssignError] = useState('');
   const [userList, setUserList] = useState([]);
   const [selectedEmails, setSelectedEmails] = useState([]);
@@ -123,7 +126,7 @@ export default function Sessions() {
   async function handleAssignSessionForm(e) {
     e?.preventDefault?.();
     setAssignError('');
-    setAssignSuccess('');
+    setAssignOkCount(null);
     setAssignResults([]);
     const extras = assignEmail.split(/[,\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
     const targets = Array.from(new Set([...selectedEmails, ...extras]));
@@ -147,7 +150,7 @@ export default function Sessions() {
     }
     setAssignResults(results);
     const okCount = results.filter(r => r.ok).length;
-    if (okCount > 0) setAssignSuccess(t('sessions.assignPanel.successCount', { count: okCount }));
+    if (okCount > 0) setAssignOkCount(okCount);
     setAssignEmail('');
     setSelectedEmails([]);
     setAssigning(false);
@@ -415,8 +418,10 @@ export default function Sessions() {
               </div>
             </label>
           </form>
-          {assignSuccess && (
-            <div className="text-xs text-emerald-400">{assignSuccess}</div>
+          {assignOkCount != null && (
+            <div className="text-xs text-emerald-400">
+              {t('sessions.assignPanel.successCount', { count: assignOkCount })}
+            </div>
           )}
           {assignError && (
             <div className="text-xs text-rose-400">{assignError}</div>

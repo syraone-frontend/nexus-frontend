@@ -94,7 +94,9 @@ export default function ContextForm() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  // Hold the created id, not the rendered sentence — a translated string frozen
+  // into state cannot follow a later language change.
+  const [successId, setSuccessId] = useState(null);
 
   const [form, setForm] = useState({
     context_name: '',
@@ -126,14 +128,14 @@ export default function ContextForm() {
     e.preventDefault();
     setLoading(true);
     setError('');
-    setSuccess('');
+    setSuccessId(null);
 
     const payload = { ...form };
     if (!payload.session_id) delete payload.session_id;
 
     try {
       const res = await api.post('/contexts', payload);
-      setSuccess(t('contextForm.result.success', { id: res.data.id }));
+      setSuccessId(res.data.id);
     } catch (err) {
       setError(translateError(err));
     } finally {
@@ -151,9 +153,9 @@ export default function ContextForm() {
           {error}
         </div>
       )}
-      {success && (
+      {successId && (
         <div className="rounded-lg border border-emerald-400/20 bg-emerald-400/10 p-3 text-sm text-emerald-400">
-          {success}
+          {t('contextForm.result.success', { id: successId })}
         </div>
       )}
 

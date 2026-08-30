@@ -134,7 +134,26 @@ export default function CompareCandidates() {
             <Badge variant="outline" className="border-white/10 font-mono">
               {t('compare.search.selectedBadge', { n: selected.length, max: MAX_SELECTIONS })}
             </Badge>
+            {/* The comparison renders reactively below, but selecting candidates
+                offered no action or feedback — users reported reaching "4 / 5
+                selected" with nothing to click and no explanation. */}
+            <Button
+              type="button"
+              disabled={selected.length < 2 || loadingIds.size > 0}
+              onClick={() => {
+                document.getElementById('compare-results')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              className="bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/30 disabled:opacity-40"
+            >
+              {t('compare.actions.compareSelected', { defaultValue: 'Compare selected' })}
+            </Button>
           </div>
+          {selected.length < 2 && (
+            <p className="text-xs text-[var(--text-faint)]">
+              {t('compare.actions.needTwo', { defaultValue: 'Select at least two candidates to compare.' })}
+            </p>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-80 overflow-y-auto pr-2">
             {filteredReports.slice(0, 100).map(r => {
               const isSel = selected.includes(r.session_id);
@@ -168,6 +187,20 @@ export default function CompareCandidates() {
           )}
         </CardContent>
       </Card>
+
+      <div id="compare-results" />
+
+      {selected.length >= 2 && dimRows.length === 0 && loadingIds.size === 0 && (
+        <Card className="bg-transparent border-white/[0.08]">
+          <CardContent className="p-5">
+            <p className="text-sm text-[var(--text-muted)]">
+              {t('compare.errors.nothingComparable', {
+                defaultValue: 'These candidates have no measured dimensions in common, so there is nothing to compare yet. Dimensions that were suppressed as not reliably measured are excluded.',
+              })}
+            </p>
+          </CardContent>
+        </Card>
+      )}
 
       {selected.length >= 2 && (
         <>
