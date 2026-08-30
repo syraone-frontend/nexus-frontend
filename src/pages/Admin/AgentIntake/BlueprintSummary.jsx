@@ -4,30 +4,13 @@ import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import { createSessionForm } from '@/api/sessionForms';
 import { useIntakeCategories } from '@/constants/intakeCategories';
+import { labelOf, truncate, summariseEvidence } from './evidenceSummary';
 import './BlueprintSummary.css';
 
 function humanizeKey(k) {
   return String(k).replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-function labelOf(item) {
-  if (item == null) return '';
-  if (typeof item === 'string' || typeof item === 'number' || typeof item === 'boolean') return String(item);
-  if (Array.isArray(item)) return item.map(labelOf).filter(Boolean).join(', ');
-  if (typeof item === 'object') {
-    return (
-      item.name ||
-      item.label ||
-      item.title ||
-      item.duty ||
-      item.description ||
-      item.text ||
-      item.value ||
-      ''
-    );
-  }
-  return '';
-}
 
 function ReadableEvidence({ data }) {
   const { t } = useTranslation('admin');
@@ -658,32 +641,7 @@ export default function BlueprintSummary({
 }
 
 // ── helpers ────────────────────────────────────────────────────
-function summariseEvidence(data, t) {
-  const notCaptured = t ? t('agentIntake.summary.notCaptured') : 'not captured';
-  if (!data || typeof data !== 'object') return notCaptured;
-  const flat = [];
-  for (const v of Object.values(data)) {
-    if (v === null || v === undefined) continue;
-    if (Array.isArray(v)) {
-      if (v.length === 0) continue;
-      flat.push(v.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(', '));
-    } else if (typeof v === 'string') {
-      if (v.trim()) flat.push(v);
-    } else if (typeof v === 'object') {
-      flat.push(JSON.stringify(v));
-    } else {
-      flat.push(String(v));
-    }
-  }
-  if (flat.length === 0) return notCaptured;
-  return truncate(flat.join(' \u00B7 '), 110);
-}
 
-function truncate(str, max) {
-  if (!str) return '';
-  const s = String(str);
-  return s.length > max ? s.slice(0, max - 1) + '\u2026' : s;
-}
 
 function formatNumber(n, digits) {
   if (typeof n !== 'number' || Number.isNaN(n)) return '—';
