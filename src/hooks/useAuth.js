@@ -10,5 +10,5 @@ export function useAuth() {
     }
   }, [token, user, fetchUser]);
 
-  return { user, token, isLoading, error, login, logout, isAuthenticated: !!token };
+  return { user, token, isLoading, error, login, logout, fetchUser, isAuthenticated: !!token };
 }

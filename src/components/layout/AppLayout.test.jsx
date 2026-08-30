@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, beforeAll } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, beforeAll } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import i18n from '@/i18n';
@@ -33,6 +33,32 @@ function renderAt(pathname, auth) {
 
 beforeEach(() => {
   useAuth.mockReset();
+});
+
+describe('AppLayout — sidebar logo', () => {
+  it('links the logo to the dashboard', () => {
+    renderAt('/reports', {
+      user: { full_name: 'Salma', email: 's@nexus.com', role: 'admin' },
+      logout: vi.fn(),
+    });
+    const logo = screen.getByRole('link', { name: /nexus/i });
+    expect(logo).toHaveAttribute('href', '/dashboard');
+  });
+});
+
+describe('AppLayout — Arabic section numbers', () => {
+  beforeEach(() => { i18n.changeLanguage('ar'); });
+  afterEach(() => { i18n.changeLanguage('en'); });
+
+  it('renders nav section numbers in Arabic-Indic digits', () => {
+    renderAt('/dashboard', {
+      user: { full_name: 'Salma', email: 's@nexus.com', role: 'admin' },
+      logout: vi.fn(),
+    });
+    const sidebar = screen.getByRole('navigation');
+    expect(within(sidebar).queryByText('01')).not.toBeInTheDocument();
+    expect(within(sidebar).getByText('٠١')).toBeInTheDocument();
+  });
 });
 
 describe('AppLayout', () => {

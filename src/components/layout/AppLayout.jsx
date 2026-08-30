@@ -5,6 +5,7 @@ import Toaster from '@/components/common/Toaster';
 import NotificationBell from '@/components/common/NotificationBell';
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.jsx';
 import { useAuth } from '@/hooks/useAuth';
+import { localizeDigits } from '@/utils/localizeDigits';
 import { useTheme } from '@/hooks/useTheme';
 import Starfield from '@/components/layout/Starfield';
 
@@ -364,7 +365,7 @@ function ThemeToggle() {
 // ══════════════════════════════════════════════════════════════════
 
 function NavGroup({ item, pathname, openGroups, toggle, collapsed = false, onRequestExpand }) {
-  const { t } = useTranslation('admin');
+  const { t, i18n } = useTranslation('admin');
   const isOpen = openGroups.has(item.code);
   const hasActiveChild = item.children.some((c) => pathname === c.path);
   const isMuted = !!item.muted;
@@ -450,7 +451,7 @@ function NavGroup({ item, pathname, openGroups, toggle, collapsed = false, onReq
             opacity: isMuted ? 0.6 : 1,
           }}
         >
-          {item.code}
+          {localizeDigits(item.code, i18n.language)}
         </span>
         <span style={{ flex: 1 }}>{label}</span>
         <ChevronIcon open={isOpen} />
@@ -538,7 +539,7 @@ function NavGroup({ item, pathname, openGroups, toggle, collapsed = false, onReq
 // ══════════════════════════════════════════════════════════════════
 
 function NavLink({ item, pathname, showCode = false, collapsed = false }) {
-  const { t } = useTranslation('admin');
+  const { t, i18n } = useTranslation('admin');
   const isActive = pathname === item.path;
   const label = t(`appLayout.nav.${item.labelKey}`);
 
@@ -594,7 +595,7 @@ function NavLink({ item, pathname, showCode = false, collapsed = false }) {
             color: isActive ? 'var(--nr-primary)' : 'var(--nr-fg-faint)',
           }}
         >
-          {item.code}
+          {localizeDigits(item.code, i18n.language)}
         </span>
       )}
       {!collapsed && <span style={{ minWidth: 0, overflowWrap: 'break-word' }}>{label}</span>}
@@ -833,9 +834,12 @@ export default function AppLayout() {
             transition: 'padding 0.28s ease',
           }}
         >
-          {/* Logo */}
+          {/* Logo — links home, the conventional affordance users expect */}
           <div style={{ paddingBottom: collapsed ? 12 : 20, borderBottom: '2px solid transparent', position: 'relative' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, justifyContent: collapsed ? 'center' : 'flex-start' }}>
+            <Link
+              to="/dashboard"
+              style={{ display: 'flex', alignItems: 'center', gap: 12, justifyContent: collapsed ? 'center' : 'flex-start', textDecoration: 'none', color: 'inherit' }}
+            >
               <div
                 style={{
                   width: 40,
@@ -878,7 +882,7 @@ export default function AppLayout() {
                   </p>
                 </div>
               )}
-            </div>
+            </Link>
 
             {/* Fold / unfold the rail — hidden on narrow viewports (drawer mode). */}
             <button
