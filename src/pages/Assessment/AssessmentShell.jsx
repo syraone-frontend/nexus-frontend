@@ -64,7 +64,18 @@ export default function AssessmentShell() {
     try {
       setLoading(true);
       if (session?.status === 'paused') {
-        await api.put(`/sessions/${sessionId}/resume`);
+        try {
+          await api.put(`/sessions/${sessionId}/resume`);
+        } catch {
+          // The session may already be active — resumed in another tab, or by an
+          // earlier loadModule whose result was never written back to local
+          // state. The API answers "Can only resume paused sessions", which is
+          // not a candidate-facing failure: let next-module decide instead of
+          // replacing the whole assessment with an error screen.
+        }
+        // Reflect the resume locally so finishing a module (which calls
+        // loadModule again) does not retry a resume that is no longer valid.
+        setSession((prev) => (prev ? { ...prev, status: 'in_progress' } : prev));
       }
 
       const resp = await api.get(`/sessions/${sessionId}/next-module`);

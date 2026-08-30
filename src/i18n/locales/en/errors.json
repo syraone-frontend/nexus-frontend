@@ -67,6 +67,7 @@
   "SCORING_RUN_NOT_FOUND": "This scoring run could not be found.",
   "SERVER_ERROR": "The server encountered an error. Please try again.",
   "SERVICE_UNAVAILABLE": "The service is temporarily unavailable. Please try again in a moment.",
+  "SESSION_ALREADY_ASSIGNED": "This candidate already has an open session for this assessment. Finish, reset, or void it before assigning another.",
   "SESSION_EXPIRED": "Your session has expired. Please sign in again.",
   "SESSION_FORM_NOT_FOUND": "The form for this session could not be found. It may not have been generated yet.",
   "SESSION_FORM_NOT_LOCKABLE": "This form can't be locked in its current state.",
@@ -81,10 +82,6 @@
   "SESSION_TOO_FEW_RESPONSES": "Not enough questions have been answered to finish. Please answer the remaining questions.",
   "SHARE_LINK_EXPIRED": "This share link has expired. Ask the sender for a new one.",
   "SHARE_LINK_INVALID": "This share link is invalid or has been revoked.",
-  "TEAM_MEMBERS_REQUIRED": "Add at least one team member to continue.",
-  "UNAUTHORIZED": "You need to sign in to continue.",
-  "USER_NOT_FOUND": "This user could not be found. They may have been removed.",
-  "VALIDATION_ERROR": "Please check the highlighted fields.",
   "STATUS": {
     "400": "The request was invalid.",
     "401": "You need to sign in to continue.",
@@ -97,5 +94,9 @@
     "502": "Bad gateway. Please try again.",
     "503": "Service unavailable. Please try again.",
     "504": "The server took too long to respond."
-  }
+  },
+  "TEAM_MEMBERS_REQUIRED": "Add at least one team member to continue.",
+  "UNAUTHORIZED": "You need to sign in to continue.",
+  "USER_NOT_FOUND": "This user could not be found. They may have been removed.",
+  "VALIDATION_ERROR": "Please check the highlighted fields."
 }
