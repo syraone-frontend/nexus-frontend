@@ -24,8 +24,14 @@ export async function createSession(language = 'en') {
  * @param {string} message
  * @returns {Promise<object>} Updated session object
  */
-export async function postTurn(sessionId, message) {
-  const res = await api.post(`${BASE}/${sessionId}/turns`, { message });
+export async function postTurn(sessionId, message, language = 'en') {
+  // Send the language the admin is looking at RIGHT NOW. Without it the agent
+  // inferred the language from the existing transcript, so switching to Arabic
+  // part-way through left every later reply in English.
+  const res = await api.post(`${BASE}/${sessionId}/turns`, {
+    message,
+    language: activeLanguage(language),
+  });
   return res.data;
 }
 

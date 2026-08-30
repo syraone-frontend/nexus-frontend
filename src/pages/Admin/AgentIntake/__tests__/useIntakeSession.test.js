@@ -13,6 +13,23 @@ describe('useIntakeSession', () => {
     await i18n.changeLanguage('en');
   });
 
+  test('postTurn sends the active language so a mid-chat switch is honoured', async () => {
+    api.createSession.mockResolvedValue({
+      id: 's1', current_stage: 'role_identity', turns: [], evidence: {}, status: 'in_progress',
+    });
+    api.postTurn.mockResolvedValue({
+      id: 's1', current_stage: 'role_identity', turns: [], evidence: {}, status: 'in_progress',
+    });
+    const { result } = renderHook(() => useIntakeSession());
+    await act(async () => { await result.current.start(); });
+    await waitFor(() => expect(result.current.session.id).toBe('s1'));
+
+    await act(async () => { await i18n.changeLanguage('ar'); });
+    await act(async () => { await result.current.postTurn('مرحبا'); });
+
+    expect(api.postTurn).toHaveBeenCalledWith('s1', 'مرحبا', 'ar');
+  });
+
   test('start creates a session and stores it', async () => {
     api.createSession.mockResolvedValue({
       id: 's1',

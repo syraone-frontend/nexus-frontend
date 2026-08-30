@@ -100,7 +100,7 @@ export function useIntakeSession() {
       try {
         // Server returns the authoritative session (incl. the real user turn +
         // agent reply); this full replace clears the optimistic placeholder.
-        const updated = await api.postTurn(session.id, message);
+        const updated = await api.postTurn(session.id, message, i18n.language);
         setSession(localizeSession(updated, i18n.language));
       } catch (e) {
         setError(e);
@@ -112,7 +112,9 @@ export function useIntakeSession() {
         setPending(false);
       }
     },
-    [session]
+    // i18n.language matters: without it this callback closes over the language
+    // active when it was created, so a mid-chat switch never reached the agent.
+    [session, i18n.language]
   );
 
   const fetchSuggestions = useCallback(async () => {

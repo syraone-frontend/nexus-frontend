@@ -42,6 +42,18 @@ export default function AgentIntake() {
     }
   }, [error]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Keep the live session id in the URL. Nothing previously recorded it, so a
+  // plain refresh fell through to start() and opened a NEW empty session —
+  // the chat history was still on the server but unreachable from the page.
+  useEffect(() => {
+    if (!session?.id) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('resume') !== session.id) {
+      url.searchParams.set('resume', session.id);
+      window.history.replaceState({}, '', `${url.pathname}${url.search}`);
+    }
+  }, [session?.id]);
+
   // Auto-start on mount — guarded against React 18 StrictMode double-invoke
   useEffect(() => {
     if (!startedRef.current) {

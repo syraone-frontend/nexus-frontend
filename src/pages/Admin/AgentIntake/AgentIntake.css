@@ -84,7 +84,10 @@
      intake route as full-bleed). NOT 100vh — that would overflow past the
      topbar and push the pinned bottom bar below the fold. */
   height: 100%;
-  min-width: 1280px;
+  /* No hard minimum: a 1280px floor made every narrower viewport scroll the
+     page sideways, which is what made this screen unusable on laptops and
+     tablets. The rails shrink and then fold away at the breakpoints below. */
+  min-width: 0;
   background-color: var(--ai-bg-base);
   background-image: radial-gradient(ellipse 80% 60% at 50% -20%, rgba(93, 216, 208, 0.04) 0%, transparent 60%);
   overflow: hidden;
@@ -979,4 +982,54 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ai-finalize-modal { animation: none; }
+}
+
+
+/* ─────────────────────────────────────────────────────────────────────
+   RESPONSIVE — the shell was fixed at a 1280px minimum, so anything
+   narrower scrolled horizontally and the bottom bar drifted off-screen.
+───────────────────────────────────────────────────────────────────── */
+
+/* Laptops: keep all three panes, give the chat more of the width. */
+@media (max-width: 1279px) {
+  .ai-shell {
+    --ai-rail-left: 200px;
+    --ai-rail-right: 260px;
+  }
+}
+
+/* Tablets: the evidence rail folds away; stepper + chat remain. */
+@media (max-width: 1023px) {
+  .ai-shell {
+    --ai-rail-left: 180px;
+    grid-template-columns: var(--ai-rail-left) 1fr;
+    grid-template-areas:
+      "left  center"
+      "bar   bar";
+  }
+  .ai-right-rail {
+    display: none;
+  }
+}
+
+/* Phones: one column. The stepper becomes a short horizontal strip above the
+   chat rather than disappearing, so progress stays visible. */
+@media (max-width: 767px) {
+  .ai-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr) var(--ai-bar-bottom);
+    grid-template-areas:
+      "left"
+      "center"
+      "bar";
+  }
+  .ai-left-rail {
+    border-right: none;
+    border-bottom: 1px solid var(--ai-border);
+    max-height: 96px;
+    overflow-y: auto;
+  }
+  .ai-message {
+    max-width: 100%;
+  }
 }
