@@ -35,6 +35,41 @@ beforeEach(() => {
   useAuth.mockReset();
 });
 
+describe('AppLayout — nav label layout', () => {
+  // Reported: "Sidebar layout is broken causing text wrapping, inconsistent
+  // spacing, and menu item alignment issues."
+  //
+  // Measured on dev: NavGroup labels render on 1 line (44px items) while
+  // NavLink labels wrap into 2-4 lines (71px and 116px items) because the group
+  // label claims the remaining row width with flex:1 and the link label does
+  // not. overflowWrap:'break-word' (added to stop clipping) then breaks the
+  // label apart instead of clipping it.
+  it('gives nav link labels the same flex sizing as group labels', () => {
+    renderAt('/dashboard', {
+      user: { full_name: 'Salma', email: 's@nexus.com', role: 'admin' },
+      logout: vi.fn(),
+    });
+    const sidebar = screen.getByRole('navigation');
+
+    const groupLabel = within(sidebar).getByText('Insights');
+    const linkLabel = within(sidebar).getByText('Sessions');
+
+    // Assert the behaviour (the label grows to fill the row), not the way the
+    // engine happens to serialise the shorthand.
+    expect(groupLabel.style.flexGrow).toBe('1');
+    expect(linkLabel.style.flexGrow).toBe('1');
+  });
+
+  it('keeps minWidth:0 so a long label can still shrink inside the flex row', () => {
+    renderAt('/dashboard', {
+      user: { full_name: 'Salma', email: 's@nexus.com', role: 'admin' },
+      logout: vi.fn(),
+    });
+    const linkLabel = within(screen.getByRole('navigation')).getByText('Sessions');
+    expect(linkLabel.style.minWidth).toBe('0px');
+  });
+});
+
 describe('AppLayout — sidebar logo', () => {
   it('links the logo to the dashboard', () => {
     renderAt('/reports', {

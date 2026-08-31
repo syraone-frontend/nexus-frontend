@@ -524,7 +524,7 @@ function NavGroup({ item, pathname, openGroups, toggle, collapsed = false, onReq
                 <span style={{ display: 'inline-flex', flexShrink: 0, color: isActive ? 'var(--nr-primary)' : 'var(--nr-fg-faint)' }}>
                   <NavIcon name={child.labelKey} size={17} />
                 </span>
-                <span style={{ minWidth: 0, overflowWrap: 'break-word', lineHeight: 1.3 }}>{t(`appLayout.nav.${child.labelKey}`)}</span>
+                <span style={{ flex: 1, minWidth: 0, overflowWrap: 'break-word', lineHeight: 1.3 }}>{t(`appLayout.nav.${child.labelKey}`)}</span>
               </Link>
             );
           })}
@@ -598,7 +598,7 @@ function NavLink({ item, pathname, showCode = false, collapsed = false }) {
           {localizeDigits(item.code, i18n.language)}
         </span>
       )}
-      {!collapsed && <span style={{ minWidth: 0, overflowWrap: 'break-word' }}>{label}</span>}
+      {!collapsed && <span style={{ flex: 1, minWidth: 0, overflowWrap: 'break-word' }}>{label}</span>}
     </Link>
   );
 }
