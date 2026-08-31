@@ -412,8 +412,8 @@ function NavGroup({ item, pathname, openGroups, toggle, collapsed = false, onReq
           width: '100%',
           display: 'flex',
           alignItems: 'center',
-          gap: 12,
-          padding: '13px 16px',
+          gap: 8,
+          padding: '13px 12px',
           borderRadius: 12,
           background: 'transparent',
           border: 'none',
@@ -552,8 +552,12 @@ function NavLink({ item, pathname, showCode = false, collapsed = false }) {
         display: 'flex',
         alignItems: 'center',
         justifyContent: collapsed ? 'center' : 'flex-start',
-        gap: collapsed ? 0 : 12,
-        padding: collapsed ? '13px 0' : '13px 16px',
+        // 108px of the 248px rail was padding, leaving nav labels 64px — enough
+        // for "Create Assessment" to fragment into "Creat / e / Asses / sment".
+        // Trimming the horizontal padding and gap here and on the rail's inner
+        // panel gives the label ~104px, wider than the longest single word.
+        gap: collapsed ? 0 : 8,
+        padding: collapsed ? '13px 0' : '13px 12px',
         borderRadius: 999,
         textDecoration: 'none',
         background: 'var(--nr-bg)',
@@ -829,7 +833,7 @@ export default function AppLayout() {
             background: 'var(--nr-bg)',
             borderRadius: 24,
             boxShadow: 'var(--nr-raised-lg)',
-            padding: collapsed ? 10 : 20,
+            padding: collapsed ? '10px' : '20px 8px',
             overflow: 'hidden',
             transition: 'padding 0.28s ease',
           }}

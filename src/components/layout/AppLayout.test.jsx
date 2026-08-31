@@ -60,6 +60,22 @@ describe('AppLayout — nav label layout', () => {
     expect(linkLabel.style.flexGrow).toBe('1');
   });
 
+  it('leaves the label enough room that words do not fragment', () => {
+    // Measured on dev: 108px of the 248px rail was padding, leaving the label
+    // 64px — so "Create Assessment" rendered as "Creat / e / Asses / sment".
+    // Reclaiming the nested padding takes the label to ~104px, which is wider
+    // than the longest single word, so break-word never triggers.
+    renderAt('/dashboard', {
+      user: { full_name: 'Salma', email: 's@nexus.com', role: 'admin' },
+      logout: vi.fn(),
+    });
+    const sidebar = screen.getByRole('navigation');
+    const link = within(sidebar).getByText('Sessions').closest('a');
+
+    expect(link.style.paddingLeft || link.style.padding).toMatch(/12px/);
+    expect(link.style.gap).toBe('8px');
+  });
+
   it('keeps minWidth:0 so a long label can still shrink inside the flex row', () => {
     renderAt('/dashboard', {
       user: { full_name: 'Salma', email: 's@nexus.com', role: 'admin' },
