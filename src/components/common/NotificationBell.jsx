@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
+import { onNotificationsChanged } from '@/lib/notificationsBus';
 
 const KIND_ICON = {
   session_completed: '✓',
@@ -50,7 +51,11 @@ export default function NotificationBell() {
     fetchUnread();
     // Poll every 60s — quiet, not realtime, no SSE needed for v1.
     const id = setInterval(fetchUnread, 60_000);
-    return () => clearInterval(id);
+    // The 60s tick is a backstop, not the primary signal: when the user marks
+    // the feed read elsewhere the badge must drop immediately, not up to a
+    // minute later.
+    const off = onNotificationsChanged(fetchUnread);
+    return () => { clearInterval(id); off(); };
   }, []);
 
   // Close dropdown on outside click.
@@ -64,7 +69,12 @@ export default function NotificationBell() {
   }, [open]);
 
   function toggle() {
-    if (!open) fetchRecent();
+    if (!open) {
+      fetchRecent();
+      // Opening the panel is a natural moment to resync the badge with the
+      // list the user is about to read.
+      fetchUnread();
+    }
     setOpen((v) => !v);
   }
 

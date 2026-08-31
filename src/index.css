@@ -275,6 +275,20 @@ html {
     }
 }
 
+/* Native <select> popups — NEXUS-34.
+   Pages style the closed control with `bg-transparent` so it sits flush on a
+   glass card, but the OPTIONS are painted by the platform, not the card. With
+   no background of their own Chrome falls back to the OS default (white) while
+   the option text still inherits the theme's near-white --text-primary, so the
+   open list reads as blank. Give the options the theme's raised surface so the
+   popup is legible in both themes; the closed control keeps whatever the page
+   set, since a utility class outbids this element selector. */
+select option,
+select optgroup {
+    background-color: var(--surface-raised);
+    color: var(--text-primary);
+}
+
 /* Smooth transitions globally */
 *, *::before, *::after {
     transition-property: background-color, border-color, color, fill, stroke, box-shadow;

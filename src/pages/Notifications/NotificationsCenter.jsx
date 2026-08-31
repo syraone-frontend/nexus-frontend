@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
+import { notificationsChanged } from '@/lib/notificationsBus';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -69,6 +70,7 @@ export default function NotificationsCenter() {
     try {
       await api.post(`/notifications/${id}/read`);
       setEvents(events.map(e => e.id === id ? { ...e, read_at: new Date().toISOString() } : e));
+      notificationsChanged();
     } catch { /* silently swallow */ }
   }
 
@@ -76,6 +78,7 @@ export default function NotificationsCenter() {
     try {
       await api.post('/notifications/mark-all-read');
       await refresh();
+      notificationsChanged();
     } catch { /* silently swallow */ }
   }
 
@@ -83,6 +86,7 @@ export default function NotificationsCenter() {
     try {
       await api.delete(`/notifications/${id}`);
       setEvents(events.filter(e => e.id !== id));
+      notificationsChanged();
     } catch { /* silently swallow */ }
   }
 
