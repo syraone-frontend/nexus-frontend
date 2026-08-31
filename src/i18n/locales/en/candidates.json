@@ -14,7 +14,8 @@
     "useCaseHiring": "Hiring",
     "allDomains": "Walk all 5 domains",
     "submit": "Create & assign",
-    "submitting": "Creating…"
+    "submitting": "Creating…",
+    "required": "Fill in every field and pick an assessment before creating the candidate."
   },
   "list": {
     "heading": "My candidates",

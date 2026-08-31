@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
+import { fieldErrors } from '@/lib/fieldErrors';
 import PageHeader from '@/components/common/PageHeader';
 
 // All assessment use cases the backend `UseCase` enum supports, mapped to their
@@ -32,6 +33,8 @@ export default function CreateCandidate() {
   const [listLoading, setListLoading] = useState(true);
   const [roleFilter, setRoleFilter] = useState('');
 
+  const [fieldErrs, setFieldErrs] = useState({});
+  const [missing, setMissing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
   const [quota, setQuota] = useState(null); // { limit, used, remaining } | null
@@ -46,8 +49,7 @@ export default function CreateCandidate() {
     api.get('/forms').then((r) => setForms(Array.isArray(r.data) ? r.data : [])).catch(() => setForms([]));
     api.get('/blueprints')
       .then((r) => {
-        const list = Array.isArray(r.data) ? r.data : [];
-        setBlueprints(list.filter((b) => ['approved', 'validated'].includes(b.approval_status)));
+        setBlueprints(Array.isArray(r.data) ? r.data : []);
       })
       .catch(() => setBlueprints([]));
     loadCandidates();
@@ -70,19 +72,39 @@ export default function CreateCandidate() {
 
   function set(field, value) {
     setForm((p) => ({ ...p, [field]: value }));
+    // A field the user is actively correcting should stop showing a stale
+    // server-side complaint about its previous value.
+    setFieldErrs((p) => (p[field] === undefined ? p : { ...p, [field]: undefined }));
+  }
+
+  // The Assessment picker offers both already-built forms and blueprints. A
+  // blueprint has no Form row until someone builds one, so build it on demand
+  // (the endpoint is idempotent) and assign the SessionForm it returns.
+  // /sessions/assign takes form_id XOR session_form_id — never both.
+  async function resolveAssignTarget() {
+    if (selection.kind === 'form') return { form_id: selection.id };
+    const res = await api.post(`/blueprints/${selection.id}/build-form`);
+    return { session_form_id: res.data?.session_form_id };
   }
 
   async function assign(email) {
-    const body = { candidate_email: email, use_case: useCase, force_all_domains: allDomains, form_id: formId };
+    const target = await resolveAssignTarget();
+    const body = { candidate_email: email, use_case: useCase, force_all_domains: allDomains, ...target };
     const res = await api.post('/sessions/assign', body);
     return res.data?.id || '';
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (!form.email || !form.full_name || !form.password || !formId) return;
+    if (!form.email || !form.full_name || !form.password || !formId) {
+      // Bailing out silently made the button look dead. Say what is missing.
+      setMissing(true);
+      return;
+    }
+    setMissing(false);
     setSubmitting(true);
     setResult(null);
+    setFieldErrs({});
     try {
       const reg = await api.post('/auth/register', { ...form, role: 'candidate', role_blueprint_id: roleBlueprintId || undefined });
       try {
@@ -99,6 +121,10 @@ export default function CreateCandidate() {
       }
     } catch (regErr) {
       const code = regErr.response?.data?.error_code;
+      // A 422 carries per-field detail; show it on the field it belongs to
+      // instead of only flattening it into the banner.
+      const perField = fieldErrors(regErr);
+      if (Object.keys(perField).length) setFieldErrs(perField);
       const isLimit = code === 'CANDIDATE_LIMIT_REACHED' || (!code && regErr.response?.status === 409);
       if (isLimit) {
         // Prefer the localized message when we know the cap; otherwise fall back
@@ -130,14 +156,23 @@ export default function CreateCandidate() {
     }
   }
 
-  const assessmentOptions = forms.map((f) => ({ value: f.id, label: `${f.name} · v${f.version}` }));
+  const blueprintLabel = (b) => [b.role_title, b.role_level, b.job_family].filter(Boolean).join(' · ');
+  // Built forms and blueprints share one picker, so values carry their kind.
+  const assessmentOptions = [
+    ...forms.map((f) => ({ value: `form:${f.id}`, label: `${f.name} · v${f.version}` })),
+    ...[...blueprints]
+      .sort((a, b) => (a.role_title || '').localeCompare(b.role_title || ''))
+      .map((b) => ({ value: `bp:${b.id}`, label: blueprintLabel(b) })),
+  ];
+  const [selKind, selId] = formId ? formId.split(/:(.*)/s) : ['', ''];
+  const selection = { kind: selKind, id: selId };
   const useCaseOptions = USE_CASES.map((u) => ({ value: u.value, label: t(`glossary:useCase.${u.key}`) }));
-  const roleOptions = [...blueprints]
+  // Target-role tagging is a governance-grade claim, so it stays restricted to
+  // blueprints that cleared review — unlike the Assessment picker above.
+  const roleOptions = blueprints
+    .filter((b) => ['approved', 'validated'].includes(b.approval_status))
     .sort((a, b) => (a.role_title || '').localeCompare(b.role_title || ''))
-    .map((b) => ({
-      value: b.id,
-      label: [b.role_title, b.role_level, b.job_family].filter(Boolean).join(' · '),
-    }));
+    .map((b) => ({ value: b.id, label: blueprintLabel(b) }));
 
   const roleCounts = candidates.reduce((acc, c) => {
     if (c.role_blueprint_id) {
@@ -194,9 +229,9 @@ export default function CreateCandidate() {
 
       <form onSubmit={handleSubmit} className="glass-card p-6 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
-          <Field id="email" label={t('form.email')} type="email" value={form.email} onChange={(v) => set('email', v)} />
-          <Field id="fullName" label={t('form.fullName')} value={form.full_name} onChange={(v) => set('full_name', v)} />
-          <Field id="password" label={t('form.password')} type="password" value={form.password} onChange={(v) => set('password', v)} />
+          <Field id="email" label={t('form.email')} type="email" value={form.email} onChange={(v) => set('email', v)} error={fieldErrs.email} />
+          <Field id="fullName" label={t('form.fullName')} value={form.full_name} onChange={(v) => set('full_name', v)} error={fieldErrs.full_name} />
+          <Field id="password" label={t('form.password')} type="password" value={form.password} onChange={(v) => set('password', v)} error={fieldErrs.password} />
           <FieldShell label={t('form.assessment')}>
             <Dropdown
               ariaLabel={t('form.assessment')}
@@ -233,6 +268,9 @@ export default function CreateCandidate() {
           className="px-4 py-2 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-sm hover:bg-cyan-500/30 disabled:opacity-50 transition-colors">
           {submitting ? t('form.submitting') : t('form.submit')}
         </button>
+        {missing && (
+          <p role="alert" className="text-xs text-rose-300 mt-2">{t('form.required')}</p>
+        )}
         {atCap && (
           <p className="text-xs text-rose-300 mt-2">
             {t('quota.limitReached', { limit: quota.limit })}
@@ -280,11 +318,21 @@ function FieldShell({ label, children }) {
   );
 }
 
-function Field({ id, label, value, onChange, type = 'text' }) {
+function Field({ id, label, value, onChange, type = 'text', error }) {
+  const errId = `${id}-error`;
   return (
     <FieldShell label={label}>
       <input id={id} aria-label={label} type={type} value={value} onChange={(e) => onChange(e.target.value)}
-        className="w-full bg-transparent border border-[var(--divider)] rounded-lg px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none focus:border-cyan-400/60 transition-colors" />
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={error ? errId : undefined}
+        className={`w-full bg-transparent border rounded-lg px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none transition-colors ${
+          error
+            ? 'border-rose-400/60 focus:border-rose-400'
+            : 'border-[var(--divider)] focus:border-cyan-400/60'
+        }`} />
+      {error && (
+        <p id={errId} role="alert" className="mt-1 text-xs text-rose-300">{error}</p>
+      )}
     </FieldShell>
   );
 }

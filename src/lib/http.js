@@ -1,4 +1,5 @@
 import axios from 'axios';
+export { fieldErrors } from './fieldErrors';
 import i18n from '../i18n/index.js';
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1').trim();
