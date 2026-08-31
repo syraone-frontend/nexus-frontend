@@ -1177,7 +1177,12 @@
 
 .nexus-report .nr-grid-6 {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* auto-fit + a real minimum: the cards reflow to fewer columns rather than
+     being crushed. repeat(3, minmax(0, 1fr)) pinned three columns anywhere
+     between 621px and 1179px, so at 1024px they measured 109px against 44px of
+     cell padding — 62px of content area, and overflow:hidden cut the labels
+     off ("NOT RELIABLY MEASURED" needed 148px). */
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 18px;
 }
 
