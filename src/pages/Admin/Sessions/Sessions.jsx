@@ -183,7 +183,12 @@ export default function Sessions() {
   }
 
   async function triggerScoring(sessionId) {
+    // Both banners, every time: Score reports success in `scoreSuccess` and
+    // failure in the shared `error`, so leaving a previous action's error up
+    // renders a report-generation failure directly above a successful scoring
+    // result (NEXUS-30).
     setScoreSuccess('');
+    setError('');
     try {
       const res = await api.post(`/scoring/trigger/${sessionId}`);
       setScoreSuccess(t('sessions.scoring.triggered', {
@@ -235,6 +240,7 @@ export default function Sessions() {
     const busyKey = `${sessionId}:view-admin`;
     setReportBusyKey(busyKey);
     setError('');
+    setScoreSuccess('');
     try {
       await ensureAdminReport(sessionId);
       navigate(`/reports/${sessionId}/admin`);
@@ -249,6 +255,7 @@ export default function Sessions() {
     const busyKey = `${sessionId}:download-admin`;
     setReportBusyKey(busyKey);
     setError('');
+    setScoreSuccess('');
     try {
       const adminReport = await ensureAdminReport(sessionId);
       await downloadReportPdf(adminReport.id);
