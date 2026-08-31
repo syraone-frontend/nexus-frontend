@@ -63,8 +63,10 @@ describe('AppLayout — nav label layout', () => {
   it('leaves the label enough room that words do not fragment', () => {
     // Measured on dev: 108px of the 248px rail was padding, leaving the label
     // 64px — so "Create Assessment" rendered as "Creat / e / Asses / sment".
-    // Reclaiming the nested padding takes the label to ~104px, which is wider
-    // than the longest single word, so break-word never triggers.
+    // At 15px uppercase with 1.2px tracking the labels need 187px (CREATE
+    // ASSESSMENT) and 106px (DASHBOARD), so reclaiming the nested padding to
+    // give the label 112px clears DASHBOARD and lets ASSESSMENT break at the
+    // space instead of mid-word.
     renderAt('/dashboard', {
       user: { full_name: 'Salma', email: 's@nexus.com', role: 'admin' },
       logout: vi.fn(),
@@ -72,7 +74,7 @@ describe('AppLayout — nav label layout', () => {
     const sidebar = screen.getByRole('navigation');
     const link = within(sidebar).getByText('Sessions').closest('a');
 
-    expect(link.style.paddingLeft || link.style.padding).toMatch(/12px/);
+    expect(link.style.paddingLeft || link.style.padding).toMatch(/8px/);
     expect(link.style.gap).toBe('8px');
   });
 

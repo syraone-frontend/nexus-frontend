@@ -413,7 +413,7 @@ function NavGroup({ item, pathname, openGroups, toggle, collapsed = false, onReq
           display: 'flex',
           alignItems: 'center',
           gap: 8,
-          padding: '13px 12px',
+          padding: '13px 8px',
           borderRadius: 12,
           background: 'transparent',
           border: 'none',
@@ -557,7 +557,7 @@ function NavLink({ item, pathname, showCode = false, collapsed = false }) {
         // Trimming the horizontal padding and gap here and on the rail's inner
         // panel gives the label ~104px, wider than the longest single word.
         gap: collapsed ? 0 : 8,
-        padding: collapsed ? '13px 0' : '13px 12px',
+        padding: collapsed ? '13px 0' : '13px 8px',
         borderRadius: 999,
         textDecoration: 'none',
         background: 'var(--nr-bg)',
