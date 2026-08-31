@@ -144,7 +144,10 @@ function TopBar({ audience, onAudienceChange, onBack, onDownloadPdf, isAdmin, se
             ))}
           </div>
         )}
-        <div style={{ position: 'relative' }}>
+        {/* minWidth:0 so this flex item can shrink; min-width:auto made it
+            the one element in the topbar chain that refused to, so it pushed
+            out of the row instead of wrapping. */}
+        <div style={{ position: 'relative', minWidth: 0 }}>
           <button
             className="nr-btn nr-btn-primary"
             onClick={() => pdfDomains?.length ? setShowPdfMenu(!showPdfMenu) : onDownloadPdf()}

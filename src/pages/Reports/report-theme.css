@@ -831,6 +831,11 @@
   align-items: center;
   gap: 14px;
   min-width: 0;
+  /* Wrap rather than spill. The audience segment plus the download button need
+     more than the row's width between roughly 620px and 1100px, and with
+     nowrap the button was pushed outside the row (left 979 in a row ending at
+     948), dragging the whole page into a horizontal scroll. */
+  flex-wrap: wrap;
 }
 
 .nexus-report .nr-topbar-mark {
