@@ -1757,7 +1757,8 @@
       "sendHint": "Enter للإرسال · Shift + Enter لسطر جديد",
       "suggestionLabel": "إجابة مقترحة لـ {{name}}",
       "suggestionTitle": "اضغط للصق — يمكنك التعديل قبل الإرسال",
-      "suggestionCta": "استخدم هذا ←"
+      "suggestionCta": "استخدم هذا ←",
+      "sessionClosed": "انتهت جلسة الإدخال هذه ولم تعد تقبل إجابات. ابدأ تقييماً جديداً لإجراء تعديلات."
     },
     "actionBar": {
       "session": "الجلسة {{id}}",

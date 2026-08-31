@@ -146,3 +146,43 @@ test('Shift+Enter does NOT submit (inserts a newline)', () => {
   fireEvent.keyDown(textarea, { key: 'Enter', shiftKey: true });
   expect(onSubmit).not.toHaveBeenCalled();
 });
+
+// ── Closed sessions ───────────────────────────────────────────────────────
+// NEXUS-23: after finishing the intake the composer stayed live, so typing and
+// pressing Send did nothing visible — the request 400s with
+// INTAKE_SESSION_CLOSED. The composer must show the session is closed instead
+// of accepting input it cannot deliver.
+describe('ChatPane composer on a closed session', () => {
+  const baseSession = (status) => ({
+    id: 's1',
+    status,
+    current_stage: 'role_identity',
+    turns: [{ turn_index: 0, role: 'agent', content: 'Hello' }],
+    evidence: {},
+    suggestions: {},
+  });
+
+  test('an in-progress session has a usable composer', () => {
+    render(<ChatPane session={baseSession('in_progress')} pending={false} onSubmit={vi.fn()} />);
+    expect(screen.getByRole('textbox')).not.toBeDisabled();
+  });
+
+  test.each(['finalized', 'abandoned'])('a %s session disables the composer', (status) => {
+    render(<ChatPane session={baseSession(status)} pending={false} onSubmit={vi.fn()} />);
+    expect(screen.getByRole('textbox')).toBeDisabled();
+  });
+
+  test('a closed session explains why input is unavailable', () => {
+    render(<ChatPane session={baseSession('finalized')} pending={false} onSubmit={vi.fn()} />);
+    expect(screen.getByText(i18n.t('admin:agentIntake.chat.sessionClosed'))).toBeInTheDocument();
+  });
+
+  test('a closed session never calls onSubmit, even via the Enter key', () => {
+    const onSubmit = vi.fn();
+    render(<ChatPane session={baseSession('finalized')} pending={false} onSubmit={onSubmit} />);
+    const box = screen.getByRole('textbox');
+    fireEvent.change(box, { target: { value: 'another answer' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+});

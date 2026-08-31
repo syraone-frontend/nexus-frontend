@@ -1737,7 +1737,8 @@
       "sendHint": "Enter to send · Shift + Enter for newline",
       "suggestionLabel": "Suggested answer for {{name}}",
       "suggestionTitle": "Click to paste — you can edit before sending",
-      "suggestionCta": "Use this →"
+      "suggestionCta": "Use this →",
+      "sessionClosed": "This intake is finished, so it no longer takes answers. Start a new assessment to make changes."
     },
     "actionBar": {
       "session": "SESSION {{id}}",

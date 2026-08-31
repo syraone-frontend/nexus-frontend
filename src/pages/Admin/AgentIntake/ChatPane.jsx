@@ -13,6 +13,11 @@ import { useIntakeCategories } from '@/constants/intakeCategories';
  * Styling classes are defined in AgentIntake.css (scoped under .ai-shell).
  */
 export function ChatPane({ session, pending, onSubmit }) {
+  // A finalized/abandoned intake refuses new turns (400 INTAKE_SESSION_CLOSED),
+  // so the composer must say so rather than accept input it cannot deliver —
+  // typing into a live-looking box and getting nothing back is what "clicking
+  // to edit after finishing does not respond" looked like (NEXUS-23).
+  const closed = !!session?.status && session.status !== 'in_progress';
   const { t } = useTranslation('admin');
   const [draft, setDraft] = useState('');
   const transcriptRef = useRef(null);
@@ -44,7 +49,7 @@ export function ChatPane({ session, pending, onSubmit }) {
 
   const handleSend = () => {
     const msg = draft.trim();
-    if (!msg || pending) return;
+    if (!msg || pending || closed) return;
     setDraft('');
     onSubmit(msg);
   };
@@ -167,19 +172,20 @@ export function ChatPane({ session, pending, onSubmit }) {
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={handleKeyDown}
             aria-multiline="true"
+            disabled={closed}
           />
           <button
             type="button"
             className="ai-composer-send"
             aria-label={t('agentIntake.chat.sendAriaLabel')}
-            disabled={pending || !draft.trim()}
+            disabled={closed || pending || !draft.trim()}
             onClick={handleSend}
           >
             {t('agentIntake.chat.send')}
           </button>
         </div>
         <p className="ai-composer-hint">
-          {t('agentIntake.chat.sendHint')}
+          {closed ? t('agentIntake.chat.sessionClosed') : t('agentIntake.chat.sendHint')}
         </p>
       </div>
     </>
