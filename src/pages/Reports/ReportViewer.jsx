@@ -1033,9 +1033,9 @@ function GovernanceSection({ layerE, visibilityLedger, report }) {
       </div>
 
       <div className="nr-grid-3" style={{ marginBottom: 24 }}>
-        <GovKV label={t('admin.viewer.governance.kv.validityState')} value={formatValidity(layerE.validity_state)} />
+        <GovKV label={t('admin.viewer.governance.kv.validityState')} value={formatValidity(layerE.validity_state, t('viewer.validity.unknown'), t)} />
         <GovKV label={t('admin.viewer.governance.kv.qcFlags')} value={layerE.qc_flag_count ?? 0} />
-        <GovKV label={t('admin.viewer.governance.kv.releaseDecision')} value={releaseDecision || t('admin.viewer.governance.kv.releaseDecisionFallback')} />
+        <GovKV label={t('admin.viewer.governance.kv.releaseDecision')} value={releaseDecision ? glossaryLabel(t, 'releaseDecision', releaseDecision) : t('admin.viewer.governance.kv.releaseDecisionFallback')} />
         <GovKV label={t('admin.viewer.governance.kv.scoringVersion')} value={layerE.scoring_version} mono />
         <GovKV label={t('admin.viewer.governance.kv.policyVersion')} value={layerE.reporting_policy_version} mono />
         <GovKV label={t('admin.viewer.governance.kv.humanReview')} value={humanReviewRequired ? t('admin.viewer.governance.kv.humanReviewRequired') : t('admin.viewer.governance.kv.humanReviewNotRequired')} />

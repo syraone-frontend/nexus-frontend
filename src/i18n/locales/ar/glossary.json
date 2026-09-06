@@ -290,7 +290,8 @@
     "passWithLimits": "مقبول بحدود",
     "validButUninterpretable": "صالح لكن غير قابل للتفسير",
     "incomplete": "غير مكتمل",
-    "invalid": "غير صالح"
+    "invalid": "غير صالح",
+    "unknown": "غير معروف"
   },
   "outputState": {
     "visible": "ظاهر",
@@ -298,7 +299,9 @@
     "downgraded": "مُخفَّض المرتبة",
     "hidden": "مخفي",
     "blocked": "محظور",
-    "notGenerated": "لم يُنشأ"
+    "notGenerated": "لم يُنشأ",
+    "notReliablyMeasured": "لم يُقَس بدقة كافية",
+    "unknown": "غير معروف"
   },
   "releaseDecision": {
     "autoRelease": "صدر تلقائيًا",
@@ -323,6 +326,11 @@
     "qualityCoverageBelowThreshold": "تغطية الجودة دون العتبة",
     "pilotModel": "نموذج تجريبي",
     "lowItemCount": "عدد عناصر منخفض",
-    "difFlagged": "موسوم بـ DIF"
+    "difFlagged": "موسوم بـ DIF",
+    "notReliablyMeasured": "لم يُقَس بدقة كافية",
+    "confidenceModerate": "ثقة متوسطة",
+    "confidenceLow": "ثقة منخفضة",
+    "confidenceUnacceptable": "ثقة غير مقبولة",
+    "downgraded": "مُخفَّض المرتبة"
   }
 }

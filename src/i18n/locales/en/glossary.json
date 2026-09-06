@@ -287,7 +287,8 @@
     "passWithLimits": "Pass with Limits",
     "validButUninterpretable": "Valid but Uninterpretable",
     "incomplete": "Incomplete",
-    "invalid": "Invalid"
+    "invalid": "Invalid",
+    "unknown": "Unknown"
   },
   "outputState": {
     "visible": "Visible",
@@ -295,7 +296,9 @@
     "downgraded": "Downgraded",
     "hidden": "Hidden",
     "blocked": "Blocked",
-    "notGenerated": "Not Generated"
+    "notGenerated": "Not Generated",
+    "notReliablyMeasured": "Not reliably measured",
+    "unknown": "Unknown"
   },
   "releaseDecision": {
     "autoRelease": "Auto-released",
@@ -320,6 +323,11 @@
     "qualityCoverageBelowThreshold": "Quality coverage below threshold",
     "pilotModel": "Pilot model",
     "lowItemCount": "Low item count",
-    "difFlagged": "DIF flagged"
+    "difFlagged": "DIF flagged",
+    "notReliablyMeasured": "Not reliably measured",
+    "confidenceModerate": "Moderate confidence",
+    "confidenceLow": "Low confidence",
+    "confidenceUnacceptable": "Unacceptable confidence",
+    "downgraded": "Downgraded"
   }
 }
