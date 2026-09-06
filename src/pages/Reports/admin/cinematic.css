@@ -164,7 +164,7 @@ html.dark .cinematic-admin-report {
 .cinematic-admin-report .report-btn {
   border-radius: 8px;
   padding: 9px 18px;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 11px;
   letter-spacing: 0.12em;
   display: inline-flex;
@@ -233,7 +233,7 @@ html.dark .cinematic-admin-report {
   border: none;
   color: var(--ink-2);
   padding: 10px 12px;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 11px;
   letter-spacing: 0.08em;
   border-radius: 6px;
@@ -269,7 +269,7 @@ html.dark .cinematic-admin-report {
   padding: 8px 12px;
   font-size: 10px;
   color: var(--ink-3);
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   letter-spacing: 0.08em;
 }
 
@@ -318,12 +318,12 @@ html.dark .cinematic-admin-report {
   border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 28px;
 }
 .cinematic-admin-report .eyebrow {
-  font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.22em;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 10px; letter-spacing: 0.22em;
   color: var(--teal);
 }
 .cinematic-admin-report .eyebrow .dot { color: var(--ink-3); margin: 0 8px; }
 .cinematic-admin-report .hero-id {
-  font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink-3);
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 10px; color: var(--ink-3);
   letter-spacing: 0.12em;
 }
 .cinematic-admin-report .hero-title {
@@ -352,7 +352,7 @@ html.dark .cinematic-admin-report {
   will-change: transform;
 }
 .cinematic-admin-report .hero-num {
-  font-family: 'IBM Plex Mono', monospace; font-size: 132px; font-weight: 200;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 132px; font-weight: 200;
   color: var(--ink-1); line-height: 0.85; letter-spacing: -5px;
   font-variant-numeric: tabular-nums;
   transition: text-shadow 0.6s var(--easeOut);
@@ -367,7 +367,7 @@ html.dark .cinematic-admin-report {
 }
 .cinematic-admin-report .hero-score:hover .hero-num { text-shadow: 0 0 32px var(--teal-glow); }
 .cinematic-admin-report .hero-score-lab {
-  font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-3);
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 11px; color: var(--ink-3);
   letter-spacing: 0.18em; padding-bottom: 8px;
 }
 .cinematic-admin-report .hero-score-lab .strong-tag {
@@ -405,7 +405,7 @@ html.dark .cinematic-admin-report {
 
 .cinematic-admin-report .hero-legend {
   display: flex; gap: 22px; margin-top: 12px;
-  font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink-3);
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 10px; color: var(--ink-3);
   letter-spacing: 0.10em; align-items: center;
 }
 .cinematic-admin-report .hero-legend > span { display: flex; align-items: center; gap: 7px; transition: color 0.2s var(--easeOut); }
@@ -420,7 +420,7 @@ html.dark .cinematic-admin-report {
 .cinematic-admin-report .hero-meta { display: flex; flex-direction: column; }
 .cinematic-admin-report .hero-meta .row {
   display: flex; justify-content: space-between;
-  font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 11px;
   color: var(--ink-3); letter-spacing: 0.05em;
   border-bottom: 1px dotted var(--line-2); padding: 11px 4px;
   transition: background 0.25s var(--easeOut), padding-left 0.25s var(--easeOut);
@@ -447,7 +447,7 @@ html.dark .cinematic-admin-report {
 }
 .cinematic-admin-report .nav-rail a {
   text-decoration: none; color: var(--ink-3);
-  font-family: 'IBM Plex Mono', monospace; font-size: 10.5px;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 10.5px;
   letter-spacing: 0.16em; padding: 6px 0;
   display: flex; align-items: baseline; gap: 10px;
   transition: color 0.18s var(--easeOut), padding-left 0.18s var(--easeOut);
@@ -469,7 +469,7 @@ html.dark .cinematic-admin-report {
 
 .cinematic-admin-report .section-head { margin-bottom: 36px; }
 .cinematic-admin-report .section-num {
-  font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.22em;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 10px; letter-spacing: 0.22em;
   color: var(--teal); margin-bottom: 12px; display: flex; align-items: center; gap: 12px;
 }
 .cinematic-admin-report .section-num::before {
@@ -496,7 +496,7 @@ html.dark .cinematic-admin-report {
   box-shadow: -8px 0 32px rgba(91,233,211,0.10);
 }
 .cinematic-admin-report .summary-card .quote-tag {
-  font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.25em;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 9px; letter-spacing: 0.25em;
   color: var(--teal); margin-bottom: 14px;
 }
 .cinematic-admin-report .summary-card .quote {
@@ -536,7 +536,7 @@ html.dark .cinematic-admin-report {
 .cinematic-admin-report .interp-moderate .interp-score .big { color: var(--gold); }
 .cinematic-admin-report .interp-developing .interp-score .big { color: var(--rust); }
 .cinematic-admin-report .interp-score .scale {
-  font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 11px;
   color: var(--ink-3); letter-spacing: 0.12em;
 }
 .cinematic-admin-report .interp-title { display: flex; flex-direction: column; gap: 6px; }
@@ -561,7 +561,7 @@ html.dark .cinematic-admin-report {
   border: 1px solid rgba(91,233,211,0.14); border-radius: 6px;
 }
 .cinematic-admin-report .interp-lead .lbl {
-  font-family: 'IBM Plex Mono', monospace; font-size: 9px;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 9px;
   letter-spacing: 0.25em; color: var(--teal);
 }
 .cinematic-admin-report .interp-lead strong {
@@ -569,7 +569,7 @@ html.dark .cinematic-admin-report {
   font-weight: 500; flex: 1;
 }
 .cinematic-admin-report .interp-lead .v {
-  font-family: 'IBM Plex Mono', monospace; font-size: 16px; color: var(--ink-1);
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 16px; color: var(--ink-1);
   font-variant-numeric: tabular-nums; font-weight: 500;
 }
 
@@ -578,7 +578,7 @@ html.dark .cinematic-admin-report {
   padding-top: 6px;
 }
 .cinematic-admin-report .interp-legend .chip {
-  font-family: 'IBM Plex Mono', monospace; font-size: 9px;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 9px;
   letter-spacing: 0.15em; padding: 4px 10px; border-radius: 999px;
   border: 1px solid var(--line-strong);
 }
@@ -600,9 +600,9 @@ html.dark .cinematic-admin-report {
   border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 16px;
 }
 .cinematic-admin-report .dim-domain-head .dh-left { display: flex; align-items: baseline; gap: 12px; }
-.cinematic-admin-report .dim-domain-head .dh-id { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.18em; color: var(--teal); min-width: 28px; }
+.cinematic-admin-report .dim-domain-head .dh-id { font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 10.5px; letter-spacing: 0.18em; color: var(--teal); min-width: 28px; }
 .cinematic-admin-report .dim-domain-head .dh-name { font-family: 'Instrument Serif', serif; font-size: 19px; color: var(--ink-1); }
-.cinematic-admin-report .dim-domain-head .dh-mean { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-3); letter-spacing: 0.10em; }
+.cinematic-admin-report .dim-domain-head .dh-mean { font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 11px; color: var(--ink-3); letter-spacing: 0.10em; }
 .cinematic-admin-report .dim-domain-head .dh-mean strong { color: var(--ink-1); margin-left: 4px; font-variant-numeric: tabular-nums; }
 
 .cinematic-admin-report .dim-row {
@@ -618,7 +618,7 @@ html.dark .cinematic-admin-report {
   transition: color 0.18s var(--easeOut);
 }
 .cinematic-admin-report .dim-row:hover .name { color: var(--ink-1); }
-.cinematic-admin-report .dim-row .name .id { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--ink-4); letter-spacing: 0.10em; }
+.cinematic-admin-report .dim-row .name .id { font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 9.5px; color: var(--ink-4); letter-spacing: 0.10em; }
 .cinematic-admin-report .dim-row .bar {
   height: 5px; background: var(--bar-bg); border-radius: 3px;
   position: relative; overflow: visible;
@@ -639,7 +639,7 @@ html.dark .cinematic-admin-report {
   pointer-events: none;
 }
 .cinematic-admin-report .dim-row .val {
-  font-family: 'IBM Plex Mono', monospace; font-size: 12px; text-align: right;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 12px; text-align: right;
   color: var(--ink-1); font-variant-numeric: tabular-nums;
 }
 
@@ -649,7 +649,7 @@ html.dark .cinematic-admin-report {
   background: var(--tooltip-bg); backdrop-filter: blur(8px);
   border: 1px solid var(--line-strong); border-radius: 6px;
   padding: 10px 12px;
-  font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 10px;
   color: var(--ink-2); letter-spacing: 0.05em;
   pointer-events: none;
   opacity: 0; transform: translateY(4px);
@@ -702,9 +702,9 @@ html.dark .cinematic-admin-report {
   box-shadow: var(--shadow-soft), 0 0 0 1px currentColor inset;
 }
 .cinematic-admin-report .sg-card:hover::before { opacity: 0.10; }
-.cinematic-admin-report .sg-card .rank { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.18em; color: var(--ink-4); }
+.cinematic-admin-report .sg-card .rank { font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 9.5px; letter-spacing: 0.18em; color: var(--ink-4); }
 .cinematic-admin-report .sg-card .score {
-  font-family: 'IBM Plex Mono', monospace; font-size: 32px; font-weight: 300;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 32px; font-weight: 300;
   line-height: 1; letter-spacing: -1px;
   font-variant-numeric: tabular-nums; transition: transform 0.4s var(--easeOut);
   transform-origin: left; color: currentColor;
@@ -714,7 +714,7 @@ html.dark .cinematic-admin-report {
 .cinematic-admin-report .sg-card.dev    { color: var(--rust); }
 .cinematic-admin-report .sg-card.mod    { color: var(--gold); }
 .cinematic-admin-report .sg-card .name { font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; color: var(--ink-1); margin-top: auto; line-height: 1.3; }
-.cinematic-admin-report .sg-card .id { font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--ink-4); letter-spacing: 0.12em; }
+.cinematic-admin-report .sg-card .id { font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 9px; color: var(--ink-4); letter-spacing: 0.12em; }
 .cinematic-admin-report .sg-card .desc {
   font-family: 'IBM Plex Sans', sans-serif; font-size: 10.5px; color: var(--ink-3);
   line-height: 1.4; margin-top: 6px; font-weight: 300;
@@ -762,12 +762,12 @@ html.dark .cinematic-admin-report {
 .cinematic-admin-report .dom-card:hover::before, .cinematic-admin-report .dom-card.linked-glow::before { opacity: 0.7; }
 .cinematic-admin-report .dom-card-head { display: flex; align-items: baseline; justify-content: space-between; }
 .cinematic-admin-report .dom-card-head .left { display: flex; flex-direction: column; gap: 4px; }
-.cinematic-admin-report .dom-card-head .id { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--teal); letter-spacing: 0.18em; }
+.cinematic-admin-report .dom-card-head .id { font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 10px; color: var(--teal); letter-spacing: 0.18em; }
 .cinematic-admin-report .dom-card-head .name { font-family: 'Instrument Serif', serif; font-size: 22px; color: var(--ink-1); letter-spacing: -0.2px; }
 .cinematic-admin-report .dom-card-head .right { text-align: right; display: flex; align-items: baseline; gap: 8px; }
-.cinematic-admin-report .dom-card-head .right .v { font-family: 'IBM Plex Mono', monospace; font-size: 38px; color: var(--ink-1); line-height: 1; letter-spacing: -1.5px; font-variant-numeric: tabular-nums; transition: text-shadow 0.4s var(--easeOut); }
+.cinematic-admin-report .dom-card-head .right .v { font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 38px; color: var(--ink-1); line-height: 1; letter-spacing: -1.5px; font-variant-numeric: tabular-nums; transition: text-shadow 0.4s var(--easeOut); }
 .cinematic-admin-report .dom-card:hover .right .v, .cinematic-admin-report .dom-card.linked-glow .right .v { text-shadow: 0 0 16px var(--teal-glow); }
-.cinematic-admin-report .dom-card-head .right .band { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.2em; }
+.cinematic-admin-report .dom-card-head .right .band { font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 9.5px; letter-spacing: 0.2em; }
 .cinematic-admin-report .band-strong { color: var(--green); }
 .cinematic-admin-report .band-mod    { color: var(--gold); }
 .cinematic-admin-report .band-dev    { color: var(--rust); }
@@ -783,7 +783,7 @@ html.dark .cinematic-admin-report {
 .cinematic-admin-report .dom-mini-row:hover { padding-left: 4px; }
 .cinematic-admin-report .dom-mini-row .name { font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--ink-2); display: flex; align-items: baseline; gap: 8px; transition: color 0.18s var(--easeOut); }
 .cinematic-admin-report .dom-mini-row:hover .name { color: var(--ink-1); }
-.cinematic-admin-report .dom-mini-row .name .id { font-family: 'IBM Plex Mono', monospace; font-size: 8.5px; color: var(--ink-4); letter-spacing: 0.1em; }
+.cinematic-admin-report .dom-mini-row .name .id { font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 8.5px; color: var(--ink-4); letter-spacing: 0.1em; }
 .cinematic-admin-report .dom-mini-row .bar { height: 4px; background: var(--bar-bg); border-radius: 2px; position: relative; overflow: hidden; }
 .cinematic-admin-report .dom-mini-row .bar .fill {
   position: absolute; left: 0; top: 0; height: 100%; border-radius: 2px;
@@ -794,11 +794,11 @@ html.dark .cinematic-admin-report {
 .cinematic-admin-report .dom-mini-row .bar .fill.dev { background: var(--rust); }
 .cinematic-admin-report .dom-mini-row .bar .fill.unknown { background: var(--ink-4); }
 .cinematic-admin-report .dom-mini-row:hover .bar .fill { filter: brightness(1.3); }
-.cinematic-admin-report .dom-mini-row .v { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-1); text-align: right; font-variant-numeric: tabular-nums; }
+.cinematic-admin-report .dom-mini-row .v { font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 11px; color: var(--ink-1); text-align: right; font-variant-numeric: tabular-nums; }
 .cinematic-admin-report .dom-card-foot {
   display: flex; justify-content: space-between;
   border-top: 1px dotted var(--line-2); padding-top: 12px; margin-top: 4px;
-  font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--ink-4);
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 9.5px; color: var(--ink-4);
   letter-spacing: 0.12em;
 }
 .cinematic-admin-report .dom-card-foot strong { color: var(--ink-2); margin-left: 4px; }
@@ -808,7 +808,7 @@ html.dark .cinematic-admin-report {
 .cinematic-admin-report .gov-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; transition: transform 0.4s var(--easeOut), border-color 0.4s var(--easeOut); }
 .cinematic-admin-report .gov-card:hover { transform: translateY(-2px); border-color: var(--line-2); }
 .cinematic-admin-report .gov-card .title {
-  font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.2em;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 9.5px; letter-spacing: 0.2em;
   color: var(--ink-3); margin-bottom: 18px;
   display: flex; align-items: center; gap: 8px;
 }
@@ -824,7 +824,7 @@ html.dark .cinematic-admin-report {
 .cinematic-admin-report .gov-row {
   display: flex; justify-content: space-between; align-items: baseline;
   padding: 9px 4px; border-bottom: 1px dotted var(--line-2);
-  font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 11px;
   transition: padding-left 0.2s var(--easeOut), background 0.2s var(--easeOut);
   border-radius: 3px; position: relative;
 }
@@ -843,7 +843,7 @@ html.dark .cinematic-admin-report {
 .cinematic-admin-report .gov-row .v.teal  { color: var(--teal); }
 .cinematic-admin-report .gov-status-pill {
   display: inline-block; padding: 4px 10px; border-radius: 4px;
-  font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.18em;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 9.5px; letter-spacing: 0.18em;
   background: rgba(16,212,119,0.14); color: var(--green);
   border: 1px solid rgba(16,212,119,0.40);
   transition: background 0.3s var(--easeOut), box-shadow 0.3s var(--easeOut);
@@ -860,7 +860,7 @@ html.dark .cinematic-admin-report {
   border: 1px solid var(--line); border-radius: 8px;
   padding: 18px 22px;
   display: flex; gap: 18px;
-  font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink-4);
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 10px; color: var(--ink-4);
   letter-spacing: 0.06em;
   flex-wrap: wrap;
 }
@@ -876,7 +876,7 @@ html.dark .cinematic-admin-report {
   border-left: 1px solid var(--line);
   z-index: 30;
   display: flex; align-items: center; padding: 0 24px;
-  font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 10px;
   color: var(--ink-3); letter-spacing: 0.16em;
   transform: translateY(-100%);
   transition: transform 0.4s var(--easeOut);
@@ -909,7 +909,7 @@ html.dark .cinematic-admin-report {
   background: var(--console-bg); backdrop-filter: blur(12px);
   border: 1px solid var(--teal-soft); border-radius: 10px;
   padding: 12px 20px;
-  font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 11px;
   color: var(--teal); letter-spacing: 0.12em;
   opacity: 0; pointer-events: none;
   transition: opacity 0.3s var(--easeOut), transform 0.3s var(--easeOut);
@@ -1082,7 +1082,7 @@ html:not(.dark) .cinematic-admin-report .dom-mini-row .bar {
 .cinematic-admin-report .d6-primary.dev    { border-color: rgba(255,88,73,0.30); }
 
 .cinematic-admin-report .d6-primary-tag {
-  font-family: 'IBM Plex Mono', monospace; font-size: 9.5px;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 9.5px;
   letter-spacing: 0.22em; color: var(--teal);
 }
 .cinematic-admin-report .d6-primary-name {
@@ -1100,7 +1100,7 @@ html:not(.dark) .cinematic-admin-report .dom-mini-row .bar {
 .cinematic-admin-report .d6-primary.mod    .d6-primary-score .big { color: var(--gold); }
 .cinematic-admin-report .d6-primary.dev    .d6-primary-score .big { color: var(--rust); }
 .cinematic-admin-report .d6-primary-score .lab {
-  font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 11px;
   color: var(--ink-3); letter-spacing: 0.12em;
 }
 .cinematic-admin-report .d6-primary-desc {
@@ -1123,7 +1123,7 @@ html:not(.dark) .cinematic-admin-report .dom-mini-row .bar {
   display: flex; flex-direction: column; gap: 10px;
 }
 .cinematic-admin-report .d6-sec-head {
-  font-family: 'IBM Plex Mono', monospace; font-size: 9.5px;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 9.5px;
   letter-spacing: 0.22em; color: var(--ink-4);
   padding-bottom: 6px;
   border-bottom: 1px dotted var(--line);
@@ -1139,7 +1139,7 @@ html:not(.dark) .cinematic-admin-report .dom-mini-row .bar {
   display: flex; align-items: baseline; gap: 8px;
 }
 .cinematic-admin-report .d6-sec-meta .code {
-  font-family: 'IBM Plex Mono', monospace; font-size: 9px;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 9px;
   letter-spacing: 0.14em; color: var(--ink-4);
   width: 36px;
 }
@@ -1148,7 +1148,7 @@ html:not(.dark) .cinematic-admin-report .dom-mini-row .bar {
   color: var(--ink-1); flex: 1;
 }
 .cinematic-admin-report .d6-sec-meta .risk-tag {
-  font-family: 'IBM Plex Mono', monospace; font-size: 8.5px;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 8.5px;
   color: var(--rust); letter-spacing: 0.18em;
   border: 1px solid rgba(255,88,73,0.4); border-radius: 999px;
   padding: 2px 6px;
@@ -1168,7 +1168,7 @@ html:not(.dark) .cinematic-admin-report .dom-mini-row .bar {
 .cinematic-admin-report .d6-sec-bar .fill.unknown { background: var(--ink-4); }
 .cinematic-admin-report .d6-sec-row:hover .fill { filter: brightness(1.25); }
 .cinematic-admin-report .d6-sec-v {
-  font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 12px;
   color: var(--ink-1); text-align: right;
   font-variant-numeric: tabular-nums;
 }

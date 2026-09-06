@@ -18,7 +18,7 @@
   border-radius: 9px;
   padding: 9px 12px;
   color: var(--nr-fg-muted, var(--nr-fg));
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
   font-size: 13px;
   cursor: pointer;
   transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
@@ -78,7 +78,7 @@
   padding-top: 4px;
 }
 .adim__grouphdr {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
   font-size: 10px;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -109,7 +109,7 @@
   color: var(--nr-primary);
 }
 .adim__optcode {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
   font-size: 10.5px;
   color: var(--nr-fg-faint);
   white-space: nowrap;

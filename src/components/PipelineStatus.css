@@ -16,7 +16,7 @@
 
 .ps-pill {
   display: inline-block;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
   font-size: 10px;
   font-variant: small-caps;
   font-weight: 500;
@@ -60,7 +60,7 @@
 }
 
 .ps-chevron {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
   font-size: 12px;
   color: rgba(255, 255, 255, 0.25);
   user-select: none;
@@ -76,7 +76,7 @@
 }
 
 .ps-stage__title {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
   font-size: 10px;
   font-variant: small-caps;
   font-weight: 500;
@@ -86,12 +86,12 @@
 
 .ps-stage__icon {
   font-size: 13px;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
   line-height: 1;
 }
 
 .ps-stage__reason {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
   font-size: 9px;
   letter-spacing: 0.3px;
   color: rgba(255, 255, 255, 0.3);

@@ -868,7 +868,7 @@ export default function ControlGrid() {
           background: rgba(255,255,255,0.12);
         }
         .cg-brand-sub {
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 10px;
           letter-spacing: 0.18em;
           text-transform: uppercase;
@@ -882,19 +882,19 @@ export default function ControlGrid() {
           justify-self: center;
         }
         .cg-picker-label {
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 10px;
           letter-spacing: 0.18em;
           text-transform: uppercase;
           color: #8389A0;
         }
         .cg-picker-loading {
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 11px;
           color: #8389A0;
         }
         .cg-select {
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 11px;
           letter-spacing: 0.06em;
           color: #F2F3F8;
@@ -916,7 +916,7 @@ export default function ControlGrid() {
           display: flex;
           align-items: center;
           gap: 10px;
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 10.5px;
           letter-spacing: 0.14em;
           text-transform: uppercase;
@@ -960,7 +960,7 @@ export default function ControlGrid() {
           position: relative;
         }
         .cg-tile-label {
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 9.5px;
           letter-spacing: 0.22em;
           text-transform: uppercase;
@@ -985,14 +985,14 @@ export default function ControlGrid() {
           color: transparent;
         }
         .cg-composite-unit {
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 13px;
           color: #8389A0;
           letter-spacing: 0.06em;
         }
         .cg-composite-cap {
           margin-top: 4px;
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 9.5px;
           text-transform: uppercase;
           letter-spacing: 0.16em;
@@ -1016,7 +1016,7 @@ export default function ControlGrid() {
           margin-top: 10px;
           display: flex;
           justify-content: space-between;
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 10px;
           letter-spacing: 0.12em;
           text-transform: uppercase;
@@ -1046,7 +1046,7 @@ export default function ControlGrid() {
         .cg-stat-risk   { color: #FF9356; }
         .cg-stat-lbl {
           margin-top: 8px;
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 9px;
           text-transform: uppercase;
           letter-spacing: 0.18em;
@@ -1054,7 +1054,7 @@ export default function ControlGrid() {
         }
         .cg-stat-thresh {
           margin-top: 3px;
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 8.5px;
           letter-spacing: 0.12em;
           color: #525873;
@@ -1069,14 +1069,14 @@ export default function ControlGrid() {
         }
         .cg-val-row:last-child { border-bottom: 0; }
         .cg-val-label {
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 9.5px;
           letter-spacing: 0.18em;
           text-transform: uppercase;
           color: #525873;
         }
         .cg-val-value {
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 16px;
           color: #F2F3F8;
           letter-spacing: 0.03em;
@@ -1123,7 +1123,7 @@ export default function ControlGrid() {
           margin-bottom: 18px;
           padding-bottom: 12px;
           border-bottom: 1px dashed rgba(255,255,255,0.07);
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 10px;
           letter-spacing: 0.18em;
           text-transform: uppercase;
@@ -1160,7 +1160,7 @@ export default function ControlGrid() {
           align-items: center;
           gap: 12px;
           margin-bottom: 12px;
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 9.5px;
           letter-spacing: 0.2em;
           text-transform: uppercase;
@@ -1381,14 +1381,14 @@ export default function ControlGrid() {
           align-items: center;
         }
         .cg-cell-id {
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 9.5px;
           letter-spacing: 0.14em;
           text-transform: uppercase;
           color: #C8CBD6;
         }
         .cg-cell-method {
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 8.5px;
           letter-spacing: 0.1em;
           color: #525873;
@@ -1428,14 +1428,14 @@ export default function ControlGrid() {
           z-index: 4;
         }
         .cg-cell-conf {
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 8.5px;
           letter-spacing: 0.12em;
           color: #8389A0;
           text-transform: uppercase;
         }
         .cg-cell-hidden-stamp {
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 10px;
           letter-spacing: 0.18em;
           color: #525873;
@@ -1497,7 +1497,7 @@ export default function ControlGrid() {
           margin-bottom: 18px;
         }
         .cg-drill-id {
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 10px;
           letter-spacing: 0.2em;
           text-transform: uppercase;
@@ -1513,7 +1513,7 @@ export default function ControlGrid() {
         }
         .cg-drill-domain {
           margin-top: 6px;
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 9.5px;
           letter-spacing: 0.16em;
           text-transform: uppercase;
@@ -1535,7 +1535,7 @@ export default function ControlGrid() {
           font-feature-settings: "tnum" 1;
         }
         .cg-drill-score-unit {
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 12px;
           color: #8389A0;
           letter-spacing: 0.06em;
@@ -1554,7 +1554,7 @@ export default function ControlGrid() {
           padding: 10px 12px;
         }
         .cg-drill-kv dt {
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 8.5px;
           letter-spacing: 0.18em;
           text-transform: uppercase;
@@ -1562,14 +1562,14 @@ export default function ControlGrid() {
           margin-bottom: 4px;
         }
         .cg-drill-kv dd {
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 12px;
           color: #F2F3F8;
           letter-spacing: 0.02em;
         }
 
         .cg-drill-section-label {
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 9.5px;
           letter-spacing: 0.22em;
           text-transform: uppercase;
@@ -1591,7 +1591,7 @@ export default function ControlGrid() {
           gap: 10px;
         }
         .cg-facet-id {
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 10px;
           color: #C8CBD6;
           letter-spacing: 0.04em;
@@ -1612,14 +1612,14 @@ export default function ControlGrid() {
           box-shadow: 0 0 8px rgba(77,229,210,.4);
         }
         .cg-facet-num {
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 11px;
           color: #F2F3F8;
           text-align: right;
           font-feature-settings: "tnum" 1;
         }
         .cg-drill-empty-facets {
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 10px;
           color: #525873;
           text-align: center;
@@ -1639,7 +1639,7 @@ export default function ControlGrid() {
           margin-bottom: 8px;
         }
         .cg-empty-sub {
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 11px;
           color: #8389A0;
           letter-spacing: 0.04em;
@@ -1647,7 +1647,7 @@ export default function ControlGrid() {
           margin: 0 auto 10px;
         }
         .cg-empty-hint {
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 10px;
           color: #525873;
           letter-spacing: 0.14em;
@@ -1678,7 +1678,7 @@ export default function ControlGrid() {
           border-top: 1px solid rgba(255,255,255,0.07);
           background: rgba(10,11,17,.55);
           backdrop-filter: blur(8px);
-          font-family: "IBM Plex Mono", monospace;
+          font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 10px;
           letter-spacing: 0.14em;
           text-transform: uppercase;

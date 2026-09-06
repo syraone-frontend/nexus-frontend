@@ -16,7 +16,7 @@
 
 .sfe-loading,
 .sfe-error {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.75rem;
   color: var(--ai-text-tertiary, #4e4e66);
   letter-spacing: 0.06em;
@@ -55,7 +55,7 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.6875rem;
   color: var(--ai-text-tertiary, #4e4e66);
   letter-spacing: 0.06em;
@@ -65,7 +65,7 @@
 .sfe-subline-blueprint { color: var(--ai-text-secondary, #8e8ea8); }
 
 .sfe-status-badge {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 9px;
   font-weight: 500;
   letter-spacing: 0.08em;
@@ -101,7 +101,7 @@
   background: rgba(93, 216, 208, 0.06);
   border: 1px solid rgba(93, 216, 208, 0.25);
   border-radius: 3px;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.6875rem;
   color: #5dd8d0;
   letter-spacing: 0.05em;
@@ -137,7 +137,7 @@
   background: rgba(251, 191, 36, 0.15);
   border: 1px solid rgba(251, 191, 36, 0.5);
   color: #fbbf24;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.75rem;
   font-weight: 600;
   display: inline-flex;
@@ -161,7 +161,7 @@
 .sfe-coverage-gap-table {
   width: 100%;
   border-collapse: collapse;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.6875rem;
   color: var(--ai-text-secondary, #8e8ea8);
   margin-top: 4px;
@@ -206,7 +206,7 @@
   border: none;
   border-bottom: 2px solid transparent;
   color: var(--ai-text-tertiary, #4e4e66);
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -246,7 +246,7 @@
 .sfe-item-row:hover { background: rgba(93, 216, 208, 0.03); }
 
 .sfe-item-handle {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   color: var(--ai-text-tertiary, #4e4e66);
   font-size: 14px;
   cursor: grab;
@@ -264,7 +264,7 @@
 }
 
 .sfe-item-chip {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.625rem;
   letter-spacing: 0.06em;
   color: var(--ai-text-secondary, #8e8ea8);
@@ -292,7 +292,7 @@
   background: transparent;
   border: 1px solid var(--ai-border, rgba(255, 255, 255, 0.08));
   color: var(--ai-text-tertiary, #4e4e66);
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 11px;
   width: 24px;
   height: 24px;
@@ -323,7 +323,7 @@
   background: transparent;
   border: 1px solid var(--ai-border, rgba(255, 255, 255, 0.08));
   color: var(--ai-text-secondary, #8e8ea8);
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.625rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -387,7 +387,7 @@
   background: transparent;
   border: 1px solid var(--ai-border, rgba(255, 255, 255, 0.12));
   color: var(--ai-text-secondary, #8e8ea8);
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.6875rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -471,7 +471,7 @@
 }
 
 .sfe-dialog-count {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.6875rem;
   color: var(--ai-text-tertiary, #4e4e66);
   letter-spacing: 0.06em;
@@ -531,7 +531,7 @@
 .sfe-bank-row input[type="checkbox"] { accent-color: #5dd8d0; }
 
 .sfe-bank-row-code {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.6875rem;
   color: var(--ai-text-tertiary, #4e4e66);
   letter-spacing: 0.04em;
@@ -554,7 +554,7 @@
 }
 
 .sfe-form-label {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.625rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -581,7 +581,7 @@
 }
 
 .sfe-option-key {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.6875rem;
   color: var(--ai-text-tertiary, #4e4e66);
   letter-spacing: 0.06em;
@@ -604,7 +604,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 0 0 14px;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.625rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -694,7 +694,7 @@
 }
 
 .dcc-module {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.6875rem;
   letter-spacing: 0.08em;
   color: var(--ai-accent, #5dd8d0);
@@ -717,7 +717,7 @@
 }
 
 .dcc-summary {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.6875rem;
   color: var(--ai-text-secondary, #8e8ea8);
   letter-spacing: 0.04em;
@@ -725,7 +725,7 @@
 }
 
 .dcc-caret {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.75rem;
   color: var(--ai-text-tertiary, #4e4e66);
 }
@@ -746,7 +746,7 @@
 }
 
 .dcc-field-label {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.625rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -772,7 +772,7 @@
   align-items: center;
   justify-content: center;
   color: var(--ai-text-secondary, #8e8ea8);
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.875rem;
   transition: color 0.15s, background-color 0.15s;
 }
@@ -791,7 +791,7 @@
   width: 100%;
   height: 28px;
   text-align: center;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.75rem;
   color: var(--ai-text-primary, #e8e8f0);
   background: transparent;
@@ -821,7 +821,7 @@
 .dcc-time-input { text-align: right; }
 
 .dcc-time-unit {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.6875rem;
   color: var(--ai-text-tertiary, #4e4e66);
   letter-spacing: 0.06em;

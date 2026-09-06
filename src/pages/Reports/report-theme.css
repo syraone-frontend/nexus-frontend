@@ -87,7 +87,7 @@
   --nr-font-body:    'IBM Plex Sans', 'Inter', 'Noto Sans Arabic', -apple-system, system-ui, sans-serif;
   --nr-font-serif:   'Instrument Serif', 'Georgia', 'Noto Sans Arabic', serif;
   --nr-font-display: 'Instrument Serif', 'Georgia', 'Noto Sans Arabic', serif;
-  --nr-font-mono:    'IBM Plex Mono', 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+  --nr-font-mono:    'IBM Plex Mono', 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, 'SF Mono', monospace;
 
   /* ---- shadcn overrides scoped to this subtree ---- */
   --background:         #EDF1F4;

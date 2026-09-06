@@ -110,7 +110,7 @@ export default function DomainBreakdownGrid({ visibleDims, linkedDomain }) {
       </div>
       <div className="dom-grid">
         {groups.length === 0 && (
-          <div style={{ gridColumn: '1 / -1', color: 'var(--ink-3)', fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, padding: 24, textAlign: 'center' }}>
+          <div style={{ gridColumn: '1 / -1', color: 'var(--ink-3)', fontFamily: "'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace", fontSize: 12, padding: 24, textAlign: 'center' }}>
             {t('admin.cinematic.domainGrid.empty')}
           </div>
         )}

@@ -82,7 +82,7 @@
 .bps-dot { color: var(--bps-text-3); }
 
 .bps-badge {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.6875rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -118,7 +118,7 @@
   margin-bottom: 12px;
 }
 .bps-section-head h2 {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.6875rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -127,7 +127,7 @@
   margin: 0;
 }
 .bps-section-meta {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.6875rem;
   color: var(--bps-text-3);
 }
@@ -148,7 +148,7 @@
   padding: 0.2rem 0.7rem;
 }
 .bps-domain-chip strong {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   color: var(--bps-text-1);
 }
 
@@ -200,7 +200,7 @@
   line-height: 1.5;
 }
 .bps-ev-json {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.75rem;
   background: var(--bps-bg-base);
   border: 1px solid var(--bps-border);
@@ -261,7 +261,7 @@
 }
 .bps-dim-table th {
   text-align: left;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.625rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -278,7 +278,7 @@
 }
 .bps-dim-table tr:last-child td { border-bottom: 0; }
 .bps-dim-id {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   color: var(--bps-accent);
   white-space: nowrap;
 }
@@ -305,7 +305,7 @@
 
 /* ── Gate report ─────────────────────────────────────────── */
 .bps-gate-verdict {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.6875rem;
   letter-spacing: 0.08em;
   padding: 3px 8px;
@@ -335,7 +335,7 @@
 .bps-gate-checks li.pass .bps-gate-status { color: var(--bps-green); }
 .bps-gate-checks li.fail .bps-gate-status { color: var(--bps-red); }
 .bps-gate-status {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.75rem;
 }
 .bps-gate-fix {
@@ -415,7 +415,7 @@
   align-items: center;
 }
 .bps-form-picker-label {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.6875rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;

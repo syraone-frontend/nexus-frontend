@@ -367,7 +367,7 @@ export default function Login() {
           letter-spacing: -0.01em;
         }
         .login-brand-sub {
-          font-family: 'IBM Plex Mono', monospace;
+          font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
           font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase;
           color: var(--fg-2);
           border-inline-start: 1px solid var(--rule-3);
@@ -379,7 +379,7 @@ export default function Login() {
         }
         .login-topbar-meta {
           display: flex; align-items: center; gap: 10px;
-          font-family: 'IBM Plex Mono', monospace;
+          font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
           font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
           color: var(--fg-3);
         }
@@ -455,7 +455,7 @@ export default function Login() {
           padding-bottom: 24px; border-bottom: 1px solid var(--rule-2); margin-bottom: 24px;
         }
         .login-card-eyebrow {
-          font-family: 'IBM Plex Mono', monospace;
+          font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
           font-size: 9px; letter-spacing: 0.24em; text-transform: uppercase;
           color: var(--accent); display: block; margin-bottom: 10px;
         }
@@ -474,7 +474,7 @@ export default function Login() {
           background: rgba(255,100,100,0.06);
           border: 1px solid rgba(255,100,100,0.2);
           padding: 10px 14px;
-          font-family: 'IBM Plex Mono', monospace;
+          font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
           font-size: 11px; letter-spacing: 0.08em; color: #ff8080;
           display: flex; align-items: center; gap: 10px;
         }
@@ -486,7 +486,7 @@ export default function Login() {
         .login-field { display: flex; flex-direction: column; gap: 8px; }
         .login-field-label {
           display: flex; align-items: center; gap: 8px;
-          font-family: 'IBM Plex Mono', monospace;
+          font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
           font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--fg-3);
         }
         .login-field-index {
@@ -502,7 +502,7 @@ export default function Login() {
         }
         .login-input.has-toggle { padding-inline-end: 56px; }
         .login-input::placeholder {
-          color: var(--fg-6); font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.1em;
+          color: var(--fg-6); font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 12px; letter-spacing: 0.1em;
         }
         .login-input:hover { border-color: rgba(201,144,90,0.25); }
         .login-input.is-focused, .login-input:focus {
@@ -522,7 +522,7 @@ export default function Login() {
           margin-top: 14px; height: 60px;
           background: var(--submit-bg); color: var(--submit-fg);
           border: none; cursor: pointer;
-          font-family: 'IBM Plex Mono', monospace;
+          font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
           font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 500;
           display: flex; align-items: center; justify-content: center; gap: 12px;
           position: relative; overflow: hidden;
@@ -553,7 +553,7 @@ export default function Login() {
         .login-card-foot {
           margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--rule);
           display: flex; justify-content: space-between;
-          font-family: 'IBM Plex Mono', monospace;
+          font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
           font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--fg-3);
         }
         [dir="rtl"] .login-card-foot {
@@ -615,7 +615,7 @@ export default function Login() {
           position: absolute; inset-inline-end: 28px; bottom: 22px; z-index: 6; text-align: end;
         }
         .login-robot-cap-line {
-          font-family: 'IBM Plex Mono', monospace;
+          font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
           font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--fg-5);
         }
         .login-robot-cap-line.accent { color: var(--accent); margin-top: 4px; }
@@ -628,7 +628,7 @@ export default function Login() {
           position: relative; z-index: 30;
           display: flex; justify-content: space-between;
           padding: 14px 32px; border-top: 1px solid var(--rule);
-          font-family: 'IBM Plex Mono', monospace;
+          font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
           font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--fg-4);
         }
         [dir="rtl"] .login-footer {

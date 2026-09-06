@@ -288,7 +288,7 @@ export function SharedReportViewer() {
         backdropFilter: 'blur(12px)',
         borderBottom: '1px solid rgba(255,255,255,0.10)',
         padding: '10px 20px',
-        fontFamily: "'IBM Plex Mono', monospace",
+        fontFamily: "'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace",
         fontSize: 11,
         color: '#cfd4dc',
         letterSpacing: '0.1em',

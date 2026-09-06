@@ -27,14 +27,14 @@
 }
 
 .sd-session-id {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
   font-size: 11px;
   color: var(--text-faint, rgba(255, 255, 255, 0.35));
   letter-spacing: 0.4px;
 }
 
 .sd-loading {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
   font-size: 12px;
   color: var(--text-faint, rgba(255, 255, 255, 0.35));
 }
@@ -46,7 +46,7 @@
 }
 
 .sd-section-title {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
   font-size: 10px;
   font-variant: small-caps;
   font-weight: 500;
@@ -56,14 +56,14 @@
 }
 
 .sd-muted {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
   font-size: 12px;
   color: var(--text-faint, rgba(255, 255, 255, 0.35));
   margin: 0;
 }
 
 .sd-error {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
   font-size: 12px;
   color: #fb7185;
   margin: 0;
@@ -78,7 +78,7 @@
 }
 
 .abv-preview-note {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
   font-size: 11px;
   color: #fbbf24;
   border: 1px solid rgba(251, 191, 36, 0.25);
@@ -112,7 +112,7 @@
 
 .abv-summary::before {
   content: "▶ ";
-  font-family: "IBM Plex Mono", monospace;
+  font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
   font-size: 9px;
   color: rgba(255, 255, 255, 0.3);
   margin-right: 4px;
@@ -132,7 +132,7 @@ details[open] .abv-summary::before {
 /* Tables */
 
 .abv-table-label {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
   font-size: 9px;
   font-variant: small-caps;
   letter-spacing: 0.5px;
@@ -147,7 +147,7 @@ details[open] .abv-summary::before {
 }
 
 .abv-table th {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
   font-size: 9px;
   font-variant: small-caps;
   letter-spacing: 0.4px;
@@ -166,12 +166,12 @@ details[open] .abv-summary::before {
 }
 
 .abv-mono {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
   font-size: 11px;
 }
 
 .abv-muted {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
   font-size: 11px;
   color: var(--text-faint, rgba(255, 255, 255, 0.35));
   margin: 0;
@@ -233,7 +233,7 @@ details[open] .abv-summary::before {
 }
 
 .abv-d6-cell-value {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
   font-size: 13px;
   color: var(--text-secondary, rgba(255, 255, 255, 0.75));
 }
@@ -259,14 +259,14 @@ details[open] .abv-summary::before {
 }
 
 .abv-rf-overall {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
   font-size: 13px;
   font-weight: 600;
   color: var(--text-primary, #f0f0f0);
 }
 
 .abv-badge {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
   font-size: 9px;
   font-variant: small-caps;
   letter-spacing: 0.4px;

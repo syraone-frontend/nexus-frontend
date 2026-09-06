@@ -56,7 +56,7 @@
 }
 .qbe-topbar__title small {
   display: block;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
   font-size: 10px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -81,7 +81,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
   font-size: 10px;
   letter-spacing: 0.04em;
   padding: 3px 10px;
@@ -140,7 +140,7 @@
 .qbe-rail__brandtext { line-height: 1.2; }
 .qbe-rail__brandtext b { font-size: 13px; font-weight: 600; }
 .qbe-rail__eyebrow {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
   font-size: 10px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -162,7 +162,7 @@
   transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 .qbe-nav__n {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
   font-size: 10px;
   color: var(--nr-fg-mute2, var(--nr-fg-faint));
   width: 16px;
@@ -232,7 +232,7 @@
   border: 1px solid var(--qbe-line);
   background: none;
   color: var(--nr-fg-muted);
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
   font-size: 10px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -255,12 +255,12 @@
   font-size: 11px;
   color: var(--nr-fg-muted);
   margin-bottom: 5px;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
   letter-spacing: 0.04em;
 }
 .qbe-hint {
   margin-inline-start: 8px;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
   font-size: 8.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -336,7 +336,7 @@
 .qbe-range--violet::-webkit-slider-thumb { box-shadow: 0 0 0 4px hsl(250 85% 70% / 0.28); }
 .qbe-range--violet::-moz-range-thumb { box-shadow: 0 0 0 4px hsl(250 85% 70% / 0.28); }
 .qbe-sld__v {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
   font-size: 13px;
   color: var(--nr-primary);
   text-align: end;
@@ -413,7 +413,7 @@
 }
 .qbe-dom__nm { font-family: 'Outfit', 'Inter', sans-serif; font-size: 17px; font-weight: 600; }
 .qbe-dom__ct {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
   font-size: 10px;
   color: var(--nr-fg-mute2, var(--nr-fg-faint));
   white-space: nowrap;
@@ -432,13 +432,13 @@
 .qbe-dim__nm small {
   display: block;
   color: var(--nr-fg-mute2, var(--nr-fg-faint));
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
   font-size: 10px;
 }
 .qbe-dim__weight { display: flex; align-items: center; gap: 8px; }
 .qbe-dim__weight .qbe-range { flex: 1; }
 .qbe-dim__wv {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
   font-size: 11px;
   color: var(--nr-primary-dark);
   width: 26px;
@@ -450,7 +450,7 @@
   border: 1px solid var(--qbe-line2);
   border-radius: 7px;
   overflow: hidden;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
   font-size: 10.5px;
 }
 .qbe-seg button {
@@ -464,7 +464,7 @@
 .qbe-seg button + button { border-inline-start: 1px solid var(--qbe-line2); }
 .qbe-seg button.is-on { background: var(--nr-primary); color: #04110f; }
 .qbe-tog {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
   font-size: 10px;
   color: var(--nr-fg-muted);
   border: 1px solid var(--qbe-line2);
@@ -497,7 +497,7 @@
 .qbe-side__card { padding: 18px 20px; }
 .qbe-side__card--center { text-align: center; }
 .qbe-side__eyebrow {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
   font-size: 10px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -524,7 +524,7 @@
 .qbe-ring__in b { font-family: 'Outfit', 'Inter', sans-serif; font-size: 28px; font-weight: 600; line-height: 1; color: var(--nr-fg); }
 .qbe-ring__in span {
   display: block;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
   font-size: 8.5px;
   letter-spacing: 0.08em;
   color: var(--nr-fg-mute2, var(--nr-fg-faint));
@@ -543,7 +543,7 @@
 .qbe-kv__k { color: var(--nr-fg-muted); }
 .qbe-kv__v { color: var(--nr-fg); font-variant-numeric: tabular-nums; text-align: end; }
 .qbe-kv__v small {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
   color: var(--nr-fg-mute2, var(--nr-fg-faint));
 }
 
@@ -654,7 +654,7 @@
 /* Unsaved-changes badge + estimate states. */
 .qbe-dirty { color: var(--nr-warn, #d4a23c); }
 .qbe-seg__cur {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
   font-size: 11px;
   color: var(--nr-fg-mute2, #9a9aa6);
   margin-inline-start: 6px;

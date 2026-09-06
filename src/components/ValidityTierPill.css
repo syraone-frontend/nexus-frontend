@@ -1,6 +1,6 @@
 .vt-pill {
   display: inline-block;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
   font-size: 10px;
   font-variant: small-caps;
   padding: 4px 6px;
