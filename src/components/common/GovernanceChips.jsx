@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { glossaryLabel } from '@/i18n/enumLabel';
 /**
  * GovernanceChips.jsx
  * Reusable governance badge components for Nexus QC Dashboard.
@@ -71,6 +73,7 @@ export function MVBadge({ flag }) {
  *                    "HIDDEN" | "BLOCKED" | "NOT_GENERATED"
  */
 export function OutputStateBadge({ state }) {
+  const { t } = useTranslation('glossary');
   const styles = {
     VISIBLE:              'bg-emerald-400/10 text-emerald-400 border-[var(--divider)]',
     VISIBLE_WITH_CAUTION: 'bg-amber-400/10 text-amber-400 border-[var(--divider)]',
@@ -79,18 +82,10 @@ export function OutputStateBadge({ state }) {
     BLOCKED:              'bg-rose-400/10 text-rose-400 border-[var(--divider)]',
     NOT_GENERATED:        'bg-transparent text-[var(--text-faint)] border-[var(--divider)]',
   };
-  const labels = {
-    VISIBLE:              'Visible',
-    VISIBLE_WITH_CAUTION: 'Visible w/ Caution',
-    DOWNGRADED:           'Downgraded',
-    HIDDEN:               'Hidden',
-    BLOCKED:              'Blocked',
-    NOT_GENERATED:        'Not Generated',
-  };
   const cls = styles[state] ?? 'bg-transparent text-[var(--text-muted)] border-[var(--divider)]';
   return (
     <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${cls}`}>
-      {labels[state] ?? state ?? '\u2014'}
+      {state ? glossaryLabel(t, 'outputState', state) : '\u2014'}
     </span>
   );
 }
@@ -101,6 +96,7 @@ export function OutputStateBadge({ state }) {
  *                    "INCOMPLETE" | "INVALID"
  */
 export function ValidityBadge({ state }) {
+  const { t } = useTranslation('glossary');
   const styles = {
     VALID:                    'bg-emerald-400/10 text-emerald-400 border-[var(--divider)]',
     PASS_WITH_LIMITS:         'bg-amber-400/10 text-amber-400 border-[var(--divider)]',
@@ -108,17 +104,10 @@ export function ValidityBadge({ state }) {
     INCOMPLETE:               'bg-transparent text-[var(--text-faint)] border-[var(--divider)]',
     INVALID:                  'bg-rose-400/10 text-rose-400 border-[var(--divider)]',
   };
-  const labels = {
-    VALID:                    'Valid',
-    PASS_WITH_LIMITS:         'Pass with Limits',
-    VALID_BUT_UNINTERPRETABLE:'Valid but Uninterpretable',
-    INCOMPLETE:               'Incomplete',
-    INVALID:                  'Invalid',
-  };
   const cls = styles[state] ?? 'bg-transparent text-[var(--text-muted)] border-[var(--divider)]';
   return (
     <span className={`inline-flex items-center rounded-full border px-3 py-1 text-sm font-bold ${cls}`}>
-      {labels[state] ?? state ?? '\u2014'}
+      {state ? glossaryLabel(t, 'validityState', state) : '\u2014'}
     </span>
   );
 }

@@ -281,5 +281,20 @@
     "reverseInconsistency": "Reverse-item inconsistency",
     "latency": "Response latency",
     "inconsistency": "Inconsistency"
+  },
+  "validityState": {
+    "valid": "Valid",
+    "passWithLimits": "Pass with Limits",
+    "validButUninterpretable": "Valid but Uninterpretable",
+    "incomplete": "Incomplete",
+    "invalid": "Invalid"
+  },
+  "outputState": {
+    "visible": "Visible",
+    "visibleWithCaution": "Visible w/ Caution",
+    "downgraded": "Downgraded",
+    "hidden": "Hidden",
+    "blocked": "Blocked",
+    "notGenerated": "Not Generated"
   }
 }

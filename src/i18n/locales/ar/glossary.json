@@ -284,5 +284,20 @@
     "reverseInconsistency": "تناقض في الأسئلة العكسية",
     "latency": "زمن الاستجابة",
     "inconsistency": "تناقض"
+  },
+  "validityState": {
+    "valid": "صالح",
+    "passWithLimits": "مقبول بحدود",
+    "validButUninterpretable": "صالح لكن غير قابل للتفسير",
+    "incomplete": "غير مكتمل",
+    "invalid": "غير صالح"
+  },
+  "outputState": {
+    "visible": "ظاهر",
+    "visibleWithCaution": "ظاهر بحذر",
+    "downgraded": "مُخفَّض المرتبة",
+    "hidden": "مخفي",
+    "blocked": "محظور",
+    "notGenerated": "لم يُنشأ"
   }
 }

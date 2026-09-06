@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
 import { toast } from '@/store/toastStore';
 import { ValidityTierPill } from '@/components/ValidityTierPill';
-import { DIM_DISPLAY, domainLabel } from '@/pages/Reports/admin/util';
+import { localizedDomainLabel, localizedDimName } from '@/pages/Reports/admin/util';
 import {
   parseBlueprint,
   buildPayload,
@@ -14,7 +14,17 @@ import AddDimensionSelect from './AddDimensionSelect';
 import { DIMENSIONS } from './dimensions';
 import './QuickBlueprintEdit.css';
 
-const ROLE_LEVELS = ['IC', 'Professional', 'Manager', 'Senior Manager', 'Director', 'Executive'];
+/* Stored values stay English (the API persists them); labels come from the
+   same contextForm.jobLevel keys the full editor uses. */
+const ROLE_LEVELS = [
+  { value: 'IC', labelKey: 'contextForm.jobLevel.ic' },
+  { value: 'Professional', labelKey: 'contextForm.jobLevel.professional' },
+  { value: 'Manager', labelKey: 'contextForm.jobLevel.manager' },
+  { value: 'Senior Manager', labelKey: 'contextForm.jobLevel.seniorManager' },
+  { value: 'Director', labelKey: 'contextForm.jobLevel.director' },
+  { value: 'Executive', labelKey: 'contextForm.jobLevel.executive' },
+];
+const ROLE_LEVEL_VALUES = ROLE_LEVELS.map((l) => l.value);
 
 // Section nav model — number + i18n label key (under quickEdit.sections).
 const SECTIONS = [
@@ -169,7 +179,7 @@ function CardHead({ id, title, subtitle, collapsed, onToggle, headingId }) {
 }
 
 export default function QuickBlueprintEdit() {
-  const { t } = useTranslation(['admin', 'common']);
+  const { t } = useTranslation(['admin', 'common', 'glossary']);
   const params = useParams();
   const blueprintId = params.id || params.blueprintId;
   const navigate = useNavigate();
@@ -386,7 +396,7 @@ export default function QuickBlueprintEdit() {
       .sort((a, b) => a[0].localeCompare(b[0]))
       .map(([id, dims]) => ({
         id,
-        label: domainLabel(id),
+        label: localizedDomainLabel(id, t),
         dims,
         weighted: dims.filter((d) => !d.excluded && Number(d.weight) > 0).length,
         excluded: dims.filter((d) => d.excluded).length,
@@ -696,10 +706,10 @@ export default function QuickBlueprintEdit() {
                 >
                   <option value="">{t('admin:blueprint.quickEdit.selectPlaceholder')}</option>
                   {/* Preserve an off-list level the intake captured. */}
-                  {form.role_level && !ROLE_LEVELS.includes(form.role_level) && (
+                  {form.role_level && !ROLE_LEVEL_VALUES.includes(form.role_level) && (
                     <option value={form.role_level}>{form.role_level}</option>
                   )}
-                  {ROLE_LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
+                  {ROLE_LEVELS.map((l) => <option key={l.value} value={l.value}>{t(`admin:${l.labelKey}`)}</option>)}
                 </select>
               </div>
               <div className="qbe-fld">
@@ -941,8 +951,7 @@ export default function QuickBlueprintEdit() {
                   </span>
                 </div>
                 {group.dims.map((d) => {
-                  const disp = DIM_DISPLAY[d.dimension_id];
-                  const name = disp?.name || d.dimension_id;
+                  const name = localizedDimName(d, t) || d.dimension_id;
                   const weight = Number(d.weight) || 0;
                   return (
                     <div
@@ -1147,7 +1156,7 @@ export default function QuickBlueprintEdit() {
                     {estimating && !estDomains.length
                       ? t('admin:blueprint.quickEdit.readout.estimating')
                       : estDomains.length
-                        ? <bdi>{estDomains.map((c) => { const l = domainLabel(c); return l && l !== c ? `${c} ${l}` : c; }).join(' · ')}</bdi>
+                        ? <bdi>{estDomains.map((c) => { const l = localizedDomainLabel(c, t); return l && l !== c ? `${c} ${l}` : c; }).join(' · ')}</bdi>
                         : t('admin:blueprint.quickEdit.readout.noEstimate')}
                   </span>
                 </div>
