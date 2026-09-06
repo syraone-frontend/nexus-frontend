@@ -10,8 +10,12 @@
     },
     "pending": {
       "title_one": "تم إكمال تقييم واحد — التقرير قيد الإعداد",
-      "title_other": "تم إكمال {{count}} تقييمات — التقرير قيد الإعداد",
-      "body": "سيكون تقريرك متاحًا بمجرد اكتمال احتساب الدرجات. يرجى المراجعة لاحقًا."
+      "title_other": "تم إكمال {{count}} تقييم — التقارير قيد الإعداد",
+      "body": "سيكون تقريرك متاحًا بمجرد اكتمال احتساب الدرجات. يرجى المراجعة لاحقًا.",
+      "title_zero": "لا توجد تقييمات مكتملة — لا تقارير قيد الإعداد",
+      "title_two": "تم إكمال تقييمين — التقريران قيد الإعداد",
+      "title_few": "تم إكمال {{count}} تقييمات — التقارير قيد الإعداد",
+      "title_many": "تم إكمال {{count}} تقييمًا — التقارير قيد الإعداد"
     },
     "card": {
       "title": "تقرير التقييم",
@@ -39,10 +43,10 @@
     "hero": {
       "fallbackPurpose": "تقرير التقييم",
       "fallbackTitle": "تقييم نيكسوس",
-      "fallbackTitleSuffix": "تقرير الذكاء",
+      "fallbackTitleSuffix": "التقرير التحليلي",
       "kv": {
-        "subject": "الموضوع",
-        "subjectFallback": "موضوع مجهول",
+        "subject": "صاحب التقرير",
+        "subjectFallback": "مرشّح مجهول",
         "generated": "تاريخ الإنشاء",
         "session": "الجلسة",
         "scoring": "نظام الدرجات",
@@ -192,7 +196,13 @@
       "notReliable": "غير مُقاس بموثوقية",
       "perHundred": "/ 100"
     },
-    "clusterInsight": "يرتكز ملفك على {{strongest}} (بمتوسط {{strongestAvg}})، مع فرصة تطوير مُركَّزة في {{weakest}} (بمتوسط {{weakestAvg}})."
+    "clusterInsight": "يرتكز ملفك على {{strongest}} (بمتوسط {{strongestAvg}})، مع فرصة تطوير مُركَّزة في {{weakest}} (بمتوسط {{weakestAvg}}).",
+    "footer": {
+      "platformLine": "منصة نيكسوس للذكاء التقييمي · تقرير {{id}}",
+      "versionsLine": "الاحتساب {{scoring}} · السياسة {{policy}}",
+      "releaseLine": "{{date}} · الإصدار {{release}}"
+    },
+    "restrictionNotice": "الاستنتاجات التفسيرية مقيَّدة بانتظار مراجعة بشرية لأن عتبات الجودة المؤسسية لم تتحقق. استخدم نتائج الأبعاد الخام وبيانات الحوكمة فقط."
   },
   "admin": {
     "list": {
@@ -237,8 +247,12 @@
         "errorFallback": "فشل تحميل التقارير.",
         "noneFound": "لا توجد تقارير",
         "countLabel_one": "تقرير واحد",
-        "countLabel_other": "{{count}} تقارير",
-        "emptyState": "لا توجد تقارير لهذه الجلسة."
+        "countLabel_other": "{{count}} تقرير",
+        "emptyState": "لا توجد تقارير لهذه الجلسة.",
+        "countLabel_zero": "لا توجد تقارير",
+        "countLabel_two": "تقريران",
+        "countLabel_few": "{{count}} تقارير",
+        "countLabel_many": "{{count}} تقريرًا"
       },
       "table": {
         "reportId": "معرّف التقرير",
@@ -352,7 +366,7 @@
           "dimsWeighted": "{{total}} بُعدًا · موزون"
         },
         "meta": {
-          "subject": "الموضوع",
+          "subject": "صاحب التقرير",
           "useCase": "حالة الاستخدام",
           "session": "الجلسة",
           "scoringEngine": "محرّك التسجيل",
@@ -540,7 +554,11 @@
       "expiresInDays": "تنتهي خلال {{n}} يوم",
       "expiresInHours": "تنتهي خلال {{n}} ساعة",
       "openCount_one": "· فُتح مرة واحدة",
-      "openCount_other": "· {{count}} فتحات"
+      "openCount_other": "· فُتح {{count}} مرة",
+      "openCount_zero": "· لم يُفتح بعد",
+      "openCount_two": "· فُتح مرتين",
+      "openCount_few": "· فُتح {{count}} مرات",
+      "openCount_many": "· فُتح {{count}} مرة"
     },
     "errors": {
       "generate": "تعذّر إنشاء رابط المشاركة.",
@@ -605,7 +623,8 @@
     "errors": {
       "loadReport": "تعذّر تحميل التقرير.",
       "noFullReport": "لم يتم إنشاء تقرير كامل (مسؤول أو مُقيّم) لهذا المرشح بعد."
-    }
+    },
+    "noReportsDesc": "تُنشأ أدلة المقابلة من تقييم مكتمل للمرشّح. لا يوجد أي تقييم جاهز بعد."
   },
   "devPlan": {
     "pickerTitle": "خطة التطوير",
@@ -645,7 +664,8 @@
       "generated": "تاريخ الإنشاء: {{date}}",
       "scoreLine": "الدرجة {{score}}",
       "notesPrefix": "ملاحظات:"
-    }
+    },
+    "noReportsDesc": "تُبنى خطط التطوير من تقييم مكتمل للمرشّح. لا يوجد أي تقييم جاهز بعد."
   },
   "compare": {
     "title": "مقارنة المرشحين",
@@ -683,13 +703,13 @@
     }
   },
   "cohort": {
-    "title": "تحليلات الفوج",
+    "title": "تحليلات المجموعة",
     "subtitle": "رؤى مجمّعة عبر مجموعة من المرشحين.",
     "errors": {
       "loadReports": "تعذّر تحميل التقارير."
     },
     "loadingReports": "جارٍ تحميل التقارير…",
-    "hydrating": "جارٍ تحميل بيانات الفوج…",
+    "hydrating": "جارٍ تحميل بيانات المجموعة…",
     "filters": {
       "all": "الكل ({{count}})",
       "searchPlaceholder": "ابحث عن مرشّح…",
@@ -704,20 +724,24 @@
       "noMatch": "لا يوجد مرشحون مطابقون."
     },
     "stats": {
-      "cohortSize": "حجم الفوج",
+      "cohortSize": "حجم المجموعة",
       "meanComposite": "متوسط المركّب",
       "dimensionsCovered": "الأبعاد المغطاة",
       "compositeSpread": "نطاق المركّب"
     },
     "sections": {
-      "topStrengths": "◆ أبرز 5 نقاط قوة في الفوج",
-      "topGaps": "⨯ أبرز 5 فجوات في الفوج",
+      "topStrengths": "◆ أبرز 5 نقاط قوة في المجموعة",
+      "topGaps": "⨯ أبرز 5 فجوات في المجموعة",
       "compositeRanking": "ترتيب المركّب"
     },
     "table": {
       "rank": "#",
       "candidate": "المرشح",
       "composite": "المركّب"
+    },
+    "empty": {
+      "title": "لا توجد تقييمات مكتملة بعد",
+      "desc": "تظهر تحليلات المجموعة بمجرد توفّر تقييمات مكتملة يمكن تجميعها."
     }
   },
   "norms": {
@@ -797,7 +821,7 @@
       "composite": "المؤشر المركّب",
       "compositeUnit": "/ 100",
       "compositeCaption_one": "موزون عبر بُعد واحد",
-      "compositeCaption_other": "موزون عبر {{count}} أبعاد",
+      "compositeCaption_other": "موزون عبر {{count}} بُعد",
       "highConfidence": "ثقة عالية",
       "bands": "نطاقات الأبعاد",
       "strong": "قوي",
@@ -806,7 +830,11 @@
       "validation": "التحقق والمعايرة",
       "validity": "الصلاحية",
       "qcFlags": "علامات ضبط الجودة",
-      "calibrated": "مُعايَر"
+      "calibrated": "مُعايَر",
+      "compositeCaption_zero": "غير موزون",
+      "compositeCaption_two": "موزون عبر بُعدين",
+      "compositeCaption_few": "موزون عبر {{count}} أبعاد",
+      "compositeCaption_many": "موزون عبر {{count}} بُعدًا"
     },
     "frame": {
       "id": "شبكة الأبعاد",
@@ -822,14 +850,14 @@
       "noRunTitle": "لم يُعثر على تشغيل تسجيل",
       "noRunHint": "اختر جلسة أخرى من الشريط العلوي.",
       "noDimsTitle": "لا توجد درجات أبعاد",
-      "noDimsBody": "أعاد تشغيل التسجيل هذا مصفوفة dimension_scores فارغة."
+      "noDimsBody": "أعاد تشغيل احتساب الدرجات هذا مصفوفة dimension_scores فارغة."
     },
     "errors": {
       "loadSessions": "تعذّر تحميل الجلسات",
       "noScoringRun": "لم يُعثر على تشغيل تسجيل لهذه الجلسة"
     },
     "groupCount_one": "بُعد واحد",
-    "groupCount_other": "{{count}} أبعاد",
+    "groupCount_other": "{{count}} بُعد",
     "drill": {
       "emptyTitle": "لم يتم تحديد بُعد",
       "emptySub": "اختر خلية بُعد من الشبكة لفحص درجات الأوجه وطريقة التسجيل وحالة الحوكمة.",
@@ -860,7 +888,11 @@
     },
     "domain": {
       "fallback": "المجال"
-    }
+    },
+    "groupCount_zero": "لا أبعاد",
+    "groupCount_two": "بُعدان",
+    "groupCount_few": "{{count}} أبعاد",
+    "groupCount_many": "{{count}} بُعدًا"
   },
   "reviewer": {
     "title": "اعتماد المخطط",
@@ -889,8 +921,12 @@
       "agreementHeading": "التوافق المُجمَّع",
       "meanLabel": "متوسط A̅:",
       "reviewerCount_one": "(مراجع واحد)",
-      "reviewerCount_other": "({{count}} مراجعين)",
-      "waitingForOthers": "ستظهر العرض المُجمَّع بمجرد إرسال مراجع آخر."
+      "reviewerCount_other": "({{count}} مراجع)",
+      "waitingForOthers": "ستظهر العرض المُجمَّع بمجرد إرسال مراجع آخر.",
+      "reviewerCount_zero": "(لا مراجعين)",
+      "reviewerCount_two": "(مراجعان)",
+      "reviewerCount_few": "({{count}} مراجعين)",
+      "reviewerCount_many": "({{count}} مراجعًا)"
     },
     "agreement": {
       "dim": "البُعد",

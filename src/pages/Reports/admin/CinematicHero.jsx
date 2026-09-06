@@ -1,6 +1,7 @@
 // admin/CinematicHero.jsx — title, composite numeral, distribution bar, meta ledger
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { glossaryLabel } from '@/i18n/enumLabel';
 import { useCountUp, useReveal, prefersReducedMotion } from './util';
 
 export default function CinematicHero({
@@ -8,7 +9,7 @@ export default function CinematicHero({
   subjectName, useCase, sessionId, scoringVersion, policyVersion,
   releaseDecision, validityState,
 }) {
-  const { t } = useTranslation('reports');
+  const { t } = useTranslation(['reports', 'glossary']);
   const heroRef = useRef(null);
   const titleRef = useRef(null);
   const scoreRef = useRef(null);
@@ -81,7 +82,7 @@ export default function CinematicHero({
     <div ref={heroRef} className={'hero' + (revealed ? ' in' : '')} data-anim>
       <div className="hero-top">
         <div className="eyebrow">
-          {validityState || '—'}<span className="dot">·</span>{(useCase || '').replace(/_/g, ' ').toUpperCase()}
+          {validityState || '—'}<span className="dot">·</span>{glossaryLabel(t, 'useCase', useCase).toUpperCase()}
         </div>
         <div className="hero-id">{sid} · {t('admin.cinematic.hero.adminView')}</div>
       </div>
@@ -111,7 +112,7 @@ export default function CinematicHero({
         </div>
         <div className="hero-meta">
           <div className="row"><span>{t('admin.cinematic.hero.meta.subject')}</span><strong>{subjectName || '—'}</strong></div>
-          <div className="row"><span>{t('admin.cinematic.hero.meta.useCase')}</span><strong>{(useCase || '—').replace(/_/g, ' ')}</strong></div>
+          <div className="row"><span>{t('admin.cinematic.hero.meta.useCase')}</span><strong>{useCase ? glossaryLabel(t, 'useCase', useCase) : '—'}</strong></div>
           <div className="row"><span>{t('admin.cinematic.hero.meta.session')}</span><strong>{sid}…</strong></div>
           <div className="row"><span>{t('admin.cinematic.hero.meta.scoringEngine')}</span><strong>{scoringVersion || '—'}</strong></div>
           <div className="row"><span>{t('admin.cinematic.hero.meta.policy')}</span><strong>{policyVersion || '—'}</strong></div>

@@ -192,7 +192,13 @@
       "notReliable": "Not reliably measured",
       "perHundred": "/ 100"
     },
-    "clusterInsight": "Your profile anchors on {{strongest}} (average {{strongestAvg}}), with focused development opportunity in {{weakest}} (average {{weakestAvg}})."
+    "clusterInsight": "Your profile anchors on {{strongest}} (average {{strongestAvg}}), with focused development opportunity in {{weakest}} (average {{weakestAvg}}).",
+    "footer": {
+      "platformLine": "Nexus Intelligence Platform · Report {{id}}",
+      "versionsLine": "Scoring {{scoring}} · Policy {{policy}}",
+      "releaseLine": "{{date}} · Release {{release}}"
+    },
+    "restrictionNotice": "Interpretive conclusions are restricted pending human review because enterprise quality thresholds were not met. Use raw dimension results and governance metadata only."
   },
   "admin": {
     "list": {
@@ -605,7 +611,8 @@
     "errors": {
       "loadReport": "Could not load report.",
       "noFullReport": "No full report (admin or assessor) has been generated for this candidate yet."
-    }
+    },
+    "noReportsDesc": "Interview guides are generated from a candidate’s completed assessment. None are ready yet."
   },
   "devPlan": {
     "pickerTitle": "Development Plan",
@@ -645,7 +652,8 @@
       "generated": "Generated: {{date}}",
       "scoreLine": "score {{score}}",
       "notesPrefix": "Notes:"
-    }
+    },
+    "noReportsDesc": "Development plans are built from a candidate’s completed assessment. None are ready yet."
   },
   "compare": {
     "title": "Compare Candidates",
@@ -718,6 +726,10 @@
       "rank": "#",
       "candidate": "Candidate",
       "composite": "Composite"
+    },
+    "empty": {
+      "title": "No completed assessments yet",
+      "desc": "Cohort analytics appear once you have completed assessments to aggregate."
     }
   },
   "norms": {

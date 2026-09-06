@@ -24,7 +24,9 @@
     "secondsAgo": "منذ {{count}} ثانية",
     "minutesAgo": "منذ {{count}} دقيقة",
     "hoursAgo": "منذ {{count}} ساعة",
-    "daysAgo": "منذ {{count}} يوم"
+    "daysAgo": "منذ {{count}} يوم",
+    "hours_zero": "أقل من ساعة",
+    "days_zero": "اليوم"
   },
   "errorBoundary": {
     "heading": "حدث خطأ ما",
@@ -142,8 +144,8 @@
     "title": "الإشعارات",
     "subtitleSummary": "{{unread}} غير مقروءة · {{total}} حدثًا في هذه التغذية.",
     "sampleBannerTitle": "أحداث نموذجية معروضة.",
-    "sampleBannerBody": "لم يتم تسجيل أي إشعارات منصة بعد. تظهر الأحداث الحقيقية هنا عند تشغيل خط أنابيب التسجيل ومُقيّم البوابة ومُنتجي ضمان الجودة.",
-    "markAllRead": "تعليم الكل كمقروء",
+    "sampleBannerBody": "لم تُسجَّل أي إشعارات للمنصة بعد. تظهر الأحداث الحقيقية هنا عند تشغيل مسار احتساب الدرجات ومُقيّم البوابة ومنتجي إشارات الجودة.",
+    "markAllRead": "وضع علامة مقروء على الكل",
     "refresh": "تحديث",
     "unreadOnly": "غير المقروءة فقط",
     "filterAll": "الكل",
@@ -156,7 +158,7 @@
     "kinds": {
       "session_completed": "اكتملت الجلسة",
       "blueprint_approved": "تمت الموافقة على المخطط",
-      "qc_flag": "علم ضمان الجودة",
+      "qc_flag": "إشارة الجودة",
       "gate_blocked": "البوابة محظورة",
       "reviewer_assigned": "تم تعيين مراجع",
       "scoring_finished": "اكتمل التسجيل",
@@ -338,13 +340,13 @@
     "stats": {
       "sessions": "الجلسات",
       "items": "العناصر",
-      "qcFlags": "أعلام ضمان الجودة",
+      "qcFlags": "إشارات الجودة",
       "completion": "الإنجاز",
       "dimensions": "الأبعاد",
       "totalSessions": "إجمالي الجلسات",
       "avgCompletion": "متوسط الإنجاز",
       "useCases": "حالات الاستخدام",
-      "totalQcFlags": "إجمالي أعلام ضمان الجودة"
+      "totalQcFlags": "إجمالي إشارات الجودة"
     },
     "sections": {
       "sessionTrend": "اتجاه الجلسات",

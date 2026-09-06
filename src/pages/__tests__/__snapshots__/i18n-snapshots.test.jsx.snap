@@ -646,7 +646,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Dashboard renders in
         <h2
           class="text-sm text-[#2DB4A5] uppercase tracking-[0.2em]"
         >
-          خط أنابيب التقييم
+          مسار معالجة التقييم
         </h2>
         <div
           class="flex-1 h-px bg-gradient-to-r from-white/[0.06] to-transparent"

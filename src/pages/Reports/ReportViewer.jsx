@@ -70,11 +70,15 @@ function isInterpretationRestricted(report) {
   );
 }
 
-function releaseRestrictionNotice(report) {
-  return report?.restriction_notice
-    || report?.layer_a?.restriction_notice
-    || report?.layer_e?.restriction_notice
-    || 'Interpretive conclusions are restricted pending human review because enterprise quality thresholds were not met. Use raw dimension results and governance metadata only.';
+function releaseRestrictionNotice(report, t) {
+  // The backend still composes this in English; fall back to our own copy so
+  // Arabic readers get Arabic. A future localized payload wins if it appears.
+  return t('viewer.restrictionNotice', {
+    defaultValue: report?.restriction_notice
+      || report?.layer_a?.restriction_notice
+      || report?.layer_e?.restriction_notice
+      || '',
+  });
 }
 
 // ══════════════════════════════════════════════════════════════════
@@ -435,7 +439,7 @@ function ReleaseRestrictionNotice({ report, dimensions }) {
           {t('viewer.restricted.noticeLabel')}
         </div>
         <p className="nr-body-lg" style={{ color: 'var(--nr-fg)', lineHeight: 1.55 }}>
-          {releaseRestrictionNotice(report)}
+          {releaseRestrictionNotice(report, t)}
         </p>
         {codes.length > 0 && (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 16 }}>
@@ -1181,6 +1185,7 @@ function DisclaimersSection({ disclaimers }) {
 // ══════════════════════════════════════════════════════════════════
 
 function ReportFooter({ report, layerA }) {
+  const { t } = useTranslation('reports');
   return (
     <footer style={{
       paddingTop: 32,
@@ -1195,9 +1200,9 @@ function ReportFooter({ report, layerA }) {
       fontFamily: 'var(--nr-font-mono)',
       letterSpacing: '0.05em',
     }}>
-      <div>Nexus Intelligence Platform · Report {report?.id?.slice(0, 8)}</div>
-      <div>Scoring {layerA?.scoring_version} · Policy {layerA?.reporting_policy_version}</div>
-      <div>{formatDate(report?.generated_at)} · Release {report?.release_decision}</div>
+      <div>{t('viewer.footer.platformLine', { id: report?.id?.slice(0, 8) || '' })}</div>
+      <div>{t('viewer.footer.versionsLine', { scoring: layerA?.scoring_version || '—', policy: layerA?.reporting_policy_version || '—' })}</div>
+      <div>{t('viewer.footer.releaseLine', { date: formatDate(report?.generated_at), release: report?.release_decision || '—' })}</div>
     </footer>
   );
 }

@@ -1,7 +1,7 @@
 {
   "shell": {
-    "title": "تقييم نيكسس",
-    "titleGreeting": "مرحبًا {{name}} — تقييم نيكسس",
+    "title": "تقييم نيكسوس",
+    "titleGreeting": "مرحبًا {{name}} — تقييم نيكسوس",
     "moduleBadge": "الوحدة {{current}} من {{total}}",
     "questionCounter": "السؤال {{current}} من {{total}}",
     "answeredCounter": "تمت الإجابة على {{answered}} من {{total}}",

@@ -34,7 +34,7 @@
     "qcHealth": "صحة ضبط الجودة",
     "quickActions": "إجراءات سريعة",
     "recentActivity": "النشاط الأخير",
-    "scoringPipeline": "خط أنابيب التقييم",
+    "scoringPipeline": "مسار معالجة التقييم",
     "itemMethodDistribution": "توزيع طرق الأسئلة",
     "bankGovernanceState": "حالة حوكمة البنك",
     "activeAssessments": "التقييمات النشطة",
@@ -244,13 +244,15 @@
     "viewReports": "عرض التقارير",
     "viewReportsDesc": "الوصول إلى تقارير التقييمات المكتملة",
     "recentResults": "النتائج الأخيرة",
-    "completed": "مكتملة"
+    "completed": "مكتملة",
+    "loadError": "تعذّر تحميل تقييماتك.",
+    "retry": "إعادة المحاولة"
   },
   "manager": {
     "eyebrow": "بوابة المدير",
     "welcome": "مرحبًا، {{name}}",
     "fallbackName": "المدير",
-    "subtitle": "حالة المنصة، خط أنابيب التقييم، والأحداث الأخيرة.",
+    "subtitle": "حالة المنصة، ومسار معالجة التقييم، والأحداث الأخيرة.",
     "stats": {
       "platform": "المنصة",
       "operational": "تعمل",

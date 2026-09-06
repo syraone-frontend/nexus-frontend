@@ -236,7 +236,9 @@
     "viewReports": "View Reports",
     "viewReportsDesc": "Access your completed assessment reports",
     "recentResults": "Recent Results",
-    "completed": "Completed"
+    "completed": "Completed",
+    "loadError": "Couldn't load your assessments.",
+    "retry": "Retry"
   },
   "manager": {
     "eyebrow": "Manager Portal",
