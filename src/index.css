@@ -349,16 +349,23 @@ body::before {
     to   { opacity: 1; transform: translateY(0); }
 }
 /*
- * Scroll-triggered reveal.
+ * Scroll-triggered reveal — `.reveal-on-scroll`.
  *
- * `.animate-fade-in` elements start invisible + translated down 40px.
- * `useScrollReveal` (src/hooks/useScrollReveal.js) sets data-in-view="true"
- * via IntersectionObserver when the element enters the viewport, which
+ * Elements start invisible + translated down 40px. `useScrollReveal`
+ * (src/hooks/useScrollReveal.js) sets data-in-view="true" via
+ * IntersectionObserver when the element enters the viewport, which
  * triggers the transition into the visible state. Because IDs/classes of
  * framework-adjacent utilities may try to set opacity:1 or transform:none,
  * we use !important on the hidden state so the base invariant holds.
+ *
+ * This used to be spelled `.animate-fade-in`, hijacking a utility that five
+ * other pages were already using as a plain keyframe fade. Anything carrying
+ * the class WITHOUT the hook wired stayed at opacity:0 forever — the
+ * Sessions/FormBuilder/ScoringDashboard/ItemBankUpload success banners were
+ * permanently invisible (the Score confirmation in NEXUS-30 among them).
+ * The two ideas now have two names; only Dashboard wires the hook.
  */
-.animate-fade-in {
+.reveal-on-scroll {
     opacity: 0 !important;
     transform: translateY(40px) !important;
     transition:
@@ -366,19 +373,22 @@ body::before {
       transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) !important;
     will-change: opacity, transform;
 }
-.animate-fade-in[data-in-view="true"] {
+.reveal-on-scroll[data-in-view="true"] {
     opacity: 1 !important;
     transform: translateY(0) !important;
 }
-/* Keep legacy keyframe callers (if any) working */
-.animate-fade-in-legacy {
+/* Plain one-shot fade — what every non-Dashboard caller always expected. */
+.animate-fade-in {
     animation: fadeSlideIn 0.5s ease-out both;
 }
 @media (prefers-reduced-motion: reduce) {
-    .animate-fade-in {
+    .reveal-on-scroll {
       opacity: 1 !important;
       transform: none !important;
       transition: none !important;
+    }
+    .animate-fade-in {
+      animation: none;
     }
 }
 /* Keep the floating hover animation from nuking opacity by re-asserting it */

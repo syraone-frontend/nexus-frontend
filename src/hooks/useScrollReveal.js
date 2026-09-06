@@ -1,10 +1,10 @@
 /**
  * useScrollReveal — wires an IntersectionObserver to every
- * `.animate-fade-in` element. When an element's top crosses the reveal
+ * `.reveal-on-scroll` element. When an element's top crosses the reveal
  * threshold, its `data-in-view` attribute flips to "true" which the CSS
  * transitions into the visible state (slide up + fade in).
  *
- * Call once near the root of any page that uses `.animate-fade-in`.
+ * Call once near the root of any page that uses `.reveal-on-scroll`.
  * Re-observes on DOM mutations so async-loaded cards are also tracked.
  */
 import { useEffect } from 'react'
@@ -34,7 +34,7 @@ export function useScrollReveal({
     )
 
     const attach = () => {
-      document.querySelectorAll('.animate-fade-in').forEach((el) => {
+      document.querySelectorAll('.reveal-on-scroll').forEach((el) => {
         if (observed.has(el)) return
         observed.add(el)
 

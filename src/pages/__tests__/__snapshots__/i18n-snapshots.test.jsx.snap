@@ -92,7 +92,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Dashboard renders in
       style="position: fixed; top: 0px; left: 0px; right: 0px; height: 2px; background: rgb(45, 180, 165); transform-origin: 0%; z-index: 500; box-shadow: 0 0 12px #2DB4A580; transform: scaleX(0);"
     />
     <div
-      class="relative mb-8 animate-fade-in"
+      class="relative mb-8 reveal-on-scroll"
       style="animation-delay: 0ms;"
     >
       <div
@@ -389,7 +389,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Dashboard renders in
       </div>
     </div>
     <div
-      class="glass-card chart-container p-6 animate-fade-in"
+      class="glass-card chart-container p-6 reveal-on-scroll"
       style="animation-delay: 450ms;"
     >
       <div
@@ -417,7 +417,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Dashboard renders in
       class="grid grid-cols-1 lg:grid-cols-2 gap-4"
     >
       <div
-        class="glass-card chart-container p-6 animate-fade-in"
+        class="glass-card chart-container p-6 reveal-on-scroll"
         style="animation-delay: 500ms;"
       >
         <div
@@ -442,7 +442,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Dashboard renders in
         </p>
       </div>
       <div
-        class="glass-card chart-container p-6 animate-fade-in"
+        class="glass-card chart-container p-6 reveal-on-scroll"
         style="animation-delay: 600ms;"
       >
         <div
@@ -471,7 +471,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Dashboard renders in
       class="grid grid-cols-1 lg:grid-cols-2 gap-4"
     >
       <div
-        class="glass-card p-6 animate-fade-in"
+        class="glass-card p-6 reveal-on-scroll"
         style="animation-delay: 700ms;"
       >
         <div
@@ -496,7 +496,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Dashboard renders in
         </p>
       </div>
       <div
-        class="glass-card p-6 animate-fade-in"
+        class="glass-card p-6 reveal-on-scroll"
         style="animation-delay: 800ms;"
       >
         <div
@@ -609,7 +609,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Dashboard renders in
       </div>
     </div>
     <div
-      class="glass-card p-6 animate-fade-in"
+      class="glass-card p-6 reveal-on-scroll"
       style="animation-delay: 900ms;"
     >
       <div
@@ -634,7 +634,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Dashboard renders in
       </p>
     </div>
     <div
-      class="glass-card p-6 animate-fade-in"
+      class="glass-card p-6 reveal-on-scroll"
       style="animation-delay: 1000ms;"
     >
       <div
@@ -795,7 +795,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Dashboard renders in
       class="grid grid-cols-1 lg:grid-cols-2 gap-4"
     />
     <div
-      class="animate-fade-in"
+      class="reveal-on-scroll"
       style="animation-delay: 1500ms;"
     >
       <div

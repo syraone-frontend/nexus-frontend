@@ -449,7 +449,7 @@ function groupSessionsByDay(sessions) {
 }
 
 export default function Dashboard() {
-  useScrollReveal(); // wire IntersectionObserver to all .animate-fade-in
+  useScrollReveal(); // wire IntersectionObserver to all .reveal-on-scroll
   const { t } = useTranslation('glossary');
   const { t: td } = useTranslation('dashboard');
   const { user } = useAuth();
@@ -777,7 +777,7 @@ export default function Dashboard() {
       <ScrollProgress color="#2DB4A5" height={2} />
 
       {/* ── Hero Header with Ambient Glow ── */}
-      <div className="relative mb-8 animate-fade-in" style={{ animationDelay: '0ms' }}>
+      <div className="relative mb-8 reveal-on-scroll" style={{ animationDelay: '0ms' }}>
         <div className="absolute -top-20 -left-20 w-64 h-64 bg-[#2DB4A5]/[0.07] rounded-full blur-[100px] pointer-events-none" />
         <div className="absolute -top-10 right-20 w-48 h-48 bg-[#1A968A]/[0.05] rounded-full blur-[80px] pointer-events-none" />
 
@@ -842,7 +842,7 @@ export default function Dashboard() {
       {platform && (
         <>
           {/* ── A. Report Intelligence ── */}
-          <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '350ms' }}>
+          <div className="glass-card p-6 reveal-on-scroll" style={{ animationDelay: '350ms' }}>
             <SectionHeader>{td('sections.reportIntelligence')}</SectionHeader>
             <div className="grid grid-cols-4 gap-4 mb-6">
               <PlatformKpi
@@ -894,7 +894,7 @@ export default function Dashboard() {
           </div>
 
           {/* ── B. User Cohort & Growth ── */}
-          <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '380ms' }}>
+          <div className="glass-card p-6 reveal-on-scroll" style={{ animationDelay: '380ms' }}>
             <SectionHeader>{td('sections.userCohort')}</SectionHeader>
             <div className="grid grid-cols-4 gap-4 mb-6">
               <PlatformKpi
@@ -943,7 +943,7 @@ export default function Dashboard() {
           </div>
 
           {/* ── C. Quality Signals Grid ── */}
-          <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '410ms' }}>
+          <div className="glass-card p-6 reveal-on-scroll" style={{ animationDelay: '410ms' }}>
             <SectionHeader>{td('sections.qualitySignals')}</SectionHeader>
 
             <div className="grid grid-cols-3 gap-4">
@@ -1026,7 +1026,7 @@ export default function Dashboard() {
       )}
 
       {/* ── Session Activity Chart ── */}
-      <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '450ms' }}>
+      <div className="glass-card chart-container p-6 reveal-on-scroll" style={{ animationDelay: '450ms' }}>
         <SectionHeader>{td('sections.sessionActivity')}</SectionHeader>
         {sessionChartData ? (
           <ResponsiveContainer width="100%" height={220}>
@@ -1051,7 +1051,7 @@ export default function Dashboard() {
       {/* ── Domain Scores + Confidence Distribution ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Domain Scores */}
-        <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '500ms' }}>
+        <div className="glass-card chart-container p-6 reveal-on-scroll" style={{ animationDelay: '500ms' }}>
           <SectionHeader>{td('sections.domainPerformance')}</SectionHeader>
           {domainPerformance && domainPerformance.length > 0 ? (
             <div className="space-y-5">
@@ -1078,7 +1078,7 @@ export default function Dashboard() {
         </div>
 
         {/* Confidence Distribution Donut */}
-        <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '600ms' }}>
+        <div className="glass-card chart-container p-6 reveal-on-scroll" style={{ animationDelay: '600ms' }}>
           <SectionHeader>{td('sections.confidenceDistribution')}</SectionHeader>
           {confidenceData ? (
             <div className="flex items-center gap-6">
@@ -1120,7 +1120,7 @@ export default function Dashboard() {
       {/* ── QC Health + Quick Actions ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* QC Health */}
-        <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '700ms' }}>
+        <div className="glass-card p-6 reveal-on-scroll" style={{ animationDelay: '700ms' }}>
           <SectionHeader>{td('sections.qcHealth')}</SectionHeader>
           {qcHealthData ? (
             <div className="space-y-3">
@@ -1142,7 +1142,7 @@ export default function Dashboard() {
         </div>
 
         {/* Quick Actions */}
-        <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '800ms' }}>
+        <div className="glass-card p-6 reveal-on-scroll" style={{ animationDelay: '800ms' }}>
           <SectionHeader>{td('sections.quickActions')}</SectionHeader>
           <div className="space-y-2">
             {[
@@ -1168,7 +1168,7 @@ export default function Dashboard() {
       </div>
 
       {/* ── Recent Activity ── */}
-      <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '900ms' }}>
+      <div className="glass-card p-6 reveal-on-scroll" style={{ animationDelay: '900ms' }}>
         <SectionHeader>{td('sections.recentActivity')}</SectionHeader>
         {recentActivity ? (
           <div className="space-y-0">
@@ -1191,7 +1191,7 @@ export default function Dashboard() {
       </div>
 
       {/* ── Scoring Pipeline with Track (static config) ── */}
-      <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '1000ms' }}>
+      <div className="glass-card p-6 reveal-on-scroll" style={{ animationDelay: '1000ms' }}>
         <div className="flex items-center gap-3 mb-6">
           <div className="w-1 h-5 rounded-full bg-gradient-to-b from-[#2DB4A5] to-transparent" />
           <h2 className="text-sm text-[#2DB4A5] uppercase tracking-[0.2em]">{td('sections.scoringPipeline')}</h2>
@@ -1270,7 +1270,7 @@ export default function Dashboard() {
       {/* ── Assessment Bank Overview ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {itemMethodData && itemMethodData.length > 0 && (
-          <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '1100ms' }}>
+          <div className="glass-card chart-container p-6 reveal-on-scroll" style={{ animationDelay: '1100ms' }}>
             <SectionHeader>{td('sections.itemMethodDistribution')}</SectionHeader>
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={itemMethodData} layout="vertical" margin={{ left: 20 }}>
@@ -1290,7 +1290,7 @@ export default function Dashboard() {
         )}
 
         {governanceStateData && governanceStateData.length > 0 && (
-          <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '1200ms' }}>
+          <div className="glass-card chart-container p-6 reveal-on-scroll" style={{ animationDelay: '1200ms' }}>
             <SectionHeader>{td('sections.bankGovernanceState')}</SectionHeader>
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={governanceStateData} layout="vertical" margin={{ left: 20 }}>
@@ -1312,7 +1312,7 @@ export default function Dashboard() {
 
       {/* ── Role-Fit Summary ── */}
       {blueprintSummary && blueprintSummary.length > 0 && (
-        <div className="glass-card p-6 animate-fade-in hover-float" style={{ animationDelay: '1300ms' }}>
+        <div className="glass-card p-6 reveal-on-scroll hover-float" style={{ animationDelay: '1300ms' }}>
           <SectionHeader>{td('sections.activeAssessments')}</SectionHeader>
           <div className="space-y-3">
             {blueprintSummary.map((bp) => (
@@ -1337,7 +1337,7 @@ export default function Dashboard() {
       )}
 
       {/* ── System Health Grid (real data from /pipeline-status) ── */}
-      <div className="animate-fade-in" style={{ animationDelay: '1500ms' }}>
+      <div className="reveal-on-scroll" style={{ animationDelay: '1500ms' }}>
         <SectionHeader>{td('sections.systemHealth')}</SectionHeader>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {(pipelineStatus?.health || systemHealthItems).map((sys) => {
@@ -1375,7 +1375,7 @@ export default function Dashboard() {
 
       {/* ── Dimension Heatmap ── */}
       {dimensionHeatmap && dimensionHeatmap.length > 0 && (
-        <div className="glass-card chart-container p-6 animate-fade-in" style={{ animationDelay: '1600ms' }}>
+        <div className="glass-card chart-container p-6 reveal-on-scroll" style={{ animationDelay: '1600ms' }}>
           <SectionHeader>{td('sections.dimensionHeatmap')}</SectionHeader>
           {[...new Set(dimensionHeatmap.map(d => d.domain))].map((domain) => (
             <div key={domain} className="mb-5 last:mb-0">
@@ -1401,7 +1401,7 @@ export default function Dashboard() {
 
       {/* ── Assessment Completion Funnel ── */}
       {funnelData && (
-        <div className="glass-card p-6 animate-fade-in" style={{ animationDelay: '1700ms' }}>
+        <div className="glass-card p-6 reveal-on-scroll" style={{ animationDelay: '1700ms' }}>
           <SectionHeader>{td('sections.completionFunnel')}</SectionHeader>
           <div className="space-y-3">
             {funnelData.map((step, i) => (
