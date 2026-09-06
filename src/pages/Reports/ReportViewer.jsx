@@ -14,6 +14,7 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { glossaryLabel } from '@/i18n/enumLabel';
 import api, { translateError } from '@/lib/http';
 import { useAuth } from '@/hooks/useAuth';
 import { normalizeLanguage } from '@/api/userPreferences';
@@ -108,7 +109,7 @@ function Counter({ value, duration = 900, decimals = 0 }) {
 // ══════════════════════════════════════════════════════════════════
 
 function TopBar({ audience, onAudienceChange, onBack, onDownloadPdf, isAdmin, sessionId, pdfDomains }) {
-  const { t } = useTranslation('reports');
+  const { t } = useTranslation(['reports', 'glossary']);
   const [showPdfMenu, setShowPdfMenu] = useState(false);
 
   const AUDIENCES = isAdmin
@@ -236,14 +237,14 @@ function ScoreRing({ value }) {
 }
 
 function Hero({ layerA, report, compositeScore, counts, user, restricted, dimensions }) {
-  const { t } = useTranslation('reports');
+  const { t } = useTranslation(['reports', 'glossary']);
   const withheldCount = Math.max(0, dimensions.length - counts.total);
   return (
     <section className="nr-hero nr-fade">
       <div className="nr-hero-grid">
         <div>
           <div className="nr-eyebrow">
-            {layerA?.purpose || t('viewer.hero.fallbackPurpose')} · {formatValidity(layerA?.validity_state, t('viewer.validity.unknown'))}
+            {layerA?.purpose ? glossaryLabel(t, 'useCase', layerA.purpose) : t('viewer.hero.fallbackPurpose')} · {formatValidity(layerA?.validity_state, t('viewer.validity.unknown'))}
           </div>
           <h1 className="nr-display nr-display-xl" style={{ marginTop: 18, lineHeight: 0.95 }}>
             {layerA?.title ? layerA.title.split('—')[0].trim() : t('viewer.hero.fallbackTitle')}
@@ -388,7 +389,7 @@ function NavRail({ sections, activeId, onJump }) {
 // ══════════════════════════════════════════════════════════════════
 
 function ExecutiveSummary({ summary, clusterInsight }) {
-  const { t } = useTranslation('reports');
+  const { t } = useTranslation(['reports', 'glossary']);
   if (!summary && !clusterInsight) return null;
   return (
     <section id="sec-summary" className="nr-section nr-fade nr-delay-1">
@@ -421,7 +422,7 @@ function ExecutiveSummary({ summary, clusterInsight }) {
 }
 
 function ReleaseRestrictionNotice({ report, dimensions }) {
-  const { t } = useTranslation('reports');
+  const { t } = useTranslation(['reports', 'glossary']);
   if (!isInterpretationRestricted(report)) return null;
   const reasonCodes = report?.review_reason_codes || report?.layer_a?.review_reason_codes || report?.layer_e?.review_reason_codes || [];
   const triggers = report?.triggers_fired || report?.layer_a?.triggers_fired || report?.layer_e?.triggers_fired || [];
@@ -641,7 +642,7 @@ function DimensionCell({ d, salience, selected, onSelect, restricted }) {
 }
 
 function Legend() {
-  const { t } = useTranslation('reports');
+  const { t } = useTranslation(['reports', 'glossary']);
   return (
     <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
       <span className="nr-chip nr-chip-high nr-chip-dot">{t('viewer.legend.strong')}</span>
@@ -652,7 +653,7 @@ function Legend() {
 }
 
 function RestrictedLegend() {
-  const { t } = useTranslation('reports');
+  const { t } = useTranslation(['reports', 'glossary']);
   return (
     <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
       <span className="nr-chip nr-chip-high">{t('viewer.restricted.legend.reportable')}</span>
@@ -765,7 +766,7 @@ function DimensionDrilldown({ dimension, narrative, isAdmin, facetDetail }) {
 // ══════════════════════════════════════════════════════════════════
 
 function StrengthsSection({ narrativeBlocks, dimensions }) {
-  const { t } = useTranslation('reports');
+  const { t } = useTranslation(['reports', 'glossary']);
   const strengths = narrativeBlocks.filter((n) => n.type === 'strength');
   if (strengths.length === 0) return null;
 
@@ -798,7 +799,7 @@ function StrengthsSection({ narrativeBlocks, dimensions }) {
 }
 
 function GrowthSection({ narrativeBlocks, dimensions }) {
-  const { t } = useTranslation('reports');
+  const { t } = useTranslation(['reports', 'glossary']);
   const growth = narrativeBlocks.filter((n) => n.type === 'growth_theme' || n.type === 'growth');
   if (growth.length === 0) return null;
 
@@ -963,7 +964,7 @@ function DomainBreakdown({ layerC, dimensions }) {
 // ══════════════════════════════════════════════════════════════════
 
 function CautionsSection({ narrativeBlocks }) {
-  const { t } = useTranslation('reports');
+  const { t } = useTranslation(['reports', 'glossary']);
   const cautions = narrativeBlocks.filter((n) => n.type === 'caution');
   if (cautions.length === 0) return null;
 
@@ -999,7 +1000,7 @@ function CautionsSection({ narrativeBlocks }) {
 // ══════════════════════════════════════════════════════════════════
 
 function GovernanceSection({ layerE, visibilityLedger, report }) {
-  const { t } = useTranslation('reports');
+  const { t } = useTranslation(['reports', 'glossary']);
   if (!layerE) return null;
   const ledger = visibilityLedger || layerE.visibility_ledger || [];
   const releaseDecision = layerE.release_decision || report?.release_decision || '';
@@ -1159,7 +1160,7 @@ function FacetSection({ layerD, dimensions }) {
 // ══════════════════════════════════════════════════════════════════
 
 function DisclaimersSection({ disclaimers }) {
-  const { t } = useTranslation('reports');
+  const { t } = useTranslation(['reports', 'glossary']);
   if (!disclaimers?.length) return null;
   return (
     <section id="sec-disclaimers" className="nr-section nr-fade">
@@ -1185,7 +1186,7 @@ function DisclaimersSection({ disclaimers }) {
 // ══════════════════════════════════════════════════════════════════
 
 function ReportFooter({ report, layerA }) {
-  const { t } = useTranslation('reports');
+  const { t } = useTranslation(['reports', 'glossary']);
   return (
     <footer style={{
       paddingTop: 32,
