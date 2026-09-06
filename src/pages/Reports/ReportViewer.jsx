@@ -51,16 +51,19 @@ function bandChipClass(band) {
   return 'nr-chip nr-chip-low nr-chip-dot';
 }
 
-function formatDate(iso) {
+function formatDate(iso, lang) {
   if (!iso) return '';
   try {
-    return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    return new Date(iso).toLocaleDateString(
+      lang && String(lang).startsWith('ar') ? 'ar' : 'en-US',
+      { year: 'numeric', month: 'short', day: 'numeric' },
+    );
   } catch { return iso; }
 }
 
-function formatValidity(state, unknownLabel = 'UNKNOWN') {
+function formatValidity(state, unknownLabel = 'UNKNOWN', t) {
   if (!state) return unknownLabel;
-  return state.replace(/_/g, ' ');
+  return t ? glossaryLabel(t, 'validityState', state) : state.replace(/_/g, ' ');
 }
 
 function isInterpretationRestricted(report) {
@@ -237,14 +240,14 @@ function ScoreRing({ value }) {
 }
 
 function Hero({ layerA, report, compositeScore, counts, user, restricted, dimensions }) {
-  const { t } = useTranslation(['reports', 'glossary']);
+  const { t, i18n } = useTranslation(['reports', 'glossary']);
   const withheldCount = Math.max(0, dimensions.length - counts.total);
   return (
     <section className="nr-hero nr-fade">
       <div className="nr-hero-grid">
         <div>
           <div className="nr-eyebrow">
-            {layerA?.purpose ? glossaryLabel(t, 'useCase', layerA.purpose) : t('viewer.hero.fallbackPurpose')} · {formatValidity(layerA?.validity_state, t('viewer.validity.unknown'))}
+            {layerA?.purpose ? glossaryLabel(t, 'useCase', layerA.purpose) : t('viewer.hero.fallbackPurpose')} · {formatValidity(layerA?.validity_state, t('viewer.validity.unknown'), t)}
           </div>
           <h1 className="nr-display nr-display-xl" style={{ marginTop: 18, lineHeight: 0.95 }}>
             {layerA?.title ? layerA.title.split('—')[0].trim() : t('viewer.hero.fallbackTitle')}
@@ -256,7 +259,7 @@ function Hero({ layerA, report, compositeScore, counts, user, restricted, dimens
 
           <div style={{ display: 'flex', gap: 24, marginTop: 28, flexWrap: 'wrap' }}>
             <KV label={t('viewer.hero.kv.subject')} value={report?.subject_name || user?.full_name || t('viewer.hero.kv.subjectFallback')} />
-            <KV label={t('viewer.hero.kv.generated')} value={formatDate(report?.generated_at)} />
+            <KV label={t('viewer.hero.kv.generated')} value={formatDate(report?.generated_at, i18n.language)} />
             <KV label={t('viewer.hero.kv.session')} value={report?.session_id?.slice(0, 8) + '…'} mono />
             <KV label={t('viewer.hero.kv.scoring')} value={layerA?.scoring_version || '1.0.0'} mono />
             <KV label={t('viewer.hero.kv.policy')} value={layerA?.reporting_policy_version || 'rp_v1.0'} mono />
@@ -292,7 +295,7 @@ function Hero({ layerA, report, compositeScore, counts, user, restricted, dimens
             <div className="nr-body" style={{ marginTop: 10 }}>{t('viewer.restricted.rawOnly')}</div>
             <div className="nr-rule" />
             <div className="nr-label">{t('viewer.restricted.releaseDecision')}</div>
-            <div className="nr-mono nr-restricted-decision">{report?.release_decision || layerA?.release_decision}</div>
+            <div className="nr-mono nr-restricted-decision">{glossaryLabel(t, 'releaseDecision', report?.release_decision || layerA?.release_decision)}</div>
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
@@ -1186,7 +1189,7 @@ function DisclaimersSection({ disclaimers }) {
 // ══════════════════════════════════════════════════════════════════
 
 function ReportFooter({ report, layerA }) {
-  const { t } = useTranslation(['reports', 'glossary']);
+  const { t, i18n } = useTranslation(['reports', 'glossary']);
   return (
     <footer style={{
       paddingTop: 32,
@@ -1203,7 +1206,7 @@ function ReportFooter({ report, layerA }) {
     }}>
       <div>{t('viewer.footer.platformLine', { id: report?.id?.slice(0, 8) || '' })}</div>
       <div>{t('viewer.footer.versionsLine', { scoring: layerA?.scoring_version || '—', policy: layerA?.reporting_policy_version || '—' })}</div>
-      <div>{t('viewer.footer.releaseLine', { date: formatDate(report?.generated_at), release: report?.release_decision || '—' })}</div>
+      <div>{t('viewer.footer.releaseLine', { date: formatDate(report?.generated_at, i18n.language), release: glossaryLabel(t, 'releaseDecision', report?.release_decision) || '—' })}</div>
     </footer>
   );
 }

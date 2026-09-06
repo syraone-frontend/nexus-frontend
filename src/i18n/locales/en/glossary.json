@@ -296,5 +296,12 @@
     "hidden": "Hidden",
     "blocked": "Blocked",
     "notGenerated": "Not Generated"
+  },
+  "releaseDecision": {
+    "autoRelease": "Auto-released",
+    "autoReleaseWithCaution": "Auto-released with caution",
+    "restrictedPendingReview": "Restricted pending review",
+    "hold": "On hold",
+    "blocked": "Blocked"
   }
 }

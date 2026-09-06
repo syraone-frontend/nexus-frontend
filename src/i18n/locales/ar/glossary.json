@@ -299,5 +299,12 @@
     "hidden": "مخفي",
     "blocked": "محظور",
     "notGenerated": "لم يُنشأ"
+  },
+  "releaseDecision": {
+    "autoRelease": "صدر تلقائيًا",
+    "autoReleaseWithCaution": "صدر تلقائيًا مع تحفّظ",
+    "restrictedPendingReview": "مقيَّد بانتظار المراجعة",
+    "hold": "معلّق",
+    "blocked": "محظور"
   }
 }
