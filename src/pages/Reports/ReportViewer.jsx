@@ -253,7 +253,12 @@ function Hero({ layerA, report, compositeScore, counts, user, restricted, dimens
             {layerA?.title ? layerA.title.split('—')[0].trim() : t('viewer.hero.fallbackTitle')}
             <br />
             <span className="nr-gradient-text">
-              {layerA?.title?.includes('—') ? layerA.title.split('—')[1].trim() : t('viewer.hero.fallbackTitleSuffix')}
+              {layerA?.title?.includes('—')
+                // The backend appends the audience ("… — Admin"); reuse the
+                // audience labels the report list already ships.
+                ? t(`admin.list.audienceOptions.${layerA.title.split('—')[1].trim().toLowerCase()}.label`,
+                    { defaultValue: layerA.title.split('—')[1].trim() })
+                : t('viewer.hero.fallbackTitleSuffix')}
             </span>
           </h1>
 
