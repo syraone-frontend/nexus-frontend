@@ -100,14 +100,6 @@ const SESSION_STATUS_I18N_KEYS = {
   voided: 'voided',
 };
 
-// snake_case API value → camelCase glossary suffix for useCase.*
-const USE_CASE_I18N_KEYS = {
-  developmental: 'developmental',
-  hiring_support_validated_blueprint: 'hiringSupportValidatedBlueprint',
-  selection_support: 'selectionSupport',
-  coaching: 'coaching',
-};
-
 /* ── Stat icons (simple SVG) ── */
 const StatIcons = [
   <svg key="sessions" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="5" width="14" height="12" rx="2"/><path d="M7 3v4M13 3v4M3 9h14"/></svg>,
@@ -479,12 +471,7 @@ export default function Dashboard() {
     const tr = t(`sessionStatus.${i18nKey}`);
     return tr === `sessionStatus.${i18nKey}` ? raw : tr;
   };
-  const useCaseLabel = (raw) => {
-    const i18nKey = USE_CASE_I18N_KEYS[raw];
-    if (!i18nKey) return String(raw || '').replace(/_/g, ' ');
-    const tr = t(`useCase.${i18nKey}`);
-    return tr === `useCase.${i18nKey}` ? raw : tr;
-  };
+  const useCaseLabel = (raw) => glossaryLabel(t, 'useCase', raw);
   const confidenceLabel = (raw) => {
     const tr = t(`confidence.${String(raw || '').toLowerCase()}`);
     return tr.startsWith('confidence.') ? raw : tr;
@@ -858,6 +845,9 @@ export default function Dashboard() {
                 data={platform.reports.by_validity}
                 palette={['#2DA87B', '#D29333', '#C94D49', 'var(--text-faint)']}
                 emptyLabel={td('empty.noData')}
+                labelMap={Object.fromEntries(
+                  Object.keys(platform.reports.by_validity || {}).map((k) => [k, glossaryLabel(t, 'validityState', k)]),
+                )}
               />
               <DistributionDonut
                 title={td('reports.releaseDecision')}
