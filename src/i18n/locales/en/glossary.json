@@ -303,5 +303,23 @@
     "restrictedPendingReview": "Restricted pending review",
     "hold": "On hold",
     "blocked": "Blocked"
+  },
+  "gateReason": {
+    "confidenceHigh": "High confidence",
+    "confidenceModerate": "Moderate confidence",
+    "confidenceLow": "Low confidence",
+    "confidenceUnacceptable": "Unacceptable confidence",
+    "notReliablyMeasured": "Not reliably measured",
+    "downgraded": "Downgraded",
+    "coverageGap": "Coverage gap",
+    "visibleWithCaution": "Visible with caution",
+    "visible": "Visible",
+    "hidden": "Hidden"
+  },
+  "reportFlag": {
+    "qualityCoverageBelowThreshold": "Quality coverage below threshold",
+    "pilotModel": "Pilot model",
+    "lowItemCount": "Low item count",
+    "difFlagged": "DIF flagged"
   }
 }

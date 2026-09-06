@@ -306,5 +306,23 @@
     "restrictedPendingReview": "مقيَّد بانتظار المراجعة",
     "hold": "معلّق",
     "blocked": "محظور"
+  },
+  "gateReason": {
+    "confidenceHigh": "ثقة عالية",
+    "confidenceModerate": "ثقة متوسطة",
+    "confidenceLow": "ثقة منخفضة",
+    "confidenceUnacceptable": "ثقة غير مقبولة",
+    "notReliablyMeasured": "لم يُقَس بدقة كافية",
+    "downgraded": "مُخفَّض المرتبة",
+    "coverageGap": "فجوة في التغطية",
+    "visibleWithCaution": "ظاهر بحذر",
+    "visible": "ظاهر",
+    "hidden": "مخفي"
+  },
+  "reportFlag": {
+    "qualityCoverageBelowThreshold": "تغطية الجودة دون العتبة",
+    "pilotModel": "نموذج تجريبي",
+    "lowItemCount": "عدد عناصر منخفض",
+    "difFlagged": "موسوم بـ DIF"
   }
 }

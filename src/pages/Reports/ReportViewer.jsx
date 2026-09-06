@@ -453,7 +453,7 @@ function ReleaseRestrictionNotice({ report, dimensions }) {
         {codes.length > 0 && (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 16 }}>
             {codes.map((code) => (
-              <span key={code} className="nr-chip nr-chip-caution">{code}</span>
+              <span key={code} className="nr-chip nr-chip-caution">{glossaryLabel(t, 'reportFlag', code)}</span>
             ))}
           </div>
         )}
@@ -700,7 +700,7 @@ function DimensionDrilldown({ dimension, narrative, isAdmin, facetDetail }) {
             <span className="nr-chip">{t('viewer.drilldown.rqLabel', { value: dimension.rq_level || t('viewer.drilldown.rqDefault') })}</span>
             <span className="nr-chip">{t('viewer.drilldown.mvLabel', { value: dimension.mv_flag || t('viewer.drilldown.mvDefault') })}</span>
             {dimension.output_state && (
-              <span className="nr-chip nr-chip-brand">{dimension.output_state}</span>
+              <span className="nr-chip nr-chip-brand">{glossaryLabel(t, 'outputState', dimension.output_state)}</span>
             )}
           </div>
         </div>
@@ -1046,7 +1046,7 @@ function GovernanceSection({ layerE, visibilityLedger, report }) {
           <div className="nr-label" style={{ marginBottom: 10 }}>{t('admin.viewer.governance.triggersFired')}</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {reviewTriggers.map((trig, i) => (
-              <span key={i} className="nr-chip nr-chip-caution">{trig}</span>
+              <span key={i} className="nr-chip nr-chip-caution">{glossaryLabel(t, 'reportFlag', trig)}</span>
             ))}
           </div>
         </div>
@@ -1069,11 +1069,11 @@ function GovernanceSection({ layerE, visibilityLedger, report }) {
                   <td className="nr-mono" style={{ fontSize: 12 }}>{r.dimension_id}</td>
                   <td>
                     <span className={`nr-chip ${r.decision === 'VISIBLE' ? 'nr-chip-high' : r.decision === 'HIDDEN' ? 'nr-chip-low' : 'nr-chip-caution'}`}>
-                      {r.decision}
+                      {glossaryLabel(t, 'outputState', r.decision)}
                     </span>
                   </td>
                   <td className="nr-mono" style={{ fontSize: 12 }}>{r.salience_rank ?? '—'}</td>
-                  <td style={{ fontSize: 13 }}>{r.reason}</td>
+                  <td style={{ fontSize: 13 }}>{glossaryLabel(t, 'gateReason', r.reason)}</td>
                 </tr>
               ))}
             </tbody>
@@ -1180,9 +1180,15 @@ function DisclaimersSection({ disclaimers }) {
       </div>
       <div className="nr-card-quiet" style={{ padding: 28 }}>
         <ol style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {disclaimers.map((d, i) => (
-            <li key={i} className="nr-body" style={{ color: 'var(--nr-fg-2)' }}>{d}</li>
-          ))}
+          {(() => {
+            // The composer sends these in English; use our translated pair when
+            // it matches the payload's shape, else fall back to what it sent.
+            const local = t('viewer.disclaimersText', { returnObjects: true });
+            const list = Array.isArray(local) && local.length === disclaimers.length ? local : disclaimers;
+            return list.map((d, i) => (
+              <li key={i} className="nr-body" style={{ color: 'var(--nr-fg-2)' }}>{d}</li>
+            ));
+          })()}
         </ol>
       </div>
     </section>

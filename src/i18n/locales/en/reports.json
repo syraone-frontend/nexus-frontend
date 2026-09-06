@@ -198,7 +198,11 @@
       "versionsLine": "Scoring {{scoring}} · Policy {{policy}}",
       "releaseLine": "{{date}} · Release {{release}}"
     },
-    "restrictionNotice": "Interpretive conclusions are restricted pending human review because enterprise quality thresholds were not met. Use raw dimension results and governance metadata only."
+    "restrictionNotice": "Interpretive conclusions are restricted pending human review because enterprise quality thresholds were not met. Use raw dimension results and governance metadata only.",
+    "disclaimersText": [
+      "Assessment scores reflect measured tendencies and capabilities at the time of assessment. They are not direct measures of job performance. The relationship between assessment scores and workplace performance depends on the specific role, context, and use case, and requires validation evidence for the specific application. Assessment results should be used as one input among multiple sources of evidence in any talent decision.",
+      "This report is intended for developmental feedback purposes only. It should not be used as the sole basis for selection or promotion decisions."
+    ]
   },
   "admin": {
     "list": {
