@@ -63,10 +63,13 @@ describe('AppLayout — nav label layout', () => {
   it('leaves the label enough room that words do not fragment', () => {
     // Measured on dev: 108px of the 248px rail was padding, leaving the label
     // 64px — so "Create Assessment" rendered as "Creat / e / Asses / sment".
-    // At 15px uppercase with 1.2px tracking the labels need 187px (CREATE
-    // ASSESSMENT) and 106px (DASHBOARD), so reclaiming the nested padding to
-    // give the label 112px clears DASHBOARD and lets ASSESSMENT break at the
-    // space instead of mid-word.
+    // The first repair gave the label ~112px, but uppercase ASSESSMENT at
+    // 15px + 0.08em tracking needs ~112px too — exactly at the boundary, and
+    // in a real browser it lost, still splitting as "ASSESSMEN / T" at the
+    // default desktop width (caught by the screenshot walkthrough). Second
+    // pass: gap 8->6 and code column 18->16 buy ~4px of box, and tracking
+    // 0.08->0.06em shaves ~3px off the word, so the longest word now clears
+    // with a real margin on both sides.
     renderAt('/dashboard', {
       user: { full_name: 'Salma', email: 's@nexus.com', role: 'admin' },
       logout: vi.fn(),
@@ -75,7 +78,8 @@ describe('AppLayout — nav label layout', () => {
     const link = within(sidebar).getByText('Sessions').closest('a');
 
     expect(link.style.paddingLeft || link.style.padding).toMatch(/8px/);
-    expect(link.style.gap).toBe('8px');
+    expect(link.style.gap).toBe('6px');
+    expect(link.style.letterSpacing).toBe('0.06em');
   });
 
   it('keeps minWidth:0 so a long label can still shrink inside the flex row', () => {

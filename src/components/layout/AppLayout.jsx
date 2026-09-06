@@ -555,8 +555,13 @@ function NavLink({ item, pathname, showCode = false, collapsed = false }) {
         // 108px of the 248px rail was padding, leaving nav labels 64px — enough
         // for "Create Assessment" to fragment into "Creat / e / Asses / sment".
         // Trimming the horizontal padding and gap here and on the rail's inner
-        // panel gives the label ~104px, wider than the longest single word.
-        gap: collapsed ? 0 : 8,
+        // panel widened the label box, but the first pass sized it against a
+        // measurement that dropped text-transform/letter-spacing: uppercase
+        // ASSESSMENT at 15px + 0.08em needs ~112px and the box gave exactly
+        // ~112px, so it still split as "ASSESSMEN / T" at the default desktop
+        // width. Shave the gap and tracking a touch so the longest word keeps
+        // a real margin instead of losing a coin-flip.
+        gap: collapsed ? 0 : 6,
         padding: collapsed ? '13px 0' : '13px 8px',
         borderRadius: 999,
         textDecoration: 'none',
@@ -565,7 +570,7 @@ function NavLink({ item, pathname, showCode = false, collapsed = false }) {
         color: isActive ? 'var(--nr-primary-dark)' : 'var(--nr-fg)',
         fontSize: 15,
         fontWeight: showCode ? 650 : 600,
-        letterSpacing: showCode ? '0.08em' : 'normal',
+        letterSpacing: showCode ? '0.06em' : 'normal',
         textTransform: showCode ? 'uppercase' : 'none',
         transition: 'all 0.2s',
       }}
@@ -593,7 +598,7 @@ function NavLink({ item, pathname, showCode = false, collapsed = false }) {
             fontSize: 9,
             fontWeight: 800,
             letterSpacing: '0.16em',
-            width: 18,
+            width: 16,
             flexShrink: 0,
             textAlign: 'center',
             color: isActive ? 'var(--nr-primary)' : 'var(--nr-fg-faint)',
