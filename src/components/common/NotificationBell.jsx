@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { notificationText } from '@/utils/notificationText';
 import api from '@/lib/http';
 import { onNotificationsChanged } from '@/lib/notificationsBus';
 
@@ -191,7 +192,7 @@ export default function NotificationBell() {
                         fontWeight: isUnread ? 500 : 400,
                         lineHeight: 1.4,
                       }}>
-                        {n.title}
+                        {notificationText(t, n).title}
                       </div>
                       {n.detail && (
                         <div style={{

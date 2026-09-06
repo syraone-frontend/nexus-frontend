@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { notificationText } from '@/utils/notificationText';
 import api, { translateError } from '@/lib/http';
 import { notificationsChanged } from '@/lib/notificationsBus';
 import PageHeader from '@/components/common/PageHeader';
@@ -51,6 +52,7 @@ export default function NotificationsCenter() {
         kind: n.kind,
         title: n.title,
         detail: n.detail,
+        meta: n.meta,
         ts: n.created_at,
         sessionId: n.session_id,
         read_at: n.read_at,
@@ -130,10 +132,10 @@ export default function NotificationsCenter() {
                 <span className={`shrink-0 w-8 h-8 rounded-full border ${meta.color} flex items-center justify-center text-sm`}>{meta.icon}</span>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-baseline gap-3">
-                    <p className="text-sm font-medium text-[var(--text-primary)] flex-1">{e.title}</p>
+                    <p className="text-sm font-medium text-[var(--text-primary)] flex-1">{notificationText(t, e).title}</p>
                     <span className="text-[10px] text-[var(--text-faint)] font-mono shrink-0">{timeAgo(e.ts, t)}</span>
                   </div>
-                  {e.detail && <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">{e.detail}</p>}
+                  {notificationText(t, e).detail && <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">{notificationText(t, e).detail}</p>}
                   <div className="flex items-center gap-3 mt-2">
                     {e.sessionId && (
                       <Link

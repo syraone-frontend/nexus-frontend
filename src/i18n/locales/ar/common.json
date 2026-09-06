@@ -169,7 +169,65 @@
       "kindAny": "كل الأنواع",
       "unreadOnly": "غير المقروءة فقط"
     },
-    "emptyState": "لا توجد إشعارات بعد."
+    "emptyState": "لا توجد إشعارات بعد.",
+    "messages": {
+      "scoring_finished": {
+        "title": "تم احتساب درجات تقييم {{subject}}",
+        "detail": "اكتمل الاحتساب للجلسة {{session_short}}…"
+      },
+      "session_completed": {
+        "title": "أرسل {{subject}} تقييمه",
+        "detail": "اكتملت الجلسة {{session_short}}… وتم الاحتساب وإنشاء التقارير.",
+        "detailFailed": "اكتملت الجلسة {{session_short}}… لكن فشل الاحتساب التلقائي — لم تُنشأ التقارير."
+      },
+      "qc_flag": {
+        "title": "إشارات جودة على الجلسة {{session_short}}…",
+        "detail_zero": "لا إشارات جودة",
+        "detail_one": "إشارة جودة واحدة",
+        "detail_two": "إشارتا جودة",
+        "detail_few": "{{count}} إشارات جودة",
+        "detail_many": "{{count}} إشارة جودة",
+        "detail_other": "{{count}} إشارة جودة",
+        "severe_one": "واحدة خطيرة",
+        "severe_two": "اثنتان خطيرتان",
+        "severe_few": "{{count}} خطيرة",
+        "severe_many": "{{count}} خطيرة",
+        "severe_other": "{{count}} خطيرة",
+        "severe_zero": "لا خطيرة",
+        "moderate_one": "واحدة متوسطة",
+        "moderate_two": "اثنتان متوسطتان",
+        "moderate_few": "{{count}} متوسطة",
+        "moderate_many": "{{count}} متوسطة",
+        "moderate_other": "{{count}} متوسطة",
+        "moderate_zero": "لا متوسطة"
+      },
+      "blueprint_approved": {
+        "title": "تمت الموافقة على المخطط: {{role_title}}",
+        "detail": "درجة جودة المخطط {{bq}}"
+      },
+      "gate_blocked": {
+        "title": "حُظرت الموافقة على المخطط: {{role_title}}",
+        "detail_zero": "لم يرصد تقرير البوابة أي إخفاق.",
+        "detail_one": "رصد تقرير البوابة إخفاقًا واحدًا؛ راجعه قبل إعادة الاعتماد.",
+        "detail_two": "رصد تقرير البوابة إخفاقين؛ راجعهما قبل إعادة الاعتماد.",
+        "detail_few": "رصد تقرير البوابة {{count}} إخفاقات؛ راجعها قبل إعادة الاعتماد.",
+        "detail_many": "رصد تقرير البوابة {{count}} إخفاقًا؛ راجعها قبل إعادة الاعتماد.",
+        "detail_other": "رصد تقرير البوابة {{count}} إخفاق؛ راجعها قبل إعادة الاعتماد."
+      },
+      "reviewer_submitted": {
+        "title": "قدّم المراجع تزكياته على «{{role_title}}»",
+        "detail_zero": "لم تُسجَّل أي أصوات للأبعاد.",
+        "detail_one": "سُجِّل صوت واحد لبُعد.",
+        "detail_two": "سُجِّل صوتان لبُعدين.",
+        "detail_few": "سُجِّلت {{count}} أصوات للأبعاد.",
+        "detail_many": "سُجِّل {{count}} صوتًا للأبعاد.",
+        "detail_other": "سُجِّل {{count}} صوت للأبعاد."
+      },
+      "audit_recovered": {
+        "title": "تعافى قاطع دائرة التدقيق",
+        "detail": "نجح فحص ‎/health؛ وجميع المسارات تقبل الكتابة مجددًا."
+      }
+    }
   },
   "onboarding": {
     "title": "البدء",

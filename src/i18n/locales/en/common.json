@@ -159,7 +159,45 @@
       "kindAny": "All types",
       "unreadOnly": "Unread only"
     },
-    "emptyState": "No notifications yet."
+    "emptyState": "No notifications yet.",
+    "messages": {
+      "scoring_finished": {
+        "title": "{{subject}}'s assessment is scored",
+        "detail": "Scoring completed for session {{session_short}}…"
+      },
+      "session_completed": {
+        "title": "{{subject}} submitted their assessment",
+        "detail": "Session {{session_short}}… completed; scoring and reports generated.",
+        "detailFailed": "Session {{session_short}}… completed, but auto-scoring failed — reports were not generated."
+      },
+      "qc_flag": {
+        "title": "QC flags raised on session {{session_short}}…",
+        "detail_one": "{{count}} QC flag raised",
+        "detail_other": "{{count}} QC flags raised",
+        "severe_one": "{{count}} severe",
+        "severe_other": "{{count}} severe",
+        "moderate_one": "{{count}} moderate",
+        "moderate_other": "{{count}} moderate"
+      },
+      "blueprint_approved": {
+        "title": "Blueprint approved: {{role_title}}",
+        "detail": "BQ score {{bq}}"
+      },
+      "gate_blocked": {
+        "title": "Blueprint approval blocked: {{role_title}}",
+        "detail_one": "Gate report flagged {{count}} failure; review before re-approving.",
+        "detail_other": "Gate report flagged {{count}} failures; review before re-approving."
+      },
+      "reviewer_submitted": {
+        "title": "Reviewer submitted endorsements on “{{role_title}}”",
+        "detail_one": "{{count}} dimension vote recorded.",
+        "detail_other": "{{count}} dimension votes recorded."
+      },
+      "audit_recovered": {
+        "title": "Audit circuit breaker recovered",
+        "detail": "The /health probe succeeded; all routes are accepting writes again."
+      }
+    }
   },
   "onboarding": {
     "title": "Getting started",
