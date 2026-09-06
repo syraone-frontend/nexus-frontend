@@ -101,7 +101,7 @@ describe("SessionDetail — Arabic", () => {
         validity_tier: "selection_ready",
         overall_fit_score: 0.84,
         fit_band: "strong",
-        confidence: "high",
+        confidence: "High", // the API capitalises this
         dimensions: [],
       },
     });
