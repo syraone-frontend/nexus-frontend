@@ -4,6 +4,7 @@ import { snakeToCamel, glossaryLabel } from "../enumLabel";
 // A fake `t` that mimics i18next: returns the value at the key, else defaultValue.
 const DICT = {
   "glossary:confidence.high": "عالٍ",
+  "glossary:useCase.developmental": "تطوير",
   "glossary:useCase.hiringSupportValidatedBlueprint": "التوظيف",
   "glossary:pipelineSkipReason.blueprintNotApproved": "المخطط غير معتمد",
 };
@@ -31,5 +32,14 @@ describe("glossaryLabel", () => {
 
   it("camelises snake_case", () => {
     expect(snakeToCamel("blueprint_not_approved")).toBe("blueprintNotApproved");
+  });
+});
+
+describe("display-string payloads", () => {
+  it("maps a composer purpose string back onto its use-case code", () => {
+    // layer_a.purpose arrives as prose, not a code.
+    expect(glossaryLabel(t, "useCase", "Developmental Feedback")).toBe(
+      DICT["glossary:useCase.developmental"] ?? "تطوير",
+    );
   });
 });
