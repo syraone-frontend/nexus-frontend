@@ -633,7 +633,19 @@
       "manageHeading": "Manage",
       "saveEdits": "Save changes",
       "saving": "Saving…",
-      "candidateEditNote": "Editing the candidate changes them across every session."
+      "candidateEditNote": "Editing the candidate changes them across every session.",
+      "eyebrow": "Session",
+      "allSessions": "All sessions",
+      "candidate": "Candidate",
+      "assessment": "Assessment",
+      "useCaseLabel": "Use case",
+      "progress": "Progress",
+      "itemsAnswered": "{{answered}} of {{total}} items",
+      "started": "Started",
+      "completed": "Completed",
+      "lastActivity": "Last activity",
+      "bannerNotStarted": "Waiting for the candidate to begin. They'll see this assessment the next time they sign in — results appear here once they submit.",
+      "bannerInProgress": "The candidate is partway through. The pipeline and report generate automatically once they submit."
     },
     "bundle": {
       "previewNote": "Preview view — full styled report coming in Phase D2.",

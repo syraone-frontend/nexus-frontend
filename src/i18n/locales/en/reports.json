@@ -653,7 +653,8 @@
     "errors": {
       "loadReports": "Could not load reports.",
       "loadReportPrefix": "Could not load report for {{id}}.",
-      "noFullReport": "No full report generated yet for {{id}}."
+      "noFullReport": "No full report generated yet for {{id}}.",
+      "nothingComparable": "These candidates have no measured dimensions in common, so there is nothing to compare yet. Dimensions that were suppressed as not reliably measured are excluded."
     },
     "search": {
       "placeholderLoaded": "Search across {{count}} reports…",
@@ -671,7 +672,15 @@
     "table": {
       "dimension": "Dimension"
     },
-    "selectMore": "Select one more candidate to begin comparing."
+    "selectMore": "Select one more candidate to begin comparing.",
+    "empty": {
+      "title": "No completed assessments yet",
+      "desc": "Side-by-side comparisons appear here once your candidates finish their assessments and reports are generated."
+    },
+    "actions": {
+      "compareSelected": "Compare selected",
+      "needTwo": "Select at least two candidates to compare."
+    }
   },
   "cohort": {
     "title": "Cohort Analytics",
@@ -687,7 +696,11 @@
       "useCaseLabel": "Use case",
       "allUseCases": "All use cases",
       "sortLabel": "Sort",
-      "sort": { "composite": "Highest score", "lowest": "Lowest score", "name": "Name A–Z" },
+      "sort": {
+        "composite": "Highest score",
+        "lowest": "Lowest score",
+        "name": "Name A–Z"
+      },
       "noMatch": "No candidates match."
     },
     "stats": {
@@ -931,21 +944,58 @@
   },
   "pickerFilters": {
     "searchPlaceholder": "Search by name…",
-    "useCase": { "label": "Use case", "any": "Any use case" },
-    "sort": { "label": "Sort", "name": "Name A–Z", "nameDesc": "Name Z–A" },
+    "useCase": {
+      "label": "Use case",
+      "any": "Any use case"
+    },
+    "sort": {
+      "label": "Sort",
+      "name": "Name A–Z",
+      "nameDesc": "Name Z–A"
+    },
     "noMatch": "No candidates match."
   },
   "allReports": {
     "heading": "Reports",
     "subtitle": "Every assessment report across the platform.",
-    "tabs": { "all": "All reports", "generate": "Generate" },
+    "tabs": {
+      "all": "All reports",
+      "generate": "Generate"
+    },
     "searchPlaceholder": "Search candidate or email…",
-    "audience": { "label": "Audience", "any": "Any audience", "candidate": "Candidate", "admin": "Admin", "assessor": "Assessor", "researcher": "Researcher" },
+    "audience": {
+      "label": "Audience",
+      "any": "Any audience",
+      "candidate": "Candidate",
+      "admin": "Admin",
+      "assessor": "Assessor",
+      "researcher": "Researcher"
+    },
     "useCaseLabel": "Use case",
     "useCaseAny": "Any use case",
-    "validity": { "label": "Validity", "all": "Any validity", "VALID": "Valid", "PASS_WITH_LIMITS": "Pass with limits", "VALID_BUT_UNINTERPRETABLE": "Valid but uninterpretable", "INCOMPLETE": "Incomplete", "INVALID": "Invalid" },
-    "sort": { "label": "Sort", "newest": "Newest", "oldest": "Oldest", "name": "Name A–Z" },
-    "table": { "candidate": "Candidate", "audience": "Audience", "useCase": "Use case", "validity": "Validity", "generated": "Generated", "view": "View" },
+    "validity": {
+      "label": "Validity",
+      "all": "Any validity",
+      "VALID": "Valid",
+      "PASS_WITH_LIMITS": "Pass with limits",
+      "VALID_BUT_UNINTERPRETABLE": "Valid but uninterpretable",
+      "INCOMPLETE": "Incomplete",
+      "INVALID": "Invalid"
+    },
+    "sort": {
+      "label": "Sort",
+      "newest": "Newest",
+      "oldest": "Oldest",
+      "name": "Name A–Z"
+    },
+    "table": {
+      "candidate": "Candidate",
+      "audience": "Audience",
+      "useCase": "Use case",
+      "validity": "Validity",
+      "generated": "Generated",
+      "view": "View"
+    },
     "emptyTitle": "No reports yet",
     "emptyDescription": "Reports appear here once they're generated for completed sessions.",
     "noMatchTitle": "No reports match",

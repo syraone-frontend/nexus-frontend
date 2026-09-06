@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { glossaryLabel } from "@/i18n/enumLabel";
 import "./PipelineStatus.css";
 
 const STAGES = [
@@ -25,6 +26,13 @@ const STATE_ICONS = {
   pending: "…",
 };
 
+function skipReasonLabel(t, reason) {
+  const [code, ...rest] = String(reason).split(":");
+  const label = glossaryLabel(t, "pipelineSkipReason", code.trim());
+  const detail = rest.join(":").trim();
+  return detail ? `${label}: ${detail}` : label;
+}
+
 function StageCard({ stage, status, t }) {
   const { state, reason } = resolveStageState(stage, status);
 
@@ -32,13 +40,13 @@ function StageCard({ stage, status, t }) {
     <div className={`ps-stage ps-stage--${state}`}>
       <span className="ps-stage__title">{t(stage.labelKey)}</span>
       <span className="ps-stage__icon">{STATE_ICONS[state]}</span>
-      {reason && <span className="ps-stage__reason">{reason}</span>}
+      {reason && <span className="ps-stage__reason">{skipReasonLabel(t, reason)}</span>}
     </div>
   );
 }
 
 export function PipelineStatus({ status }) {
-  const { t } = useTranslation("common");
+  const { t } = useTranslation(["common", "glossary"]);
   if (!status) return null;
 
   const statusKey = status.status;

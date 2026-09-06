@@ -653,7 +653,8 @@
     "errors": {
       "loadReports": "تعذّر تحميل التقارير.",
       "loadReportPrefix": "تعذّر تحميل التقرير لـ {{id}}.",
-      "noFullReport": "لم يتم إنشاء تقرير كامل بعد لـ {{id}}."
+      "noFullReport": "لم يتم إنشاء تقرير كامل بعد لـ {{id}}.",
+      "nothingComparable": "لا يشترك هؤلاء المرشحون في أي أبعاد مقاسة، لذا لا يوجد ما يُقارَن بعد. وتُستثنى الأبعاد المحجوبة لعدم قياسها بدقة كافية."
     },
     "search": {
       "placeholderLoaded": "ابحث ضمن {{count}} تقريرًا…",
@@ -671,7 +672,15 @@
     "table": {
       "dimension": "البُعد"
     },
-    "selectMore": "اختر مرشحًا آخر لبدء المقارنة."
+    "selectMore": "اختر مرشحًا آخر لبدء المقارنة.",
+    "empty": {
+      "title": "لا توجد تقييمات مكتملة بعد",
+      "desc": "تظهر المقارنات جنبًا إلى جنب هنا بمجرد أن يُكمل المرشحون تقييماتهم وتُنشأ تقاريرهم."
+    },
+    "actions": {
+      "compareSelected": "قارن المحدَّدين",
+      "needTwo": "اختر مرشَّحَين على الأقل للمقارنة."
+    }
   },
   "cohort": {
     "title": "تحليلات الفوج",
@@ -687,7 +696,11 @@
       "useCaseLabel": "الاستخدام",
       "allUseCases": "كل الاستخدامات",
       "sortLabel": "ترتيب",
-      "sort": { "composite": "الأعلى تقييماً", "lowest": "الأدنى تقييماً", "name": "الاسم أ–ي" },
+      "sort": {
+        "composite": "الأعلى تقييماً",
+        "lowest": "الأدنى تقييماً",
+        "name": "الاسم أ–ي"
+      },
       "noMatch": "لا يوجد مرشحون مطابقون."
     },
     "stats": {
@@ -931,21 +944,58 @@
   },
   "pickerFilters": {
     "searchPlaceholder": "ابحث بالاسم…",
-    "useCase": { "label": "الاستخدام", "any": "أي استخدام" },
-    "sort": { "label": "ترتيب", "name": "الاسم أ–ي", "nameDesc": "الاسم ي–أ" },
+    "useCase": {
+      "label": "الاستخدام",
+      "any": "أي استخدام"
+    },
+    "sort": {
+      "label": "ترتيب",
+      "name": "الاسم أ–ي",
+      "nameDesc": "الاسم ي–أ"
+    },
     "noMatch": "لا يوجد مرشّحون مطابقون."
   },
   "allReports": {
     "heading": "التقارير",
     "subtitle": "كل تقارير التقييم عبر المنصة.",
-    "tabs": { "all": "كل التقارير", "generate": "إنشاء" },
+    "tabs": {
+      "all": "كل التقارير",
+      "generate": "إنشاء"
+    },
     "searchPlaceholder": "ابحث بالاسم أو البريد…",
-    "audience": { "label": "الجمهور", "any": "أي جمهور", "candidate": "المرشّح", "admin": "المشرف", "assessor": "المُقيّم", "researcher": "الباحث" },
+    "audience": {
+      "label": "الجمهور",
+      "any": "أي جمهور",
+      "candidate": "المرشّح",
+      "admin": "المشرف",
+      "assessor": "المُقيّم",
+      "researcher": "الباحث"
+    },
     "useCaseLabel": "الاستخدام",
     "useCaseAny": "أي استخدام",
-    "validity": { "label": "الصلاحية", "all": "أي صلاحية", "VALID": "صالح", "PASS_WITH_LIMITS": "اجتياز بقيود", "VALID_BUT_UNINTERPRETABLE": "صالح لكن غير قابل للتفسير", "INCOMPLETE": "غير مكتمل", "INVALID": "غير صالح" },
-    "sort": { "label": "ترتيب", "newest": "الأحدث", "oldest": "الأقدم", "name": "الاسم أ–ي" },
-    "table": { "candidate": "المرشّح", "audience": "الجمهور", "useCase": "الاستخدام", "validity": "الصلاحية", "generated": "أُنشئ", "view": "عرض" },
+    "validity": {
+      "label": "الصلاحية",
+      "all": "أي صلاحية",
+      "VALID": "صالح",
+      "PASS_WITH_LIMITS": "اجتياز بقيود",
+      "VALID_BUT_UNINTERPRETABLE": "صالح لكن غير قابل للتفسير",
+      "INCOMPLETE": "غير مكتمل",
+      "INVALID": "غير صالح"
+    },
+    "sort": {
+      "label": "ترتيب",
+      "newest": "الأحدث",
+      "oldest": "الأقدم",
+      "name": "الاسم أ–ي"
+    },
+    "table": {
+      "candidate": "المرشّح",
+      "audience": "الجمهور",
+      "useCase": "الاستخدام",
+      "validity": "الصلاحية",
+      "generated": "أُنشئ",
+      "view": "عرض"
+    },
     "emptyTitle": "لا توجد تقارير بعد",
     "emptyDescription": "تظهر التقارير هنا بمجرد إنشائها للجلسات المكتملة.",
     "noMatchTitle": "لا توجد تقارير مطابقة",

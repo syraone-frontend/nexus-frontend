@@ -41,8 +41,10 @@ test("complete: all three stages show done state", () => {
 test("partial: shows PARTIAL pill and skipped reasons", () => {
   render(<PipelineStatus status={partial} />);
   expect(screen.getByText(/PARTIAL/i)).toBeInTheDocument();
-  expect(screen.getByText(/no_blueprint_no_context/)).toBeInTheDocument();
-  expect(screen.getByText(/^no_blueprint$/)).toBeInTheDocument();
+  // Reasons are translated, not the raw backend codes.
+  expect(screen.getByText("No blueprint or context form")).toBeInTheDocument();
+  expect(screen.getByText("No blueprint linked")).toBeInTheDocument();
+  expect(screen.queryByText(/no_blueprint/)).not.toBeInTheDocument();
 });
 
 test("null status renders nothing", () => {

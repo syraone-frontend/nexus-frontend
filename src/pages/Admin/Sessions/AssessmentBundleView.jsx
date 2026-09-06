@@ -4,6 +4,7 @@
  */
 
 import { useTranslation } from "react-i18next";
+import { glossaryLabel } from "@/i18n/enumLabel";
 
 // Convert snake_case or "Title Case With Spaces" to camelCase used by i18n keys.
 // Examples: "strong_fit" → "strongFit", "Strong Fit" → "strongFit", "strong" → "strong".
@@ -39,7 +40,7 @@ const BAND_ALIAS = {
 };
 
 function RoleFitSkipped({ reason }) {
-  const { t } = useTranslation(["admin"]);
+  const { t } = useTranslation(["admin", "glossary"]);
   let label;
   if (reason === "no_blueprint") {
     label = t("admin:sessions.bundle.roleFit.skippedNoBlueprint");
@@ -52,7 +53,7 @@ function RoleFitSkipped({ reason }) {
 }
 
 function RoleFitResult({ role_fit }) {
-  const { t } = useTranslation(["admin"]);
+  const { t } = useTranslation(["admin", "glossary"]);
   const score = role_fit.overall_fit_score;
   const band  = role_fit.fit_band;
   const bandKey = band ? bandToCamel(band) : null;
@@ -157,7 +158,7 @@ function RoleFitResult({ role_fit }) {
 
       {role_fit.confidence && (
         <p className="abv-muted abv-rf-confidence">
-          {t("admin:sessions.bundle.confidenceLine", { value: role_fit.confidence })}
+          {t("admin:sessions.bundle.confidenceLine", { value: glossaryLabel(t, "confidence", role_fit.confidence) })}
         </p>
       )}
     </>
@@ -165,7 +166,7 @@ function RoleFitResult({ role_fit }) {
 }
 
 export default function AssessmentBundleView({ bundle }) {
-  const { t } = useTranslation(["admin"]);
+  const { t } = useTranslation(["admin", "glossary"]);
 
   if (!bundle) return null;
 

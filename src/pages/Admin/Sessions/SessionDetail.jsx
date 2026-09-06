@@ -6,11 +6,8 @@ import { translateError } from "@/lib/http";
 import { PipelineStatus } from "@/components/PipelineStatus";
 import AssessmentBundleView from "./AssessmentBundleView";
 import PageHeader from "@/components/common/PageHeader";
+import { glossaryLabel } from "@/i18n/enumLabel";
 import "./SessionDetail.css";
-
-function snakeToCamel(s) {
-  return (s || "").replace(/_([a-z])/g, (_, c) => c.toUpperCase());
-}
 
 // Status → accent colour + lifecycle copy. Keys mirror SessionStatus enum.
 const STATUS_ACCENT = {
@@ -123,10 +120,10 @@ export default function SessionDetail() {
   const statusRaw = (detail?.status || "").toLowerCase();
   const accent = STATUS_ACCENT[statusRaw] || "hsl(186 70% 56%)";
   const statusLabel = detail?.status
-    ? t(`glossary:sessionStatus.${snakeToCamel(detail.status)}`, { defaultValue: detail.status.replace(/_/g, " ") })
+    ? glossaryLabel(t, "sessionStatus", detail.status)
     : "—";
   const useCaseLabel = detail?.use_case
-    ? t(`glossary:useCase.${snakeToCamel(detail.use_case)}`, { defaultValue: detail.use_case.replace(/_/g, " ") })
+    ? glossaryLabel(t, "useCase", detail.use_case)
     : "—";
 
   const total = detail?.total_items ?? 0;
@@ -228,7 +225,7 @@ export default function SessionDetail() {
                 {['developmental','hiring_support_validated_blueprint','coaching',
                   'succession_planning','team_development','self_reflection',
                   'onboarding','promotion_readiness'].map((u) => (
-                  <option key={u} value={u}>{u.replace(/_/g, ' ')}</option>
+                  <option key={u} value={u}>{glossaryLabel(t, 'useCase', u)}</option>
                 ))}
               </select>
             </label>

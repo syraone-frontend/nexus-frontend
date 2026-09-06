@@ -262,5 +262,16 @@
       "title": "Audit Circuit Breaker",
       "body": "If the audit log fails to write, the API returns 503 across the board until /health is hit successfully — protecting against unobservable mutations."
     }
+  },
+  "pipelineSkipReason": {
+    "noBlueprint": "No blueprint linked",
+    "noBlueprintNoContext": "No blueprint or context form",
+    "blueprintNotApproved": "Blueprint not approved",
+    "blueprintBlocked": "Blueprint blocked by governance",
+    "coverageGap": "Coverage gap",
+    "missingScoreNoGapRecord": "Missing score with no gap record",
+    "notAdministrable": "Not administrable",
+    "unacceptableConfidence": "Confidence too low",
+    "engineError": "Engine error"
   }
 }

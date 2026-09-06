@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
+import { glossaryLabel } from '@/i18n/enumLabel';
 import { getBestSessionReport, dedupeReportsBySession } from '@/api/sessionReport';
 import PageHeader from '@/components/common/PageHeader';
 import EmptyState from '@/components/common/EmptyState';
@@ -28,7 +29,7 @@ function dimToGlossaryKey(code) {
 }
 
 export default function CompareCandidates() {
-  const { t, i18n } = useTranslation('reports');
+  const { t, i18n } = useTranslation(['reports', 'glossary']);
   const dimLabel = (code) => t(`glossary:dimension.name.${dimToGlossaryKey(code)}`, { defaultValue: code });
   const [allReports, setAllReports] = useState(null);
   const pickFilters = useFilters({ defaults: PICKER_DEFAULTS });
@@ -174,7 +175,7 @@ export default function CompareCandidates() {
                     <div className="min-w-0 flex-1">
                       <div className="text-sm text-[var(--text-primary)] truncate">{r.subject_name || '—'}</div>
                       <div className="text-[10px] text-[var(--text-faint)] font-mono tracking-wider uppercase">
-                        {(r.use_case || '').replace(/_/g, ' ')} · {r.session_id?.slice(0, 8)}
+                        {glossaryLabel(t, 'useCase', r.use_case)} · {r.session_id?.slice(0, 8)}
                       </div>
                     </div>
                     {loadingIds.has(r.session_id) && <span className="text-[10px] text-amber-400 font-mono">{t('compare.search.loading')}</span>}
