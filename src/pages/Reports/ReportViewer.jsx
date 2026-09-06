@@ -596,7 +596,7 @@ function DimensionCell({ d, salience, selected, onSelect, restricted }) {
           </span>
         </div>
         <div className="nr-audit-meta">
-          <span>{t('viewer.restricted.confidence')}: {d.confidence_band || '—'}</span>
+          <span>{t('viewer.restricted.confidence')}: {d.confidence_band ? glossaryLabel(t, 'confidence', d.confidence_band) : '—'}</span>
           <span>{t('viewer.restricted.items')}: {d.item_count ?? '—'}</span>
         </div>
       </div>
@@ -695,7 +695,7 @@ function DimensionDrilldown({ dimension, narrative, isAdmin, facetDetail }) {
           </p>
           <div className="nr-drill-meta">
             <span className={bandChipClass(dimension.confidence_band)}>
-              {t('viewer.drilldown.confLabel', { value: dimension.confidence_band || t('viewer.drilldown.confUnknown') })}
+              {t('viewer.drilldown.confLabel', { value: dimension.confidence_band ? glossaryLabel(t, 'confidence', dimension.confidence_band) : t('viewer.drilldown.confUnknown') })}
             </span>
             <span className="nr-chip">{t('viewer.drilldown.rqLabel', { value: dimension.rq_level || t('viewer.drilldown.rqDefault') })}</span>
             <span className="nr-chip">{t('viewer.drilldown.mvLabel', { value: dimension.mv_flag || t('viewer.drilldown.mvDefault') })}</span>
@@ -743,7 +743,7 @@ function DimensionDrilldown({ dimension, narrative, isAdmin, facetDetail }) {
         <p className="nr-body">
           {t('viewer.drilldown.fallbackNarrativePrefix')}
           <strong style={{ color: band.c }}>{bandLabel.toLowerCase()}</strong>
-          {t('viewer.drilldown.fallbackNarrativeMid', { confidence: dimension.confidence_band?.toLowerCase() || t('viewer.drilldown.confidenceFallback') })}
+          {t('viewer.drilldown.fallbackNarrativeMid', { confidence: dimension.confidence_band ? glossaryLabel(t, 'confidence', dimension.confidence_band) : t('viewer.drilldown.confidenceFallback') })}
           {dimension.explanation && ' ' + dimension.explanation}
         </p>
       )}
