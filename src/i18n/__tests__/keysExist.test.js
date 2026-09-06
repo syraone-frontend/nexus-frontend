@@ -17,10 +17,18 @@ import { fileURLToPath } from "node:url";
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const LOCALES = path.join(SRC, "i18n/locales");
 
-/** page file -> default namespace passed to useTranslation() */
+/**
+ * page file -> namespace per translate function. Most pages bind one `t`;
+ * Dashboard binds `t` to glossary and `td` to dashboard.
+ */
 const I18N_CLEAN_PAGES = {
-  "pages/Admin/Sessions/SessionDetail.jsx": "admin",
-  "pages/Compare/CompareCandidates.jsx": "reports",
+  "pages/Admin/Sessions/SessionDetail.jsx": { t: "admin" },
+  "pages/Compare/CompareCandidates.jsx": { t: "reports" },
+  "pages/Profile/Profile.jsx": { t: "common" },
+  "pages/Admin/UserManagement/UserManagement.jsx": { t: "admin" },
+  "pages/Admin/BlueprintEditor/BlueprintEditor.jsx": { t: "admin" },
+  "pages/Admin/BlueprintEditor/QuickBlueprintEdit.jsx": { t: "admin" },
+  "pages/Dashboard/Dashboard.jsx": { t: "glossary", td: "dashboard" },
 };
 
 const load = (lang, ns) =>
@@ -42,27 +50,36 @@ function hasKey(obj, dottedKey) {
   );
 }
 
-/** Static t('...') / t("...") keys. Template literals are dynamic — skipped. */
-function extractKeys(source) {
+/**
+ * Static `<fn>('...')` keys for one translate function. Template literals are
+ * dynamic and skipped; comments are stripped so prose like `t('foo.*')` in a
+ * `//` note is not mistaken for a call.
+ */
+function extractKeys(source, fn) {
+  const code = source
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/(^|[^:])\/\/.*$/gm, "$1");
   const keys = [];
-  const re = /\bt\(\s*(['"])([^'"]+)\1/g;
+  const re = new RegExp(`(?<![\\w$.])${fn}\\(\\s*(['"])([^'"]+)\\1`, "g");
   let m;
-  while ((m = re.exec(source)) !== null) keys.push(m[2]);
+  while ((m = re.exec(code)) !== null) keys.push(m[2]);
   return [...new Set(keys)];
 }
 
 describe("t() keys exist in the locale files", () => {
-  for (const [file, defaultNs] of Object.entries(I18N_CLEAN_PAGES)) {
+  for (const [file, fnNamespaces] of Object.entries(I18N_CLEAN_PAGES)) {
     for (const lang of ["en", "ar"]) {
       it(`${file} — every key resolves in ${lang}`, () => {
         const source = fs.readFileSync(path.join(SRC, file), "utf8");
         const missing = [];
 
-        for (const key of extractKeys(source)) {
-          const [ns, bare] = key.includes(":")
-            ? [key.slice(0, key.indexOf(":")), key.slice(key.indexOf(":") + 1)]
-            : [defaultNs, key];
-          if (!hasKey(load(lang, ns), bare)) missing.push(`${ns}:${bare}`);
+        for (const [fn, defaultNs] of Object.entries(fnNamespaces)) {
+          for (const key of extractKeys(source, fn)) {
+            const [ns, bare] = key.includes(":")
+              ? [key.slice(0, key.indexOf(":")), key.slice(key.indexOf(":") + 1)]
+              : [defaultNs, key];
+            if (!hasKey(load(lang, ns), bare)) missing.push(`${ns}:${bare}`);
+          }
         }
 
         expect(missing, `missing in ${lang}: ${missing.join(", ")}`).toEqual([]);

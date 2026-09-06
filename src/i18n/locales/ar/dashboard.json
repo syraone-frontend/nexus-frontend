@@ -127,7 +127,14 @@
       "domain6": "المجال السادس",
       "roleFit": "ملاءمة الدور",
       "reporting": "التقارير",
-      "scoringComplete": "اكتمل التقييم"
+      "scoringComplete": "اكتمل التقييم",
+      "sessionsCreated": "الجلسات المنشأة",
+      "inProgress": "قيد التنفيذ",
+      "completed": "مكتملة",
+      "scoringPending": "بانتظار احتساب الدرجات",
+      "scoringRunning": "جارٍ احتساب الدرجات",
+      "scoringFailed": "فشل احتساب الدرجات",
+      "reportsGenerated": "التقارير المنشأة"
     },
     "completeProgress": "{{completed}}/{{total}} مكتمل",
     "loadingShort": "جارٍ التحميل",
@@ -153,7 +160,24 @@
     "sev1Protected": "محمي SEV-1",
     "governance": "الحوكمة",
     "v1Active": "الإصدار الأول نشط",
-    "apiVersion": "إصدار API"
+    "apiVersion": "إصدار API",
+    "database": "قاعدة البيانات",
+    "scoringPipeline": "مسار احتساب الدرجات",
+    "backlog": "قائمة الانتظار",
+    "activity24h": "النشاط (24 ساعة)",
+    "errorRate": "معدل الأخطاء {{rate}}%",
+    "pending_zero": "لا شيء قيد الانتظار",
+    "pending_one": "عنصر واحد قيد الانتظار",
+    "pending_two": "عنصران قيد الانتظار",
+    "pending_few": "{{count}} عناصر قيد الانتظار",
+    "pending_many": "{{count}} عنصرًا قيد الانتظار",
+    "pending_other": "{{count}} عنصر قيد الانتظار",
+    "scoringRuns_zero": "لا عمليات احتساب",
+    "scoringRuns_one": "عملية احتساب واحدة",
+    "scoringRuns_two": "عمليتا احتساب",
+    "scoringRuns_few": "{{count}} عمليات احتساب",
+    "scoringRuns_many": "{{count}} عملية احتساب",
+    "scoringRuns_other": "{{count}} عملية احتساب"
   },
   "candidate": {
     "title": "تقييماتي",
@@ -377,5 +401,11 @@
     "deepDive": "تحليل معمّق",
     "openFullDashboard": "فتح لوحة التحليلات الكاملة ←",
     "openFullDashboardDesc": "صحة الأسئلة، توزيعات الأبعاد، مقاييس الجلسات، تحليل ضبط الجودة"
-  }
+  },
+  "partialLoadError_zero": "لم تفشل أي لوحة في التحميل.",
+  "partialLoadError_one": "فشلت لوحة واحدة في التحميل.",
+  "partialLoadError_two": "فشلت لوحتان في التحميل.",
+  "partialLoadError_few": "فشلت {{count}} لوحات في التحميل.",
+  "partialLoadError_many": "فشلت {{count}} لوحة في التحميل.",
+  "partialLoadError_other": "فشلت {{count}} لوحة في التحميل."
 }

@@ -276,5 +276,13 @@
     "notAdministrable": "غير قابل للتطبيق",
     "unacceptableConfidence": "مستوى الثقة منخفض جدًا",
     "engineError": "خطأ في المحرّك"
+  },
+  "qcFlagType": {
+    "straightlining": "إجابات نمطية متكررة",
+    "fatigue": "إرهاق",
+    "missingness": "إجابات ناقصة",
+    "reverseInconsistency": "تناقض في الأسئلة العكسية",
+    "latency": "زمن الاستجابة",
+    "inconsistency": "تناقض"
   }
 }

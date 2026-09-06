@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { glossaryLabel } from '@/i18n/enumLabel';
 import { useAuth } from '@/hooks/useAuth';
 import api, { translateError } from '@/lib/http';
 import { Button } from '@/components/ui/button';
@@ -38,7 +39,7 @@ const ROLE_BADGE_COLORS = {
 };
 
 export default function Profile() {
-  const { t, i18n } = useTranslation('common');
+  const { t, i18n } = useTranslation(['common', 'glossary']);
   const { user, fetchUser } = useAuth();
 
   const [editing, setEditing] = useState(false);
@@ -214,7 +215,7 @@ export default function Profile() {
             <div>
               <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">{t('profile.role')}</p>
               <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[user.role] || 'bg-transparent text-[var(--text-muted)]'}`}>
-                {user.role}
+                {glossaryLabel(t, 'role.name', user.role)}
               </span>
             </div>
             <div>

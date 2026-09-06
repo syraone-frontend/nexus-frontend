@@ -331,6 +331,14 @@
         "formBuilt": "Assessment form ready — you can now assign it to candidates.",
         "buildFormFailed": "Could not build an assessment form for this blueprint.",
         "buildFormFailedTitle": "Form build failed"
+      },
+      "expandAll": "Expand all",
+      "collapseAll": "Collapse all",
+      "expandSection": "Expand section",
+      "collapseSection": "Collapse section",
+      "addDimension": {
+        "placeholder": "+ Add a dimension…",
+        "aria": "Add a dimension"
       }
     },
     "editor": {

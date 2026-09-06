@@ -273,5 +273,13 @@
     "notAdministrable": "Not administrable",
     "unacceptableConfidence": "Confidence too low",
     "engineError": "Engine error"
+  },
+  "qcFlagType": {
+    "straightlining": "Straight-lining",
+    "fatigue": "Fatigue",
+    "missingness": "Missing responses",
+    "reverseInconsistency": "Reverse-item inconsistency",
+    "latency": "Response latency",
+    "inconsistency": "Inconsistency"
   }
 }

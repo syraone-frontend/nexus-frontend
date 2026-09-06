@@ -7,6 +7,7 @@ import { PipelineStatus } from "@/components/PipelineStatus";
 import AssessmentBundleView from "./AssessmentBundleView";
 import PageHeader from "@/components/common/PageHeader";
 import { glossaryLabel } from "@/i18n/enumLabel";
+import { formatDateTime } from "@/utils/formatDate";
 import "./SessionDetail.css";
 
 // Status → accent colour + lifecycle copy. Keys mirror SessionStatus enum.
@@ -19,14 +20,6 @@ const STATUS_ACCENT = {
   finished: "hsl(152 72% 47%)",
   scored: "hsl(152 72% 47%)",
 };
-
-function fmtDate(iso, lang) {
-  if (!iso) return null;
-  const locale = lang && lang.startsWith("ar") ? "ar" : "en-US";
-  return new Date(iso).toLocaleString(locale, {
-    month: "short", day: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit",
-  });
-}
 
 export default function SessionDetail() {
   const { sessionId } = useParams();
@@ -204,9 +197,9 @@ export default function SessionDetail() {
 
           {/* Timeline — only the timestamps that exist */}
           <div className="flex flex-wrap gap-x-8 gap-y-2 pt-1 border-t border-[var(--divider)]">
-            <TimeStat label={t("sessions.detail.started", { defaultValue: "Started" })} value={fmtDate(detail.started_at, i18n.language)} />
-            <TimeStat label={t("sessions.detail.completed", { defaultValue: "Completed" })} value={fmtDate(detail.completed_at, i18n.language)} />
-            <TimeStat label={t("sessions.detail.lastActivity", { defaultValue: "Last activity" })} value={fmtDate(detail.last_activity, i18n.language)} />
+            <TimeStat label={t("sessions.detail.started", { defaultValue: "Started" })} value={formatDateTime(detail.started_at, i18n.language)} />
+            <TimeStat label={t("sessions.detail.completed", { defaultValue: "Completed" })} value={formatDateTime(detail.completed_at, i18n.language)} />
+            <TimeStat label={t("sessions.detail.lastActivity", { defaultValue: "Last activity" })} value={formatDateTime(detail.last_activity, i18n.language)} />
           </div>
         </section>
       )}

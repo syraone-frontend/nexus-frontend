@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formatDate } from '@/utils/formatDate';
 import api, { translateError } from '@/lib/http';
 import { toast } from '@/store/toastStore';
 import { useAuth } from '@/hooks/useAuth';
@@ -55,7 +56,7 @@ const ROLE_BADGE_COLORS = {
 };
 
 export default function UserManagement() {
-  const { t } = useTranslation(['admin', 'glossary']);
+  const { t, i18n } = useTranslation(['admin', 'glossary']);
   const { user: currentUser } = useAuth();
   const roles = useRoles();
   const roleLabelByValue = Object.fromEntries(roles.map((r) => [r.value, r.label]));
@@ -96,15 +97,6 @@ export default function UserManagement() {
       setUsersLoading(false);
     }
   }
-
-  const formatDate = (dateStr) => {
-    if (!dateStr) return '--';
-    return new Date(dateStr).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    });
-  };
 
   const handleChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -419,7 +411,7 @@ export default function UserManagement() {
                             </button>
                           )}
                         </TableCell>
-                        <TableCell className="text-xs text-[var(--text-faint)]">{formatDate(u.created_at)}</TableCell>
+                        <TableCell className="text-xs text-[var(--text-faint)]">{formatDate(u.created_at, i18n.language)}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

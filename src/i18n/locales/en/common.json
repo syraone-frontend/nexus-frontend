@@ -111,7 +111,22 @@
     "userId": "User ID",
     "email": "Email",
     "fullName": "Full Name",
-    "accountStatus": "Account Status"
+    "accountStatus": "Account Status",
+    "nameRequired": "Name cannot be blank.",
+    "profileUpdated": "Profile updated.",
+    "profileUpdateFailed": "Could not update profile.",
+    "passwordTooShort": "New password must be at least 8 characters.",
+    "passwordMismatch": "New password and confirmation do not match.",
+    "passwordUpdated": "Password updated.",
+    "passwordUpdateFailed": "Could not update password.",
+    "editProfile": "Edit profile",
+    "emailReadOnly": "Email, role and status are managed by your administrator.",
+    "saving": "Saving…",
+    "save": "Save",
+    "cancel": "Cancel",
+    "hidePassword": "Hide password",
+    "showPassword": "Show password",
+    "updatingPassword": "Updating…"
   },
   "notifications": {
     "title": "Notifications",

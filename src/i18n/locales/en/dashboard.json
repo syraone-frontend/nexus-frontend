@@ -127,7 +127,14 @@
       "domain6": "Domain 6",
       "roleFit": "Role-Fit",
       "reporting": "Reporting",
-      "scoringComplete": "Scoring Complete"
+      "scoringComplete": "Scoring Complete",
+      "sessionsCreated": "Sessions Created",
+      "inProgress": "In Progress",
+      "completed": "Completed",
+      "scoringPending": "Scoring Pending",
+      "scoringRunning": "Scoring Running",
+      "scoringFailed": "Scoring Failed",
+      "reportsGenerated": "Reports Generated"
     },
     "completeProgress": "{{completed}}/{{total}} COMPLETE",
     "loadingShort": "LOADING",
@@ -153,7 +160,16 @@
     "sev1Protected": "SEV-1 Protected",
     "governance": "Governance",
     "v1Active": "V1 Active",
-    "apiVersion": "API Version"
+    "apiVersion": "API Version",
+    "database": "Database",
+    "scoringPipeline": "Scoring pipeline",
+    "backlog": "Backlog",
+    "activity24h": "Activity (24h)",
+    "errorRate": "{{rate}}% error rate",
+    "pending_one": "{{count}} pending",
+    "pending_other": "{{count}} pending",
+    "scoringRuns_one": "{{count}} scoring run",
+    "scoringRuns_other": "{{count}} scoring runs"
   },
   "candidate": {
     "title": "My Assessments",
@@ -377,5 +393,7 @@
     "deepDive": "Deep Dive",
     "openFullDashboard": "Open Full Analytics Dashboard →",
     "openFullDashboardDesc": "Item health, dimension distributions, session metrics, QC analysis"
-  }
+  },
+  "partialLoadError_one": "{{count}} dashboard panel failed to load.",
+  "partialLoadError_other": "{{count}} dashboard panels failed to load."
 }

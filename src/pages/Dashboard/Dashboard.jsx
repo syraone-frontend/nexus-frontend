@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { pipelineStageLabel as stageLabel, healthItemName, healthItemLabel } from './pipelineLabels';
+import { glossaryLabel } from '@/i18n/enumLabel';
 import { useAuth } from '@/hooks/useAuth';
 import api, { API_ROOT_URL } from '@/lib/http';
 import { toast } from '@/store/toastStore';
@@ -26,20 +28,6 @@ const pipelineStages = [
   { name: 'Role-Fit', nameKey: 'pipeline.stage.roleFit', status: 'active' },
   { name: 'Reporting', nameKey: 'pipeline.stage.reporting', status: 'active' },
 ];
-
-/* Map raw pipeline stage names from the API to dashboard-namespace i18n keys. */
-const PIPELINE_STAGE_I18N_KEYS = {
-  'Response': 'pipeline.stage.response',
-  'Item Scoring': 'pipeline.stage.itemScoring',
-  'Aggregation': 'pipeline.stage.aggregation',
-  'Standardization': 'pipeline.stage.standardization',
-  'QC': 'pipeline.stage.qc',
-  'Governance': 'pipeline.stage.governance',
-  'Domain 6': 'pipeline.stage.domain6',
-  'Role-Fit': 'pipeline.stage.roleFit',
-  'Reporting': 'pipeline.stage.reporting',
-  'Scoring Complete': 'pipeline.stage.scoringComplete',
-};
 
 /* ── Stat card accent colors (gold palette) ── */
 const STAT_ACCENTS = [
@@ -430,14 +418,13 @@ function QualityBlock({ title, data, palette, emptyLabel = 'No signal' }) {
 }
 
 /* ── Helper: group sessions by day ── */
-function groupSessionsByDay(sessions) {
-  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function groupSessionsByDay(sessions, locale = 'en') {
   const now = new Date();
   const result = [];
   for (let i = 6; i >= 0; i--) {
     const d = new Date(now);
     d.setDate(d.getDate() - i);
-    const dayLabel = days[d.getDay()];
+    const dayLabel = d.toLocaleDateString(locale, { weekday: 'short' });
     const dateStr = d.toISOString().split('T')[0];
     const count = sessions.filter(s => {
       const sessionDate = s.started_at || s.completed_at || s.last_activity || '';
@@ -451,7 +438,7 @@ function groupSessionsByDay(sessions) {
 export default function Dashboard() {
   useScrollReveal(); // wire IntersectionObserver to all .reveal-on-scroll
   const { t } = useTranslation('glossary');
-  const { t: td } = useTranslation('dashboard');
+  const { t: td, i18n } = useTranslation('dashboard');
   const { user } = useAuth();
 
   // Resolve user-facing labels from the glossary namespace. Falls back to
@@ -506,12 +493,7 @@ export default function Dashboard() {
     const tr = t(`role.name.${String(raw || '').toLowerCase()}`);
     return tr.startsWith('role.name.') ? raw : tr;
   };
-  const pipelineStageLabel = (raw) => {
-    const i18nKey = PIPELINE_STAGE_I18N_KEYS[raw];
-    if (!i18nKey) return raw;
-    const tr = td(i18nKey);
-    return tr === i18nKey ? raw : tr;
-  };
+  const pipelineStageLabel = (raw) => stageLabel(td, raw);
 
   const [overview, setOverview] = useState(null);
   const [itemBank, setItemBank] = useState(null);
@@ -556,10 +538,9 @@ export default function Dashboard() {
       const results = await Promise.allSettled(promises);
       const failed = results.filter(r => r.status === 'rejected').length;
       if (failed > 0) {
-        toast.error(t('dashboard.partialLoadError', {
-          ns: 'dashboard',
-          defaultValue: `${failed} dashboard panel${failed > 1 ? 's' : ''} failed to load.`,
-        }));
+        // `td` is the dashboard-namespace t; the count drives the plural form,
+        // which Arabic needs six of.
+        toast.error(td('partialLoadError', { count: failed }));
       }
       setLoading(false);
     }
@@ -613,7 +594,7 @@ export default function Dashboard() {
 
   // Session activity chart data
   const sessionChartData = allSessions && Array.isArray(allSessions) && allSessions.length > 0
-    ? groupSessionsByDay(allSessions)
+    ? groupSessionsByDay(allSessions, i18n.language)
     : null;
 
   // Domain performance from dimension distributions
@@ -1128,7 +1109,7 @@ export default function Dashboard() {
                 <div key={item.type} className="flex items-center justify-between py-2 border-b border-[var(--divider)] last:border-0">
                   <div className="flex items-center gap-3">
                     <span className="w-2 h-2 rounded-full animate-glow-pulse" style={{ backgroundColor: item.color, color: item.color }} />
-                    <span className="text-sm text-[var(--text-muted)]">{item.type}</span>
+                    <span className="text-sm text-[var(--text-muted)]">{glossaryLabel(t, 'qcFlagType', item.type)}</span>
                   </div>
                   <span className="text-sm font-bold font-mono" style={{ color: item.color }}>
                     {item.count}
@@ -1358,8 +1339,8 @@ export default function Dashboard() {
                   style={{ color: accentColor, backgroundColor: accentColor }}
                 />
                 <div className="flex-1">
-                  <p className="text-sm font-medium text-[var(--text-primary)]">{sys.name}</p>
-                  <p className="text-xs text-[var(--text-faint)]">{sys.label || sys.note || sys.status}</p>
+                  <p className="text-sm font-medium text-[var(--text-primary)]">{healthItemName(td, sys.name)}</p>
+                  <p className="text-xs text-[var(--text-faint)]">{healthItemLabel(td, sys, pipelineStatus?.totals)}</p>
                 </div>
                 <span
                   className="text-xs font-mono uppercase"

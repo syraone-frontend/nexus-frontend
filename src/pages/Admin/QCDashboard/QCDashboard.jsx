@@ -99,7 +99,7 @@ export default function QCDashboard() {
 
       {/* Empty state when no data loaded */}
       {!governance && !error && (
-        <EmptyState icon="\u2298" title={t('qc.empty.title')} description={t('qc.empty.description')} />
+        <EmptyState icon={"\u2298"} title={t('qc.empty.title')} description={t('qc.empty.description')} />
       )}
 
       {governance && (

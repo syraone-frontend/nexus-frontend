@@ -1,0 +1,62 @@
+import { describe, it, expect } from "vitest";
+import { pipelineStageLabel, healthItemName, healthItemLabel } from "../pipelineLabels";
+
+/**
+ * /analytics/pipeline-status returns display-ready ENGLISH prose:
+ *   stages[].name  -> "Sessions Created", "Scoring Pending", ...
+ *   health[].name  -> "Database", "Backlog", "Activity (24h)"
+ *   health[].label -> "Connected", "0.0% error rate", "3 scoring runs"
+ * so the dashboard rendered English in Arabic mode. Map the names to keys and
+ * rebuild the labels from `totals` rather than parsing the English.
+ */
+
+const DICT = {
+  "pipeline.stage.sessionsCreated": "الجلسات المنشأة",
+  "pipeline.stage.scoringPending": "بانتظار الاحتساب",
+  "pipeline.stage.reportsGenerated": "التقارير المنشأة",
+  "health.database": "قاعدة البيانات",
+  "health.backlog": "قائمة الانتظار",
+  "health.activity24h": "النشاط (٢٤ ساعة)",
+  "health.connected": "متصلة",
+  "health.errorRate": "معدل الأخطاء {{rate}}%",
+  "health.pending": "{{count}} قيد الانتظار",
+  "health.scoringRuns": "{{count}} عملية احتساب",
+};
+const t = (key, opts) => {
+  const raw = DICT[key];
+  if (raw === undefined) return opts?.defaultValue ?? key;
+  return raw.replace(/\{\{(\w+)\}\}/g, (_, k) => String(opts?.[k] ?? ""));
+};
+
+const TOTALS = { error_rate_pct: 0, pending: 0, runs_last_24h: 3 };
+
+describe("pipelineStageLabel", () => {
+  it("translates the API stage names", () => {
+    expect(pipelineStageLabel(t, "Sessions Created")).toBe("الجلسات المنشأة");
+    expect(pipelineStageLabel(t, "Scoring Pending")).toBe("بانتظار الاحتساب");
+    expect(pipelineStageLabel(t, "Reports Generated")).toBe("التقارير المنشأة");
+  });
+
+  it("passes through an unmapped name rather than rendering a key", () => {
+    expect(pipelineStageLabel(t, "Brand New Stage")).toBe("Brand New Stage");
+  });
+});
+
+describe("health items", () => {
+  it("translates the item names", () => {
+    expect(healthItemName(t, "Database")).toBe("قاعدة البيانات");
+    expect(healthItemName(t, "Backlog")).toBe("قائمة الانتظار");
+    expect(healthItemName(t, "Activity (24h)")).toBe("النشاط (٢٤ ساعة)");
+  });
+
+  it("rebuilds the labels from totals instead of the English prose", () => {
+    expect(healthItemLabel(t, { name: "Database", label: "Connected" }, TOTALS)).toBe("متصلة");
+    expect(healthItemLabel(t, { name: "Scoring Pipeline", label: "0.0% error rate" }, TOTALS)).toBe("معدل الأخطاء 0%");
+    expect(healthItemLabel(t, { name: "Backlog", label: "0 pending" }, TOTALS)).toBe("0 قيد الانتظار");
+    expect(healthItemLabel(t, { name: "Activity (24h)", label: "3 scoring runs" }, TOTALS)).toBe("3 عملية احتساب");
+  });
+
+  it("falls back to the API label when the item is unknown", () => {
+    expect(healthItemLabel(t, { name: "Kafka", label: "lagging" }, TOTALS)).toBe("lagging");
+  });
+});

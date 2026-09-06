@@ -121,7 +121,22 @@
     "userId": "معرّف المستخدم",
     "email": "البريد الإلكتروني",
     "fullName": "الاسم الكامل",
-    "accountStatus": "حالة الحساب"
+    "accountStatus": "حالة الحساب",
+    "nameRequired": "لا يمكن ترك الاسم فارغًا.",
+    "profileUpdated": "تم تحديث الملف الشخصي.",
+    "profileUpdateFailed": "تعذّر تحديث الملف الشخصي.",
+    "passwordTooShort": "يجب ألا تقل كلمة المرور الجديدة عن 8 أحرف.",
+    "passwordMismatch": "كلمة المرور الجديدة وتأكيدها غير متطابقين.",
+    "passwordUpdated": "تم تحديث كلمة المرور.",
+    "passwordUpdateFailed": "تعذّر تحديث كلمة المرور.",
+    "editProfile": "تعديل الملف الشخصي",
+    "emailReadOnly": "البريد الإلكتروني والدور والحالة يديرها مسؤول النظام.",
+    "saving": "جارٍ الحفظ…",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "hidePassword": "إخفاء كلمة المرور",
+    "showPassword": "إظهار كلمة المرور",
+    "updatingPassword": "جارٍ التحديث…"
   },
   "notifications": {
     "title": "الإشعارات",

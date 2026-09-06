@@ -339,6 +339,14 @@
         "formBuilt": "نموذج التقييم جاهز — يمكنك الآن إسناده إلى المرشحين.",
         "buildFormFailed": "تعذّر إنشاء نموذج تقييم لهذا المخطط.",
         "buildFormFailedTitle": "فشل إنشاء النموذج"
+      },
+      "expandAll": "توسيع الكل",
+      "collapseAll": "طيّ الكل",
+      "expandSection": "توسيع القسم",
+      "collapseSection": "طيّ القسم",
+      "addDimension": {
+        "placeholder": "+ أضف بُعدًا…",
+        "aria": "إضافة بُعد"
       }
     },
     "editor": {
