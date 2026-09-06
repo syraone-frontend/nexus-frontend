@@ -114,6 +114,26 @@ describe("SessionDetail — Arabic", () => {
     );
   });
 
+  test("translates the domain-6 confidence band too", async () => {
+    getAssessmentBundle.mockReset();
+    getAssessmentBundle.mockResolvedValue({
+      session_id: "abc-123",
+      domain6: {
+        run_id: "run-d6-1",
+        context_source: "existing",
+        primary: { cai: 82.1, dii: 74.6 },
+        secondary: { afi: 3.1, ecfi: 2.8, sii: 3.0, ddi: 2.5, pdri: 2.9, ecsi: 3.2 },
+        confidence: "High",
+      },
+    });
+
+    await i18n.changeLanguage("ar");
+    renderSessionDetail();
+
+    await waitFor(() => expect(screen.getByText(/الثقة: عالٍ/)).toBeInTheDocument());
+    expect(screen.queryByText(/الثقة: High/)).not.toBeInTheDocument();
+  });
+
   test("translates the use-case dropdown options instead of showing raw enums", async () => {
     await i18n.changeLanguage("ar");
     renderSessionDetail();

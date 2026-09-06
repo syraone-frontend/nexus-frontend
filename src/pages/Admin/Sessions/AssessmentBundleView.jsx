@@ -302,7 +302,7 @@ export default function AssessmentBundleView({ bundle }) {
 
               {domain6.confidence != null && (
                 <p className="abv-muted abv-d6-confidence">
-                  {t("admin:sessions.bundle.confidenceLine", { value: domain6.confidence })}
+                  {t("admin:sessions.bundle.confidenceLine", { value: glossaryLabel(t, "confidence", domain6.confidence) })}
                 </p>
               )}
             </>
