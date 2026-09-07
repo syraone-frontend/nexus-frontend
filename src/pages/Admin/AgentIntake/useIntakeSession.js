@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../../../api/agentIntake';
 import { normalizeLanguage } from '../../../api/userPreferences';
@@ -67,6 +67,13 @@ export function useIntakeSession() {
   const [session, setSession] = useState(null);
   const [error, setError] = useState(null);
   const [pending, setPending] = useState(false);
+
+  // Switching language mid-session used to leave the loaded transcript in the
+  // old language: the UI chrome flipped but the agent's opening stayed English.
+  // Re-run the localisation over the session already in state.
+  useEffect(() => {
+    setSession((prev) => (prev ? localizeSession(prev, i18n.language) : prev));
+  }, [i18n.language]);
 
   const start = useCallback(async () => {
     setPending(true);
