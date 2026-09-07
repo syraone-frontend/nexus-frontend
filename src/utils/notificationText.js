@@ -8,7 +8,9 @@
  * change carry no params, and an unrecognised kind must still say something.
  */
 
-const BASE = "notifications.messages";
+// Namespace-explicit: callers bind different default namespaces
+// (NotificationsCenter -> common, the dashboards -> dashboard).
+const BASE = "common:notifications.messages";
 
 /** Translate, returning null when the key is genuinely absent. */
 function tr(t, key, params) {

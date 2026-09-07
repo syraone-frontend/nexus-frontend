@@ -9,16 +9,16 @@ import { notificationText } from "../notificationText";
  */
 
 const DICT = {
-  "notifications.messages.scoring_finished.title": "{{subject}} — تم احتساب درجات تقييمه",
-  "notifications.messages.scoring_finished.detail": "اكتمل الاحتساب للجلسة {{session_short}}",
-  "notifications.messages.session_completed.title": "{{subject}} أرسل تقييمه",
-  "notifications.messages.session_completed.detail": "اكتملت الجلسة {{session_short}}",
-  "notifications.messages.session_completed.detailFailed": "اكتملت الجلسة {{session_short}} لكن فشل الاحتساب",
-  "notifications.messages.qc_flag.title": "إشارات جودة على الجلسة {{session_short}}",
-  "notifications.messages.qc_flag.detail": "{{count}} إشارة جودة",
-  "notifications.messages.qc_flag.severe": "{{count}} خطيرة",
-  "notifications.messages.qc_flag.moderate": "{{count}} متوسطة",
-  "notifications.messages.audit_recovered.title": "تعافى قاطع دائرة التدقيق",
+  "common:notifications.messages.scoring_finished.title": "{{subject}} — تم احتساب درجات تقييمه",
+  "common:notifications.messages.scoring_finished.detail": "اكتمل الاحتساب للجلسة {{session_short}}",
+  "common:notifications.messages.session_completed.title": "{{subject}} أرسل تقييمه",
+  "common:notifications.messages.session_completed.detail": "اكتملت الجلسة {{session_short}}",
+  "common:notifications.messages.session_completed.detailFailed": "اكتملت الجلسة {{session_short}} لكن فشل الاحتساب",
+  "common:notifications.messages.qc_flag.title": "إشارات جودة على الجلسة {{session_short}}",
+  "common:notifications.messages.qc_flag.detail": "{{count}} إشارة جودة",
+  "common:notifications.messages.qc_flag.severe": "{{count}} خطيرة",
+  "common:notifications.messages.qc_flag.moderate": "{{count}} متوسطة",
+  "common:notifications.messages.audit_recovered.title": "تعافى قاطع دائرة التدقيق",
 };
 
 const t = (key, opts) => {

@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { notificationText } from '@/utils/notificationText';
 import { useAuth } from '@/hooks/useAuth';
 import api, { API_ROOT_URL } from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
@@ -188,10 +189,10 @@ export default function ManagerDashboard() {
             {notifications.slice(0, 5).map(n => (
               <div key={n.id} className="glass-card p-3">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-sm text-[var(--text-primary)]">{n.title}</span>
+                  <span className="text-sm text-[var(--text-primary)]">{notificationText(t, n).title}</span>
                   <span className="text-[10px] text-[var(--text-faint)] tracking-wider font-mono shrink-0">{formatRelativeTime(n.created_at, t)}</span>
                 </div>
-                {n.detail && <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">{n.detail}</p>}
+                {notificationText(t, n).detail && <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">{notificationText(t, n).detail}</p>}
               </div>
             ))}
           </div>

@@ -202,9 +202,9 @@
   "role": {
     "name": {
       "admin": "مدير النظام",
-      "candidate": "مرشّح",
-      "assessor": "مقيِّم",
-      "manager": "مدير",
+      "candidate": "المرشّح",
+      "assessor": "المقيِّم",
+      "manager": "المدير",
       "governance": "الحوكمة",
       "analytics": "التحليلات"
     },

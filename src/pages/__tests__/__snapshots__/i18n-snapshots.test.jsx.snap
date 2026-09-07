@@ -4182,7 +4182,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > UserManagement rende
               <span
                 class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize bg-emerald-400/10 text-emerald-400 border-emerald-400/20"
               >
-                مرشّح
+                المرشّح
               </span>
             </div>
             <p
@@ -4200,7 +4200,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > UserManagement rende
               <span
                 class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize bg-violet-400/10 text-violet-400 border-violet-400/20"
               >
-                مقيِّم
+                المقيِّم
               </span>
             </div>
             <p
@@ -4218,7 +4218,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > UserManagement rende
               <span
                 class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize bg-amber-400/10 text-amber-400 border-amber-400/20"
               >
-                مدير
+                المدير
               </span>
             </div>
             <p

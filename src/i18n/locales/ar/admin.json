@@ -1253,11 +1253,11 @@
     },
     "jobLevel": {
       "ic": "مساهم فردي",
-      "professional": "محترف",
+      "professional": "اختصاصي",
       "manager": "مدير",
       "seniorManager": "مدير أول",
-      "director": "مدير تنفيذي",
-      "executive": "تنفيذي"
+      "director": "مدير إدارة",
+      "executive": "قيادة تنفيذية"
     }
   },
   "blueprint_gateReport": {
@@ -1308,8 +1308,8 @@
       "cohortAnalytics": "تحليلات المجموعات",
       "blueprints": "المخططات",
       "qcReview": "مراجعة الجودة",
-      "scoring": "التقييم",
-      "aiCoach": "مدرب الذكاء الاصطناعي",
+      "scoring": "احتساب الدرجات",
+      "aiCoach": "المدرّب الذكي",
       "controlGrid": "شبكة التحكم",
       "users": "المستخدمون",
       "candidates": "المرشحون",
@@ -1340,7 +1340,7 @@
   },
   "scoring": {
     "title": "لوحة احتساب الدرجات",
-    "subtitle": "أداة تشخيصية للمشرف لعمليات التسجيل ومراجعة الدرجات.",
+    "subtitle": "أداة تشخيصية للمشرف لمتابعة عمليات احتساب الدرجات ومراجعتها.",
     "trigger": {
       "heading": "تشغيل احتساب الدرجات",
       "sessionIdLabel": "معرّف الجلسة",
