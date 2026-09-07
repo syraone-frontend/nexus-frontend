@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { glossaryLabel } from '@/i18n/enumLabel';
 import { useIntakeCategories } from '@/constants/intakeCategories';
 
 /**
@@ -18,7 +19,7 @@ export function ChatPane({ session, pending, onSubmit }) {
   // typing into a live-looking box and getting nothing back is what "clicking
   // to edit after finishing does not respond" looked like (NEXUS-23).
   const closed = !!session?.status && session.status !== 'in_progress';
-  const { t } = useTranslation('admin');
+  const { t } = useTranslation(['admin', 'glossary']);
   const [draft, setDraft] = useState('');
   const transcriptRef = useRef(null);
   // Whether the transcript should stick to the bottom on new content. Starts
@@ -117,7 +118,7 @@ export function ChatPane({ session, pending, onSubmit }) {
                 ))}
               </div>
               {turn.stage && (
-                <span className="ai-turn-meta">{turn.stage.replace(/_/g, ' ')}</span>
+                <span className="ai-turn-meta">{glossaryLabel(t, 'intakeCategory', turn.stage)}</span>
               )}
             </div>
           );

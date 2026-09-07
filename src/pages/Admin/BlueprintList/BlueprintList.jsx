@@ -6,6 +6,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { nsLabel } from '@/i18n/enumLabel';
 import { useAuth } from '@/hooks/useAuth';
 import api, { translateError } from '@/lib/http';
 import { toast } from '@/store/toastStore';
@@ -265,8 +266,8 @@ export default function BlueprintList() {
                   >
                     <TableCell className="font-medium text-[var(--text-primary)]">{bp.role_title}</TableCell>
                     <TableCell className="font-mono text-xs text-[var(--text-faint)]">{bp.blueprint_code}</TableCell>
-                    <TableCell className="text-[var(--text-muted)]">{bp.job_family}</TableCell>
-                    <TableCell className="text-[var(--text-muted)]">{bp.role_level}</TableCell>
+                    <TableCell className="text-[var(--text-muted)]">{nsLabel(t, 'admin', 'contextForm.jobFamily', bp.job_family)}</TableCell>
+                    <TableCell className="text-[var(--text-muted)]">{nsLabel(t, 'admin', 'contextForm.jobLevel', bp.role_level)}</TableCell>
                     <TableCell className="font-mono text-xs text-[var(--text-muted)]">{bp.blueprint_version}</TableCell>
                     <TableCell><StatusBadge status={bp.approval_status} t={t} /></TableCell>
                     <TableCell><BQBadge score={bp.blueprint_quality_score} t={t} /></TableCell>

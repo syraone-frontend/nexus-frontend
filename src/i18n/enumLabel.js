@@ -19,7 +19,9 @@ export function snakeToCamel(value) {
  * before looking up.
  */
 function toGlossaryKey(code) {
-  return snakeToCamel(String(code).trim().toLowerCase());
+  // Codes arrive snake_cased ("not_started"), SHOUTED ("HIGH") or
+  // space-separated ("Senior Manager"); normalise all three to camelCase.
+  return snakeToCamel(String(code).trim().toLowerCase().replace(/\s+/g, "_"));
 }
 
 /**
@@ -42,9 +44,23 @@ const DISPLAY_TO_CODE = {
  * @param {string}   code    raw backend enum value, or a known display string
  */
 export function glossaryLabel(t, group, code) {
+  return nsLabel(t, "glossary", group, code);
+}
+
+/**
+ * Same lookup against any namespace — job level and job family live under
+ * `admin:contextForm.*`, not the glossary. An unknown value passes through
+ * unchanged, which is what free-text fields (job family) need.
+ *
+ * @param {Function} t     i18next `t` with the namespace loaded
+ * @param {string}   ns    namespace, e.g. "glossary" | "admin"
+ * @param {string}   group key prefix, e.g. "useCase" | "contextForm.jobLevel"
+ * @param {string}   code  raw backend value, or a known display string
+ */
+export function nsLabel(t, ns, group, code) {
   if (!code) return "";
   const normalised = DISPLAY_TO_CODE[String(code).trim().toLowerCase()] ?? code;
-  return t(`glossary:${group}.${toGlossaryKey(normalised)}`, {
+  return t(`${ns}:${group}.${toGlossaryKey(normalised)}`, {
     defaultValue: String(code).replace(/_/g, " "),
   });
 }

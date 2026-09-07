@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { snakeToCamel, glossaryLabel } from "../enumLabel";
+import { snakeToCamel, glossaryLabel, nsLabel } from "../enumLabel";
 
 // A fake `t` that mimics i18next: returns the value at the key, else defaultValue.
 const DICT = {
@@ -41,5 +41,32 @@ describe("display-string payloads", () => {
     expect(glossaryLabel(t, "useCase", "Developmental Feedback")).toBe(
       DICT["glossary:useCase.developmental"] ?? "تطوير",
     );
+  });
+});
+
+describe("multi-word codes and other namespaces", () => {
+  const D2 = {
+    "admin:contextForm.jobLevel.seniorManager": "مدير أول",
+    "admin:contextForm.jobLevel.professional": "محترف",
+    "admin:contextForm.jobFamily.engineering": "الهندسة",
+  };
+  const t2 = (key, opts) => D2[key] ?? opts?.defaultValue ?? key;
+
+  it("camelises codes that arrive space-separated", () => {
+    // role_level is stored as "Senior Manager", not "senior_manager".
+    expect(nsLabel(t2, "admin", "contextForm.jobLevel", "Senior Manager")).toBe("مدير أول");
+    expect(nsLabel(t2, "admin", "contextForm.jobLevel", "Professional")).toBe("محترف");
+  });
+
+  it("translates a known job family", () => {
+    expect(nsLabel(t2, "admin", "contextForm.jobFamily", "Engineering")).toBe("الهندسة");
+  });
+
+  it("passes an unknown value through unchanged — job family is free text", () => {
+    expect(nsLabel(t2, "admin", "contextForm.jobFamily", "Product Management")).toBe("Product Management");
+  });
+
+  it("returns empty for a missing value", () => {
+    expect(nsLabel(t2, "admin", "contextForm.jobLevel", null)).toBe("");
   });
 });

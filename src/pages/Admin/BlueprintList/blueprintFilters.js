@@ -9,7 +9,12 @@ const STATUSES = [
   ['draft', 'draft'], ['under_review', 'underReview'], ['approved', 'approved'],
   ['validated', 'validated'], ['deprecated', 'deprecated'], ['archived', 'archived'],
 ];
-const LEVELS = ['IC', 'Professional', 'Manager', 'Senior Manager', 'Director', 'Executive'];
+// Stored values stay English (the API persists them); labels resolve through
+// the same contextForm.jobLevel keys the editors use.
+const LEVELS = [
+  ['IC', 'ic'], ['Professional', 'professional'], ['Manager', 'manager'],
+  ['Senior Manager', 'seniorManager'], ['Director', 'director'], ['Executive', 'executive'],
+];
 
 export const BLUEPRINT_FILTER_SCHEMA = [
   { type: 'search', key: 'search', placeholderKey: 'blueprintList.filters.searchPlaceholder' },
@@ -24,7 +29,7 @@ export const BLUEPRINT_FILTER_SCHEMA = [
     type: 'select', key: 'roleLevel', labelKey: 'blueprintList.filters.levelLabel', allValue: 'all',
     options: [
       { value: 'all', i18nKey: 'blueprintList.filters.allLevels' },
-      ...LEVELS.map((l) => ({ value: l, i18nKey: l })), // literal labels; t() returns the key unchanged
+      ...LEVELS.map(([v, k]) => ({ value: v, i18nKey: `contextForm.jobLevel.${k}` })),
     ],
   },
 ];
