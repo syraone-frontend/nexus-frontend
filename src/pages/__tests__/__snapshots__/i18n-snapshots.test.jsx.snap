@@ -1141,12 +1141,12 @@ exports[`Arabic snapshots — hotspot pages render in RTL > HelpCenter renders i
             <div
               class="text-sm font-medium text-[var(--text-primary)]"
             >
-              جودة المخطط (BQ)
+              جودة مواصفات الدور (BQ)
             </div>
             <div
               class="text-xs text-[var(--text-secondary)] leading-relaxed"
             >
-              درجة من 0 إلى 1 تقيس مدى جودة بناء مخطط الدور: جودة الأدلة، وتغطية المحتوى، وحجم العينة، واتساق الأوزان، واتفاق المراجعين. تتطلّب القرارات بدرجة الاختيار أن تتجاوز BQ عتبة البوابة.
+              درجة من 0 إلى 1 تقيس مدى جودة بناء مواصفات الدور: جودة الأدلة، وتغطية المحتوى، وحجم العينة، واتساق الأوزان، واتفاق المراجعين. تتطلّب القرارات بدرجة الاختيار أن تتجاوز BQ عتبة البوابة.
             </div>
           </div>
         </div>
@@ -1167,7 +1167,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > HelpCenter renders i
             <div
               class="text-xs text-[var(--text-secondary)] leading-relaxed"
             >
-              تشابه مرجَّح بين درجات أبعاد المرشّح المعيارية وملف الهدف في المخطط. يُعرض إلى جانب نطاق الثقة وحالة البوابة.
+              تشابه مرجَّح بين درجات أبعاد المرشّح المعيارية وملف الهدف في مواصفات الدور. يُعرض إلى جانب نطاق الثقة وحالة البوابة.
             </div>
           </div>
         </div>
@@ -4224,7 +4224,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > UserManagement rende
             <p
               class="text-xs text-[var(--text-faint)] leading-relaxed"
             >
-              يطّلع على التقارير ويدير مخططات الأدوار الخاصة بفريقه.
+              يطّلع على التقارير ويدير مواصفات الأدوار الخاصة بفريقه.
             </p>
           </div>
           <div
@@ -4242,7 +4242,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > UserManagement rende
             <p
               class="text-xs text-[var(--text-faint)] leading-relaxed"
             >
-              يراجع المخططات وقواعد الحوكمة وسياسات مراقبة الجودة.
+              يراجع مواصفات الأدوار وقواعد الحوكمة وسياسات مراقبة الجودة.
             </p>
           </div>
           <div

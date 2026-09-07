@@ -259,7 +259,7 @@
       "degraded": "أداء منخفض",
       "checking": "جارٍ الفحص…",
       "version": "الإصدار {{version}}",
-      "blueprints": "المخططات",
+      "blueprints": "مواصفات الأدوار",
       "blueprintsSub": "{{approved}} معتمدة · {{drafting}} قيد الإعداد",
       "sessionsInProgress": "الجلسات الجارية",
       "sessionsCompletedSub": "{{count}} مكتملة",
@@ -268,7 +268,7 @@
     },
     "workflow": "سير عمل التقييم",
     "workflowSteps": {
-      "blueprintCreated": "إنشاء المخطط",
+      "blueprintCreated": "إنشاء مواصفات الدور",
       "candidateAssessed": "تقييم المرشّح",
       "scoresGenerated": "احتساب الدرجات",
       "roleFitComputed": "احتساب ملاءمة الدور",
@@ -341,7 +341,7 @@
   "governance": {
     "eyebrow": "بوابة الحوكمة",
     "welcome": "مرحبًا، <name>{{name}}</name>",
-    "subtitle": "الإشراف على حوكمة المنصة واعتماد المخططات والامتثال",
+    "subtitle": "الإشراف على حوكمة المنصة واعتماد مواصفات الأدوار والامتثال",
     "stats": {
       "rulesLabel": "قواعد الحوكمة",
       "rulesSub": "P1-P7 نشطة",
@@ -384,7 +384,7 @@
       "v1Scope": "الإصدار الأول = تطوير + دعم التوظيف فقط",
       "drBlocked": "مؤشر مخاطر الانحراف محظور كليًا",
       "noOmnibus": "لا يوجد أبدًا مجموع شخصي شامل",
-      "rolefitBlueprint": "ملاءمة الدور تتطلب مخططًا مُعتمدًا",
+      "rolefitBlueprint": "ملاءمة الدور تتطلب مواصفات دور مُعتمدًا",
       "auditSev1": "فشل التدقيق يحجب جميع العمليات (SEV-1)",
       "consentPerUseCase": "الموافقة لكل حالة استخدام، منفصلة وقابلة للإلغاء"
     }

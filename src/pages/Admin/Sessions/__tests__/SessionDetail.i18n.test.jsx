@@ -85,7 +85,7 @@ describe("SessionDetail — Arabic", () => {
     renderSessionDetail();
 
     await waitFor(() =>
-      expect(screen.getByText("المخطط غير معتمد")).toBeInTheDocument(),
+      expect(screen.getByText("مواصفات الدور غير معتمدة")).toBeInTheDocument(),
     );
     expect(screen.queryByText("blueprint_not_approved")).not.toBeInTheDocument();
   });
