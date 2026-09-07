@@ -1,6 +1,7 @@
 {
   "ACCOUNT_DEACTIVATED": "This account has been deactivated. Contact an administrator to restore access.",
   "ACCOUNT_UNAVAILABLE": "This account is currently unavailable. Contact an administrator for help.",
+  "AGENT_UNAVAILABLE": "The AI assistant is temporarily unavailable. Please try again in a few minutes.",
   "AGREEMENT_REQUIRES_SUBMISSION": "Reviewer agreement can only be checked after the blueprint has been submitted for review.",
   "BLUEPRINT_IN_USE": "This blueprint is used by existing assessments and can't be deleted.",
   "BLUEPRINT_NOT_APPROVED": "This blueprint isn't approved yet. Approve it before using it here.",
