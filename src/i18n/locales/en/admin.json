@@ -1219,7 +1219,17 @@
       "finance": "Finance",
       "risk": "Risk",
       "generalManagement": "General Management",
-      "other": "Other"
+      "other": "Other",
+      "legal": "Legal",
+      "marketing": "Marketing",
+      "productManagement": "Product Management",
+      "informationTechnology": "Information Technology",
+      "projectManagement": "Project Management",
+      "educationAndTraining": "Education & Training",
+      "customerSuccess": "Customer Success",
+      "dataScience": "Data Science",
+      "design": "Design",
+      "healthcare": "Healthcare"
     },
     "jobLevel": {
       "ic": "IC",

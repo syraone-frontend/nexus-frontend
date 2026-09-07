@@ -1239,7 +1239,17 @@
       "finance": "المالية",
       "risk": "المخاطر",
       "generalManagement": "الإدارة العامة",
-      "other": "أخرى"
+      "other": "أخرى",
+      "legal": "الشؤون القانونية",
+      "marketing": "التسويق",
+      "productManagement": "إدارة المنتجات",
+      "informationTechnology": "تكنولوجيا المعلومات",
+      "projectManagement": "إدارة المشاريع",
+      "educationAndTraining": "التعليم والتدريس",
+      "customerSuccess": "نجاح العملاء",
+      "dataScience": "علوم البيانات",
+      "design": "التصميم",
+      "healthcare": "الرعاية الصحية"
     },
     "jobLevel": {
       "ic": "مساهم فردي",
