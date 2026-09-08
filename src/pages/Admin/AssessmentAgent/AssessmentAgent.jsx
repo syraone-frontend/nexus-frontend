@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
+import { glossaryLabel } from '@/i18n/enumLabel';
 
 const GOLD = '#2DB4A5';
 const JOB_LEVELS = [
@@ -339,7 +340,7 @@ export default function AssessmentAgent() {
                   border: form.issue_tags.includes(tag.key) ? `1px solid ${GOLD}` : '1px solid var(--divider-strong)',
                   background: form.issue_tags.includes(tag.key) ? 'rgba(45,180,165,0.15)' : 'var(--surface-raised)',
                   color: form.issue_tags.includes(tag.key) ? GOLD : 'var(--text-muted)',
-                }}>{tag.label}</button>
+                }}>{glossaryLabel(t, 'issueTag', tag.key)}</button>
               ))}
             </div>
             <input style={inp} value={form.issue_free_text} onChange={e => handleChange('issue_free_text', e.target.value)} placeholder={t('assessmentAgent.fields.issueFreeTextPlaceholder')} />

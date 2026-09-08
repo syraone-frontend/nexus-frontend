@@ -285,6 +285,22 @@
     "latency": "زمن الاستجابة",
     "inconsistency": "تناقض"
   },
+  "issueTag": {
+    "communication": "مشكلات التواصل",
+    "anxiety": "القلق / الاستجابة للضغط",
+    "decisionMaking": "اتخاذ القرار",
+    "leadership": "القيادة",
+    "conflict": "إدارة النزاعات",
+    "motivation": "الدافعية / الانخراط",
+    "adaptability": "التكيّف / التغيير",
+    "integrity": "النزاهة / الأخلاقيات",
+    "teamwork": "العمل الجماعي / التعاون",
+    "timeManagement": "إدارة الوقت",
+    "stress": "الضغط النفسي",
+    "cognitivePerformance": "الأداء المعرفي",
+    "selfAwareness": "الوعي الذاتي",
+    "workEthic": "أخلاقيات العمل / الاجتهاد"
+  },
   "validityState": {
     "valid": "صالح",
     "passWithLimits": "مقبول بحدود",

@@ -282,6 +282,22 @@
     "latency": "Response latency",
     "inconsistency": "Inconsistency"
   },
+  "issueTag": {
+    "communication": "Communication Issues",
+    "anxiety": "Anxiety / Stress Response",
+    "decisionMaking": "Decision Making",
+    "leadership": "Leadership",
+    "conflict": "Conflict Management",
+    "motivation": "Motivation / Engagement",
+    "adaptability": "Adaptability / Change",
+    "integrity": "Integrity / Ethics",
+    "teamwork": "Teamwork / Collaboration",
+    "timeManagement": "Time Management",
+    "stress": "Stress / Pressure",
+    "cognitivePerformance": "Cognitive Performance",
+    "selfAwareness": "Self-Awareness",
+    "workEthic": "Work Ethic / Diligence"
+  },
   "validityState": {
     "valid": "Valid",
     "passWithLimits": "Pass with Limits",
