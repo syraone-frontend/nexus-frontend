@@ -129,7 +129,12 @@ export default function RoleFitCompute() {
               {blueprints.length > 0 ? (
                 <Select value={selectedBlueprint} onValueChange={setSelectedBlueprint}>
                   <SelectTrigger className="bg-transparent border-[var(--divider)]">
-                    <SelectValue placeholder={t('roleFitCompute.params.selectAssessment')} />
+                    <SelectValue placeholder={t('roleFitCompute.params.selectAssessment')}>
+                      {(value) => {
+                        const bp = blueprints.find((b) => String(b.id) === value);
+                        return bp ? `${bp.role_title} (${bp.blueprint_code}) — ${bp.approval_status}` : value;
+                      }}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {blueprints.map((bp) => (
@@ -259,7 +264,7 @@ export default function RoleFitCompute() {
 
       {/* Empty state */}
       {!result && !error && (
-        <EmptyState icon="\u25C8" title={t('roleFitCompute.empty.title')} description={t('roleFitCompute.empty.description')} />
+        <EmptyState icon="◈" title={t('roleFitCompute.empty.title')} description={t('roleFitCompute.empty.description')} />
       )}
     </div>
   );

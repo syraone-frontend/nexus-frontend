@@ -4041,7 +4041,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > UserManagement rende
                   class="flex flex-1 text-left"
                   data-slot="select-value"
                 >
-                  candidate
+                  المرشّح
                 </span>
                 <svg
                   aria-hidden="true"

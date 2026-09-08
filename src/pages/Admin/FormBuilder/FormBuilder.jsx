@@ -152,7 +152,9 @@ export default function FormBuilder() {
               <Label className="text-[var(--text-muted)]">{t('formBuilder.fields.jobLevelLabel')}</Label>
               <Select value={jobLevel} onValueChange={setJobLevel}>
                 <SelectTrigger className="w-full max-w-md bg-transparent border-[var(--divider)]">
-                  <SelectValue />
+                  <SelectValue>
+                    {(value) => t(JOB_LEVELS.find((l) => l.value === value)?.labelKey ?? '', { defaultValue: value })}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {JOB_LEVELS.map((level) => (

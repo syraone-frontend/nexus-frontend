@@ -265,7 +265,7 @@ export default function UserManagement() {
                 </Label>
                 <Select value={formData.role} onValueChange={(v) => handleChange('role', v)}>
                   <SelectTrigger className="bg-transparent border-[var(--divider)]">
-                    <SelectValue />
+                    <SelectValue>{(value) => roleLabelByValue[value] || value}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {roles.map((r) => (

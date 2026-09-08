@@ -92,7 +92,9 @@ export default function ItemExplorer() {
               </label>
               <Select value={selectedBank} onValueChange={setSelectedBank}>
                 <SelectTrigger className="bg-transparent border-[var(--divider)]">
-                  <SelectValue placeholder={t('itemExplorer.filters.selectBank')} />
+                  <SelectValue placeholder={t('itemExplorer.filters.selectBank')}>
+                    {(value) => banks.find((bank) => String(bank.id) === value)?.name || value}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {banks.map((bank) => (
