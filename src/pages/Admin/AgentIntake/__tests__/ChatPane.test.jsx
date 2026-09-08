@@ -1,11 +1,17 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import { vi, beforeAll } from 'vitest';
+import { vi, beforeAll, afterEach } from 'vitest';
 import i18n from '@/i18n';
 import { ChatPane } from '../ChatPane';
 import { redirectWheelToTranscript } from '../wheelRedirect';
 
 beforeAll(() => {
   i18n.changeLanguage('en');
+});
+
+// Guard against a test that switches the UI language leaking that state into
+// whichever test runs next (labels/aria-labels below assume English).
+afterEach(async () => {
+  await i18n.changeLanguage('en');
 });
 
 // ── Wheel redirection ─────────────────────────────────────────────────────
@@ -105,6 +111,35 @@ test('skips empty/blank agent turns (no empty bubbles, no crash)', () => {
   expect(screen.getByText('Next question')).toBeInTheDocument();
   // exactly two agent bubbles + one admin bubble = 3 turns rendered (empties dropped)
   expect(document.querySelectorAll('.ai-turn').length).toBe(3);
+});
+
+// ── Per-message text direction ────────────────────────────────────────────
+// NEXUS: switching the app language mid-chat used to leave a stale-language
+// bubble rendered in the NEW language's global direction, garbling its own
+// (untranslated) text. Each bubble's direction must follow its own content,
+// not the current UI language.
+test('an Arabic-content bubble renders RTL even while the UI language is English', async () => {
+  await i18n.changeLanguage('en');
+  const session = {
+    turns: [
+      { turn_index: 0, role: 'assistant', content: 'لنبدأ. ما اسم الدور؟', stage: 'role_identity' },
+    ],
+    current_stage: 'role_identity',
+  };
+  render(<ChatPane session={session} pending={false} onSubmit={vi.fn()} />);
+  expect(screen.getByText('لنبدأ. ما اسم الدور؟').closest('.ai-bubble')).toHaveAttribute('dir', 'rtl');
+});
+
+test('an English-content bubble renders LTR even while the UI language is Arabic', async () => {
+  await i18n.changeLanguage('ar');
+  const session = {
+    turns: [
+      { turn_index: 0, role: 'assistant', content: "Let's begin. What role?", stage: 'role_identity' },
+    ],
+    current_stage: 'role_identity',
+  };
+  render(<ChatPane session={session} pending={false} onSubmit={vi.fn()} />);
+  expect(screen.getByText("Let's begin. What role?").closest('.ai-bubble')).toHaveAttribute('dir', 'ltr');
 });
 
 test('disables send button when pending', () => {

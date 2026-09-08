@@ -12,39 +12,63 @@ function activeLanguage(language) {
   return normalizeLanguage(stored || language);
 }
 
-const ARABIC_RE = /[\u0600-\u06FF]/;
-const ARABIC_OPENING = 'لنبدأ. ما اسم الدور أو المنصب الذي تريد بناء التقييم له؟';
+const ARABIC_RE = /[؀-ۿ]/;
 
-const ARABIC_SUGGESTIONS = {
-  job_purpose: 'الهدف الرئيسي من هذا الدور هو تحقيق النتائج الأساسية للقسم من خلال تنظيم الأولويات، ومتابعة التنفيذ، وتحسين جودة العمل والعلاقة مع أصحاب المصلحة.',
-  key_duties: '1. تحديد الأولويات وخطة العمل (5)  2. متابعة الأداء وتحقيق المستهدفات (5)  3. التنسيق مع أصحاب المصلحة (4)  4. معالجة العوائق التشغيلية (4)  5. رفع تقارير واضحة عن التقدم والمخاطر (3)',
-  decision_scope: 'يمتلك الدور استقلالية متوسطة إلى عالية في ترتيب الأولويات اليومية والقرارات التشغيلية، مع تصعيد القرارات عالية المخاطر عند الحاجة.',
-  stakeholder_environment: 'يتعامل الدور مع فرق داخلية وأصحاب مصلحة متعددين، وقد يشمل عملاء أو شركاء. يتطلب النجاح تنسيقاً واضحاً وإدارة توقعات مهنية.',
-  seniority: 'يناسب هذا الدور مستوى مهنياً أو إدارياً متوسطاً حسب نطاق المسؤولية، مع خبرة عملية كافية لقيادة التنفيذ واتخاذ قرارات مستقلة.',
-  context: 'السياق يتطلب عملاً منظماً وسريع الاستجابة، مع متابعة مؤشرات الأداء والتكيف مع تغير الأولويات وضغط العمل.',
-  success_indicators: '1. تحقيق المستهدفات المتفق عليها  2. تحسين رضا أصحاب المصلحة أو العملاء  3. تقليل التأخير أو العوائق المتكررة  4. وضوح التقارير والمتابعة  5. استقرار جودة التنفيذ.',
-  failure_risks: '1. غموض الأولويات  2. ضعف المتابعة أو التصعيد المتأخر  3. وعود غير واقعية  4. ضعف التنسيق بين الفرق  5. التركيز على النشاط بدلاً من النتائج.',
-  non_negotiables: '1. وضوح في التواصل والمتابعة  2. التزام بتحقيق النتائج  3. قدرة على ترتيب الأولويات  4. تعامل مهني مع أصحاب المصلحة  5. تحمل مسؤولية النطاق المتفق عليه.',
+const OPENING = {
+  ar: 'لنبدأ. ما اسم الدور أو المنصب الذي تريد بناء التقييم له؟',
+  en: "Let's begin. What role or job title should this assessment be built for?",
 };
 
+const SUGGESTIONS = {
+  ar: {
+    job_purpose: 'الهدف الرئيسي من هذا الدور هو تحقيق النتائج الأساسية للقسم من خلال تنظيم الأولويات، ومتابعة التنفيذ، وتحسين جودة العمل والعلاقة مع أصحاب المصلحة.',
+    key_duties: '1. تحديد الأولويات وخطة العمل (5)  2. متابعة الأداء وتحقيق المستهدفات (5)  3. التنسيق مع أصحاب المصلحة (4)  4. معالجة العوائق التشغيلية (4)  5. رفع تقارير واضحة عن التقدم والمخاطر (3)',
+    decision_scope: 'يمتلك الدور استقلالية متوسطة إلى عالية في ترتيب الأولويات اليومية والقرارات التشغيلية، مع تصعيد القرارات عالية المخاطر عند الحاجة.',
+    stakeholder_environment: 'يتعامل الدور مع فرق داخلية وأصحاب مصلحة متعددين، وقد يشمل عملاء أو شركاء. يتطلب النجاح تنسيقاً واضحاً وإدارة توقعات مهنية.',
+    seniority: 'يناسب هذا الدور مستوى مهنياً أو إدارياً متوسطاً حسب نطاق المسؤولية، مع خبرة عملية كافية لقيادة التنفيذ واتخاذ قرارات مستقلة.',
+    context: 'السياق يتطلب عملاً منظماً وسريع الاستجابة، مع متابعة مؤشرات الأداء والتكيف مع تغير الأولويات وضغط العمل.',
+    success_indicators: '1. تحقيق المستهدفات المتفق عليها  2. تحسين رضا أصحاب المصلحة أو العملاء  3. تقليل التأخير أو العوائق المتكررة  4. وضوح التقارير والمتابعة  5. استقرار جودة التنفيذ.',
+    failure_risks: '1. غموض الأولويات  2. ضعف المتابعة أو التصعيد المتأخر  3. وعود غير واقعية  4. ضعف التنسيق بين الفرق  5. التركيز على النشاط بدلاً من النتائج.',
+    non_negotiables: '1. وضوح في التواصل والمتابعة  2. التزام بتحقيق النتائج  3. قدرة على ترتيب الأولويات  4. تعامل مهني مع أصحاب المصلحة  5. تحمل مسؤولية النطاق المتفق عليه.',
+  },
+  en: {
+    job_purpose: "The main purpose of this role is to deliver the department's core outcomes by organizing priorities, following through on execution, and improving both work quality and stakeholder relationships.",
+    key_duties: '1. Setting priorities and the work plan (5)  2. Tracking performance and hitting targets (5)  3. Coordinating with stakeholders (4)  4. Resolving operational blockers (4)  5. Reporting clearly on progress and risks (3)',
+    decision_scope: 'The role has moderate-to-high autonomy over day-to-day prioritization and operational decisions, escalating high-risk decisions when needed.',
+    stakeholder_environment: 'The role works with internal teams and multiple stakeholders, and may include clients or partners. Success requires clear coordination and professional expectation management.',
+    seniority: 'This role fits a mid-level professional or managerial level depending on the scope of responsibility, with enough hands-on experience to lead execution and make independent decisions.',
+    context: 'The context calls for organized, responsive work — tracking performance indicators and adapting to shifting priorities and workload pressure.',
+    success_indicators: '1. Hitting the agreed targets  2. Improving stakeholder or customer satisfaction  3. Reducing recurring delays or blockers  4. Clear reporting and follow-through  5. Consistent execution quality.',
+    failure_risks: '1. Unclear priorities  2. Weak follow-through or late escalation  3. Unrealistic promises  4. Poor cross-team coordination  5. Focusing on activity instead of outcomes.',
+    non_negotiables: '1. Clear communication and follow-through  2. Commitment to delivering results  3. Ability to prioritize  4. Professional stakeholder handling  5. Ownership of the agreed scope.',
+  },
+};
+
+function isArabic(text) {
+  return !!text && ARABIC_RE.test(text);
+}
+
 function localizeSession(session, language) {
-  if (!session || activeLanguage(language) !== 'ar') return session;
+  if (!session) return session;
+  const target = activeLanguage(language);
 
   const turns = (session.turns || []).map((turn, index) => {
-    const isOpening =
-      index === 0 &&
-      turn?.role === 'assistant' &&
-      (!turn.content || !ARABIC_RE.test(turn.content));
-    return isOpening ? { ...turn, content: ARABIC_OPENING } : turn;
+    const isOpening = index === 0 && turn?.role === 'assistant';
+    if (!isOpening) return turn;
+    const contentIsArabic = isArabic(turn.content);
+    if (target === 'ar' && !contentIsArabic) return { ...turn, content: OPENING.ar };
+    if (target === 'en' && contentIsArabic) return { ...turn, content: OPENING.en };
+    return turn;
   });
 
+  const fallback = SUGGESTIONS[target] || SUGGESTIONS.en;
   const suggestions = Object.fromEntries(
-    Object.entries(session.suggestions || {}).map(([key, value]) => [
-      key,
-      typeof value === 'string' && !ARABIC_RE.test(value)
-        ? (ARABIC_SUGGESTIONS[key] || value)
-        : value,
-    ])
+    Object.entries(session.suggestions || {}).map(([key, value]) => {
+      if (typeof value !== 'string') return [key, value];
+      const contentIsArabic = isArabic(value);
+      const needsFallback = target === 'ar' ? !contentIsArabic : contentIsArabic;
+      return [key, needsFallback ? (fallback[key] || value) : value];
+    })
   );
 
   return { ...session, turns, suggestions };

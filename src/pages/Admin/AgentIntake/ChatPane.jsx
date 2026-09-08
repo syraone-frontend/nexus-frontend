@@ -3,6 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { glossaryLabel } from '@/i18n/enumLabel';
 import { useIntakeCategories } from '@/constants/intakeCategories';
 
+// A bubble's reading direction follows its OWN content, not the current UI
+// language — otherwise switching languages mid-chat leaves stale-language
+// bubbles rendered (and garbled) in the wrong direction.
+const ARABIC_RE = /[؀-ۿ]/;
+function bubbleDir(content) {
+  return ARABIC_RE.test(content || '') ? 'rtl' : 'ltr';
+}
+
 /**
  * ChatPane — center column of the Agent Intake flow.
  *
@@ -111,7 +119,7 @@ export function ChatPane({ session, pending, onSubmit }) {
               <span className="ai-turn-label">
                 {isAgent ? t('agentIntake.chat.agent') : t('agentIntake.chat.admin')}
               </span>
-              <div className="ai-bubble">
+              <div className="ai-bubble" dir={bubbleDir(turn.content)}>
                 {/* Preserve line-breaks from the agent's multi-paragraph responses */}
                 {turn.content.split('\n\n').map((para, i) => (
                   <p key={i}>{para}</p>

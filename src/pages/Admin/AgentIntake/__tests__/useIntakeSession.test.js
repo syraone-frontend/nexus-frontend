@@ -89,6 +89,33 @@ describe('useIntakeSession', () => {
     expect(result.current.session.turns[0].content).toBe('لنبدأ. ما اسم الدور أو المنصب الذي تريد بناء التقييم له؟');
   });
 
+  test('start displays English opening when persisted language is English and backend returns Arabic', async () => {
+    localStorage.setItem('lang', 'en');
+    api.createSession.mockResolvedValue({
+      id: 's1',
+      current_stage: 'role_identity',
+      turns: [
+        {
+          turn_index: 0,
+          role: 'assistant',
+          content: 'لنبدأ. ما اسم الدور أو المنصب الذي تريد بناء التقييم له؟',
+          stage: 'role_identity',
+        },
+      ],
+      evidence: {},
+      status: 'in_progress',
+    });
+
+    const { result } = renderHook(() => useIntakeSession());
+    await act(async () => {
+      await result.current.start();
+    });
+
+    expect(result.current.session.turns[0].content).toBe(
+      "Let's begin. What role or job title should this assessment be built for?"
+    );
+  });
+
   test('postTurn updates session', async () => {
     api.createSession.mockResolvedValue({
       id: 's1',
@@ -158,6 +185,33 @@ describe('useIntakeSession', () => {
 
     expect(result.current.session.suggestions.job_purpose).toContain('الهدف الرئيسي');
     expect(result.current.session.suggestions.job_purpose).not.toContain('The Sales Manager');
+  });
+
+  test('fetchSuggestions displays English fallback when backend returns Arabic in English mode', async () => {
+    localStorage.setItem('lang', 'en');
+    api.createSession.mockResolvedValue({
+      id: 's1',
+      current_stage: 'job_purpose',
+      turns: [],
+      evidence: { role_identity: { role_title: 'Sales Manager' } },
+      status: 'in_progress',
+    });
+    api.getSuggestions.mockResolvedValue({
+      suggestions: {
+        job_purpose: 'الهدف الرئيسي من دور مدير المبيعات هو قيادة فريق المبيعات لتحقيق النمو.',
+      },
+    });
+
+    const { result } = renderHook(() => useIntakeSession());
+    await act(async () => {
+      await result.current.start();
+    });
+    await act(async () => {
+      await result.current.fetchSuggestions();
+    });
+
+    expect(result.current.session.suggestions.job_purpose).toContain('The main purpose');
+    expect(result.current.session.suggestions.job_purpose).not.toContain('الهدف الرئيسي');
   });
 
   test('postTurn shows the user message immediately, before the reply arrives', async () => {

@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterAll } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import i18n from '@/i18n';
 import { useIntakeSession } from '../useIntakeSession';
+import { getSession } from '../../../../api/agentIntake';
 
 /**
  * Reported: "the interface is displayed in Arabic, but the agent's first
@@ -19,9 +20,9 @@ vi.mock('../../../../api/agentIntake', () => ({
     suggestions: {},
   })),
   postTurn: vi.fn(),
-  fetchSession: vi.fn(),
-  fetchSuggestions: vi.fn(),
-  finalizeSession: vi.fn(),
+  getSession: vi.fn(),
+  getSuggestions: vi.fn(),
+  finalize: vi.fn(),
 }));
 
 describe('intake transcript follows a language switch', () => {
@@ -50,5 +51,48 @@ describe('intake transcript follows a language switch', () => {
       expect(result.current.session.turns[0].content).toMatch(/[؀-ۿ]/);
     });
     expect(result.current.session.turns[0].content).not.toMatch(/Let's begin/);
+  });
+
+  it('re-localizes the opening turn when the user switches to English', async () => {
+    localStorage.setItem('lang', 'ar');
+    await i18n.changeLanguage('ar');
+    const { result } = renderHook(() => useIntakeSession());
+
+    await act(async () => { await result.current.start(); });
+    expect(result.current.session.turns[0].content).toMatch(/[؀-ۿ]/);
+
+    // The user clicks EN.
+    await act(async () => {
+      localStorage.setItem('lang', 'en');
+      await i18n.changeLanguage('en');
+    });
+
+    await waitFor(() => {
+      expect(result.current.session.turns[0].content).toMatch(/Let's begin/);
+    });
+    expect(result.current.session.turns[0].content).not.toMatch(/[؀-ۿ]/);
+  });
+
+  it('leaves a user-authored turn untouched when the language switches', async () => {
+    getSession.mockResolvedValueOnce({
+      id: 's1',
+      turns: [
+        { turn_index: 0, role: 'assistant', content: "Let's begin. What role or job title should this assessment be built for?" },
+        { turn_index: 1, role: 'user', content: 'Data Engineer' },
+      ],
+      suggestions: {},
+    });
+    const { result } = renderHook(() => useIntakeSession());
+    await act(async () => { await result.current.resume('s1'); });
+
+    await act(async () => {
+      localStorage.setItem('lang', 'ar');
+      await i18n.changeLanguage('ar');
+    });
+
+    await waitFor(() => {
+      expect(result.current.session.turns[0].content).toMatch(/[؀-ۿ]/);
+    });
+    expect(result.current.session.turns[1].content).toBe('Data Engineer');
   });
 });
