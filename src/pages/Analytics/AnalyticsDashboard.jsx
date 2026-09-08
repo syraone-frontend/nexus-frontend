@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
+import { glossaryLabel } from '@/i18n/enumLabel';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import PageHeader from '@/components/common/PageHeader';
@@ -359,7 +360,7 @@ export default function AnalyticsDashboard() {
                     {confidenceData.map(d => (
                       <div key={d.name} className="flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full animate-glow-pulse" style={{ backgroundColor: d.color, color: d.color }} />
-                        <span className="text-xs text-[var(--text-faint)]">{d.name}</span>
+                        <span className="text-xs text-[var(--text-faint)]">{glossaryLabel(t, 'confidence', d.name)}</span>
                       </div>
                     ))}
                   </div>
