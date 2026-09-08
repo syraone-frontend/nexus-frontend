@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { pipelineStageLabel, healthItemName, healthItemLabel } from "../pipelineLabels";
+import { pipelineStageLabel, healthItemName, healthItemLabel, healthItemStatus } from "../pipelineLabels";
 
 /**
  * /analytics/pipeline-status returns display-ready ENGLISH prose:
@@ -21,6 +21,9 @@ const DICT = {
   "health.errorRate": "معدل الأخطاء {{rate}}%",
   "health.pending": "{{count}} قيد الانتظار",
   "health.scoringRuns": "{{count}} عملية احتساب",
+  "health.statusOk": "سليم",
+  "health.statusWarning": "تحذير",
+  "health.error": "خطأ",
 };
 const t = (key, opts) => {
   const raw = DICT[key];
@@ -58,5 +61,22 @@ describe("health items", () => {
 
   it("falls back to the API label when the item is unknown", () => {
     expect(healthItemLabel(t, { name: "Kafka", label: "lagging" }, TOTALS)).toBe("lagging");
+  });
+});
+
+describe("healthItemStatus", () => {
+  it("translates the status badge instead of printing the raw code or a hardcoded 'OK'", () => {
+    expect(healthItemStatus(t, "ok")).toBe("سليم");
+    expect(healthItemStatus(t, "warning")).toBe("تحذير");
+    expect(healthItemStatus(t, "error")).toBe("خطأ");
+  });
+
+  it("defaults a missing status to the translated OK label, not the raw string 'OK'", () => {
+    expect(healthItemStatus(t, undefined)).toBe("سليم");
+  });
+
+  it("passes through already-translated status text unchanged (the local fallback health array reuses this field for display text, not the ok/warning/error enum)", () => {
+    expect(healthItemStatus(t, "متصلة")).toBe("متصلة");
+    expect(healthItemStatus(t, "0.1.0")).toBe("0.1.0");
   });
 });

@@ -155,6 +155,8 @@
     "connected": "Connected",
     "error": "Error",
     "checking": "Checking...",
+    "statusOk": "OK",
+    "statusWarning": "Warning",
     "auditSystem": "Audit System",
     "active": "Active",
     "sev1Protected": "SEV-1 Protected",

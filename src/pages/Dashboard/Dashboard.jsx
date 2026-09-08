@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { pipelineStageLabel as stageLabel, healthItemName, healthItemLabel } from './pipelineLabels';
+import { pipelineStageLabel as stageLabel, healthItemName, healthItemLabel, healthItemStatus } from './pipelineLabels';
 import { glossaryLabel } from '@/i18n/enumLabel';
 import { useAuth } from '@/hooks/useAuth';
 import api, { API_ROOT_URL } from '@/lib/http';
@@ -1336,7 +1336,7 @@ export default function Dashboard() {
                   className="text-xs font-mono uppercase"
                   style={{ color: accentColor, letterSpacing: '0.08em', fontWeight: 600 }}
                 >
-                  {sys.status?.toUpperCase() || 'OK'}
+                  {healthItemStatus(td, sys.status)}
                 </span>
               </div>
             );

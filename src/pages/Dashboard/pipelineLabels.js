@@ -70,3 +70,18 @@ export function healthItemLabel(t, item, totals) {
   const value = build(t, totals);
   return value || fallback;
 }
+
+/** The health grid's badge draws from two shapes: the live /pipeline-status
+ * API returns a real status ENUM ("ok"/"warning"/"error", sometimes absent)
+ * — that's what needs translating instead of upper-casing the raw code or
+ * falling back to a hardcoded English "OK". The local fallback array (used
+ * before the API responds) instead stores ALREADY-TRANSLATED display text
+ * in the same field ("Connected", "Active", "0.1.0", ...) — that must pass
+ * through untouched, so only the three known enum values are special-cased. */
+export function healthItemStatus(t, status) {
+  if (status === "ok") return t("health.statusOk");
+  if (status === "warning") return t("health.statusWarning");
+  if (status === "error") return t("health.error");
+  if (status == null) return t("health.statusOk");
+  return status;
+}

@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import api, { translateError } from "@/lib/http";
+import { nsLabel } from "@/i18n/enumLabel";
 
 const VOTE_KEYS = ["endorse", "reject", "abstain"];
 
@@ -99,7 +100,7 @@ export default function BlueprintEndorsement() {
       <Link to="/" className="text-sm text-zinc-400">{t('reviewer.home')}</Link>
       <h1 className="text-2xl font-bold mt-2">{bp.role_title}</h1>
       <div className="text-sm text-zinc-400 mb-6">
-        {bp.blueprint_code} · {bp.job_family} · {bp.role_level}
+        {bp.blueprint_code} · {nsLabel(t, 'admin', 'contextForm.jobFamily', bp.job_family)} · {nsLabel(t, 'admin', 'contextForm.jobLevel', bp.role_level)}
       </div>
 
       {!myReviewer && (

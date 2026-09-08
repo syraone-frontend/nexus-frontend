@@ -155,6 +155,8 @@
     "connected": "متصل",
     "error": "خطأ",
     "checking": "جارٍ الفحص...",
+    "statusOk": "سليم",
+    "statusWarning": "تحذير",
     "auditSystem": "نظام التدقيق",
     "active": "نشط",
     "sev1Protected": "محمي SEV-1",
