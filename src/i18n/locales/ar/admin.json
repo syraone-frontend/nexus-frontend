@@ -12,7 +12,10 @@
       "database": "قاعدة البيانات",
       "version": "الإصدار",
       "unknown": "غير معروف",
-      "notAvailable": "غير متاح"
+      "notAvailable": "غير متاح",
+      "statusOk": "تعمل بشكل طبيعي",
+      "statusDegraded": "متدهورة",
+      "statusError": "خطأ"
     },
     "v1Configuration": {
       "heading": "تكوين الإصدار V1",

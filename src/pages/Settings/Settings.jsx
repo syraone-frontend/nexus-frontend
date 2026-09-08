@@ -20,6 +20,17 @@ const USE_CASES = [
   'selection', 'development', 'high_potential', 'succession', 'team_composition', 'coaching',
 ];
 
+// Backend /health returns raw status codes ("ok"/"degraded"/"error"); translate
+// them instead of printing the raw code.
+function healthStatusLabel(t, value) {
+  if (value === 'ok' || value === 'healthy' || value === 'connected') {
+    return t('settings.platformHealth.statusOk');
+  }
+  if (value === 'degraded') return t('settings.platformHealth.statusDegraded');
+  if (value === 'error') return t('settings.platformHealth.statusError');
+  return value;
+}
+
 export default function Settings() {
   const { t } = useTranslation('admin');
   const [health, setHealth] = useState(null);
@@ -89,14 +100,18 @@ export default function Settings() {
                 <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">{t('settings.platformHealth.apiStatus')}</p>
                 <div className="flex items-center gap-2">
                   <span className={`w-2 h-2 rounded-full ${health.status === 'healthy' || health.status === 'ok' ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]' : 'bg-rose-400 shadow-[0_0_6px_rgba(251,113,133,0.6)]'}`} />
-                  <span className="text-sm text-[var(--text-secondary)] capitalize">{health.status || t('settings.platformHealth.unknown')}</span>
+                  <span className="text-sm text-[var(--text-secondary)]">{health.status ? healthStatusLabel(t, health.status) : t('settings.platformHealth.unknown')}</span>
                 </div>
               </div>
               <div>
                 <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">{t('settings.platformHealth.database')}</p>
                 <div className="flex items-center gap-2">
                   <span className={`w-2 h-2 rounded-full ${health.database === 'connected' || health.db_status === 'ok' ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]' : 'bg-amber-400'}`} />
-                  <span className="text-sm text-[var(--text-secondary)] capitalize">{health.database || health.db_status || t('settings.platformHealth.notAvailable')}</span>
+                  <span className="text-sm text-[var(--text-secondary)]">
+                    {(health.database || health.db_status)
+                      ? healthStatusLabel(t, health.database || health.db_status)
+                      : t('settings.platformHealth.notAvailable')}
+                  </span>
                 </div>
               </div>
               <div>

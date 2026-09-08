@@ -12,7 +12,10 @@
       "database": "Database",
       "version": "Version",
       "unknown": "Unknown",
-      "notAvailable": "N/A"
+      "notAvailable": "N/A",
+      "statusOk": "Operational",
+      "statusDegraded": "Degraded",
+      "statusError": "Error"
     },
     "v1Configuration": {
       "heading": "V1 Configuration",
