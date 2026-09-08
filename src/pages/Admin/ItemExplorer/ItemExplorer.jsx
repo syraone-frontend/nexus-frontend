@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { glossaryLabel } from '@/i18n/enumLabel';
+import { localizedDimName } from '@/pages/Reports/admin/util';
 import {
   Select,
   SelectContent,
@@ -160,12 +162,12 @@ export default function ItemExplorer() {
                             <TableCell className="font-mono text-xs text-[var(--text-secondary)]">
                               {item.item_code}
                             </TableCell>
-                            <TableCell className="text-[var(--text-secondary)]">{item.domain}</TableCell>
+                            <TableCell className="text-[var(--text-secondary)]">{item.domain_id}</TableCell>
                             <TableCell className="text-sm text-[var(--text-secondary)]">
-                              {item.dimension}
+                              {localizedDimName({ dimension_id: item.dimension_id, name: item.dimension_name }, t)}
                             </TableCell>
                             <TableCell className="text-sm text-[var(--text-secondary)]">
-                              {item.method}
+                              {glossaryLabel(t, 'method', item.method_family)}
                             </TableCell>
                             <TableCell
                               className="text-sm max-w-xs truncate text-[var(--text-muted)]"
