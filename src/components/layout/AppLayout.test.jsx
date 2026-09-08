@@ -97,4 +97,22 @@ describe('AppLayout', () => {
     await user.click(screen.getByRole('button', { name: /sign out/i }));
     expect(logout).toHaveBeenCalledOnce();
   });
+
+  it('exposes the live sidebar width as a CSS var, so full-bleed pages (e.g. the report) can track a fold instead of hardcoding the expanded width', async () => {
+    // The report page's fixed ticker bar pins its left edge to the sidebar's
+    // width. Folding the rail to its icon-only 88px state must be reflected
+    // here, or that bar leaves a stale gap where the expanded 248px rail used
+    // to be.
+    const { default: userEvent } = await import('@testing-library/user-event');
+    const user = userEvent.setup();
+    renderAt('/dashboard', {
+      user: { full_name: 'Ada', email: 'a@n.com', role: 'admin' },
+      logout: vi.fn(),
+    });
+    const root = document.querySelector('[style*="--app-sidebar-w"]');
+    expect(root).toHaveStyle('--app-sidebar-w: 248px');
+
+    await user.click(screen.getByRole('button', { name: /collapse sidebar/i }));
+    expect(root).toHaveStyle('--app-sidebar-w: 88px');
+  });
 });

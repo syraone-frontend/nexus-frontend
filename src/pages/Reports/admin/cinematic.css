@@ -870,8 +870,8 @@ html.dark .cinematic-admin-report {
 
 /* ── STICKY TICKER ───────────────────────────────────────────── */
 .cinematic-admin-report .ticker {
-  position: fixed; top: 0; left: 248px; right: 0; height: 36px;
-  background: var(--ticker-bg); backdrop-filter: blur(12px);
+  position: fixed; top: 0; left: var(--app-sidebar-w, 248px); right: 0; height: 36px;
+  background: var(--ticker-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
   border-left: 1px solid var(--line);
   z-index: 30;
