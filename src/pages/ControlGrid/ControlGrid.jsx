@@ -19,6 +19,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
 import { isMeasuredDimension, scoreValue } from '@/pages/Reports/dimensionVisibility';
+import { glossaryLabel } from '@/i18n/enumLabel';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Static dimension metadata — names copied from BlueprintEditor.jsx.
@@ -206,7 +207,7 @@ function CompositeTile({ scores, outputStates, t }) {
       </div>
       <div className="cg-composite-sub">
         <span>{t('controlGrid.tiles.highConfidence')}</span>
-        <span>{highPct == null ? '—' : `${animatedHigh}%`}</span>
+        <span>{highPct == null || animatedHigh == null ? '—' : `${animatedHigh}%`}</span>
       </div>
     </div>
   );
@@ -278,7 +279,7 @@ function ValidationTile({ governance, calibration, t }) {
       <div className="cg-val-row">
         <div className="cg-val-label">{t('controlGrid.tiles.validity')}</div>
         <div className={`cg-val-value cg-val-${(validity || '').toLowerCase().replace(/_/g, '-')}`}>
-          {validity || '—'}
+          {validity && validity !== '—' ? glossaryLabel(t, 'validityState', validity) : '—'}
         </div>
       </div>
       <div className="cg-val-row">
@@ -330,12 +331,12 @@ function DimensionCell({ dim, selected, onClick, outputState, index = 0, t, dimN
       <div className="cg-cell-name">{name}</div>
       <div className="cg-cell-score-row">
         {!measured ? (
-          <span className="cg-cell-hidden-stamp">{outputState || t('controlGrid.cell.hidden')}</span>
+          <span className="cg-cell-hidden-stamp">{outputState ? glossaryLabel(t, 'outputState', outputState) : t('controlGrid.cell.hidden')}</span>
         ) : (
           <>
             <span className="cg-cell-score">{score == null ? '—' : animatedScore}</span>
             {dim.confidence_band && (
-              <span className="cg-cell-conf">{dim.confidence_band}</span>
+              <span className="cg-cell-conf">{glossaryLabel(t, 'confidence', dim.confidence_band)}</span>
             )}
           </>
         )}
@@ -399,10 +400,10 @@ function DrilldownPanel({ dim, outputState, t, dimNameOf, domainNameOf }) {
         <div><dt>{t('controlGrid.drill.kv.se')}</dt><dd>{fmtNum(dim.standard_error, 3)}</dd></div>
         <div><dt>{t('controlGrid.drill.kv.items')}</dt><dd>{dim.item_count ?? '—'}</dd></div>
         <div><dt>{t('controlGrid.drill.kv.method')}</dt><dd>{dim.scoring_method || '—'}</dd></div>
-        <div><dt>{t('controlGrid.drill.kv.confidence')}</dt><dd>{dim.confidence_band || '—'}</dd></div>
+        <div><dt>{t('controlGrid.drill.kv.confidence')}</dt><dd>{dim.confidence_band ? glossaryLabel(t, 'confidence', dim.confidence_band) : '—'}</dd></div>
         <div><dt>{t('controlGrid.drill.kv.mvFlag')}</dt><dd>{dim.mv_flag || '—'}</dd></div>
         <div><dt>{t('controlGrid.drill.kv.rqLevel')}</dt><dd>{dim.rq_level || '—'}</dd></div>
-        <div><dt>{t('controlGrid.drill.kv.output')}</dt><dd>{outputState || '—'}</dd></div>
+        <div><dt>{t('controlGrid.drill.kv.output')}</dt><dd>{outputState ? glossaryLabel(t, 'outputState', outputState) : '—'}</dd></div>
       </dl>
 
       <div className="cg-drill-section-label">{t('controlGrid.drill.facets')}</div>
