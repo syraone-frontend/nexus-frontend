@@ -230,7 +230,7 @@ export default function DomainSixCompute() {
 
       {/* Empty state when no result */}
       {!result && !error && (
-        <EmptyState icon="\u25C9" title={t('domainSixCompute.empty.title')} description={t('domainSixCompute.empty.description')} />
+        <EmptyState icon="◉" title={t('domainSixCompute.empty.title')} description={t('domainSixCompute.empty.description')} />
       )}
     </div>
   );
