@@ -247,7 +247,7 @@ export default function AssessmentManagement() {
     <div className="space-y-6 max-w-6xl">
       {/* Header */}
       <div className="relative">
-        <div className="absolute -top-20 -left-20 w-64 h-64 rounded-full blur-[100px] pointer-events-none" style={{ backgroundColor: `${GOLD}12` }} />
+        <div className="absolute -top-20 -start-20 w-64 h-64 rounded-full blur-[100px] pointer-events-none" style={{ backgroundColor: `${GOLD}12` }} />
         <div className="relative">
           <p className="text-xs uppercase tracking-[0.3em] mb-2" style={{ color: GOLD }}>{t('assessmentManagement.administration')}</p>
           <h1 className="text-3xl font-bold text-[var(--text-primary)] tracking-tight">{t('assessmentManagement.title')}</h1>

@@ -746,7 +746,7 @@ export default function Dashboard() {
 
       {/* ── Hero Header with Ambient Glow ── */}
       <div className="relative mb-8 reveal-on-scroll" style={{ animationDelay: '0ms' }}>
-        <div className="absolute -top-20 -left-20 w-64 h-64 bg-[#2DB4A5]/[0.07] rounded-full blur-[100px] pointer-events-none" />
+        <div className="absolute -top-20 -start-20 w-64 h-64 bg-[#2DB4A5]/[0.07] rounded-full blur-[100px] pointer-events-none" />
         <div className="absolute -top-10 right-20 w-48 h-48 bg-[#1A968A]/[0.05] rounded-full blur-[80px] pointer-events-none" />
 
         <div className="relative flex items-end justify-between">
