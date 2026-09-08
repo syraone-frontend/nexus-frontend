@@ -259,8 +259,15 @@ export function SharedReportViewer() {
       .catch((e) => {
         if (e.response?.data?.error_code === 'SHARE_LINK_EXPIRED' || e.response?.status === 410) {
           setExpired(true);
-        } else {
+        } else if (e.response?.data?.error_code) {
+          // Structured app error (has a translatable error_code) — safe to show.
           setError(translateError(e) || t('share.viewer.errorFallback'));
+        } else {
+          // No error_code means this is a raw framework-level response (e.g. a
+          // generic FastAPI 404 "Not Found" for an audience whose report was
+          // never generated) — translateError would leak that string verbatim,
+          // so use the friendly fallback instead of trusting response.data.detail.
+          setError(t('share.viewer.errorFallback'));
         }
       });
   }, [token, t]);
