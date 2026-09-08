@@ -28,7 +28,7 @@ export default function AnalyticsDashboardMini() {
   return (
     <div className="space-y-8">
       <div className="relative">
-        <div className="absolute -top-20 -left-20 w-64 h-64 bg-sky-500/[0.07] rounded-full blur-[100px] pointer-events-none" />
+        <div className="absolute -top-20 -start-20 w-64 h-64 bg-sky-500/[0.07] rounded-full blur-[100px] pointer-events-none" />
         <div className="relative">
           <p className="text-xs text-[var(--text-faint)] uppercase tracking-[0.3em] mb-2">{t('analyticsMini.eyebrow')}</p>
           <h1 className="text-3xl font-semibold text-[var(--text-primary)] tracking-tight">

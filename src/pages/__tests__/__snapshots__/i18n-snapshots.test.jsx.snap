@@ -96,7 +96,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Dashboard renders in
       style="animation-delay: 0ms;"
     >
       <div
-        class="absolute -top-20 -left-20 w-64 h-64 bg-[#2DB4A5]/[0.07] rounded-full blur-[100px] pointer-events-none"
+        class="absolute -top-20 -start-20 w-64 h-64 bg-[#2DB4A5]/[0.07] rounded-full blur-[100px] pointer-events-none"
       />
       <div
         class="absolute -top-10 right-20 w-48 h-48 bg-[#1A968A]/[0.05] rounded-full blur-[80px] pointer-events-none"
@@ -943,7 +943,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > HelpCenter renders i
       class="relative mb-8"
     >
       <div
-        class="absolute -top-20 -left-20 w-64 h-64 bg-[var(--primary)]/[0.08] rounded-full blur-[100px] pointer-events-none"
+        class="absolute -top-20 -start-20 w-64 h-64 bg-[var(--primary)]/[0.08] rounded-full blur-[100px] pointer-events-none"
       />
       <div
         class="relative"
@@ -3120,7 +3120,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > ReportList renders i
       class="relative mb-8"
     >
       <div
-        class="absolute -top-20 -left-20 w-64 h-64 bg-[var(--primary)]/[0.08] rounded-full blur-[100px] pointer-events-none"
+        class="absolute -top-20 -start-20 w-64 h-64 bg-[var(--primary)]/[0.08] rounded-full blur-[100px] pointer-events-none"
       />
       <div
         class="relative"
@@ -3300,7 +3300,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Settings renders in 
       class="relative mb-8"
     >
       <div
-        class="absolute -top-20 -left-20 w-64 h-64 bg-[var(--primary)]/[0.08] rounded-full blur-[100px] pointer-events-none"
+        class="absolute -top-20 -start-20 w-64 h-64 bg-[var(--primary)]/[0.08] rounded-full blur-[100px] pointer-events-none"
       />
       <div
         class="relative"
@@ -3827,7 +3827,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > UserManagement rende
       class="relative mb-8"
     >
       <div
-        class="absolute -top-20 -left-20 w-64 h-64 bg-[var(--primary)]/[0.08] rounded-full blur-[100px] pointer-events-none"
+        class="absolute -top-20 -start-20 w-64 h-64 bg-[var(--primary)]/[0.08] rounded-full blur-[100px] pointer-events-none"
       />
       <div
         class="relative"
