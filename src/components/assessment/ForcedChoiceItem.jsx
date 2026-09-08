@@ -18,7 +18,7 @@ export default function ForcedChoiceItem({ item, value, onChange }) {
                 key={choice}
                 type="button"
                 onClick={() => onChange({ selected: choice })}
-                className={`rounded-xl border-2 p-5 text-left transition-all cursor-pointer
+                className={`rounded-xl border-2 p-5 text-start transition-all cursor-pointer
                   ${isSelected
                     ? 'border-cyan-400/40 bg-cyan-400/10 ring-1 ring-cyan-400/20 shadow-[0_0_10px_rgba(34,211,238,0.1)]'
                     : 'border-[var(--divider)] hover:border-cyan-400/30 hover:bg-transparent'

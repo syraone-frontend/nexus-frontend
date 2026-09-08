@@ -39,7 +39,7 @@ export default function SJTItem({ item, value, onChange }) {
                     ? onChange({ selected: opt.key, selected_index: opt.index })
                     : onChange({ selected: opt.key })
                 }
-                className={`w-full flex items-start gap-3 rounded-lg border-2 px-4 py-3 text-left text-sm transition-all cursor-pointer
+                className={`w-full flex items-start gap-3 rounded-lg border-2 px-4 py-3 text-start text-sm transition-all cursor-pointer
                   ${isSelected
                     ? 'border-cyan-400/40 bg-cyan-400/10 text-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.1)]'
                     : 'border-[var(--divider)] hover:border-cyan-400/30 hover:bg-transparent text-[var(--text-secondary)]'

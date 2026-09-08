@@ -51,4 +51,17 @@ describe('SJTItem', () => {
     fireEvent.click(screen.getByText('Engage'));
     expect(onChange).toHaveBeenCalledWith({ selected: 'A' });
   });
+
+  // ItemRenderer sets dir="rtl" on the wrapper for Arabic item content, but
+  // `text-left` is a physical CSS property that ignores `dir` — it force-aligns
+  // option text to the visual left even inside an RTL container. `text-start`
+  // is the logical equivalent that flips with direction (see the existing
+  // precedent in SelectFilter.jsx).
+  it('uses logical text-start alignment, not the direction-blind text-left', () => {
+    const item = { item_text: 'S.', option_a: 'Engage', option_b: 'Defer' };
+    render(<SJTItem item={item} value={null} onChange={vi.fn()} />);
+    const button = screen.getByText('Engage').closest('button');
+    expect(button.className).toContain('text-start');
+    expect(button.className).not.toMatch(/\btext-left\b/);
+  });
 });
