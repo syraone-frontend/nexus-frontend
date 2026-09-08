@@ -360,7 +360,7 @@ export default function Profile() {
             </div>
             <div className="flex items-center justify-between py-2 border-b border-[var(--divider)]">
               <span className="text-sm text-[var(--text-faint)]">{t('profile.role')}</span>
-              <span className="text-sm text-[var(--text-muted)] capitalize">{user.role}</span>
+              <span className="text-sm text-[var(--text-muted)]">{glossaryLabel(t, 'role.name', user.role)}</span>
             </div>
             <div className="flex items-center justify-between py-2">
               <span className="text-sm text-[var(--text-faint)]">{t('profile.accountStatus')}</span>
