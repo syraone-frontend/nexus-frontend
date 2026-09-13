@@ -15,7 +15,15 @@ vi.mock('@/lib/http', () => ({
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (k, o) => (o?.name ? `${k}:${o.name}` : o?.reason != null ? `${k}:${o.reason}` : k),
+    // Mirrors real i18next's `defaultValue` fallback (used by nsLabel for
+    // job_family/role_level) so this English-mode mock still degrades the
+    // way the actual i18n instance does, instead of leaking raw keys.
+    t: (k, o) => {
+      if (o?.name) return `${k}:${o.name}`;
+      if (o?.reason != null) return `${k}:${o.reason}`;
+      if (o?.defaultValue !== undefined) return o.defaultValue;
+      return k;
+    },
     i18n: { language: 'en' },
   }),
 }));

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
 import { fieldErrors } from '@/lib/fieldErrors';
 import PageHeader from '@/components/common/PageHeader';
+import { nsLabel } from '@/i18n/enumLabel';
 
 // All assessment use cases the backend `UseCase` enum supports, mapped to their
 // glossary i18n labels (camelCase keys under `glossary:useCase.*`).
@@ -156,7 +157,16 @@ export default function CreateCandidate() {
     }
   }
 
-  const blueprintLabel = (b) => [b.role_title, b.role_level, b.job_family].filter(Boolean).join(' · ');
+  // role_title is admin-authored free text (kept verbatim); role_level and
+  // job_family are enum-like metadata values that BlueprintList already runs
+  // through the admin:contextForm glossary — this picker was showing their
+  // raw English backend values ("Professional", "Engineering") even in
+  // Arabic mode.
+  const blueprintLabel = (b) => [
+    b.role_title,
+    b.role_level ? nsLabel(t, 'admin', 'contextForm.jobLevel', b.role_level) : null,
+    b.job_family ? nsLabel(t, 'admin', 'contextForm.jobFamily', b.job_family) : null,
+  ].filter(Boolean).join(' · ');
   // Built forms and blueprints share one picker, so values carry their kind.
   const assessmentOptions = [
     ...forms.map((f) => ({ value: `form:${f.id}`, label: `${f.name} · v${f.version}` })),
