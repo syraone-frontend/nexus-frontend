@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import * as api from '../../../api/agentIntake';
 
 /**
@@ -17,6 +17,18 @@ export function useIntakeSession() {
   const [session, setSession] = useState(null);
   const [error, setError] = useState(null);
   const [pending, setPending] = useState(false);
+  // Mirrors `session` without being a hook dependency, so fetchSuggestions
+  // below can read the current id without taking on `session`'s identity —
+  // `session` gets a new object reference on every update (including
+  // fetchSuggestions' own no-op update when suggestions come back empty),
+  // so depending on it directly made fetchSuggestions itself unstable. A
+  // consumer effect that lists fetchSuggestions in its deps (AgentIntake.jsx)
+  // would then re-fire every time fetchSuggestions' identity changed, which
+  // re-called fetchSuggestions, which changed its identity again — an
+  // unbounded fetch loop whenever the suggestions response ever came back
+  // empty (e.g. the LLM's JSON failed to parse).
+  const sessionRef = useRef(null);
+  sessionRef.current = session;
 
   const start = useCallback(async () => {
     setPending(true);
@@ -64,14 +76,15 @@ export function useIntakeSession() {
   );
 
   const fetchSuggestions = useCallback(async () => {
-    if (!session) return;
+    const current = sessionRef.current;
+    if (!current) return;
     try {
-      const data = await api.getSuggestions(session.id);
+      const data = await api.getSuggestions(current.id);
       setSession((prev) => (prev ? { ...prev, suggestions: data.suggestions || {} } : prev));
     } catch {
       // suggestions are optional; ignore failures silently
     }
-  }, [session]);
+  }, []);
 
   const resume = useCallback(async (sessionId) => {
     setPending(true);
