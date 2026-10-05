@@ -339,14 +339,20 @@
     "hidden": "مخفي"
   },
   "reportFlag": {
-    "qualityCoverageBelowThreshold": "تغطية الجودة دون العتبة",
-    "pilotModel": "نموذج تجريبي",
-    "lowItemCount": "عدد عناصر منخفض",
-    "difFlagged": "موسوم بـ DIF",
-    "notReliablyMeasured": "لم يُقَس بدقة كافية",
-    "confidenceModerate": "ثقة متوسطة",
     "confidenceLow": "ثقة منخفضة",
+    "confidenceModerate": "ثقة متوسطة",
     "confidenceUnacceptable": "ثقة غير مقبولة",
-    "downgraded": "مُخفَّض المرتبة"
+    "conflictingSignals": "إشارات متعارضة",
+    "difFlagged": "موسوم بـ DIF",
+    "downgraded": "مُخفَّض المرتبة",
+    "lowConfidenceCritical": "ثقة منخفضة في بُعد حرج",
+    "lowItemCount": "عدد عناصر منخفض",
+    "notReliablyMeasured": "لم يُقَس بدقة كافية",
+    "pilotModel": "نموذج تجريبي",
+    "qualityCoverageBelowThreshold": "تغطية الجودة دون العتبة",
+    "qualityFairnessBelowThreshold": "الإنصاف دون الحد المطلوب",
+    "qualityReliabilityBelowThreshold": "الموثوقية دون الحد المطلوب",
+    "qualityValidityBelowThreshold": "الصلاحية دون الحد المطلوب",
+    "responseQualityConcern": "ملاحظة على جودة الاستجابة"
   }
 }

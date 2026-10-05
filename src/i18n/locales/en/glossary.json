@@ -336,14 +336,20 @@
     "hidden": "Hidden"
   },
   "reportFlag": {
-    "qualityCoverageBelowThreshold": "Quality coverage below threshold",
-    "pilotModel": "Pilot model",
-    "lowItemCount": "Low item count",
-    "difFlagged": "DIF flagged",
-    "notReliablyMeasured": "Not reliably measured",
-    "confidenceModerate": "Moderate confidence",
     "confidenceLow": "Low confidence",
+    "confidenceModerate": "Moderate confidence",
     "confidenceUnacceptable": "Unacceptable confidence",
-    "downgraded": "Downgraded"
+    "conflictingSignals": "Conflicting signals",
+    "difFlagged": "DIF flagged",
+    "downgraded": "Downgraded",
+    "lowConfidenceCritical": "Low confidence on a critical dimension",
+    "lowItemCount": "Low item count",
+    "notReliablyMeasured": "Not reliably measured",
+    "pilotModel": "Pilot model",
+    "qualityCoverageBelowThreshold": "Quality coverage below threshold",
+    "qualityFairnessBelowThreshold": "Fairness below threshold",
+    "qualityReliabilityBelowThreshold": "Reliability below threshold",
+    "qualityValidityBelowThreshold": "Validity below threshold",
+    "responseQualityConcern": "Response quality concern"
   }
 }

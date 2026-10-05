@@ -18,7 +18,7 @@ export function snakeToCamel(value) {
  * "MV_CLEAN". Glossary keys are camelCase off a lowercase code, so normalise
  * before looking up.
  */
-function toGlossaryKey(code) {
+export function toGlossaryKey(code) {
   // Codes arrive snake_cased ("not_started"), SHOUTED ("HIGH") or
   // space-separated ("Senior Manager"); normalise all three to camelCase.
   return snakeToCamel(String(code).trim().toLowerCase().replace(/\s+/g, "_"));
