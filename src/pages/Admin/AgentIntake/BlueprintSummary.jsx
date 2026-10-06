@@ -104,7 +104,7 @@ export default function BlueprintSummary({
   sessionFormId = null,
 }) {
   const navigate = useNavigate();
-  const { t } = useTranslation(['admin', 'glossary']);
+  const { t, i18n } = useTranslation(['admin', 'glossary']);
   const intakeCategories = useIntakeCategories();
   const [blueprint, setBlueprint] = useState(initialBlueprint);
   const [bpError, setBpError] = useState(null);
@@ -285,12 +285,12 @@ export default function BlueprintSummary({
       <section className="bps-header" aria-labelledby="bps-title">
         <div className="bps-header-main">
           <h1 id="bps-title" className="bps-title">
-            {blueprint.role_title}
+            {pickAr(blueprint, 'role_title', i18n.language)}
           </h1>
           <div className="bps-meta">
             <span>{blueprint.role_level}</span>
             <span className="bps-dot" aria-hidden="true">·</span>
-            <span>{blueprint.job_family}</span>
+            <span>{pickAr(blueprint, 'job_family', i18n.language)}</span>
             <span className="bps-dot" aria-hidden="true">·</span>
             <span>
               {t('agentIntake.summary.confidenceLabel')} <strong>{confidencePct}</strong>
@@ -411,9 +411,9 @@ export default function BlueprintSummary({
                     </td>
                     <td
                       className="bps-dim-rationale"
-                      title={d.rationale ?? ''}
+                      title={localizeRationale(d, t, i18n.language)}
                     >
-                      {truncate(localizeRationale(d, t), 120)}
+                      {truncate(localizeRationale(d, t, i18n.language), 120)}
                     </td>
                   </tr>
                 );
@@ -686,6 +686,16 @@ function gateRemediationLabel(remediation, t) {
   return text;
 }
 
+/* The intake agent's translation pass stores Arabic variants of the authored
+   prose alongside the English source (rationale_ar, role_title_ar, ...).
+   Prefer the variant in Arabic; the English stays canonical. */
+function pickAr(row, field, lang) {
+  const base = row?.[field] == null ? '' : String(row[field]);
+  if (!String(lang || '').startsWith('ar')) return base;
+  const ar = row?.[`${field}_ar`];
+  return ar && String(ar).trim() ? String(ar) : base;
+}
+
 const RATIONALE_KEYS = [
   ['Conscientious Execution', 'd1Ce'],
   ['Interpersonal Orientation', 'd1Io'],
@@ -696,8 +706,13 @@ const RATIONALE_KEYS = [
   ['Execution Discipline', 'd5Ed'],
 ];
 
-function localizeRationale(dim, t) {
+function localizeRationale(dim, t, lang) {
+  // A real translated rationale wins outright. The phrase table below only ever
+  // matched the mock client's canned strings, so free LLM prose fell through to
+  // English -- which is what an Arabic admin was seeing.
+  const translated = pickAr(dim, 'rationale', lang);
   const raw = dim?.rationale ? String(dim.rationale) : '';
+  if (translated && translated !== raw) return translated;
   const match = RATIONALE_KEYS.find(([phrase]) => raw.includes(phrase));
   if (!match) return raw;
   return t(`agentIntake.summary.rationale.${match[1]}`, {
