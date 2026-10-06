@@ -12,9 +12,20 @@
  * Styling classes are defined in AgentIntake.css (scoped under .ai-shell).
  */
 import { useTranslation } from 'react-i18next';
+import { localizedDimName } from '@/pages/Reports/admin/util';
+
+/* The finalize step writes Arabic variants of the agent's authored prose back
+   into the proposal (rationale_ar, reason_ar). Prefer them in Arabic; the
+   English stays canonical. */
+function pickAr(row, field, lang) {
+  const base = row?.[field] == null ? '' : String(row[field]);
+  if (!String(lang || '').startsWith('ar')) return base;
+  const ar = row?.[`${field}_ar`];
+  return ar && String(ar).trim() ? String(ar) : base;
+}
 
 export function DimensionPreview({ proposal, onClose }) {
-  const { t } = useTranslation('admin');
+  const { t, i18n } = useTranslation(['admin', 'glossary']);
 
   if (!proposal) return null;
 
@@ -73,8 +84,10 @@ export function DimensionPreview({ proposal, onClose }) {
               <div key={dim.dimension_id ?? i} className="ai-dim-item">
                 <div className="ai-dim-item-header">
                   <span className="ai-dim-code">{dim.dimension_id}</span>
-                  {dim.dimension_name && (
-                    <span className="ai-dim-name">{dim.dimension_name}</span>
+                  {(localizedDimName(dim, t) || dim.dimension_name) && (
+                    <span className="ai-dim-name">
+                      {localizedDimName(dim, t) || dim.dimension_name}
+                    </span>
                   )}
                   <div className="ai-dim-meta">
                     {dim.weight != null && (
@@ -89,7 +102,9 @@ export function DimensionPreview({ proposal, onClose }) {
                   </div>
                 </div>
                 {dim.rationale && (
-                  <p className="ai-dim-rationale">{dim.rationale}</p>
+                  <p className="ai-dim-rationale">
+                    {pickAr(dim, 'rationale', i18n.language)}
+                  </p>
                 )}
               </div>
             ))}
@@ -109,12 +124,16 @@ export function DimensionPreview({ proposal, onClose }) {
               <div key={dim.dimension_id ?? i} className="ai-excluded-item">
                 <div className="ai-excluded-item-header">
                   <span className="ai-excluded-code">{dim.dimension_id}</span>
-                  {dim.dimension_name && (
-                    <span className="ai-excluded-name">{dim.dimension_name}</span>
+                  {(localizedDimName(dim, t) || dim.dimension_name) && (
+                    <span className="ai-excluded-name">
+                      {localizedDimName(dim, t) || dim.dimension_name}
+                    </span>
                   )}
                 </div>
                 {dim.reason && (
-                  <p className="ai-excluded-rationale">{dim.reason}</p>
+                  <p className="ai-excluded-rationale">
+                    {pickAr(dim, 'reason', i18n.language)}
+                  </p>
                 )}
               </div>
             ))}
