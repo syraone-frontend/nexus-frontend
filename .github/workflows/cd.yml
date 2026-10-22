@@ -1,0 +1,31 @@
+# CD (prod) - deploys frontend to the prod stack on the nexus-assessment VM
+# (/opt/nexus) on every push to `main`. Blue-green via update_nexus.sh.
+#
+# Gated by the repo variable ENABLE_CD. While it is unset or != 'true' the
+# deploy JOB is skipped (CI still runs). Flip ENABLE_CD=true in repo Settings
+# -> Variables once Docker Hub creds, VM secrets and the `production`
+# Environment are in place.
+name: CD (prod)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    if: vars.ENABLE_CD == 'true'
+    uses: ./.github/workflows/build-deploy.yml
+    with:
+      tag_prefix: fe
+      deploy_dir: /opt/nexus
+      gh_environment: production
+      concurrency_group: nexus-vm-deploy
+    secrets: inherit

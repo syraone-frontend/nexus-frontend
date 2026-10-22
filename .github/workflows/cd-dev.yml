@@ -1,0 +1,26 @@
+# CD (dev) - deploys frontend to the ISOLATED dev stack on the shared VM
+# (/opt/nexus-dev, http://64.226.89.165:8080) on every push to `dev`. Mirrors
+# cd.yml but targets the dev stack: fe-dev tag prefix, dev environment.
+#
+# Same ENABLE_CD gate as cd.yml.
+name: CD (dev)
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: vars.ENABLE_CD == 'true'
+    uses: ./.github/workflows/build-deploy.yml
+    with:
+      tag_prefix: fe-dev
+      deploy_dir: /opt/nexus-dev
+      gh_environment: dev
+      concurrency_group: nexus-dev-vm-deploy
+      smoke_base_url: http://64.226.89.165:8080
+    secrets: inherit
