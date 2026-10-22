@@ -1,0 +1,125 @@
+# Reusable: build the frontend image with runtime URLs baked in via Vite build
+# args, push to Docker Hub, then deploy it to the target stack on the
+# nexus-assessment VM via SSH + /opt/<dir>/update_nexus.sh.
+#
+# The caller (cd.yml or cd-dev.yml) picks:
+#   - tag_prefix   (fe | fe-dev)
+#   - deploy_dir   (/opt/nexus | /opt/nexus-dev)
+#   - gh_environment (production | dev)
+#   - concurrency_group (keeps prod + dev deploys from colliding)
+#   - smoke_base_url (optional override, e.g. http://IP:8080 for dev)
+#
+# Repo Variables used (set under Settings -> Variables):
+#   VITE_SUPABASE_URL        - baked into the bundle at build time
+#   VITE_SUPABASE_ANON_KEY   - baked into the bundle at build time (anon only)
+#   PROD_BASE_URL (optional) - prod smoke-test base, defaults to VM IP
+name: build-deploy
+
+on:
+  workflow_call:
+    inputs:
+      tag_prefix:        { required: true,  type: string }   # fe | fe-dev
+      deploy_dir:        { required: false, type: string, default: "/opt/nexus" }
+      gh_environment:    { required: false, type: string, default: "production" }
+      concurrency_group: { required: false, type: string, default: "nexus-vm-deploy" }
+      smoke_base_url:    { required: false, type: string, default: "" }
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.img.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: img
+        run: echo "image=docker.io/zedny7386/nexus-frontend:${{ inputs.tag_prefix }}-${{ github.sha }}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          build-args: |
+            VITE_API_URL=/api/v1
+            VITE_SUPABASE_URL=${{ vars.VITE_SUPABASE_URL }}
+            VITE_SUPABASE_ANON_KEY=${{ vars.VITE_SUPABASE_ANON_KEY }}
+          tags: |
+            ${{ steps.img.outputs.image }}
+            docker.io/zedny7386/nexus-frontend:${{ inputs.tag_prefix }}-latest
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.created=${{ github.event.head_commit.timestamp }}
+
+      - name: Scan image (Trivy)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ steps.img.outputs.image }}
+          format: table
+          exit-code: '0'
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.gh_environment }}
+    concurrency:
+      group: ${{ inputs.concurrency_group }}
+      cancel-in-progress: false
+    steps:
+      - name: Blue-green deploy over SSH
+        # VM is already logged into Docker Hub, so no login step before pull.
+        # update_nexus.sh handles pull + blue-green + Caddy flip.
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          script: |
+            sudo ${{ inputs.deploy_dir }}/update_nexus.sh deploy frontend ${{ needs.build.outputs.image }}
+
+      - name: Post-deploy smoke test
+        env:
+          BASE_URL: ${{ vars.PROD_BASE_URL }}
+          SMOKE_BASE_URL: ${{ inputs.smoke_base_url }}
+        run: |
+          set -e
+          BASE="${SMOKE_BASE_URL:-${BASE_URL:-http://${{ secrets.VM_HOST }}}}"
+          URL="${BASE}/"
+          for i in $(seq 1 10); do
+            if curl -fsSL "$URL" >/dev/null; then
+              echo "smoke ok ($URL)"; exit 0
+            fi
+            echo "waiting for $URL ($i/10)..."; sleep 3
+          done
+          echo "Smoke test failed - $URL not OK"; exit 1
+
+      - name: Discord notify
+        if: always()
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          [ -z "$DISCORD_WEBHOOK" ] && { echo "no webhook"; exit 0; }
+          STATUS="${{ job.status }}"
+          COLOR=3066993; [ "$STATUS" != "success" ] && COLOR=15158332
+          curl -fsS -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK" <<JSON || true
+          {"username":"Nexus Deploy","embeds":[{"title":"frontend deploy: $STATUS",
+          "color":$COLOR,"fields":[
+          {"name":"Image","value":"${{ needs.build.outputs.image }}"},
+          {"name":"Run","value":"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"}]}]}
+          JSON

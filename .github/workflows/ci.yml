@@ -1,0 +1,30 @@
+# CI - frontend only. Runs on every PR to main, and callable from CD workflows.
+name: CI
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+    inputs:
+      run_build:
+        description: "Run lint + build. Dev CD skips it (dev is disposable)."
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Frontend - lint + build
+    if: ${{ github.event_name == 'pull_request' || inputs.run_build }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm run lint --if-present
+      - run: npm run build
