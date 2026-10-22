@@ -1,0 +1,122 @@
+# Manual rollback — point the chosen stack at a specific older image tag
+# that already exists on Docker Hub (visible in the repo's tag list,
+# e.g. "fe-abc1234" or "fe-dev-abc1234").
+#
+# update_nexus.sh already auto-rolls-back a FRESH deploy that fails its own
+# health check. This workflow is for the OTHER case: a deploy went live,
+# passed health, but you later find a bug and want to revert to a specific
+# older tag.
+name: Manual rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Which stack to roll back"
+        required: true
+        type: choice
+        options: [production, dev]
+      tag:
+        description: "Image tag to roll back to, e.g. fe-abc1234 or fe-dev-abc1234 (see Docker Hub)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    concurrency:
+      # Share the same mutex as the normal CD jobs so a deploy and a rollback
+      # can never fight on the same stack.
+      group: ${{ inputs.environment == 'production' && 'nexus-vm-deploy' || 'nexus-dev-vm-deploy' }}
+      cancel-in-progress: false
+    steps:
+      - name: Resolve deploy_dir + smoke_base_url + image
+        id: cfg
+        env:
+          ENV_NAME: ${{ inputs.environment }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [ "$ENV_NAME" = "production" ]; then
+            echo "deploy_dir=/opt/nexus" >> "$GITHUB_OUTPUT"
+            echo "smoke_base=http://${{ secrets.VM_HOST }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy_dir=/opt/nexus-dev" >> "$GITHUB_OUTPUT"
+            echo "smoke_base=http://${{ secrets.VM_HOST }}:8080" >> "$GITHUB_OUTPUT"
+          fi
+          echo "image=docker.io/${{ secrets.DOCKER_USERNAME }}/nexus-frontend:$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Roll back over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          script: |
+            sudo ${{ steps.cfg.outputs.deploy_dir }}/update_nexus.sh deploy frontend ${{ steps.cfg.outputs.image }}
+
+      - name: Post-rollback smoke test
+        env:
+          BASE: ${{ steps.cfg.outputs.smoke_base }}
+        run: |
+          set -e
+          URL="${BASE}/"
+          for i in $(seq 1 10); do
+            if curl -fsSL "$URL" >/dev/null; then
+              echo "smoke ok ($URL)"; exit 0
+            fi
+            echo "waiting for $URL ($i/10)..."; sleep 3
+          done
+          echo "Smoke test failed - $URL not OK"; exit 1
+
+      - name: Discord notify
+        if: always()
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          JOB_STATUS: ${{ job.status }}
+          ENV_NAME: ${{ inputs.environment }}
+          IMAGE: ${{ steps.cfg.outputs.image }}
+          TAG: ${{ inputs.tag }}
+          ACTOR: ${{ github.actor }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -z "$DISCORD_WEBHOOK" ] && { echo "no webhook"; exit 0; }
+          python3 - <<'PY'
+          import os, json, urllib.request, datetime
+          ok = os.environ.get("JOB_STATUS") == "success"
+          env_name = os.environ.get("ENV_NAME") or "n/a"
+          body = {
+              "username": "GitHub Actions",
+              "embeds": [{
+                  "title": f"Rollback {'Successful' if ok else 'Failed'} \u2014 {env_name}",
+                  "description": (
+                      f"Nexus Assessment Frontend rolled back to {os.environ.get('TAG')} on the VM."
+                      if ok else
+                      f"Nexus Assessment Frontend rollback to {os.environ.get('TAG')} did not complete \u2014 check the run."
+                  ),
+                  "color": 15844367 if ok else 15158332,
+                  "fields": [
+                      {"name": "Environment", "value": env_name, "inline": True},
+                      {"name": "Rolled back to", "value": os.environ.get("TAG") or "n/a", "inline": True},
+                      {"name": "Image", "value": os.environ.get("IMAGE") or "n/a", "inline": False},
+                      {"name": "Triggered by", "value": os.environ.get("ACTOR") or "n/a", "inline": True},
+                      {"name": "Run", "value": f"[View]({os.environ.get('RUN_URL','')})", "inline": True},
+                  ],
+                  "footer": {"text": "GitHub Actions \u2014 Nexus CI/CD"},
+                  "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+              }]
+          }
+          req = urllib.request.Request(
+              os.environ["DISCORD_WEBHOOK"],
+              data=json.dumps(body).encode(),
+              headers={"Content-Type": "application/json"},
+          )
+          try:
+              urllib.request.urlopen(req, timeout=10).read()
+              print("discord notify ok")
+          except Exception as e:
+              print(f"discord notify failed: {e}")
+          PY
