@@ -90,13 +90,22 @@ jobs:
       - name: Blue-green deploy over SSH
         # VM is already logged into Docker Hub, so no login step before pull.
         # update_nexus.sh handles pull + blue-green + Caddy flip.
+        # One auto-retry on failure to absorb transient containerd pull races
+        # when two deploys hit overlapping layers at the exact same moment.
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.VM_HOST }}
           username: ${{ secrets.VM_USER }}
           key: ${{ secrets.VM_SSH_KEY }}
+          command_timeout: 15m
           script: |
-            sudo ${{ inputs.deploy_dir }}/update_nexus.sh deploy frontend docker.io/${{ secrets.DOCKER_USERNAME }}/nexus-frontend:${{ needs.build.outputs.tag_only }}
+            CMD="sudo ${{ inputs.deploy_dir }}/update_nexus.sh deploy frontend docker.io/${{ secrets.DOCKER_USERNAME }}/nexus-frontend:${{ needs.build.outputs.tag_only }}"
+            for attempt in 1 2; do
+              if eval "$CMD"; then exit 0; fi
+              [ "$attempt" = "2" ] && { echo "deploy failed after 2 attempts"; exit 1; }
+              echo "deploy attempt $attempt failed; retrying in 10s..."
+              sleep 10
+            done
 
       - name: Post-deploy smoke test
         env:
