@@ -541,8 +541,7 @@
     "emptyDescription": "تظهر الجلسات هنا عندما يبدأ المرشحون التقييمات.",
     "noMatchTitle": "لا توجد جلسات مطابقة",
     "noMatchDescription": "جرّب توسيع عوامل التصفية أو مسحها.",
-    "assignEmailPlaceholder": "alice@co.com, bob@co.com",
-    "selectAtLeastOne": "اختر مستخدمًا واحدًا على الأقل أو أدخل بريدًا إلكترونيًا",
+    "selectAtLeastOne": "اختر مستخدمًا واحدًا على الأقل",
     "actions": {
       "refresh": "تحديث",
       "view": "عرض ←",
@@ -619,8 +618,7 @@
       "lockedSuffix": " · مقفل",
       "cancel": "إلغاء",
       "selectUsersLabel": "اختر المستخدمين ({{count}} مختار)",
-      "noCandidates": "لا يوجد مرشحون. استخدم حقل البريد الإلكتروني الإضافي أدناه.",
-      "additionalEmailsLabel": "بريد إلكتروني إضافي (مفصول بفواصل أو مسافات)",
+      "noCandidates": "لا يوجد مرشحون.",
       "useCaseLabel": "حالة الاستخدام",
       "useCase": {
         "developmental": "تطويرية",

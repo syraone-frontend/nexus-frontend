@@ -67,7 +67,6 @@ export default function Sessions() {
 
   // Customized-form assign banner state (E-10)
   const [sessionFormMeta, setSessionFormMeta] = useState(null);
-  const [assignEmail, setAssignEmail] = useState('');
   const [assignUseCase, setAssignUseCase] = useState('developmental');
   const [assigning, setAssigning] = useState(false);
   // Store the COUNT, not the translated sentence. Freezing t()'s output in
@@ -128,8 +127,7 @@ export default function Sessions() {
     setAssignError('');
     setAssignOkCount(null);
     setAssignResults([]);
-    const extras = assignEmail.split(/[,\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
-    const targets = Array.from(new Set([...selectedEmails, ...extras]));
+    const targets = Array.from(new Set(selectedEmails));
     if (targets.length === 0) {
       setAssignError(t('sessions.selectAtLeastOne'));
       return;
@@ -151,7 +149,6 @@ export default function Sessions() {
     setAssignResults(results);
     const okCount = results.filter(r => r.ok).length;
     if (okCount > 0) setAssignOkCount(okCount);
-    setAssignEmail('');
     setSelectedEmails([]);
     setAssigning(false);
     loadSessions();
@@ -372,16 +369,6 @@ export default function Sessions() {
             </div>
 
             <div className="flex flex-wrap items-end gap-3">
-              <div className="flex-1 min-w-[240px]">
-                <label className="block text-xs text-[var(--text-faint)] mb-1">{t('sessions.assignPanel.additionalEmailsLabel')}</label>
-                <input
-                  type="text"
-                  value={assignEmail}
-                  onChange={(e) => setAssignEmail(e.target.value)}
-                  placeholder={t('sessions.assignEmailPlaceholder')}
-                  className="w-full px-3 py-2 rounded bg-[var(--surface-raised)] border border-[var(--divider-strong)] text-sm text-[var(--text-secondary)] outline-none focus:border-cyan-400/50"
-                />
-              </div>
               <div>
                 <label className="block text-xs text-[var(--text-faint)] mb-1">{t('sessions.assignPanel.useCaseLabel')}</label>
                 <select
@@ -401,12 +388,12 @@ export default function Sessions() {
               </div>
               <Button
                 type="submit"
-                disabled={assigning || (selectedEmails.length === 0 && !assignEmail.trim())}
+                disabled={assigning || selectedEmails.length === 0}
                 className="bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/30"
               >
                 {assigning
                   ? t('sessions.assignPanel.submitting')
-                  : t('sessions.assignPanel.submit', { count: selectedEmails.length + assignEmail.split(/[,\s]+/).filter(Boolean).length })}
+                  : t('sessions.assignPanel.submit', { count: selectedEmails.length })}
               </Button>
             </div>
 
