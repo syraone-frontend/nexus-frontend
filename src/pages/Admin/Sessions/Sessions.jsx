@@ -557,7 +557,7 @@ export default function Sessions() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => navigate(`/admin/qc`)}
+                            onClick={() => navigate(`/admin/qc?session=${s.id}`)}
                             className="text-xs text-[var(--text-faint)] hover:text-[var(--text-primary)] hover:bg-transparent h-7 px-2"
                           >
                             {t('sessions.actions.qc')}

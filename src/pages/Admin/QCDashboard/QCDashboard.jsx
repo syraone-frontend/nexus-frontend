@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
 import { Button } from '@/components/ui/button';
@@ -21,16 +22,35 @@ import {
 import PageHeader from '@/components/common/PageHeader';
 import EmptyState from '@/components/common/EmptyState';
 
+const SEVERITY_CLASS = {
+  minor: 'bg-sky-400/10 text-sky-300 border-sky-400/30',
+  moderate: 'bg-amber-400/10 text-amber-300 border-amber-400/30',
+  severe: 'bg-rose-400/10 text-rose-300 border-rose-400/30',
+  disqualifying: 'bg-rose-500/20 text-rose-200 border-rose-400/50',
+};
+
+function SeverityBadge({ severity, label }) {
+  const cls = SEVERITY_CLASS[severity] || 'bg-white/5 text-[var(--text-muted)] border-[var(--divider)]';
+  return (
+    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${cls}`}>
+      {label}
+    </span>
+  );
+}
+
 export default function QCDashboard() {
   const { t } = useTranslation('admin');
-  const [sessionId, setSessionId] = useState('');
+  // The Sessions page deep-links here as /admin/qc?session=<uuid>; that id is
+  // loaded automatically so the reviewer lands on the flags, not on an empty
+  // form. Manual loads write the id back to the URL so the view is shareable.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const linkedSessionId = (searchParams.get('session') || '').trim();
+  const [sessionId, setSessionId] = useState(linkedSessionId);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [governance, setGovernance] = useState(null);
 
-  async function handleLoad() {
-    const id = sessionId.trim();
-    if (!id) return;
+  const loadGovernance = useCallback(async (id) => {
     setLoading(true);
     setError('');
     setGovernance(null);
@@ -42,7 +62,26 @@ export default function QCDashboard() {
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    if (linkedSessionId) {
+      setSessionId(linkedSessionId);
+      loadGovernance(linkedSessionId);
+    }
+  }, [linkedSessionId, loadGovernance]);
+
+  function handleLoad() {
+    const id = sessionId.trim();
+    if (!id) return;
+    if (id !== linkedSessionId) {
+      setSearchParams({ session: id }); // the effect above performs the load
+    } else {
+      loadGovernance(id);
+    }
   }
+
+  const flags = Array.isArray(governance?.qc_flags) ? governance.qc_flags : [];
 
   function buildDimensionRows(gov) {
     if (!gov) return [];
@@ -98,8 +137,11 @@ export default function QCDashboard() {
       </Card>
 
       {/* Empty state when no data loaded */}
-      {!governance && !error && (
+      {!governance && !error && !loading && (
         <EmptyState icon={"\u2298"} title={t('qc.empty.title')} description={t('qc.empty.description')} />
+      )}
+      {!governance && !error && loading && (
+        <EmptyState icon={"\u231B"} title={t('qc.loadingState.title')} description={t('qc.loadingState.description')} />
       )}
 
       {governance && (
@@ -151,6 +193,57 @@ export default function QCDashboard() {
               </CardContent>
             </Card>
           </div>
+
+          <Card className="bg-transparent border-[var(--divider)]" data-testid="qc-flags-card">
+            <CardHeader>
+              <CardTitle className="text-[var(--text-primary)]">{t('qc.flagsCard.heading')}</CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="rounded-b-lg overflow-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-transparent border-[var(--divider)]">
+                      <TableHead className="pl-6 text-[var(--text-muted)]">{t('qc.flagsCard.table.flagType')}</TableHead>
+                      <TableHead className="text-[var(--text-muted)]">{t('qc.flagsCard.table.severity')}</TableHead>
+                      <TableHead className="text-[var(--text-muted)]">{t('qc.flagsCard.table.dimension')}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {flags.length > 0 ? (
+                      flags.map((f, i) => (
+                        <TableRow
+                          key={`${f.flag_type}-${f.dimension_id ?? 'session'}-${i}`}
+                          className={`border-[var(--divider)] ${
+                            f.severity === 'severe' || f.severity === 'disqualifying'
+                              ? 'bg-rose-400/5'
+                              : f.severity === 'moderate'
+                              ? 'bg-amber-400/5'
+                              : ''
+                          }`}
+                        >
+                          <TableCell className="pl-6 text-sm font-medium text-[var(--text-secondary)]">
+                            {t(`qc.flagTypes.${f.flag_type}`, { defaultValue: String(f.flag_type || '').replace(/_/g, ' ') })}
+                          </TableCell>
+                          <TableCell>
+                            <SeverityBadge severity={f.severity} label={t(`qc.severity.${f.severity}`, { defaultValue: f.severity })} />
+                          </TableCell>
+                          <TableCell className="font-mono text-sm text-[var(--text-secondary)]">
+                            {f.dimension_id || <span className="font-sans text-[var(--text-faint)]">{t('qc.flagsCard.sessionWide')}</span>}
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    ) : (
+                      <TableRow>
+                        <TableCell colSpan={3} className="text-center py-8 text-[var(--text-faint)]">
+                          {t('qc.flagsCard.empty')}
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
+            </CardContent>
+          </Card>
 
           <Card className="bg-transparent border-[var(--divider)]">
             <CardHeader>

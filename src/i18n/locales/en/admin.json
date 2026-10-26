@@ -1446,6 +1446,36 @@
     },
     "errors": {
       "loadFailed": "Failed to load governance data"
+    },
+    "loadingState": {
+      "title": "Loading governance…",
+      "description": "Fetching QC flags and governance state for the selected session."
+    },
+    "flagsCard": {
+      "heading": "QC Flags",
+      "table": {
+        "flagType": "Flag",
+        "severity": "Severity",
+        "dimension": "Dimension"
+      },
+      "sessionWide": "Session-wide",
+      "empty": "No QC flags were raised for this session."
+    },
+    "flagTypes": {
+      "straightlining": "Straightlining",
+      "latency_anomaly": "Latency anomaly",
+      "reverse_inconsistency": "Reverse-item inconsistency",
+      "missingness": "Missing responses",
+      "forced_choice_inconsistency": "Forced-choice inconsistency",
+      "fatigue": "Fatigue",
+      "late_omission_spike": "Late omission spike",
+      "cognitive_timing": "Cognitive timing"
+    },
+    "severity": {
+      "minor": "Minor",
+      "moderate": "Moderate",
+      "severe": "Severe",
+      "disqualifying": "Disqualifying"
     }
   },
   "auditTrail": {

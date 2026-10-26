@@ -1,8 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
 import Sessions from '../Sessions';
+
+const navigateSpy = vi.fn();
+vi.mock('react-router-dom', async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, useNavigate: () => navigateSpy };
+});
 
 vi.mock('@/lib/http', () => ({
   translateError: (e) => e?.message || 'error',
@@ -18,6 +24,15 @@ vi.mock('@/lib/http', () => ({
               use_case: 'developmental',
               status: 'in_progress',
               completion_ratio: 0.3,
+              started_at: new Date().toISOString(),
+            },
+            {
+              id: 'sess-2',
+              candidate_name: 'Haneen',
+              candidate_email: 'haneen@x.com',
+              use_case: 'developmental',
+              status: 'completed',
+              completion_ratio: 1,
               started_at: new Date().toISOString(),
             },
           ],
@@ -51,7 +66,7 @@ describe('Sessions row actions', () => {
     await waitFor(() => expect(screen.getByText('Jane')).toBeInTheDocument());
 
     // Click the Delete button
-    const deleteBtn = screen.getByRole('button', { name: /delete/i });
+    const deleteBtn = within(screen.getByText('Jane').closest('tr')).getByRole('button', { name: /delete/i });
     fireEvent.click(deleteBtn);
 
     // Wait for confirm dialog to appear
@@ -64,5 +79,12 @@ describe('Sessions row actions', () => {
     await waitFor(() =>
       expect(api.delete).toHaveBeenCalledWith('/sessions/sess-1')
     );
+  });
+
+  it('QC opens the QC Review page for that session, not the blank form', async () => {
+    renderPage();
+    await waitFor(() => expect(screen.getByText('Haneen')).toBeInTheDocument());
+    fireEvent.click(within(screen.getByText('Haneen').closest('tr')).getByRole('button', { name: /^qc$/i }));
+    expect(navigateSpy).toHaveBeenCalledWith('/admin/qc?session=sess-2');
   });
 });
