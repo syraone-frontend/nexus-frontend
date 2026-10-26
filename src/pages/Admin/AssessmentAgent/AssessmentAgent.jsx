@@ -39,7 +39,6 @@ export default function AssessmentAgent() {
   const [users, setUsers] = useState([]);
   const [usersLoading, setUsersLoading] = useState(false);
   const [selectedEmails, setSelectedEmails] = useState([]);
-  const [extraEmails, setExtraEmails] = useState('');
   const [assignResults, setAssignResults] = useState([]);
   const [userSearch, setUserSearch] = useState('');
   const [savedList, setSavedList] = useState([]);
@@ -64,13 +63,17 @@ export default function AssessmentAgent() {
   const openAssignModal = async () => {
     setAssignModalOpen(true);
     setAssignResults([]);
-    setExtraEmails('');
-    setSelectedEmails(form.candidate_email ? [form.candidate_email.toLowerCase()] : []);
+    setSelectedEmails([]);
     setUserSearch('');
     setUsersLoading(true);
     try {
       const res = await api.get('/admin/users');
-      setUsers((res.data || []).filter(u => u.role === 'candidate' || u.role === 'user'));
+      const candidates = (res.data || []).filter(u => u.role === 'candidate' || u.role === 'user');
+      setUsers(candidates);
+      // Pre-tick the form's candidate only when an account exists — assigning
+      // to an unknown address can only fail (CANDIDATE_NOT_FOUND).
+      const typed = (form.candidate_email || '').trim().toLowerCase();
+      if (typed && candidates.some(u => (u.email || '').toLowerCase() === typed)) setSelectedEmails([typed]);
     } catch {
       setUsers([]);
     }
@@ -84,8 +87,7 @@ export default function AssessmentAgent() {
 
   const handleAssignMany = async () => {
     if (!result) return;
-    const extras = extraEmails.split(/[,\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
-    const targets = Array.from(new Set([...selectedEmails, ...extras]));
+    const targets = Array.from(new Set(selectedEmails));
     if (targets.length === 0) {
       setError(t('assessmentAgent.errors.selectAtLeastOne'));
       return;
@@ -512,10 +514,6 @@ export default function AssessmentAgent() {
                 </div>
               )}
 
-              <label style={{ ...lbl, marginTop: 16 }}>{t('assessmentAgent.assignModal.additionalEmails')}</label>
-              <input style={inp} value={extraEmails} onChange={e => setExtraEmails(e.target.value)}
-                placeholder={t('assessmentAgent.assignModal.additionalEmailsPlaceholder')} />
-
               {assignResults.length > 0 && (
                 <div style={{ marginTop: 16 }}>
                   <div style={{ ...lbl }}>{t('assessmentAgent.assignModal.results')}</div>
@@ -545,7 +543,7 @@ export default function AssessmentAgent() {
               }}>
                 {assigning
                   ? t('assessmentAgent.actions.assigning')
-                  : t('assessmentAgent.actions.assignTo', { count: selectedEmails.length + extraEmails.split(/[,\s]+/).filter(Boolean).length })}
+                  : t('assessmentAgent.actions.assignTo', { count: selectedEmails.length })}
               </button>
             </div>
           </div>

@@ -1613,15 +1613,13 @@
       "searchPlaceholder": "Search by name or email…",
       "loadingUsers": "Loading users…",
       "noCandidates": "No candidate users found.",
-      "additionalEmails": "Additional emails (comma or space separated)",
-      "additionalEmailsPlaceholder": "alice@co.com, bob@co.com",
       "results": "Results",
       "resultOk": "✓ {{email}} → session {{sessionId}}…",
       "resultFail": "✗ {{email}}: {{error}}"
     },
     "errors": {
       "createFailed": "Failed to create assessment",
-      "selectAtLeastOne": "Select at least one user or enter an email"
+      "selectAtLeastOne": "Select at least one user"
     },
     "saved": {
       "loadHeading": "Load a saved assessment",

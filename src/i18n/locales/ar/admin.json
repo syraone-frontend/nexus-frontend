@@ -1633,15 +1633,13 @@
       "searchPlaceholder": "ابحث بالاسم أو البريد الإلكتروني…",
       "loadingUsers": "جارٍ تحميل المستخدمين…",
       "noCandidates": "لا يوجد مرشحون.",
-      "additionalEmails": "بريد إلكتروني إضافي (مفصول بفواصل أو مسافات)",
-      "additionalEmailsPlaceholder": "alice@co.com, bob@co.com",
       "results": "النتائج",
       "resultOk": "✓ {{email}} ← الجلسة {{sessionId}}…",
       "resultFail": "✗ {{email}}: {{error}}"
     },
     "errors": {
       "createFailed": "فشل إنشاء التقييم",
-      "selectAtLeastOne": "اختر مستخدمًا واحدًا على الأقل أو أدخل بريدًا إلكترونيًا"
+      "selectAtLeastOne": "اختر مستخدمًا واحدًا على الأقل"
     },
     "saved": {
       "loadHeading": "تحميل تقييم محفوظ",
