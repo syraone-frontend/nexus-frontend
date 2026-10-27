@@ -533,8 +533,7 @@
     "emptyDescription": "Sessions appear here when candidates begin assessments.",
     "noMatchTitle": "No sessions match",
     "noMatchDescription": "Try widening or clearing your filters.",
-    "assignEmailPlaceholder": "alice@co.com, bob@co.com",
-    "selectAtLeastOne": "Select at least one user or enter an email",
+    "selectAtLeastOne": "Select at least one user",
     "actions": {
       "refresh": "Refresh",
       "view": "View →",
@@ -611,8 +610,7 @@
       "lockedSuffix": " · locked",
       "cancel": "Cancel",
       "selectUsersLabel": "Select users ({{count}} selected)",
-      "noCandidates": "No candidate users found. Use the additional emails field below.",
-      "additionalEmailsLabel": "Additional emails (comma/space separated)",
+      "noCandidates": "No candidate users found.",
       "useCaseLabel": "Use case",
       "useCase": {
         "developmental": "Developmental",
@@ -1643,15 +1641,13 @@
       "searchPlaceholder": "Search by name or email…",
       "loadingUsers": "Loading users…",
       "noCandidates": "No candidate users found.",
-      "additionalEmails": "Additional emails (comma or space separated)",
-      "additionalEmailsPlaceholder": "alice@co.com, bob@co.com",
       "results": "Results",
       "resultOk": "✓ {{email}} → session {{sessionId}}…",
       "resultFail": "✗ {{email}}: {{error}}"
     },
     "errors": {
       "createFailed": "Failed to create assessment",
-      "selectAtLeastOne": "Select at least one user or enter an email"
+      "selectAtLeastOne": "Select at least one user"
     },
     "saved": {
       "loadHeading": "Load a saved assessment",

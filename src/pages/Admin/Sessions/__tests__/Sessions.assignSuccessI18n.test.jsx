@@ -7,7 +7,11 @@ import Sessions from '../Sessions';
 vi.mock('@/lib/http', () => ({
   translateError: (e) => e?.message || 'error',
   default: {
-    get: vi.fn(() => Promise.resolve({ data: [] })),
+    get: vi.fn((url) => Promise.resolve({
+      data: url === '/admin/users'
+        ? [{ id: 'u1', email: 'jane@x.example', full_name: 'Jane', role: 'candidate' }]
+        : [],
+    })),
     post: vi.fn(() => Promise.resolve({ data: { id: 'sess-new' } })),
     delete: vi.fn(),
     patch: vi.fn(),
@@ -29,9 +33,9 @@ describe('Assignment success message follows the active language', () => {
   it('re-translates when the language changes after assigning', async () => {
     renderPage();
 
-    // Assign to one candidate by typing an email into the assign panel.
-    const emailInput = await screen.findByPlaceholderText(/@/);
-    fireEvent.change(emailInput, { target: { value: 'jane@x.com' } });
+    // Assign to one candidate by ticking them in the assign panel (there is no
+    // free-typed email box: only existing accounts can be assigned).
+    fireEvent.click(await screen.findByLabelText(/jane@x\.example/));
 
     const assignBtn = screen.getByRole('button', { name: /^Assign to \d+ user/i });
     fireEvent.click(assignBtn);
