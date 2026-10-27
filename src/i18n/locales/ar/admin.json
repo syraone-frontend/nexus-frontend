@@ -1466,6 +1466,36 @@
     },
     "errors": {
       "loadFailed": "فشل تحميل بيانات الحوكمة"
+    },
+    "loadingState": {
+      "title": "جارٍ تحميل الحوكمة…",
+      "description": "يتم جلب علامات ضبط الجودة وحالة الحوكمة للجلسة المحددة."
+    },
+    "flagsCard": {
+      "heading": "علامات ضبط الجودة",
+      "table": {
+        "flagType": "العلامة",
+        "severity": "الشدة",
+        "dimension": "البُعد"
+      },
+      "sessionWide": "على مستوى الجلسة",
+      "empty": "لم تُرصد أي علامات ضبط جودة لهذه الجلسة."
+    },
+    "flagTypes": {
+      "straightlining": "إجابات نمطية متطابقة",
+      "latency_anomaly": "شذوذ في زمن الاستجابة",
+      "reverse_inconsistency": "عدم اتساق البنود العكسية",
+      "missingness": "استجابات مفقودة",
+      "forced_choice_inconsistency": "عدم اتساق الاختيار الإجباري",
+      "fatigue": "إرهاق",
+      "late_omission_spike": "ارتفاع الإغفال في النهاية",
+      "cognitive_timing": "توقيت الأسئلة المعرفية"
+    },
+    "severity": {
+      "minor": "طفيفة",
+      "moderate": "متوسطة",
+      "severe": "شديدة",
+      "disqualifying": "مُبطِلة"
     }
   },
   "auditTrail": {
