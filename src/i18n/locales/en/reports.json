@@ -26,7 +26,8 @@
     "loading": "Preparing your report",
     "error": {
       "title": "Error",
-      "back": "← Back to Reports"
+      "back": "← Back to Reports",
+      "notReady": "This report has not been prepared yet. Please check back later, or ask an assessor to generate it."
     },
     "topbar": {
       "back": "← All Reports",
