@@ -7,6 +7,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
+import { confirmDialog } from '@/store/confirmStore';
 import { gateCheck } from '@/api/blueprints';
 import { createSessionForm } from '@/api/sessionForms';
 
@@ -255,7 +256,7 @@ function ReviewersPanel({ blueprintId, form, bqSubscores }) {
   }
 
   async function uninvite(rid) {
-    if (!confirm(t('admin:blueprint.editor.reviewers.removeConfirm'))) return;
+    if (!(await confirmDialog(t('admin:blueprint.editor.reviewers.removeConfirm'), { destructive: true }))) return;
     await api.delete(`/blueprints/${blueprintId}/reviewers/${rid}`);
     await load();
   }

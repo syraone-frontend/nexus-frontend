@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
+import { confirmDialog } from '@/store/confirmStore';
 import { glossaryLabel } from '@/i18n/enumLabel';
 
 const GOLD = '#2DB4A5';
@@ -182,7 +183,7 @@ export default function AssessmentAgent() {
   };
 
   const deleteSaved = async (formId) => {
-    if (!window.confirm(t('assessmentAgent.saved.deleteConfirm'))) return;
+    if (!(await confirmDialog(t('assessmentAgent.saved.deleteConfirm'), { destructive: true }))) return;
     try {
       await api.delete(`/assessment-agent/saved/${formId}`);
       setSavedList(prev => prev.filter(s => s.form_id !== formId));
@@ -217,7 +218,7 @@ export default function AssessmentAgent() {
   };
 
   const deleteDraft = async (draftId) => {
-    if (!window.confirm(t('assessmentAgent.draft.deleteConfirm'))) return;
+    if (!(await confirmDialog(t('assessmentAgent.draft.deleteConfirm'), { destructive: true }))) return;
     try {
       await api.delete(`/assessment-agent/drafts/${draftId}`);
       setDraftList(prev => prev.filter(d => d.draft_id !== draftId));
