@@ -85,7 +85,7 @@ describe('authStore', () => {
     const { default: api } = await import('../lib/http');
     const { default: useAuthStore } = await import('./authStore.js');
 
-    api.get.mockRejectedValueOnce(new Error('401'));
+    api.get.mockRejectedValueOnce({ response: { status: 401 } });
 
     await useAuthStore.getState().fetchUser();
 
@@ -93,6 +93,54 @@ describe('authStore', () => {
     expect(state.user).toBeNull();
     expect(state.token).toBeNull();
     expect(localStorage.getItem('nexus_token')).toBeNull();
+  });
+
+  // F-07: a network blip or 5xx on /auth/me used to sign the user out.
+  it.each([
+    ['a network error', { request: {}, message: 'Network Error' }],
+    ['a 500', { response: { status: 500 } }],
+    ['a 403 that is not a deactivated account', { response: { status: 403, data: { error_code: 'FORBIDDEN' } } }],
+  ])('fetchUser keeps the session on %s and records the error', async (_, err) => {
+    vi.resetModules();
+    localStorage.setItem('nexus_token', 'tok');
+    const { default: api } = await import('../lib/http');
+    const { default: useAuthStore } = await import('./authStore.js');
+
+    api.get.mockRejectedValueOnce(err);
+    await useAuthStore.getState().fetchUser();
+
+    const state = useAuthStore.getState();
+    expect(state.token).toBe('tok');
+    expect(localStorage.getItem('nexus_token')).toBe('tok');
+    expect(state.userLoadError).toBeTruthy();
+  });
+
+  it('fetchUser signs out a deactivated account (403 ACCOUNT_DEACTIVATED)', async () => {
+    vi.resetModules();
+    localStorage.setItem('nexus_token', 'tok');
+    const { default: api } = await import('../lib/http');
+    const { default: useAuthStore } = await import('./authStore.js');
+
+    api.get.mockRejectedValueOnce({ response: { status: 403, data: { error_code: 'ACCOUNT_DEACTIVATED' } } });
+    await useAuthStore.getState().fetchUser();
+
+    expect(useAuthStore.getState().token).toBeNull();
+    expect(localStorage.getItem('nexus_token')).toBeNull();
+  });
+
+  it('fetchUser clears a previous load error once it succeeds', async () => {
+    vi.resetModules();
+    localStorage.setItem('nexus_token', 'tok');
+    const { default: api } = await import('../lib/http');
+    const { default: useAuthStore } = await import('./authStore.js');
+
+    api.get.mockRejectedValueOnce({ request: {}, message: 'Network Error' });
+    await useAuthStore.getState().fetchUser();
+    api.get.mockResolvedValueOnce({ data: { id: 1, role: 'admin' } });
+    await useAuthStore.getState().fetchUser();
+
+    expect(useAuthStore.getState().userLoadError).toBeNull();
+    expect(useAuthStore.getState().user).toEqual({ id: 1, role: 'admin' });
   });
 
   it('login also stores the refresh token', async () => {

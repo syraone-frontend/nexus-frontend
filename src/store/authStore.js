@@ -26,6 +26,8 @@ const useAuthStore = create((set) => ({
   token: localStorage.getItem('nexus_token'),
   isLoading: false,
   error: null,
+  // Set when /auth/me failed for a reason that doesn't end the session
+  userLoadError: null,
 
   clearError: () => set({ error: null }),
 
@@ -80,14 +82,25 @@ const useAuthStore = create((set) => ({
   },
 
   fetchUser: async () => {
+    set({ userLoadError: null });
     try {
       const { data } = await api.get('/auth/me');
       set({ user: data });
       hydrateLanguageFromUser(data);
-    } catch {
-      set({ user: null, token: null });
-      localStorage.removeItem('nexus_token');
-      localStorage.removeItem('nexus_refresh');
+    } catch (err) {
+      // Only a definitive answer ends the session: 401 (expired, revoked or
+      // deleted account — the http interceptor has already tried a refresh)
+      // or a deactivated account. A network error or 5xx keeps the user
+      // signed in so ProtectedRoute can offer a retry.
+      const status = err?.response?.status;
+      const code = err?.response?.data?.error_code;
+      if (status === 401 || (status === 403 && code === 'ACCOUNT_DEACTIVATED')) {
+        set({ user: null, token: null });
+        localStorage.removeItem('nexus_token');
+        localStorage.removeItem('nexus_refresh');
+      } else {
+        set({ userLoadError: errorDetail(err) || err?.message || 'unknown' });
+      }
     }
   },
 }));
