@@ -30,5 +30,7 @@ describe('LanguageSwitcher', () => {
     await new Promise((r) => setTimeout(r, 0));
     expect(i18n.language).toBe('ar');
     expect(localStorage.getItem('lang')).toBe('ar');
+    // Marks the choice as explicit so login hydration syncs it to the server
+    expect(localStorage.getItem('nexus_lang_choice')).toBe('ar');
   });
 });

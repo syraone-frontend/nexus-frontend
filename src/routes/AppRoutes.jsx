@@ -71,6 +71,10 @@ const SharedReportViewer = lazy(() => import('@/pages/Share/ShareReport').then(m
 const AuditTrail = lazy(() => import('@/pages/Admin/AuditTrail/AuditTrail'));
 const CreateCandidate = lazy(() => import('@/pages/Candidates/CreateCandidate'));
 
+// Role check per route from ROUTE_ROLES; the layout's ProtectedRoute has
+// already handled sign-in and user loading.
+const guard = (path, element) => <ProtectedRoute routePath={path}>{element}</ProtectedRoute>;
+
 export default function AppRoutes() {
   return (
     <BrowserRouter>
@@ -93,54 +97,50 @@ export default function AppRoutes() {
               <AppLayout />
             </ProtectedRoute>
           }>
-            <Route path="/dashboard" element={<DashboardRouter />} />
-            <Route path="/assessments" element={<CandidateDashboard />} />
-            <Route path="/admin/item-banks" element={<ItemBankUpload />} />
-            <Route path="/admin/item-explorer" element={<ItemExplorer />} />
-            <Route path="/admin/forms" element={<FormBuilder />} />
-            <Route path="/admin/sessions" element={<Sessions />} />
-            <Route path="/admin/sessions/:sessionId" element={<SessionDetail />} />
-            <Route path="/admin/session-forms/:id" element={<SessionFormEditor />} />
-            <Route path="/admin/assessments" element={<AssessmentManagement />} />
-            <Route path="/admin/assessment-agent" element={<AssessmentAgent />} />
-            <Route path="/admin/governance" element={<Governance />} />
-            <Route path="/admin/scoring" element={<ScoringDashboard />} />
-            <Route path="/admin/qc" element={<QCDashboard />} />
-            <Route path="/admin/context-form" element={<ContextForm />} />
-            <Route path="/admin/blueprints" element={<BlueprintList />} />
-            <Route path="/admin/blueprints/:id/history" element={<BlueprintHistory />} />
-            <Route path="/admin/blueprints/:id/advanced" element={<BlueprintEditor />} />
-            <Route path="/admin/blueprints/:id" element={<QuickBlueprintEdit />} />
-            <Route path="/reports" element={<ReportList />} />
-            <Route path="/reports/:sessionId/:audience" element={<ReportViewer />} />
-            <Route path="/admin/analytics" element={<AnalyticsDashboard />} />
-            <Route path="/admin/domain6" element={<DomainSixCompute />} />
-            <Route path="/admin/role-fit" element={<RoleFitCompute />} />
-            <Route path="/admin/users" element={<UserManagement />} />
-            <Route path="/candidates" element={
-              <ProtectedRoute allowedRoles={['admin', 'assessor']}>
-                <CreateCandidate />
-              </ProtectedRoute>
-            } />
-            <Route path="/settings" element={<Settings />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/coach" element={<AICoach />} />
-            <Route path="/admin/control-grid" element={<ControlGrid />} />
-            <Route path="/admin/agent-intake" element={<AgentIntake />} />
-            <Route path="/role-fit/:sessionId/:blueprintId" element={<RoleFitSection />} />
-            <Route path="/help" element={<HelpCenter />} />
-            <Route path="/norms" element={<NormsViewer />} />
-            <Route path="/notifications" element={<NotificationsCenter />} />
-            <Route path="/onboarding" element={<OnboardingWizard />} />
-            <Route path="/compare" element={<CompareCandidates />} />
-            <Route path="/interview-guide" element={<InterviewGuide />} />
-            <Route path="/interview-guide/:sessionId" element={<InterviewGuide />} />
-            <Route path="/dev-plan" element={<DevelopmentPlan />} />
-            <Route path="/dev-plan/:sessionId" element={<DevelopmentPlan />} />
-            <Route path="/cohort" element={<CohortAnalytics />} />
-            <Route path="/share" element={<ShareReport />} />
-            <Route path="/share/:sessionId" element={<ShareReport />} />
-            <Route path="/admin/audit" element={<AuditTrail />} />
+            <Route path="/dashboard" element={guard('/dashboard', <DashboardRouter />)} />
+            <Route path="/assessments" element={guard('/assessments', <CandidateDashboard />)} />
+            <Route path="/admin/item-banks" element={guard('/admin/item-banks', <ItemBankUpload />)} />
+            <Route path="/admin/item-explorer" element={guard('/admin/item-explorer', <ItemExplorer />)} />
+            <Route path="/admin/forms" element={guard('/admin/forms', <FormBuilder />)} />
+            <Route path="/admin/sessions" element={guard('/admin/sessions', <Sessions />)} />
+            <Route path="/admin/sessions/:sessionId" element={guard('/admin/sessions/:sessionId', <SessionDetail />)} />
+            <Route path="/admin/session-forms/:id" element={guard('/admin/session-forms/:id', <SessionFormEditor />)} />
+            <Route path="/admin/assessments" element={guard('/admin/assessments', <AssessmentManagement />)} />
+            <Route path="/admin/assessment-agent" element={guard('/admin/assessment-agent', <AssessmentAgent />)} />
+            <Route path="/admin/governance" element={guard('/admin/governance', <Governance />)} />
+            <Route path="/admin/scoring" element={guard('/admin/scoring', <ScoringDashboard />)} />
+            <Route path="/admin/qc" element={guard('/admin/qc', <QCDashboard />)} />
+            <Route path="/admin/context-form" element={guard('/admin/context-form', <ContextForm />)} />
+            <Route path="/admin/blueprints" element={guard('/admin/blueprints', <BlueprintList />)} />
+            <Route path="/admin/blueprints/:id/history" element={guard('/admin/blueprints/:id/history', <BlueprintHistory />)} />
+            <Route path="/admin/blueprints/:id/advanced" element={guard('/admin/blueprints/:id/advanced', <BlueprintEditor />)} />
+            <Route path="/admin/blueprints/:id" element={guard('/admin/blueprints/:id', <QuickBlueprintEdit />)} />
+            <Route path="/reports" element={guard('/reports', <ReportList />)} />
+            <Route path="/reports/:sessionId/:audience" element={guard('/reports/:sessionId/:audience', <ReportViewer />)} />
+            <Route path="/admin/analytics" element={guard('/admin/analytics', <AnalyticsDashboard />)} />
+            <Route path="/admin/domain6" element={guard('/admin/domain6', <DomainSixCompute />)} />
+            <Route path="/admin/role-fit" element={guard('/admin/role-fit', <RoleFitCompute />)} />
+            <Route path="/admin/users" element={guard('/admin/users', <UserManagement />)} />
+            <Route path="/candidates" element={guard('/candidates', <CreateCandidate />)} />
+            <Route path="/settings" element={guard('/settings', <Settings />)} />
+            <Route path="/profile" element={guard('/profile', <Profile />)} />
+            <Route path="/coach" element={guard('/coach', <AICoach />)} />
+            <Route path="/admin/control-grid" element={guard('/admin/control-grid', <ControlGrid />)} />
+            <Route path="/admin/agent-intake" element={guard('/admin/agent-intake', <AgentIntake />)} />
+            <Route path="/role-fit/:sessionId/:blueprintId" element={guard('/role-fit/:sessionId/:blueprintId', <RoleFitSection />)} />
+            <Route path="/help" element={guard('/help', <HelpCenter />)} />
+            <Route path="/norms" element={guard('/norms', <NormsViewer />)} />
+            <Route path="/notifications" element={guard('/notifications', <NotificationsCenter />)} />
+            <Route path="/onboarding" element={guard('/onboarding', <OnboardingWizard />)} />
+            <Route path="/compare" element={guard('/compare', <CompareCandidates />)} />
+            <Route path="/interview-guide" element={guard('/interview-guide', <InterviewGuide />)} />
+            <Route path="/interview-guide/:sessionId" element={guard('/interview-guide/:sessionId', <InterviewGuide />)} />
+            <Route path="/dev-plan" element={guard('/dev-plan', <DevelopmentPlan />)} />
+            <Route path="/dev-plan/:sessionId" element={guard('/dev-plan/:sessionId', <DevelopmentPlan />)} />
+            <Route path="/cohort" element={guard('/cohort', <CohortAnalytics />)} />
+            <Route path="/share" element={guard('/share', <ShareReport />)} />
+            <Route path="/share/:sessionId" element={guard('/share/:sessionId', <ShareReport />)} />
+            <Route path="/admin/audit" element={guard('/admin/audit', <AuditTrail />)} />
           </Route>
 
           {/* Public read-only shared-report viewer — no auth required */}

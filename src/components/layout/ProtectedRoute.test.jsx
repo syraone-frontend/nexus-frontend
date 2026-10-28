@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import '@/i18n';
 import ProtectedRoute from './ProtectedRoute.jsx';
 
 // Mock the auth hook; each test controls what it returns.
@@ -75,5 +76,16 @@ describe('ProtectedRoute', () => {
     });
     renderAt('/secret', <ProtectedRoute><div>SECRET</div></ProtectedRoute>);
     expect(screen.getByText('SECRET')).toBeInTheDocument();
+  });
+
+  it('offers a retry instead of spinning forever when loading the user failed', () => {
+    const fetchUser = vi.fn();
+    useAuth.mockReturnValue({ isAuthenticated: true, user: null, userLoadError: 'Network Error', fetchUser });
+    renderAt('/secret', <ProtectedRoute><div>SECRET</div></ProtectedRoute>);
+
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /try again/i }));
+    expect(fetchUser).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('SECRET')).not.toBeInTheDocument();
   });
 });

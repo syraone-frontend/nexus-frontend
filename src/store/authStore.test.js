@@ -70,7 +70,7 @@ describe('authStore', () => {
     const { default: useAuthStore } = await import('./authStore.js');
 
     useAuthStore.setState({ user: { id: 1 }, token: 'tok' });
-    useAuthStore.getState().logout();
+    await useAuthStore.getState().logout();
 
     const state = useAuthStore.getState();
     expect(state.user).toBeNull();
@@ -85,7 +85,7 @@ describe('authStore', () => {
     const { default: api } = await import('../lib/http');
     const { default: useAuthStore } = await import('./authStore.js');
 
-    api.get.mockRejectedValueOnce(new Error('401'));
+    api.get.mockRejectedValueOnce({ response: { status: 401 } });
 
     await useAuthStore.getState().fetchUser();
 
@@ -93,6 +93,54 @@ describe('authStore', () => {
     expect(state.user).toBeNull();
     expect(state.token).toBeNull();
     expect(localStorage.getItem('nexus_token')).toBeNull();
+  });
+
+  // F-07: a network blip or 5xx on /auth/me used to sign the user out.
+  it.each([
+    ['a network error', { request: {}, message: 'Network Error' }],
+    ['a 500', { response: { status: 500 } }],
+    ['a 403 that is not a deactivated account', { response: { status: 403, data: { error_code: 'FORBIDDEN' } } }],
+  ])('fetchUser keeps the session on %s and records the error', async (_, err) => {
+    vi.resetModules();
+    localStorage.setItem('nexus_token', 'tok');
+    const { default: api } = await import('../lib/http');
+    const { default: useAuthStore } = await import('./authStore.js');
+
+    api.get.mockRejectedValueOnce(err);
+    await useAuthStore.getState().fetchUser();
+
+    const state = useAuthStore.getState();
+    expect(state.token).toBe('tok');
+    expect(localStorage.getItem('nexus_token')).toBe('tok');
+    expect(state.userLoadError).toBeTruthy();
+  });
+
+  it('fetchUser signs out a deactivated account (403 ACCOUNT_DEACTIVATED)', async () => {
+    vi.resetModules();
+    localStorage.setItem('nexus_token', 'tok');
+    const { default: api } = await import('../lib/http');
+    const { default: useAuthStore } = await import('./authStore.js');
+
+    api.get.mockRejectedValueOnce({ response: { status: 403, data: { error_code: 'ACCOUNT_DEACTIVATED' } } });
+    await useAuthStore.getState().fetchUser();
+
+    expect(useAuthStore.getState().token).toBeNull();
+    expect(localStorage.getItem('nexus_token')).toBeNull();
+  });
+
+  it('fetchUser clears a previous load error once it succeeds', async () => {
+    vi.resetModules();
+    localStorage.setItem('nexus_token', 'tok');
+    const { default: api } = await import('../lib/http');
+    const { default: useAuthStore } = await import('./authStore.js');
+
+    api.get.mockRejectedValueOnce({ request: {}, message: 'Network Error' });
+    await useAuthStore.getState().fetchUser();
+    api.get.mockResolvedValueOnce({ data: { id: 1, role: 'admin' } });
+    await useAuthStore.getState().fetchUser();
+
+    expect(useAuthStore.getState().userLoadError).toBeNull();
+    expect(useAuthStore.getState().user).toEqual({ id: 1, role: 'admin' });
   });
 
   it('login also stores the refresh token', async () => {
@@ -115,10 +163,61 @@ describe('authStore', () => {
     const { default: api } = await import('../lib/http');
     const { default: useAuthStore } = await import('./authStore.js');
 
-    useAuthStore.getState().logout();
+    api.post.mockResolvedValueOnce({ data: {} });
+    await useAuthStore.getState().logout();
 
-    expect(api.post).toHaveBeenCalledWith('/auth/logout');
+    // F-05: the token is read before storage is cleared, and sent explicitly —
+    // the request interceptor runs after the synchronous cleanup.
+    expect(api.post).toHaveBeenCalledWith('/auth/logout', null, {
+      headers: { Authorization: 'Bearer tok' },
+    });
     expect(localStorage.getItem('nexus_token')).toBeNull();
     expect(localStorage.getItem('nexus_refresh')).toBeNull();
+  });
+
+  it('logout still signs out locally when the revoke call returns 401', async () => {
+    vi.resetModules();
+    localStorage.setItem('nexus_token', 'expired');
+    const { default: api } = await import('../lib/http');
+    const { default: useAuthStore } = await import('./authStore.js');
+
+    api.post.mockRejectedValueOnce({ response: { status: 401 } });
+    await useAuthStore.getState().logout();
+
+    expect(localStorage.getItem('nexus_token')).toBeNull();
+    expect(useAuthStore.getState().token).toBeNull();
+    expect(window.location.href).toBe('/login');
+  });
+
+  it('logout gives up on a hanging revoke call after 2 seconds', async () => {
+    vi.resetModules();
+    vi.useFakeTimers();
+    try {
+      localStorage.setItem('nexus_token', 'tok');
+      const { default: api } = await import('../lib/http');
+      const { default: useAuthStore } = await import('./authStore.js');
+
+      api.post.mockReturnValueOnce(new Promise(() => {}));
+      const done = useAuthStore.getState().logout();
+      expect(window.location.href).toBe('');
+
+      await vi.advanceTimersByTimeAsync(2000);
+      await done;
+      expect(localStorage.getItem('nexus_token')).toBeNull();
+      expect(window.location.href).toBe('/login');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('logout without a token skips the revoke call', async () => {
+    vi.resetModules();
+    const { default: api } = await import('../lib/http');
+    const { default: useAuthStore } = await import('./authStore.js');
+
+    await useAuthStore.getState().logout();
+
+    expect(api.post).not.toHaveBeenCalled();
+    expect(window.location.href).toBe('/login');
   });
 });
