@@ -3,8 +3,8 @@
  * Nexus Intelligence Control Grid — full production page (not a prototype).
  *
  * Replaces the prior iframe wrapper that loaded /public/control-grid.html.
- * The static prototype is preserved at /public/control-grid.demo.html for
- * design reference only.
+ * The static prototype is preserved at mockups/control-grid/index.html for
+ * design reference only (outside public/, so it is not deployed).
  *
  * Every visible number here traces to a real backend API call:
  *   - GET /sessions/admin/all?limit=200
