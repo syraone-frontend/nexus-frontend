@@ -47,4 +47,27 @@ describe('ReportViewer PDF download', () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
     expect(toast.error.mock.calls[0][0]).toContain('server said no');
   });
+
+  // F-23: the per-domain menu closed only on mouse leave
+  it('opens the per-domain menu as a menu and closes it with Escape', async () => {
+    getMock.mockImplementation((url) => {
+      if (url.endsWith('/pdf/domains')) return Promise.resolve({ data: { domains: [{ id: 'D1', label: 'Domain 1' }] } });
+      return Promise.resolve({ data: REPORT });
+    });
+    render(
+      <MemoryRouter initialEntries={['/reports/s1/candidate']}>
+        <Routes><Route path="/reports/:sessionId/:audience" element={<ReportViewer />} /></Routes>
+      </MemoryRouter>,
+    );
+
+    const trigger = await screen.findByRole('button', { name: /download pdf/i });
+    await waitFor(() => expect(trigger).toHaveAttribute('aria-haspopup', 'menu'));
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText(/full report/i)).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByText(/full report/i)).not.toBeInTheDocument());
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
 });

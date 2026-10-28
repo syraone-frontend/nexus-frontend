@@ -30,7 +30,8 @@ describe('report topbar overflow', () => {
 
   it('lets the pdf dropdown anchor shrink inside the flex row', () => {
     // the anchor is the relative-positioned wrapper around the download button
-    const anchor = jsx.match(/<div style=\{\{\s*position: 'relative'[^}]*\}\}>/);
+    // (other attributes, e.g. the menu's ref, may sit next to style)
+    const anchor = jsx.match(/<div[^>]*style=\{\{\s*position: 'relative'[^}]*\}\}[^>]*>/);
     expect(anchor, 'pdf dropdown anchor not found').toBeTruthy();
     expect(anchor[0]).toMatch(/minWidth:\s*0/);
   });
