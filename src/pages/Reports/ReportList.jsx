@@ -12,6 +12,7 @@ import { useAuth } from '@/hooks/useAuth';
 import api, { translateError } from '@/lib/http';
 import { normalizeLanguage } from '@/api/userPreferences';
 import { defaultAudienceForRole } from '@/lib/reportAudience';
+import { mapWithConcurrency } from '@/lib/mapWithConcurrency';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import { REPORT_DEFAULTS, buildReportSchema, filterReports, distinctValues } from './reportFilters';
@@ -75,6 +76,7 @@ function CandidateReports() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
     async function load() {
       try {
         const sessResp = await api.get('/sessions/my/sessions');
@@ -83,17 +85,16 @@ function CandidateReports() {
         // Reports outlive the "completed" status. A completed assessment may
         // later be marked expired/voided, but its report should remain visible.
         const reportLanguage = normalizeLanguage(localStorage.getItem('lang') || i18n.language);
+        const results = await mapWithConcurrency(candidateSessions, 4, (s) =>
+          api.get(`/reports/session/${s.id}?language=${reportLanguage}`));
+        if (cancelled) return;
         const reportMap = {};
-        for (const s of candidateSessions) {
-          try {
-            const repResp = await api.get(`/reports/session/${s.id}?language=${reportLanguage}`);
-            // The candidate's own report only — never the full admin one
-            const ownReports = (repResp.data || []).filter(r => r.audience_type === 'candidate');
-            if (ownReports.length > 0) {
-              reportMap[s.id] = ownReports[0];
-            }
-          } catch {} // eslint-disable-line no-empty
-        }
+        results.forEach((res, i) => {
+          if (res.status !== 'fulfilled') return;
+          // The candidate's own report only — never the full admin one
+          const own = (res.value.data || []).find(r => r.audience_type === 'candidate');
+          if (own) reportMap[candidateSessions[i].id] = own;
+        });
         const reportSessionIds = new Set(Object.keys(reportMap));
         const completedSessions = candidateSessions.filter(
           (s) => s.status === 'completed' || reportSessionIds.has(s.id)
@@ -101,9 +102,10 @@ function CandidateReports() {
         setSessions(completedSessions);
         setReports(reportMap);
       } catch {} // eslint-disable-line no-empty
-      setLoading(false);
+      if (!cancelled) setLoading(false);
     }
     load();
+    return () => { cancelled = true; };
   }, [i18n.language]);
 
   if (loading) return <LoadingSpinner text={t('list.loading')} />;
