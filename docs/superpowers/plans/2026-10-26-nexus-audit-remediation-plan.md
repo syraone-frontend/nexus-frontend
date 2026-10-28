@@ -783,14 +783,35 @@ Source: backend/product "PRD vs Code Answers" document. "Now" = current backend 
 | B-4 | `/auth/me` returns 403 `ACCOUNT_DEACTIVATED` for deactivated users (today they can still log in) | T2.5 (frontend is ready before this ships) |
 | B-5 | Unique constraint on session + item for responses; retry after completion | T2.9 (frontend handles both cases anyway) |
 | B-6 | Define manager ↔ candidate link; filter manager lists and insights | T1.5 manager list, manager insights |
+| B-7 | Generate all 4 audiences (candidate, admin, assessor, hiring_manager) at completion (Q14) | Managers' reports; assessors no longer generate on demand |
+| B-8 | Pagination contract per Q9 below (sessions, my sessions, reports, users, blueprints, notifications) | T4.5 |
+| B-9 | httpOnly refresh cookie (Q12: "yes, it can") | T4.7 |
+
+### Answers received 2026-10-28 (Q9, Q12, Q14)
+
+**Q9: pagination / filter contract.** Use `limit`, `offset`, and `total` **in the body** everywhere. The Audit endpoint already works this way and is the reference implementation.
+
+| List | Now | Expected |
+|---|---|---|
+| Sessions | Paginated (`page`, `size`), total in headers, only `include_voided` | `limit`/`offset`/`total`; filters `status`, `candidate`, `search` |
+| My sessions | No pagination | `limit`/`offset`/`total` |
+| Audit | ✅ Compliant; filters `action`, `severity`, `user_id`, `resource_type`, `since_hours` | (reference) |
+| Reports | No pagination or filters | `limit`/`offset`/`total`; filters `audience`, `session`, `candidate`, `language` |
+| Users | None; legacy `/auth/users` returns newest 100 only | `limit`/`offset`/`total`; filters `role`, `active`, `search` |
+| Blueprints | No pagination; filters `status`, `job_family` | `limit`/`offset`/`total`; keep filters |
+| Notifications | `limit` only (older ones unreachable); filters `unread_only`, `kind` | `limit`/`offset`/`total`; keep filters |
+
+T4.5 can start with **Audit** (already compliant) and adopt the others as the backend ships them.
+
+**Q12: httpOnly refresh cookie.** Yes, it can be done. T4.7 is unblocked once the backend ships it (B-9).
 
 ### Follow-up questions created by the answers
 
 | # | To | Question | Blocks |
 |---|---|---|---|
-| Q14 | Backend | Are `assessor` and `hiring_manager` reports generated automatically, or on demand? Only candidate + admin are confirmed. If not generated, assessors/managers will see "processing" forever after T1.5. | T1.5 merge |
-| Q15 | Backend | ~~Where is the error code in the response body?~~ **Answered from code (2026-10-28):** top-level `response.data.error_code`, already read by `translateError`, `BlueprintEditor`, `SessionDetail`, `ShareReport` and `CreateCandidate`. Backend only needs to confirm the new codes use the same field. | T2.5, T2.9 |
+| Q14 | Backend | ~~Are `assessor` and `hiring_manager` reports generated automatically?~~ **Answered 2026-10-28:** not yet. Only candidate + admin are created at completion; the other two only when an admin/assessor generates them. Expected: all 4 at completion (backend item B-7). T1.5 ships anyway: assessors still generate on demand in `ReportViewer`, and managers see "not prepared yet" instead of a raw 404 until B-7. | T1.5 |
 | Q16 | Product | Which audiences may a manager share — only `hiring_manager`? May admins share `candidate` / `assessor`? | T2.10 |
+| Q15 | Backend | ~~Where is the error code in the response body?~~ **Answered from code (2026-10-28):** top-level `response.data.error_code`, already read by `translateError`, `BlueprintEditor`, `SessionDetail`, `ShareReport` and `CreateCandidate`. Backend only needs to confirm the new codes use the same field. | T2.5, T2.9 |
 | Q17 | Product | `/onboarding`: who may open it? (Kept admin-only until answered.) | T1.3 |
 
 ---
