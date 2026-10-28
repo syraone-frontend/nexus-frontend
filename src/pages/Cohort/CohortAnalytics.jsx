@@ -13,6 +13,11 @@ import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import { buildCohortSchema, COHORT_DEFAULTS, filterComposites } from './cohortFilters';
 import { isMeasuredDimension, scoreValue } from '@/pages/Reports/dimensionVisibility';
+import { mapWithConcurrency } from '@/lib/mapWithConcurrency';
+
+const COHORT_MAX_SESSIONS = 50;
+// Small enough not to flood the backend; each session costs 2 requests
+const REPORT_FETCH_CONCURRENCY = 6;
 
 // Convert "D1-CE" -> "d1Ce" for glossary lookup.
 function dimToGlossaryKey(code) {
@@ -32,20 +37,25 @@ export default function CohortAnalytics() {
   const filters = useFilters({ defaults: COHORT_DEFAULTS });
 
   useEffect(() => {
+    let cancelled = false;
     api.get('/reports').then(async (r) => {
+      if (cancelled) return;
       const list = dedupeReportsBySession(Array.isArray(r.data) ? r.data : (r.data?.reports || []));
       setReports(list);
+      const batch = list.slice(0, COHORT_MAX_SESSIONS);
+      const results = await mapWithConcurrency(
+        batch,
+        REPORT_FETCH_CONCURRENCY,
+        (item) => getBestSessionReport(item.session_id, ['admin', 'assessor'], i18n.language),
+        (done) => { if (!cancelled) setProgress(Math.round((done / batch.length) * 100)); },
+      );
+      if (cancelled) return;
       const d = {};
-      let done = 0;
-      for (const item of list.slice(0, 50)) {
-        try {
-          d[item.session_id] = await getBestSessionReport(item.session_id, ['admin', 'assessor'], i18n.language);
-        } catch { /* no full report for this session — skip */ }
-        done++;
-        setProgress(Math.round((done / Math.min(50, list.length)) * 100));
-      }
+      // A session without a full report is skipped
+      results.forEach((res, i) => { if (res.status === 'fulfilled') d[batch[i].session_id] = res.value; });
       setDetails(d);
-    }).catch((e) => setError(translateError(e) || t('cohort.errors.loadReports')));
+    }).catch((e) => { if (!cancelled) setError(translateError(e) || t('cohort.errors.loadReports')); });
+    return () => { cancelled = true; };
   }, [t, i18n.language]);
 
   const useCases = useMemo(() => {
