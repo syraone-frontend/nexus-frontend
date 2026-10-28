@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
+import { downloadReportPdf as downloadPdf } from '@/api/reports';
 import { normalizeLanguage } from '@/api/userPreferences';
 import { getSessionForm } from '@/api/sessionForms';
 import { voidSession, resetSession, reopenSession } from '@/api/sessions';
@@ -221,16 +222,8 @@ export default function Sessions() {
     return adminReport;
   }
 
-  async function downloadReportPdf(reportId) {
-    const resp = await api.get(`/reports/${reportId}/pdf`, { responseType: 'blob' });
-    const url = window.URL.createObjectURL(new Blob([resp.data]));
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = `nexus-report-${reportId.slice(0, 8)}.pdf`;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    window.URL.revokeObjectURL(url);
+  function downloadReportPdf(reportId) {
+    return downloadPdf(reportId, { filename: `nexus-report-${reportId.slice(0, 8)}.pdf` });
   }
 
   async function handleOpenAdminReport(sessionId) {

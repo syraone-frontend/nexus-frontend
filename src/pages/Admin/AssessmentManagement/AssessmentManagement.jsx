@@ -6,6 +6,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
+import { getPdfDomains, downloadReportPdf } from '@/api/reports';
 import { normalizeLanguage } from '@/api/userPreferences';
 import { Button } from '@/components/ui/button';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
@@ -22,8 +23,8 @@ function PdfDropdown({ reportId, onDownload, t }) {
 
   useEffect(() => {
     if (open && domains === null) {
-      api.get(`/reports/${reportId}/pdf/domains`)
-        .then(r => setDomains(r.data?.domains || []))
+      getPdfDomains(reportId)
+        .then(setDomains)
         .catch(() => setDomains([]));
     }
   }, [open, reportId, domains]);
@@ -210,17 +211,8 @@ export default function AssessmentManagement() {
 
   async function handleDownloadPdf(reportId, domain) {
     try {
-      const qs = domain ? `?domain=${domain}` : '';
-      const resp = await api.get(`/reports/${reportId}/pdf${qs}`, { responseType: 'blob' });
-      const url = window.URL.createObjectURL(new Blob([resp.data]));
-      const a = document.createElement('a');
-      a.href = url;
       const domSlug = domain ? `-${domain}` : '';
-      a.download = `nexus-report${domSlug}-${reportId.slice(0, 8)}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.URL.revokeObjectURL(url);
+      await downloadReportPdf(reportId, { domain, filename: `nexus-report${domSlug}-${reportId.slice(0, 8)}.pdf` });
     } catch {
       alert(t('assessmentManagement.reports.downloadFailed'));
     }

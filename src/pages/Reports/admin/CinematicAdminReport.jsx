@@ -3,8 +3,9 @@ import { useEffect, useRef, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-import api, { translateError } from '@/lib/http';
+import { translateError } from '@/lib/http';
 import { toast } from '@/store/toastStore';
+import { getPdfDomains, downloadReportPdf } from '@/api/reports';
 import './cinematic.css';
 import Particles from './Particles';
 import StickyTicker from './StickyTicker';
@@ -82,8 +83,8 @@ export default function CinematicAdminReport({ report, embedded = false }) {
   // Load per-domain PDF options once the report is available
   useEffect(() => {
     if (!report?.id) return;
-    api.get(`/reports/${report.id}/pdf/domains`)
-      .then((r) => setPdfDomains(r.data?.domains || []))
+    getPdfDomains(report.id)
+      .then(setPdfDomains)
       .catch(() => setPdfDomains([]));
   }, [report?.id]);
 
@@ -102,17 +103,11 @@ export default function CinematicAdminReport({ report, embedded = false }) {
     setPdfLoading(true);
     setPdfMenuOpen(false);
     try {
-      const qs = domainId ? `?domain=${encodeURIComponent(domainId)}` : '';
-      const resp = await api.get(`/reports/${report.id}/pdf${qs}`, { responseType: 'blob' });
-      const url = window.URL.createObjectURL(new Blob([resp.data], { type: 'application/pdf' }));
-      const a = document.createElement('a');
-      a.href = url;
       const suffix = domainId ? `-${domainId.toLowerCase()}` : '';
-      a.download = `nexus-report-admin${suffix}-${(sessionId || 'session').slice(0, 8)}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.URL.revokeObjectURL(url);
+      await downloadReportPdf(report.id, {
+        domain: domainId || undefined,
+        filename: `nexus-report-admin${suffix}-${(sessionId || 'session').slice(0, 8)}.pdf`,
+      });
     } catch (err) {
       toast.error(t('admin.cinematic.actions.pdfFailedPrefix') + translateError(err));
     } finally {
