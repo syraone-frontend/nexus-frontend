@@ -21,8 +21,10 @@ export default function CompletionScreen({ sessionId }) {
     const maxAttempts = 30;
     const reportLanguage = normalizeLanguage(localStorage.getItem('lang') || i18n.language);
     let cancelled = false;
+    let timer;
 
     async function checkReport() {
+      if (cancelled) return;
       try {
         const resp = await api.get(`/reports/session/${sessionId}?language=${reportLanguage}`);
         const reports = resp.data || [];
@@ -37,20 +39,21 @@ export default function CompletionScreen({ sessionId }) {
           return;
         }
       } catch { /* retry below */ }
+      if (cancelled) return;
 
       attempts++;
       if (attempts < maxAttempts) {
-        setTimeout(checkReport, 2000); // retry every 2s
+        timer = setTimeout(checkReport, 2000); // retry every 2s
       } else {
         setChecking(false);
       }
     }
 
     // Wait 2s for scoring to complete, then start checking
-    const initialTimer = setTimeout(checkReport, 2000);
+    timer = setTimeout(checkReport, 2000);
     return () => {
       cancelled = true;
-      clearTimeout(initialTimer);
+      clearTimeout(timer);
     };
   }, [sessionId, i18n.language]);
 
