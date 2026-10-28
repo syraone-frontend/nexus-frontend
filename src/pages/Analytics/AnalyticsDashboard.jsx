@@ -6,6 +6,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import PageHeader from '@/components/common/PageHeader';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
+import AnimatedCounter from '@/components/common/AnimatedCounter';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import { buildItemsSchema, ITEMS_DEFAULTS, filterItems, distinctValues } from './itemStatsFilters';
@@ -39,29 +40,6 @@ const CONFIDENCE_COLORS = {
 const PIE_COLORS = [COLORS.cyan, COLORS.emerald, COLORS.violet, COLORS.amber, COLORS.rose, COLORS.sky];
 
 /* ── Animated Counter ── */
-function AnimatedCounter({ target, duration = 1000, prefix = '', suffix = '' }) {
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    if (target === 0) {
-      const id = requestAnimationFrame(() => setCount(0));
-      return () => cancelAnimationFrame(id);
-    }
-    const increment = target / (duration / 16);
-    let current = 0;
-    const timer = setInterval(() => {
-      current += increment;
-      if (current >= target) {
-        setCount(target);
-        clearInterval(timer);
-      } else {
-        setCount(Math.floor(current));
-      }
-    }, 16);
-    return () => clearInterval(timer);
-  }, [target, duration]);
-  return <span style={{ fontFamily: 'var(--font-mono)' }}>{prefix}{typeof target === 'number' && target % 1 !== 0 ? count.toFixed(1) : count}{suffix}</span>;
-}
-
 /* ── Dark Tooltip ── */
 function DarkTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;

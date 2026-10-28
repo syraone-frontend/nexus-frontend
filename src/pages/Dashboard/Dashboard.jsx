@@ -10,6 +10,7 @@ import {
   PieChart, Pie, Cell, BarChart, Bar,
 } from 'recharts';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
+import AnimatedCounter from '@/components/common/AnimatedCounter';
 import { ScrollReveal, StaggerGroup, StaggerItem, ScrollProgress } from '@/components/common/ScrollReveal';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 import { formatRelativeTime } from '@/utils/formatRelativeTime';
@@ -109,29 +110,6 @@ const StatIcons = [
 ];
 
 /* ── Animated Counter ── */
-function AnimatedCounter({ target, duration = 1000, prefix = '', suffix = '' }) {
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    if (target === 0) {
-      const id = requestAnimationFrame(() => setCount(0));
-      return () => cancelAnimationFrame(id);
-    }
-    const increment = target / (duration / 16);
-    let current = 0;
-    const timer = setInterval(() => {
-      current += increment;
-      if (current >= target) {
-        setCount(target);
-        clearInterval(timer);
-      } else {
-        setCount(Math.floor(current));
-      }
-    }, 16);
-    return () => clearInterval(timer);
-  }, [target, duration]);
-  return <span style={{ fontFamily: 'var(--font-mono)' }}>{prefix}{typeof target === 'number' && target % 1 !== 0 ? count.toFixed(1) : count}{suffix}</span>;
-}
-
 /* ── Dark Tooltip ── */
 function DarkTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
