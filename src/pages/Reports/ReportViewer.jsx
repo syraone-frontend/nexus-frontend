@@ -90,20 +90,22 @@ function releaseRestrictionNotice(report, t) {
 // ANIMATED COUNTER
 // ══════════════════════════════════════════════════════════════════
 
-function Counter({ value, duration = 900, decimals = 0 }) {
+export function Counter({ value, duration = 900, decimals = 0 }) {
   const [cur, setCur] = useState(0);
   useEffect(() => {
     if (value == null) return;
     const start = performance.now();
     const from = 0;
     const to = Number(value);
+    let frame;
     function tick(now) {
       const p = Math.min((now - start) / duration, 1);
       const eased = 1 - Math.pow(1 - p, 3);
       setCur(from + (to - from) * eased);
-      if (p < 1) requestAnimationFrame(tick);
+      if (p < 1) frame = requestAnimationFrame(tick);
     }
-    requestAnimationFrame(tick);
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
   }, [value, duration]);
   return <>{cur.toFixed(decimals)}</>;
 }
@@ -1300,7 +1302,11 @@ function ReportViewerPage({ audiences }) {
   const layerBDimensions = report?.layer_b?.dimensions;
   const dimensions = useMemo(() => layerBDimensions ?? [], [layerBDimensions]);
   const interpretationRestricted = isInterpretationRestricted(report);
-  const narrativeBlocks = interpretationRestricted ? [] : (report?.narrative_blocks ?? []);
+  const reportNarrative = report?.narrative_blocks;
+  const narrativeBlocks = useMemo(
+    () => (interpretationRestricted ? [] : (reportNarrative ?? [])),
+    [interpretationRestricted, reportNarrative],
+  );
   const visibleDims = useMemo(() => dimensions.filter(isMeasuredDimension), [dimensions]);
 
   // Fetch report
