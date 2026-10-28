@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
+import { toast } from '@/store/toastStore';
 import { normalizeLanguage } from '@/api/userPreferences';
 import { useAuth } from '@/hooks/useAuth';
 import { defaultAudienceForRole } from '@/lib/reportAudience';
@@ -69,7 +70,7 @@ export default function CompletionScreen({ sessionId }) {
       const blob = pdfBlob || await fetchReportPdf(reportId);
       saveBlob(blob, `nexus-report-${new Date().toISOString().slice(0, 10)}.pdf`);
     } catch {
-      alert(t('completion.pdfDownloadFailed'));
+      toast.error(t('completion.pdfDownloadFailed'));
     }
   }
 
