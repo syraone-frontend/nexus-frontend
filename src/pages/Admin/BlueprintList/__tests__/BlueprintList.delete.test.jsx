@@ -9,6 +9,9 @@ import { render, screen, waitFor, within, fireEvent } from '@testing-library/rea
 import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
 
+vi.mock('@/store/confirmStore', () => ({ confirmDialog: vi.fn() }));
+import { confirmDialog } from '@/store/confirmStore';
+
 vi.mock('@/hooks/useAuth', () => ({ useAuth: vi.fn() }));
 import { useAuth } from '@/hooks/useAuth';
 
@@ -35,11 +38,11 @@ function renderAs(role) {
 }
 
 describe('BlueprintList delete', () => {
-  beforeEach(() => { getMock.mockClear(); deleteMock.mockClear(); toast.success.mockClear(); toast.error.mockClear(); useAuth.mockReset(); });
+  beforeEach(() => { confirmDialog.mockReset(); getMock.mockClear(); deleteMock.mockClear(); toast.success.mockClear(); toast.error.mockClear(); useAuth.mockReset(); });
   afterEach(() => { vi.restoreAllMocks(); });
 
   it('deletes and refetches when confirmed', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    confirmDialog.mockResolvedValue(true);
     renderAs('assessor');
     await waitFor(() => expect(screen.getByText('Doomed Role')).toBeInTheDocument());
     expect(getMock).toHaveBeenCalledTimes(1);
@@ -53,7 +56,7 @@ describe('BlueprintList delete', () => {
   });
 
   it('does nothing when the confirm is cancelled', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(false);
+    confirmDialog.mockResolvedValue(false);
     renderAs('assessor');
     await waitFor(() => expect(screen.getByText('Doomed Role')).toBeInTheDocument());
 

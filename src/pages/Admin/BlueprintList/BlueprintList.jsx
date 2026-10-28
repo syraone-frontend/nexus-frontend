@@ -10,6 +10,7 @@ import { nsLabel } from '@/i18n/enumLabel';
 import { useAuth } from '@/hooks/useAuth';
 import api, { translateError } from '@/lib/http';
 import { toast } from '@/store/toastStore';
+import { confirmDialog } from '@/store/confirmStore';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import {
@@ -176,7 +177,7 @@ export default function BlueprintList() {
   };
 
   const handleDelete = async (id, roleTitle) => {
-    if (!window.confirm(t('blueprintList.confirm.delete', { title: roleTitle }))) return;
+    if (!(await confirmDialog(t('blueprintList.confirm.delete', { title: roleTitle }), { destructive: true }))) return;
     try {
       await api.delete(`/blueprints/${id}`);
       toast.success(t('blueprintList.toast.deleted'));
@@ -188,7 +189,7 @@ export default function BlueprintList() {
       // blueprint along with its dependent sessions and reports.
       if (err.response?.status === 409 && detail?.error === 'blueprint_in_use') {
         const count = detail.session_count ?? 0;
-        if (!window.confirm(t('blueprintList.confirm.deleteWithSessions', { count }))) return;
+        if (!(await confirmDialog(t('blueprintList.confirm.deleteWithSessions', { count }), { destructive: true }))) return;
         try {
           await api.delete(`/blueprints/${id}`, { params: { force: true } });
           toast.success(t('blueprintList.toast.deleted'));
