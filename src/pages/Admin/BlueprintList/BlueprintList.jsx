@@ -182,6 +182,7 @@ export default function BlueprintList() {
       toast.success(t('blueprintList.toast.deleted'));
       fetchBlueprints();
     } catch (err) {
+      // eslint-disable-next-line no-restricted-syntax -- structured 409 body; only string fields are rendered
       const detail = err.response?.data?.detail;
       // Structured 409 "in use": offer a second confirm to force-delete the
       // blueprint along with its dependent sessions and reports.
@@ -193,6 +194,7 @@ export default function BlueprintList() {
           toast.success(t('blueprintList.toast.deleted'));
           fetchBlueprints();
         } catch (forceErr) {
+          // eslint-disable-next-line no-restricted-syntax -- only fd.message or a string fd is rendered
           const fd = forceErr.response?.data?.detail;
           toast.error(fd?.message || (typeof fd === 'string' ? fd : null) || translateError(forceErr) || t('blueprintList.toast.deleteFailed'), {
             title: t('blueprintList.toast.deleteFailedTitle'),
