@@ -26,7 +26,8 @@ vi.mock('@/lib/http', () => ({
       }
       if (url === '/reports/session/s2?language=en') {
         return Promise.resolve({ data: [
-          { id: 'rExpired', audience_type: 'admin', validity_state: 'VALID' },
+          { id: 'rExpiredA', audience_type: 'admin', validity_state: 'VALID' },
+          { id: 'rExpired', audience_type: 'candidate', validity_state: 'VALID' },
         ] });
       }
       return Promise.resolve({ data: [] });
@@ -40,12 +41,13 @@ import ReportList from '../ReportList';
 describe('CandidateReports list', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('opens the full admin report when a session card is clicked', async () => {
+  // F-02: candidates used to be sent to the full admin report
+  it('opens the candidate report when a session card is clicked', async () => {
     render(<MemoryRouter initialEntries={['/reports']}><ReportList /></MemoryRouter>);
     const cards = await screen.findAllByText('Assessment Report');
     fireEvent.click(cards[0]);
     await waitFor(() =>
-      expect(navigateSpy).toHaveBeenCalledWith('/reports/s1/admin'));
+      expect(navigateSpy).toHaveBeenCalledWith('/reports/s1/candidate'));
   });
 
   it('keeps expired sessions visible when they have a persisted report', async () => {

@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import api, { translateError } from '@/lib/http';
 import { normalizeLanguage } from '@/api/userPreferences';
+import { defaultAudienceForRole } from '@/lib/reportAudience';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import { REPORT_DEFAULTS, buildReportSchema, filterReports, distinctValues } from './reportFilters';
@@ -86,9 +87,10 @@ function CandidateReports() {
         for (const s of candidateSessions) {
           try {
             const repResp = await api.get(`/reports/session/${s.id}?language=${reportLanguage}`);
-            const fullReports = (repResp.data || []).filter(r => r.audience_type === 'admin');
-            if (fullReports.length > 0) {
-              reportMap[s.id] = fullReports[0];
+            // The candidate's own report only — never the full admin one
+            const ownReports = (repResp.data || []).filter(r => r.audience_type === 'candidate');
+            if (ownReports.length > 0) {
+              reportMap[s.id] = ownReports[0];
             }
           } catch {} // eslint-disable-line no-empty
         }
@@ -146,7 +148,7 @@ function CandidateReports() {
             const report = reports[session.id];
             return (
               <Card key={session.id} className="bg-[var(--surface-base)] border-[var(--divider)] hover:border-[var(--primary)]/20 cursor-pointer"
-                onClick={() => navigate(`/reports/${session.id}/admin`)}>
+                onClick={() => navigate(`/reports/${session.id}/candidate`)}>
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
@@ -259,12 +261,15 @@ function AdminReports() {
     return new Date(isoStr).toLocaleDateString(loc, { month: 'short', day: '2-digit', year: 'numeric' });
   }
   function camel(s) { return (s || '').replace(/_([a-z])/g, (_, c) => c.toUpperCase()); }
-  // Assessors are routed to the admin-audience (full) report; other staff
-  // roles (admin/governance/analytics) open the row's own audience.
+  // Admins open the row's own audience; every other role opens the audience
+  // its policy allows (assessor → assessor, manager → hiring_manager,
+  // governance → admin), whichever row was clicked.
   const openReport = (r) => {
-    const audience = user?.role === 'assessor' ? 'admin' : r.audience_type;
+    const audience = user?.role === 'admin' ? r.audience_type : defaultAudienceForRole(user?.role);
     navigate(`/reports/${r.session_id}/${audience}`);
   };
+  // Generating needs admin or assessor rights (as in ReportViewer)
+  const canGenerateReports = user?.role === 'admin' || user?.role === 'assessor';
 
   return (
     <div className="space-y-6">
@@ -273,7 +278,7 @@ function AdminReports() {
       <Tabs defaultValue="all">
         <TabsList>
           <TabsTrigger value="all">{t('allReports.tabs.all')}</TabsTrigger>
-          <TabsTrigger value="generate">{t('allReports.tabs.generate')}</TabsTrigger>
+          {canGenerateReports && <TabsTrigger value="generate">{t('allReports.tabs.generate')}</TabsTrigger>}
         </TabsList>
 
         <TabsContent value="all" className="mt-6 space-y-4">
@@ -320,7 +325,7 @@ function AdminReports() {
           </div>
         </TabsContent>
 
-        <TabsContent value="generate" className="mt-6">
+        {canGenerateReports && <TabsContent value="generate" className="mt-6">
           <Card className="bg-[var(--surface-base)] border-[var(--divider)]">
             <CardHeader><CardTitle>{t('admin.list.generate.title')}</CardTitle></CardHeader>
             <CardContent className="space-y-6">
@@ -346,7 +351,7 @@ function AdminReports() {
               {generateError && <div className="rounded-md border border-rose-400/20 bg-rose-400/10 px-3 py-2.5 text-sm text-rose-400">{generateError}</div>}
             </CardContent>
           </Card>
-        </TabsContent>
+        </TabsContent>}
       </Tabs>
     </div>
   );
@@ -355,8 +360,10 @@ function AdminReports() {
 // ── Main export: route by role ──
 export default function ReportList() {
   const { user } = useAuth();
-  const isAdmin = user?.role === 'admin' || user?.role === 'assessor' || user?.role === 'governance' || user?.role === 'analytics';
+  // Staff browse all reports; managers too (they used to fall into the
+  // candidate list). Analytics never reaches /reports (route guard).
+  const isStaff = ['admin', 'assessor', 'governance', 'analytics', 'manager'].includes(user?.role);
 
-  if (isAdmin) return <AdminReports />;
+  if (isStaff) return <AdminReports />;
   return <CandidateReports />;
 }

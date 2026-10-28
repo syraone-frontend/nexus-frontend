@@ -25,11 +25,12 @@ import ReportList from '../ReportList';
 describe('AssessorReports browse-all', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('opens the full admin report even from a candidate-audience row', async () => {
+  // Plan Part 8a (Q1): assessors open the assessor report
+  it('opens the assessor report even from a candidate-audience row', async () => {
     render(<MemoryRouter initialEntries={['/reports']}><ReportList /></MemoryRouter>);
     const row = await screen.findByText('Omar Farouk');
     fireEvent.click(row);
     await waitFor(() =>
-      expect(navigateSpy).toHaveBeenCalledWith('/reports/s2/admin'));
+      expect(navigateSpy).toHaveBeenCalledWith('/reports/s2/assessor'));
   });
 });
