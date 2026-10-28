@@ -11,7 +11,8 @@
     "pause": "Pause & Exit",
     "pausing": "Pausing...",
     "itemDotTitle": "Item {{index}}",
-    "itemDotTitleAnswered": "Item {{index}} (answered)"
+    "itemDotTitleAnswered": "Item {{index}} (answered)",
+    "retry": "Try again"
   },
   "navigation": {
     "previous": "Previous",
@@ -60,6 +61,7 @@
     "loadModule": "Failed to load module",
     "recordConsent": "Failed to record consent",
     "submitResponses": "Failed to submit responses",
-    "pauseSession": "Failed to pause session"
+    "pauseSession": "Failed to pause session",
+    "submitRetryHint": "Your answers are kept. Press \"Next section\" to try again."
   }
 }
