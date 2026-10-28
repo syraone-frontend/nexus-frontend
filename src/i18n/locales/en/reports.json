@@ -514,6 +514,7 @@
     "title": "Share Report",
     "subtitle": "Generate a read-only share link with optional expiry. The recipient does not need to log in.",
     "loading": "Loading…",
+    "empty": "No completed reports to share yet.",
     "tokenInfo": "Server-issued tokens.",
     "tokenInfoBody": "Each link is stored server-side, revocable instantly, and access is logged. Anyone with the link reads the report; binding to a specific recipient email is advisory — the API does not enforce sender/recipient identity.",
     "fields": {
@@ -554,7 +555,8 @@
     },
     "errors": {
       "generate": "Failed to generate share link.",
-      "revoke": "Failed to revoke."
+      "revoke": "Failed to revoke.",
+      "copy": "Could not copy the link. Select it and copy it manually."
     },
     "viewer": {
       "expiredTitle": "Link no longer valid",

@@ -20,6 +20,10 @@ import { PICKER_FILTER_SCHEMA, PICKER_DEFAULTS, filterPicks } from '@/lib/picker
 // when someone actually opens a shared link.
 const CinematicAdminReport = lazy(() => import('@/pages/Reports/admin/CinematicAdminReport'));
 
+// Never the admin report: a link must not expose full traceability data
+// (plan Part 8a, Q2). The backend is expected to refuse it too.
+const SHAREABLE_AUDIENCES = ['hiring_manager', 'candidate', 'executive'];
+
 function urlFor(token) {
   return `${window.location.origin}/shared/${token}`;
 }
@@ -37,7 +41,6 @@ export default function ShareReport() {
   const [recipientEmail, setRecipientEmail] = useState('');
   const [shares, setShares] = useState([]);
   const [copied, setCopied] = useState(null);
-  // eslint-disable-next-line no-unused-vars -- set by generate/revoke handlers; not yet surfaced in UI
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -83,10 +86,16 @@ export default function ShareReport() {
     }
   }
 
-  function copy(url) {
-    navigator.clipboard.writeText(url);
-    setCopied(url);
-    setTimeout(() => setCopied(null), 1800);
+  async function copy(url) {
+    // navigator.clipboard is undefined on plain-HTTP origins (e.g. the dev stack)
+    try {
+      await navigator.clipboard.writeText(url);
+      setError('');
+      setCopied(url);
+      setTimeout(() => setCopied(null), 1800);
+    } catch {
+      setError(t('share.errors.copy'));
+    }
   }
 
   function expiryLabel(s) {
@@ -104,7 +113,7 @@ export default function ShareReport() {
       <div className="space-y-8 max-w-4xl">
         <PageHeader title={t('share.pickerTitle')} subtitle={t('share.pickerSubtitle')} glowColor="amber" />
         {reports === null && <p className="text-sm text-[var(--text-faint)]">{t('share.loading')}</p>}
-        {reports && reports.length === 0 && <p className="text-sm text-[var(--text-faint)]">{t('share.loading')}</p>}
+        {reports && reports.length === 0 && <p className="text-sm text-[var(--text-faint)]">{t('share.empty')}</p>}
         {reports && reports.length > 0 && (
           <>
             <FilterBar schema={PICKER_FILTER_SCHEMA} filters={pickFilters} t={t} shown={visiblePicks.length} total={reports.length} />
@@ -151,7 +160,7 @@ export default function ShareReport() {
           <div>
             <label className="text-xs text-[var(--text-faint)] uppercase tracking-widest mb-2 block">{t('share.fields.audience')}</label>
             <div className="flex gap-2 flex-wrap">
-              {['admin', 'hiring_manager', 'candidate', 'executive'].map((v) => (
+              {SHAREABLE_AUDIENCES.map((v) => (
                 <button
                   key={v}
                   onClick={() => setAudience(v)}
@@ -194,6 +203,10 @@ export default function ShareReport() {
           </Button>
         </CardContent>
       </Card>
+
+      {error && (
+        <p role="alert" className="text-sm text-rose-400 border border-rose-400/30 rounded-lg p-3">{error}</p>
+      )}
 
       <section>
         <h2 className="text-sm text-[var(--text-faint)] uppercase tracking-[0.18em] mb-3 font-mono">{t('share.active.title', { count: shares.length })}</h2>
