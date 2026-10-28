@@ -6,6 +6,7 @@ import { useAuth } from '@/hooks/useAuth';
 import api, { API_ROOT_URL } from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
 import { formatRelativeTime } from '@/utils/formatRelativeTime';
+import { defaultAudienceForRole } from '@/lib/reportAudience';
 
 function snakeToCamel(s) {
   if (!s || typeof s !== 'string') return s;
@@ -17,6 +18,8 @@ const COMPLETED_STATUSES = new Set(['completed', 'finished', 'scored', 'expired'
 export default function ManagerDashboard() {
   const { t } = useTranslation(['dashboard', 'glossary', 'common']);
   const { user } = useAuth();
+  // Open the report audience this role may see (lib/reportAudience)
+  const reportAudience = defaultAudienceForRole(user?.role);
   const [systemHealth, setSystemHealth] = useState(null);
   const [blueprints, setBlueprints] = useState([]);
   const [reports, setReports] = useState([]);
@@ -162,7 +165,7 @@ export default function ManagerDashboard() {
             {loading && <p className="text-xs text-[var(--text-faint)]">{t('manager.loading')}</p>}
             {!loading && reports.length === 0 && <p className="text-xs text-[var(--text-faint)]">{t('manager.noReports')}</p>}
             {reports.slice(0, 5).map(r => (
-              <Link key={r.session_id} to={`/reports/${r.session_id}/admin`} className="glass-card p-3 block hover-float">
+              <Link key={r.session_id} to={`/reports/${r.session_id}/${reportAudience}`} className="glass-card p-3 block hover-float">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="text-sm text-[var(--text-primary)] truncate">{r.subject_name || t('manager.fallbackSubject')}</span>
                   <span className="text-[10px] text-[var(--text-faint)] tracking-wider font-mono shrink-0">

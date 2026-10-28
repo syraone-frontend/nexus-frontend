@@ -3,11 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import { normalizeLanguage } from '@/api/userPreferences';
+import { useAuth } from '@/hooks/useAuth';
+import { defaultAudienceForRole } from '@/lib/reportAudience';
 import { Button } from '@/components/ui/button';
 
 export default function CompletionScreen({ sessionId }) {
   const { t, i18n } = useTranslation('assessment');
   const navigate = useNavigate();
+  const { user } = useAuth();
+  // The candidate's own report, never the full admin one
+  const audience = defaultAudienceForRole(user?.role);
   const [reportReady, setReportReady] = useState(false);
   const [reportId, setReportId] = useState(null);
   const [pdfBlob, setPdfBlob] = useState(null);
@@ -28,11 +33,11 @@ export default function CompletionScreen({ sessionId }) {
       try {
         const resp = await api.get(`/reports/session/${sessionId}?language=${reportLanguage}`);
         const reports = resp.data || [];
-        const fullReport = reports.find(r => r.audience_type === 'admin');
-        if (fullReport) {
-          const pdfResp = await api.get(`/reports/${fullReport.id}/pdf`, { responseType: 'blob' });
+        const ownReport = reports.find(r => r.audience_type === audience);
+        if (ownReport) {
+          const pdfResp = await api.get(`/reports/${ownReport.id}/pdf`, { responseType: 'blob' });
           if (cancelled) return;
-          setReportId(fullReport.id);
+          setReportId(ownReport.id);
           setPdfBlob(new Blob([pdfResp.data], { type: 'application/pdf' }));
           setReportReady(true);
           setChecking(false);
@@ -55,7 +60,7 @@ export default function CompletionScreen({ sessionId }) {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [sessionId, i18n.language]);
+  }, [sessionId, i18n.language, audience]);
 
   async function handleDownloadPdf() {
     if (!reportId) return;
@@ -111,7 +116,7 @@ export default function CompletionScreen({ sessionId }) {
 
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button
-                onClick={() => navigate(`/reports/${sessionId}/admin`)}
+                onClick={() => navigate(`/reports/${sessionId}/${audience}`)}
                 className="bg-[#2DB4A5] text-white hover:bg-[#1A968A] font-semibold"
               >
                 <svg className="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

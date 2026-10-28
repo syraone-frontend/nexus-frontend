@@ -12,11 +12,12 @@
  */
 
 import { useEffect, useState, useMemo, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { glossaryLabel } from '@/i18n/enumLabel';
 import api, { translateError } from '@/lib/http';
 import { useAuth } from '@/hooks/useAuth';
+import { allowedAudiencesForRole, defaultAudienceForRole } from '@/lib/reportAudience';
 import { normalizeLanguage } from '@/api/userPreferences';
 
 import './report-theme.css';
@@ -111,18 +112,22 @@ function Counter({ value, duration = 900, decimals = 0 }) {
 // TOP BAR
 // ══════════════════════════════════════════════════════════════════
 
-function TopBar({ audience, onAudienceChange, onBack, onDownloadPdf, isAdmin, sessionId, pdfDomains }) {
+const AUDIENCE_LABEL_KEYS = {
+  admin: 'admin.viewer.audienceSwitcher.admin',
+  candidate: 'admin.viewer.audienceSwitcher.candidate',
+  assessor: 'admin.viewer.audienceSwitcher.assessor',
+  hiring_manager: 'admin.viewer.audienceSwitcher.hiringManager',
+};
+
+// `audiences` = the audiences this user may open; the switcher shows only those.
+function TopBar({ audience, onAudienceChange, onBack, onDownloadPdf, audiences, sessionId, pdfDomains }) {
   const { t } = useTranslation(['reports', 'glossary']);
   const [showPdfMenu, setShowPdfMenu] = useState(false);
 
-  const AUDIENCES = isAdmin
-    ? [
-        { id: 'admin', label: t('admin.viewer.audienceSwitcher.admin') },
-        { id: 'candidate', label: t('admin.viewer.audienceSwitcher.candidate') },
-        { id: 'assessor', label: t('admin.viewer.audienceSwitcher.assessor') },
-        { id: 'hiring_manager', label: t('admin.viewer.audienceSwitcher.hiringManager') },
-      ]
-    : [{ id: audience, label: audience }];
+  const AUDIENCES = (audiences?.length ? audiences : [audience]).map((id) => ({
+    id,
+    label: AUDIENCE_LABEL_KEYS[id] ? t(AUDIENCE_LABEL_KEYS[id]) : id,
+  }));
 
   return (
     <header className="nr-topbar">
@@ -1265,7 +1270,21 @@ function localizeReportLabels(report, t) {
 // MAIN COMPONENT
 // ══════════════════════════════════════════════════════════════════
 
+// Route guard: a role only opens the audiences it is allowed (lib/reportAudience).
+// Redirects before ReportViewerPage mounts, so a disallowed audience is never fetched.
 export default function ReportViewer() {
+  const { sessionId, audience } = useParams();
+  const { user } = useAuth();
+  const allowed = allowedAudiencesForRole(user?.role);
+
+  if (allowed.length === 0) return <Navigate to="/unauthorized" replace />;
+  if (!allowed.includes(audience)) {
+    return <Navigate to={`/reports/${sessionId}/${defaultAudienceForRole(user?.role)}`} replace />;
+  }
+  return <ReportViewerPage audiences={allowed} />;
+}
+
+function ReportViewerPage({ audiences }) {
   const { sessionId, audience } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -1303,7 +1322,13 @@ export default function ReportViewer() {
           res = await api.get(reportUrl);
         } catch (err) {
           const canGenerate = user?.role === 'admin' || user?.role === 'assessor';
-          if (err?.response?.status !== 404 || !canGenerate) throw err;
+          if (err?.response?.status === 404 && !canGenerate) {
+            // Not generated yet (e.g. hiring_manager reports are made on demand
+            // until the backend creates all audiences at completion)
+            if (!cancelled) setError(t('viewer.error.notReady'));
+            return;
+          }
+          if (err?.response?.status !== 404) throw err;
           await api.post(`/reports/generate/${sessionId}?audiences=${audience}&language=${reportLanguage}`);
           res = await api.get(reportUrl);
         }
@@ -1502,7 +1527,7 @@ export default function ReportViewer() {
         onAudienceChange={handleAudienceChange}
         onBack={() => navigate('/reports')}
         onDownloadPdf={handleDownloadPdf}
-        isAdmin={isAdmin}
+        audiences={audiences}
         sessionId={sessionId}
         pdfDomains={pdfDomains}
       />

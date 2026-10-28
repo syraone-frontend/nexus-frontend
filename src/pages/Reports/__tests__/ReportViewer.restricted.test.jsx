@@ -14,7 +14,8 @@ vi.mock('@/lib/http', () => ({
 }));
 
 vi.mock('@/hooks/useAuth', () => ({
-  useAuth: () => ({ user: { role: 'assessor', full_name: 'Test Assessor' } }),
+  // Admin: under the audience policy only admins and governance open the admin report
+  useAuth: () => ({ user: { role: 'admin', full_name: 'Test Admin' } }),
 }));
 
 import ReportViewer from '../ReportViewer';
