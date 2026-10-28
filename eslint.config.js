@@ -24,7 +24,17 @@ export default defineConfig([
     },
     rules: {
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      // FastAPI `detail` can be an array or object; rendering it crashes React.
+      'no-restricted-syntax': ['error', {
+        selector: "MemberExpression[property.name='detail'][object.property.name='data'][object.object.property.name='response']",
+        message: 'Use errorDetail(err) from @/lib/errorDetail (or translateError) instead of reading response.data.detail.',
+      }],
     },
+  },
+  {
+    // Helpers that parse the structured detail on purpose
+    files: ['src/lib/errorDetail.js', 'src/lib/fieldErrors.js', '**/*.{test,spec}.{js,jsx}'],
+    rules: { 'no-restricted-syntax': 'off' },
   },
   {
     // Vitest globals for test files

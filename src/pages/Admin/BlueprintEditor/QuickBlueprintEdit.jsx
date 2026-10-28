@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo, useCallback, useId } from 'react'
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
+import { errorDetail } from '@/lib/errorDetail';
 import { toast } from '@/store/toastStore';
 import { ValidityTierPill } from '@/components/ValidityTierPill';
 import { localizedDomainLabel, localizedDimName } from '@/pages/Reports/admin/util';
@@ -490,7 +491,7 @@ export default function QuickBlueprintEdit() {
     } catch (err) {
       // 422 carries an honest reason (e.g. no eligible items for some dimensions).
       toast.error(
-        err.response?.data?.detail || t('admin:blueprint.quickEdit.toast.buildFormFailed'),
+        errorDetail(err) || t('admin:blueprint.quickEdit.toast.buildFormFailed'),
         { title: t('admin:blueprint.quickEdit.toast.buildFormFailedTitle') },
       );
     } finally {
@@ -508,8 +509,7 @@ export default function QuickBlueprintEdit() {
       setRemixState(null);
       if (data?.id) navigate(`/admin/blueprints/${data.id}`);
     } catch (err) {
-      const detail = err.response?.data?.detail;
-      toast.error(detail || t('admin:blueprint.quickEdit.remixToastFailed'));
+      toast.error(errorDetail(err) || t('admin:blueprint.quickEdit.remixToastFailed'));
     } finally {
       setRemixing(false);
     }

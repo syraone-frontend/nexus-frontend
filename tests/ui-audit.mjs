@@ -15,18 +15,25 @@
  * Captures console errors, uncaught exceptions, network ≥400 (not favicon/HMR),
  * and a screenshot per surface.
  *
- * Run: node tests/ui-audit.mjs
+ * Run: NEXUS_AUDIT_EMAIL=… NEXUS_AUDIT_PASSWORD=… node tests/ui-audit.mjs
+ *   Optional: NEXUS_AUDIT_BASE_URL, CHROME_PATH, NEXUS_AUDIT_SHOTS
  */
 
 import puppeteer from 'puppeteer-core';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-const BASE = 'http://127.0.0.1:5173';
-const CHROME = '/usr/bin/google-chrome-stable';
-const SHOTS_DIR = '/tmp/nexus_ui_audit';
-const ADMIN = { email: 'admin@nexus.com', password: 'admin123' };
+const BASE = process.env.NEXUS_AUDIT_BASE_URL ?? 'http://127.0.0.1:5173';
+const CHROME = process.env.CHROME_PATH ?? '/usr/bin/google-chrome-stable';
+const SHOTS_DIR = process.env.NEXUS_AUDIT_SHOTS ?? path.join(os.tmpdir(), 'nexus_ui_audit');
+const ADMIN = { email: process.env.NEXUS_AUDIT_EMAIL, password: process.env.NEXUS_AUDIT_PASSWORD };
+
+if (!ADMIN.email || !ADMIN.password) {
+  console.error('Set NEXUS_AUDIT_EMAIL and NEXUS_AUDIT_PASSWORD');
+  process.exit(2);
+}
 
 fs.mkdirSync(SHOTS_DIR, { recursive: true });
 

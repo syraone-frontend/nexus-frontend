@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import api from '../lib/http';
 import i18n from '../i18n/index.js';
 import { hydrateLanguageFromUser } from '../i18n/hydrate';
+import { errorDetail } from '../lib/errorDetail';
 
 function formatAuthError(err) {
   if (!err) return i18n.t('auth:errors.loginFailed');
@@ -9,12 +10,8 @@ function formatAuthError(err) {
     return i18n.t('auth:errors.networkError');
   }
   const status = err.response?.status;
-  const detail = err.response?.data?.detail;
-  if (Array.isArray(detail)) {
-    return detail.map((d) => d?.msg || JSON.stringify(d)).join('; ');
-  }
-  if (typeof detail === 'string') return detail;
-  if (detail && typeof detail === 'object') return detail.msg || JSON.stringify(detail);
+  const detail = errorDetail(err);
+  if (detail) return detail;
   if (status === 401) return i18n.t('auth:errors.invalidCredentials');
   if (status === 403) return i18n.t('auth:errors.accountNotPermitted');
   if (status === 404) return i18n.t('auth:errors.loginEndpointNotFound');

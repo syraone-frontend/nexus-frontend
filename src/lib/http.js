@@ -1,6 +1,7 @@
 import axios from 'axios';
 export { fieldErrors } from './fieldErrors';
 import i18n from '../i18n/index.js';
+import { errorDetail } from './errorDetail';
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1').trim();
 export const API_ROOT_URL = API_BASE_URL.replace(/\/api\/v1\/?$/, '');
@@ -20,12 +21,8 @@ export function translateError(err) {
 
   const data = err?.response?.data;
   const code = data?.error_code;
-  let detail = data?.detail ?? data?.message;
-
-  // FastAPI 422 returns `detail: [{loc, msg, ...}]` — flatten to a single string
-  if (Array.isArray(detail)) {
-    detail = detail.map((d) => d?.msg || (typeof d === 'string' ? d : JSON.stringify(d))).join('; ');
-  }
+  // FastAPI 422 `detail: [{loc, msg, ...}]` and object details come back as one string
+  const detail = errorDetail(err);
 
   if (code) {
     return i18n.t(`errors:${code}`, { defaultValue: detail || '' }) || i18n.t('errors:GENERIC_ERROR');
