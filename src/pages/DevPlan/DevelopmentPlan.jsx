@@ -2,7 +2,7 @@
 // concrete, saveable growth plan with suggested actions per dimension.
 // Backend: POST/GET /api/v1/dev-plans (per-user, per-session upsert).
 // Falls through to session-local edits if no user is authenticated.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
@@ -64,6 +64,13 @@ const ACTIONS = {
 };
 
 export default function DevelopmentPlan() {
+  const { sessionId } = useParams();
+  // Remount per session so no plan, report or pending autosave carries over
+  // from the previously opened session.
+  return <DevelopmentPlanPage key={sessionId ?? 'picker'} />;
+}
+
+function DevelopmentPlanPage() {
   const { t, i18n } = useTranslation('reports');
   const dimLabel = (code) => t(`glossary:dimension.name.${dimToGlossaryKey(code)}`, { defaultValue: code });
   // ACTIONS catalog (intervention strings) intentionally stays in English source —
@@ -81,47 +88,69 @@ export default function DevelopmentPlan() {
   const [planId, setPlanId] = useState(null);
   const [horizon, setHorizon] = useState('90');
   const [saveState, setSaveState] = useState('idle'); // idle | saving | saved | error
-  const [saveTimer, setSaveTimer] = useState(null);
+  const saveTimerRef = useRef(null);
+  // Body of the autosave waiting for the debounce; flushed if the page unmounts first.
+  const pendingSaveRef = useRef(null);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      clearTimeout(saveTimerRef.current);
+      if (pendingSaveRef.current) {
+        api.post('/dev-plans', pendingSaveRef.current).catch(() => {});
+        pendingSaveRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
     if (!sessionId) {
       api.get('/reports')
-        .then(r => setReports(dedupeReportsBySession(Array.isArray(r.data) ? r.data : (r.data?.reports || []))))
-        .catch(e => { setReports([]); setError(translateError(e) || t('devPlan.errors.loadReport')); });
-      return;
+        .then(r => { if (!cancelled) setReports(dedupeReportsBySession(Array.isArray(r.data) ? r.data : (r.data?.reports || []))); })
+        .catch(e => { if (!cancelled) { setReports([]); setError(translateError(e) || t('devPlan.errors.loadReport')); } });
+      return () => { cancelled = true; };
     }
     // Load the session's report + any existing plan for the current user.
-    getBestSessionReport(sessionId, ['admin', 'assessor'], i18n.language).then(setReport).catch(e => setError(e.code === 'NO_FULL_REPORT' ? t('devPlan.errors.noFullReport') : (translateError(e) || t('devPlan.errors.loadReport'))));
+    getBestSessionReport(sessionId, ['admin', 'assessor'], i18n.language)
+      .then(r => { if (!cancelled) setReport(r); })
+      .catch(e => { if (!cancelled) setError(e.code === 'NO_FULL_REPORT' ? t('devPlan.errors.noFullReport') : (translateError(e) || t('devPlan.errors.loadReport'))); });
     api.get(`/dev-plans/mine/${sessionId}`).then(r => {
-      if (r.data) {
+      if (!cancelled && r.data) {
         setPlan(r.data.entries || {});
         setHorizon(String(r.data.horizon_days || 90));
         setPlanId(r.data.id);
       }
     }).catch(() => { /* no existing plan */ });
+    return () => { cancelled = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionId, i18n.language]);
 
   // Debounced autosave — every change schedules a POST 800ms later.
   function scheduleSave(nextPlan, nextHorizon) {
     if (!sessionId) return;
-    if (saveTimer) clearTimeout(saveTimer);
+    clearTimeout(saveTimerRef.current);
+    pendingSaveRef.current = {
+      session_id: sessionId,
+      horizon_days: Number(nextHorizon || horizon),
+      entries: nextPlan,
+    };
     setSaveState('saving');
-    const timer = setTimeout(async () => {
+    saveTimerRef.current = setTimeout(async () => {
+      const body = pendingSaveRef.current;
+      pendingSaveRef.current = null;
       try {
-        const r = await api.post('/dev-plans', {
-          session_id: sessionId,
-          horizon_days: Number(nextHorizon || horizon),
-          entries: nextPlan,
-        });
+        const r = await api.post('/dev-plans', body);
+        if (!mountedRef.current) return;
         setPlanId(r.data.id);
         setSaveState('saved');
-        setTimeout(() => setSaveState('idle'), 1200);
+        setTimeout(() => { if (mountedRef.current) setSaveState('idle'); }, 1200);
       } catch {
-        setSaveState('error');
+        if (mountedRef.current) setSaveState('error');
       }
     }, 800);
-    setSaveTimer(timer);
   }
 
   const visibleDims = useMemo(() => {
