@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
@@ -8,6 +8,13 @@ import { SplineScene } from '@/components/ui/spline-scene'
 
 // The robot — same Spline scene the retired pre-login page used.
 const ROBOT_SCENE = 'https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode'
+
+// Where to go after sign-in. `?next=` is honoured only for an in-app path
+// ("/x", not "//host" or a full URL) so it can't redirect off-site.
+function nextPath(search) {
+  const next = new URLSearchParams(search).get('next')
+  return next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\') ? next : '/dashboard'
+}
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -18,6 +25,7 @@ export default function Login() {
   const { login, isLoading, error } = useAuth()
   const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
+  const location = useLocation()
   const { t, i18n } = useTranslation('auth')
 
   useEffect(() => {
@@ -76,7 +84,7 @@ export default function Login() {
     e.preventDefault()
     try {
       await login(email, password)
-      navigate('/dashboard')
+      navigate(nextPath(location.search))
     } catch {
       /* surfaced via store */
     }

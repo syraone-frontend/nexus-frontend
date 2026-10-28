@@ -6,6 +6,8 @@ import { useEffect, useMemo, useState, lazy, Suspense } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
+import { publicApi } from '@/lib/publicHttp';
+import { normalizeLanguage } from '@/api/userPreferences';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -18,6 +20,10 @@ import { PICKER_FILTER_SCHEMA, PICKER_DEFAULTS, filterPicks } from '@/lib/picker
 // Lazy-import the cinematic report so the admin-view bundle only loads
 // when someone actually opens a shared link.
 const CinematicAdminReport = lazy(() => import('@/pages/Reports/admin/CinematicAdminReport'));
+
+// Never the admin report: a link must not expose full traceability data
+// (plan Part 8a, Q2). The backend is expected to refuse it too.
+const SHAREABLE_AUDIENCES = ['hiring_manager', 'candidate', 'executive'];
 
 function urlFor(token) {
   return `${window.location.origin}/shared/${token}`;
@@ -36,7 +42,6 @@ export default function ShareReport() {
   const [recipientEmail, setRecipientEmail] = useState('');
   const [shares, setShares] = useState([]);
   const [copied, setCopied] = useState(null);
-  // eslint-disable-next-line no-unused-vars -- set by generate/revoke handlers; not yet surfaced in UI
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -82,10 +87,16 @@ export default function ShareReport() {
     }
   }
 
-  function copy(url) {
-    navigator.clipboard.writeText(url);
-    setCopied(url);
-    setTimeout(() => setCopied(null), 1800);
+  async function copy(url) {
+    // navigator.clipboard is undefined on plain-HTTP origins (e.g. the dev stack)
+    try {
+      await navigator.clipboard.writeText(url);
+      setError('');
+      setCopied(url);
+      setTimeout(() => setCopied(null), 1800);
+    } catch {
+      setError(t('share.errors.copy'));
+    }
   }
 
   function expiryLabel(s) {
@@ -103,7 +114,7 @@ export default function ShareReport() {
       <div className="space-y-8 max-w-4xl">
         <PageHeader title={t('share.pickerTitle')} subtitle={t('share.pickerSubtitle')} glowColor="amber" />
         {reports === null && <p className="text-sm text-[var(--text-faint)]">{t('share.loading')}</p>}
-        {reports && reports.length === 0 && <p className="text-sm text-[var(--text-faint)]">{t('share.loading')}</p>}
+        {reports && reports.length === 0 && <p className="text-sm text-[var(--text-faint)]">{t('share.empty')}</p>}
         {reports && reports.length > 0 && (
           <>
             <FilterBar schema={PICKER_FILTER_SCHEMA} filters={pickFilters} t={t} shown={visiblePicks.length} total={reports.length} />
@@ -150,7 +161,7 @@ export default function ShareReport() {
           <div>
             <label className="text-xs text-[var(--text-faint)] uppercase tracking-widest mb-2 block">{t('share.fields.audience')}</label>
             <div className="flex gap-2 flex-wrap">
-              {['admin', 'hiring_manager', 'candidate', 'executive'].map((v) => (
+              {SHAREABLE_AUDIENCES.map((v) => (
                 <button
                   key={v}
                   onClick={() => setAudience(v)}
@@ -194,6 +205,10 @@ export default function ShareReport() {
         </CardContent>
       </Card>
 
+      {error && (
+        <p role="alert" className="text-sm text-rose-400 border border-rose-400/30 rounded-lg p-3">{error}</p>
+      )}
+
       <section>
         <h2 className="text-sm text-[var(--text-faint)] uppercase tracking-[0.18em] mb-3 font-mono">{t('share.active.title', { count: shares.length })}</h2>
         {shares.length === 0 && <p className="text-xs text-[var(--text-faint)]">{t('share.active.empty')}</p>}
@@ -236,9 +251,15 @@ export default function ShareReport() {
   );
 }
 
-// Companion route: read-only viewer for shared links.
-// Calls /shares/resolve/{token} (public, no auth) to validate the token
-// and get (session_id, audience); then fetches the report payload.
+// Companion route: read-only viewer for shared links. Visitors are usually
+// not signed in, so the token calls go through publicApi (no auth, no /login
+// redirect). /shares/resolve/{token} validates the token and returns
+// (session_id, audience, expires_at); /shares/resolve/{token}/report returns
+// the shared audience's report.
+//
+// Interim, until that report endpoint exists (backend item B-3): a signed-in
+// visitor loads the report through the existing signed-in endpoint, and an
+// anonymous visitor is asked to sign in and is sent back here afterwards.
 export function SharedReportViewer() {
   const { t, i18n } = useTranslation('reports');
   const { token } = useParams();
@@ -246,17 +267,35 @@ export function SharedReportViewer() {
   const [report, setReport] = useState(null);
   const [error, setError] = useState('');
   const [expired, setExpired] = useState(false);
+  const [needsSignIn, setNeedsSignIn] = useState(false);
 
   useEffect(() => {
-    api.get(`/shares/resolve/${token}`)
+    let cancelled = false;
+    publicApi.get(`/shares/resolve/${token}`)
       .then((r) => {
+        if (cancelled) return null;
         setResolved(r.data);
-        return api.get(`/reports/${r.data.session_id}/${r.data.audience || 'admin'}`);
+        // Never the admin report, even for links created before the picker dropped it
+        if (r.data.audience === 'admin') {
+          setError(t('share.viewer.adminBlocked'));
+          return null;
+        }
+        return publicApi.get(`/shares/resolve/${token}/report`).catch((e) => {
+          // A bare 404 means the token report endpoint isn't deployed yet
+          if (e.response?.status !== 404 || e.response?.data?.error_code) throw e;
+          if (!localStorage.getItem('nexus_token')) {
+            if (!cancelled) setNeedsSignIn(true);
+            return null;
+          }
+          const language = normalizeLanguage(localStorage.getItem('lang') || i18n.language);
+          return api.get(`/reports/session/${r.data.session_id}/audience/${r.data.audience}?language=${language}`);
+        });
       })
       .then((r) => {
-        if (r) setReport(r.data);
+        if (r && !cancelled) setReport(r.data);
       })
       .catch((e) => {
+        if (cancelled) return;
         if (e.response?.data?.error_code === 'SHARE_LINK_EXPIRED' || e.response?.status === 410) {
           setExpired(true);
         } else if (e.response?.data?.error_code) {
@@ -270,7 +309,8 @@ export function SharedReportViewer() {
           setError(t('share.viewer.errorFallback'));
         }
       });
-  }, [token, t]);
+    return () => { cancelled = true; };
+  }, [token, t, i18n.language]);
 
   if (expired) return (
     <div className="min-h-screen flex items-center justify-center p-8">
@@ -325,6 +365,26 @@ export function SharedReportViewer() {
         </CardContent>
       </Card>
     </div>
+  );
+
+  if (needsSignIn) return (
+    <>
+      {banner}
+      <div className="min-h-[60vh] flex items-center justify-center p-8">
+        <Card className="bg-transparent border-white/10 max-w-md">
+          <CardContent className="p-8 text-center space-y-4">
+            <h1 className="text-xl text-[var(--text-primary)]">{t('share.viewer.signInTitle')}</h1>
+            <p className="text-sm text-[var(--text-secondary)]">{t('share.viewer.signInBody')}</p>
+            <Link
+              to={`/login?next=${encodeURIComponent(`/shared/${token}`)}`}
+              className="inline-block px-4 py-2 rounded-lg bg-amber-400 text-black font-medium hover:bg-amber-300"
+            >
+              {t('share.viewer.signInAction')}
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+    </>
   );
 
   if (!report) return (

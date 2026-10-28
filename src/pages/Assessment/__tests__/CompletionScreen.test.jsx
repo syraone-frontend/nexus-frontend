@@ -36,4 +36,21 @@ describe('CompletionScreen', () => {
     fireEvent.click(viewBtn);
     expect(navigateSpy).toHaveBeenCalledWith('/reports/s1/admin');
   });
+
+  // F-10: the 2s retry kept polling after the candidate left the page.
+  it('stops polling for the report once unmounted', async () => {
+    api.get.mockResolvedValue({ data: [] });
+
+    const { unmount } = render(<MemoryRouter><CompletionScreen sessionId="s1" /></MemoryRouter>);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2100);
+    });
+    expect(api.get).toHaveBeenCalledTimes(1);
+
+    unmount();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(30_000);
+    });
+    expect(api.get).toHaveBeenCalledTimes(1);
+  });
 });
