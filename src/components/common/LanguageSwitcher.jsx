@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Globe } from 'lucide-react';
 import { updateUserLanguage } from '../../api/userPreferences.js';
 import { useAuth } from '../../hooks/useAuth.js';
+import { LANG_CHOICE_KEY } from '../../i18n/hydrate.js';
 
 export default function LanguageSwitcher({ className = '' }) {
   const { i18n } = useTranslation();
@@ -12,6 +13,7 @@ export default function LanguageSwitcher({ className = '' }) {
     if (lang === current) return;
     await i18n.changeLanguage(lang);
     localStorage.setItem('lang', lang);
+    localStorage.setItem(LANG_CHOICE_KEY, lang);
     if (user) updateUserLanguage(lang);
   }
 
