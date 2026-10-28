@@ -14,6 +14,8 @@ import { Button } from '@/components/ui/button';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import { NOTIF_FILTER_SCHEMA, NOTIF_DEFAULTS, filterNotifications } from './notificationFilters';
+import { useAuth } from '@/hooks/useAuth';
+import { defaultAudienceForRole } from '@/lib/reportAudience';
 
 const KIND_META = {
   session_completed: { icon: '✓', color: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/30' },
@@ -37,6 +39,9 @@ function timeAgo(ts, t) {
 }
 
 export default function NotificationsCenter() {
+  const { user } = useAuth();
+  // Open the report audience this role may see (lib/reportAudience)
+  const reportAudience = defaultAudienceForRole(user?.role);
   const { t } = useTranslation('common');
   const [events, setEvents] = useState(null);
   const [error, setError] = useState('');
@@ -137,9 +142,9 @@ export default function NotificationsCenter() {
                   </div>
                   {notificationText(t, e).detail && <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">{notificationText(t, e).detail}</p>}
                   <div className="flex items-center gap-3 mt-2">
-                    {e.sessionId && (
+                    {e.sessionId && reportAudience && (
                       <Link
-                        to={`/reports/${e.sessionId}/admin`}
+                        to={`/reports/${e.sessionId}/${reportAudience}`}
                         onClick={(ev) => ev.stopPropagation()}
                         className="text-[10px] text-amber-400 hover:text-amber-300 tracking-widest uppercase font-mono"
                       >

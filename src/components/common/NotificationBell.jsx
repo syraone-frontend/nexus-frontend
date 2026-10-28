@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { notificationText } from '@/utils/notificationText';
 import api from '@/lib/http';
 import { onNotificationsChanged } from '@/lib/notificationsBus';
+import { useAuth } from '@/hooks/useAuth';
+import { defaultAudienceForRole } from '@/lib/reportAudience';
 
 const KIND_ICON = {
   session_completed: '✓',
@@ -27,6 +29,9 @@ function timeAgo(ts, t) {
 }
 
 export default function NotificationBell() {
+  const { user } = useAuth();
+  // Open the report audience this role may see (lib/reportAudience)
+  const reportAudience = defaultAudienceForRole(user?.role);
   const { t } = useTranslation('common');
   const [unread, setUnread] = useState(0);
   const [events, setEvents] = useState([]);
@@ -161,7 +166,7 @@ export default function NotificationBell() {
               return (
                 <Link
                   key={n.id}
-                  to={n.session_id ? `/reports/${n.session_id}/admin` : '/notifications'}
+                  to={n.session_id && reportAudience ? `/reports/${n.session_id}/${reportAudience}` : '/notifications'}
                   onClick={() => setOpen(false)}
                   style={{
                     display: 'block',

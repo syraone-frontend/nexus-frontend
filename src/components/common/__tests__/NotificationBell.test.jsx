@@ -11,6 +11,9 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k, o) => (o?.count != null ? `${k}:${o.count}` : k), i18n: { language: 'en' } }),
 }));
 
+const auth = vi.hoisted(() => ({ user: { role: 'candidate' } }));
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => auth }));
+
 function renderBell() {
   return render(<MemoryRouter><NotificationBell /></MemoryRouter>);
 }
@@ -56,6 +59,26 @@ describe('NotificationBell — badge freshness (NEXUS-29)', () => {
 
     await waitFor(() =>
       expect(api.get.mock.calls.filter((c) => c[0].includes('unread-count')).length).toBeGreaterThan(before));
+  });
+
+  // F-02: every role's notification used to link to the admin report
+  it.each([
+    ['candidate', '/reports/s1/candidate'],
+    ['manager', '/reports/s1/hiring_manager'],
+    ['analytics', '/notifications'],
+  ])('links a %s to %s', async (role, href) => {
+    auth.user = { role };
+    api.get.mockImplementation((url) => {
+      if (url.includes('unread-count')) return Promise.resolve({ data: { unread: 1 } });
+      return Promise.resolve({ data: [{ id: 'n1', kind: 'session_completed', session_id: 's1', title: 'FEED ITEM' }] });
+    });
+    renderBell();
+    await screen.findByText('1');
+    fireEvent.click(screen.getByRole('button'));
+
+    const item = await screen.findByText('FEED ITEM');
+    expect(item.closest('a')).toHaveAttribute('href', href);
+    auth.user = { role: 'candidate' };
   });
 
   it('stops listening once unmounted', async () => {

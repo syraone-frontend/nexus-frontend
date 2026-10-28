@@ -25,6 +25,6 @@ describe('CandidateDashboard report navigation', () => {
     fireEvent.click(viewBtn);
     // Must include the :audience segment — a bare /reports/s1 hits the SPA 404.
     await waitFor(() =>
-      expect(navigateSpy).toHaveBeenCalledWith('/reports/s1/admin'));
+      expect(navigateSpy).toHaveBeenCalledWith('/reports/s1/candidate'));
   });
 });

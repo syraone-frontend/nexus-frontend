@@ -11,6 +11,8 @@ import EmptyState from '@/components/common/EmptyState';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import { CAND_SESSIONS_FILTER_SCHEMA, CAND_SESSION_DEFAULTS, filterCandidateSessions } from './candidateSessionFilters';
+import { useAuth } from '@/hooks/useAuth';
+import { defaultAudienceForRole } from '@/lib/reportAudience';
 
 // Backend session.status is snake_case (e.g. "in_progress", "not_started")
 // while the glossary keys are camelCase. Normalize for `glossary:sessionStatus.*`.
@@ -31,6 +33,9 @@ const STATUS_VARIANTS = {
 const REPORTABLE_STATUSES = new Set(['completed', 'expired', 'voided']);
 
 export default function CandidateDashboard() {
+  const { user } = useAuth();
+  // Open the report audience this role may see (lib/reportAudience)
+  const reportAudience = defaultAudienceForRole(user?.role);
   const { t, i18n } = useTranslation(['dashboard', 'glossary']);
   const navigate = useNavigate();
   const [sessions, setSessions] = useState([]);
@@ -189,7 +194,7 @@ export default function CandidateDashboard() {
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => navigate(`/reports/${session.id || session.session_id}/admin`)}
+                          onClick={() => navigate(`/reports/${session.id || session.session_id}/${reportAudience}`)}
                         >
                           {t('candidate.actions.viewReport')}
                         </Button>
