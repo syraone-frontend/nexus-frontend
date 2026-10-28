@@ -37,6 +37,7 @@ function renderAt(token = 'tok') {
 
 beforeEach(async () => {
   vi.clearAllMocks();
+  localStorage.clear();
   window.history.replaceState({}, '', '/shared/tok');
   await i18n.changeLanguage('en');
 });
@@ -59,15 +60,43 @@ describe('SharedReportViewer', () => {
     expect(await screen.findByText('Link no longer valid')).toBeInTheDocument();
   });
 
-  it('says viewing is not available yet while the token report endpoint is missing', async () => {
+  // Until the token report endpoint exists (backend item B-3), a signed-in
+  // visitor gets the report through the existing signed-in endpoint.
+  it('loads the report with the visitor\'s session while the token endpoint is missing', async () => {
+    localStorage.setItem('nexus_token', 'tok-user');
+    publicApi.get.mockImplementation((url) => (url === '/shares/resolve/tok'
+      ? Promise.resolve(RESOLVED)
+      : Promise.reject(notFound())));
+    api.get.mockResolvedValue({ data: { id: 'r1' } });
+    renderAt();
+
+    expect(await screen.findByText('REPORT')).toBeInTheDocument();
+    expect(api.get).toHaveBeenCalledWith('/reports/session/s1/audience/hiring_manager?language=en');
+  });
+
+  it('asks an anonymous visitor to sign in and come back to the link', async () => {
     publicApi.get.mockImplementation((url) => (url === '/shares/resolve/tok'
       ? Promise.resolve(RESOLVED)
       : Promise.reject(notFound())));
     renderAt();
 
-    expect(await screen.findByText('Report not available yet')).toBeInTheDocument();
+    const signIn = await screen.findByRole('link', { name: 'Sign in to view' });
+    expect(signIn).toHaveAttribute('href', '/login?next=%2Fshared%2Ftok');
     expect(screen.getByText(/shared read-only view/i)).toBeInTheDocument();
+    expect(api.get).not.toHaveBeenCalled();
     expect(window.location.pathname).toBe('/shared/tok');
+  });
+
+  // Plan Part 8a (Q2): never the admin report, even for links made before
+  // the share picker stopped offering it.
+  it('refuses a link to the admin report', async () => {
+    localStorage.setItem('nexus_token', 'tok-user');
+    publicApi.get.mockResolvedValue({ data: { session_id: 's1', audience: 'admin', expires_at: null } });
+    renderAt();
+
+    expect(await screen.findByText(i18n.t('reports:share.viewer.adminBlocked'))).toBeInTheDocument();
+    expect(publicApi.get).toHaveBeenCalledTimes(1);
+    expect(api.get).not.toHaveBeenCalled();
   });
 
   it('shows the error card for an unknown link without redirecting to login', async () => {
@@ -87,7 +116,7 @@ test('never shows the raw backend "Not Found" (Arabic)', async () => {
 
   renderAt('tok1');
 
-  await waitFor(() => expect(screen.getByText(i18n.t('reports:share.viewer.unavailableBody'))).toBeInTheDocument());
+  await waitFor(() => expect(screen.getByText(i18n.t('reports:share.viewer.signInBody'))).toBeInTheDocument());
   expect(screen.queryByText('Not Found')).not.toBeInTheDocument();
 });
 

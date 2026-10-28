@@ -66,6 +66,27 @@ describe('Login page', () => {
     expect(navigate).toHaveBeenCalledWith('/dashboard');
   });
 
+  // Shared report links send anonymous visitors here with ?next=/shared/<token>
+  it.each([
+    ['/login?next=%2Fshared%2Ftok', '/shared/tok'],
+    ['/login?next=%2F%2Fevil.example.com', '/dashboard'],
+    ['/login?next=https%3A%2F%2Fevil.example.com', '/dashboard'],
+  ])('after login from %s goes to %s', async (entry, target) => {
+    const user = userEvent.setup();
+    login.mockResolvedValueOnce(undefined);
+    render(
+      <MemoryRouter initialEntries={[entry]}>
+        <Login />
+      </MemoryRouter>
+    );
+
+    await user.type(screen.getByLabelText(/operator email/i), 'a@b.c');
+    await user.type(screen.getByLabelText(/access key/i), 'pw');
+    await user.click(screen.getByRole('button', { name: /enter platform/i }));
+
+    expect(navigate).toHaveBeenCalledWith(target);
+  });
+
   it('swallows login rejection without navigating', async () => {
     const user = userEvent.setup();
     login.mockRejectedValueOnce(new Error('bad'));

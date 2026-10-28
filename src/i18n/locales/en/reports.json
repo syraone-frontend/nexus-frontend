@@ -564,8 +564,10 @@
       "expiredHint": "Ask the sender to generate a new one.",
       "errorTitle": "Could not load report",
       "errorFallback": "Could not load shared report.",
-      "unavailableTitle": "Report not available yet",
-      "unavailableBody": "This share link is valid, but viewing shared reports is not available yet. Please check back later or ask the sender for a PDF copy.",
+      "signInTitle": "Sign in to view this report",
+      "signInBody": "This share link is valid. For now, shared reports open only for signed-in users — sign in and you will come straight back here.",
+      "signInAction": "Sign in to view",
+      "adminBlocked": "This link points to an internal admin report, which cannot be shared. Ask the sender for a new link.",
       "loading": "Loading report…",
       "loadingShort": "Loading…",
       "banner": {

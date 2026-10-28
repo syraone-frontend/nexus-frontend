@@ -7,6 +7,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
 import { publicApi } from '@/lib/publicHttp';
+import { normalizeLanguage } from '@/api/userPreferences';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -251,10 +252,14 @@ export default function ShareReport() {
 }
 
 // Companion route: read-only viewer for shared links. Visitors are usually
-// not signed in, so both calls go through publicApi (no auth, no /login
+// not signed in, so the token calls go through publicApi (no auth, no /login
 // redirect). /shares/resolve/{token} validates the token and returns
 // (session_id, audience, expires_at); /shares/resolve/{token}/report returns
 // the shared audience's report.
+//
+// Interim, until that report endpoint exists (backend item B-3): a signed-in
+// visitor loads the report through the existing signed-in endpoint, and an
+// anonymous visitor is asked to sign in and is sent back here afterwards.
 export function SharedReportViewer() {
   const { t, i18n } = useTranslation('reports');
   const { token } = useParams();
@@ -262,7 +267,7 @@ export function SharedReportViewer() {
   const [report, setReport] = useState(null);
   const [error, setError] = useState('');
   const [expired, setExpired] = useState(false);
-  const [unavailable, setUnavailable] = useState(false);
+  const [needsSignIn, setNeedsSignIn] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -270,14 +275,20 @@ export function SharedReportViewer() {
       .then((r) => {
         if (cancelled) return null;
         setResolved(r.data);
+        // Never the admin report, even for links created before the picker dropped it
+        if (r.data.audience === 'admin') {
+          setError(t('share.viewer.adminBlocked'));
+          return null;
+        }
         return publicApi.get(`/shares/resolve/${token}/report`).catch((e) => {
-          // The token report endpoint is not deployed yet (plan item B-3): a
-          // bare 404 means the link is valid but can't be viewed yet.
-          if (e.response?.status === 404 && !e.response?.data?.error_code) {
-            if (!cancelled) setUnavailable(true);
+          // A bare 404 means the token report endpoint isn't deployed yet
+          if (e.response?.status !== 404 || e.response?.data?.error_code) throw e;
+          if (!localStorage.getItem('nexus_token')) {
+            if (!cancelled) setNeedsSignIn(true);
             return null;
           }
-          throw e;
+          const language = normalizeLanguage(localStorage.getItem('lang') || i18n.language);
+          return api.get(`/reports/session/${r.data.session_id}/audience/${r.data.audience}?language=${language}`);
         });
       })
       .then((r) => {
@@ -299,7 +310,7 @@ export function SharedReportViewer() {
         }
       });
     return () => { cancelled = true; };
-  }, [token, t]);
+  }, [token, t, i18n.language]);
 
   if (expired) return (
     <div className="min-h-screen flex items-center justify-center p-8">
@@ -356,14 +367,20 @@ export function SharedReportViewer() {
     </div>
   );
 
-  if (unavailable) return (
+  if (needsSignIn) return (
     <>
       {banner}
       <div className="min-h-[60vh] flex items-center justify-center p-8">
         <Card className="bg-transparent border-white/10 max-w-md">
-          <CardContent className="p-8 text-center space-y-3">
-            <h1 className="text-xl text-[var(--text-primary)]">{t('share.viewer.unavailableTitle')}</h1>
-            <p className="text-sm text-[var(--text-secondary)]">{t('share.viewer.unavailableBody')}</p>
+          <CardContent className="p-8 text-center space-y-4">
+            <h1 className="text-xl text-[var(--text-primary)]">{t('share.viewer.signInTitle')}</h1>
+            <p className="text-sm text-[var(--text-secondary)]">{t('share.viewer.signInBody')}</p>
+            <Link
+              to={`/login?next=${encodeURIComponent(`/shared/${token}`)}`}
+              className="inline-block px-4 py-2 rounded-lg bg-amber-400 text-black font-medium hover:bg-amber-300"
+            >
+              {t('share.viewer.signInAction')}
+            </Link>
           </CardContent>
         </Card>
       </div>
