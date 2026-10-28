@@ -142,6 +142,27 @@ describe('QuickBlueprintEdit build-form flow', () => {
     expect(screen.getByTestId('loc').textContent).toBe('/admin/blueprints/bp-1');
   });
 
+  test('build-form 422 with a validation array toasts text, not the raw array', async () => {
+    setupGet(404);
+    mockPost.mockImplementation((url) => {
+      if (String(url).includes('/length-estimate')) {
+        return Promise.resolve({ data: { total_items: 40, total_minutes: 45, domains: ['D1'] } });
+      }
+      if (String(url).includes('/build-form')) {
+        return Promise.reject({
+          response: { status: 422, data: { detail: [{ loc: ['body', 'x'], msg: 'field required' }] } },
+        });
+      }
+      return Promise.resolve({ data: {} });
+    });
+    renderEdit();
+
+    fireEvent.click(await screen.findByRole('button', { name: /generate assessment form/i }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(toast.error).toHaveBeenCalledWith('field required', expect.anything());
+  });
+
   test('existing form: shows Assign + Customize, no Generate', async () => {
     setupGet({ session_form_id: 'sf-7', blueprint_id: 'bp-1' });
     renderEdit();
