@@ -83,8 +83,9 @@ export default function Login() {
   }
 
   const localeTag = i18n.language?.startsWith('ar') ? 'ar' : 'en'
-  const timeLabel = now.toLocaleTimeString(localeTag, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
-  const dateLabel = now.toLocaleDateString(localeTag, { year: 'numeric', month: 'short', day: '2-digit' })
+  // The topbar labels this clock "UTC", so format in UTC rather than the visitor's zone
+  const timeLabel = now.toLocaleTimeString(localeTag, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'UTC' })
+  const dateLabel = now.toLocaleDateString(localeTag, { year: 'numeric', month: 'short', day: '2-digit', timeZone: 'UTC' })
 
   return (
     <div className="login-root" data-theme={theme}>
