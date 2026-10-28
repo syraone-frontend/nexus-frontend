@@ -16,22 +16,40 @@ function nextPath(search) {
   return next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\') ? next : '/dashboard'
 }
 
-export default function Login() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
-  const [focused, setFocused] = useState(null)
-  const [now, setNow] = useState(new Date())
-  const { login, isLoading, error } = useAuth()
-  const { theme, toggleTheme } = useTheme()
-  const navigate = useNavigate()
-  const location = useLocation()
+// Ticks every second on its own, so the login form doesn't re-render with it
+function LiveClock() {
   const { t, i18n } = useTranslation('auth')
+  const [now, setNow] = useState(new Date())
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000)
     return () => clearInterval(id)
   }, [])
+
+  const localeTag = i18n.language?.startsWith('ar') ? 'ar' : 'en'
+  // The topbar labels this clock "UTC", so format in UTC rather than the visitor's zone
+  const timeLabel = now.toLocaleTimeString(localeTag, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'UTC' })
+  const dateLabel = now.toLocaleDateString(localeTag, { year: 'numeric', month: 'short', day: '2-digit', timeZone: 'UTC' })
+
+  return (
+    <>
+      <span className="login-meta-item">{dateLabel.toUpperCase()}</span>
+      <span className="login-meta-sep">·</span>
+      <span className="login-meta-item login-meta-time">{timeLabel} {t('login.topbar.utc')}</span>
+    </>
+  )
+}
+
+export default function Login() {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [focused, setFocused] = useState(null)
+  const { login, isLoading, error } = useAuth()
+  const { theme, toggleTheme } = useTheme()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const { t } = useTranslation('auth')
 
   // Map the global cursor onto the Spline canvas every frame so the robot tracks
   // the mouse EVERYWHERE on the page — all the time, including when the pointer is
@@ -90,11 +108,6 @@ export default function Login() {
     }
   }
 
-  const localeTag = i18n.language?.startsWith('ar') ? 'ar' : 'en'
-  // The topbar labels this clock "UTC", so format in UTC rather than the visitor's zone
-  const timeLabel = now.toLocaleTimeString(localeTag, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'UTC' })
-  const dateLabel = now.toLocaleDateString(localeTag, { year: 'numeric', month: 'short', day: '2-digit', timeZone: 'UTC' })
-
   return (
     <div className="login-root" data-theme={theme}>
       {/* Topbar */}
@@ -105,9 +118,7 @@ export default function Login() {
           <span className="login-brand-sub">{t('login.topbar.brandSub')}</span>
         </button>
         <div className="login-topbar-meta">
-          <span className="login-meta-item">{dateLabel.toUpperCase()}</span>
-          <span className="login-meta-sep">·</span>
-          <span className="login-meta-item login-meta-time">{timeLabel} {t('login.topbar.utc')}</span>
+          <LiveClock />
           <span className="login-meta-sep">·</span>
           <span className="login-meta-item">{t('login.topbar.geo')}</span>
           <button

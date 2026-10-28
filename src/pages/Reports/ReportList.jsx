@@ -148,9 +148,12 @@ function CandidateReports() {
         <div className="space-y-4">
           {sessionsWithReports.map(session => {
             const report = reports[session.id];
+            const open = () => navigate(`/reports/${session.id}/candidate`);
             return (
-              <Card key={session.id} className="bg-[var(--surface-base)] border-[var(--divider)] hover:border-[var(--primary)]/20 cursor-pointer"
-                onClick={() => navigate(`/reports/${session.id}/candidate`)}>
+              <Card key={session.id} className="bg-[var(--surface-base)] border-[var(--divider)] hover:border-[var(--primary)]/20 cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--primary)]"
+                role="button" tabIndex={0}
+                onClick={open}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }}>
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">

@@ -539,7 +539,9 @@ function findLabelKey(pathname, role) {
 export default function AppLayout() {
   const { user, logout } = useAuth();
   const location = useLocation();
-  const { t } = useTranslation(['admin', 'glossary']);
+  const { t, i18n } = useTranslation(['admin', 'glossary']);
+  // The mobile drawer slides in from the reading start (right in Arabic)
+  const isRtl = i18n.dir() === 'rtl';
   const { theme } = useTheme();
   const isDark = theme === 'dark';
   const role = user?.role || 'candidate';
@@ -642,14 +644,14 @@ export default function AppLayout() {
         @media (max-width: 960px) {
           aside[aria-label="Primary"] {
             position: fixed !important;
-            left: 0; top: 0;
+            inset-inline-start: 0; top: 0;
             height: 100dvh !important;
-            transform: translateX(${mobileNavOpen ? '0' : '-105%'});
+            transform: translateX(${mobileNavOpen ? '0' : (isRtl ? '105%' : '-105%')});
             transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
             z-index: 60 !important;
-            box-shadow: ${mobileNavOpen ? '24px 0 60px rgba(0,0,0,0.25)' : 'none'};
+            box-shadow: ${mobileNavOpen ? `${isRtl ? '-24px' : '24px'} 0 60px rgba(0,0,0,0.25)` : 'none'};
           }
-          main > header { padding-left: 68px !important; }
+          main > header { padding-inline-start: 68px !important; }
           .mobile-menu-btn { display: inline-flex !important; }
           .mobile-nav-overlay { display: ${mobileNavOpen ? 'block' : 'none'}; }
           main [style*="padding: 32px 40px"],
@@ -660,13 +662,13 @@ export default function AppLayout() {
           .sidebar-fold-btn { display: none !important; }
         }
         @media (max-width: 600px) {
-          main > header { padding-right: 12px !important; }
+          main > header { padding-inline-end: 12px !important; }
           .app-topbar-page,
           .app-topbar-user,
           .app-topbar-presence { display: none !important; }
           .app-topbar-actions {
             min-width: 0;
-            margin-left: auto !important;
+            margin-inline-start: auto !important;
             gap: 8px !important;
           }
         }
@@ -694,7 +696,7 @@ export default function AppLayout() {
         style={{
           position: 'fixed',
           top: 8,
-          left: 8,
+          insetInlineStart: 8,
           zIndex: 50,
           padding: '8px 14px',
           borderRadius: 999,
@@ -1087,7 +1089,7 @@ export default function AppLayout() {
             style={{
               position: 'fixed',
               top: 12,
-              left: 12,
+              insetInlineStart: 12,
               width: 44,
               height: 44,
               borderRadius: 12,

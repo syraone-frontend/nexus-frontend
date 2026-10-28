@@ -11,7 +11,7 @@
  * keeps the light theme fully isolated from the global dark app.
  */
 
-import { useEffect, useState, useMemo, useCallback } from 'react';
+import { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { glossaryLabel } from '@/i18n/enumLabel';
@@ -127,6 +127,20 @@ const AUDIENCE_LABEL_KEYS = {
 function TopBar({ audience, onAudienceChange, onBack, onDownloadPdf, audiences, sessionId, pdfDomains }) {
   const { t } = useTranslation(['reports', 'glossary']);
   const [showPdfMenu, setShowPdfMenu] = useState(false);
+  const pdfMenuRef = useRef(null);
+
+  // Keyboard and touch users can't trigger mouseleave: close on Escape or outside click
+  useEffect(() => {
+    if (!showPdfMenu) return;
+    const onKey = (e) => { if (e.key === 'Escape') setShowPdfMenu(false); };
+    const onDown = (e) => { if (pdfMenuRef.current && !pdfMenuRef.current.contains(e.target)) setShowPdfMenu(false); };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onDown);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onDown);
+    };
+  }, [showPdfMenu]);
 
   const AUDIENCES = (audiences?.length ? audiences : [audience]).map((id) => ({
     id,
@@ -164,22 +178,23 @@ function TopBar({ audience, onAudienceChange, onBack, onDownloadPdf, audiences, 
         {/* minWidth:0 so this flex item can shrink; min-width:auto made it
             the one element in the topbar chain that refused to, so it pushed
             out of the row instead of wrapping. */}
-        <div style={{ position: 'relative', minWidth: 0 }}>
+        <div ref={pdfMenuRef} style={{ position: 'relative', minWidth: 0 }}>
           <button
             className="nr-btn nr-btn-primary"
             onClick={() => pdfDomains?.length ? setShowPdfMenu(!showPdfMenu) : onDownloadPdf()}
+            {...(pdfDomains?.length ? { 'aria-haspopup': 'menu', 'aria-expanded': showPdfMenu } : {})}
           >
             <DownloadIcon /> {t('viewer.topbar.downloadPdf')} {pdfDomains?.length ? '▾' : ''}
           </button>
           {showPdfMenu && pdfDomains?.length > 0 && (
-            <div className="nr-pdf-menu" onMouseLeave={() => setShowPdfMenu(false)}>
-              <button className="nr-pdf-menu-item nr-pdf-menu-full" onClick={() => { onDownloadPdf(); setShowPdfMenu(false); }}>
+            <div className="nr-pdf-menu" role="menu" onMouseLeave={() => setShowPdfMenu(false)}>
+              <button role="menuitem" className="nr-pdf-menu-item nr-pdf-menu-full" onClick={() => { onDownloadPdf(); setShowPdfMenu(false); }}>
                 {t('viewer.topbar.fullReport')}
               </button>
               <div className="nr-pdf-menu-divider" />
               <div className="nr-pdf-menu-label">{t('viewer.topbar.perDomain')}</div>
               {pdfDomains.map(d => (
-                <button key={d.id} className="nr-pdf-menu-item" onClick={() => { onDownloadPdf(d.id); setShowPdfMenu(false); }}>
+                <button role="menuitem" key={d.id} className="nr-pdf-menu-item" onClick={() => { onDownloadPdf(d.id); setShowPdfMenu(false); }}>
                   <span className="nr-pdf-menu-code">{d.id}</span> {d.label}
                 </button>
               ))}

@@ -50,6 +50,15 @@ describe('CandidateReports list', () => {
       expect(navigateSpy).toHaveBeenCalledWith('/reports/s1/candidate'));
   });
 
+  // F-23: the cards were mouse-only
+  it('opens a report card from the keyboard', async () => {
+    render(<MemoryRouter initialEntries={['/reports']}><ReportList /></MemoryRouter>);
+    const cards = await screen.findAllByRole('button', { name: /assessment report/i });
+    cards[0].focus();
+    fireEvent.keyDown(cards[0], { key: 'Enter' });
+    await waitFor(() => expect(navigateSpy).toHaveBeenCalledWith('/reports/s1/candidate'));
+  });
+
   it('keeps expired sessions visible when they have a persisted report', async () => {
     render(<MemoryRouter initialEntries={['/reports']}><ReportList /></MemoryRouter>);
     await waitFor(() => expect(screen.getAllByText('Assessment Report')).toHaveLength(2));
