@@ -70,7 +70,7 @@ describe('authStore', () => {
     const { default: useAuthStore } = await import('./authStore.js');
 
     useAuthStore.setState({ user: { id: 1 }, token: 'tok' });
-    useAuthStore.getState().logout();
+    await useAuthStore.getState().logout();
 
     const state = useAuthStore.getState();
     expect(state.user).toBeNull();
@@ -115,10 +115,61 @@ describe('authStore', () => {
     const { default: api } = await import('../lib/http');
     const { default: useAuthStore } = await import('./authStore.js');
 
-    useAuthStore.getState().logout();
+    api.post.mockResolvedValueOnce({ data: {} });
+    await useAuthStore.getState().logout();
 
-    expect(api.post).toHaveBeenCalledWith('/auth/logout');
+    // F-05: the token is read before storage is cleared, and sent explicitly —
+    // the request interceptor runs after the synchronous cleanup.
+    expect(api.post).toHaveBeenCalledWith('/auth/logout', null, {
+      headers: { Authorization: 'Bearer tok' },
+    });
     expect(localStorage.getItem('nexus_token')).toBeNull();
     expect(localStorage.getItem('nexus_refresh')).toBeNull();
+  });
+
+  it('logout still signs out locally when the revoke call returns 401', async () => {
+    vi.resetModules();
+    localStorage.setItem('nexus_token', 'expired');
+    const { default: api } = await import('../lib/http');
+    const { default: useAuthStore } = await import('./authStore.js');
+
+    api.post.mockRejectedValueOnce({ response: { status: 401 } });
+    await useAuthStore.getState().logout();
+
+    expect(localStorage.getItem('nexus_token')).toBeNull();
+    expect(useAuthStore.getState().token).toBeNull();
+    expect(window.location.href).toBe('/login');
+  });
+
+  it('logout gives up on a hanging revoke call after 2 seconds', async () => {
+    vi.resetModules();
+    vi.useFakeTimers();
+    try {
+      localStorage.setItem('nexus_token', 'tok');
+      const { default: api } = await import('../lib/http');
+      const { default: useAuthStore } = await import('./authStore.js');
+
+      api.post.mockReturnValueOnce(new Promise(() => {}));
+      const done = useAuthStore.getState().logout();
+      expect(window.location.href).toBe('');
+
+      await vi.advanceTimersByTimeAsync(2000);
+      await done;
+      expect(localStorage.getItem('nexus_token')).toBeNull();
+      expect(window.location.href).toBe('/login');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('logout without a token skips the revoke call', async () => {
+    vi.resetModules();
+    const { default: api } = await import('../lib/http');
+    const { default: useAuthStore } = await import('./authStore.js');
+
+    await useAuthStore.getState().logout();
+
+    expect(api.post).not.toHaveBeenCalled();
+    expect(window.location.href).toBe('/login');
   });
 });

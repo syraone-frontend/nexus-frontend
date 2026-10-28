@@ -4,6 +4,8 @@ import i18n from '../i18n/index.js';
 import { hydrateLanguageFromUser } from '../i18n/hydrate';
 import { errorDetail } from '../lib/errorDetail';
 
+const LOGOUT_REVOKE_TIMEOUT_MS = 2000;
+
 function formatAuthError(err) {
   if (!err) return i18n.t('auth:errors.loginFailed');
   if (err.code === 'ERR_NETWORK' || err.message === 'Network Error') {
@@ -55,10 +57,22 @@ const useAuthStore = create((set) => ({
     }
   },
 
-  logout: () => {
+  logout: async () => {
     // Best-effort server-side revoke (bumps token_version, killing the refresh
-    // token). Fire-and-forget so local cleanup never blocks on the network.
-    Promise.resolve(api.post('/auth/logout')).catch(() => {});
+    // token). The token is read and sent explicitly because axios runs the
+    // request interceptor after the cleanup below, when storage is already
+    // empty. Wait at most LOGOUT_REVOKE_TIMEOUT_MS so a slow server can't
+    // trap the user.
+    const token = localStorage.getItem('nexus_token');
+    if (token) {
+      const revoke = api.post('/auth/logout', null, { headers: { Authorization: `Bearer ${token}` } });
+      const timeout = new Promise((resolve) => setTimeout(resolve, LOGOUT_REVOKE_TIMEOUT_MS));
+      try {
+        await Promise.race([revoke, timeout]);
+      } catch {
+        // Expired or already-revoked token: local sign-out still proceeds.
+      }
+    }
     localStorage.removeItem('nexus_token');
     localStorage.removeItem('nexus_refresh');
     set({ user: null, token: null });
