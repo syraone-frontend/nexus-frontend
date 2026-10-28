@@ -6,6 +6,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
+import { toast } from '@/store/toastStore';
 import { getPdfDomains, downloadReportPdf } from '@/api/reports';
 import { normalizeLanguage } from '@/api/userPreferences';
 import { Button } from '@/components/ui/button';
@@ -214,7 +215,7 @@ export default function AssessmentManagement() {
       const domSlug = domain ? `-${domain}` : '';
       await downloadReportPdf(reportId, { domain, filename: `nexus-report${domSlug}-${reportId.slice(0, 8)}.pdf` });
     } catch {
-      alert(t('assessmentManagement.reports.downloadFailed'));
+      toast.error(t('assessmentManagement.reports.downloadFailed'));
     }
   }
 

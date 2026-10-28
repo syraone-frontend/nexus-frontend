@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getPipelineStatus, getAssessmentBundle, getSessionDetail, voidSession, resetSession, reopenSession, updateSession, updateCandidate } from "@/api/sessions";
+import { confirmDialog } from "@/store/confirmStore";
 import { translateError } from "@/lib/http";
 import { PipelineStatus } from "@/components/PipelineStatus";
 import AssessmentBundleView from "./AssessmentBundleView";
@@ -241,18 +242,18 @@ export default function SessionDetail() {
               {savingEdit ? t('sessions.detail.saving', { defaultValue: 'Saving…' }) : t('sessions.detail.saveEdits', { defaultValue: 'Save changes' })}
             </button>
             {['completed','voided','expired'].includes((detail.status || '').toLowerCase()) && (
-              <button onClick={() => { if (window.confirm(t('sessions.confirm.reopen', { defaultValue: 'Reopen this session back to in-progress?' }))) lifecycle('reopen'); }}
+              <button onClick={async () => { if (await confirmDialog(t('sessions.confirm.reopen', { defaultValue: 'Reopen this session back to in-progress?' }))) lifecycle('reopen'); }}
                 className="px-3 py-1.5 text-sm rounded text-sky-300 border border-sky-400/30">
                 {t('sessions.actions.reopen', { defaultValue: 'Reopen' })}
               </button>
             )}
             {['not_started','in_progress','paused'].includes((detail.status || '').toLowerCase()) && (
-              <button onClick={() => { if (window.confirm(t('sessions.confirm.reset', { defaultValue: 'Reset and erase all responses?' }))) lifecycle('reset'); }}
+              <button onClick={async () => { if (await confirmDialog(t('sessions.confirm.reset', { defaultValue: 'Reset and erase all responses?' }), { destructive: true })) lifecycle('reset'); }}
                 className="px-3 py-1.5 text-sm rounded text-amber-300 border border-amber-400/30">
                 {t('sessions.actions.reset', { defaultValue: 'Reset' })}
               </button>
             )}
-            <button onClick={() => { if (window.confirm(t('sessions.confirm.void', { defaultValue: 'Permanently delete this session? This cannot be undone.' }))) lifecycle('void'); }}
+            <button onClick={async () => { if (await confirmDialog(t('sessions.confirm.void', { defaultValue: 'Permanently delete this session? This cannot be undone.' }), { destructive: true })) lifecycle('void'); }}
               className="px-3 py-1.5 text-sm rounded text-rose-300 border border-rose-400/30">
               {t('sessions.actions.delete', { defaultValue: 'Delete' })}
             </button>

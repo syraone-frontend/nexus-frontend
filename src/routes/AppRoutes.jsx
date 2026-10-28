@@ -4,6 +4,8 @@ import AppLayout from '@/components/layout/AppLayout';
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import ErrorBoundary from '@/components/common/ErrorBoundary';
+import ConfirmHost from '@/components/common/ConfirmHost';
+import Toaster from '@/components/common/Toaster';
 import { useAuth } from '@/hooks/useAuth';
 
 // Eager: critical for first paint (login page is the usual entry)
@@ -78,6 +80,9 @@ const guard = (path, element) => <ProtectedRoute routePath={path}>{element}</Pro
 export default function AppRoutes() {
   return (
     <BrowserRouter>
+      {/* Toasts and confirmDialog(); here so every route, inside or outside the layout, has them */}
+      <ConfirmHost />
+      <Toaster />
       <ErrorBoundary>
         <Suspense fallback={<LoadingSpinner />}>
           <Routes>

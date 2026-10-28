@@ -1,7 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import Toaster from '@/components/common/Toaster';
 import NotificationBell from '@/components/common/NotificationBell';
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.jsx';
 import { useAuth } from '@/hooks/useAuth';
@@ -1216,7 +1215,6 @@ export default function AppLayout() {
           <Outlet />
         </div>
       </main>
-      <Toaster />
     </div>
   );
 }

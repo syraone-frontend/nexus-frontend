@@ -16,6 +16,9 @@ import i18n from '@/i18n';
 const mockGet = vi.fn();
 const mockPost = vi.fn();
 const mockPut = vi.fn();
+vi.mock('@/store/confirmStore', () => ({ confirmDialog: vi.fn() }));
+import { confirmDialog } from '@/store/confirmStore';
+
 vi.mock('@/lib/http', async (importOriginal) => {
   const actual = await importOriginal();
   return {
@@ -251,7 +254,7 @@ describe('QuickBlueprintEdit perfection fixes', () => {
   });
 
   test('F8: navigating away with unsaved edits prompts and can be cancelled', async () => {
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const confirmSpy = confirmDialog.mockResolvedValue(false);
     setupGet({ session_form_id: 'sf-existing' });
     renderEdit();
     const titleInput = await screen.findByDisplayValue('Platform Engineer');
@@ -259,10 +262,23 @@ describe('QuickBlueprintEdit perfection fixes', () => {
     fireEvent.change(titleInput, { target: { value: 'Platform Engineer 2' } });
     fireEvent.click(screen.getByRole('button', { name: /back to blueprints/i }));
 
-    expect(confirmSpy).toHaveBeenCalled();
+    await waitFor(() => expect(confirmSpy).toHaveBeenCalled());
     // declined → stayed on the editor
     expect(screen.getByTestId('loc').textContent).toBe('/admin/blueprints/bp-1');
-    confirmSpy.mockRestore();
+    confirmSpy.mockReset();
+  });
+
+  test('F8: confirming the unsaved-edits prompt leaves the editor', async () => {
+    confirmDialog.mockResolvedValue(true);
+    setupGet({ session_form_id: 'sf-existing' });
+    renderEdit();
+    const titleInput = await screen.findByDisplayValue('Platform Engineer');
+
+    fireEvent.change(titleInput, { target: { value: 'Platform Engineer 2' } });
+    fireEvent.click(screen.getByRole('button', { name: /back to blueprints/i }));
+
+    await waitFor(() => expect(screen.getByTestId('loc').textContent).toBe('/admin/blueprints'));
+    confirmDialog.mockReset();
   });
 
   test('F: save failure uses translateError (error_code wins over raw detail)', async () => {

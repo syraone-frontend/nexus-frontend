@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import api, { translateError } from "@/lib/http";
+import { confirmDialog } from "@/store/confirmStore";
 import { nsLabel } from "@/i18n/enumLabel";
 
 const VOTE_KEYS = ["endorse", "reject", "abstain"];
@@ -86,7 +87,7 @@ export default function BlueprintEndorsement() {
   }
 
   async function withdraw() {
-    if (!confirm(t('reviewer.actions.withdrawConfirm'))) return;
+    if (!(await confirmDialog(t('reviewer.actions.withdrawConfirm'), { destructive: true }))) return;
     await api.post(`/reviewers/${myReviewer.id}/withdraw`);
     await load();
   }
