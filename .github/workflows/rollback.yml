@@ -40,6 +40,18 @@ jobs:
           ENV_NAME: ${{ inputs.environment }}
           TAG: ${{ inputs.tag }}
         run: |
+          # The tag ends up in an SSH command, so accept only image tags this
+          # repo produces, with the prefix that belongs to the chosen stack.
+          if [ "$ENV_NAME" = "production" ]; then
+            PATTERN='^fe-[0-9a-f]{7,40}$'
+          else
+            PATTERN='^fe-dev-[0-9a-f]{7,40}$'
+          fi
+          if ! [[ "$TAG" =~ $PATTERN ]]; then
+            echo "::error::Invalid tag '$TAG' for $ENV_NAME (expected ${PATTERN})"
+            exit 1
+          fi
+
           if [ "$ENV_NAME" = "production" ]; then
             echo "deploy_dir=/opt/nexus" >> "$GITHUB_OUTPUT"
             echo "smoke_base=http://${{ secrets.VM_HOST }}" >> "$GITHUB_OUTPUT"
