@@ -432,5 +432,9 @@
       "d30": "Last 30 days"
     }
   },
-  "close": "Close"
+  "close": "Close",
+  "confirmDialog": {
+    "confirm": "Confirm",
+    "cancel": "Cancel"
+  }
 }
