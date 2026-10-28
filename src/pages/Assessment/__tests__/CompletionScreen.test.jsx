@@ -9,6 +9,7 @@ vi.mock('react-router-dom', async (importOriginal) => {
 });
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k) => k, i18n: { language: 'en' } }) }));
 vi.mock('@/lib/http', () => ({ default: { get: vi.fn() } }));
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { role: 'candidate' } }) }));
 
 import api from '@/lib/http';
 import CompletionScreen from '../CompletionScreen';
@@ -17,7 +18,8 @@ describe('CompletionScreen', () => {
   beforeEach(() => { vi.clearAllMocks(); vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });
 
-  it('opens the full admin report after completion', async () => {
+  // F-02: the candidate used to get the full admin report and its PDF
+  it('opens the candidate report and its PDF after completion', async () => {
     api.get
       .mockResolvedValueOnce({ data: [
         { id: 'rC', audience_type: 'candidate' },
@@ -32,9 +34,12 @@ describe('CompletionScreen', () => {
       await vi.advanceTimersByTimeAsync(2100);
     });
 
+    expect(api.get).toHaveBeenCalledWith('/reports/rC/pdf', { responseType: 'blob' });
+    expect(api.get).not.toHaveBeenCalledWith('/reports/rA/pdf', expect.anything());
+
     const viewBtn = screen.getByText('completion.viewReport');
     fireEvent.click(viewBtn);
-    expect(navigateSpy).toHaveBeenCalledWith('/reports/s1/admin');
+    expect(navigateSpy).toHaveBeenCalledWith('/reports/s1/candidate');
   });
 
   // F-10: the 2s retry kept polling after the candidate left the page.
