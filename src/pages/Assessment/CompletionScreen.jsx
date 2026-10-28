@@ -5,6 +5,7 @@ import api from '@/lib/http';
 import { normalizeLanguage } from '@/api/userPreferences';
 import { useAuth } from '@/hooks/useAuth';
 import { defaultAudienceForRole } from '@/lib/reportAudience';
+import { fetchReportPdf, saveBlob } from '@/api/reports';
 import { Button } from '@/components/ui/button';
 
 export default function CompletionScreen({ sessionId }) {
@@ -35,10 +36,10 @@ export default function CompletionScreen({ sessionId }) {
         const reports = resp.data || [];
         const ownReport = reports.find(r => r.audience_type === audience);
         if (ownReport) {
-          const pdfResp = await api.get(`/reports/${ownReport.id}/pdf`, { responseType: 'blob' });
+          const blob = await fetchReportPdf(ownReport.id);
           if (cancelled) return;
           setReportId(ownReport.id);
-          setPdfBlob(new Blob([pdfResp.data], { type: 'application/pdf' }));
+          setPdfBlob(blob);
           setReportReady(true);
           setChecking(false);
           return;
@@ -65,15 +66,8 @@ export default function CompletionScreen({ sessionId }) {
   async function handleDownloadPdf() {
     if (!reportId) return;
     try {
-      const blob = pdfBlob || new Blob([(await api.get(`/reports/${reportId}/pdf`, { responseType: 'blob' })).data], { type: 'application/pdf' });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `nexus-report-${new Date().toISOString().slice(0, 10)}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.URL.revokeObjectURL(url);
+      const blob = pdfBlob || await fetchReportPdf(reportId);
+      saveBlob(blob, `nexus-report-${new Date().toISOString().slice(0, 10)}.pdf`);
     } catch {
       alert(t('completion.pdfDownloadFailed'));
     }

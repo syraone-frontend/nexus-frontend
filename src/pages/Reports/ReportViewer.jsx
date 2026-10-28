@@ -18,6 +18,8 @@ import { glossaryLabel } from '@/i18n/enumLabel';
 import api, { translateError } from '@/lib/http';
 import { useAuth } from '@/hooks/useAuth';
 import { allowedAudiencesForRole, defaultAudienceForRole } from '@/lib/reportAudience';
+import { getPdfDomains, downloadReportPdf } from '@/api/reports';
+import { toast } from '@/store/toastStore';
 import { normalizeLanguage } from '@/api/userPreferences';
 
 import './report-theme.css';
@@ -1442,29 +1444,22 @@ function ReportViewerPage({ audiences }) {
 
   useEffect(() => {
     if (!report?.id) return;
-    api.get(`/reports/${report.id}/pdf/domains`)
-      .then(r => setPdfDomains(r.data?.domains || []))
-      .catch(() => {});
+    // No per-domain menu if the list can't be loaded; the full PDF still works
+    getPdfDomains(report.id).then(setPdfDomains).catch(() => {});
   }, [report?.id]);
 
   const handleDownloadPdf = useCallback(async (domain) => {
     if (!report?.id) return;
     try {
-      const qs = domain ? `?domain=${domain}` : '';
-      const res = await api.get(`/reports/${report.id}/pdf${qs}`, { responseType: 'blob' });
-      const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
-      const link = document.createElement('a');
-      link.href = url;
       const domSlug = domain ? `-${domain}` : '';
-      link.download = `nexus-report-${audience}${domSlug}-${sessionId.slice(0, 8)}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.URL.revokeObjectURL(url);
-    } catch {
-      // silent
+      await downloadReportPdf(report.id, {
+        domain,
+        filename: `nexus-report-${audience}${domSlug}-${sessionId.slice(0, 8)}.pdf`,
+      });
+    } catch (err) {
+      toast.error(t('admin.cinematic.actions.pdfFailedPrefix') + translateError(err));
     }
-  }, [report?.id, audience, sessionId]);
+  }, [report?.id, audience, sessionId, t]);
 
   const handleJump = useCallback((id) => {
     const el = document.getElementById(id);
