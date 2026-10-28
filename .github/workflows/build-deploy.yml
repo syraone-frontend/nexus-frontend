@@ -79,6 +79,16 @@ jobs:
           ignore-unfixed: true
           severity: CRITICAL,HIGH
 
+      # Report above stays informational for HIGH; a fixable CRITICAL blocks the deploy.
+      - name: Fail on critical vulnerabilities (Trivy)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: docker.io/${{ secrets.DOCKER_USERNAME }}/nexus-frontend:${{ steps.vars.outputs.tag_only }}
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          severity: CRITICAL
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
