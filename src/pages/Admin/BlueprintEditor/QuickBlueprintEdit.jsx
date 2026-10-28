@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
 import { errorDetail } from '@/lib/errorDetail';
 import { toast } from '@/store/toastStore';
+import { confirmDialog } from '@/store/confirmStore';
 import { ValidityTierPill } from '@/components/ValidityTierPill';
 import { localizedDomainLabel, localizedDimName } from '@/pages/Reports/admin/util';
 import {
@@ -429,12 +430,12 @@ export default function QuickBlueprintEdit() {
   const noActiveDims = totalDims > 0 && activeDims === 0;
 
   // Guard navigation that would discard unsaved edits.
-  const confirmLeave = () =>
+  const confirmLeave = async () =>
     !isDirty ||
-    window.confirm(t('admin:blueprint.quickEdit.unsavedConfirm'));
+    confirmDialog(t('admin:blueprint.quickEdit.unsavedConfirm'));
 
-  const guardedNavigate = (to) => {
-    if (confirmLeave()) navigate(to);
+  const guardedNavigate = async (to) => {
+    if (await confirmLeave()) navigate(to);
   };
 
   // ── Save ────────────────────────────────────────────────────
@@ -520,7 +521,7 @@ export default function QuickBlueprintEdit() {
   // Only shown once a form exists, so the id is already resolved.
   const handleCustomizeForm = async () => {
     if (customizing) return;
-    if (!confirmLeave()) return;
+    if (!(await confirmLeave())) return;
     if (!sessionFormId) {
       const data = sessionFormErrRef.current?.response?.data;
       // A 404 here is guidance ("no form for this blueprint yet"), not a failure —
@@ -545,7 +546,7 @@ export default function QuickBlueprintEdit() {
   // a form, not an approval).
   const handleAssign = async () => {
     if (assigning) return;
-    if (!confirmLeave()) return;
+    if (!(await confirmLeave())) return;
     if (!sessionFormId) {
       toast.error(translateError(sessionFormErrRef.current) || t('admin:blueprint.quickEdit.toast.cannotAssign'));
       return;
