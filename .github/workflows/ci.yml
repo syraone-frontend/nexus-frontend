@@ -6,7 +6,7 @@ on:
   workflow_call:
     inputs:
       run_build:
-        description: "Run lint + test + build. Dev CD skips it (dev is disposable)."
+        description: "Run lint + test + build before a deploy."
         type: boolean
         default: true
 

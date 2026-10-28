@@ -14,7 +14,11 @@ permissions:
   contents: read
 
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   deploy:
+    needs: ci
     if: vars.ENABLE_CD == 'true'
     uses: ./.github/workflows/build-deploy.yml
     with:
