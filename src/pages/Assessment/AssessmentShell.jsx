@@ -9,6 +9,9 @@ import ItemRenderer from '@/components/assessment/ItemRenderer';
 import ConsentScreen from './ConsentScreen';
 import CompletionScreen from './CompletionScreen';
 
+// Index of the module a /next-module payload describes
+const moduleIndexOf = (data) => data.module_index ?? (data.module?.sequence_position ?? 0);
+
 export default function AssessmentShell() {
   const { t, i18n } = useTranslation('assessment');
   const { sessionId } = useParams();
@@ -30,34 +33,42 @@ export default function AssessmentShell() {
   const itemStartTime = useRef(Date.now());
 
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
   const [pausing, setPausing] = useState(false);
+
+  // Retry bookkeeping for handleSubmitModule, keyed by module index.
+  // /responses may be re-posted safely, but /advance-module moves one module
+  // per call, so an advance whose outcome is unknown is checked before retrying.
+  const responsesSavedFor = useRef(null);
+  const advancePendingFor = useRef(null);
 
   const [, setProgress] = useState(null);
 
-  useEffect(() => {
-    async function loadSession() {
-      try {
-        setLoading(true);
-        const progressResp = await api.get(`/sessions/${sessionId}/progress`);
-        const progressData = progressResp.data;
-        setProgress(progressData);
-        setSession(progressData);
+  const loadSession = useCallback(async () => {
+    try {
+      setLoading(true);
+      const progressResp = await api.get(`/sessions/${sessionId}/progress`);
+      const progressData = progressResp.data;
+      setProgress(progressData);
+      setSession(progressData);
 
-        if (progressData.consent_given) {
-          setConsentGiven(true);
-        }
-
-        if (progressData.status === 'completed') {
-          setIsCompleted(true);
-        }
-      } catch (err) {
-        setError(translateError(err) || t('errors.loadSession'));
-      } finally {
-        setLoading(false);
+      if (progressData.consent_given) {
+        setConsentGiven(true);
       }
+
+      if (progressData.status === 'completed') {
+        setIsCompleted(true);
+      }
+    } catch (err) {
+      setError(translateError(err) || t('errors.loadSession'));
+    } finally {
+      setLoading(false);
     }
-    loadSession();
   }, [sessionId, t]);
+
+  useEffect(() => {
+    loadSession();
+  }, [loadSession]);
 
   const loadModule = useCallback(async () => {
     if (!consentGiven || isCompleted) return;
@@ -89,7 +100,7 @@ export default function AssessmentShell() {
         setCurrentItems(data.items || []);
         setModuleInfo({
           name: typeof data.module === 'string' ? data.module : (data.module?.module_code || data.module?.name || 'Module'),
-          index: data.module_index ?? (data.module?.sequence_position ?? 0),
+          index: moduleIndexOf(data),
           total: data.total_modules ?? 0,
         });
         setCurrentItemIndex(0);
@@ -159,28 +170,64 @@ export default function AssessmentShell() {
   const allAnswered = currentItems.length > 0 && currentItems.every((item) => responses[item.item_id]);
 
   const handleSubmitModule = async () => {
+    if (submitting) return;
+    const moduleIdx = moduleInfo?.index;
     try {
       setSubmitting(true);
+      setSubmitError(null);
 
-      const formattedResponses = currentItems.map((item, idx) => ({
-        item_id: item.item_id,
-        response_value: responses[item.item_id]?.value || null,
-        response_time_ms: responses[item.item_id]?.response_time_ms || 0,
-        sequence_position: idx + 1,
-      }));
+      if (responsesSavedFor.current !== moduleIdx) {
+        const formattedResponses = currentItems.map((item, idx) => ({
+          item_id: item.item_id,
+          response_value: responses[item.item_id]?.value || null,
+          response_time_ms: responses[item.item_id]?.response_time_ms || 0,
+          sequence_position: idx + 1,
+        }));
 
-      await api.post(`/sessions/${sessionId}/responses`, {
-        responses: formattedResponses,
-      });
+        try {
+          await api.post(`/sessions/${sessionId}/responses`, {
+            responses: formattedResponses,
+          });
+        } catch (err) {
+          // A retry after the final answer already completed the session
+          if (err?.response?.data?.error_code === 'SESSION_NOT_ACCEPTING_RESPONSES') {
+            const progressResp = await api.get(`/sessions/${sessionId}/progress`);
+            if (progressResp.data?.status === 'completed') {
+              setIsCompleted(true);
+              return;
+            }
+          }
+          throw err;
+        }
+        responsesSavedFor.current = moduleIdx;
+      }
 
-      await api.post(`/sessions/${sessionId}/advance-module`);
+      if (advancePendingFor.current === moduleIdx) {
+        // The previous advance failed without a usable answer (e.g. a timeout)
+        // and may still have gone through; advance only if we haven't moved.
+        const { data } = await api.get(`/sessions/${sessionId}/next-module`);
+        if (!data.completed && moduleIndexOf(data) === moduleIdx) {
+          await api.post(`/sessions/${sessionId}/advance-module`);
+        }
+      } else {
+        advancePendingFor.current = moduleIdx;
+        await api.post(`/sessions/${sessionId}/advance-module`);
+      }
+      advancePendingFor.current = null;
 
       await loadModule();
     } catch (err) {
-      setError(translateError(err) || t('errors.submitResponses'));
+      // Keep the module on screen; answers stay in memory for the retry
+      setSubmitError(translateError(err) || t('errors.submitResponses'));
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const retryLoad = () => {
+    setError(null);
+    if (consentGiven) loadModule();
+    else loadSession();
   };
 
   const handlePause = async () => {
@@ -213,9 +260,14 @@ export default function AssessmentShell() {
       <div className="min-h-screen flex items-center justify-center bg-[var(--surface-base)]">
         <div className="max-w-md text-center space-y-4">
           <p className="text-rose-400 font-medium">{error}</p>
-          <Button variant="outline" onClick={() => navigate('/dashboard')} className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent">
-            {t('shell.returnToDashboard')}
-          </Button>
+          <div className="flex justify-center gap-2">
+            <Button onClick={retryLoad} className="bg-[#2DB4A5] text-white hover:bg-[#1A968A] font-semibold">
+              {t('shell.retry')}
+            </Button>
+            <Button variant="outline" onClick={() => navigate('/dashboard')} className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent">
+              {t('shell.returnToDashboard')}
+            </Button>
+          </div>
         </div>
       </div>
     );
@@ -314,6 +366,13 @@ export default function AssessmentShell() {
             value={currentResponse?.value || null}
             onChange={handleResponseChange}
           />
+        )}
+
+        {submitError && (
+          <div role="alert" className="mt-8 rounded-lg border border-rose-400/30 bg-rose-400/[0.05] p-3 text-sm">
+            <p className="text-rose-400 font-medium">{submitError}</p>
+            <p className="text-[var(--text-muted)] mt-1">{t('errors.submitRetryHint')}</p>
+          </div>
         )}
 
         {/* Navigation */}

@@ -11,7 +11,8 @@
     "pause": "إيقاف مؤقت والخروج",
     "pausing": "جارٍ الإيقاف...",
     "itemDotTitle": "السؤال {{index}}",
-    "itemDotTitleAnswered": "السؤال {{index}} (تمت الإجابة)"
+    "itemDotTitleAnswered": "السؤال {{index}} (تمت الإجابة)",
+    "retry": "حاول مرة أخرى"
   },
   "navigation": {
     "previous": "السابق",
@@ -60,6 +61,7 @@
     "loadModule": "تعذّر تحميل الوحدة",
     "recordConsent": "تعذّر تسجيل الموافقة",
     "submitResponses": "تعذّر إرسال الإجابات",
-    "pauseSession": "تعذّر إيقاف الجلسة مؤقتًا"
+    "pauseSession": "تعذّر إيقاف الجلسة مؤقتًا",
+    "submitRetryHint": "إجاباتك محفوظة. اضغط \"القسم التالي\" للمحاولة مرة أخرى."
   }
 }
