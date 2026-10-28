@@ -562,6 +562,8 @@
       "expiredHint": "Ask the sender to generate a new one.",
       "errorTitle": "Could not load report",
       "errorFallback": "Could not load shared report.",
+      "unavailableTitle": "Report not available yet",
+      "unavailableBody": "This share link is valid, but viewing shared reports is not available yet. Please check back later or ask the sender for a PDF copy.",
       "loading": "Loading report…",
       "loadingShort": "Loading…",
       "banner": {

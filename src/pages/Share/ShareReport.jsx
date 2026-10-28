@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState, lazy, Suspense } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
+import { publicApi } from '@/lib/publicHttp';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -236,9 +237,11 @@ export default function ShareReport() {
   );
 }
 
-// Companion route: read-only viewer for shared links.
-// Calls /shares/resolve/{token} (public, no auth) to validate the token
-// and get (session_id, audience); then fetches the report payload.
+// Companion route: read-only viewer for shared links. Visitors are usually
+// not signed in, so both calls go through publicApi (no auth, no /login
+// redirect). /shares/resolve/{token} validates the token and returns
+// (session_id, audience, expires_at); /shares/resolve/{token}/report returns
+// the shared audience's report.
 export function SharedReportViewer() {
   const { t, i18n } = useTranslation('reports');
   const { token } = useParams();
@@ -246,17 +249,29 @@ export function SharedReportViewer() {
   const [report, setReport] = useState(null);
   const [error, setError] = useState('');
   const [expired, setExpired] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
-    api.get(`/shares/resolve/${token}`)
+    let cancelled = false;
+    publicApi.get(`/shares/resolve/${token}`)
       .then((r) => {
+        if (cancelled) return null;
         setResolved(r.data);
-        return api.get(`/reports/${r.data.session_id}/${r.data.audience || 'admin'}`);
+        return publicApi.get(`/shares/resolve/${token}/report`).catch((e) => {
+          // The token report endpoint is not deployed yet (plan item B-3): a
+          // bare 404 means the link is valid but can't be viewed yet.
+          if (e.response?.status === 404 && !e.response?.data?.error_code) {
+            if (!cancelled) setUnavailable(true);
+            return null;
+          }
+          throw e;
+        });
       })
       .then((r) => {
-        if (r) setReport(r.data);
+        if (r && !cancelled) setReport(r.data);
       })
       .catch((e) => {
+        if (cancelled) return;
         if (e.response?.data?.error_code === 'SHARE_LINK_EXPIRED' || e.response?.status === 410) {
           setExpired(true);
         } else if (e.response?.data?.error_code) {
@@ -270,6 +285,7 @@ export function SharedReportViewer() {
           setError(t('share.viewer.errorFallback'));
         }
       });
+    return () => { cancelled = true; };
   }, [token, t]);
 
   if (expired) return (
@@ -325,6 +341,20 @@ export function SharedReportViewer() {
         </CardContent>
       </Card>
     </div>
+  );
+
+  if (unavailable) return (
+    <>
+      {banner}
+      <div className="min-h-[60vh] flex items-center justify-center p-8">
+        <Card className="bg-transparent border-white/10 max-w-md">
+          <CardContent className="p-8 text-center space-y-3">
+            <h1 className="text-xl text-[var(--text-primary)]">{t('share.viewer.unavailableTitle')}</h1>
+            <p className="text-sm text-[var(--text-secondary)]">{t('share.viewer.unavailableBody')}</p>
+          </CardContent>
+        </Card>
+      </div>
+    </>
   );
 
   if (!report) return (

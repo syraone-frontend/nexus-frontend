@@ -2,9 +2,8 @@ import axios from 'axios';
 export { fieldErrors } from './fieldErrors';
 import i18n from '../i18n/index.js';
 import { errorDetail } from './errorDetail';
-
-const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1').trim();
-export const API_ROOT_URL = API_BASE_URL.replace(/\/api\/v1\/?$/, '');
+import { API_BASE_URL } from './apiBase';
+export { API_ROOT_URL } from './apiBase';
 
 // ── Error translation ──────────────────────────────────────────────────────
 // Backend returns plain `detail` strings (English) — no stable error codes.
