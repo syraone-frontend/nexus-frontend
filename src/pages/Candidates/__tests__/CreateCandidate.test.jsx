@@ -43,6 +43,23 @@ describe('CreateCandidate', () => {
     });
   });
 
+  it('masks the password by default and toggles it with the eye button', async () => {
+    renderPage();
+    await screen.findByText('form.assessment');
+    const input = screen.getByLabelText('form.password');
+    fireEvent.change(input, { target: { value: 'Secret123' } });
+    expect(input).toHaveAttribute('type', 'password');
+
+    fireEvent.click(screen.getByRole('button', { name: 'profile.showPassword' }));
+    expect(input).toHaveAttribute('type', 'text');
+    expect(input).toHaveValue('Secret123');
+
+    const hide = screen.getByRole('button', { name: 'profile.hidePassword' });
+    expect(hide).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(hide);
+    expect(input).toHaveAttribute('type', 'password');
+  });
+
   it('creates a candidate then assigns an assessment (happy path)', async () => {
     api.post.mockImplementation((url) => {
       if (url === '/auth/register') return Promise.resolve({ data: { full_name: 'Jane', email: 'jane@x.com' } });
