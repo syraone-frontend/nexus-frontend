@@ -681,27 +681,15 @@ export default function BlueprintEditor() {
       const payload = buildPayload();
       await api.put(`/blueprints/${id}`, payload);
 
-      const token = api.defaults?.headers?.common?.Authorization?.replace('Bearer ', '');
-      const resp = await fetch(`/api/v1/blueprints/${id}/submit-review`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ reason: 'ready for review' }),
-      });
-
-      if (resp.status === 422) {
-        const body = await resp.json();
-        setGateErrors(body.detail || body);
-        return;
-      }
-      if (!resp.ok) {
-        throw new Error(await resp.text());
-      }
+      await api.post(`/blueprints/${id}/submit-review`, { reason: 'ready for review' });
       navigate('/admin/blueprints');
     } catch (e) {
-      setGateErrors({ message: String(e) });
+      if (e?.response?.status === 422) {
+        const body = e.response.data;
+        setGateErrors(body?.detail || body);
+        return;
+      }
+      setGateErrors({ message: translateError(e) });
     } finally {
       setReviewLoading(false);
     }
