@@ -273,7 +273,9 @@
         "admin": "المسؤول",
         "candidate": "المرشح",
         "assessor": "المقيِّم",
-        "hiringManager": "مدير التوظيف"
+        "hiringManager": "مدير التوظيف",
+        "label": "عرض التقرير",
+        "lockedHint": "دورك يتيح لك هذا العرض من التقرير فقط"
       },
       "nav": {
         "governance": "الحوكمة",
