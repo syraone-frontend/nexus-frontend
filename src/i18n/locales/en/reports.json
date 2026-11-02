@@ -699,7 +699,8 @@
     "actions": {
       "compareSelected": "Compare selected",
       "needTwo": "Select at least two candidates to compare."
-    }
+    },
+    "candidateId": "Session ID {{id}}"
   },
   "cohort": {
     "title": "Cohort Analytics",
