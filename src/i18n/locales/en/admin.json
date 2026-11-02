@@ -939,7 +939,10 @@
       "empty": "No audit rows recorded yet.",
       "actorLabel": "Actor:",
       "bqAtTransition": "BQ at transition:",
-      "initialState": "(initial)"
+      "initialState": "(initial)",
+      "systemReason": {
+        "readyForReview": "Ready for review"
+      }
     },
     "state": {
       "draft": "draft",
@@ -1230,7 +1233,31 @@
       "customerSuccess": "Customer Success",
       "dataScience": "Data Science",
       "design": "Design",
-      "healthcare": "Healthcare"
+      "healthcare": "Healthcare",
+      "productAndInnovation": "Product & Innovation",
+      "qualityAssurance": "Quality Assurance",
+      "humanResources": "Human Resources",
+      "customerService": "Customer Service",
+      "supplyChain": "Supply Chain",
+      "procurement": "Procurement",
+      "logistics": "Logistics",
+      "manufacturing": "Manufacturing",
+      "research": "Research",
+      "researchAndDevelopment": "Research & Development",
+      "administration": "Administration",
+      "communications": "Communications",
+      "businessDevelopment": "Business Development",
+      "consulting": "Consulting",
+      "softwareEngineering": "Software Engineering",
+      "softwareDevelopment": "Software Development",
+      "dataAndAnalytics": "Data & Analytics",
+      "analytics": "Analytics",
+      "cybersecurity": "Cybersecurity",
+      "compliance": "Compliance",
+      "accounting": "Accounting",
+      "education": "Education",
+      "retail": "Retail",
+      "hospitality": "Hospitality"
     },
     "jobLevel": {
       "ic": "IC",
@@ -1238,7 +1265,19 @@
       "manager": "Manager",
       "seniorManager": "Senior Manager",
       "director": "Director",
-      "executive": "Executive"
+      "executive": "Executive",
+      "entry": "Entry",
+      "entryLevel": "Entry Level",
+      "junior": "Junior",
+      "mid": "Mid",
+      "midLevel": "Mid-Level",
+      "senior": "Senior",
+      "lead": "Lead",
+      "teamLead": "Team Lead",
+      "principal": "Principal",
+      "seniorProfessional": "Senior Professional",
+      "head": "Head",
+      "vicePresident": "Vice President"
     }
   },
   "blueprint_gateReport": {

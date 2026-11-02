@@ -21,7 +21,18 @@ export function snakeToCamel(value) {
 export function toGlossaryKey(code) {
   // Codes arrive snake_cased ("not_started"), SHOUTED ("HIGH") or
   // space-separated ("Senior Manager"); normalise all three to camelCase.
-  return snakeToCamel(String(code).trim().toLowerCase().replace(/\s+/g, "_"));
+  // Display values can also carry "&" or "-" ("Education & Training",
+  // "Role-Fit"): "&" reads as "and" and other punctuation separates words, so
+  // they reach their keys (educationAndTraining, roleFit) instead of falling
+  // back to English.
+  const words = String(code)
+    .trim()
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9_]+/g, " ")
+    .trim()
+    .replace(/\s+/g, "_");
+  return snakeToCamel(words);
 }
 
 /**
@@ -60,7 +71,10 @@ export function glossaryLabel(t, group, code) {
 export function nsLabel(t, ns, group, code) {
   if (!code) return "";
   const normalised = DISPLAY_TO_CODE[String(code).trim().toLowerCase()] ?? code;
-  return t(`${ns}:${group}.${toGlossaryKey(normalised)}`, {
+  const key = toGlossaryKey(normalised);
+  // Nothing key-like left (e.g. a job family typed in Arabic): show it as typed
+  if (!key) return String(code);
+  return t(`${ns}:${group}.${key}`, {
     defaultValue: String(code).replace(/_/g, " "),
   });
 }
