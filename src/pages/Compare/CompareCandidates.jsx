@@ -20,6 +20,35 @@ import { isMeasuredDimension, scoreValue } from '@/pages/Reports/dimensionVisibi
 const MAX_SELECTIONS = 5;
 const PALETTE = ['#5be9d3', '#f4c772', '#e07a5f', '#a78bfa', '#34d399'];
 
+const shortId = (sid) => String(sid || '').slice(0, 8).toUpperCase();
+
+/**
+ * Candidate name + session ID, used everywhere a candidate is named on this
+ * page. Two people can share a name ("Nagham Essam" twice), so the full name
+ * wraps instead of being cut, and the ID always sits right under it.
+ */
+function CandidateLabel({ name, sid, t, nameClassName = 'text-sm text-[var(--text-primary)]', extra = null, align = 'start' }) {
+  const id = shortId(sid);
+  const idLabel = t('compare.candidateId', { id });
+  return (
+    <span className={`flex flex-col min-w-0 gap-0.5 ${align === 'center' ? 'items-center text-center' : 'items-start text-start'}`}>
+      <span className={`${nameClassName} break-words leading-snug`} title={`${name} · ${idLabel}`}>
+        {name}
+      </span>
+      <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-tight">
+        <bdi
+          dir="ltr"
+          aria-label={idLabel}
+          className="font-mono tracking-wide text-[var(--text-secondary)] bg-white/[0.06] border border-white/[0.08] rounded px-1.5 py-px"
+        >
+          #{id}
+        </bdi>
+        {extra && <span className="text-[var(--text-faint)]">{extra}</span>}
+      </span>
+    </span>
+  );
+}
+
 // Convert a dimension code like "D1-CE" -> "d1Ce" for glossary lookup.
 function dimToGlossaryKey(code) {
   if (!code || typeof code !== 'string') return code;
@@ -165,18 +194,21 @@ export default function CompareCandidates() {
                   type="button"
                   onClick={() => toggleSelect(r.session_id)}
                   disabled={!isSel && selected.length >= MAX_SELECTIONS}
-                  className={`text-left p-3 rounded-lg border transition-colors ${
+                  aria-pressed={isSel}
+                  className={`text-start p-3 rounded-lg border transition-colors ${
                     isSel ? 'border-amber-400/40 bg-amber-400/[0.05]'
                          : 'border-white/[0.06] hover:border-white/[0.12] hover:bg-white/[0.015]'
                   } ${!isSel && selected.length >= MAX_SELECTIONS ? 'opacity-30 cursor-not-allowed' : ''}`}
                 >
-                  <div className="flex items-center gap-3">
-                    {color && <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: color }} />}
+                  <div className="flex items-start gap-3">
+                    {color && <span className="w-2.5 h-2.5 rounded-full shrink-0 mt-1.5" style={{ background: color }} />}
                     <div className="min-w-0 flex-1">
-                      <div className="text-sm text-[var(--text-primary)] truncate">{r.subject_name || '—'}</div>
-                      <div className="text-[10px] text-[var(--text-faint)] font-mono tracking-wider uppercase">
-                        {glossaryLabel(t, 'useCase', r.use_case)} · {r.session_id?.slice(0, 8)}
-                      </div>
+                      <CandidateLabel
+                        name={r.subject_name || '—'}
+                        sid={r.session_id}
+                        t={t}
+                        extra={glossaryLabel(t, 'useCase', r.use_case)}
+                      />
                     </div>
                     {loadingIds.has(r.session_id) && <span className="text-[10px] text-amber-400 font-mono">{t('compare.search.loading')}</span>}
                   </div>
@@ -206,15 +238,16 @@ export default function CompareCandidates() {
       {selected.length >= 2 && (
         <>
           {/* Composite strip */}
-          <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${selected.length}, minmax(0, 1fr))` }}>
+          {/* Wraps to more rows on narrow screens instead of squeezing names and IDs */}
+          <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(9.5rem, 1fr))' }}>
             {selected.map((sid, idx) => {
               const c = compositeOf(sid);
               return (
                 <Card key={sid} className="bg-transparent border-white/[0.08]">
                   <CardContent className="p-4 space-y-2">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: PALETTE[idx] }} />
-                      <span className="text-xs text-[var(--text-secondary)] truncate">{subjectOf(sid)}</span>
+                    <div className="flex items-start gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full shrink-0 mt-1" style={{ background: PALETTE[idx] }} />
+                      <CandidateLabel name={subjectOf(sid)} sid={sid} t={t} nameClassName="text-xs text-[var(--text-secondary)]" />
                     </div>
                     <div className="flex items-baseline gap-2">
                       <span className="text-3xl font-mono font-light text-[var(--text-primary)]">{c ?? '—'}</span>
@@ -239,12 +272,19 @@ export default function CompareCandidates() {
               <table className="w-full text-xs">
                 <thead>
                   <tr className="border-b border-white/[0.06]">
-                    <th className="text-left px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono">{t('compare.table.dimension')}</th>
+                    <th className="text-start align-bottom px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono">{t('compare.table.dimension')}</th>
                     {selected.map((sid, idx) => (
-                      <th key={sid} className="px-3 py-3 text-center font-mono">
-                        <span className="flex items-center justify-center gap-2">
-                          <span className="w-2 h-2 rounded-full" style={{ background: PALETTE[idx] }} />
-                          <span className="text-[var(--text-secondary)]">{subjectOf(sid).split(' ')[0]}</span>
+                      <th key={sid} scope="col" className="px-3 py-3 text-center align-bottom font-normal min-w-[7.5rem] max-w-[12rem]">
+                        {/* Full name, not just the first word: two candidates can share one */}
+                        <span className="flex items-start justify-center gap-2">
+                          <span className="w-2 h-2 rounded-full shrink-0 mt-1" style={{ background: PALETTE[idx] }} />
+                          <CandidateLabel
+                            name={subjectOf(sid)}
+                            sid={sid}
+                            t={t}
+                            align="center"
+                            nameClassName="text-xs font-semibold text-[var(--text-secondary)]"
+                          />
                         </span>
                       </th>
                     ))}
