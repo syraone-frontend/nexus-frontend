@@ -1,3 +1,4 @@
+import { nonExistent } from '@/this-does-not-exist-classifier-smoke';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import AppRoutes from '@/routes/AppRoutes';
