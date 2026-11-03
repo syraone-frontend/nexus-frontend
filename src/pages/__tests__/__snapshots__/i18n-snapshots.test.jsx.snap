@@ -2731,7 +2731,10 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Login renders in Ara
           font-weight: 300;
           display: grid;
           grid-template-rows: auto 1fr auto;
-          overflow: hidden;
+          /* Scroll when the card is taller than the window (short laptop
+             screens, browser zoom), so the submit button is always reachable. */
+          overflow-x: hidden;
+          overflow-y: auto;
         }
 
         /* Light theme override — warm cream page with deep tungsten ink */
