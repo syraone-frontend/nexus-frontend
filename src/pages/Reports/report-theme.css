@@ -919,6 +919,9 @@
   box-shadow: var(--nr-raised-sm);
 }
 
+/* One-view roles: a fixed label, not a button */
+.nexus-report .nr-segment.is-locked .nr-segment-btn { cursor: default; }
+
 /* ================================================================
    STAT / KPI
    ================================================================ */

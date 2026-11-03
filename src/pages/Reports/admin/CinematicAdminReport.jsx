@@ -29,7 +29,9 @@ const SECTION_KEYS = [
 
 const EASTER_KEYS = ['msg1', 'msg2', 'msg3', 'msg4', 'msg5'];
 
-export default function CinematicAdminReport({ report, embedded = false }) {
+// `audienceSwitcher`: the report view switcher from ReportViewer, so the header
+// matches the other report views (omitted on the public share page).
+export default function CinematicAdminReport({ report, embedded = false, audienceSwitcher = null }) {
   const navigate = useNavigate();
   const { t } = useTranslation(['reports', 'glossary']);
   const SECTIONS = SECTION_KEYS.map((s) => ({ ...s, label: t(`admin.cinematic.sections.${s.key}`) }));
@@ -165,6 +167,9 @@ export default function CinematicAdminReport({ report, embedded = false }) {
             </button>
           )}
 
+          <div className="report-actions-end">
+          {audienceSwitcher}
+
           <div className="pdf-menu-wrapper" style={{ position: 'relative' }}>
             <button
               type="button"
@@ -210,6 +215,7 @@ export default function CinematicAdminReport({ report, embedded = false }) {
                 )}
               </div>
             )}
+          </div>
           </div>
         </div>
 

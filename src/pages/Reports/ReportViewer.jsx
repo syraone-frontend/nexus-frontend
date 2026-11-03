@@ -24,6 +24,7 @@ import { normalizeLanguage } from '@/api/userPreferences';
 
 import './report-theme.css';
 import CinematicAdminReport from './admin/CinematicAdminReport';
+import AudienceSwitcher from './AudienceSwitcher';
 import { isMeasuredDimension, normalizedOutputState, scoreValue } from './dimensionVisibility';
 import { localizedDimName, localizedDimDesc, localizedDomainLabel } from './admin/util';
 import { buildQualityRows } from './reportQuality';
@@ -116,13 +117,6 @@ export function Counter({ value, duration = 900, decimals = 0 }) {
 // TOP BAR
 // ══════════════════════════════════════════════════════════════════
 
-const AUDIENCE_LABEL_KEYS = {
-  admin: 'admin.viewer.audienceSwitcher.admin',
-  candidate: 'admin.viewer.audienceSwitcher.candidate',
-  assessor: 'admin.viewer.audienceSwitcher.assessor',
-  hiring_manager: 'admin.viewer.audienceSwitcher.hiringManager',
-};
-
 // `audiences` = the audiences this user may open; the switcher shows only those.
 function TopBar({ audience, onAudienceChange, onBack, onDownloadPdf, audiences, sessionId, pdfDomains }) {
   const { t } = useTranslation(['reports', 'glossary']);
@@ -142,11 +136,6 @@ function TopBar({ audience, onAudienceChange, onBack, onDownloadPdf, audiences, 
     };
   }, [showPdfMenu]);
 
-  const AUDIENCES = (audiences?.length ? audiences : [audience]).map((id) => ({
-    id,
-    label: AUDIENCE_LABEL_KEYS[id] ? t(AUDIENCE_LABEL_KEYS[id]) : id,
-  }));
-
   return (
     <header className="nr-topbar">
       <div className="nr-topbar-brand">
@@ -162,19 +151,7 @@ function TopBar({ audience, onAudienceChange, onBack, onDownloadPdf, audiences, 
       </div>
 
       <div className="nr-topbar-actions">
-        {AUDIENCES.length > 1 && (
-          <div className="nr-segment">
-            {AUDIENCES.map((a) => (
-              <button
-                key={a.id}
-                className={`nr-segment-btn ${a.id === audience ? 'is-active' : ''}`}
-                onClick={() => onAudienceChange(a.id)}
-              >
-                {a.label}
-              </button>
-            ))}
-          </div>
-        )}
+        <AudienceSwitcher audience={audience} audiences={audiences} onChange={onAudienceChange} />
         {/* minWidth:0 so this flex item can shrink; min-width:auto made it
             the one element in the topbar chain that refused to, so it pushed
             out of the row instead of wrapping. */}
@@ -1516,7 +1493,14 @@ function ReportViewerPage({ audiences }) {
   if (!report) return null;
 
   if (!loading && !error && report && audience === 'admin' && !isInterpretationRestricted(report)) {
-    return <CinematicAdminReport report={report} />;
+    return (
+      <CinematicAdminReport
+        report={report}
+        audienceSwitcher={
+          <AudienceSwitcher audience={audience} audiences={audiences} onChange={handleAudienceChange} />
+        }
+      />
+    );
   }
 
   const navSections = interpretationRestricted ? [

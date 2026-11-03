@@ -265,7 +265,9 @@
         "admin": "Admin",
         "candidate": "Candidate",
         "assessor": "Assessor",
-        "hiringManager": "Hiring Mgr"
+        "hiringManager": "Hiring Mgr",
+        "label": "Report view",
+        "lockedHint": "Your role can open this report view only"
       },
       "nav": {
         "governance": "Governance",

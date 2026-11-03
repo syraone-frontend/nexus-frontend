@@ -14,7 +14,9 @@ vi.mock('@/lib/http', () => ({
   translateError: (error) => error?.response?.data?.detail || error?.message || 'error',
 }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => auth }));
-vi.mock('../admin/CinematicAdminReport', () => ({ default: () => <div>ADMIN CINEMATIC</div> }));
+vi.mock('../admin/CinematicAdminReport', () => ({
+  default: ({ audienceSwitcher }) => <div>ADMIN CINEMATIC{audienceSwitcher}</div>,
+}));
 
 import ReportViewer from '../ReportViewer';
 
@@ -100,13 +102,27 @@ describe('ReportViewer audience guard', () => {
     }
   });
 
-  it('does not offer other audiences to a manager', async () => {
+  it('keeps the switcher on the cinematic admin report so admins can switch back', async () => {
+    auth.user = { role: 'admin' };
+    renderAt('/reports/s1/admin');
+
+    await screen.findByText('ADMIN CINEMATIC');
+    for (const name of ['Admin', 'Candidate', 'Assessor', 'Hiring Mgr']) {
+      expect(screen.getByRole('button', { name: new RegExp(`^${name}$`, 'i') })).toBeInTheDocument();
+    }
+    expect(screen.getByRole('button', { name: /^admin$/i })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('does not offer other audiences to a manager, but shows which view is open', async () => {
     auth.user = { role: 'manager' };
     renderAt('/reports/s1/hiring_manager');
 
     await screen.findByText('Sam');
     expect(screen.queryByRole('button', { name: /^admin$/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^candidate$/i })).not.toBeInTheDocument();
+    const switcher = screen.getByTestId('audience-switcher');
+    expect(switcher).toHaveTextContent('Hiring Mgr');
+    expect(switcher).toHaveAttribute('title', i18n.t('reports:admin.viewer.audienceSwitcher.lockedHint'));
   });
 
   // Backend answer Q14: hiring_manager reports are not generated automatically
