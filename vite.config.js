@@ -28,7 +28,10 @@ export default defineConfig(({ mode }) => {
       watch: env.VITE_DEV_POLLING === '1' ? { usePolling: true, interval: 300 } : undefined,
       // Dev-only proxy for a relative VITE_API_URL (e.g. /api/v1);
       // VITE_DEV_PROXY_TARGET points it at another backend.
-      proxy: { '/api': { target: env.VITE_DEV_PROXY_TARGET || 'http://127.0.0.1:8000', changeOrigin: true } },
+      proxy: Object.fromEntries(['/api', '/health'].map((p) => [p, {
+        target: env.VITE_DEV_PROXY_TARGET || 'http://127.0.0.1:8000',
+        changeOrigin: true,
+      }])),
     },
     resolve: {
       alias: {

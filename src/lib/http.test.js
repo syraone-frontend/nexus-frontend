@@ -23,10 +23,10 @@ describe('api client', () => {
     vi.unstubAllEnvs();
   });
 
-  it('falls back to localhost when env is missing', async () => {
+  it('falls back to the Nexus backend when env is missing', async () => {
     vi.stubEnv('VITE_API_URL', '');
     const { default: api } = await import('./http.js');
-    expect(api.defaults.baseURL).toBe('http://localhost:8000/api/v1');
+    expect(api.defaults.baseURL).toBe('https://nexus.syra.global/api/v1');
     vi.unstubAllEnvs();
   });
 
