@@ -100,6 +100,14 @@ runs:
             log = f"(failed to fetch job log: {e})"
         tail_lines = log.splitlines()[-400:]
         tail = "\n".join(tail_lines)
+        print(f"diag: log_bytes={len(log)} tail_lines={len(tail_lines)} step={step_name!r}")
+
+        # The failing step name is the strongest classification signal we have —
+        # "Unit tests", "Run npm run lint", "Scan image (Trivy)" each pin the
+        # owner on their own, independent of what the log happens to look like.
+        # Prepend it to the match corpus so rules keyed on step-name words hit
+        # even when the log tail is noisy or (occasionally) failed to fetch.
+        corpus = f"step: {step_name}\n{tail}"
 
         # 3. Load rules.
         rules_path = pathlib.Path(".github/owners.yml")
@@ -109,6 +117,7 @@ runs:
                       "action": "owners.yml not found — add it."}]
         else:
             rules = yaml.safe_load(rules_path.read_text()) or []
+        print(f"diag: rules_loaded={len(rules)}")
 
         # 4. First-match wins.
         hit = None
@@ -116,22 +125,27 @@ runs:
             pat = r.get("match", "")
             if not pat:
                 continue
-            if re.search(pat, tail, flags=re.IGNORECASE | re.MULTILINE):
+            if re.search(pat, corpus, flags=re.IGNORECASE | re.MULTILINE):
                 hit = r
                 break
         if hit is None:
-            hit = {"owner": "shared", "category": "unclassified",
+            hit = {"owner": "shared", "category": "unclassified", "match": "",
                    "action": "No rule matched. Add one to .github/owners.yml if this recurs."}
+            print(f"diag: no rule matched; tail head={tail[:200]!r}")
 
-        # 5. Pull a representative line (first match from the end of the tail).
+        # 5. Pull a representative line — try tail first, fall back to step name.
         signal = ""
-        try:
-            for line in reversed(tail_lines):
-                if re.search(hit["match"], line, flags=re.IGNORECASE):
-                    signal = line.strip()[:280]
-                    break
-        except re.error:
-            pass
+        pat = hit.get("match", "")
+        if pat:
+            try:
+                for line in reversed(tail_lines):
+                    if re.search(pat, line, flags=re.IGNORECASE):
+                        signal = line.strip()[:280]
+                        break
+            except re.error:
+                pass
+            if not signal and re.search(pat, f"step: {step_name}", flags=re.IGNORECASE):
+                signal = f"(matched on failing step name: {step_name})"
 
         colors = {"devops": 15158332, "frontend": 15844367, "shared": 9807270}
         color = colors.get(hit.get("owner"), colors["shared"])

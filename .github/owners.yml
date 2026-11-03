@@ -59,7 +59,7 @@
   category: dep-mismatch
   action: 'Run `npm install` locally and commit the updated package-lock.json.'
 
-- match: 'ESLint|npm run lint|Lint errors|Parsing error'
+- match: 'eslint|npm run lint|Lint errors|Parsing error|\u2716 \d+ problems?'
   owner: frontend
   category: lint
   action: 'Run `npm run lint` locally. Fix the file(s) reported above; do not disable rules without approval.'
