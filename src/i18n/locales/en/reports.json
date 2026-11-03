@@ -702,7 +702,11 @@
       "compareSelected": "Compare selected",
       "needTwo": "Select at least two candidates to compare."
     },
-    "candidateId": "Session ID {{id}}"
+    "candidateId": "Session ID {{id}}",
+    "selection": {
+      "heading": "Selected candidates",
+      "remove": "Remove {{name}} (#{{id}}) from the comparison"
+    }
   },
   "cohort": {
     "title": "Cohort Analytics",

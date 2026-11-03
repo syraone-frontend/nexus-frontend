@@ -12,6 +12,7 @@ vi.mock('@/lib/http', () => ({
       if (url === '/reports') return Promise.resolve({ data: [
         { session_id: '4b3f2fcb-1111', subject_name: 'Nagham Essam', use_case: 'developmental' },
         { session_id: '4d632ceb-2222', subject_name: 'Nagham Essam', use_case: 'developmental' },
+        { session_id: 'f13916b0-3333', subject_name: 'Nagham Esam', use_case: 'developmental' },
       ] });
       return Promise.resolve({ data: {} });
     }),
@@ -34,6 +35,9 @@ describe('CompareCandidates: telling candidates apart', () => {
 
     const cards = await screen.findAllByRole('button', { name: /Nagham Essam/ });
     expect(cards).toHaveLength(2);
+    // A similar name stays a separate, identifiable card
+    const similar = screen.getByRole('button', { name: /Nagham Esam/ });
+    expect(within(similar).getByText('#F13916B0')).toBeInTheDocument();
     // The ID is on each selection card, so the two can be told apart before selecting
     expect(within(cards[0]).getByText('#4B3F2FCB')).toBeInTheDocument();
     expect(within(cards[1]).getByText('#4D632CEB')).toBeInTheDocument();
@@ -50,5 +54,24 @@ describe('CompareCandidates: telling candidates apart', () => {
     expect(within(candidateHeaders[0]).getByText('#4B3F2FCB')).toBeInTheDocument();
     expect(within(candidateHeaders[1]).getByText('#4D632CEB')).toBeInTheDocument();
     expect(screen.queryByText(/^Nagham$/)).not.toBeInTheDocument();
+  });
+
+  it('lists the selected candidates by name and ID next to Compare selected, and can remove one', async () => {
+    render(<MemoryRouter initialEntries={['/compare']}><CompareCandidates /></MemoryRouter>);
+    const cards = await screen.findAllByRole('button', { name: /Nagham Essam/ });
+    fireEvent.click(cards[0]);
+    fireEvent.click(cards[1]);
+
+    const list = screen.getByRole('list', { name: 'Selected candidates' });
+    const chips = within(list).getAllByRole('listitem');
+    expect(chips).toHaveLength(2);
+    expect(within(chips[0]).getByText('Nagham Essam')).toBeInTheDocument();
+    expect(within(chips[0]).getByText('#4B3F2FCB')).toBeInTheDocument();
+    expect(within(chips[1]).getByText('#4D632CEB')).toBeInTheDocument();
+
+    fireEvent.click(within(chips[0]).getByRole('button', { name: /Remove Nagham Essam \(#4B3F2FCB\)/ }));
+    expect(within(list).getAllByRole('listitem')).toHaveLength(1);
+    expect(cards[0]).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: /compare selected/i })).toBeDisabled();
   });
 });

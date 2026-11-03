@@ -179,12 +179,40 @@ export default function CompareCandidates() {
               {t('compare.actions.compareSelected', { defaultValue: 'Compare selected' })}
             </Button>
           </div>
+          {/* Who is selected, by name and ID, right next to "Compare selected":
+              the cards themselves can be scrolled or filtered out of view. */}
+          {selected.length > 0 && (
+            <ul aria-label={t('compare.selection.heading')} className="flex flex-wrap gap-2">
+              {selected.map((sid, idx) => {
+                const name = subjectOf(sid);
+                return (
+                  <li
+                    key={sid}
+                    className="flex items-start gap-2 max-w-full rounded-lg border px-2.5 py-1.5 bg-white/[0.02]"
+                    style={{ borderColor: `${PALETTE[idx]}66` }}
+                  >
+                    <span className="w-2.5 h-2.5 rounded-full shrink-0 mt-1" style={{ background: PALETTE[idx] }} />
+                    <CandidateLabel name={name} sid={sid} t={t} nameClassName="text-xs text-[var(--text-primary)]" />
+                    <button
+                      type="button"
+                      onClick={() => toggleSelect(sid)}
+                      aria-label={t('compare.selection.remove', { name, id: shortId(sid) })}
+                      title={t('compare.selection.remove', { name, id: shortId(sid) })}
+                      className="shrink-0 -me-1 px-1 leading-none text-[var(--text-faint)] hover:text-[var(--text-primary)] rounded focus-visible:outline focus-visible:outline-1 focus-visible:outline-cyan-400/60"
+                    >
+                      ×
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
           {selected.length < 2 && (
             <p className="text-xs text-[var(--text-faint)]">
               {t('compare.actions.needTwo', { defaultValue: 'Select at least two candidates to compare.' })}
             </p>
           )}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-80 overflow-y-auto pr-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-80 overflow-y-auto pe-2">
             {filteredReports.slice(0, 100).map(r => {
               const isSel = selected.includes(r.session_id);
               const color = isSel ? PALETTE[selected.indexOf(r.session_id)] : null;
