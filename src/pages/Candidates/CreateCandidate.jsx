@@ -328,18 +328,60 @@ function FieldShell({ label, children }) {
   );
 }
 
+function EyeIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+function EyeOffIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <path d="M3 3l18 18" />
+      <path d="M10.6 10.6a3 3 0 0 0 4.2 4.2" />
+      <path d="M9.4 5.2A9.5 9.5 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.4 4.3M6.2 6.2A17.7 17.7 0 0 0 2 12s3.5 7 10 7a9.6 9.6 0 0 0 3.4-.6" />
+    </svg>
+  );
+}
+
 function Field({ id, label, value, onChange, type = 'text', error }) {
+  const { t } = useTranslation('common');
   const errId = `${id}-error`;
+  const isPassword = type === 'password';
+  // Password fields start masked; the eye button reveals / re-masks them.
+  const [shown, setShown] = useState(false);
+  const toggleLabel = shown ? t('profile.hidePassword') : t('profile.showPassword');
   return (
     <FieldShell label={label}>
-      <input id={id} aria-label={label} type={type} value={value} onChange={(e) => onChange(e.target.value)}
-        aria-invalid={error ? 'true' : undefined}
-        aria-describedby={error ? errId : undefined}
-        className={`w-full bg-transparent border rounded-lg px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none transition-colors ${
-          error
-            ? 'border-rose-400/60 focus:border-rose-400'
-            : 'border-[var(--divider)] focus:border-cyan-400/60'
-        }`} />
+      <div className="relative">
+        <input id={id} aria-label={label} type={isPassword && shown ? 'text' : type} value={value} onChange={(e) => onChange(e.target.value)}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={error ? errId : undefined}
+          autoComplete={isPassword ? 'new-password' : undefined}
+          className={`w-full bg-transparent border rounded-lg px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none transition-colors ${
+            isPassword ? 'pe-10' : ''
+          } ${
+            error
+              ? 'border-rose-400/60 focus:border-rose-400'
+              : 'border-[var(--divider)] focus:border-cyan-400/60'
+          }`} />
+        {isPassword && (
+          <button
+            type="button"
+            onClick={() => setShown((s) => !s)}
+            aria-label={toggleLabel}
+            title={toggleLabel}
+            aria-pressed={shown}
+            aria-controls={id}
+            className="absolute inset-y-0 end-0 flex items-center px-3 rounded-e-lg text-[var(--text-faint)] hover:text-[var(--text-primary)] focus-visible:text-[var(--text-primary)] focus-visible:outline focus-visible:outline-1 focus-visible:outline-cyan-400/60"
+          >
+            {shown ? <EyeOffIcon /> : <EyeIcon />}
+          </button>
+        )}
+      </div>
       {error && (
         <p id={errId} role="alert" className="mt-1 text-xs text-rose-300">{error}</p>
       )}

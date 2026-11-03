@@ -316,7 +316,10 @@ export default function Login() {
           font-weight: 300;
           display: grid;
           grid-template-rows: auto 1fr auto;
-          overflow: hidden;
+          /* Scroll when the card is taller than the window (short laptop
+             screens, browser zoom), so the submit button is always reachable. */
+          overflow-x: hidden;
+          overflow-y: auto;
         }
 
         /* Light theme override — warm cream page with deep tungsten ink */
@@ -350,14 +353,16 @@ export default function Login() {
 
         /* film grain */
         .login-root::before {
-          content: ''; position: absolute; inset: 0; z-index: 50;
+          /* fixed (not absolute): background layers stay on the window and
+             don't add scroll space now that the page can scroll */
+          content: ''; position: fixed; inset: 0; z-index: 50;
           pointer-events: none; opacity: 0.035; mix-blend-mode: overlay;
           background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
         }
 
         /* horizon glow */
         .login-root::after {
-          content: ''; position: absolute; inset: -200px;
+          content: ''; position: fixed; inset: -200px;
           pointer-events: none; z-index: 0;
           background:
             radial-gradient(ellipse 600px 400px at 22% 26%, var(--rule), transparent 70%),
@@ -429,7 +434,8 @@ export default function Login() {
           position: relative; z-index: 5;
           display: grid;
           grid-template-columns: minmax(440px, 0.92fr) 1.08fr;
-          min-height: 0;
+          /* No min-height: 0 here: the row must grow to fit the card rather
+             than shrink and slide the form under the footer. */
         }
 
         /* Left column — form card, vertically centered */
@@ -677,6 +683,18 @@ export default function Login() {
           .login-topbar-meta { display: none; }
           .login-footer { flex-direction: column; gap: 6px; text-align: center; }
         }
+        /* Short desktop windows: tighten the card so it usually fits without scrolling */
+        @media (min-width: 981px) and (max-height: 860px) {
+          .login-card { padding: 36px 40px 28px; }
+          .login-card-title { font-size: 32px; }
+          .login-card-desc { margin-top: 10px; line-height: 1.55; }
+          .login-card-head { padding-bottom: 18px; margin-bottom: 18px; }
+          .login-form { gap: 14px; }
+          .login-input { height: 50px; }
+          .login-submit { height: 54px; }
+          .login-card-foot { margin-top: 16px; padding-top: 14px; }
+        }
+
         @media (max-width: 560px) {
           .login-card { padding: 32px 22px 28px; }
           .login-card-title { font-size: 30px; }

@@ -257,7 +257,28 @@ function ThemeToggle() {
 // Nav group (collapsible)
 // ══════════════════════════════════════════════════════════════════
 
-function NavGroup({ item, pathname, openGroups, toggle, collapsed = false, onRequestExpand }) {
+// Shared by every sidebar row so icons and labels line up.
+const NAV_ICON_GAP = 6;
+const NAV_CODE_WIDTH = 16;
+
+// Nav labels wrap only between words (never mid-word, e.g. "Assessme / nts"),
+// at most two lines, then end in an ellipsis; the row's `title` shows the rest.
+const NAV_LABEL_STYLE = {
+  flex: 1,
+  minWidth: 0,
+  overflowWrap: 'normal',
+  wordBreak: 'normal',
+  hyphens: 'manual',
+  lineHeight: 1.3,
+  display: '-webkit-box',
+  WebkitBoxOrient: 'vertical',
+  WebkitLineClamp: 2,
+  overflow: 'hidden',
+};
+
+// `showCode` = the admin rail's numbered, uppercase style. Role menus have no
+// codes, so their groups use the same pill style as their plain links.
+function NavGroup({ item, pathname, openGroups, toggle, collapsed = false, onRequestExpand, showCode = false }) {
   const { t, i18n } = useTranslation('admin');
   const isOpen = openGroups.has(item.code);
   const hasActiveChild = item.children.some((c) => pathname === c.path);
@@ -294,6 +315,26 @@ function NavGroup({ item, pathname, openGroups, toggle, collapsed = false, onReq
     );
   }
 
+  const restColor = hasActiveChild ? 'var(--nr-primary-dark)' : isMuted ? 'var(--nr-fg-muted)' : 'var(--nr-fg)';
+  const headerStyle = showCode
+    ? {
+        borderRadius: 12,
+        background: 'transparent',
+        fontFamily: 'var(--font-mono, monospace)',
+        fontSize: isMuted ? 11 : 12.5,
+        fontWeight: isMuted ? 600 : 700,
+        letterSpacing: '0.12em',
+        textTransform: 'uppercase',
+      }
+    : {
+        // Same pill as NavLink so the group reads as one of the menu items
+        borderRadius: 999,
+        background: 'var(--nr-bg)',
+        boxShadow: 'var(--nr-raised-xs)',
+        fontSize: 15,
+        fontWeight: 600,
+      };
+
   return (
     <div>
       <button
@@ -301,53 +342,61 @@ function NavGroup({ item, pathname, openGroups, toggle, collapsed = false, onReq
         onClick={() => toggle(item.code)}
         aria-expanded={isOpen}
         aria-controls={`nav-group-${item.code}`}
+        title={label}
         style={{
           width: '100%',
           display: 'flex',
           alignItems: 'center',
-          gap: 8,
+          gap: NAV_ICON_GAP,
           padding: '13px 8px',
-          borderRadius: 12,
-          background: 'transparent',
           border: 'none',
           cursor: 'pointer',
-          textAlign: 'left',
-          color: hasActiveChild ? 'var(--nr-primary-dark)' : isMuted ? 'var(--nr-fg-muted)' : 'var(--nr-fg)',
-          fontFamily: 'var(--font-mono, monospace)',
-          fontSize: isMuted ? 11 : 12.5,
-          fontWeight: isMuted ? 600 : 700,
-          letterSpacing: '0.12em',
-          textTransform: 'uppercase',
+          textAlign: 'start',
+          color: restColor,
           transition: 'all 0.2s',
+          ...headerStyle,
         }}
-        onMouseEnter={(e) => { if (!hasActiveChild) e.currentTarget.style.color = 'var(--nr-primary-dark)'; }}
-        onMouseLeave={(e) => { if (!hasActiveChild) e.currentTarget.style.color = isMuted ? 'var(--nr-fg-muted)' : 'var(--nr-fg)'; }}
+        onMouseEnter={(e) => {
+          if (!hasActiveChild) e.currentTarget.style.color = 'var(--nr-primary-dark)';
+          if (!showCode) e.currentTarget.style.boxShadow = 'var(--nr-raised-sm)';
+        }}
+        onMouseLeave={(e) => {
+          if (!hasActiveChild) e.currentTarget.style.color = restColor;
+          if (!showCode) e.currentTarget.style.boxShadow = 'var(--nr-raised-xs)';
+        }}
       >
         <span
           style={{
             display: 'inline-flex',
+            flexShrink: 0,
             opacity: isMuted ? 0.7 : 1,
-            color: hasActiveChild ? 'var(--nr-primary)' : 'inherit',
+            color: hasActiveChild ? 'var(--nr-primary)' : showCode ? 'inherit' : 'var(--nr-fg-faint)',
           }}
         >
           <NavIcon name={item.labelKey} size={18} />
         </span>
-        <span
-          style={{
-            fontFamily: 'var(--font-mono, monospace)',
-            fontSize: 9,
-            fontWeight: isMuted ? 500 : 800,
-            letterSpacing: '0.18em',
-            width: 18,
-            textAlign: 'center',
-            color: hasActiveChild ? 'var(--nr-primary)' : 'var(--nr-fg-faint)',
-            opacity: isMuted ? 0.6 : 1,
-          }}
-        >
-          {localizeDigits(item.code, i18n.language)}
+        {showCode && (
+          <span
+            aria-hidden="true"
+            style={{
+              fontFamily: 'var(--font-mono, monospace)',
+              fontSize: 9,
+              fontWeight: isMuted ? 500 : 800,
+              letterSpacing: '0.16em',
+              width: NAV_CODE_WIDTH,
+              flexShrink: 0,
+              textAlign: 'center',
+              color: hasActiveChild ? 'var(--nr-primary)' : 'var(--nr-fg-faint)',
+              opacity: isMuted ? 0.6 : 1,
+            }}
+          >
+            {localizeDigits(item.code, i18n.language)}
+          </span>
+        )}
+        <span style={NAV_LABEL_STYLE}>{label}</span>
+        <span style={{ display: 'inline-flex', flexShrink: 0, paddingInlineEnd: 4 }}>
+          <ChevronIcon open={isOpen} />
         </span>
-        <span style={{ flex: 1 }}>{label}</span>
-        <ChevronIcon open={isOpen} />
       </button>
 
       <div
@@ -365,12 +414,14 @@ function NavGroup({ item, pathname, openGroups, toggle, collapsed = false, onReq
           opacity: isOpen ? 1 : 0,
         }}
       >
-        <div style={{ marginLeft: 18, paddingLeft: 12, paddingTop: 4, paddingBottom: 4, position: 'relative' }}>
+        {/* Guide line sits under the group icon's centre (8px padding + 9px). Logical
+            insets keep the indent on the correct side in Arabic (RTL). */}
+        <div style={{ marginInlineStart: 16, paddingInlineStart: 6, paddingTop: 4, paddingBottom: 4, position: 'relative' }}>
           <span
             aria-hidden="true"
             style={{
               position: 'absolute',
-              left: 0,
+              insetInlineStart: 0,
               top: 6,
               bottom: 6,
               width: 2,
@@ -386,11 +437,12 @@ function NavGroup({ item, pathname, openGroups, toggle, collapsed = false, onReq
                 key={child.path}
                 to={child.path}
                 aria-current={isActive ? 'page' : undefined}
+                title={t(`appLayout.nav.${child.labelKey}`)}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 10,
-                  padding: '10px 14px',
+                  gap: 8,
+                  padding: '10px 8px',
                   marginTop: 4,
                   borderRadius: 999,
                   fontSize: 13,
@@ -417,7 +469,7 @@ function NavGroup({ item, pathname, openGroups, toggle, collapsed = false, onReq
                 <span style={{ display: 'inline-flex', flexShrink: 0, color: isActive ? 'var(--nr-primary)' : 'var(--nr-fg-faint)' }}>
                   <NavIcon name={child.labelKey} size={17} />
                 </span>
-                <span style={{ flex: 1, minWidth: 0, overflowWrap: 'break-word', lineHeight: 1.3 }}>{t(`appLayout.nav.${child.labelKey}`)}</span>
+                <span style={NAV_LABEL_STYLE}>{t(`appLayout.nav.${child.labelKey}`)}</span>
               </Link>
             );
           })}
@@ -440,7 +492,7 @@ function NavLink({ item, pathname, showCode = false, collapsed = false }) {
     <Link
       to={item.path}
       aria-current={isActive ? 'page' : undefined}
-      title={collapsed ? label : undefined}
+      title={label}
       style={{
         display: 'flex',
         alignItems: 'center',
@@ -454,7 +506,7 @@ function NavLink({ item, pathname, showCode = false, collapsed = false }) {
         // ~112px, so it still split as "ASSESSMEN / T" at the default desktop
         // width. Shave the gap and tracking a touch so the longest word keeps
         // a real margin instead of losing a coin-flip.
-        gap: collapsed ? 0 : 6,
+        gap: collapsed ? 0 : NAV_ICON_GAP,
         padding: collapsed ? '13px 0' : '13px 8px',
         borderRadius: 999,
         textDecoration: 'none',
@@ -491,7 +543,7 @@ function NavLink({ item, pathname, showCode = false, collapsed = false }) {
             fontSize: 9,
             fontWeight: 800,
             letterSpacing: '0.16em',
-            width: 16,
+            width: NAV_CODE_WIDTH,
             flexShrink: 0,
             textAlign: 'center',
             color: isActive ? 'var(--nr-primary)' : 'var(--nr-fg-faint)',
@@ -500,7 +552,7 @@ function NavLink({ item, pathname, showCode = false, collapsed = false }) {
           {localizeDigits(item.code, i18n.language)}
         </span>
       )}
-      {!collapsed && <span style={{ flex: 1, minWidth: 0, overflowWrap: 'break-word' }}>{label}</span>}
+      {!collapsed && <span style={NAV_LABEL_STYLE}>{label}</span>}
     </Link>
   );
 }
@@ -842,7 +894,7 @@ export default function AppLayout() {
               flexDirection: 'column',
               gap: 6,
               overflowY: 'auto',
-              paddingRight: 4,
+              paddingInline: 4,
             }}
           >
             {isAdmin ? (
@@ -857,6 +909,7 @@ export default function AppLayout() {
                       toggle={toggleGroup}
                       collapsed={collapsed}
                       onRequestExpand={expandAndOpenGroup}
+                      showCode
                     />
                   ) : (
                     <NavLink key={item.path} item={item} pathname={location.pathname} showCode collapsed={collapsed} />
