@@ -1,0 +1,92 @@
+# Failure-ownership rules. The CI classifier (.github/actions/classify-failure)
+# walks this list top-to-bottom and picks the FIRST rule whose `match` regex
+# hits anywhere in the failed-job log tail. More specific patterns go first;
+# the catch-all at the bottom labels anything we don't recognise as `shared`
+# so neither team can quietly ignore a new failure mode.
+#
+# Fields per rule:
+#   match    — Python regex, case-insensitive, matched against the log tail
+#   owner    — devops | frontend | shared
+#   category — short tag used in the Discord embed title + telemetry
+#   action   — the first concrete step the on-call person should take
+
+# ---- Transient / infra-ish, worth a rerun before anything else ----
+- match: 'EAI_AGAIN|ETIMEDOUT|getaddrinfo|rate.?limit|HTTP (429|5[0-9]{2})'
+  owner: shared
+  category: transient
+  action: 'Rerun the failed job once. If it fails again with the same signal, treat as devops.'
+
+# ---- DevOps: image / registry / scanner ----
+- match: 'trivy|CVE-20[0-9]{2}-|severity:\s*(HIGH|CRITICAL)'
+  owner: devops
+  category: image-vuln
+  action: 'Bump base image or add `apk --no-cache upgrade` in the Dockerfile. VEX/.trivyignore only with a written justification.'
+
+- match: 'docker login|unauthorized: authentication required|pull access denied|invalid tag|buildx failed|denied: requested access'
+  owner: devops
+  category: image-build
+  action: 'Check DOCKER_USERNAME / DOCKER_PASSWORD secrets and the image name in the workflow.'
+
+# ---- DevOps: deploy infra ----
+- match: 'appleboy/ssh-action|appleboy/scp-action|sudo: sorry|no space left on device|Permission denied \(publickey\)|Connection refused'
+  owner: devops
+  category: deploy-infra
+  action: 'Check VM disk / sudoers / SSH key. VM creds in C:\Users\Abdelhady\Downloads\VMS\.'
+
+- match: 'certbot|Let.?s Encrypt|acme-challenge|cert(ificate)?.*expired|unable to get local issuer'
+  owner: devops
+  category: tls-cert
+  action: 'Run certbot renew on the host, or re-issue with --nginx. Check DNS resolution first.'
+
+- match: 'secret.*(empty|not set|is required)|required.*VITE_|input .* was not set|\$\{\{\s*secrets\.[A-Z_]+\s*\}\}'
+  owner: devops
+  category: secret-missing
+  action: 'Set the missing secret under repo Settings → Secrets, or add it to the GH environment.'
+
+# ---- Frontend: tests and types ----
+- match: 'Snapshot .*? mismatched|toMatchSnapshot'
+  owner: frontend
+  category: snapshot
+  action: 'Regenerate with `npm run test -- -u` and commit the updated .snap, or fix the component to match the committed snapshot.'
+
+- match: 'Cannot find module|Failed to resolve import|Module not found'
+  owner: frontend
+  category: module-resolution
+  action: 'Add the missing import, fix the path, or install the missing dep. If the module is new, make sure it is committed.'
+
+- match: 'ERESOLVE|npm ci.*E[A-Z]+|lockfile .* out of sync|package-lock.json .* out of sync|peer dep'
+  owner: frontend
+  category: dep-mismatch
+  action: 'Run `npm install` locally and commit the updated package-lock.json.'
+
+- match: 'ESLint|npm run lint|Lint errors|Parsing error'
+  owner: frontend
+  category: lint
+  action: 'Run `npm run lint` locally. Fix the file(s) reported above; do not disable rules without approval.'
+
+- match: 'TS[0-9]+:|Type .*error|tsc .* error|Type .* is not assignable'
+  owner: frontend
+  category: typecheck
+  action: 'Fix the TypeScript error in the file reported above. If it is a third-party type gap, pin or augment via a declaration file.'
+
+- match: '(FAIL|Failed) .*\.(test|spec)\.(js|ts|jsx|tsx)|vitest|jest .* failed|AssertionError|Expected.*Received'
+  owner: frontend
+  category: unit-test
+  action: 'Run the failing test locally (`npm run test -- <path>`). Fix the test or the code it covers.'
+
+- match: 'vite build|rollup .* error|Could not resolve|chunk .* exceeds|\[vite\]:'
+  owner: frontend
+  category: build
+  action: 'Run `npm run build` locally. Fix the Vite/rollup error reported above.'
+
+# ---- Shared: runtime after deploy ----
+- match: 'health (gate|check) FAILED|smoke .* fail|container .*unhealthy|exit code (137|139)|OOMKilled'
+  owner: shared
+  category: runtime
+  action: 'Pull container logs on the VM. If the app crashes on boot: frontend. If the container never came up or the host is unhealthy: devops.'
+
+# ---- Fallback — do not remove, keeps everything accountable ----
+- match: '.*'
+  owner: shared
+  category: unclassified
+  action: 'Open the run log — no rule matched. If this failure mode is recurring, add a rule to .github/owners.yml.'

@@ -133,8 +133,13 @@ jobs:
           done
           echo "Smoke test failed - $URL not OK"; exit 1
 
-      - name: Discord notify
-        if: always()
+      # Success-only notification. Failures are handled by the
+      # ownership-classifier job in cd.yml / cd-dev.yml, which picks up
+      # the failed step across BOTH ci and build-deploy and names the
+      # owning team in the embed. Keeping the failure path here would
+      # just double-ping Discord.
+      - name: Discord notify (success)
+        if: success()
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
           JOB_STATUS: ${{ job.status }}
@@ -154,13 +159,9 @@ jobs:
           body = {
               "username": "GitHub Actions",
               "embeds": [{
-                  "title": f"Deployment {'Successful' if ok else 'Failed'} \u2014 {env_name}",
-                  "description": (
-                      "Nexus Assessment Frontend deployed, health-checked and SHA-verified on the VM."
-                      if ok else
-                      "Nexus Assessment Frontend deployment did not complete \u2014 check the run."
-                  ),
-                  "color": 3066993 if ok else 15158332,
+                  "title": f"Deployment Successful \u2014 {env_name}",
+                  "description": "Nexus Assessment Frontend deployed, health-checked and SHA-verified on the VM.",
+                  "color": 3066993,
                   "fields": [
                       {"name": "Environment",    "value": env_name, "inline": True},
                       {"name": "Image",          "value": os.environ.get("IMAGE") or "n/a", "inline": False},
