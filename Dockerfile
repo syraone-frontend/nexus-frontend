@@ -20,8 +20,14 @@ ENV VITE_API_URL=$VITE_API_URL \
 
 RUN npm run build
 
-# Serve stage: tiny nginx serving dist/ with SPA fallback
+# Serve stage: tiny nginx serving dist/ with SPA fallback.
+# `apk upgrade` pulls the latest patched OS packages from Alpine's own
+# repository on every build, so a cached nginx:alpine layer doesn't ship us
+# with stale brotli-libs / curl / libexpat / nginx-mainline / pcre2 CVEs that
+# the Trivy gate blocks on. Adds <5s to the build.
 FROM nginx:alpine
+RUN apk --no-cache upgrade \
+ && rm -rf /var/cache/apk/*
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY docker-nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 80
