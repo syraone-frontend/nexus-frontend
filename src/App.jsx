@@ -1,3 +1,4 @@
+import { nonExistent } from '@/does-not-exist-smoke-2';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import AppRoutes from '@/routes/AppRoutes';
