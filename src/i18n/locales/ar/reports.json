@@ -713,6 +713,11 @@
     "actions": {
       "compareSelected": "قارن المحدَّدين",
       "needTwo": "اختر مرشَّحَين على الأقل للمقارنة."
+    },
+    "candidateId": "معرّف الجلسة {{id}}",
+    "selection": {
+      "heading": "المرشحون المحدَّدون",
+      "remove": "إزالة {{name}} (#{{id}}) من المقارنة"
     }
   },
   "cohort": {

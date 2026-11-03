@@ -212,9 +212,9 @@ export default function CohortAnalytics() {
             <Card className="bg-transparent border-white/[0.08]"><CardContent className="p-0">
               <table className="w-full text-xs">
                 <thead><tr className="border-b border-white/[0.06]">
-                  <th className="text-left px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono">{t('cohort.table.rank')}</th>
-                  <th className="text-left px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono">{t('cohort.table.candidate')}</th>
-                  <th className="text-right px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono">{t('cohort.table.composite')}</th>
+                  <th className="text-start px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono">{t('cohort.table.rank')}</th>
+                  <th className="text-start px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono">{t('cohort.table.candidate')}</th>
+                  <th className="text-end px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono">{t('cohort.table.composite')}</th>
                 </tr></thead>
                 <tbody>
                   {visibleComposites.length === 0 && composites.length > 0 ? (
@@ -226,8 +226,14 @@ export default function CohortAnalytics() {
                   ) : visibleComposites.map((c, i) => (
                     <tr key={c.sid} className="border-b border-white/[0.04] hover:bg-white/[0.015]">
                       <td className="px-4 py-2 text-[var(--text-faint)] font-mono">{String(i + 1).padStart(2, '0')}</td>
-                      <td className="px-4 py-2 text-[var(--text-primary)]">{c.name}</td>
-                      <td className="px-4 py-2 text-right">
+                      <td className="px-4 py-2">
+                        {/* Session ID under the name: candidates can share a name */}
+                        <span className="block text-[var(--text-primary)] break-words">{c.name}</span>
+                        <bdi dir="ltr" aria-label={t('compare.candidateId', { id: c.sid.slice(0, 8).toUpperCase() })} className="inline-block mt-0.5 font-mono text-[11px] tracking-wide text-[var(--text-secondary)] bg-white/[0.06] border border-white/[0.08] rounded px-1.5 py-px">
+                          #{c.sid.slice(0, 8).toUpperCase()}
+                        </bdi>
+                      </td>
+                      <td className="px-4 py-2 text-end">
                         <span className={`font-mono ${c.composite >= 65 ? 'text-emerald-400' : c.composite >= 40 ? 'text-amber-400' : 'text-rose-400'}`}>
                           {Math.round(c.composite)}
                         </span>
