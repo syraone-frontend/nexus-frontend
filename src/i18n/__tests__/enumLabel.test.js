@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { snakeToCamel, glossaryLabel, nsLabel } from "../enumLabel";
+import enAdmin from "../locales/en/admin.json";
+import arAdmin from "../locales/ar/admin.json";
+import { snakeToCamel, glossaryLabel, nsLabel, toGlossaryKey } from "../enumLabel";
 
 // A fake `t` that mimics i18next: returns the value at the key, else defaultValue.
 const DICT = {
@@ -68,5 +70,60 @@ describe("multi-word codes and other namespaces", () => {
 
   it("returns empty for a missing value", () => {
     expect(nsLabel(t2, "admin", "contextForm.jobLevel", null)).toBe("");
+  });
+});
+
+// Candidates / Blueprints in Arabic: job families with "&" or "-" never reached
+// their keys, so they stayed English even when a translation existed.
+describe("display values with punctuation", () => {
+  const ar = {
+    "admin:contextForm.jobFamily.educationAndTraining": "التعليم والتدريس",
+    "admin:contextForm.jobFamily.productAndInnovation": "المنتج والابتكار",
+    "admin:contextForm.jobLevel.midLevel": "متوسط الخبرة",
+  };
+  const t3 = (key, opts) => (typeof key === "string" && key in ar ? ar[key] : opts?.defaultValue ?? key);
+
+  it('reads "&" as "and"', () => {
+    expect(toGlossaryKey("Education & Training")).toBe("educationAndTraining");
+    expect(nsLabel(t3, "admin", "contextForm.jobFamily", "Product & Innovation")).toBe("المنتج والابتكار");
+  });
+
+  it("treats hyphens as word breaks", () => {
+    expect(toGlossaryKey("Mid-Level")).toBe("midLevel");
+    expect(nsLabel(t3, "admin", "contextForm.jobLevel", "Mid-Level")).toBe("متوسط الخبرة");
+  });
+
+  it("keeps existing code shapes unchanged", () => {
+    expect(toGlossaryKey("not_started")).toBe("notStarted");
+    expect(toGlossaryKey("MV_CLEAN")).toBe("mvClean");
+    expect(toGlossaryKey("Senior Manager")).toBe("seniorManager");
+  });
+
+  it("shows free text as typed when it has no key, including Arabic input", () => {
+    expect(nsLabel(t3, "admin", "contextForm.jobFamily", "Space Mining")).toBe("Space Mining");
+    expect(nsLabel(t3, "admin", "contextForm.jobFamily", "هندسة الجودة")).toBe("هندسة الجودة");
+  });
+});
+
+describe("job family / level glossary coverage", () => {
+  const en = enAdmin.contextForm;
+  const arJson = arAdmin.contextForm;
+
+  it("every English job family and level has an Arabic label", () => {
+    for (const group of ["jobFamily", "jobLevel"]) {
+      for (const key of Object.keys(en[group])) {
+        expect(arJson[group][key], `${group}.${key}`).toBeTruthy();
+        expect(arJson[group][key]).not.toBe(en[group][key]);
+      }
+    }
+  });
+
+  it("every English label maps back onto its own key", () => {
+    for (const group of ["jobFamily", "jobLevel"]) {
+      for (const [key, label] of Object.entries(en[group])) {
+        if (key === "ic") continue; // "IC" is an abbreviation, stored as-is
+        expect(toGlossaryKey(label), `${group}: "${label}"`).toBe(key);
+      }
+    }
   });
 });

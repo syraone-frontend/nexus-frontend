@@ -58,6 +58,9 @@ function revalidationWarning(dueAtIso, t) {
   return null;
 }
 
+// Lifecycle endpoint -> its button label key under blueprintList.actions
+const ACTION_LABEL_KEYS = { 'submit-review': 'submit', approve: 'approve', validate: 'validate', deprecate: 'deprecate' };
+
 // ── Status / BQ badge colour maps ───────────────────────────────────────────
 const STATUS_COLORS = {
   draft: 'bg-transparent text-[var(--text-muted)]',
@@ -116,7 +119,7 @@ function BQBadge({ score, t }) {
 }
 
 export default function BlueprintList() {
-  const { t } = useTranslation('admin');
+  const { t, i18n } = useTranslation('admin');
   const navigate = useNavigate();
   const { user } = useAuth();
   // Submit/Approve/Validate/Deprecate are admin/governance-only on the backend —
@@ -164,7 +167,11 @@ export default function BlueprintList() {
   };
 
   const handleAction = async (id, action) => {
-    const actionLabel = action.replace('-', ' ');
+    // Reuse the translated button label; the raw code ("submit review")
+    // leaked English into the Arabic toast.
+    const actionLabel = t(`blueprintList.actions.${ACTION_LABEL_KEYS[action] || action}`, {
+      defaultValue: action.replace('-', ' '),
+    }).toLocaleLowerCase(i18n.language);
     try {
       await api.post(`/blueprints/${id}/${action}`);
       toast.success(t('blueprintList.toast.actionSucceeded', { action: actionLabel }));
@@ -244,7 +251,7 @@ export default function BlueprintList() {
                 <TableHead className="text-[var(--text-muted)]">{t('blueprintList.table.validity')}</TableHead>
                 <TableHead className="text-[var(--text-muted)]">{t('blueprintList.table.revalidation')}</TableHead>
                 <TableHead className="text-[var(--text-muted)]">{t('blueprintList.table.dimensions')}</TableHead>
-                <TableHead className="text-right text-[var(--text-muted)]">{t('blueprintList.table.actions')}</TableHead>
+                <TableHead className="text-end text-[var(--text-muted)]">{t('blueprintList.table.actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -288,7 +295,7 @@ export default function BlueprintList() {
                       })()}
                     </TableCell>
                     <TableCell className="text-center text-[var(--text-muted)]">{bp.dimensions?.length || 0}</TableCell>
-                    <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+                    <TableCell className="text-end" onClick={(e) => e.stopPropagation()}>
                       <div className="flex justify-end gap-1">
                         {canManageLifecycle && bp.approval_status === 'draft' && (
                           <Button

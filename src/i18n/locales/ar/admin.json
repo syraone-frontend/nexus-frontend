@@ -947,7 +947,10 @@
       "empty": "لم تُسجَّل أي صفوف تدقيق بعد.",
       "actorLabel": "المنفّذ:",
       "bqAtTransition": "BQ عند الانتقال:",
-      "initialState": "(الحالة الأولية)"
+      "initialState": "(الحالة الأولية)",
+      "systemReason": {
+        "readyForReview": "جاهز للمراجعة"
+      }
     },
     "state": {
       "draft": "مسوّدة",
@@ -1250,7 +1253,31 @@
       "customerSuccess": "نجاح العملاء",
       "dataScience": "علوم البيانات",
       "design": "التصميم",
-      "healthcare": "الرعاية الصحية"
+      "healthcare": "الرعاية الصحية",
+      "productAndInnovation": "المنتج والابتكار",
+      "qualityAssurance": "ضمان الجودة",
+      "humanResources": "الموارد البشرية",
+      "customerService": "خدمة العملاء",
+      "supplyChain": "سلسلة الإمداد",
+      "procurement": "المشتريات",
+      "logistics": "الخدمات اللوجستية",
+      "manufacturing": "التصنيع",
+      "research": "البحث",
+      "researchAndDevelopment": "البحث والتطوير",
+      "administration": "الشؤون الإدارية",
+      "communications": "الاتصال المؤسسي",
+      "businessDevelopment": "تطوير الأعمال",
+      "consulting": "الاستشارات",
+      "softwareEngineering": "هندسة البرمجيات",
+      "softwareDevelopment": "تطوير البرمجيات",
+      "dataAndAnalytics": "البيانات والتحليلات",
+      "analytics": "التحليلات",
+      "cybersecurity": "الأمن السيبراني",
+      "compliance": "الامتثال",
+      "accounting": "المحاسبة",
+      "education": "التعليم",
+      "retail": "التجزئة",
+      "hospitality": "الضيافة"
     },
     "jobLevel": {
       "ic": "مساهم فردي",
@@ -1258,7 +1285,19 @@
       "manager": "مدير",
       "seniorManager": "مدير أول",
       "director": "مدير إدارة",
-      "executive": "قيادة تنفيذية"
+      "executive": "قيادة تنفيذية",
+      "entry": "مستوى مبتدئ",
+      "entryLevel": "مستوى مبتدئ",
+      "junior": "مبتدئ",
+      "mid": "متوسط الخبرة",
+      "midLevel": "متوسط الخبرة",
+      "senior": "أول",
+      "lead": "قائد فريق",
+      "teamLead": "قائد فريق",
+      "principal": "رئيسي",
+      "seniorProfessional": "اختصاصي أول",
+      "head": "رئيس قسم",
+      "vicePresident": "نائب رئيس"
     }
   },
   "blueprint_gateReport": {

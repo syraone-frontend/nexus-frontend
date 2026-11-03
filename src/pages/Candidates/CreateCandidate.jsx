@@ -455,7 +455,7 @@ function Dropdown({ value, onChange, options, placeholder, ariaLabel }) {
                   role="option"
                   aria-selected={active}
                   onClick={() => { onChange(o.value); setOpen(false); }}
-                  className={`w-full text-left px-3 py-2 text-sm transition-colors ${
+                  className={`w-full text-start px-3 py-2 text-sm transition-colors ${
                     active
                       ? 'text-cyan-300 bg-cyan-500/10'
                       : 'text-[var(--text-secondary)] hover:bg-white/5 hover:text-[var(--text-primary)]'
@@ -479,7 +479,7 @@ function Dropdown({ value, onChange, options, placeholder, ariaLabel }) {
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={toggle}
-        className="w-full flex items-center justify-between gap-2 bg-transparent border border-[var(--divider)] rounded-lg px-3 py-2.5 text-sm text-left text-[var(--text-primary)] hover:border-cyan-400/40 focus:outline-none focus:border-cyan-400/60 transition-colors"
+        className="w-full flex items-center justify-between gap-2 bg-transparent border border-[var(--divider)] rounded-lg px-3 py-2.5 text-sm text-start text-[var(--text-primary)] hover:border-cyan-400/40 focus:outline-none focus:border-cyan-400/60 transition-colors"
       >
         <span className={`truncate ${selected ? '' : 'text-[var(--text-faint)]'}`}>
           {selected ? selected.label : placeholder}

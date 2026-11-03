@@ -7,6 +7,7 @@ import { toast } from '@/store/toastStore';
 import { confirmDialog } from '@/store/confirmStore';
 import { ValidityTierPill } from '@/components/ValidityTierPill';
 import { localizedDomainLabel, localizedDimName } from '@/pages/Reports/admin/util';
+import { nsLabel } from '@/i18n/enumLabel';
 import {
   parseBlueprint,
   buildPayload,
@@ -403,7 +404,8 @@ export default function QuickBlueprintEdit() {
         weighted: dims.filter((d) => !d.excluded && Number(d.weight) > 0).length,
         excluded: dims.filter((d) => d.excluded).length,
       }));
-  }, [dimensions]);
+    // `t` changes with the language, so domain labels re-translate on switch
+  }, [dimensions, t]);
 
   // Absent dims (not yet in form.dimensions) grouped by domain — drives the add control.
   const addableGroups = useMemo(() => {
@@ -708,7 +710,7 @@ export default function QuickBlueprintEdit() {
                   <option value="">{t('admin:blueprint.quickEdit.selectPlaceholder')}</option>
                   {/* Preserve an off-list level the intake captured. */}
                   {form.role_level && !ROLE_LEVEL_VALUES.includes(form.role_level) && (
-                    <option value={form.role_level}>{form.role_level}</option>
+                    <option value={form.role_level}>{nsLabel(t, 'admin', 'contextForm.jobLevel', form.role_level)}</option>
                   )}
                   {ROLE_LEVELS.map((l) => <option key={l.value} value={l.value}>{t(`admin:${l.labelKey}`)}</option>)}
                 </select>
