@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   deploy:
@@ -24,3 +25,18 @@ jobs:
       concurrency_group: nexus-dev-vm-deploy
       smoke_base_url: http://64.226.89.165:8080
     secrets: inherit
+
+  notify-failure:
+    needs: [ci, deploy]
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/classify-failure
+        with:
+          webhook_url: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          env_name: dev
+          gh_token: ${{ secrets.GITHUB_TOKEN }}

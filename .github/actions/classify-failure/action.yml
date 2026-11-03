@@ -1,0 +1,176 @@
+name: 'Classify CI/CD failure'
+description: >
+  Fetches the failed job's log, matches the tail against .github/owners.yml,
+  and posts a Discord embed naming the owning team, failure category, and
+  the first action to take. Runs as the last job of a CD workflow with
+  needs: [ci, deploy] and if: failure() so it sees every upstream job.
+
+inputs:
+  webhook_url:
+    description: 'Discord webhook URL. If empty, the step logs and exits 0.'
+    required: true
+  env_name:
+    description: 'Deployment environment label for the embed (dev/prod/stage).'
+    required: false
+    default: ''
+  commit_sha:
+    description: 'Commit SHA (defaults to github.sha).'
+    required: false
+    default: ''
+  commit_msg:
+    description: 'Head commit message (optional, truncated to 300 chars).'
+    required: false
+    default: ''
+  branch:
+    description: 'Branch name (defaults to github.ref_name).'
+    required: false
+    default: ''
+  actor:
+    description: 'GitHub actor who triggered the run.'
+    required: false
+    default: ''
+  gh_token:
+    description: 'Token with actions:read on this repo. Pass secrets.GITHUB_TOKEN.'
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Classify and notify Discord
+      shell: bash
+      env:
+        WEBHOOK: ${{ inputs.webhook_url }}
+        ENV_NAME: ${{ inputs.env_name }}
+        COMMIT_SHA: ${{ inputs.commit_sha || github.sha }}
+        COMMIT_MSG: ${{ inputs.commit_msg || github.event.head_commit.message }}
+        BRANCH: ${{ inputs.branch || github.ref_name }}
+        ACTOR: ${{ inputs.actor || github.actor }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        REPO: ${{ github.repository }}
+        RUN_ID: ${{ github.run_id }}
+        GH_TOKEN: ${{ inputs.gh_token }}
+      run: |
+        set -euo pipefail
+        if [ -z "${WEBHOOK:-}" ]; then
+          echo "No webhook configured; skipping classified notification."
+          exit 0
+        fi
+        python3 -m pip install --quiet pyyaml >/dev/null 2>&1 || python3 -m pip install --user --quiet pyyaml
+
+        python3 - <<'PY'
+        import json, os, re, sys, urllib.request, subprocess, pathlib, yaml
+
+        REPO = os.environ["REPO"]
+        RUN_ID = os.environ["RUN_ID"]
+        TOKEN = os.environ["GH_TOKEN"]
+        WEBHOOK = os.environ["WEBHOOK"]
+
+        def api(path):
+            cmd = ["gh", "api", f"repos/{REPO}/{path}"]
+            return json.loads(subprocess.check_output(cmd))
+
+        # 1. Pick the primary failed job in this run.
+        jobs = api(f"actions/runs/{RUN_ID}/jobs").get("jobs", [])
+        failed = [j for j in jobs if j.get("conclusion") == "failure"]
+        if not failed:
+            print("No failed job in run; skipping notify.")
+            sys.exit(0)
+        primary = failed[0]
+        job_id = primary["id"]
+        job_name = primary.get("name") or "(unknown job)"
+        failed_step = next(
+            (s for s in primary.get("steps", []) if s.get("conclusion") == "failure"),
+            None,
+        )
+        step_name = failed_step.get("name") if failed_step else "(unknown step)"
+
+        # 2. Fetch log for that job.
+        log_url = f"https://api.github.com/repos/{REPO}/actions/jobs/{job_id}/logs"
+        req = urllib.request.Request(
+            log_url,
+            headers={
+                "Authorization": f"Bearer {TOKEN}",
+                "Accept": "application/vnd.github+json",
+                "User-Agent": "nexus-ci/classify-failure",
+            },
+        )
+        try:
+            log = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", errors="replace")
+        except Exception as e:
+            log = f"(failed to fetch job log: {e})"
+        tail_lines = log.splitlines()[-400:]
+        tail = "\n".join(tail_lines)
+
+        # 3. Load rules.
+        rules_path = pathlib.Path(".github/owners.yml")
+        if not rules_path.exists():
+            print("owners.yml missing; falling back to unclassified.")
+            rules = [{"match": ".*", "owner": "shared", "category": "unclassified",
+                      "action": "owners.yml not found — add it."}]
+        else:
+            rules = yaml.safe_load(rules_path.read_text()) or []
+
+        # 4. First-match wins.
+        hit = None
+        for r in rules:
+            pat = r.get("match", "")
+            if not pat:
+                continue
+            if re.search(pat, tail, flags=re.IGNORECASE | re.MULTILINE):
+                hit = r
+                break
+        if hit is None:
+            hit = {"owner": "shared", "category": "unclassified",
+                   "action": "No rule matched. Add one to .github/owners.yml if this recurs."}
+
+        # 5. Pull a representative line (first match from the end of the tail).
+        signal = ""
+        try:
+            for line in reversed(tail_lines):
+                if re.search(hit["match"], line, flags=re.IGNORECASE):
+                    signal = line.strip()[:280]
+                    break
+        except re.error:
+            pass
+
+        colors = {"devops": 15158332, "frontend": 15844367, "shared": 9807270}
+        color = colors.get(hit.get("owner"), colors["shared"])
+        owner_tag = str(hit.get("owner", "shared")).upper()
+        env_name = os.environ.get("ENV_NAME") or "n/a"
+
+        body = {
+            "username": "GitHub Actions",
+            "embeds": [{
+                "title": f"\U0001F6A8 Pipeline Failed \u2014 owner: {owner_tag}",
+                "description": (
+                    f"**{owner_tag} team**, this one is on you.\n"
+                    f"Category: `{hit.get('category','unclassified')}`"
+                ),
+                "color": color,
+                "fields": [
+                    {"name": "First action", "value": hit.get("action", "")[:1024] or "(none)", "inline": False},
+                    {"name": "Failing job",  "value": job_name, "inline": True},
+                    {"name": "Failing step", "value": step_name, "inline": True},
+                    {"name": "Environment",  "value": env_name, "inline": True},
+                    {"name": "Branch",       "value": os.environ.get("BRANCH") or "n/a", "inline": True},
+                    {"name": "Commit",       "value": (os.environ.get("COMMIT_SHA","")[:7] or "n/a"), "inline": True},
+                    {"name": "Pushed by",    "value": os.environ.get("ACTOR") or "n/a", "inline": True},
+                    {"name": "Run",          "value": f"[View]({os.environ.get('RUN_URL','')})", "inline": True},
+                    {"name": "Signal",       "value": f"```\n{(signal or '(no matching line captured)')}\n```"[:1024], "inline": False},
+                ],
+                "footer": {"text": "GitHub Actions \u2014 Nexus CI/CD \u00b7 ownership classifier"},
+            }]
+        }
+
+        req = urllib.request.Request(
+            WEBHOOK,
+            data=json.dumps(body).encode(),
+            headers={"Content-Type": "application/json", "User-Agent": "nexus-ci/1.0 (+https://github.com/zedny-labs)"},
+        )
+        try:
+            urllib.request.urlopen(req, timeout=10).read()
+            print(f"notify ok: owner={hit.get('owner')} category={hit.get('category')} job={job_name}")
+        except Exception as e:
+            print(f"notify failed: {e}", file=sys.stderr)
+            sys.exit(1)
+        PY
