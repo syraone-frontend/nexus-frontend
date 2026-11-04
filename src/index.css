@@ -114,6 +114,9 @@
     --nr-primary-dark: #2DB4A5;
     --nr-primary-deep: #1A968A;
     --nr-primary-soft: #D8F3EF;
+    /* Text on a filled --nr-primary-dark button. Dark ink in every theme:
+       white on teal/green is ~2.6:1, this is 7:1+. */
+    --nr-on-primary:   #06120F;
     --nr-high:         #2DA87B;
     --nr-moderate:     #D29333;
     --nr-low:          #C94D49;
