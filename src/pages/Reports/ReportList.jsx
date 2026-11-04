@@ -15,7 +15,7 @@ import { defaultAudienceForRole } from '@/lib/reportAudience';
 import { mapWithConcurrency } from '@/lib/mapWithConcurrency';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
-import { REPORT_DEFAULTS, buildReportSchema, filterReports, distinctValues } from './reportFilters';
+import { REPORT_DEFAULTS, buildReportSchema, filterReports, distinctValues, onePerSession } from './reportFilters';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -222,9 +222,13 @@ function AdminReports() {
 
   useEffect(() => { loadAll(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const validityValues = useMemo(() => distinctValues(allReports, 'validity_state'), [allReports]);
+  // Admins see every audience row. Other staff open the same view whichever
+  // row they click, so they get one row per assessment (the admin one).
+  const isAdmin = user?.role === 'admin';
+  const listed = useMemo(() => (isAdmin ? allReports : onePerSession(allReports)), [isAdmin, allReports]);
+  const validityValues = useMemo(() => distinctValues(listed, 'validity_state'), [listed]);
   const schema = useMemo(() => buildReportSchema(validityValues), [validityValues]);
-  const visible = useMemo(() => filterReports(allReports, filters.values), [allReports, filters.values]);
+  const visible = useMemo(() => filterReports(listed, filters.values), [listed, filters.values]);
 
   const audienceOptions = AUDIENCE_OPTION_IDS.map((id) => ({
     id,
@@ -288,8 +292,8 @@ function AdminReports() {
 
         <TabsContent value="all" className="mt-6 space-y-4">
           {error && <div className="rounded-md border border-rose-400/20 bg-rose-400/10 px-3 py-2.5 text-sm text-rose-400">{error}</div>}
-          {!loading && allReports.length > 0 && (
-            <FilterBar schema={schema} filters={filters} t={t} shown={visible.length} total={allReports.length} />
+          {!loading && listed.length > 0 && (
+            <FilterBar schema={schema} filters={filters} t={t} shown={visible.length} total={listed.length} />
           )}
           <div className="rounded-xl border border-[var(--divider)] overflow-hidden">
             <Table>
@@ -306,7 +310,7 @@ function AdminReports() {
               <TableBody>
                 {loading ? (
                   <TableRow><TableCell colSpan={6}><LoadingSpinner text={t('list.loading')} /></TableCell></TableRow>
-                ) : allReports.length === 0 ? (
+                ) : listed.length === 0 ? (
                   <TableRow><TableCell colSpan={6}><EmptyState icon="◎" title={t('allReports.emptyTitle')} description={t('allReports.emptyDescription')} /></TableCell></TableRow>
                 ) : visible.length === 0 ? (
                   <TableRow><TableCell colSpan={6}><EmptyState icon="◎" title={t('allReports.noMatchTitle')} description={t('allReports.noMatchDescription')} /></TableCell></TableRow>
