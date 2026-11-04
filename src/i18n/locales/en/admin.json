@@ -628,7 +628,11 @@
       "forceAllDomainsHelp": "Walk every measured domain even if the blueprint focused on a subset. Domain 6 (role fit) is derived afterwards. Uncheck for a focused walk.",
       "successCount": "Assigned to {{count}} user(s)",
       "resultOk": "✓ {{email}} → session {{sessionId}}…",
-      "resultFail": "✗ {{email}}: {{error}}"
+      "resultFail": "✗ {{email}}: {{error}}",
+      "loadingCandidates": "Loading candidates…",
+      "loadCandidatesFailed": "Could not load candidates: {{error}}",
+      "noMatches": "No candidates match \"{{query}}\".",
+      "inactive": "Inactive"
     },
     "detail": {
       "title": "Session Detail",

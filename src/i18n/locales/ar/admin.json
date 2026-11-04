@@ -636,7 +636,11 @@
       "forceAllDomainsHelp": "اعرض جميع المجالات المُقاسة حتى لو ركّز مواصفات الدور على جزء منها. المجال 6 (الملاءمة الوظيفية) يُشتقّ لاحقًا. أزل التحديد للحصول على مسار مركَّز.",
       "successCount": "تم التعيين إلى {{count}} مستخدم",
       "resultOk": "✓ {{email}} ← الجلسة {{sessionId}}…",
-      "resultFail": "✗ {{email}}: {{error}}"
+      "resultFail": "✗ {{email}}: {{error}}",
+      "loadingCandidates": "جارٍ تحميل المرشحين…",
+      "loadCandidatesFailed": "تعذّر تحميل المرشحين: {{error}}",
+      "noMatches": "لا يوجد مرشحون يطابقون \"{{query}}\".",
+      "inactive": "غير نشط"
     },
     "detail": {
       "title": "تفاصيل الجلسة",

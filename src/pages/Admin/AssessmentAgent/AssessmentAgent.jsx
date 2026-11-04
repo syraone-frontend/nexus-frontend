@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
+import { listUsers, isCandidateUser } from '@/api/users';
 import { confirmDialog } from '@/store/confirmStore';
 import { glossaryLabel } from '@/i18n/enumLabel';
 
@@ -68,8 +69,7 @@ export default function AssessmentAgent() {
     setUserSearch('');
     setUsersLoading(true);
     try {
-      const res = await api.get('/admin/users');
-      const candidates = (res.data || []).filter(u => u.role === 'candidate' || u.role === 'user');
+      const candidates = (await listUsers()).filter(isCandidateUser);
       setUsers(candidates);
       // Pre-tick the form's candidate only when an account exists — assigning
       // to an unknown address can only fail (CANDIDATE_NOT_FOUND).

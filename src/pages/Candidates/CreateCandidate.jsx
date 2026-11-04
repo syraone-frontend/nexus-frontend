@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
+import { listUsers } from '@/api/users';
 import { fieldErrors } from '@/lib/fieldErrors';
 import PageHeader from '@/components/common/PageHeader';
 import { nsLabel } from '@/i18n/enumLabel';
@@ -62,8 +63,7 @@ export default function CreateCandidate() {
   async function loadCandidates() {
     setListLoading(true);
     try {
-      const r = await api.get('/admin/users');
-      setCandidates(Array.isArray(r.data) ? r.data : []);
+      setCandidates(await listUsers());
     } catch {
       setCandidates([]);
     } finally {
