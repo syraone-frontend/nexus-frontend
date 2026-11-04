@@ -37,6 +37,19 @@ describe('AppLayout mobile drawer direction', () => {
     expect(css).not.toMatch(/padding-left:\s*68px/);
   });
 
+  // The drawer rule used aside[aria-label="Primary"], but the label is
+  // translated ("رئيسي"), so in Arabic the sidebar never became a drawer and
+  // squeezed every page into a sideways scroll on phones.
+  it('targets the sidebar by a class that does not change with the language', async () => {
+    await i18n.changeLanguage('ar');
+    renderLayout();
+    const aside = document.querySelector('aside');
+    expect(aside).toHaveClass('app-sidebar');
+    expect(aside.getAttribute('aria-label')).not.toBe('Primary');
+    expect(layoutCss()).toContain('aside.app-sidebar');
+    expect(layoutCss()).not.toContain('aria-label="Primary"');
+  });
+
   it('keeps the drawer sliding from the left in English', async () => {
     await i18n.changeLanguage('en');
     renderLayout();

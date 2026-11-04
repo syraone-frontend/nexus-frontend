@@ -693,7 +693,10 @@ export default function AppLayout() {
       {/* ── Responsive behavior (scoped) ── */}
       <style>{`
         @media (max-width: 960px) {
-          aside[aria-label="Primary"] {
+          /* Class, not aria-label: the label is translated ("رئيسي" in Arabic),
+             so the drawer rule never matched there and the sidebar stayed in
+             the layout, squeezing the page and scrolling it sideways. */
+          aside.app-sidebar {
             position: fixed !important;
             inset-inline-start: 0; top: 0;
             height: 100dvh !important;
@@ -763,6 +766,7 @@ export default function AppLayout() {
 
       {/* ── Sidebar ── */}
       <aside
+        className="app-sidebar"
         aria-label={t('appLayout.aria.primary')}
         style={{
           width: collapsed ? 88 : 248,

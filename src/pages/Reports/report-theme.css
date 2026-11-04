@@ -364,8 +364,13 @@
 .nexus-report .nr-pdf-menu {
   position: absolute;
   top: calc(100% + 8px);
-  right: 0;
+  /* Anchor to the button's end edge so the menu opens inward in both
+     directions: in RTL the button sits at the left edge and right:0 pushed
+     the menu off-screen (clipped labels + a horizontal scrollbar). */
+  inset-inline-end: 0;
   min-width: 280px;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 32px));
   background: var(--nr-bg);
   border: 1px solid var(--nr-border);
   box-shadow:
@@ -391,7 +396,11 @@
   font-size: 13px;
   color: var(--nr-fg);
   cursor: pointer;
-  text-align: left;
+  text-align: start;
+  /* Long domain names wrap between words instead of being cut off */
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.4;
   transition: background 0.15s;
 }
 .nexus-report .nr-pdf-menu-item:hover {
@@ -1226,7 +1235,11 @@
     flex-direction: column;
     padding: 12px;
   }
-  .nexus-report .nr-topbar-brand { min-width: 0; }
+  /* Back button + mark + title didn't fit one row; in RTL the excess spilled
+     past the left edge and scrolled the page sideways. Wrap instead. */
+  .nexus-report .nr-topbar-brand { min-width: 0; flex-wrap: wrap; gap: 10px; }
+  .nexus-report .nr-topbar-brand > * { flex-shrink: 0; }
+  .nexus-report .nr-topbar-brand > div:last-child { flex: 1 1 10rem; min-width: 0; }
   .nexus-report .nr-topbar-actions {
     align-items: stretch;
     flex-direction: column;
