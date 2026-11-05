@@ -37,10 +37,14 @@ export function useFilters({ defaults, paramMap = {}, prefix = '' } = {}) {
 
   const clearOne = useCallback((key) => set(key, defaults[key]), [set, defaults]);
 
-  const reset = useCallback(() => {
+  // Optional `keys` limits the reset to a subset (one URL update, so two scoped
+  // FilterBars on a page don't clobber each other). Non-array args (e.g. a click
+  // event when passed straight to onClick) reset everything.
+  const reset = useCallback((keys) => {
+    const targets = Array.isArray(keys) ? keys : Object.keys(defaults);
     setSearchParams((prev) => {
       const sp = new URLSearchParams(prev);
-      for (const k of Object.keys(defaults)) sp.delete(pk(k));
+      for (const k of targets) sp.delete(pk(k));
       return sp;
     });
   }, [setSearchParams, defaults, pk]);

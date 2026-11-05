@@ -22,6 +22,18 @@ export function buildCohortSchema(useCaseValues) {
   ];
 }
 
+// Use case scopes the whole page (stats, strengths/gaps, ranking); search + sort
+// only scope the Composite Ranking table, so each group renders next to what it controls.
+export const PAGE_FILTER_KEYS = ['useCase'];
+export const RANKING_FILTER_KEYS = ['search', 'sort'];
+
+export const pickSchema = (schema, keys) => schema.filter((s) => keys.includes(s.key));
+
+/** Narrow a useFilters() instance so "clear all" only resets the given keys. */
+export function scopeFilters(filters, keys) {
+  return { ...filters, reset: () => filters.reset(keys) };
+}
+
 /** Client-side: filter the ranked composites by name search + sort. (use_case is applied upstream.) */
 export function filterComposites(rows, v) {
   let out = v.search ? rows.filter((c) => textIncludes(c.name, v.search)) : rows.slice();
