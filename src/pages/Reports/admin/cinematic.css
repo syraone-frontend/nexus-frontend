@@ -260,8 +260,11 @@ html.dark .cinematic-admin-report {
 .cinematic-admin-report .pdf-menu {
   position: absolute;
   top: calc(100% + 6px);
-  right: 0;
+  /* End-edge anchor: opens inward in LTR and RTL alike */
+  inset-inline-end: 0;
   min-width: 280px;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 32px));
   background: var(--menu-bg);
   backdrop-filter: blur(12px);
   border: 1px solid var(--line-2);
@@ -273,7 +276,10 @@ html.dark .cinematic-admin-report {
 
 .cinematic-admin-report .pdf-menu-item {
   width: 100%;
-  text-align: left;
+  text-align: start;
+  gap: 12px;
+  white-space: normal;
+  overflow-wrap: break-word;
   background: transparent;
   border: none;
   color: var(--ink-2);
@@ -1243,7 +1249,7 @@ html:not(.dark) .cinematic-admin-report .dom-mini-row .bar {
   .cinematic-admin-report .dim-tooltip { display: none !important; }
   .cinematic-admin-report .report-actions { flex-direction: column; align-items: stretch; }
   .cinematic-admin-report .report-actions > * { width: 100%; }
-  .cinematic-admin-report .pdf-menu { right: 0; left: 0 !important; min-width: unset !important; }
+  .cinematic-admin-report .pdf-menu { inset-inline: 0 !important; width: auto; max-width: none; min-width: unset !important; }
 }
 @media (max-width: 560px) {
   .cinematic-admin-report .hero-title { font-size: 24px; }
