@@ -498,7 +498,8 @@
   flex-direction: column;
   justify-content: space-between;
   --cell-c: var(--nr-primary-dark);
-  text-align: left;
+  text-align: start;
+  min-width: 0;
   overflow: hidden;
 }
 
@@ -526,7 +527,7 @@
   content: '';
   position: absolute;
   top: 12px;
-  right: 12px;
+  inset-inline-end: 12px;
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -536,6 +537,7 @@
 
 .nexus-report .nr-cell-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: 8px;
@@ -547,6 +549,8 @@
   font-weight: 600;
   letter-spacing: 0.12em;
   color: var(--nr-fg-muted);
+  white-space: nowrap;
+  flex: none;
   padding: 5px 10px;
   background: var(--nr-bg);
   border-radius: var(--nr-radius-pill);
@@ -578,12 +582,15 @@
   color: var(--nr-fg);
   margin-top: 14px;
   letter-spacing: -0.005em;
+  overflow-wrap: break-word;
 }
 
 .nexus-report .nr-cell-foot {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
+  gap: 4px 10px;
   margin-top: 14px;
 }
 
@@ -630,24 +637,29 @@
 }
 
 .nexus-report .nr-cell-audit.is-withheld {
-  border-left: 3px solid var(--nr-caution);
+  border-inline-start: 3px solid var(--nr-caution);
 }
 
 .nexus-report .nr-cell-audit.is-reportable {
-  border-left: 3px solid var(--nr-high);
+  border-inline-start: 3px solid var(--nr-high);
 }
 
+/* The status chip wraps below the ID when the two do not fit on one line,
+   instead of being squeezed and cut off by the card edge. */
 .nexus-report .nr-cell-audit .nr-chip {
-  max-width: 70%;
+  max-width: 100%;
+  min-width: 0;
   white-space: normal;
-  text-align: right;
+  overflow-wrap: break-word;
+  text-align: end;
   line-height: 1.35;
 }
 
 .nexus-report .nr-audit-meta {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 10px;
+  gap: 4px 10px;
   margin-top: 12px;
   color: var(--nr-fg-muted);
   font-family: var(--nr-font-mono);
@@ -1199,14 +1211,12 @@
      between 621px and 1179px, so at 1024px they measured 109px against 44px of
      cell padding — 62px of content area, and overflow:hidden cut the labels
      off ("NOT RELIABLY MEASURED" needed 148px). */
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  /* Sized from the space the grid actually has, not the screen width: a
+     fixed 6 columns from 1180px ignored the side rail and app sidebar and
+     squeezed each card to ~150px, clipping its status chip. auto-fill keeps
+     one card width across every domain, even a domain with a single card. */
+  grid-template-columns: repeat(auto-fill, minmax(216px, 1fr));
   gap: 18px;
-}
-
-@media (min-width: 1180px) {
-  .nexus-report .nr-grid-6 {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
 }
 
 .nexus-report .nr-grid-3 {
@@ -1229,7 +1239,6 @@
   .nexus-report .nr-container { padding: 0 16px; }
   .nexus-report .nr-grid-6 { grid-template-columns: 1fr; }
   .nexus-report .nr-section-head { align-items: flex-start; flex-direction: column; }
-  .nexus-report .nr-cell-audit .nr-chip { max-width: 62%; }
   .nexus-report .nr-topbar {
     align-items: stretch;
     flex-direction: column;

@@ -372,7 +372,9 @@ export default function QuickBlueprintEdit() {
             ...p,
             dimensions: [
               ...p.dimensions,
-              { dimension_id: dimensionId, weight: 1, target_level: 75,
+              // Target levels run 1-5 (unset = null); the old default of 75
+              // matched no level button and showed as "set: 75".
+              { dimension_id: dimensionId, weight: 1, target_level: null,
                 required: false, excluded: false, addressed_demands: [], rationale: '' },
             ],
           },
@@ -932,7 +934,7 @@ export default function QuickBlueprintEdit() {
           </section>
 
           {/* 7. Dimension priorities */}
-          <section id="dimension-priorities" className={`glass-card qbe-card${collapsed.has('dimension-priorities') ? ' is-collapsed' : ''}`}>
+          <section id="dimension-priorities" className={`glass-card qbe-card qbe-card--dims${collapsed.has('dimension-priorities') ? ' is-collapsed' : ''}`}>
             <CardHead
               id="dimension-priorities"
               title={t('admin:blueprint.quickEdit.sections.dimensionPriorities')}
@@ -942,6 +944,17 @@ export default function QuickBlueprintEdit() {
             />
             {totalDims === 0 && (
               <p className="qbe-empty">{t('admin:blueprint.quickEdit.dimensions.empty')}</p>
+            )}
+            {/* Weight and target level are separate settings; name each column
+                so they don't read as one value shown twice. The controls keep
+                their own aria-labels, so this header is visual only. */}
+            {totalDims > 0 && (
+              <div className="qbe-dim qbe-dim--head" aria-hidden="true">
+                <span />
+                <span>{t('admin:blueprint.quickEdit.dimensions.weightHeading')}</span>
+                <span>{t('admin:blueprint.quickEdit.dimensions.targetHeading')}</span>
+                <span />
+              </div>
             )}
             {domainGroups.map((group) => (
               <div key={group.id} className="qbe-dom">
@@ -965,6 +978,11 @@ export default function QuickBlueprintEdit() {
                         {name}
                         <small>{d.dimension_id}</small>
                       </div>
+                      {/* Phone layout stacks the controls, so the column header
+                          is hidden and each control gets its own caption. */}
+                      <span className="qbe-dim__cap qbe-dim__cap--weight" aria-hidden="true">
+                        {t('admin:blueprint.quickEdit.dimensions.weightHeading')}
+                      </span>
                       <div className="qbe-dim__weight">
                         <input
                           type="range"
@@ -979,6 +997,9 @@ export default function QuickBlueprintEdit() {
                         />
                         <span className="qbe-dim__wv">{weight % 1 === 0 ? weight : weight.toFixed(1)}</span>
                       </div>
+                      <span className="qbe-dim__cap qbe-dim__cap--target" aria-hidden="true">
+                        {t('admin:blueprint.quickEdit.dimensions.targetHeading')}
+                      </span>
                       <div
                         className="qbe-seg"
                         role="group"

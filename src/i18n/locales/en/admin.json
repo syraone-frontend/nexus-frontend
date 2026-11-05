@@ -266,6 +266,8 @@
       "dimensions": {
         "weightLabel": "Weight",
         "targetLabel": "Target level",
+        "weightHeading": "Weight (0–5)",
+        "targetHeading": "Target level",
         "targetNone": "—",
         "targetCustom": "set: {{value}}",
         "requiredLabel": "required",

@@ -419,8 +419,12 @@
   white-space: nowrap;
 }
 .qbe-dim {
+  /* Fixed widths for the target buttons and the toggle keep every row's
+     columns lined up with the Weight / Target level header. */
+  --qbe-seg-w: 9rem;
+  --qbe-tog-w: 4.75rem;
   display: grid;
-  grid-template-columns: minmax(140px, 1.4fr) minmax(120px, 1.6fr) auto auto;
+  grid-template-columns: minmax(96px, 1.2fr) minmax(96px, 1.6fr) minmax(var(--qbe-seg-w), max-content) var(--qbe-tog-w);
   align-items: center;
   gap: 12px;
   padding: 9px 0;
@@ -474,6 +478,48 @@
   cursor: pointer;
   background: none;
   white-space: nowrap;
+}
+.qbe-dim > .qbe-seg { justify-self: start; }
+.qbe-dim > .qbe-tog { justify-self: end; }
+.qbe-dim--head {
+  padding: 2px 0 6px;
+  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--nr-fg-mute2, var(--nr-fg-faint));
+}
+.qbe-dim__cap {
+  display: none;
+  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
+  font-size: 10px;
+  color: var(--nr-fg-mute2, var(--nr-fg-faint));
+  margin-bottom: -4px;
+}
+/* The card's width, not the screen's, decides the row layout: next to the
+   side panel the card is often only 300-490px wide even on a laptop. */
+.qbe-card--dims { container: qbe-dims / inline-size; }
+/* Medium card: name + toggle on top, captioned weight + target below. */
+@container qbe-dims (max-width: 459px) {
+  .qbe-dim--head { display: none; }
+  .qbe-dim__cap { display: block; margin-bottom: -2px; }
+}
+@container qbe-dims (min-width: 340px) and (max-width: 459px) {
+  .qbe-dim {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "nm tog" "wc tc" "w seg";
+    row-gap: 6px;
+  }
+  .qbe-dim__nm { grid-area: nm; }
+  .qbe-dim__cap--weight { grid-area: wc; }
+  .qbe-dim__cap--target { grid-area: tc; }
+  .qbe-dim__weight { grid-area: w; }
+  .qbe-dim > .qbe-seg { grid-area: seg; }
+  .qbe-dim > .qbe-tog { grid-area: tog; }
+}
+/* Narrow card (phones): one control per line. */
+@container qbe-dims (max-width: 339px) {
+  .qbe-dim { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .qbe-dim > .qbe-tog { justify-self: start; }
 }
 .qbe-tog.is-required { color: var(--nr-primary); border-color: hsl(185 90% 50% / 0.4); }
 .qbe-tog.is-excluded { color: hsl(0 80% 64%); border-color: hsl(0 80% 62% / 0.4); }
@@ -606,7 +652,6 @@
   .qbe-row { grid-template-columns: 1fr; }
   .qbe-sld { grid-template-columns: 1fr; gap: 6px; }
   .qbe-sld__v { text-align: start; }
-  .qbe-dim { grid-template-columns: 1fr; gap: 8px; }
   .qbe-flags { grid-template-columns: 1fr; }
 }
 

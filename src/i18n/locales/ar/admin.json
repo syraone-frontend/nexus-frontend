@@ -274,6 +274,8 @@
       "dimensions": {
         "weightLabel": "الوزن",
         "targetLabel": "مستوى الهدف",
+        "weightHeading": "الوزن (0–5)",
+        "targetHeading": "مستوى الهدف",
         "targetNone": "—",
         "targetCustom": "محدد: {{value}}",
         "requiredLabel": "إلزامي",

@@ -43,4 +43,28 @@ describe('report score-card grid', () => {
   it('reflows to fewer columns instead of crushing them', () => {
     expect(gridRule()).toMatch(/auto-fit|auto-fill/);
   });
+
+  // The cards sat in a fixed 6-column grid from 1180px, ignoring the side rail
+  // and app sidebar, so each card was ~150px wide and its status chip was cut
+  // off ("NOT RELIABL…", "REPORTA…") with empty space beside the grid.
+  it('does not pin a fixed column count at wide screens', () => {
+    expect(css).not.toMatch(/\.nr-grid-6\s*\{[^}]*repeat\(\s*6\s*,/);
+  });
+
+  it('keeps cards wide enough for the status chip', () => {
+    const m = gridRule().match(/minmax\(\s*(\d+)px/);
+    expect(Number(m[1])).toBeGreaterThanOrEqual(200);
+  });
+
+  it('wraps the card header, footer and meta line instead of clipping them', () => {
+    const rule = (sel) => { const i = css.indexOf(`${sel} {`); return css.slice(i, css.indexOf('}', i)); };
+    expect(rule('.nexus-report .nr-cell-head')).toMatch(/flex-wrap:\s*wrap/);
+    expect(rule('.nexus-report .nr-cell-foot')).toMatch(/flex-wrap:\s*wrap/);
+    expect(rule('.nexus-report .nr-audit-meta')).toMatch(/flex-wrap:\s*wrap/);
+  });
+
+  it('puts the status border on the reading-start side (right in Arabic)', () => {
+    expect(css).toMatch(/\.nr-cell-audit\.is-withheld\s*\{\s*border-inline-start/);
+    expect(css).toMatch(/\.nr-cell-audit\.is-reportable\s*\{\s*border-inline-start/);
+  });
 });
