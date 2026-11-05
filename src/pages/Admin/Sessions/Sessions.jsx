@@ -6,6 +6,7 @@ import { downloadReportPdf as downloadPdf } from '@/api/reports';
 import { normalizeLanguage } from '@/api/userPreferences';
 import { getSessionForm } from '@/api/sessionForms';
 import { voidSession, resetSession, reopenSession } from '@/api/sessions';
+import { listUsers, isCandidateUser, matchesUserQuery } from '@/api/users';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -75,8 +76,11 @@ export default function Sessions() {
   // switching language afterwards left a stale string on screen.
   const [assignOkCount, setAssignOkCount] = useState(null);
   const [assignError, setAssignError] = useState('');
-  const [userList, setUserList] = useState([]);
-  const [selectedEmails, setSelectedEmails] = useState([]);
+  // null = still loading (don't flash "No candidate users found" before data arrives)
+  const [userList, setUserList] = useState(null);
+  const [userListError, setUserListError] = useState('');
+  // Selection is by user id; the assign call still takes the email
+  const [selectedIds, setSelectedIds] = useState([]);
   const [assignResults, setAssignResults] = useState([]);
   const [userSearch, setUserSearch] = useState('');
   const [forceAllDomains, setForceAllDomains] = useState(true);
@@ -128,7 +132,10 @@ export default function Sessions() {
     setAssignError('');
     setAssignOkCount(null);
     setAssignResults([]);
-    const targets = Array.from(new Set(selectedEmails));
+    const byId = new Map((userList || []).map((u) => [u.id, u]));
+    const targets = Array.from(new Set(
+      selectedIds.map((id) => byId.get(id)?.email).filter(Boolean),
+    ));
     if (targets.length === 0) {
       setAssignError(t('sessions.selectAtLeastOne'));
       return;
@@ -150,22 +157,35 @@ export default function Sessions() {
     setAssignResults(results);
     const okCount = results.filter(r => r.ok).length;
     if (okCount > 0) setAssignOkCount(okCount);
-    setSelectedEmails([]);
+    setSelectedIds([]);
     setAssigning(false);
     loadSessions();
   }
 
   useEffect(() => {
     if (!(sessionFormId || formId)) return;
-    api.get('/admin/users')
-      .then(res => setUserList((res.data || []).filter(u => u.role === 'candidate' || u.role === 'user')))
-      .catch(() => setUserList([]));
+    let cancelled = false;
+    setUserList(null);
+    setUserListError('');
+    listUsers()
+      .then((users) => { if (!cancelled) setUserList(users.filter(isCandidateUser)); })
+      .catch((err) => {
+        if (cancelled) return;
+        // A failed load is an error, not "no candidates"
+        setUserList([]);
+        setUserListError(translateError(err));
+      });
+    return () => { cancelled = true; };
   }, [sessionFormId, formId]);
 
-  function toggleSelectedEmail(email) {
-    const e = email.toLowerCase();
-    setSelectedEmails(prev => prev.includes(e) ? prev.filter(x => x !== e) : [...prev, e]);
+  function toggleSelectedUser(id) {
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }
+
+  const matchingUsers = useMemo(
+    () => (userList || []).filter((u) => matchesUserQuery(u, userSearch)),
+    [userList, userSearch],
+  );
 
   async function loadSessions() {
     setLoading(true);
@@ -321,7 +341,7 @@ export default function Sessions() {
           <form onSubmit={handleAssignSessionForm} className="space-y-3">
             <div>
               <label className="block text-xs text-[var(--text-faint)] mb-1">
-                {t('sessions.assignPanel.selectUsersLabel', { count: selectedEmails.length })}
+                {t('sessions.assignPanel.selectUsersLabel', { count: selectedIds.length })}
               </label>
               <input
                 type="text"
@@ -330,30 +350,41 @@ export default function Sessions() {
                 placeholder={t('sessions.searchPlaceholder')}
                 className="w-full px-3 py-2 mb-2 rounded bg-[var(--surface-raised)] border border-[var(--divider-strong)] text-sm text-[var(--text-secondary)] outline-none focus:border-cyan-400/50"
               />
-              {userList === null ? null : userList.length === 0 ? (
+              {userList === null ? (
+                <div role="status" className="text-xs text-[var(--text-faint)] px-3 py-2 rounded border border-[var(--divider)]">
+                  {t('sessions.assignPanel.loadingCandidates')}
+                </div>
+              ) : userListError ? (
+                <div role="alert" className="text-xs text-rose-300 px-3 py-2 rounded border border-rose-400/30">
+                  {t('sessions.assignPanel.loadCandidatesFailed', { error: userListError })}
+                </div>
+              ) : userList.length === 0 ? (
                 <div className="text-xs text-[var(--text-faint)] px-3 py-2 rounded border border-[var(--divider)]">
                   {t('sessions.assignPanel.noCandidates')}
                 </div>
+              ) : matchingUsers.length === 0 ? (
+                <div role="status" className="text-xs text-[var(--text-faint)] px-3 py-2 rounded border border-[var(--divider)]">
+                  {t('sessions.assignPanel.noMatches', { query: userSearch.trim() })}
+                </div>
               ) : (
                 <div className="max-h-48 overflow-y-auto rounded border border-[var(--divider)] divide-y divide-[var(--divider)]">
-                  {userList
-                    .filter((u) => {
-                      const q = userSearch.trim().toLowerCase();
-                      if (!q) return true;
-                      return (u.email || '').toLowerCase().includes(q) || (u.full_name || '').toLowerCase().includes(q);
-                    })
-                    .map((u) => {
-                    const checked = selectedEmails.includes(u.email.toLowerCase());
+                  {matchingUsers.map((u) => {
+                    const checked = selectedIds.includes(u.id);
                     return (
                       <label
                         key={u.id}
                         className={`flex items-center gap-3 px-3 py-2 cursor-pointer text-sm ${checked ? 'bg-cyan-400/10' : 'hover:bg-[var(--surface-raised)]'}`}
                       >
-                        <input type="checkbox" checked={checked} onChange={() => toggleSelectedEmail(u.email)} />
-                        <div className="flex-1">
-                          <div className="text-[var(--text-primary)]">{u.full_name || u.email}</div>
-                          <div className="text-xs text-[var(--text-faint)]">{u.email}</div>
+                        <input type="checkbox" checked={checked} onChange={() => toggleSelectedUser(u.id)} />
+                        <div className="flex-1 min-w-0">
+                          <div className="text-[var(--text-primary)] break-words">{u.full_name || u.email}</div>
+                          <bdi dir="ltr" className="block text-xs text-[var(--text-faint)] break-all">{u.email}</bdi>
                         </div>
+                        {u.is_active === false && (
+                          <span className="shrink-0 text-[10px] uppercase tracking-wider text-amber-300/80">
+                            {t('sessions.assignPanel.inactive')}
+                          </span>
+                        )}
                       </label>
                     );
                   })}
@@ -381,12 +412,12 @@ export default function Sessions() {
               </div>
               <Button
                 type="submit"
-                disabled={assigning || selectedEmails.length === 0}
+                disabled={assigning || selectedIds.length === 0}
                 className="bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/30"
               >
                 {assigning
                   ? t('sessions.assignPanel.submitting')
-                  : t('sessions.assignPanel.submit', { count: selectedEmails.length })}
+                  : t('sessions.assignPanel.submit', { count: selectedIds.length })}
               </Button>
             </div>
 

@@ -6,6 +6,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
+import { listUsers } from '@/api/users';
 import { toast } from '@/store/toastStore';
 import { getPdfDomains, downloadReportPdf } from '@/api/reports';
 import { normalizeLanguage } from '@/api/userPreferences';
@@ -146,11 +147,11 @@ export default function AssessmentManagement() {
       try {
         const [sessResp, userResp] = await Promise.all([
           api.get('/sessions/admin/all'),
-          api.get('/admin/users'),
+          listUsers(),
         ]);
         setSessions(sessResp.data || []);
         const userMap = {};
-        for (const u of (userResp.data || [])) {
+        for (const u of userResp) {
           userMap[u.id] = u;
         }
         setUsers(userMap);
