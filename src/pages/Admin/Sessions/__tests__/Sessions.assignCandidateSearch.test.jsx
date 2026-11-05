@@ -20,6 +20,9 @@ const PAGE_2 = {
   total: 4, page: 2, limit: 3, pages: 2,
 };
 
+// Sessions reads the role to decide which row actions render
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { role: 'admin' } }) }));
+
 vi.mock('@/lib/http', () => ({
   translateError: (e) => e?.message || 'error',
   default: { get: vi.fn(), post: vi.fn(), delete: vi.fn(), patch: vi.fn() },

@@ -10,6 +10,10 @@ vi.mock('react-router-dom', async (importOriginal) => {
   return { ...actual, useNavigate: () => navigateSpy };
 });
 
+// Role drives which row actions render (QC is admin-only, see routeAccess).
+const authState = { user: { role: 'admin' } };
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => authState }));
+
 vi.mock('@/lib/http', () => ({
   translateError: (e) => e?.message || 'error',
   default: {
@@ -55,7 +59,10 @@ function renderPage() {
 }
 
 describe('Sessions row actions', () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    authState.user = { role: 'admin' };
+  });
 
   it('clicking Delete opens confirm dialog and Confirm calls api.delete', async () => {
     const { default: api } = await import('@/lib/http');
@@ -86,5 +93,16 @@ describe('Sessions row actions', () => {
     await waitFor(() => expect(screen.getByText('Haneen')).toBeInTheDocument());
     fireEvent.click(within(screen.getByText('Haneen').closest('tr')).getByRole('button', { name: /^qc$/i }));
     expect(navigateSpy).toHaveBeenCalledWith('/admin/qc?session=sess-2');
+  });
+
+  it('assessors get no QC button (the /admin/qc route would 403 them), other actions stay', async () => {
+    authState.user = { role: 'assessor' };
+    renderPage();
+    await waitFor(() => expect(screen.getByText('Haneen')).toBeInTheDocument());
+    const row = within(screen.getByText('Haneen').closest('tr'));
+    expect(row.queryByRole('button', { name: /^qc$/i })).toBeNull();
+    expect(row.getByRole('button', { name: /admin report/i })).toBeInTheDocument();
+    expect(row.getByRole('button', { name: /^score$/i })).toBeInTheDocument();
+    expect(row.getByRole('button', { name: /reopen/i })).toBeInTheDocument();
   });
 });

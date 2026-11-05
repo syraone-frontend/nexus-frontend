@@ -22,6 +22,8 @@ import EmptyState from '@/components/common/EmptyState';
 import StatusBadge from '@/components/common/StatusBadge';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
+import { useAuth } from '@/hooks/useAuth';
+import { canAccess } from '@/routes/routeAccess';
 import { SESSIONS_FILTER_SCHEMA, SESSIONS_DEFAULTS, filterSessions } from './sessionFilters';
 
 function truncateId(id) {
@@ -56,6 +58,10 @@ const REPORTABLE_STATUSES = new Set(['completed', 'expired', 'voided']);
 export default function Sessions() {
   const { t, i18n } = useTranslation(['admin', 'glossary']);
   const navigate = useNavigate();
+  const { user } = useAuth();
+  // QC is admin-only (routeAccess); assessors also use this page, so only show
+  // the button to roles the /admin/qc guard will let through, never a 403 link.
+  const canOpenQc = canAccess(user?.role, '/admin/qc');
   const [searchParams] = useSearchParams();
   const sessionFormId = searchParams.get('session_form_id');
   const formId = searchParams.get('form_id');
@@ -565,14 +571,16 @@ export default function Sessions() {
                           >
                             {reportBusyKey === `${s.id}:download-admin` ? t('sessions.actions.preparing') : t('sessions.actions.adminPdf')}
                           </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => navigate(`/admin/qc?session=${s.id}`)}
-                            className="text-xs text-[var(--text-faint)] hover:text-[var(--text-primary)] hover:bg-transparent h-7 px-2"
-                          >
-                            {t('sessions.actions.qc')}
-                          </Button>
+                          {canOpenQc && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => navigate(`/admin/qc?session=${s.id}`)}
+                              className="text-xs text-[var(--text-faint)] hover:text-[var(--text-primary)] hover:bg-transparent h-7 px-2"
+                            >
+                              {t('sessions.actions.qc')}
+                            </Button>
+                          )}
                         </>
                       )}
                       {REPORTABLE_STATUSES.has(s.status) && (
