@@ -1,6 +1,6 @@
 // src/pages/Reports/__tests__/reportFilters.test.js
 import { describe, it, expect } from 'vitest';
-import { filterReports, REPORT_DEFAULTS, buildReportSchema, distinctValues } from '../reportFilters';
+import { filterReports, REPORT_DEFAULTS, buildReportSchema, distinctValues, onePerSession } from '../reportFilters';
 
 const NOW = new Date('2026-06-07T12:00:00Z').getTime();
 const iso = (d) => new Date(NOW - d * 86400000).toISOString();
@@ -47,5 +47,25 @@ describe('buildReportSchema', () => {
     expect(v.options.map((o) => o.value)).toEqual(['all', 'VALID', 'CAUTION']);
     const a = s.find((x) => x.key === 'audience');
     expect(a.options.map((o) => o.value)).toEqual(['all', 'candidate', 'admin', 'assessor', 'researcher']);
+  });
+});
+
+describe('onePerSession', () => {
+  it('keeps the admin row of each session, whatever the order', () => {
+    const out = onePerSession([
+      { id: 'c1', session_id: 's1', audience_type: 'candidate' },
+      { id: 'a1', session_id: 's1', audience_type: 'admin' },
+      { id: 'a2', session_id: 's2', audience_type: 'admin' },
+      { id: 'c2', session_id: 's2', audience_type: 'candidate' },
+    ]);
+    expect(out.map((r) => r.id)).toEqual(['a1', 'a2']);
+  });
+
+  it('keeps sessions that have no admin row, and rows without a session', () => {
+    const out = onePerSession([
+      { id: 'c3', session_id: 's3', audience_type: 'candidate' },
+      { id: 'x', audience_type: 'candidate' },
+    ]);
+    expect(out.map((r) => r.id)).toEqual(['c3', 'x']);
   });
 });

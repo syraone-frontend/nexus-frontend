@@ -53,3 +53,24 @@ export function filterReports(rows, v, now = Date.now()) {
   else out = sortRows(out, (r) => new Date(r.generated_at || 0).getTime(), v.sort === 'oldest' ? 'asc' : 'desc');
   return out;
 }
+
+/**
+ * Pure: one row per assessment session, for staff who open the same view
+ * whichever audience row they click (assessor, manager, governance).
+ * The backend returns one record per audience, so a session with an admin
+ * and a candidate report showed up twice. The admin row wins; a session with
+ * no admin row keeps one of its rows so it doesn't vanish. Rows without a
+ * session_id are kept as they are.
+ */
+export function onePerSession(rows) {
+  const picked = new Map();
+  const loose = [];
+  for (const r of rows || []) {
+    if (!r?.session_id) { loose.push(r); continue; }
+    const current = picked.get(r.session_id);
+    if (!current || (r.audience_type === 'admin' && current.audience_type !== 'admin')) {
+      picked.set(r.session_id, r);
+    }
+  }
+  return [...picked.values(), ...loose];
+}
