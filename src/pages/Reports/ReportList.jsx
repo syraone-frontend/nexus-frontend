@@ -173,7 +173,7 @@ function CandidateReports() {
                     </div>
                     <div className="flex items-center gap-3">
                       <ValidityBadge state={report.validity_state} />
-                      <Button size="sm" className="bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--nr-primary-deep)] font-semibold">
+                      <Button size="sm" className="bg-[var(--nr-primary-dark)] text-[var(--nr-on-primary)] hover:bg-[var(--nr-primary-deep)] font-semibold disabled:opacity-50">
                         {t('list.card.viewReport')}
                       </Button>
                     </div>
@@ -349,7 +349,7 @@ function AdminReports() {
                 </div>
               </div>
               <Button onClick={handleGenerate} disabled={generating || !canGenerate}
-                className="bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--nr-primary-deep)] font-semibold">
+                className="bg-[var(--nr-primary-dark)] text-[var(--nr-on-primary)] hover:bg-[var(--nr-primary-deep)] font-semibold disabled:opacity-50">
                 {generating ? t('admin.list.generate.submitting') : t('admin.list.generate.submit')}
               </Button>
               {generateSuccess && <div className="rounded-md border border-emerald-400/20 bg-emerald-400/10 px-3 py-2.5 text-sm text-emerald-400">{generateSuccess}</div>}
