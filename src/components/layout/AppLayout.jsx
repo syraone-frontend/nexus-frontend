@@ -1108,6 +1108,9 @@ export default function AppLayout() {
           // instead of scrolling inside the table — which drags the sticky
           // sidebar out of view and strands far-right action buttons.
           minWidth: 0,
+          // Height of the sticky .app-topbar below; pages with their own sticky
+          // bars (e.g. the report viewer) offset by it instead of hiding under it.
+          '--app-topbar-h': '64px',
           display: 'flex',
           flexDirection: 'column',
           minHeight: isReportRoute ? 0 : '100vh',
@@ -1124,7 +1127,7 @@ export default function AppLayout() {
         <header
           className="app-topbar"
           style={{
-            height: 64,
+            height: 'var(--app-topbar-h)',
             display: 'flex',
             alignItems: 'center',
             padding: '0 32px 0 12px',

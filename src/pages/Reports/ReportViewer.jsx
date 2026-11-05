@@ -245,12 +245,15 @@ function Hero({ layerA, report, compositeScore, counts, user, restricted, dimens
   const withheldCount = Math.max(0, dimensions.length - counts.total);
   return (
     <section className="nr-hero nr-fade">
+      {/* Four named areas (intro / aside / meta / stats) so report-theme.css can
+          lay them out from the hero's own width, not the viewport's: the app
+          sidebar and nav rail make viewport breakpoints unreliable here. */}
       <div className="nr-hero-grid">
-        <div>
+        <div className="nr-hero-intro">
           <div className="nr-eyebrow">
             {layerA?.purpose ? glossaryLabel(t, 'useCase', layerA.purpose) : t('viewer.hero.fallbackPurpose')} · {formatValidity(layerA?.validity_state, t('viewer.validity.unknown'), t)}
           </div>
-          <h1 className="nr-display nr-display-xl" style={{ marginTop: 18, lineHeight: 0.95 }}>
+          <h1 className="nr-display nr-hero-title">
             {layerA?.title ? layerA.title.split('—')[0].trim() : t('viewer.hero.fallbackTitle')}
             <br />
             <span className="nr-gradient-text">
@@ -262,40 +265,35 @@ function Hero({ layerA, report, compositeScore, counts, user, restricted, dimens
                 : t('viewer.hero.fallbackTitleSuffix')}
             </span>
           </h1>
+        </div>
 
-          <div style={{ display: 'flex', gap: 24, marginTop: 28, flexWrap: 'wrap' }}>
-            <KV label={t('viewer.hero.kv.subject')} value={report?.subject_name || user?.full_name || t('viewer.hero.kv.subjectFallback')} />
-            <KV label={t('viewer.hero.kv.generated')} value={formatDate(report?.generated_at, i18n.language)} />
-            <KV label={t('viewer.hero.kv.session')} value={report?.session_id?.slice(0, 8) + '…'} mono />
-            <KV label={t('viewer.hero.kv.scoring')} value={layerA?.scoring_version || '1.0.0'} mono />
-            <KV label={t('viewer.hero.kv.policy')} value={layerA?.reporting_policy_version || 'rp_v1.0'} mono />
-          </div>
+        <dl className="nr-hero-meta">
+          <KV label={t('viewer.hero.kv.subject')} value={report?.subject_name || user?.full_name || t('viewer.hero.kv.subjectFallback')} />
+          <KV label={t('viewer.hero.kv.generated')} value={formatDate(report?.generated_at, i18n.language)} />
+          <KV label={t('viewer.hero.kv.session')} value={report?.session_id?.slice(0, 8) + '…'} mono />
+          <KV label={t('viewer.hero.kv.scoring')} value={layerA?.scoring_version || '1.0.0'} mono />
+          <KV label={t('viewer.hero.kv.policy')} value={layerA?.reporting_policy_version || 'rp_v1.0'} mono />
+        </dl>
 
-          <div style={{
-            marginTop: 32,
-            display: 'flex',
-            gap: 14,
-            flexWrap: 'wrap',
-          }}>
-            {restricted ? (
-              <>
-                <MiniStat num={dimensions.length} label={t('viewer.restricted.assessed')} color="var(--nr-primary-dark)" />
-                <MiniStat num={counts.total} label={t('viewer.restricted.reportable')} color="var(--nr-high)" />
-                <MiniStat num={withheldCount} label={t('viewer.restricted.withheld')} color="var(--nr-caution)" />
-              </>
-            ) : (
-              <>
-                <MiniStat num={counts.strong} label={t('viewer.hero.stats.strong')} color="var(--nr-high)" />
-                <MiniStat num={counts.moderate} label={t('viewer.hero.stats.moderate')} color="var(--nr-moderate)" />
-                <MiniStat num={counts.low} label={t('viewer.hero.stats.developing')} color="var(--nr-low)" />
-                <MiniStat num={counts.total} label={t('viewer.hero.stats.totalDims')} color="var(--nr-primary-dark)" />
-              </>
-            )}
-          </div>
+        <div className="nr-hero-stats">
+          {restricted ? (
+            <>
+              <MiniStat num={dimensions.length} label={t('viewer.restricted.assessed')} color="var(--nr-primary-dark)" />
+              <MiniStat num={counts.total} label={t('viewer.restricted.reportable')} color="var(--nr-high)" />
+              <MiniStat num={withheldCount} label={t('viewer.restricted.withheld')} color="var(--nr-caution)" />
+            </>
+          ) : (
+            <>
+              <MiniStat num={counts.strong} label={t('viewer.hero.stats.strong')} color="var(--nr-high)" />
+              <MiniStat num={counts.moderate} label={t('viewer.hero.stats.moderate')} color="var(--nr-moderate)" />
+              <MiniStat num={counts.low} label={t('viewer.hero.stats.developing')} color="var(--nr-low)" />
+              <MiniStat num={counts.total} label={t('viewer.hero.stats.totalDims')} color="var(--nr-primary-dark)" />
+            </>
+          )}
         </div>
 
         {restricted ? (
-          <div className="nr-restricted-hero-status">
+          <div className="nr-hero-aside nr-restricted-hero-status" role="status">
             <div className="nr-label" style={{ color: 'var(--nr-caution)' }}>{t('viewer.restricted.badge')}</div>
             <div className="nr-restricted-hero-title">{t('viewer.restricted.humanReview')}</div>
             <div className="nr-body" style={{ marginTop: 10 }}>{t('viewer.restricted.rawOnly')}</div>
@@ -304,7 +302,7 @@ function Hero({ layerA, report, compositeScore, counts, user, restricted, dimens
             <div className="nr-mono nr-restricted-decision">{glossaryLabel(t, 'releaseDecision', report?.release_decision || layerA?.release_decision)}</div>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
+          <div className="nr-hero-aside nr-hero-score">
             <div className="nr-label">{t('viewer.hero.composite')}</div>
             <ScoreRing value={compositeScore} />
             <div className="nr-label" style={{ textAlign: 'center', color: 'var(--nr-fg-muted)' }}>
@@ -317,29 +315,13 @@ function Hero({ layerA, report, compositeScore, counts, user, restricted, dimens
   );
 }
 
+// Rendered inside the hero's <dl>; sizing and wrapping live in report-theme.css
+// (.nr-hero-kv) so the grid, not inline styles, decides each card's width.
 function KV({ label, value, mono }) {
   return (
-    <div
-      style={{
-        background: 'var(--nr-bg)',
-        borderRadius: 'var(--nr-radius-sm)',
-        boxShadow: 'var(--nr-pressed-sm)',
-        padding: '10px 14px',
-      }}
-    >
-      <div className="nr-label">{label}</div>
-      <div
-        style={{
-          fontSize: 13.5,
-          fontWeight: 600,
-          marginTop: 4,
-          color: 'var(--nr-fg)',
-          fontFamily: mono ? 'var(--nr-font-mono)' : 'var(--nr-font-body)',
-          letterSpacing: mono ? '0.02em' : '-0.005em',
-        }}
-      >
-        {value || '—'}
-      </div>
+    <div className={`nr-hero-kv${mono ? ' is-mono' : ''}`}>
+      <dt className="nr-label">{label}</dt>
+      <dd className="nr-hero-kv-value">{value || '—'}</dd>
     </div>
   );
 }
