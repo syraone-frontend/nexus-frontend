@@ -264,11 +264,29 @@
   overflow: hidden;
 }
 
+/* The hero is a size container: its layout follows the width it actually gets.
+   With the app sidebar (248px) and paddings, a 1024px screen leaves the hero
+   ~650px, so viewport media queries picked the wrong layout here. */
+.nexus-report .nr-hero {
+  container: nr-hero / inline-size;
+}
+
+/* Title spans the full width; metadata + stats sit beside the aside (status
+   panel or score ring). The aside column is sized from a DEFINITE width:
+   `width: min(320px, 100%)` was unresolvable while the auto track was being
+   sized, so the track grew to the panel's max-content (~700px) and squeezed
+   the title column to ~27px — the panel then painted over the KV cards. */
 .nexus-report .nr-hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 56px;
-  align-items: center;
+  grid-template-areas:
+    "intro intro"
+    "meta  aside"
+    "stats aside";
+  grid-template-rows: auto auto 1fr;
+  column-gap: 48px;
+  row-gap: 28px;
+  align-items: start;
   min-width: 0;
 }
 
@@ -276,14 +294,86 @@
   min-width: 0;
 }
 
+.nexus-report .nr-hero-intro { grid-area: intro; }
+.nexus-report .nr-hero-meta  { grid-area: meta; }
+.nexus-report .nr-hero-stats { grid-area: stats; }
+.nexus-report .nr-hero-aside { grid-area: aside; align-self: center; }
+
+.nexus-report .nr-hero-title {
+  margin-top: 18px;
+  /* Scales with the hero, not the viewport; 72px was the old fixed size. */
+  font-size: clamp(2.25rem, 7.2cqi, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+/* Metadata: an even grid that reflows by available width. The min track keeps
+   "1.0.0-provisional" on one line where it fits, and values wrap inside their
+   card (never overflow it) where it doesn't. */
+.nexus-report .nr-hero-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.nexus-report .nr-hero-kv {
+  background: var(--nr-bg);
+  border-radius: var(--nr-radius-sm);
+  box-shadow: var(--nr-pressed-sm);
+  padding: 10px 14px;
+  min-width: 0;
+}
+
+.nexus-report .nr-hero-kv-value {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--nr-fg);
+  font-family: var(--nr-font-body);
+  letter-spacing: -0.005em;
+  overflow-wrap: anywhere;
+}
+
+.nexus-report .nr-hero-kv.is-mono .nr-hero-kv-value {
+  font-family: var(--nr-font-mono);
+  letter-spacing: 0.02em;
+  /* IDs and versions are LTR tokens even in Arabic. */
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: start;
+}
+[dir="rtl"] .nexus-report .nr-hero-kv.is-mono .nr-hero-kv-value { text-align: end; }
+
+.nexus-report .nr-hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.nexus-report .nr-hero-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
 .nexus-report .nr-restricted-hero-status {
-  width: min(320px, 100%);
+  width: 20rem;
+  max-width: 100%;
   box-sizing: border-box;
-  padding: 28px;
+  padding: 24px 28px;
   background: var(--nr-caution-bg);
-  border-left: 3px solid var(--nr-caution);
+  border-radius: var(--nr-radius-sm);
+  /* Logical side so the accent bar sits on the reading-start edge in Arabic. */
+  border-inline-start: 3px solid var(--nr-caution);
   box-shadow: var(--nr-raised);
 }
+
+.nexus-report .nr-restricted-hero-status .nr-rule { margin: 20px 0; }
 
 .nexus-report .nr-restricted-hero-title {
   margin-top: 8px;
@@ -291,6 +381,27 @@
   font-family: var(--nr-font-display);
   font-size: 28px;
   line-height: 1.1;
+}
+
+/* Narrow hero (tablet, or desktop with sidebar + small window): one column.
+   The status panel / score comes straight after the title so the release
+   restriction is never pushed below the fold by the metadata. */
+@container nr-hero (max-width: 760px) {
+  .nexus-report .nr-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "intro" "aside" "meta" "stats";
+    grid-template-rows: none;
+    row-gap: 24px;
+  }
+  .nexus-report .nr-hero-aside { align-self: stretch; }
+  .nexus-report .nr-restricted-hero-status { width: 100%; }
+}
+
+@container nr-hero (max-width: 460px) {
+  .nexus-report .nr-hero-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .nexus-report .nr-hero-stats > * { flex: 1 1 calc(50% - 7px); min-width: 0 !important; }
+  .nexus-report .nr-restricted-hero-status { padding: 20px; }
+  .nexus-report .nr-restricted-hero-title { font-size: 24px; }
 }
 
 .nexus-report .nr-restricted-decision {
@@ -828,7 +939,9 @@
 
 .nexus-report .nr-topbar {
   position: sticky;
-  top: 0;
+  /* Stick below the app's own sticky header (AppLayout sets the var; 0 when
+     the report renders without it). top:0 slid this bar under that header. */
+  top: var(--app-topbar-h, 0px);
   z-index: 20;
   padding: 20px 32px;
   background: var(--nr-bg);
@@ -1174,7 +1287,7 @@
 }
 
 .nexus-report .nr-section {
-  scroll-margin-top: 120px;
+  scroll-margin-top: calc(var(--app-topbar-h, 0px) + 120px);
   margin-bottom: 80px;
 }
 
@@ -1230,8 +1343,6 @@
   .nexus-report .nr-layout { grid-template-columns: 1fr; gap: 24px; }
   .nexus-report .nr-rail { position: static; padding: 16px; }
   .nexus-report .nr-hero { padding: 28px; }
-  .nexus-report .nr-hero-grid { grid-template-columns: 1fr; gap: 32px; }
-  .nexus-report .nr-restricted-hero-status { width: 100%; }
   .nexus-report .nr-drill { padding: 24px; }
 }
 
