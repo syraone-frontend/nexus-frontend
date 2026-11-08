@@ -5,6 +5,9 @@ import '@/i18n';
 import Sessions from '../Sessions';
 import api from '@/lib/http';
 
+// Sessions reads the role to decide which row actions render
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { role: 'admin' } }) }));
+
 vi.mock('@/lib/http', () => ({
   translateError: (e) => e?.response?.data?.error_code || e?.message || 'error',
   default: { get: vi.fn(), post: vi.fn(), delete: vi.fn(), patch: vi.fn() },

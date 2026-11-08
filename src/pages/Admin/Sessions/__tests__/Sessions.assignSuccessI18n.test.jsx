@@ -4,6 +4,9 @@ import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n';
 import Sessions from '../Sessions';
 
+// Sessions reads the role to decide which row actions render
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { role: 'admin' } }) }));
+
 vi.mock('@/lib/http', () => ({
   translateError: (e) => e?.message || 'error',
   default: {
