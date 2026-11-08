@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
 import CohortAnalytics from '../CohortAnalytics';
@@ -21,5 +21,17 @@ describe('CohortAnalytics filtering', () => {
   it('renders the FilterBar use-case control', async () => {
     renderPage();
     await waitFor(() => expect(screen.getByPlaceholderText(/search candidate/i)).toBeInTheDocument());
+  });
+
+  it('scopes search + sort to the Composite Ranking section; use case stays page-level', async () => {
+    renderPage();
+    const ranking = await screen.findByRole('region', { name: /composite ranking/i });
+    // Search + sort only affect the ranking table, so they render inside it.
+    expect(within(ranking).getByPlaceholderText(/search candidate/i)).toBeInTheDocument();
+    expect(within(ranking).getByRole('button', { name: /sort/i })).toBeInTheDocument();
+    expect(within(ranking).queryByRole('button', { name: /use case/i })).toBeNull();
+    // Use case filters every section, so it sits above the stats, outside the ranking.
+    const useCase = screen.getByRole('button', { name: /use case/i });
+    expect(ranking.contains(useCase)).toBe(false);
   });
 });

@@ -11,7 +11,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
-import { buildCohortSchema, COHORT_DEFAULTS, filterComposites } from './cohortFilters';
+import {
+  buildCohortSchema, COHORT_DEFAULTS, filterComposites,
+  PAGE_FILTER_KEYS, RANKING_FILTER_KEYS, pickSchema, scopeFilters,
+} from './cohortFilters';
 import { isMeasuredDimension, scoreValue } from '@/pages/Reports/dimensionVisibility';
 import { mapWithConcurrency } from '@/lib/mapWithConcurrency';
 
@@ -64,6 +67,10 @@ export default function CohortAnalytics() {
   }, [reports]);
 
   const schema = useMemo(() => buildCohortSchema(useCases), [useCases]);
+  const pageSchema = useMemo(() => pickSchema(schema, PAGE_FILTER_KEYS), [schema]);
+  const rankingSchema = useMemo(() => pickSchema(schema, RANKING_FILTER_KEYS), [schema]);
+  const pageFilters = scopeFilters(filters, PAGE_FILTER_KEYS);
+  const rankingFilters = scopeFilters(filters, RANKING_FILTER_KEYS);
 
   const filteredIds = useMemo(() => {
     if (!reports) return [];
@@ -157,7 +164,8 @@ export default function CohortAnalytics() {
 
       {reports && reports.length > 0 && (
         <>
-          <FilterBar schema={schema} filters={filters} t={t} shown={visibleComposites.length} total={composites.length} />
+          {/* Use case scopes everything below; search + sort live with the ranking table they affect. */}
+          <FilterBar schema={pageSchema} filters={pageFilters} t={t} />
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <Card className="bg-transparent border-white/[0.08]"><CardContent className="p-4">
@@ -207,8 +215,9 @@ export default function CohortAnalytics() {
             </section>
           </div>
 
-          <section>
-            <h2 className="text-sm text-[var(--text-faint)] uppercase tracking-[0.18em] mb-3 font-mono">{t('cohort.sections.compositeRanking')}</h2>
+          <section aria-labelledby="cohort-composite-ranking">
+            <h2 id="cohort-composite-ranking" className="text-sm text-[var(--text-faint)] uppercase tracking-[0.18em] mb-3 font-mono">{t('cohort.sections.compositeRanking')}</h2>
+            <FilterBar schema={rankingSchema} filters={rankingFilters} t={t} shown={visibleComposites.length} total={composites.length} />
             <Card className="bg-transparent border-white/[0.08]"><CardContent className="p-0">
               <table className="w-full text-xs">
                 <thead><tr className="border-b border-white/[0.06]">

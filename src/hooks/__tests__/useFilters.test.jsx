@@ -53,6 +53,14 @@ describe('useFilters', () => {
     expect(result.current.loc.search).toBe('');
   });
 
+  it('reset(keys) clears only the given keys in one update', () => {
+    const { result } = setup('/x?status=paused&search=hi&sort=oldest');
+    act(() => result.current.f.reset(['search', 'sort']));
+    expect(result.current.f.values.status).toBe('paused');
+    expect(result.current.f.values.search).toBe(DEFAULTS.search);
+    expect(result.current.f.values.sort).toBe(DEFAULTS.sort);
+  });
+
   it('isActive ignores the sort key', () => {
     const { result } = setup('/x?sort=oldest');
     expect(result.current.f.values.sort).toBe('oldest');
