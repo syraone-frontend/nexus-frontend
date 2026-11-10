@@ -609,6 +609,9 @@ export default function AppLayout() {
   // toggle — every role gets the identical look in dark mode — and never paints
   // the Salma-owned cinematic report viewer.
   const spaceTheme = isDark && !isReportRoute;
+  // Typography/sizing (`.app-ds`) is theme-independent: dark mode is the
+  // design reference and light mode must render the same type scale and
+  // dimensions — only colours change on a theme switch.
 
   const [openGroups, setOpenGroups] = useState(() => {
     const initial = new Set();
@@ -686,7 +689,7 @@ export default function AppLayout() {
   const roleLabel = t(`glossary:role.name.${role}`, { defaultValue: role });
 
   return (
-    <div className={[spaceTheme && 'zedny-theme', spaceTheme && 'deep-space'].filter(Boolean).join(' ') || undefined} style={{ minHeight: '100vh', display: 'flex', background: 'var(--nr-bg)', position: 'relative' }}>
+    <div className={[!isReportRoute && 'app-ds', spaceTheme && 'zedny-theme', spaceTheme && 'deep-space'].filter(Boolean).join(' ') || undefined} style={{ minHeight: '100vh', display: 'flex', background: 'var(--nr-bg)', position: 'relative' }}>
       {/* Animated deep-space backdrop — paints behind all content (z-index 0). */}
       {spaceTheme && <Starfield />}
 
