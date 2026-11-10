@@ -1513,6 +1513,11 @@
     "errors": {
       "loadFailed": "Failed to load governance data"
     },
+    "unavailable": {
+      "title": "Governance data unavailable",
+      "description": "No governance results or QC flags exist for this session yet. It may not have been scored.",
+      "withStatus": "No governance results for this session yet (scoring status: {{status}})."
+    },
     "loadingState": {
       "title": "Loading governance…",
       "description": "Fetching QC flags and governance state for the selected session."
