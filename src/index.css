@@ -459,7 +459,9 @@ body::before {
 /* Raised card — the core neumorphic surface */
 .glass-card {
     background: var(--nr-bg);
-    border: none;
+    /* 1px border in every theme so card boxes are the same size as the dark
+       glass cards; only its colour is theme-dependent. */
+    border: 1px solid var(--nr-card-border, rgba(15, 23, 42, 0.08));
     border-radius: var(--radius);
     box-shadow: var(--nr-raised);
     transition:
@@ -499,7 +501,7 @@ body::before {
       var(--nr-raised-lg),
       0 0 0 1px rgba(45, 180, 165, 0.18),
       0 20px 48px -20px rgba(45, 180, 165, 0.35);
-    transform: translateY(-3px);
+    transform: translateY(-4px); /* same lift as the dark .deep-space card */
 }
 /* Keep the card content above the sheen */
 .glass-card > * { position: relative; z-index: 1; }
@@ -787,7 +789,11 @@ html[lang="ar"] * {
     transform: translateY(-3px);
 }
 
-/* Display headings use the Zedny display font */
+/* Display headings use the Zedny display font — in BOTH themes (`.app-ds`
+   is on the layout root in light and dark), so a theme switch never swaps
+   the heading face. */
+.app-ds h1,
+.app-ds h2,
 .zedny-theme h1,
 .zedny-theme h2 {
     font-family: 'Outfit', 'Inter', system-ui, sans-serif !important;
@@ -829,7 +835,18 @@ html[lang="ar"] * {
         radial-gradient(900px circle at 92% 110%, hsl(186 70% 56% / 0.06), transparent 52%),
         #050509 !important;
     color: var(--text-primary);
+}
 
+/* ================================================================
+   APP DESIGN SYSTEM — theme-INDEPENDENT typography & sizing.
+   Applied via `.app-ds` on the AppLayout root in BOTH light and dark
+   (never the cinematic report viewer). Dark mode is the design
+   reference; these rules used to live on `.deep-space`, which only
+   exists in dark mode, so light mode rendered smaller text and a
+   different heading face. Theme classes (.zedny-theme / .deep-space /
+   the light :root tokens) must only change colors, never sizes.
+   ================================================================ */
+.app-ds {
     /* type scale — EN, +3px over Tailwind defaults */
     --text-xs:   0.9375rem;  /* 12 → 15 */
     --text-sm:   1.0625rem;  /* 14 → 17 */
@@ -843,7 +860,7 @@ html[lang="ar"] * {
 }
 
 /* AR — +4px over Tailwind defaults */
-html[lang="ar"] .deep-space {
+html[lang="ar"] .app-ds {
     --text-xs:   1rem;       /* 16 */
     --text-sm:   1.125rem;   /* 18 */
     --text-base: 1.25rem;    /* 20 */
@@ -856,22 +873,22 @@ html[lang="ar"] .deep-space {
 }
 
 /* Arbitrary literal sizes don't use theme vars — override explicitly (EN +3px) */
-.deep-space .text-\[9px\]    { font-size: 12px; }
-.deep-space .text-\[9\.5px\] { font-size: 12.5px; }
-.deep-space .text-\[10px\]   { font-size: 13px; }
-.deep-space .text-\[11px\]   { font-size: 14px; }
-.deep-space .text-\[13px\]   { font-size: 16px; }
-.deep-space .text-\[2rem\]   { font-size: 2.1875rem; }   /* 32 → 35 */
-.deep-space .text-\[0\.8rem\]{ font-size: 0.9875rem; }   /* 12.8 → 15.8 */
+.app-ds .text-\[9px\]    { font-size: 12px; }
+.app-ds .text-\[9\.5px\] { font-size: 12.5px; }
+.app-ds .text-\[10px\]   { font-size: 13px; }
+.app-ds .text-\[11px\]   { font-size: 14px; }
+.app-ds .text-\[13px\]   { font-size: 16px; }
+.app-ds .text-\[2rem\]   { font-size: 2.1875rem; }   /* 32 → 35 */
+.app-ds .text-\[0\.8rem\]{ font-size: 0.9875rem; }   /* 12.8 → 15.8 */
 
 /* Arbitrary literal sizes — AR +4px */
-html[lang="ar"] .deep-space .text-\[9px\]    { font-size: 13px; }
-html[lang="ar"] .deep-space .text-\[9\.5px\] { font-size: 13.5px; }
-html[lang="ar"] .deep-space .text-\[10px\]   { font-size: 14px; }
-html[lang="ar"] .deep-space .text-\[11px\]   { font-size: 15px; }
-html[lang="ar"] .deep-space .text-\[13px\]   { font-size: 17px; }
-html[lang="ar"] .deep-space .text-\[2rem\]   { font-size: 2.25rem; }  /* 36 */
-html[lang="ar"] .deep-space .text-\[0\.8rem\]{ font-size: 1.05rem; }  /* 16.8 */
+html[lang="ar"] .app-ds .text-\[9px\]    { font-size: 13px; }
+html[lang="ar"] .app-ds .text-\[9\.5px\] { font-size: 13.5px; }
+html[lang="ar"] .app-ds .text-\[10px\]   { font-size: 14px; }
+html[lang="ar"] .app-ds .text-\[11px\]   { font-size: 15px; }
+html[lang="ar"] .app-ds .text-\[13px\]   { font-size: 17px; }
+html[lang="ar"] .app-ds .text-\[2rem\]   { font-size: 2.25rem; }  /* 36 */
+html[lang="ar"] .app-ds .text-\[0\.8rem\]{ font-size: 1.05rem; }  /* 16.8 */
 
 /* Lighter, clearer glass — more transparent so the void reads through cleanly,
    with a heavier frost and a faint cyan "life" tint at the base. */
