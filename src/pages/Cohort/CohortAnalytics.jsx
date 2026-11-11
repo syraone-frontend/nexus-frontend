@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
 import { getBestSessionReport, dedupeReportsBySession } from '@/api/sessionReport';
+import { useAssessmentNames, assessmentNameFor } from '@/api/assessmentNames';
+import CandidateAssessmentName from '@/components/common/CandidateAssessmentName';
 import PageHeader from '@/components/common/PageHeader';
 import EmptyState from '@/components/common/EmptyState';
 import { Card, CardContent } from '@/components/ui/card';
@@ -38,6 +40,7 @@ export default function CohortAnalytics() {
   const [error, setError] = useState('');
   const [progress, setProgress] = useState(0);
   const filters = useFilters({ defaults: COHORT_DEFAULTS });
+  const assessmentNames = useAssessmentNames();
 
   useEffect(() => {
     let cancelled = false;
@@ -113,8 +116,10 @@ export default function CohortAnalytics() {
     // Fall back to the candidate name from the report list when the report's
     // own layer_a.subject_name is empty.
     const nameBySession = {};
+    const rowBySession = {};
     for (const r of reports || []) {
       if (r.subject_name && !nameBySession[r.session_id]) nameBySession[r.session_id] = r.subject_name;
+      if (!rowBySession[r.session_id]) rowBySession[r.session_id] = r;
     }
     const out = [];
     for (const sid of filteredIds) {
@@ -124,10 +129,12 @@ export default function CohortAnalytics() {
         sid,
         composite: dims.reduce((a, d) => a + scoreValue(d), 0) / dims.length,
         name: details[sid]?.layer_a?.subject_name || nameBySession[sid] || sid.slice(0, 8),
+        // One candidate can be ranked once per assessment: the assessment name tells the rows apart.
+        assessment: assessmentNameFor(rowBySession[sid] || { session_id: sid }, assessmentNames),
       });
     }
     return out.sort((a, b) => b.composite - a.composite);
-  }, [filteredIds, details, reports]);
+  }, [filteredIds, details, reports, assessmentNames]);
 
   const visibleComposites = useMemo(() => filterComposites(composites, filters.values), [composites, filters.values]);
 
@@ -237,7 +244,9 @@ export default function CohortAnalytics() {
                       <td className="px-4 py-2 text-[var(--text-faint)] font-mono">{String(i + 1).padStart(2, '0')}</td>
                       <td className="px-4 py-2">
                         {/* Session ID under the name: candidates can share a name */}
-                        <span className="block text-[var(--text-primary)] break-words">{c.name}</span>
+                        <span className="block">
+                          <CandidateAssessmentName name={c.name} assessment={c.assessment} className="text-[var(--text-primary)]" />
+                        </span>
                         <bdi dir="ltr" aria-label={t('compare.candidateId', { id: c.sid.slice(0, 8).toUpperCase() })} className="inline-block mt-0.5 font-mono text-[11px] tracking-wide text-[var(--text-secondary)] bg-white/[0.06] border border-white/[0.08] rounded px-1.5 py-px">
                           #{c.sid.slice(0, 8).toUpperCase()}
                         </bdi>

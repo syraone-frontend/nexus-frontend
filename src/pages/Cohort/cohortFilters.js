@@ -36,7 +36,9 @@ export function scopeFilters(filters, keys) {
 
 /** Client-side: filter the ranked composites by name search + sort. (use_case is applied upstream.) */
 export function filterComposites(rows, v) {
-  let out = v.search ? rows.filter((c) => textIncludes(c.name, v.search)) : rows.slice();
+  let out = v.search
+    ? rows.filter((c) => textIncludes(c.name, v.search) || textIncludes(c.assessment, v.search))
+    : rows.slice();
   if (v.sort === 'lowest') out = sortRows(out, (c) => c.composite || 0, 'asc');
   else if (v.sort === 'name') out = sortRows(out, (c) => c.name || '', 'asc');
   else out = sortRows(out, (c) => c.composite || 0, 'desc');

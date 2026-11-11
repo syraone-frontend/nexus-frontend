@@ -1,4 +1,7 @@
 {
+  "insights": {
+    "assessmentUnavailable": "اسم التقييم غير متوفر"
+  },
   "list": {
     "heading": "تقاريرك",
     "subtitle": "اطلع على نتائج تقييمك ورؤى التطوير الخاصة بك.",
