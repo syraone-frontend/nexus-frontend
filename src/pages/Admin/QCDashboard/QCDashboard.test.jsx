@@ -4,16 +4,23 @@ import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
 import QCDashboard from './QCDashboard';
 
+// Real API shape: the scoring-run envelope with data under governance_results.
 const GOV = {
-  validity_state: 'PASS_WITH_LIMITS',
-  qc_flag_count: 3,
-  output_states: { 'D1-CE': 'NOT_RELIABLY_MEASURED', 'D3-LD': 'HIDDEN' },
-  dimension_rq_levels: { 'D1-CE': 'RQ-2', 'D3-LD': 'RQ-3' },
-  qc_flags: [
-    { severity: 'moderate', flag_type: 'reverse_inconsistency', dimension_id: 'D1-CE' },
-    { severity: 'severe', flag_type: 'straightlining', dimension_id: 'D3-LD' },
-    { severity: 'moderate', flag_type: 'fatigue', dimension_id: null },
-  ],
+  id: '963b72b5-cff7-4818-ac3e-9a574021950a',
+  session_id: 'e06e2f84-46ff-4be5-ace7-3802023166e4',
+  status: 'completed',
+  error_details: null,
+  governance_results: {
+    validity_state: 'PASS_WITH_LIMITS',
+    qc_flag_count: 3,
+    output_states: { 'D1-CE': 'NOT_RELIABLY_MEASURED', 'D3-LD': 'HIDDEN' },
+    dimension_rq_levels: { 'D1-CE': 'RQ-2', 'D3-LD': 'RQ-3' },
+    qc_flags: [
+      { severity: 'moderate', flag_type: 'reverse_inconsistency', dimension_id: 'D1-CE' },
+      { severity: 'severe', flag_type: 'straightlining', dimension_id: 'D3-LD' },
+      { severity: 'moderate', flag_type: 'fatigue', dimension_id: null },
+    ],
+  },
 };
 
 vi.mock('@/lib/http', () => ({
@@ -52,6 +59,21 @@ describe('QCDashboard deep link', () => {
     expect(card).toHaveTextContent('D3-LD');
     expect(card).toHaveTextContent('Session-wide');
     expect(screen.queryByText('No session loaded')).not.toBeInTheDocument();
+
+    // Validity, count, RQ levels and output states all come from the nested payload.
+    expect(screen.getByText('3')).toBeInTheDocument();
+    expect(screen.getAllByText('D1-CE').length).toBeGreaterThan(1);
+  });
+
+  it('shows a clear unavailable message when the run has no governance results', async () => {
+    const { default: api } = await import('@/lib/http');
+    api.get.mockResolvedValue({ data: { ...GOV, status: 'pending', governance_results: null } });
+
+    renderAt('/admin/qc?session=abc');
+
+    expect(await screen.findByText('Governance data unavailable')).toBeInTheDocument();
+    expect(screen.getByText(/scoring status: pending/)).toBeInTheDocument();
+    expect(screen.queryByTestId('qc-flags-card')).not.toBeInTheDocument();
   });
 
   it('shows the translated error instead of a blank page when the load fails', async () => {

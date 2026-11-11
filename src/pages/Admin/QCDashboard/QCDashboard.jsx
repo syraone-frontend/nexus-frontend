@@ -21,6 +21,7 @@ import {
 } from '@/components/common/GovernanceChips';
 import PageHeader from '@/components/common/PageHeader';
 import EmptyState from '@/components/common/EmptyState';
+import { normalizeGovernance, governanceRunInfo } from '@/lib/governance';
 
 const SEVERITY_CLASS = {
   minor: 'bg-sky-400/10 text-sky-300 border-sky-400/30',
@@ -49,14 +50,24 @@ export default function QCDashboard() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [governance, setGovernance] = useState(null);
+  // Set when the request succeeded but the run carries no governance results
+  // (not scored yet, still running, or failed) — distinct from a request error.
+  const [unavailable, setUnavailable] = useState(null);
 
   const loadGovernance = useCallback(async (id) => {
     setLoading(true);
     setError('');
     setGovernance(null);
+    setUnavailable(null);
     try {
       const res = await api.get(`/scoring/sessions/${id}/governance`);
-      setGovernance(res.data);
+      // The API nests the data under `governance_results`; unwrap it.
+      const gov = normalizeGovernance(res.data);
+      if (gov) {
+        setGovernance(gov);
+      } else {
+        setUnavailable(governanceRunInfo(res.data) || {});
+      }
     } catch (err) {
       setError(translateError(err));
     } finally {
@@ -137,7 +148,18 @@ export default function QCDashboard() {
       </Card>
 
       {/* Empty state when no data loaded */}
-      {!governance && !error && !loading && (
+      {unavailable && !loading && (
+        <EmptyState
+          icon={"⚠"}
+          title={t('qc.unavailable.title')}
+          description={
+            unavailable.status && unavailable.status !== 'completed'
+              ? t('qc.unavailable.withStatus', { status: unavailable.status })
+              : t('qc.unavailable.description')
+          }
+        />
+      )}
+      {!governance && !unavailable && !error && !loading && (
         <EmptyState icon={"\u2298"} title={t('qc.empty.title')} description={t('qc.empty.description')} />
       )}
       {!governance && !error && loading && (

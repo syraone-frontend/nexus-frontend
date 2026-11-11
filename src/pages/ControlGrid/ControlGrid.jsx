@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
 import { isMeasuredDimension, scoreValue } from '@/pages/Reports/dimensionVisibility';
 import { glossaryLabel } from '@/i18n/enumLabel';
+import { normalizeGovernance } from '@/lib/governance';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Static dimension metadata — names copied from BlueprintEditor.jsx.
@@ -548,7 +549,7 @@ export default function ControlGrid() {
         }
 
         if (govRes.status === 'fulfilled') {
-          setGovernance(govRes.value.data);
+          setGovernance(normalizeGovernance(govRes.value.data));
         } else {
           setGovernance(null);
         }
