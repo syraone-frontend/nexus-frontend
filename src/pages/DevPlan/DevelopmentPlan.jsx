@@ -7,6 +7,8 @@ import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
 import { getBestSessionReport, dedupeReportsBySession } from '@/api/sessionReport';
+import { useAssessmentNames, withAssessmentNames } from '@/api/assessmentNames';
+import CandidateAssessmentName from '@/components/common/CandidateAssessmentName';
 import PageHeader from '@/components/common/PageHeader';
 import EmptyState from '@/components/common/EmptyState';
 import { Card, CardContent } from '@/components/ui/card';
@@ -83,7 +85,11 @@ function DevelopmentPlanPage() {
   const [plan, setPlan] = useState({});
 
   const pickFilters = useFilters({ defaults: PICKER_DEFAULTS });
-  const visiblePicks = useMemo(() => filterPicks(reports || [], pickFilters.values), [reports, pickFilters.values]);
+  const assessmentNames = useAssessmentNames(!sessionId);
+  const visiblePicks = useMemo(
+    () => filterPicks(withAssessmentNames(reports || [], assessmentNames), pickFilters.values),
+    [reports, assessmentNames, pickFilters.values],
+  );
   // eslint-disable-next-line no-unused-vars -- set on save for future read (tracked for persistence)
   const [planId, setPlanId] = useState(null);
   const [horizon, setHorizon] = useState('90');
@@ -235,7 +241,7 @@ function DevelopmentPlanPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {visiblePicks.slice(0, 40).map(r => (
                     <Link key={r.session_id} to={`/dev-plan/${r.session_id}`} className="glass-card p-4 hover-float block">
-                      <div className="text-sm text-[var(--text-primary)]">{r.subject_name || '—'}</div>
+                      <div><CandidateAssessmentName name={r.subject_name || '—'} assessment={r.assessment_name} /></div>
                       <div className="text-[10px] text-[var(--text-faint)] font-mono tracking-wider uppercase mt-1">
                         {(r.use_case || '').replace(/_/g, ' ')} · {r.session_id.slice(0, 8)}
                       </div>

@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
 import { glossaryLabel } from '@/i18n/enumLabel';
 import { getBestSessionReport, dedupeReportsBySession } from '@/api/sessionReport';
+import { useAssessmentNames, withAssessmentNames, assessmentNameFor } from '@/api/assessmentNames';
+import CandidateAssessmentName from '@/components/common/CandidateAssessmentName';
 import PageHeader from '@/components/common/PageHeader';
 import EmptyState from '@/components/common/EmptyState';
 import { Card, CardContent } from '@/components/ui/card';
@@ -27,14 +29,13 @@ const shortId = (sid) => String(sid || '').slice(0, 8).toUpperCase();
  * page. Two people can share a name ("Nagham Essam" twice), so the full name
  * wraps instead of being cut, and the ID always sits right under it.
  */
-function CandidateLabel({ name, sid, t, nameClassName = 'text-sm text-[var(--text-primary)]', extra = null, align = 'start' }) {
+function CandidateLabel({ name, assessment, sid, t, nameClassName = 'text-sm text-[var(--text-primary)]', extra = null, align = 'start' }) {
   const id = shortId(sid);
   const idLabel = t('compare.candidateId', { id });
   return (
     <span className={`flex flex-col min-w-0 gap-0.5 ${align === 'center' ? 'items-center text-center' : 'items-start text-start'}`}>
-      <span className={`${nameClassName} break-words leading-snug`} title={`${name} · ${idLabel}`}>
-        {name}
-      </span>
+      {/* "Name – Assessment": one candidate can have several assessments */}
+      <CandidateAssessmentName name={name} assessment={assessment} className={nameClassName} />
       <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-tight">
         <bdi
           dir="ltr"
@@ -66,6 +67,7 @@ export default function CompareCandidates() {
   const [reportData, setReportData] = useState({}); // session_id -> report obj
   const [loadingIds, setLoadingIds] = useState(new Set());
   const [error, setError] = useState('');
+  const assessmentNames = useAssessmentNames();
 
   useEffect(() => {
     api.get('/reports').then(r => {
@@ -95,7 +97,10 @@ export default function CompareCandidates() {
     }
   }
 
-  const filteredReports = useMemo(() => filterPicks(allReports || [], pickFilters.values), [allReports, pickFilters.values]);
+  const filteredReports = useMemo(
+    () => filterPicks(withAssessmentNames(allReports || [], assessmentNames), pickFilters.values),
+    [allReports, assessmentNames, pickFilters.values],
+  );
 
   // Matrix of selected × all dims
   const dimRows = useMemo(() => {
@@ -112,6 +117,11 @@ export default function CompareCandidates() {
     const d = dims.find(x => x.dimension_id === dimId && isMeasuredDimension(x));
     return scoreValue(d);
   }, [reportData]);
+
+  function assessmentOf(sid) {
+    const row = allReports?.find(r => r.session_id === sid) || { session_id: sid };
+    return assessmentNameFor(row, assessmentNames);
+  }
 
   function subjectOf(sid) {
     return reportData[sid]?.layer_a?.subject_name || allReports?.find(r => r.session_id === sid)?.subject_name || sid.slice(0, 8);
@@ -192,7 +202,7 @@ export default function CompareCandidates() {
                     style={{ borderColor: `${PALETTE[idx]}66` }}
                   >
                     <span className="w-2.5 h-2.5 rounded-full shrink-0 mt-1" style={{ background: PALETTE[idx] }} />
-                    <CandidateLabel name={name} sid={sid} t={t} nameClassName="text-xs text-[var(--text-primary)]" />
+                    <CandidateLabel name={name} assessment={assessmentOf(sid)} sid={sid} t={t} nameClassName="text-xs text-[var(--text-primary)]" />
                     <button
                       type="button"
                       onClick={() => toggleSelect(sid)}
@@ -233,6 +243,7 @@ export default function CompareCandidates() {
                     <div className="min-w-0 flex-1">
                       <CandidateLabel
                         name={r.subject_name || '—'}
+                        assessment={r.assessment_name}
                         sid={r.session_id}
                         t={t}
                         extra={glossaryLabel(t, 'useCase', r.use_case)}
@@ -275,7 +286,7 @@ export default function CompareCandidates() {
                   <CardContent className="p-4 space-y-2">
                     <div className="flex items-start gap-2">
                       <span className="w-2.5 h-2.5 rounded-full shrink-0 mt-1" style={{ background: PALETTE[idx] }} />
-                      <CandidateLabel name={subjectOf(sid)} sid={sid} t={t} nameClassName="text-xs text-[var(--text-secondary)]" />
+                      <CandidateLabel name={subjectOf(sid)} assessment={assessmentOf(sid)} sid={sid} t={t} nameClassName="text-xs text-[var(--text-secondary)]" />
                     </div>
                     <div className="flex items-baseline gap-2">
                       <span className="text-3xl font-mono font-light text-[var(--text-primary)]">{c ?? '—'}</span>
@@ -308,6 +319,7 @@ export default function CompareCandidates() {
                           <span className="w-2 h-2 rounded-full shrink-0 mt-1" style={{ background: PALETTE[idx] }} />
                           <CandidateLabel
                             name={subjectOf(sid)}
+                            assessment={assessmentOf(sid)}
                             sid={sid}
                             t={t}
                             align="center"

@@ -1,4 +1,7 @@
 {
+  "insights": {
+    "assessmentUnavailable": "Assessment name unavailable"
+  },
   "list": {
     "heading": "Your Reports",
     "subtitle": "View your assessment results and development insights.",

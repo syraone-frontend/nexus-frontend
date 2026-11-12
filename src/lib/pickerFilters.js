@@ -11,10 +11,10 @@ export const PICKER_FILTER_SCHEMA = [
     options: ['name', 'nameDesc'].map((v) => ({ value: v, i18nKey: `pickerFilters.sort.${v}` })) },
 ];
 
-/** Pure: filter + sort report-picker rows ({subject_name, use_case, session_id}). */
+/** Pure: filter + sort report-picker rows ({subject_name, assessment_name?, use_case, session_id}). */
 export function filterPicks(rows, v) {
   const out = rows.filter((r) => {
-    if (!textIncludes(r.subject_name, v.search)) return false;
+    if (!textIncludes(r.subject_name, v.search) && !textIncludes(r.assessment_name, v.search)) return false;
     if (v.useCase !== 'any' && r.use_case !== v.useCase) return false;
     return true;
   });
