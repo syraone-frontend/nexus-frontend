@@ -6,9 +6,14 @@ import SortControl from './SortControl';
 import ToggleFilter from './ToggleFilter';
 import ActiveChips from './ActiveChips';
 
-/** Resolve a schema option list into [{ value, label, color }] via t(). */
+/**
+ * Resolve a schema option list into [{ value, label, color }] via t().
+ * An option may carry a literal `label` instead of `i18nKey` for data-driven
+ * values (e.g. assessment names) — those must not go through t(), which would
+ * read "Auto: Product Lead" as a namespace:key lookup.
+ */
 function resolveOptions(t, options) {
-  return options.map((o) => ({ value: o.value, label: t(o.i18nKey), color: o.color }));
+  return options.map((o) => ({ value: o.value, label: o.label ?? t(o.i18nKey), color: o.color }));
 }
 
 /**

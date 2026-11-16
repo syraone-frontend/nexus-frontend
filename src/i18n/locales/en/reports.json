@@ -981,6 +981,10 @@
       "label": "Use case",
       "any": "Any use case"
     },
+    "assessment": {
+      "label": "Assessment",
+      "any": "Any assessment"
+    },
     "sort": {
       "label": "Sort",
       "name": "Name A–Z",
