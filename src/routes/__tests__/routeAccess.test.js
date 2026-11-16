@@ -43,6 +43,14 @@ describe('canAccess', () => {
     expect(canAccess('manager', '/admin/sessions')).toBe(false);
   });
 
+  it('opens QC Review to admins and assessors only', () => {
+    expect(canAccess('admin', '/admin/qc')).toBe(true);
+    expect(canAccess('assessor', '/admin/qc')).toBe(true);
+    for (const role of ['manager', 'governance', 'analytics', 'candidate', undefined]) {
+      expect(canAccess(role, '/admin/qc'), String(role)).toBe(false);
+    }
+  });
+
   it('denies unknown paths', () => {
     expect(canAccess('admin', '/no/such/route')).toBe(false);
   });

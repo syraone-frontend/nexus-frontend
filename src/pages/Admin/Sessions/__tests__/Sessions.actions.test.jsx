@@ -39,6 +39,24 @@ vi.mock('@/lib/http', () => ({
               completion_ratio: 1,
               started_at: new Date().toISOString(),
             },
+            {
+              id: 'sess-3',
+              candidate_name: 'Rami',
+              candidate_email: 'rami@x.com',
+              use_case: 'developmental',
+              status: 'expired',
+              completion_ratio: 1,
+              started_at: new Date().toISOString(),
+            },
+            {
+              id: 'sess-4',
+              candidate_name: 'Mona',
+              candidate_email: 'mona@x.com',
+              use_case: 'developmental',
+              status: 'voided',
+              completion_ratio: 1,
+              started_at: new Date().toISOString(),
+            },
           ],
         });
       }
@@ -50,9 +68,9 @@ vi.mock('@/lib/http', () => ({
   },
 }));
 
-function renderPage() {
+function renderPage(entry = '/admin/sessions') {
   return render(
-    <MemoryRouter initialEntries={['/admin/sessions']}>
+    <MemoryRouter initialEntries={[entry]}>
       <Sessions />
     </MemoryRouter>
   );
@@ -95,14 +113,35 @@ describe('Sessions row actions', () => {
     expect(navigateSpy).toHaveBeenCalledWith('/admin/qc?session=sess-2');
   });
 
-  it('assessors get no QC button (the /admin/qc route would 403 them), other actions stay', async () => {
+  it('assessors get QC on completed sessions and it opens that session, other actions stay', async () => {
     authState.user = { role: 'assessor' };
     renderPage();
     await waitFor(() => expect(screen.getByText('Haneen')).toBeInTheDocument());
     const row = within(screen.getByText('Haneen').closest('tr'));
-    expect(row.queryByRole('button', { name: /^qc$/i })).toBeNull();
     expect(row.getByRole('button', { name: /admin report/i })).toBeInTheDocument();
     expect(row.getByRole('button', { name: /^score$/i })).toBeInTheDocument();
     expect(row.getByRole('button', { name: /reopen/i })).toBeInTheDocument();
+    fireEvent.click(row.getByRole('button', { name: /^qc$/i }));
+    expect(navigateSpy).toHaveBeenCalledWith('/admin/qc?session=sess-2');
+  });
+
+  it.each(['admin', 'assessor'])('%s sees QC only on Completed sessions', async (role) => {
+    authState.user = { role };
+    renderPage();
+    await waitFor(() => expect(screen.getByText('Haneen')).toBeInTheDocument());
+    const qcIn = (name) => within(screen.getByText(name).closest('tr')).queryByRole('button', { name: /^qc$/i });
+    expect(qcIn('Haneen')).not.toBeNull(); // completed
+    expect(qcIn('Jane')).toBeNull();       // in_progress
+    expect(qcIn('Rami')).toBeNull();       // expired (still has reports)
+    // Expired keeps its other report actions.
+    expect(within(screen.getByText('Rami').closest('tr')).getByRole('button', { name: /admin report/i })).toBeInTheDocument();
+  });
+
+  it('voided sessions get no QC button (voided rows show under the Voided filter)', async () => {
+    renderPage('/admin/sessions?status=voided');
+    await waitFor(() => expect(screen.getByText('Mona')).toBeInTheDocument());
+    const row = within(screen.getByText('Mona').closest('tr'));
+    expect(row.queryByRole('button', { name: /^qc$/i })).toBeNull();
+    expect(row.getByRole('button', { name: /admin report/i })).toBeInTheDocument();
   });
 });

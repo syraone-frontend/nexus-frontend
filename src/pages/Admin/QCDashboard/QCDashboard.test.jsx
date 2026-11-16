@@ -86,6 +86,19 @@ describe('QCDashboard deep link', () => {
     expect(screen.queryByText('No session loaded')).not.toBeInTheDocument();
   });
 
+  it('shows a loading state while the linked session loads', async () => {
+    const { default: api } = await import('@/lib/http');
+    let resolve;
+    api.get.mockReturnValue(new Promise((r) => { resolve = r; }));
+
+    renderAt('/admin/qc?session=abc');
+
+    expect(await screen.findByText('Loading governance…')).toBeInTheDocument();
+    expect(screen.queryByText('No session loaded')).not.toBeInTheDocument();
+    resolve({ data: GOV });
+    expect(await screen.findByText('PASS_WITH_LIMITS')).toBeInTheDocument();
+  });
+
   it('without a session param stays on the manual form and calls nothing', async () => {
     const { default: api } = await import('@/lib/http');
     renderAt('/admin/qc');

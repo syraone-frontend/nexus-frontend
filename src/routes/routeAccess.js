@@ -67,7 +67,8 @@ export const ROUTE_ROLES = {
   '/admin/assessments': ADMIN,
   '/admin/assessment-agent': ADMIN,
   '/admin/scoring': ADMIN,
-  '/admin/qc': ADMIN,
+  // Assessors review QC/governance for the sessions they run (Sessions → QC)
+  '/admin/qc': ADMIN_ASSESSOR,
   '/admin/context-form': ADMIN,
   '/admin/domain6': ADMIN,
   '/admin/role-fit': ADMIN,
