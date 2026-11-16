@@ -4,7 +4,8 @@
  */
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { Pencil, History, UserPlus, Send, CheckCircle2, ShieldCheck, Ban, Archive, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { nsLabel } from '@/i18n/enumLabel';
 import { useAuth } from '@/hooks/useAuth';
@@ -34,6 +35,7 @@ import {
 import PageHeader from '@/components/common/PageHeader';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import EmptyState from '@/components/common/EmptyState';
+import ActionsMenu from '@/components/common/ActionsMenu';
 import StatusBadgeShared from '@/components/common/StatusBadge';
 import { ValidityTierPill } from '@/components/ValidityTierPill';
 
@@ -59,7 +61,8 @@ function revalidationWarning(dueAtIso, t) {
 }
 
 // Lifecycle endpoint -> its button label key under blueprintList.actions
-const ACTION_LABEL_KEYS = { 'submit-review': 'submit', approve: 'approve', validate: 'validate', deprecate: 'deprecate' };
+const ACTION_LABEL_KEYS = { 'submit-review': 'submit', approve: 'approve', validate: 'validate', deprecate: 'deprecate', archive: 'archive' };
+const ACTION_ICONS = { submit: Send, approve: CheckCircle2, validate: ShieldCheck, deprecate: Ban };
 
 // ── Status / BQ badge colour maps ───────────────────────────────────────────
 const STATUS_COLORS = {
@@ -217,6 +220,42 @@ export default function BlueprintList() {
     }
   };
 
+  const handleArchive = async (id, roleTitle) => {
+    if (!(await confirmDialog(t('blueprintList.confirm.archive', { title: roleTitle }), {
+      destructive: true,
+      confirmLabel: t('blueprintList.actions.archive'),
+    }))) return;
+    handleAction(id, 'archive');
+  };
+
+  // Menu items for one row, filtered by role and lifecycle status.
+  // Lifecycle transitions (incl. Archive) are admin/governance-only on the backend.
+  const buildRowActions = (bp) => {
+    const s = bp.approval_status;
+    const isArchived = s === 'archived';
+    const lifecycle = (key, action, show, tone) => show && canManageLifecycle && {
+      key, label: t(`blueprintList.actions.${key}`), icon: ACTION_ICONS[key], tone,
+      onSelect: () => handleAction(bp.id, action),
+    };
+    return [
+      !isArchived && { key: 'edit', label: t('blueprintList.actions.edit'), icon: Pencil,
+        onSelect: () => navigate(`/admin/blueprints/${bp.id}`) },
+      { key: 'history', label: t('blueprintList.actions.history'), icon: History,
+        onSelect: () => navigate(`/admin/blueprints/${bp.id}/history`) },
+      ['approved', 'validated'].includes(s) && { key: 'assign', label: t('blueprintList.actions.assign'),
+        icon: UserPlus, tone: 'accent', onSelect: () => handleAssign(bp.id) },
+      lifecycle('submit', 'submit-review', s === 'draft'),
+      lifecycle('approve', 'approve', s === 'under_review'),
+      lifecycle('validate', 'validate', s === 'approved'),
+      lifecycle('deprecate', 'deprecate', ['approved', 'validated'].includes(s), 'warning'),
+      !isArchived && canManageLifecycle && { key: 'archive', label: t('blueprintList.actions.archive'),
+        icon: Archive, tone: 'warning', separatorBefore: true, onSelect: () => handleArchive(bp.id, bp.role_title) },
+      { key: 'delete', label: t('blueprintList.actions.delete'), icon: Trash2, tone: 'danger',
+        separatorBefore: !(!isArchived && canManageLifecycle),
+        onSelect: () => handleDelete(bp.id, bp.role_title) },
+    ].filter(Boolean);
+  };
+
   const visibleRows = useMemo(() => filterBlueprintsClient(blueprints, filters.values), [blueprints, filters.values]);
 
   return (
@@ -296,73 +335,11 @@ export default function BlueprintList() {
                     </TableCell>
                     <TableCell className="text-center text-[var(--text-muted)]">{bp.dimensions?.length || 0}</TableCell>
                     <TableCell className="text-end" onClick={(e) => e.stopPropagation()}>
-                      <div className="flex justify-end gap-1">
-                        {canManageLifecycle && bp.approval_status === 'draft' && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleAction(bp.id, 'submit-review')}
-                            className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent"
-                          >
-                            {t('blueprintList.actions.submit')}
-                          </Button>
-                        )}
-                        {canManageLifecycle && bp.approval_status === 'under_review' && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleAction(bp.id, 'approve')}
-                            className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent"
-                          >
-                            {t('blueprintList.actions.approve')}
-                          </Button>
-                        )}
-                        {canManageLifecycle && bp.approval_status === 'approved' && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleAction(bp.id, 'validate')}
-                            className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent"
-                          >
-                            {t('blueprintList.actions.validate')}
-                          </Button>
-                        )}
-                        {canManageLifecycle && ['approved', 'validated'].includes(bp.approval_status) && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="text-orange-400 border-orange-400/20 hover:bg-orange-400/10"
-                            onClick={() => handleAction(bp.id, 'deprecate')}
-                          >
-                            {t('blueprintList.actions.deprecate')}
-                          </Button>
-                        )}
-                        {['approved', 'validated'].includes(bp.approval_status) && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={(e) => { e.stopPropagation(); handleAssign(bp.id); }}
-                            className="border-cyan-400/40 text-cyan-300 hover:bg-cyan-400/10"
-                          >
-                            {t('blueprintList.actions.assign')}
-                          </Button>
-                        )}
-                        <Link
-                          to={`/admin/blueprints/${bp.id}/history`}
-                          className="inline-flex items-center rounded-md border border-[var(--divider)] px-2.5 py-1 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-cyan-400/40 transition-colors"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          {t('blueprintList.actions.history')}
-                        </Link>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="text-rose-400 border-rose-400/30 hover:bg-rose-400/10"
-                          onClick={(e) => { e.stopPropagation(); handleDelete(bp.id, bp.role_title); }}
-                        >
-                          {t('blueprintList.actions.delete')}
-                        </Button>
-                      </div>
+                      <ActionsMenu
+                        label={t('blueprintList.table.actions')}
+                        ariaLabel={t('blueprintList.actions.menuFor', { title: bp.role_title || bp.blueprint_code })}
+                        items={buildRowActions(bp)}
+                      />
                     </TableCell>
                   </TableRow>
                 ))
