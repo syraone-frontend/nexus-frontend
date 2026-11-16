@@ -14,6 +14,7 @@ import {
   CONTEXT_FLAG_KEYS,
 } from './blueprintForm';
 import AddDimensionSelect from './AddDimensionSelect';
+import BlueprintApprovalPanel from './BlueprintApprovalPanel';
 import { DIMENSIONS } from './dimensions';
 import './QuickBlueprintEdit.css';
 
@@ -502,6 +503,30 @@ export default function QuickBlueprintEdit() {
     } finally {
       setBuilding(false);
     }
+  };
+
+  // Submit-for-review / Approve returned 2xx: reflect the SERVER's blueprint
+  // (status, BQ, tier) in place — no reload, so nothing on screen is lost.
+  // The status is never assumed: if the response lacks approval_status, the
+  // blueprint is re-read. Approval auto-builds the SessionForm, so re-resolve it.
+  const handleTransitioned = async (response) => {
+    let bp = response;
+    if (!bp?.approval_status) {
+      try {
+        bp = (await api.get(`/blueprints/${blueprintId}`)).data;
+      } catch {
+        toast.warning(t('admin:blueprint.quickEdit.lifecycle.statusRefreshFailed'));
+        return;
+      }
+    }
+    if (!bp?.approval_status) return;
+    setMeta((m) => ({
+      ...m,
+      approval_status: bp.approval_status,
+      blueprint_quality_score: bp.blueprint_quality_score ?? m?.blueprint_quality_score ?? null,
+      validity_tier: bp.validity_tier ?? m?.validity_tier ?? null,
+    }));
+    if (bp.approval_status === 'approved') loadSessionForm();
   };
 
   const handleRemixConfirm = async () => {
@@ -1144,6 +1169,13 @@ export default function QuickBlueprintEdit() {
                 {t('admin:blueprint.quickEdit.readout.coverageValue', { active: activeDims, total: totalDims })}
               </span>
             </div>
+            <BlueprintApprovalPanel
+              blueprintId={blueprintId}
+              status={approvalStatus}
+              bq={bq}
+              isDirty={isDirty}
+              onTransitioned={handleTransitioned}
+            />
           </div>
 
           <div className="glass-card qbe-side__card">
