@@ -59,8 +59,8 @@ export default function Sessions() {
   const { t, i18n } = useTranslation(['admin', 'glossary']);
   const navigate = useNavigate();
   const { user } = useAuth();
-  // QC is admin-only (routeAccess); assessors also use this page, so only show
-  // the button to roles the /admin/qc guard will let through, never a 403 link.
+  // Only show QC to roles the /admin/qc guard lets through (admin + assessor
+  // per routeAccess), never a link that 403s.
   const canOpenQc = canAccess(user?.role, '/admin/qc');
   const [searchParams] = useSearchParams();
   const sessionFormId = searchParams.get('session_form_id');
@@ -571,17 +571,20 @@ export default function Sessions() {
                           >
                             {reportBusyKey === `${s.id}:download-admin` ? t('sessions.actions.preparing') : t('sessions.actions.adminPdf')}
                           </Button>
-                          {canOpenQc && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => navigate(`/admin/qc?session=${s.id}`)}
-                              className="text-xs text-[var(--text-faint)] hover:text-[var(--text-primary)] hover:bg-transparent h-7 px-2"
-                            >
-                              {t('sessions.actions.qc')}
-                            </Button>
-                          )}
                         </>
+                      )}
+                      {/* QC review needs a finished scoring run: Completed sessions only
+                          (not expired/voided). The id rides in the URL and QC Review
+                          auto-loads that session's governance results. */}
+                      {canOpenQc && s.status === 'completed' && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => navigate(`/admin/qc?session=${encodeURIComponent(s.id)}`)}
+                          className="text-xs text-[var(--text-faint)] hover:text-[var(--text-primary)] hover:bg-transparent h-7 px-2"
+                        >
+                          {t('sessions.actions.qc')}
+                        </Button>
                       )}
                       {REPORTABLE_STATUSES.has(s.status) && (
                         <Button
