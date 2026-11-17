@@ -32,6 +32,20 @@ const STATUS_VARIANTS = {
 
 const REPORTABLE_STATUSES = new Set(['completed', 'expired', 'voided']);
 
+// Filled primary action (Start / Resume). The default Button variant's
+// `bg-primary` resolves to nothing under the dark `.deep-space` theme, where
+// --primary is a bare HSL triplet, leaving dark text on a dark card. The
+// --nr-primary-* / --nr-on-primary pair is a real colour in every theme
+// (~9:1 dark, ~7:1 light — WCAG AA).
+const PRIMARY_ACTION_CLASSES = [
+  'min-h-9 px-4 font-semibold',
+  'bg-[var(--nr-primary-dark)] text-[var(--nr-on-primary)]',
+  'shadow-[0_0_16px_color-mix(in_srgb,var(--nr-primary-dark)_35%,transparent)]',
+  'hover:bg-[var(--nr-primary-deep)] hover:shadow-[0_0_24px_color-mix(in_srgb,var(--nr-primary-dark)_50%,transparent)]',
+  'active:bg-[var(--nr-primary-deep)] active:brightness-95',
+  'focus-visible:ring-3 focus-visible:ring-[var(--nr-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--card)]',
+].join(' ');
+
 export default function CandidateDashboard() {
   const { user } = useAuth();
   // Open the report audience this role may see (lib/reportAudience)
@@ -185,6 +199,7 @@ export default function CandidateDashboard() {
                       {canResume && (
                         <Button
                           size="sm"
+                          className={PRIMARY_ACTION_CLASSES}
                           onClick={() => navigate(`/assessment/${session.id || session.session_id}`)}
                         >
                           {rawStatus === 'not_started' ? t('candidate.actions.start') : t('candidate.actions.resume')}
