@@ -713,6 +713,31 @@
 .qbe-est-empty { color: var(--nr-fg-mute2, #9a9aa6); }
 .qbe-est-stale { color: var(--nr-warn, #d4a23c); }
 
+/* Submit-for-review / Approve workflow inside the Blueprint Quality card. */
+.qbe-approval { margin-top: 10px; }
+.qbe-approval__hint {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--nr-fg-mute2, #9a9aa6);
+  margin: 8px 0 0;
+}
+.qbe-approval__checks {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--nr-fg);
+  background: color-mix(in srgb, var(--nr-warn, #d4a23c) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--nr-warn, #d4a23c) 35%, transparent);
+}
+.qbe-approval__checks p { margin: 0 0 6px; color: var(--nr-warn, #d4a23c); font-weight: 600; }
+.qbe-approval__checks ul { margin: 0; padding-inline-start: 16px; }
+.qbe-approval__checks b { text-transform: capitalize; font-weight: 600; }
+.qbe-approval__form { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.qbe-approval__form label { font-size: 12px; color: var(--nr-fg-muted); }
+.qbe-approval__row { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
 /* "Approve to assign" hint, shown in place of the Assign button on drafts. */
 .qbe-assign-hint {
   font-size: 12px;
