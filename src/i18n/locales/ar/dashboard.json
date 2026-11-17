@@ -192,6 +192,7 @@
     "emptyTitle": "لا توجد تقييمات بعد",
     "emptyDescription": "لم يتم تخصيص أي تقييمات بعد. تواصل مع مسؤول النظام للبدء.",
     "fallbackName": "تقييم",
+    "assessmentNameUnavailable": "اسم التقييم غير متاح",
     "startedAt": "بدأ في {{date}}",
     "noMatchTitle": "لا توجد تقييمات مطابقة",
     "noMatchDescription": "جرّب حالة مختلفة.",

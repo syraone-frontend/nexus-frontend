@@ -13,6 +13,7 @@ import { useFilters } from '@/hooks/useFilters';
 import { CAND_SESSIONS_FILTER_SCHEMA, CAND_SESSION_DEFAULTS, filterCandidateSessions } from './candidateSessionFilters';
 import { useAuth } from '@/hooks/useAuth';
 import { defaultAudienceForRole } from '@/lib/reportAudience';
+import { sessionAssessmentName } from '@/lib/sessionAssessmentName';
 
 // Backend session.status is snake_case (e.g. "in_progress", "not_started")
 // while the glossary keys are camelCase. Normalize for `glossary:sessionStatus.*`.
@@ -162,6 +163,7 @@ export default function CandidateDashboard() {
             const useCaseLabel = session.use_case
               ? t(`glossary:useCase.${snakeToCamel(session.use_case)}`, { defaultValue: session.use_case })
               : null;
+            const assessmentName = sessionAssessmentName(session);
             const percent = getCompletionPercent(session);
             const canResume = ['in_progress', 'paused', 'not_started'].includes(rawStatus);
 
@@ -170,11 +172,17 @@ export default function CandidateDashboard() {
                 <CardContent className="py-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-medium text-sm truncate">
-                          {session.form_name || useCaseLabel || t('candidate.fallbackName')}
-                        </h3>
-                        <Badge variant={variant}>{statusLabel}</Badge>
+                      <div className="flex items-start gap-2 mb-1">
+                        {assessmentName ? (
+                          <h3 dir="auto" title={assessmentName} className="font-medium text-sm min-w-0 break-words line-clamp-2">
+                            {assessmentName}
+                          </h3>
+                        ) : (
+                          <h3 className="font-medium text-sm min-w-0 italic text-muted-foreground">
+                            {t('candidate.assessmentNameUnavailable')}
+                          </h3>
+                        )}
+                        <Badge variant={variant} className="shrink-0">{statusLabel}</Badge>
                       </div>
                       <p className="text-xs text-muted-foreground mb-2">
                         {useCaseLabel && (

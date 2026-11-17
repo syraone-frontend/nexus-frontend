@@ -184,6 +184,7 @@
     "emptyTitle": "No assessments yet",
     "emptyDescription": "No assessments assigned yet. Contact your administrator to get started.",
     "fallbackName": "Assessment",
+    "assessmentNameUnavailable": "Assessment name unavailable",
     "startedAt": "Started {{date}}",
     "noMatchTitle": "No assessments match",
     "noMatchDescription": "Try a different status.",
