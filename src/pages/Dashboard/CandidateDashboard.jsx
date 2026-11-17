@@ -89,12 +89,15 @@ export default function CandidateDashboard() {
     });
   };
 
+  // 0–100 integer; clamped so a bad ratio can't overflow the bar or show "NaN%".
   const getCompletionPercent = (session) => {
-    if (session.completion_ratio != null) return Math.round(session.completion_ratio * 100);
-    if (session.modules_completed != null && session.total_modules) {
-      return Math.round((session.modules_completed / session.total_modules) * 100);
+    let ratio = 0;
+    if (session.completion_ratio != null) ratio = Number(session.completion_ratio);
+    else if (session.modules_completed != null && session.total_modules) {
+      ratio = session.modules_completed / session.total_modules;
     }
-    return 0;
+    if (!Number.isFinite(ratio)) return 0;
+    return Math.min(100, Math.max(0, Math.round(ratio * 100)));
   };
 
   if (loading) {
@@ -194,9 +197,19 @@ export default function CandidateDashboard() {
                       </p>
                       {/* Progress bar */}
                       <div className="flex items-center gap-2">
-                        <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
+                        <div
+                          role="progressbar"
+                          aria-valuenow={percent}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-label={t('candidate.progressLabel', { defaultValue: 'Assessment progress' })}
+                          className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden"
+                        >
+                          {/* Theme-safe fill: `bg-primary` is transparent under .deep-space
+                              (--primary is a bare HSL triplet there), so the bar never filled. */}
                           <div
-                            className="h-full bg-primary rounded-full transition-all"
+                            data-testid="progress-fill"
+                            className="h-full bg-[var(--nr-primary-dark)] rounded-full transition-[width] duration-300"
                             style={{ width: `${percent}%` }}
                           />
                         </div>
