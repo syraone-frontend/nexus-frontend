@@ -1,14 +1,14 @@
 /**
- * BlueprintList per-row action RBAC.
+ * BlueprintList per-row Actions dropdown.
  *
- * The lifecycle actions (Submit/Approve/Validate/Deprecate) require admin or
- * governance on the backend, so an assessor clicking them got a 403 "not
- * authorized" toast. They must be hidden for assessors, who should see only the
- * actions they can use — Assign (on approved/validated) + History.
+ * Each row has one independent Actions menu. Lifecycle actions
+ * (Submit/Approve/Validate/Deprecate/Archive) require admin or governance on
+ * the backend, so they're hidden from assessors, who see Edit, History, Assign
+ * (on approved/validated) and Delete. Archive and Delete confirm first.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { render, screen, waitFor, within, fireEvent } from '@testing-library/react';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import '@/i18n';
 
 vi.mock('@/store/confirmStore', () => ({ confirmDialog: vi.fn() }));
@@ -19,11 +19,13 @@ import { useAuth } from '@/hooks/useAuth';
 
 const ROWS = [
   { id: '1', role_title: 'Approved Role', blueprint_code: 'AR-01', role_level: 'Manager', approval_status: 'approved', blueprint_version: 1, dimensions: [] },
+  { id: '2', role_title: 'Archived Role', blueprint_code: 'AX-01', role_level: 'Manager', approval_status: 'archived', blueprint_version: 1, dimensions: [] },
 ];
 const getMock = vi.fn(() => Promise.resolve({ data: ROWS }));
+const postMock = vi.fn(() => Promise.resolve({}));
 const deleteMock = vi.fn();
 vi.mock('@/lib/http', () => ({
-  default: { get: (...a) => getMock(...a), post: vi.fn(), delete: (...a) => deleteMock(...a) },
+  default: { get: (...a) => getMock(...a), post: (...a) => postMock(...a), delete: (...a) => deleteMock(...a) },
   translateError: (e) => e?.message || 'error',
 }));
 
@@ -32,63 +34,126 @@ import BlueprintList from '../BlueprintList';
 
 function renderAs(role) {
   useAuth.mockReturnValue({ user: { role }, token: 't' });
-  return render(<MemoryRouter initialEntries={['/admin/blueprints']}><BlueprintList /></MemoryRouter>);
+  return render(
+    <MemoryRouter initialEntries={['/admin/blueprints']}>
+      <Routes>
+        <Route path="/admin/blueprints" element={<BlueprintList />} />
+        <Route path="/admin/blueprints/:id/history" element={<div>HISTORY PAGE</div>} />
+        <Route path="/admin/blueprints/:id" element={<div>EDIT PAGE</div>} />
+      </Routes>
+    </MemoryRouter>,
+  );
 }
 
-describe('BlueprintList action RBAC', () => {
-  beforeEach(() => { confirmDialog.mockReset(); getMock.mockClear(); deleteMock.mockReset(); useAuth.mockReset(); });
+async function openMenu(title) {
+  await waitFor(() => expect(screen.getByText(title)).toBeInTheDocument());
+  const row = screen.getByText(title).closest('tr');
+  await userEvent.click(within(row).getByRole('button', { name: /actions for/i }));
+  return screen.getByRole('menu');
+}
+
+const itemNames = (menu) => within(menu).getAllByRole('menuitem').map((el) => el.textContent);
+
+describe('BlueprintList actions dropdown', () => {
+  beforeEach(() => {
+    confirmDialog.mockReset(); getMock.mockClear(); postMock.mockClear(); deleteMock.mockReset(); useAuth.mockReset();
+  });
+
+  it('renders a single Actions trigger per row and no inline action buttons', async () => {
+    renderAs('governance');
+    await waitFor(() => expect(screen.getByText('Approved Role')).toBeInTheDocument());
+    for (const title of ['Approved Role', 'Archived Role']) {
+      const row = screen.getByText(title).closest('tr');
+      const buttons = within(row).getAllByRole('button');
+      expect(buttons).toHaveLength(1);
+      expect(buttons[0]).toHaveAttribute('aria-haspopup', 'menu');
+    }
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
 
   it('hides governance-only lifecycle actions from an assessor but keeps Assign', async () => {
     renderAs('assessor');
-    await waitFor(() => expect(screen.getByText('Approved Role')).toBeInTheDocument());
-    const row = screen.getByText('Approved Role').closest('tr');
-    expect(within(row).queryByRole('button', { name: /validate/i })).not.toBeInTheDocument();
-    expect(within(row).queryByRole('button', { name: /deprecate/i })).not.toBeInTheDocument();
-    // the action the assessor actually needs is present
-    expect(within(row).getByRole('button', { name: /assign/i })).toBeInTheDocument();
+    const menu = await openMenu('Approved Role');
+    expect(itemNames(menu)).toEqual(['Edit', 'History', 'Assign', 'Delete']);
   });
 
-  it('still shows lifecycle actions to governance', async () => {
+  it('shows lifecycle actions and Archive to governance', async () => {
     renderAs('governance');
-    await waitFor(() => expect(screen.getByText('Approved Role')).toBeInTheDocument());
-    const row = screen.getByText('Approved Role').closest('tr');
-    expect(within(row).getByRole('button', { name: /validate/i })).toBeInTheDocument();
-    expect(within(row).getByRole('button', { name: /deprecate/i })).toBeInTheDocument();
+    const menu = await openMenu('Approved Role');
+    expect(itemNames(menu)).toEqual(['Edit', 'History', 'Assign', 'Validate', 'Deprecate', 'Archive', 'Delete']);
+  });
+
+  it('omits Edit and Archive for an already archived blueprint', async () => {
+    renderAs('governance');
+    const menu = await openMenu('Archived Role');
+    expect(itemNames(menu)).toEqual(['History', 'Delete']);
+  });
+
+  it('navigates to History and closes the menu', async () => {
+    renderAs('assessor');
+    const menu = await openMenu('Approved Role');
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'History' }));
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(screen.getByText('HISTORY PAGE')).toBeInTheDocument();
+  });
+
+  it('navigates to the editor on Edit', async () => {
+    renderAs('assessor');
+    const menu = await openMenu('Approved Role');
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Edit' }));
+    expect(screen.getByText('EDIT PAGE')).toBeInTheDocument();
+  });
+
+  it('closes on outside click and on Escape', async () => {
+    renderAs('assessor');
+    await openMenu('Approved Role');
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+
+    await openMenu('Approved Role');
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  it('archives only after confirmation', async () => {
+    confirmDialog.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    renderAs('governance');
+
+    let menu = await openMenu('Approved Role');
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Archive' }));
+    await waitFor(() => expect(confirmDialog).toHaveBeenCalledTimes(1));
+    expect(postMock).not.toHaveBeenCalled();
+
+    menu = await openMenu('Approved Role');
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Archive' }));
+    await waitFor(() => expect(postMock).toHaveBeenCalledWith('/blueprints/1/archive'));
+    expect(confirmDialog.mock.calls[1][1]).toMatchObject({ destructive: true });
   });
 
   it('on a 409 "in use" it asks a second time and force-deletes on confirm', async () => {
-    // First delete is blocked (in use); the forced second delete succeeds.
     deleteMock
       .mockRejectedValueOnce({ response: { status: 409, data: { detail: { error: 'blueprint_in_use', session_count: 2 } } } })
       .mockResolvedValueOnce({});
-    const confirmSpy = confirmDialog.mockResolvedValue(true);
+    confirmDialog.mockResolvedValue(true);
 
     renderAs('governance');
-    await waitFor(() => expect(screen.getByText('Approved Role')).toBeInTheDocument());
-    const row = screen.getByText('Approved Role').closest('tr');
-    await userEvent.click(within(row).getByRole('button', { name: /delete/i }));
+    const menu = await openMenu('Approved Role');
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Delete' }));
 
-    // Two confirms: the initial one + the "this will also delete sessions" warning.
-    await waitFor(() => expect(confirmSpy).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(confirmDialog).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(deleteMock).toHaveBeenCalledTimes(2));
-    // The retry passes force=true.
     expect(deleteMock).toHaveBeenLastCalledWith('/blueprints/1', { params: { force: true } });
-    confirmSpy.mockReset();
   });
 
   it('does not force-delete if the user cancels the second confirm', async () => {
     deleteMock.mockRejectedValueOnce({ response: { status: 409, data: { detail: { error: 'blueprint_in_use', session_count: 2 } } } });
-    // First confirm true (proceed), second confirm false (cancel the cascade).
-    const confirmSpy = confirmDialog.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    confirmDialog.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
 
     renderAs('governance');
-    await waitFor(() => expect(screen.getByText('Approved Role')).toBeInTheDocument());
-    const row = screen.getByText('Approved Role').closest('tr');
-    await userEvent.click(within(row).getByRole('button', { name: /delete/i }));
+    const menu = await openMenu('Approved Role');
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Delete' }));
 
-    await waitFor(() => expect(confirmSpy).toHaveBeenCalledTimes(2));
-    // Only the initial (blocked) delete fired — no forced retry.
+    await waitFor(() => expect(confirmDialog).toHaveBeenCalledTimes(2));
     expect(deleteMock).toHaveBeenCalledTimes(1);
-    confirmSpy.mockReset();
   });
 });

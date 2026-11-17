@@ -13,6 +13,7 @@ import { useFilters } from '@/hooks/useFilters';
 import { CAND_SESSIONS_FILTER_SCHEMA, CAND_SESSION_DEFAULTS, filterCandidateSessions } from './candidateSessionFilters';
 import { useAuth } from '@/hooks/useAuth';
 import { defaultAudienceForRole } from '@/lib/reportAudience';
+import { sessionAssessmentName } from '@/lib/sessionAssessmentName';
 
 // Backend session.status is snake_case (e.g. "in_progress", "not_started")
 // while the glossary keys are camelCase. Normalize for `glossary:sessionStatus.*`.
@@ -31,6 +32,20 @@ const STATUS_VARIANTS = {
 };
 
 const REPORTABLE_STATUSES = new Set(['completed', 'expired', 'voided']);
+
+// Filled primary action (Start / Resume). The default Button variant's
+// `bg-primary` resolves to nothing under the dark `.deep-space` theme, where
+// --primary is a bare HSL triplet, leaving dark text on a dark card. The
+// --nr-primary-* / --nr-on-primary pair is a real colour in every theme
+// (~9:1 dark, ~7:1 light — WCAG AA).
+const PRIMARY_ACTION_CLASSES = [
+  'min-h-9 px-4 font-semibold',
+  'bg-[var(--nr-primary-dark)] text-[var(--nr-on-primary)]',
+  'shadow-[0_0_16px_color-mix(in_srgb,var(--nr-primary-dark)_35%,transparent)]',
+  'hover:bg-[var(--nr-primary-deep)] hover:shadow-[0_0_24px_color-mix(in_srgb,var(--nr-primary-dark)_50%,transparent)]',
+  'active:bg-[var(--nr-primary-deep)] active:brightness-95',
+  'focus-visible:ring-3 focus-visible:ring-[var(--nr-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--card)]',
+].join(' ');
 
 export default function CandidateDashboard() {
   const { user } = useAuth();
@@ -151,6 +166,7 @@ export default function CandidateDashboard() {
             const useCaseLabel = session.use_case
               ? t(`glossary:useCase.${snakeToCamel(session.use_case)}`, { defaultValue: session.use_case })
               : null;
+            const assessmentName = sessionAssessmentName(session);
             const percent = getCompletionPercent(session);
             const canResume = ['in_progress', 'paused', 'not_started'].includes(rawStatus);
 
@@ -159,11 +175,17 @@ export default function CandidateDashboard() {
                 <CardContent className="py-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-medium text-sm truncate">
-                          {session.form_name || useCaseLabel || t('candidate.fallbackName')}
-                        </h3>
-                        <Badge variant={variant}>{statusLabel}</Badge>
+                      <div className="flex items-start gap-2 mb-1">
+                        {assessmentName ? (
+                          <h3 dir="auto" title={assessmentName} className="font-medium text-sm min-w-0 break-words line-clamp-2">
+                            {assessmentName}
+                          </h3>
+                        ) : (
+                          <h3 className="font-medium text-sm min-w-0 italic text-muted-foreground">
+                            {t('candidate.assessmentNameUnavailable')}
+                          </h3>
+                        )}
+                        <Badge variant={variant} className="shrink-0">{statusLabel}</Badge>
                       </div>
                       <p className="text-xs text-muted-foreground mb-2">
                         {useCaseLabel && (
@@ -198,6 +220,7 @@ export default function CandidateDashboard() {
                       {canResume && (
                         <Button
                           size="sm"
+                          className={PRIMARY_ACTION_CLASSES}
                           onClick={() => navigate(`/assessment/${session.id || session.session_id}`)}
                         >
                           {rawStatus === 'not_started' ? t('candidate.actions.start') : t('candidate.actions.resume')}

@@ -48,7 +48,8 @@ describe('BlueprintList delete', () => {
     expect(getMock).toHaveBeenCalledTimes(1);
 
     const row = screen.getByText('Doomed Role').closest('tr');
-    fireEvent.click(within(row).getByRole('button', { name: /delete/i }));
+    fireEvent.click(within(row).getByRole('button', { name: /actions for/i }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /delete/i }));
 
     await waitFor(() => expect(deleteMock).toHaveBeenCalledWith('/blueprints/bp-1'));
     await waitFor(() => expect(getMock).toHaveBeenCalledTimes(2)); // refetch
@@ -61,7 +62,8 @@ describe('BlueprintList delete', () => {
     await waitFor(() => expect(screen.getByText('Doomed Role')).toBeInTheDocument());
 
     const row = screen.getByText('Doomed Role').closest('tr');
-    fireEvent.click(within(row).getByRole('button', { name: /delete/i }));
+    fireEvent.click(within(row).getByRole('button', { name: /actions for/i }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /delete/i }));
 
     expect(deleteMock).not.toHaveBeenCalled();
   });
