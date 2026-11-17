@@ -16,7 +16,12 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
-import { PICKER_FILTER_SCHEMA, PICKER_DEFAULTS, filterPicks } from '@/lib/pickerFilters';
+import {
+  COMPARE_PICKER_DEFAULTS,
+  buildAssessmentOptions,
+  buildCompareFilterSchema,
+  filterPicks,
+} from '@/lib/pickerFilters';
 import { isMeasuredDimension, scoreValue } from '@/pages/Reports/dimensionVisibility';
 
 const MAX_SELECTIONS = 5;
@@ -62,7 +67,7 @@ export default function CompareCandidates() {
   const { t, i18n } = useTranslation(['reports', 'glossary']);
   const dimLabel = (code) => t(`glossary:dimension.name.${dimToGlossaryKey(code)}`, { defaultValue: code });
   const [allReports, setAllReports] = useState(null);
-  const pickFilters = useFilters({ defaults: PICKER_DEFAULTS });
+  const pickFilters = useFilters({ defaults: COMPARE_PICKER_DEFAULTS });
   const [selected, setSelected] = useState([]); // array of session_id
   const [reportData, setReportData] = useState({}); // session_id -> report obj
   const [loadingIds, setLoadingIds] = useState(new Set());
@@ -97,10 +102,23 @@ export default function CompareCandidates() {
     }
   }
 
-  const filteredReports = useMemo(
-    () => filterPicks(withAssessmentNames(allReports || [], assessmentNames), pickFilters.values),
-    [allReports, assessmentNames, pickFilters.values],
+  const namedReports = useMemo(
+    () => withAssessmentNames(allReports || [], assessmentNames),
+    [allReports, assessmentNames],
   );
+
+  const filteredReports = useMemo(
+    () => filterPicks(namedReports, pickFilters.values),
+    [namedReports, pickFilters.values],
+  );
+
+  // Assessment options follow the Use case filter, so combining the two never
+  // offers an assessment that would match nobody.
+  const { useCase, assessment } = pickFilters.values;
+  const pickerSchema = useMemo(() => {
+    const inUseCase = useCase === 'any' ? namedReports : namedReports.filter((r) => r.use_case === useCase);
+    return buildCompareFilterSchema(buildAssessmentOptions(inUseCase, assessment, i18n.language));
+  }, [namedReports, useCase, assessment, i18n.language]);
 
   // Matrix of selected × all dims
   const dimRows = useMemo(() => {
@@ -169,7 +187,7 @@ export default function CompareCandidates() {
           <>
           <div className="flex items-center gap-3 flex-wrap">
             <div className="flex-1">
-              <FilterBar schema={PICKER_FILTER_SCHEMA} filters={pickFilters} t={t} shown={filteredReports.length} total={allReports?.length || 0} />
+              <FilterBar schema={pickerSchema} filters={pickFilters} t={t} shown={filteredReports.length} total={allReports?.length || 0} />
             </div>
             <Badge variant="outline" className="border-white/10 font-mono">
               {t('compare.search.selectedBadge', { n: selected.length, max: MAX_SELECTIONS })}

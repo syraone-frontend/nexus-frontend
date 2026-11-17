@@ -21,23 +21,25 @@ export default function SelectFilter({ label, value, options, onChange, allValue
   }, [open]);
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative max-w-full" ref={ref}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="inline-flex items-center gap-2 h-[42px] border-0 cursor-pointer rounded-[11px] px-[13px] text-[13px] bg-[var(--surface-raised)] text-[var(--text-secondary)] whitespace-nowrap"
+        title={current?.label}
+        className="inline-flex items-center gap-2 h-[42px] max-w-full border-0 cursor-pointer rounded-[11px] px-[13px] text-[13px] bg-[var(--surface-raised)] text-[var(--text-secondary)] whitespace-nowrap"
         style={{ boxShadow: open ? 'var(--nr-pressed-sm)' : 'var(--nr-raised-sm)' }}
       >
         <span className="font-mono text-[10px] tracking-[0.1em] uppercase text-[var(--text-mute2)]">{label}</span>
-        <span className={`font-semibold ${active ? 'text-[var(--primary)]' : 'text-[var(--text-primary)]'}`}>{current?.label}</span>
+        {/* Data-driven labels (e.g. assessment names) can be long: truncate, full text in title */}
+        <bdi className={`font-semibold min-w-0 max-w-[18rem] truncate ${active ? 'text-[var(--primary)]' : 'text-[var(--text-primary)]'}`}>{current?.label}</bdi>
         <ChevronDown className={`h-3.5 w-3.5 text-[var(--text-faint)] transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
         <div
           role="listbox"
-          className="absolute z-30 top-[calc(100%+8px)] min-w-[200px] rounded-[12px] p-1.5 bg-[var(--surface-elevated)] border border-[var(--divider)]"
+          className="absolute z-30 top-[calc(100%+8px)] min-w-[200px] max-w-[min(28rem,calc(100vw-32px))] max-h-[min(22rem,60vh)] overflow-y-auto rounded-[12px] p-1.5 bg-[var(--surface-elevated)] border border-[var(--divider)]"
           style={{ insetInlineStart: 0, boxShadow: '0 16px 40px rgba(0,0,0,0.18)' }}
         >
           {options.map((o) => {
@@ -53,7 +55,7 @@ export default function SelectFilter({ label, value, options, onChange, allValue
               >
                 <Check className={`h-3.5 w-3.5 flex-none ${sel ? 'opacity-100 text-[var(--primary)]' : 'opacity-0'}`} />
                 {o.color && <span className="h-2 w-2 rounded-full flex-none" style={{ background: o.color }} />}
-                <span>{o.label}</span>
+                <bdi className="min-w-0 break-words">{o.label}</bdi>
               </button>
             );
           })}
