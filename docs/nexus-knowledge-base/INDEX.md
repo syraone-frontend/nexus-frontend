@@ -2,7 +2,7 @@
 
 > Entry point for all Nexus frontend analysis. Read this file first in every new analysis session.
 
-**Last updated:** 2026-11-18 (Task 2)
+**Last updated:** 2026-11-18 (Task 3)
 **Repository branch at last update:** `docs/nexus-knowledge-base-setup` (HEAD `6dff5d7`). Its `src/` is identical to `dev` and to `e8614fe` (Task 1), so Task 1 findings still apply.
 
 ## How to use this knowledge base
@@ -28,7 +28,7 @@
 | 00 | [00-project-overview.md](00-project-overview.md) | Project overview | PARTIALLY VERIFIED | 2026-11-18 | Discovery done (Task 1); roles and workflows still open |
 | 01 | [01-tech-stack.md](01-tech-stack.md) | Tech stack | VERIFIED | 2026-11-18 | Yes (Task 1) |
 | 02 | [02-folder-structure.md](02-folder-structure.md) | Folder structure | VERIFIED | 2026-11-18 | Yes (Task 2) |
-| 03 | [03-application-architecture.md](03-application-architecture.md) | Application architecture | UNVERIFIED | — | No |
+| 03 | [03-application-architecture.md](03-application-architecture.md) | Application architecture | VERIFIED (data-flow conventions PARTIALLY VERIFIED) | 2026-11-18 | Yes (Task 3) |
 | 04 | [04-routing-and-layouts.md](04-routing-and-layouts.md) | Routing and layouts | UNVERIFIED | — | No |
 | 05 | [05-authentication-and-permissions.md](05-authentication-and-permissions.md) | Authentication and permissions | UNVERIFIED | — | No |
 | 06 | [06-features-inventory.md](06-features-inventory.md) | Features inventory | UNVERIFIED | — | No |
@@ -49,6 +49,7 @@
 | 2026-11-18 | Task 0 — Knowledge base setup | All files in this folder, root `CLAUDE.md` | Created the documentation structure. No application analysis was done yet. |
 | 2026-11-18 | Task 1 — Discovery and tech stack | `00-project-overview.md`, `01-tech-stack.md`, `INDEX.md` | Inventoried every dependency with installed versions and import evidence. Documented the Vite, Tailwind v4, ESLint, Vitest, Docker, nginx and CI/CD config. No feature or business-logic analysis. |
 | 2026-11-18 | Task 2 — Folder structure and code organization | `02-folder-structure.md`, `INDEX.md` | Mapped every folder in the repo and `src/`, built an import graph (exports and dependents per module), mapped each route to its page file, documented test placement, and wrote a "where do I change X" guide. No business-logic analysis. |
+| 2026-11-18 | Task 3 — Application architecture | `03-application-architecture.md`, `INDEX.md` | Traced bootstrap, the provider and boundary layout, the component hierarchy, data flow, the axios client and token refresh, the auth and RBAC flow, error handling and the stores. Ran an import-cycle check (0 cycles). Added 5 Mermaid diagrams and a quality assessment (9 confirmed issues, 8 potential concerns). Read-only; no source changes. |
 
 ## Key verified findings (summary)
 
@@ -73,6 +74,19 @@ Full details are in [01-tech-stack.md](01-tech-stack.md).
 
 Full details are in [02-folder-structure.md](02-folder-structure.md).
 
+**Application architecture (Task 3):**
+
+- The only React providers are `StrictMode` and `BrowserRouter`; **no React Context** (0 files). i18next and the Zustand stores are singletons created when their modules load. `authStore` reads `localStorage.nexus_token` at load time.
+- `AppRoutes.jsx` sets up `BrowserRouter`, then `ConfirmHost` and `Toaster` (outside the boundary), then a **single** `ErrorBoundary`, then a root `Suspense`, then `Routes`. There are two guard levels: `ProtectedRoute` (sign-in and user loading), then `guard(path)` (`canAccess`, deny-by-default).
+- **No server-state layer:** pages fetch in `useEffect` with hand-written loading and error state (`setError` in 31 page files). There is no cache and no `AbortController`; cancel flags appear in 14 files.
+- The axios `api` attaches the JWT from localStorage on every request. A 401 triggers one shared silent refresh through bare axios and a single retry; if that fails, it clears the tokens and hard-redirects to `/login`.
+- Login: `/auth/login`, store the tokens, `/auth/me`, language hydration, then a safe `?next=`. `fetchUser` keeps the session on network errors and 5xx (Retry screen).
+- Errors go through `translateError`/`errorDetail` (lint-enforced) and appear inline or as a toast; confirmations use the promise-based `confirmDialog()`.
+- **0 static import cycles** (191 files, 587 edges).
+- Main concerns: two ways of calling the API (C1); no server-state layer (C2); a single root boundary above the shell (C3); tokens, including the refresh token, in localStorage (P1, potential).
+
+Full details are in [03-application-architecture.md](03-application-architecture.md).
+
 ## Source files inspected (cumulative)
 
 - `package.json`, `package-lock.json`: Task 1, 2026-11-18
@@ -91,6 +105,9 @@ Full details are in [02-folder-structure.md](02-folder-structure.md).
 - `src/routes/AppRoutes.jsx` (full), `src/components/layout/ProtectedRoute.jsx` (full): Task 2
 - `src/lib/http.js`, `src/store/authStore.js`, `src/hooks/useAuth.js`, `src/components/layout/AppLayout.jsx` (structure only): Task 2
 - `src/pages/Reports/admin/DimensionProfileChart.jsx` (imports and render style), `tests/ui-audit.mjs` (header), `.dockerignore`, `README.md` "Project structure" and "Conventions": Task 2
+- Full: `src/routes/AppRoutes.jsx`, `src/routes/routeAccess.js`, `src/components/layout/ProtectedRoute.jsx`, `src/lib/http.js`, `src/lib/errorDetail.js`, `src/lib/fieldErrors.js`, `src/lib/notificationsBus.js`, `src/store/{authStore,toastStore,confirmStore}.js`, `src/hooks/{useAuth,useFilters}.js`, `src/i18n/hydrate.js`, `src/api/{userPreferences,sessions,users,assessmentNames}.js`, `src/components/common/{ErrorBoundary,Toaster,ConfirmHost,LoadingSpinner}.jsx`, `src/pages/Dashboard/DashboardRouter.jsx`: Task 3, 2026-11-18
+- Partial: `src/pages/Login/Login.jsx` (lines 1-110), `src/pages/Admin/Sessions/Sessions.jsx`, `src/components/layout/AppLayout.jsx`, `src/components/common/NotificationBell.jsx` (grep of key lines), `src/pages/Admin/AgentIntake/useIntakeSession.js` (lines 1-60), `src/pages/Share/ShareReport.jsx` (lines 275-295): Task 3
+- Pattern scans over non-test `src/` (Context, AbortController, error helpers, toast/confirm, localStorage keys, raw fetch, Suspense, ErrorBoundary) and a static import-cycle analysis: Task 3
 
 <!-- Format: - `path` — phase(s) that inspected it — date -->
 
@@ -112,6 +129,11 @@ These files existed before the knowledge base was created. They have not been re
 - [ ] Should API calls be moved from pages into `src/api/`? 53 files call `lib/http` directly, and there is no written rule. (Task 2, phase 08)
 - [ ] Are `components/common/OmissionChip.jsx`, `public/icons.svg` and the empty `src/assets/` leftovers to remove? (Task 2, phase 14)
 - [ ] Is `tests/ui-audit.mjs` stale? Its header mentions a landing page and GSAP, but the landing page was retired and GSAP is not a dependency. (Task 2, phase 12)
+- [ ] Should a server-state library (React Query or SWR) and a single API layer be adopted? Today pages hand-write fetch, loading and error state with no cache or cancellation. (Task 3, phases 08 and 09)
+- [ ] Is storing the refresh token in `localStorage` acceptable, given the backend's refresh lifetime and rotation? (Task 3, phase 05)
+- [ ] Does the root `Suspense` above `AppLayout` hide the sidebar during lazy navigation? This needs a runtime check. (Task 3)
+- [ ] Should `ProtectedRoute` preserve the deep link (`?next=`), and should `/login` redirect users who are already signed in? (Task 3)
+- [ ] Is error monitoring planned? Today `ErrorBoundary` logs only in DEV. (Task 3)
 - [ ] The README "Project structure" section misses `confirmStore`, `constants/`, `fonts/`, `assets/`, `test/` and `src/__tests__/`. Update it? (Task 2)
 
 Topic-specific questions live in the "Unresolved questions" section of each topic file.
