@@ -2,8 +2,8 @@
 
 > Entry point for all Nexus frontend analysis. Read this file first in every new analysis session.
 
-**Last updated:** 2026-11-18 (Task 1)
-**Repository branch at last update:** `dev` (HEAD `e8614fe`)
+**Last updated:** 2026-11-18 (Task 2)
+**Repository branch at last update:** `docs/nexus-knowledge-base-setup` (HEAD `6dff5d7`). Its `src/` is identical to `dev` and to `e8614fe` (Task 1), so Task 1 findings still apply.
 
 ## How to use this knowledge base
 
@@ -27,7 +27,7 @@
 |---|---|---|---|---|---|
 | 00 | [00-project-overview.md](00-project-overview.md) | Project overview | PARTIALLY VERIFIED | 2026-11-18 | Discovery done (Task 1); roles and workflows still open |
 | 01 | [01-tech-stack.md](01-tech-stack.md) | Tech stack | VERIFIED | 2026-11-18 | Yes (Task 1) |
-| 02 | [02-folder-structure.md](02-folder-structure.md) | Folder structure | UNVERIFIED | — | No |
+| 02 | [02-folder-structure.md](02-folder-structure.md) | Folder structure | VERIFIED | 2026-11-18 | Yes (Task 2) |
 | 03 | [03-application-architecture.md](03-application-architecture.md) | Application architecture | UNVERIFIED | — | No |
 | 04 | [04-routing-and-layouts.md](04-routing-and-layouts.md) | Routing and layouts | UNVERIFIED | — | No |
 | 05 | [05-authentication-and-permissions.md](05-authentication-and-permissions.md) | Authentication and permissions | UNVERIFIED | — | No |
@@ -48,6 +48,7 @@
 |---|---|---|---|
 | 2026-11-18 | Task 0 — Knowledge base setup | All files in this folder, root `CLAUDE.md` | Created the documentation structure. No application analysis was done yet. |
 | 2026-11-18 | Task 1 — Discovery and tech stack | `00-project-overview.md`, `01-tech-stack.md`, `INDEX.md` | Inventoried every dependency with installed versions and import evidence. Documented the Vite, Tailwind v4, ESLint, Vitest, Docker, nginx and CI/CD config. No feature or business-logic analysis. |
+| 2026-11-18 | Task 2 — Folder structure and code organization | `02-folder-structure.md`, `INDEX.md` | Mapped every folder in the repo and `src/`, built an import graph (exports and dependents per module), mapped each route to its page file, documented test placement, and wrote a "where do I change X" guide. No business-logic analysis. |
 
 ## Key verified findings (summary)
 
@@ -59,6 +60,18 @@
 - No direct import found for `@fontsource-variable/geist`, which looks unused. `VITE_SUPABASE_*` is baked into the build but never read in `src/`.
 
 Full details are in [01-tech-stack.md](01-tech-stack.md).
+
+**Folder structure (Task 2):**
+
+- `src/` has 14 folders. There is no `layouts/`, `services/`, `context/` or `styles/`. Their roles are filled by `components/layout/`, `api/` + `lib/http.js`, Zustand `store/`, and `index.css` + 12 co-located CSS files.
+- `src/pages/` (215 files) has one folder per area. Page-only helpers (`*Filters.js`, sub-components, hooks, CSS) sit beside the page. `src/routes/AppRoutes.jsx` maps every URL to a page file (46 lazy imports + eager `Login`).
+- Shared UI: `components/ui/` (shadcn primitives), `components/common/` (app-aware shared pieces), `components/layout/` (shell, sidebar config, route guard), `components/filters/` (`FilterBar`), `components/assessment/` (question renderers).
+- `src/lib/http.js` is the most imported module (62 source files). Only 22 files use `src/api/`; 53 non-test files outside `src/api/` call `lib/http` directly.
+- `store/authStore.js` is reached only through `hooks/useAuth.js`. Toasts and confirm dialogs are store-driven, rendered by hosts mounted in `AppRoutes.jsx`.
+- 158 test files: 143 in `__tests__/` folders, 15 co-located.
+- `src/assets/` is empty; `components/common/OmissionChip.jsx` and `public/icons.svg` are unreferenced.
+
+Full details are in [02-folder-structure.md](02-folder-structure.md).
 
 ## Source files inspected (cumulative)
 
@@ -73,6 +86,11 @@ Full details are in [01-tech-stack.md](01-tech-stack.md).
 - `src/store/authStore.js`, `confirmStore.js`, `toastStore.js` (headers only): Task 1
 - `src/components/ui/spline-scene.jsx`, `src/test/setup.js`: Task 1
 - An import scan over `src/` and `tests/` for every dependency: Task 1
+- Full directory listing of the repo root, `src/`, `public/`, `mockups/`, `tests/`, `docs/`, `.github/`: Task 2, 2026-11-18
+- An import graph of every `.js`/`.jsx`/`.css` file under `src/` (exports, external imports, dependents): Task 2
+- `src/routes/AppRoutes.jsx` (full), `src/components/layout/ProtectedRoute.jsx` (full): Task 2
+- `src/lib/http.js`, `src/store/authStore.js`, `src/hooks/useAuth.js`, `src/components/layout/AppLayout.jsx` (structure only): Task 2
+- `src/pages/Reports/admin/DimensionProfileChart.jsx` (imports and render style), `tests/ui-audit.mjs` (header), `.dockerignore`, `README.md` "Project structure" and "Conventions": Task 2
 
 <!-- Format: - `path` — phase(s) that inspected it — date -->
 
@@ -91,5 +109,9 @@ These files existed before the knowledge base was created. They have not been re
 - [ ] Supabase env vars are baked into the prod build and committed in `.env.production`, but `src/` never uses them. Are they a leftover? (Task 1)
 - [ ] Do `npm run lint` and `npm test` pass today? They were not run. (Task 1)
 - [ ] Is Vercel still a deploy target alongside Docker and the VM? (Task 1)
+- [ ] Should API calls be moved from pages into `src/api/`? 53 files call `lib/http` directly, and there is no written rule. (Task 2, phase 08)
+- [ ] Are `components/common/OmissionChip.jsx`, `public/icons.svg` and the empty `src/assets/` leftovers to remove? (Task 2, phase 14)
+- [ ] Is `tests/ui-audit.mjs` stale? Its header mentions a landing page and GSAP, but the landing page was retired and GSAP is not a dependency. (Task 2, phase 12)
+- [ ] The README "Project structure" section misses `confirmStore`, `constants/`, `fonts/`, `assets/`, `test/` and `src/__tests__/`. Update it? (Task 2)
 
 Topic-specific questions live in the "Unresolved questions" section of each topic file.
