@@ -2,8 +2,8 @@
 
 > Entry point for all Nexus frontend analysis. Read this file first in every new analysis session.
 
-**Last updated:** 2026-11-18 (Task 3)
-**Repository branch at last update:** `docs/nexus-knowledge-base-setup` (HEAD `6dff5d7`). Its `src/` is identical to `dev` and to `e8614fe` (Task 1), so Task 1 findings still apply.
+**Last updated:** 2026-11-18 (Task 4)
+**Repository branch at last update:** `docs/nexus-knowledge-base-setup` (HEAD `b809519`). Its `src/` is identical to `dev` and to `e8614fe` (Task 1), so Task 1 findings still apply.
 
 ## How to use this knowledge base
 
@@ -29,7 +29,7 @@
 | 01 | [01-tech-stack.md](01-tech-stack.md) | Tech stack | VERIFIED | 2026-11-18 | Yes (Task 1) |
 | 02 | [02-folder-structure.md](02-folder-structure.md) | Folder structure | VERIFIED | 2026-11-18 | Yes (Task 2) |
 | 03 | [03-application-architecture.md](03-application-architecture.md) | Application architecture | VERIFIED (data-flow conventions PARTIALLY VERIFIED) | 2026-11-18 | Yes (Task 3) |
-| 04 | [04-routing-and-layouts.md](04-routing-and-layouts.md) | Routing and layouts | UNVERIFIED | — | No |
+| 04 | [04-routing-and-layouts.md](04-routing-and-layouts.md) | Routing and layouts | VERIFIED (loading visibility PARTIALLY VERIFIED) | 2026-11-18 | Yes (Task 4) |
 | 05 | [05-authentication-and-permissions.md](05-authentication-and-permissions.md) | Authentication and permissions | UNVERIFIED | — | No |
 | 06 | [06-features-inventory.md](06-features-inventory.md) | Features inventory | UNVERIFIED | — | No |
 | 07 | [07-feature-deep-dives.md](07-feature-deep-dives.md) | Feature deep dives | UNVERIFIED | — | No |
@@ -50,6 +50,7 @@
 | 2026-11-18 | Task 1 — Discovery and tech stack | `00-project-overview.md`, `01-tech-stack.md`, `INDEX.md` | Inventoried every dependency with installed versions and import evidence. Documented the Vite, Tailwind v4, ESLint, Vitest, Docker, nginx and CI/CD config. No feature or business-logic analysis. |
 | 2026-11-18 | Task 2 — Folder structure and code organization | `02-folder-structure.md`, `INDEX.md` | Mapped every folder in the repo and `src/`, built an import graph (exports and dependents per module), mapped each route to its page file, documented test placement, and wrote a "where do I change X" guide. No business-logic analysis. |
 | 2026-11-18 | Task 3 — Application architecture | `03-application-architecture.md`, `INDEX.md` | Traced bootstrap, the provider and boundary layout, the component hierarchy, data flow, the axios client and token refresh, the auth and RBAC flow, error handling and the stores. Ran an import-cycle check (0 cycles). Added 5 Mermaid diagrams and a quality assessment (9 confirmed issues, 8 potential concerns). Read-only; no source changes. |
+| 2026-11-18 | Task 4 — Routing and layouts | `04-routing-and-layouts.md`, `INDEX.md` | Built the full route table (51 routes plus a pathless layout route; 46 lazy pages) with roles per route. Documented the two-level guard, the `AppLayout` shell and its state, the per-role nav config, exact-match active detection, collapse and responsive behaviour, Suspense and transition loading, redirects, 404 and unauthorized handling, and role → dashboard mapping. 8 confirmed issues (R1–R8) and 8 potential concerns. Read-only; no source changes. |
 
 ## Key verified findings (summary)
 
@@ -87,6 +88,18 @@ Full details are in [02-folder-structure.md](02-folder-structure.md).
 
 Full details are in [03-application-architecture.md](03-application-architecture.md).
 
+**Routing and layouts (Task 4):**
+
+- Declarative React Router 7.14 in one file (`AppRoutes.jsx`): 7 routes outside the shell, 44 inside one pathless layout route (`ProtectedRoute` → `AppLayout` → `Outlet`), each wrapped in `guard(path)`. `Login` is eager; 46 pages are lazy; `DashboardRouter` lazy-loads 6 role dashboards behind a local `Suspense`.
+- `ROUTE_ROLES` (46 keys) plus `canAccess`: default-deny on unknown paths; unknown, missing or legacy roles count as `candidate`. 5 shell routes are open to any signed-in user; 2 full-screen routes need sign-in but have no role check.
+- The sidebar is **not** filtered by `canAccess`. It is a fixed list per role in `navConfig.js` (`ADMIN_NAV`, `ADMIN_BOTTOM`, `ROLE_NAV`), kept consistent with the routes by `routeAccess.test.js`. Active detection is an exact `pathname` match.
+- `AppLayout` (1,283 lines) holds the sidebar, topbar and nav components inline. The collapsed rail (248 ↔ 88 px) persists in `localStorage`; at ≤ 960 px it becomes an RTL-aware drawer; at ≤ 600 px the topbar is trimmed.
+- `BrowserRouter` wraps navigation in `startTransition`, so in-app navigation keeps the shell and old page visible (no spinner, no pending indicator). On first load or refresh the root `Suspense` above `AppLayout` hides the shell. This refines Task 3 P2. PARTIALLY VERIFIED: not runtime-tested.
+- Role → dashboard: `ROLE_DASHBOARDS` in `DashboardRouter.jsx`, with a candidate fallback. The role model lives in four separate tables.
+- Main issues: `BlueprintList` shows "New blueprint" and "Assign" to managers and governance, which leads to `/unauthorized` (R1); the deep link is lost on the way to login (R3); 404 and unauthorized pages render without the shell (R5).
+
+Full details are in [04-routing-and-layouts.md](04-routing-and-layouts.md).
+
 ## Source files inspected (cumulative)
 
 - `package.json`, `package-lock.json`: Task 1, 2026-11-18
@@ -108,6 +121,9 @@ Full details are in [03-application-architecture.md](03-application-architecture
 - Full: `src/routes/AppRoutes.jsx`, `src/routes/routeAccess.js`, `src/components/layout/ProtectedRoute.jsx`, `src/lib/http.js`, `src/lib/errorDetail.js`, `src/lib/fieldErrors.js`, `src/lib/notificationsBus.js`, `src/store/{authStore,toastStore,confirmStore}.js`, `src/hooks/{useAuth,useFilters}.js`, `src/i18n/hydrate.js`, `src/api/{userPreferences,sessions,users,assessmentNames}.js`, `src/components/common/{ErrorBoundary,Toaster,ConfirmHost,LoadingSpinner}.jsx`, `src/pages/Dashboard/DashboardRouter.jsx`: Task 3, 2026-11-18
 - Partial: `src/pages/Login/Login.jsx` (lines 1-110), `src/pages/Admin/Sessions/Sessions.jsx`, `src/components/layout/AppLayout.jsx`, `src/components/common/NotificationBell.jsx` (grep of key lines), `src/pages/Admin/AgentIntake/useIntakeSession.js` (lines 1-60), `src/pages/Share/ShareReport.jsx` (lines 275-295): Task 3
 - Pattern scans over non-test `src/` (Context, AbortController, error helpers, toast/confirm, localStorage keys, raw fetch, Suspense, ErrorBoundary) and a static import-cycle analysis: Task 3
+- Full: `src/routes/AppRoutes.jsx`, `src/routes/routeAccess.js`, `src/components/layout/ProtectedRoute.jsx`, `src/components/layout/navConfig.js`, `src/pages/Dashboard/DashboardRouter.jsx`, `src/pages/NotFound/NotFound.jsx`, `src/pages/Unauthorized/Unauthorized.jsx`, `src/components/common/LoadingSpinner.jsx`, `src/lib/reportAudience.js`, `src/routes/__tests__/{AppRoutes.guard,routeAccess}.test.*`: Task 4, 2026-11-18
+- Partial: `src/components/layout/AppLayout.jsx` (lines 276-330, 560-1283), `src/pages/Reports/ReportViewer.jsx` (1250-1262), `src/pages/Admin/BlueprintList/BlueprintList.jsx` (125-268), `src/pages/Reports/ReportList.jsx` (115-130), `src/pages/Share/ShareReport.jsx` (370-385), `src/components/common/NotificationBell.jsx` (150-175), layout test names; `node_modules/react-router` `BrowserRouter` source (read-only): Task 4
+- Scans: redirects and `navigate()` targets, router hooks, in-app links per route path, `next=` producers, scroll handling: Task 4
 
 <!-- Format: - `path` — phase(s) that inspected it — date -->
 
@@ -131,9 +147,13 @@ These files existed before the knowledge base was created. They have not been re
 - [ ] Is `tests/ui-audit.mjs` stale? Its header mentions a landing page and GSAP, but the landing page was retired and GSAP is not a dependency. (Task 2, phase 12)
 - [ ] Should a server-state library (React Query or SWR) and a single API layer be adopted? Today pages hand-write fetch, loading and error state with no cache or cancellation. (Task 3, phases 08 and 09)
 - [ ] Is storing the refresh token in `localStorage` acceptable, given the backend's refresh lifetime and rotation? (Task 3, phase 05)
-- [ ] Does the root `Suspense` above `AppLayout` hide the sidebar during lazy navigation? This needs a runtime check. (Task 3)
+- [ ] ~~Does the root `Suspense` above `AppLayout` hide the sidebar during lazy navigation?~~ Partly answered in Task 4 from source: no during in-app navigation (transition), yes on first load or refresh. It still needs a runtime check. (Task 3 → Task 4 §7.2)
 - [ ] Should `ProtectedRoute` preserve the deep link (`?next=`), and should `/login` redirect users who are already signed in? (Task 3)
 - [ ] Is error monitoring planned? Today `ErrorBoundary` logs only in DEV. (Task 3)
+- [ ] Should `BlueprintList` hide "New blueprint" and "Assign" from managers and governance, or should `/admin/agent-intake` and `/admin/sessions` open to them? (Task 4, R1)
+- [ ] Should `/unauthorized` and 404 render inside the shell for signed-in users? Should non-admins get Settings, Help and Coach links? (Task 4, R5/R7)
+- [ ] Are `/admin/item-explorer`, `/admin/assessments`, `/admin/assessment-agent` and `/onboarding` still used? There is no in-app link to them. (Task 4)
+- [ ] Should the four per-role tables (`ROUTE_ROLES`, nav, `ROLE_DASHBOARDS`, `reportAudience`) be unified or cross-tested? (Task 4, phase 05)
 - [ ] The README "Project structure" section misses `confirmStore`, `constants/`, `fonts/`, `assets/`, `test/` and `src/__tests__/`. Update it? (Task 2)
 
 Topic-specific questions live in the "Unresolved questions" section of each topic file.
