@@ -2,8 +2,8 @@
 
 > Entry point for all Nexus frontend analysis. Read this file first in every new analysis session.
 
-**Last updated:** 2026-11-18 (Task 4)
-**Repository branch at last update:** `docs/nexus-knowledge-base-setup` (HEAD `b809519`). Its `src/` is identical to `dev` and to `e8614fe` (Task 1), so Task 1 findings still apply.
+**Last updated:** 2026-11-19 (Task 5)
+**Repository branch at last update:** `docs/nexus-knowledge-base-setup` (HEAD `ad577f6`). Its `src/` is identical to `dev` and to `e8614fe` (Task 1), so Task 1 findings still apply.
 
 ## How to use this knowledge base
 
@@ -30,7 +30,7 @@
 | 02 | [02-folder-structure.md](02-folder-structure.md) | Folder structure | VERIFIED | 2026-11-18 | Yes (Task 2) |
 | 03 | [03-application-architecture.md](03-application-architecture.md) | Application architecture | VERIFIED (data-flow conventions PARTIALLY VERIFIED) | 2026-11-18 | Yes (Task 3) |
 | 04 | [04-routing-and-layouts.md](04-routing-and-layouts.md) | Routing and layouts | VERIFIED (loading visibility PARTIALLY VERIFIED) | 2026-11-18 | Yes (Task 4) |
-| 05 | [05-authentication-and-permissions.md](05-authentication-and-permissions.md) | Authentication and permissions | UNVERIFIED | — | No |
+| 05 | [05-authentication-and-permissions.md](05-authentication-and-permissions.md) | Authentication and permissions | VERIFIED (frontend); backend behaviour UNVERIFIED | 2026-11-19 | Yes (Task 5) |
 | 06 | [06-features-inventory.md](06-features-inventory.md) | Features inventory | UNVERIFIED | — | No |
 | 07 | [07-feature-deep-dives.md](07-feature-deep-dives.md) | Feature deep dives | UNVERIFIED | — | No |
 | 08 | [08-api-integration.md](08-api-integration.md) | API integration | UNVERIFIED | — | No |
@@ -51,6 +51,7 @@
 | 2026-11-18 | Task 2 — Folder structure and code organization | `02-folder-structure.md`, `INDEX.md` | Mapped every folder in the repo and `src/`, built an import graph (exports and dependents per module), mapped each route to its page file, documented test placement, and wrote a "where do I change X" guide. No business-logic analysis. |
 | 2026-11-18 | Task 3 — Application architecture | `03-application-architecture.md`, `INDEX.md` | Traced bootstrap, the provider and boundary layout, the component hierarchy, data flow, the axios client and token refresh, the auth and RBAC flow, error handling and the stores. Ran an import-cycle check (0 cycles). Added 5 Mermaid diagrams and a quality assessment (9 confirmed issues, 8 potential concerns). Read-only; no source changes. |
 | 2026-11-18 | Task 4 — Routing and layouts | `04-routing-and-layouts.md`, `INDEX.md` | Built the full route table (51 routes plus a pathless layout route; 46 lazy pages) with roles per route. Documented the two-level guard, the `AppLayout` shell and its state, the per-role nav config, exact-match active detection, collapse and responsive behaviour, Suspense and transition loading, redirects, 404 and unauthorized handling, and role → dashboard mapping. 8 confirmed issues (R1–R8) and 8 potential concerns. Read-only; no source changes. |
+| 2026-11-19 | Task 5 — Authentication and permissions | `05-authentication-and-permissions.md`, `INDEX.md` | Traced login, `/auth/me` restoration, logout and revoke, every token read, write and remove, the request and 401 interceptors, the single-flight refresh and loop guards, the role model and fallback, in-page role checks, and edge cases. Frontend security review: 8 confirmed findings (S1–S8), 5 potential risks, 7 backend questions. Inventoried the auth tests and their gaps. Read-only; no source changes. |
 
 ## Key verified findings (summary)
 
@@ -100,6 +101,16 @@ Full details are in [03-application-architecture.md](03-application-architecture
 
 Full details are in [04-routing-and-layouts.md](04-routing-and-layouts.md).
 
+**Authentication and permissions (Task 5):**
+
+- JWT Bearer auth only: no cookies, and no token in URLs. `nexus_token` and `nexus_refresh` are in `localStorage`, always cleared as a pair (5 write sites, 4 clear sites). `user` is memory-only, from `GET /auth/me`. `isAuthenticated = !!token`, with no expiry decoding.
+- Restore: the token is read at module load; the `useAuth` effect calls `fetchUser`. A 401 or `ACCOUNT_DEACTIVATED` ends the session; a network error or 5xx keeps it, with a Retry screen.
+- 401 → one shared `/auth/refresh` (bare axios) → one retry per request (`_retry`). Any refresh failure, **including a network error**, clears the tokens and hard-reloads to `/login`. `/auth/login`, `/auth/register` and `/auth/refresh` are excluded.
+- Roles come from `/auth/me` `user.role`; unknown or legacy roles count as `candidate` everywhere. Page-level role checks only hide UI; there is no record-level authorization in the frontend.
+- Security: tokens in `localStorage` (S1); the CSP is **report-only** and allows unpkg (S2); a refresh can rewrite the tokens after logout (S3, a race); no cross-tab sync (S4); `nexus_lang_choice` survives logout and can overwrite the next user's server language (S5). Backend rotation, revocation and authorization are UNVERIFIED.
+
+Full details are in [05-authentication-and-permissions.md](05-authentication-and-permissions.md).
+
 ## Source files inspected (cumulative)
 
 - `package.json`, `package-lock.json`: Task 1, 2026-11-18
@@ -124,6 +135,9 @@ Full details are in [04-routing-and-layouts.md](04-routing-and-layouts.md).
 - Full: `src/routes/AppRoutes.jsx`, `src/routes/routeAccess.js`, `src/components/layout/ProtectedRoute.jsx`, `src/components/layout/navConfig.js`, `src/pages/Dashboard/DashboardRouter.jsx`, `src/pages/NotFound/NotFound.jsx`, `src/pages/Unauthorized/Unauthorized.jsx`, `src/components/common/LoadingSpinner.jsx`, `src/lib/reportAudience.js`, `src/routes/__tests__/{AppRoutes.guard,routeAccess}.test.*`: Task 4, 2026-11-18
 - Partial: `src/components/layout/AppLayout.jsx` (lines 276-330, 560-1283), `src/pages/Reports/ReportViewer.jsx` (1250-1262), `src/pages/Admin/BlueprintList/BlueprintList.jsx` (125-268), `src/pages/Reports/ReportList.jsx` (115-130), `src/pages/Share/ShareReport.jsx` (370-385), `src/components/common/NotificationBell.jsx` (150-175), layout test names; `node_modules/react-router` `BrowserRouter` source (read-only): Task 4
 - Scans: redirects and `navigate()` targets, router hooks, in-app links per route path, `next=` producers, scroll handling: Task 4
+- Full: `src/store/authStore.js`, `src/hooks/useAuth.js`, `src/lib/http.js`, `src/lib/publicHttp.js`, `src/i18n/hydrate.js`, `src/store/authStore.test.js`, `src/lib/http.test.js`: Task 5, 2026-11-19
+- Partial: `src/pages/Login/Login.jsx` (1-110, 171-250), `Login.test.jsx` (56-102), `Profile.jsx` (98-116), `ShareReport.jsx` (278-296), `BlueprintApprovalPanel.jsx`, `SessionFormEditor.jsx` (33-38), `Dashboard.jsx` (470-480), `LanguageSwitcher.jsx`, `docker-nginx.conf` (20-58, CSP): Task 5
+- Scans: token keys, all browser storage writes, `Authorization`, JWT and `exp`, cookies, token-in-URL, cross-tab listeners, HTML-injection sinks, `/auth/*` endpoints, `user.role` checks: Task 5
 
 <!-- Format: - `path` — phase(s) that inspected it — date -->
 
@@ -146,7 +160,7 @@ These files existed before the knowledge base was created. They have not been re
 - [ ] Are `components/common/OmissionChip.jsx`, `public/icons.svg` and the empty `src/assets/` leftovers to remove? (Task 2, phase 14)
 - [ ] Is `tests/ui-audit.mjs` stale? Its header mentions a landing page and GSAP, but the landing page was retired and GSAP is not a dependency. (Task 2, phase 12)
 - [ ] Should a server-state library (React Query or SWR) and a single API layer be adopted? Today pages hand-write fetch, loading and error state with no cache or cancellation. (Task 3, phases 08 and 09)
-- [ ] Is storing the refresh token in `localStorage` acceptable, given the backend's refresh lifetime and rotation? (Task 3, phase 05)
+- [ ] Is storing the refresh token in `localStorage` acceptable, given the backend's refresh lifetime and rotation? (Task 3; confirmed as S1 in Task 5, still open because it depends on the backend and on enforcing the CSP)
 - [ ] ~~Does the root `Suspense` above `AppLayout` hide the sidebar during lazy navigation?~~ Partly answered in Task 4 from source: no during in-app navigation (transition), yes on first load or refresh. It still needs a runtime check. (Task 3 → Task 4 §7.2)
 - [ ] Should `ProtectedRoute` preserve the deep link (`?next=`), and should `/login` redirect users who are already signed in? (Task 3)
 - [ ] Is error monitoring planned? Today `ErrorBoundary` logs only in DEV. (Task 3)
@@ -154,6 +168,9 @@ These files existed before the knowledge base was created. They have not been re
 - [ ] Should `/unauthorized` and 404 render inside the shell for signed-in users? Should non-admins get Settings, Help and Coach links? (Task 4, R5/R7)
 - [ ] Are `/admin/item-explorer`, `/admin/assessments`, `/admin/assessment-agent` and `/onboarding` still used? There is no in-app link to them. (Task 4)
 - [ ] Should the four per-role tables (`ROUTE_ROLES`, nav, `ROLE_DASHBOARDS`, `reportAudience`) be unified or cross-tested? (Task 4, phase 05)
+- [ ] Backend (not verifiable here): token lifetimes; refresh rotation and reuse detection; whether logout and password change revoke tokens; per-endpoint role **and** record-ownership checks; `/auth/register` auth; the deactivated-user response; login rate limiting. (Task 5 §7.3)
+- [ ] When will the CSP move from `Report-Only` to enforced, and can `https://unpkg.com` be narrowed? (Task 5, S2)
+- [ ] Should a network error during refresh keep the session (S8)? Is excluding `/auth/register` from refresh intentional (S7)? Should logout clear `nexus_lang_choice` (S5)? (Task 5)
 - [ ] The README "Project structure" section misses `confirmStore`, `constants/`, `fonts/`, `assets/`, `test/` and `src/__tests__/`. Update it? (Task 2)
 
 Topic-specific questions live in the "Unresolved questions" section of each topic file.
