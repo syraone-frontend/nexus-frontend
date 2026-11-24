@@ -85,7 +85,13 @@
       "moderate": "● MODERATE PRECISION",
       "limited": "● LIMITED PRECISION"
     },
-    "noSignal": "No signal"
+    "noSignal": "No signal",
+    "mvFlag": {
+      "clean": "No missing values",
+      "caution": "Some missing values",
+      "high": "Many missing values",
+      "unresolved": "Unresolved"
+    }
   },
   "empty": {
     "noData": "No data",
@@ -134,7 +140,9 @@
       "scoringPending": "Scoring Pending",
       "scoringRunning": "Scoring Running",
       "scoringFailed": "Scoring Failed",
-      "reportsGenerated": "Reports Generated"
+      "reportsGenerated": "Reports Generated",
+      "scoringStuck": "Scoring Stuck",
+      "sessionsReported": "Sessions Reported"
     },
     "completeProgress": "{{completed}}/{{total}} COMPLETE",
     "loadingShort": "LOADING",
@@ -171,7 +179,10 @@
     "pending_one": "{{count}} pending",
     "pending_other": "{{count}} pending",
     "scoringRuns_one": "{{count}} scoring run",
-    "scoringRuns_other": "{{count}} scoring runs"
+    "scoringRuns_other": "{{count}} scoring runs",
+    "stuckRuns": "Stuck runs",
+    "stuck_one": "{{count}} stuck",
+    "stuck_other": "{{count}} stuck"
   },
   "candidate": {
     "title": "My Assessments",

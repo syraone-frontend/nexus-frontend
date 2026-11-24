@@ -80,3 +80,18 @@ describe("healthItemStatus", () => {
     expect(healthItemStatus(t, "0.1.0")).toBe("0.1.0");
   });
 });
+
+describe("labels the dev API added", () => {
+  it("maps the new stage and health names, and MV flag codes, via real i18n", async () => {
+    const { default: i18n } = await import("@/i18n");
+    const { qualitySignalLabel } = await import("../pipelineLabels");
+    await i18n.changeLanguage("ar");
+    const t = i18n.getFixedT("ar", "dashboard");
+    expect(pipelineStageLabel(t, "Scoring Stuck")).toBe("تقييم متعثّر");
+    expect(pipelineStageLabel(t, "Sessions Reported")).toBe("جلسات بتقارير");
+    expect(healthItemName(t, "Stuck Runs")).toBe("عمليات متعثّرة");
+    expect(qualitySignalLabel(t, "MV_CLEAN")).toBe("لا قيم مفقودة");
+    expect(qualitySignalLabel(t, "RQ-0")).toBe("RQ-0");
+    await i18n.changeLanguage("en");
+  });
+});

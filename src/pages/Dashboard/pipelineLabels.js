@@ -29,6 +29,8 @@ const STAGE_KEYS = {
   "Scoring Complete": "pipeline.stage.scoringComplete",
   "Scoring Failed": "pipeline.stage.scoringFailed",
   "Reports Generated": "pipeline.stage.reportsGenerated",
+  "Scoring Stuck": "pipeline.stage.scoringStuck",
+  "Sessions Reported": "pipeline.stage.sessionsReported",
 };
 
 const HEALTH_NAME_KEYS = {
@@ -36,6 +38,7 @@ const HEALTH_NAME_KEYS = {
   "Scoring Pipeline": "health.scoringPipeline",
   Backlog: "health.backlog",
   "Activity (24h)": "health.activity24h",
+  "Stuck Runs": "health.stuckRuns",
 };
 
 /** name -> (t, totals) => label, built from data instead of the English prose */
@@ -46,7 +49,21 @@ const HEALTH_LABEL_BUILDERS = {
   Backlog: (t, totals) => t("health.pending", { count: totals?.pending ?? 0 }),
   "Activity (24h)": (t, totals) =>
     t("health.scoringRuns", { count: totals?.runs_last_24h ?? 0 }),
+  "Stuck Runs": (t, totals) => t("health.stuck", { count: totals?.stuck ?? 0 }),
 };
+
+// Missing-value flag codes (MV_CLEAN, ...) shown in the quality signals grid
+const MV_FLAG_KEYS = {
+  MV_CLEAN: "quality.mvFlag.clean",
+  MV_CAUTION: "quality.mvFlag.caution",
+  MV_HIGH: "quality.mvFlag.high",
+  MV_UNRESOLVED: "quality.mvFlag.unresolved",
+};
+
+/** Translated label for a quality-signal code; unknown codes (RQ-0, ...) pass through. */
+export function qualitySignalLabel(t, code) {
+  return translated(t, MV_FLAG_KEYS[code], code);
+}
 
 /** Translate, but never surface a bare key if the entry is missing. */
 function translated(t, key, fallback, opts) {

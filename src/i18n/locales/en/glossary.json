@@ -280,7 +280,11 @@
     "missingness": "Missing responses",
     "reverseInconsistency": "Reverse-item inconsistency",
     "latency": "Response latency",
-    "inconsistency": "Inconsistency"
+    "inconsistency": "Inconsistency",
+    "latencyAnomaly": "Latency anomaly",
+    "forcedChoiceInconsistency": "Forced-choice inconsistency",
+    "lateOmissionSpike": "Late omission spike",
+    "cognitiveTiming": "Cognitive timing"
   },
   "issueTag": {
     "communication": "Communication Issues",

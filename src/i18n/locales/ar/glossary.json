@@ -283,7 +283,11 @@
     "missingness": "إجابات ناقصة",
     "reverseInconsistency": "تناقض في الأسئلة العكسية",
     "latency": "زمن الاستجابة",
-    "inconsistency": "تناقض"
+    "inconsistency": "تناقض",
+    "latencyAnomaly": "شذوذ في زمن الاستجابة",
+    "forcedChoiceInconsistency": "عدم اتساق في الاختيار الإجباري",
+    "lateOmissionSpike": "ارتفاع الإغفال في النهاية",
+    "cognitiveTiming": "توقيت الأسئلة المعرفية"
   },
   "issueTag": {
     "communication": "مشكلات التواصل",

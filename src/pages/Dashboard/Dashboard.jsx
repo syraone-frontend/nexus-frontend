@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { pipelineStageLabel as stageLabel, healthItemName, healthItemLabel, healthItemStatus } from './pipelineLabels';
+import { pipelineStageLabel as stageLabel, healthItemName, healthItemLabel, healthItemStatus, qualitySignalLabel } from './pipelineLabels';
 import { glossaryLabel } from '@/i18n/enumLabel';
 import { useAuth } from '@/hooks/useAuth';
 import api, { API_ROOT_URL } from '@/lib/http';
@@ -321,7 +321,7 @@ function RoleBar({ role, label, count, percentage }) {
   );
 }
 
-function QualityBlock({ title, data, palette, emptyLabel = 'No signal' }) {
+function QualityBlock({ title, data, palette, emptyLabel = 'No signal', labelFor }) {
   const entries = Object.entries(data || {}).sort((a, b) => b[1] - a[1]);
   const total = entries.reduce((s, e) => s + e[1], 0);
   return (
@@ -349,7 +349,7 @@ function QualityBlock({ title, data, palette, emptyLabel = 'No signal' }) {
             return (
               <div key={key}>
                 <div className="flex items-center justify-between mb-1 text-xs">
-                  <span className="font-mono text-[var(--text-secondary)]">{key}</span>
+                  <span className="font-mono text-[var(--text-secondary)]">{labelFor ? labelFor(key) : key}</span>
                   <span
                     className="font-mono font-semibold text-[var(--text-primary)]"
                     style={{ fontVariantNumeric: 'tabular-nums' }}
@@ -899,6 +899,7 @@ export default function Dashboard() {
               <QualityBlock
                 title={td('quality.missingValueFlags')}
                 data={platform.quality.mv_flags}
+                labelFor={(code) => qualitySignalLabel(td, code)}
                 emptyLabel={td('quality.noSignal')}
                 palette={{
                   MV_CLEAN: '#2DA87B',
