@@ -51,6 +51,13 @@ describe('canAccess', () => {
     }
   });
 
+  it('opens the legacy Assessment Agent page to assessors, not other staff', () => {
+    expect(canAccess('assessor', '/admin/assessment-agent')).toBe(true);
+    expect(canAccess('admin', '/admin/assessment-agent')).toBe(true);
+    expect(canAccess('manager', '/admin/assessment-agent')).toBe(false);
+    expect(canAccess('candidate', '/admin/assessment-agent')).toBe(false);
+  });
+
   it('denies unknown paths', () => {
     expect(canAccess('admin', '/no/such/route')).toBe(false);
   });

@@ -21,6 +21,15 @@ export const SUBMIT_MIN_BQ = 0.70;
  */
 const LIFECYCLE_ROLES =['admin', 'governance', 'assessor'];
 
+/**
+ * Dev backend: an assessor may approve a blueprint they created straight from
+ * draft (owner approval; gates are advisory, the real validity tier is
+ * recorded). Session forms need an APPROVED blueprint, and edits to an
+ * approved blueprint version it into a new draft, so without this an assessor
+ * whose draft is below the submit BQ gate could never build or assign a form.
+ */
+const OWNER_APPROVER_ROLES = ['assessor'];
+
 const k = (key) => `admin:blueprint.quickEdit.lifecycle.${key}`;
 
 /**
@@ -107,45 +116,8 @@ export default function BlueprintApprovalPanel({ blueprintId, status, bq, isDirt
     }
   });
 
-  if (status === 'draft') {
-    const bqTooLow = bq != null && bq < SUBMIT_MIN_BQ;
-    const blockedHint = isDirty
-      ? t(k('saveFirst'))
-      : bqTooLow
-        ? t(k('bqTooLow'), { min: Math.round(SUBMIT_MIN_BQ * 100) })
-        : null;
-    return (
-      <div className="qbe-approval">
-        <button
-          type="button"
-          className="qbe-btn qbe-btn--block qbe-btn--primary"
-          onClick={handleSubmit}
-          disabled={!!busy || isDirty || bqTooLow}
-          aria-busy={busy === 'submit'}
-        >
-          {busy === 'submit' ? t(k('submitting')) : t(k('submit'))}
-        </button>
-        <p className="qbe-approval__hint">{blockedHint || t(k('submitHint'))}</p>
-        {failedChecks?.length > 0 && (
-          <div role="alert" className="qbe-approval__checks">
-            <p>{t(k('gatesBlocked'))}</p>
-            <ul>
-              {failedChecks.map((c) => (
-                <li key={c.name}>
-                  <b>{c.name.replace(/_/g, ' ')}</b>
-                  {c.remediation ? ` — ${c.remediation}` : ''}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  // under_review
-  return (
-    <div className="qbe-approval">
+  const approveBlock = (
+    <>
       {!approving ? (
         <>
           <button
@@ -195,6 +167,55 @@ export default function BlueprintApprovalPanel({ blueprintId, status, bq, isDirt
           </div>
         </form>
       )}
+    </>
+  );
+
+  if (status === 'draft') {
+    const bqTooLow = bq != null && bq < SUBMIT_MIN_BQ;
+    const blockedHint = isDirty
+      ? t(k('saveFirst'))
+      : bqTooLow
+        ? t(k('bqTooLow'), { min: Math.round(SUBMIT_MIN_BQ * 100) })
+        : null;
+    return (
+      <div className="qbe-approval">
+        <button
+          type="button"
+          className="qbe-btn qbe-btn--block qbe-btn--primary"
+          onClick={handleSubmit}
+          disabled={!!busy || isDirty || bqTooLow}
+          aria-busy={busy === 'submit'}
+        >
+          {busy === 'submit' ? t(k('submitting')) : t(k('submit'))}
+        </button>
+        <p className="qbe-approval__hint">{blockedHint || t(k('submitHint'))}</p>
+        {OWNER_APPROVER_ROLES.includes(user?.role) && (
+          <div className="qbe-approval__owner">
+            <p className="qbe-approval__hint">{t(k('ownerApproveHint'))}</p>
+            {approveBlock}
+          </div>
+        )}
+        {failedChecks?.length > 0 && (
+          <div role="alert" className="qbe-approval__checks">
+            <p>{t(k('gatesBlocked'))}</p>
+            <ul>
+              {failedChecks.map((c) => (
+                <li key={c.name}>
+                  <b>{c.name.replace(/_/g, ' ')}</b>
+                  {c.remediation ? ` — ${c.remediation}` : ''}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // under_review
+  return (
+    <div className="qbe-approval">
+      {approveBlock}
     </div>
   );
 }

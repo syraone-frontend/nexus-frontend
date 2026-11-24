@@ -5,7 +5,8 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import api, { translateError } from '@/lib/http';
+import { triggerScoringAllowingConflict, generateSessionReports } from '@/lib/scoringActions';
 import { listUsers } from '@/api/users';
 import { toast } from '@/store/toastStore';
 import { getPdfDomains, downloadReportPdf } from '@/api/reports';
@@ -184,17 +185,32 @@ export default function AssessmentManagement() {
     }
   }
 
+  async function reloadReports(sessionId) {
+    const resp = await api.get(`/reports/session/${sessionId}?language=${reportLanguage}`);
+    setReports(prev => ({ ...prev, [sessionId]: resp.data || [] }));
+  }
+
+  // Generate, then tell the user about audiences that failed (200 with
+  // `ok: false` items). A total failure is a 502 and lands in the caller's catch.
+  async function generateAndReport(sessionId) {
+    const { failed } = await generateSessionReports(sessionId, reportLanguage);
+    if (failed.length > 0) {
+      toast.error(t('assessmentManagement.reports.partialFailure', {
+        audiences: failed.map((f) => f.audience).filter(Boolean).join(', '),
+      }));
+    }
+    await reloadReports(sessionId);
+  }
+
   async function handleTriggerScoring(sessionId) {
     setScoringSession(sessionId);
     try {
-      await api.post(`/scoring/trigger/${sessionId}`);
-      // Generate reports after scoring
-      await api.post(`/reports/generate/${sessionId}?audiences=candidate&audiences=admin&language=${reportLanguage}`);
-      // Reload reports
-      const resp = await api.get(`/reports/session/${sessionId}?language=${reportLanguage}`);
-      setReports(prev => ({ ...prev, [sessionId]: resp.data || [] }));
+      // 409 means the session is already scored (completion scores it), so
+      // go straight on to generating reports.
+      await triggerScoringAllowingConflict(sessionId);
+      await generateAndReport(sessionId);
     } catch (e) {
-      console.error('Scoring failed:', e);
+      toast.error(translateError(e));
     }
     setScoringSession(null);
   }
@@ -202,11 +218,9 @@ export default function AssessmentManagement() {
   async function handleGenerateReport(sessionId) {
     setGeneratingReport(sessionId);
     try {
-      await api.post(`/reports/generate/${sessionId}?audiences=candidate&audiences=admin&language=${reportLanguage}`);
-      const resp = await api.get(`/reports/session/${sessionId}?language=${reportLanguage}`);
-      setReports(prev => ({ ...prev, [sessionId]: resp.data || [] }));
+      await generateAndReport(sessionId);
     } catch (e) {
-      console.error('Report generation failed:', e);
+      toast.error(translateError(e));
     }
     setGeneratingReport(null);
   }

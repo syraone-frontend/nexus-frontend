@@ -88,4 +88,20 @@ describe('Sessions — Score must not inherit a stale error banner (NEXUS-30)', 
     await waitFor(() =>
       expect(screen.queryByText(/run-123/i)).not.toBeInTheDocument());
   });
+
+  it('treats 409 from scoring as already scored, not an error (B6)', async () => {
+    api.post.mockImplementation((url) => {
+      if (url.startsWith('/scoring/trigger/')) {
+        return Promise.reject({ response: { status: 409, data: { error_code: 'CONFLICT' } } });
+      }
+      return Promise.reject(new Error('unexpected'));
+    });
+
+    renderPage();
+    await screen.findByText('Jane');
+    fireEvent.click(screen.getByRole('button', { name: /^score$/i }));
+
+    await screen.findByText(/already scored/i);
+    expect(screen.queryByText('CONFLICT')).not.toBeInTheDocument();
+  });
 });

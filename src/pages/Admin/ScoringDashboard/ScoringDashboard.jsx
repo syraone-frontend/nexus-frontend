@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
 import { downloadReportPdf as downloadPdf } from '@/api/reports';
 import { normalizeLanguage } from '@/api/userPreferences';
+import { triggerScoringAllowingConflict, generateSessionReports } from '@/lib/scoringActions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -74,6 +75,7 @@ export default function ScoringDashboard() {
   const [triggerLoading, setTriggerLoading] = useState(false);
   const [runResult, setRunResult] = useState(null);
   const [triggerError, setTriggerError] = useState('');
+  const [triggerInfo, setTriggerInfo] = useState('');
 
   const [viewSessionId, setViewSessionId] = useState('');
   const [scoresLoading, setScoresLoading] = useState(false);
@@ -89,10 +91,13 @@ export default function ScoringDashboard() {
     if (!triggerSessionId.trim()) return;
     setTriggerLoading(true);
     setTriggerError('');
+    setTriggerInfo('');
     setRunResult(null);
     try {
-      const res = await api.post(`/scoring/trigger/${triggerSessionId.trim()}`);
-      setRunResult(res.data);
+      // 409 means the session is already scored; say so instead of erroring.
+      const { alreadyScored, run } = await triggerScoringAllowingConflict(triggerSessionId.trim());
+      if (alreadyScored) setTriggerInfo(t('scoring.trigger.alreadyScored'));
+      else setRunResult(run);
     } catch (err) {
       setTriggerError(translateError(err));
     } finally {
@@ -190,7 +195,12 @@ export default function ScoringDashboard() {
     setReportActionError('');
     const reportLanguage = normalizeLanguage(i18n.language);
     try {
-      await api.post(`/reports/generate/${sessionId}?audiences=candidate&audiences=admin&language=${reportLanguage}`);
+      const { failed } = await generateSessionReports(sessionId, reportLanguage);
+      if (failed.length > 0) {
+        setReportActionError(t('assessmentManagement.reports.partialFailure', {
+          audiences: failed.map((f) => f.audience).filter(Boolean).join(', '),
+        }));
+      }
       await fetchReportsForSession(sessionId);
     } catch (err) {
       setReportActionError(translateError(err));
@@ -238,6 +248,12 @@ export default function ScoringDashboard() {
           {triggerError && (
             <div className="rounded-md bg-rose-400/10 border border-rose-400/20 p-3 text-sm text-rose-400">
               {triggerError}
+            </div>
+          )}
+
+          {triggerInfo && (
+            <div role="status" className="rounded-md bg-cyan-400/10 border border-cyan-400/20 p-3 text-sm text-cyan-400">
+              {triggerInfo}
             </div>
           )}
 

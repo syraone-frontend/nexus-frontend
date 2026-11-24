@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { pipelineStageLabel as stageLabel, healthItemName, healthItemLabel, healthItemStatus } from './pipelineLabels';
 import { glossaryLabel } from '@/i18n/enumLabel';
+import { computeFunnelCounts } from './funnelCounts';
 import { useAuth } from '@/hooks/useAuth';
 import api, { API_ROOT_URL } from '@/lib/http';
 import { listItemBanks } from '@/api/itemBanks';
@@ -663,28 +664,17 @@ export default function Dashboard() {
     }));
   })();
 
-  // Completion funnel — cumulative counts across the real session lifecycle.
-  // Real SessionStatus values: not_started, in_progress, paused, completed.
-  // "Scored" is not a session status — derive it from /analytics/pipeline-status
-  // (Scoring Complete stage). "Started" means the candidate began answering, so
-  // in_progress + paused + completed all count toward Started.
+  // Completion funnel — see funnelCounts.js for how "Scored" is derived from
+  // the windowed /analytics/pipeline-status counts.
   const funnelData = (() => {
-    if (!allSessions || !Array.isArray(allSessions) || allSessions.length === 0) return null;
-    const total = allSessions.length;
-    const statusOf = s => (s.status || '').toLowerCase();
-    const started = allSessions.filter(s =>
-      ['in_progress', 'paused', 'completed'].includes(statusOf(s))
-    ).length;
-    const completed = allSessions.filter(s => statusOf(s) === 'completed').length;
-    const scoredStage = pipelineStatus?.stages?.find(st => st.name === 'Scoring Complete');
-    const scored = scoredStage ? (scoredStage.count || 0) : 0;
-
+    const counts = computeFunnelCounts(allSessions, pipelineStatus);
+    if (!counts) return null;
     const colors = ['#2DB4A5', '#4DD4C5', '#1A968A', '#0F6B65'];
     return [
-      { stage: td('funnel.created'), pct: 100, color: colors[0] },
-      { stage: td('funnel.started'), pct: total > 0 ? Math.round((started / total) * 100) : 0, color: colors[1] },
-      { stage: td('funnel.completed'), pct: total > 0 ? Math.round((completed / total) * 100) : 0, color: colors[2] },
-      { stage: td('funnel.scored'), pct: total > 0 ? Math.round((scored / total) * 100) : 0, color: colors[3] },
+      { stage: td('funnel.created'), pct: counts.pct.created, color: colors[0] },
+      { stage: td('funnel.started'), pct: counts.pct.started, color: colors[1] },
+      { stage: td('funnel.completed'), pct: counts.pct.completed, color: colors[2] },
+      { stage: td('funnel.scored'), pct: counts.pct.scored, color: colors[3] },
     ];
   })();
 
