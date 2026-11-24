@@ -214,6 +214,24 @@ describe('useIntakeSession', () => {
     expect(result.current.session.suggestions.job_purpose).not.toContain('الهدف الرئيسي');
   });
 
+  test('fetchSuggestions keeps its identity across session updates (no refetch loop)', async () => {
+    api.createSession.mockResolvedValue({
+      id: 's1', current_stage: 'job_purpose', turns: [],
+      evidence: { role_identity: { role_title: 'Sales Manager' } }, status: 'in_progress',
+    });
+    // Empty suggestions: the case that used to loop via AgentIntake's effect.
+    api.getSuggestions.mockResolvedValue({ suggestions: {} });
+
+    const { result } = renderHook(() => useIntakeSession());
+    await act(async () => { await result.current.start(); });
+    const before = result.current.fetchSuggestions;
+    await act(async () => { await result.current.fetchSuggestions(); });
+
+    expect(result.current.fetchSuggestions).toBe(before);
+    expect(api.getSuggestions).toHaveBeenCalledTimes(1);
+    expect(api.getSuggestions).toHaveBeenCalledWith('s1', 'en');
+  });
+
   test('postTurn shows the user message immediately, before the reply arrives', async () => {
     api.createSession.mockResolvedValue({
       id: 's1',

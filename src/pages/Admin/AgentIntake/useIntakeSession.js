@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../../../api/agentIntake';
 import { normalizeLanguage } from '../../../api/userPreferences';
@@ -91,6 +91,15 @@ export function useIntakeSession() {
   const [session, setSession] = useState(null);
   const [error, setError] = useState(null);
   const [pending, setPending] = useState(false);
+  // Mirrors `session` without being a hook dependency, so fetchSuggestions
+  // can read the current id without taking on `session`'s identity. `session`
+  // gets a new object on every update (including fetchSuggestions' own update
+  // when suggestions come back empty), and AgentIntake's effect lists
+  // fetchSuggestions in its deps, so depending on `session` re-fired that
+  // effect, which re-fetched, which changed the identity again: an unbounded
+  // fetch loop whenever the suggestions response came back empty.
+  const sessionRef = useRef(null);
+  sessionRef.current = session;
 
   // Switching language mid-session used to leave the loaded transcript in the
   // old language: the UI chrome flipped but the agent's opening stayed English.
@@ -149,14 +158,15 @@ export function useIntakeSession() {
   );
 
   const fetchSuggestions = useCallback(async () => {
-    if (!session) return;
+    const current = sessionRef.current;
+    if (!current) return;
     try {
-      const data = await api.getSuggestions(session.id, i18n.language);
+      const data = await api.getSuggestions(current.id, i18n.language);
       setSession((prev) => localizeSession(prev ? { ...prev, suggestions: data.suggestions || {} } : prev, i18n.language));
     } catch {
       // suggestions are optional; ignore failures silently
     }
-  }, [session, i18n.language]);
+  }, [i18n.language]);
 
   const resume = useCallback(async (sessionId) => {
     setPending(true);
