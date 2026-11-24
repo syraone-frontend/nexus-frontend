@@ -34,7 +34,11 @@ export default function ReportReviewActions({ reportIds, onDone, appearance = 'a
       const { ok, failed } = await reviewReports(ids, status, notes);
       if (ok.length === 0) {
         const first = failed[0]?.error;
-        const msg = first?.response?.status === 403 ? t('review.forbidden') : translateError(first);
+        const noRecord = failed.every((f) => f.error?.response?.data?.error_code === 'REVIEW_NOT_PENDING');
+        // A held report with no review row (made before reviews were recorded) can't be decided here
+        const msg = first?.response?.status === 403
+          ? t('review.forbidden')
+          : noRecord ? t('review.noRecord') : translateError(first);
         toast.error(msg, { title: t('review.failedTitle') });
         return;
       }

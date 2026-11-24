@@ -45,7 +45,9 @@
     "forbidden": "Your role isn't permitted to review reports on this server yet.",
     "nothingPending": "There is no held report left to review for this session.",
     "barLabel": "Release decision needed",
-    "barBody": "The release gate is holding this report for human review. Approving releases it to the candidate and other audiences."
+    "barBody": "The release gate is holding this report for human review. Approving releases it to the candidate and other audiences.",
+    "noRecord": "This server has no review record for this report yet, so it can't be released from here. Regenerate the report, then try again.",
+    "queueForbidden": "The review queue isn't open to your role on this server, so trigger details may be missing. Held reports are still listed."
   },
   "viewer": {
     "loading": "Preparing your report",

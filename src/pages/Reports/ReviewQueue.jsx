@@ -28,6 +28,7 @@ export default function ReviewQueue() {
   const { t, i18n } = useTranslation(['reports', 'glossary']);
   const [reports, setReports] = useState([]);
   const [queue, setQueue] = useState([]);
+  const [queueForbidden, setQueueForbidden] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -38,10 +39,11 @@ export default function ReviewQueue() {
       // limit/latest are ignored by backends that don't paginate the list
       const [list, q] = await Promise.all([
         api.get('/reports', { params: { limit: 500, latest: true } }),
-        getReviewQueue().catch(() => ({ items: [] })),
+        getReviewQueue().catch(() => ({ items: [], forbidden: false })),
       ]);
       setReports(Array.isArray(list.data) ? list.data : []);
       setQueue(q.items || []);
+      setQueueForbidden(Boolean(q.forbidden));
     } catch (err) {
       setError(translateError(err));
     } finally {
@@ -59,6 +61,10 @@ export default function ReviewQueue() {
 
       {error && (
         <div role="alert" className="rounded-md border border-rose-400/20 bg-rose-400/10 px-3 py-2.5 text-sm text-rose-400">{error}</div>
+      )}
+
+      {queueForbidden && !loading && (
+        <p className="text-xs text-[var(--text-faint)]" role="note">{t('review.queueForbidden')}</p>
       )}
 
       {loading ? (
