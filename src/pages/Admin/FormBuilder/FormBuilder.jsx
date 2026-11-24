@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import api, { translateError } from '@/lib/http';
+import { listItemBanks } from '@/api/itemBanks';
 import PageHeader from '@/components/common/PageHeader';
 
 const ALL_DOMAINS = [
@@ -42,7 +43,7 @@ export default function FormBuilder() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    api.get('/item-banks').then(({ data }) => setBanks(data));
+    listItemBanks().then(setBanks).catch(() => setBanks([]));
   }, []);
 
   const toggleDomain = (domainId) => {

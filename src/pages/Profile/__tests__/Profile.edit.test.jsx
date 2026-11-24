@@ -9,6 +9,7 @@ vi.mock('@/hooks/useAuth', () => ({ useAuth: vi.fn() }));
 vi.mock('@/lib/http', () => ({
   default: { post: vi.fn(), patch: vi.fn() },
   translateError: (e) => e?.message || '',
+  storeTokens: vi.fn(),
 }));
 
 import { useAuth } from '@/hooks/useAuth';

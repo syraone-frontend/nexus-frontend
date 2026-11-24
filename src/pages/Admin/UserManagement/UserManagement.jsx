@@ -30,6 +30,7 @@ import EmptyState from '@/components/common/EmptyState';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import { USERS_FILTER_SCHEMA, USER_DEFAULTS, filterUsers } from './userFilters';
+import { listAuthUsers } from '@/api/users';
 
 /** Stable role values — labels and descriptions come from glossary i18n. */
 const ROLE_VALUES = ['admin', 'candidate', 'assessor', 'manager', 'governance', 'analytics'];
@@ -88,10 +89,9 @@ export default function UserManagement() {
   async function loadUsers() {
     setUsersLoading(true);
     try {
-      const res = await api.get('/auth/users');
-      setUsers(Array.isArray(res.data) ? res.data : []);
+      // /auth/users is paginated ({ users, total, pages }); read every page
+      setUsers(await listAuthUsers());
     } catch {
-      // Endpoint may not exist yet — silently handle
       setUsers([]);
     } finally {
       setUsersLoading(false);

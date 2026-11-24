@@ -106,6 +106,16 @@ describe('Login page', () => {
     expect(screen.getByText('Invalid credentials')).toBeInTheDocument();
   });
 
+  it('explains a deactivation sign-out in the current language', () => {
+    render(
+      <MemoryRouter initialEntries={['/login?reason=deactivated']}>
+        <Login />
+      </MemoryRouter>
+    );
+    expect(screen.getByText(i18n.t('errors:ACCOUNT_DEACTIVATED'))).toBeInTheDocument();
+    expect(screen.getByText(/has been deactivated/i)).toBeInTheDocument();
+  });
+
   it('disables submit button and shows Authenticating… while loading', () => {
     authState.isLoading = true;
     renderLogin();

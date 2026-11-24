@@ -67,7 +67,9 @@ export const ROUTE_ROLES = {
   '/admin/item-explorer': ADMIN,
   '/admin/forms': ADMIN,
   '/admin/assessments': ADMIN,
-  '/admin/assessment-agent': ADMIN,
+  // Legacy Assessment Agent page (not in the sidebar). Every /assessment-agent
+  // endpoint is open to assessors (owner-scoped) on the backend.
+  '/admin/assessment-agent': ADMIN_ASSESSOR,
   '/admin/scoring': ADMIN,
   // Assessors review QC/governance for the sessions they run (Sessions → QC)
   '/admin/qc': ADMIN_ASSESSOR,

@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
+import { listItemBanks } from '@/api/itemBanks';
 
 const DOMAINS = ['', 'D1', 'D2', 'D3', 'D4', 'D5'];
 const PAGE_SIZE = 25;
@@ -38,12 +39,11 @@ export default function AddFromBankDialog({
   // Load bank list
   useEffect(() => {
     if (!open) return;
-    api
-      .get('/item-banks')
-      .then(({ data }) => {
-        setBanks(data || []);
-        if (data && data.length && !selectedBank) {
-          setSelectedBank(String(data[0].id));
+    listItemBanks()
+      .then((list) => {
+        setBanks(list);
+        if (list.length && !selectedBank) {
+          setSelectedBank(String(list[0].id));
         }
       })
       .catch(() => setBanks([]));

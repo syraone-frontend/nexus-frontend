@@ -20,6 +20,7 @@ import PageHeader from '@/components/common/PageHeader';
 import { GateReportPanel } from '@/pages/Admin/Blueprints/GateReportPanel';
 import { ValidityTierPill } from '@/components/ValidityTierPill';
 import { DIMENSIONS, ALL_DIMENSION_IDS, DOMAIN_GROUPS } from './dimensions';
+import { indexMap, remapDemands, pruneDemands } from './demandLinks';
 
 // Backend-submitted enum values stay as English literals; only the rendered
 // label is translated via t('admin:contextForm.jobFamily.*' / '.jobLevel.*').
@@ -466,6 +467,26 @@ export default function BlueprintEditor() {
 
   const set = (key, val) => setForm((prev) => ({ ...prev, [key]: val }));
 
+  // Outcomes/tasks textareas: addressed_demands link to items BY POSITION in
+  // the rendered list (split + filter(Boolean)), so when lines are removed or
+  // moved, carry every dimension's links along (dropping links to removed
+  // lines). Otherwise they point at the wrong item, or past the end (a 422
+  // on save).
+  const setDemandList = (key, val) =>
+    setForm((prev) => {
+      const kind = key === 'critical_outcomes' ? 'outcome' : 'task';
+      const before = (prev[key] || '').split('\n').filter(Boolean);
+      const after = (val || '').split('\n').filter(Boolean);
+      const maps = { [kind]: indexMap(before, after) };
+      const dimensions = Object.fromEntries(
+        Object.entries(prev.dimensions || {}).map(([dimId, d]) => [
+          dimId,
+          d?.addressed_demands?.length ? { ...d, addressed_demands: remapDemands(d.addressed_demands, maps) } : d,
+        ]),
+      );
+      return { ...prev, [key]: val, dimensions };
+    });
+
   const setDim = (dimId, field, val) => {
     setForm((prev) => ({
       ...prev,
@@ -510,6 +531,18 @@ export default function BlueprintEditor() {
 
   const buildPayload = () => {
     const lines = (text) => text.split('\n').map((s) => s.trim()).filter(Boolean);
+    // Demand links index the RENDERED lists (filter(Boolean), untrimmed); map
+    // them onto the trimmed lists being sent and drop anything out of range,
+    // which the backend would reject with a 422.
+    const shown = (text) => (text || '').split('\n').filter(Boolean);
+    const sentOutcomes = lines(form.critical_outcomes || '');
+    const sentTasks = lines(form.critical_tasks || '');
+    const demandMaps = {
+      outcome: indexMap(shown(form.critical_outcomes), sentOutcomes),
+      task: indexMap(shown(form.critical_tasks), sentTasks),
+    };
+    const fixDemands = (demands) =>
+      pruneDemands(remapDemands(demands, demandMaps), sentOutcomes.length, sentTasks.length);
     const dims = Object.entries(form.dimensions)
       .filter(([, v]) => v.enabled)
       .map(([dimId, v]) => ({
@@ -519,7 +552,7 @@ export default function BlueprintEditor() {
         target_level: v.target_level ? Number(v.target_level) : null,
         rationale: v.rationale || null,
         excluded: false,
-        addressed_demands: v.addressed_demands || [],
+        addressed_demands: fixDemands(v.addressed_demands || []),
       }));
 
     const payload = {
@@ -527,10 +560,10 @@ export default function BlueprintEditor() {
       role_title: form.role_title,
       role_level: form.role_level,
       job_family: form.job_family,
-      critical_outcomes: lines(form.critical_outcomes),
+      critical_outcomes: sentOutcomes,
       // Round-trip as {name, importance} objects, restoring each task's
       // remembered importance (default 3 for newly-typed tasks).
-      critical_tasks: lines(form.critical_tasks).map((name) => ({
+      critical_tasks: sentTasks.map((name) => ({
         name,
         importance: taskImportanceRef.current[name] ?? 3,
       })),
@@ -851,7 +884,7 @@ export default function BlueprintEditor() {
                     <p className="text-xs text-[var(--text-faint)]">{t('admin:blueprint.editor.fields.criticalOutcomesHelp')}</p>
                     <textarea
                       value={form.critical_outcomes}
-                      onChange={(e) => set('critical_outcomes', e.target.value)}
+                      onChange={(e) => setDemandList('critical_outcomes', e.target.value)}
                       rows={5}
                       className="w-full rounded-md border border-[var(--divider)] bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] shadow-sm focus:border-cyan-400/50 focus:outline-none placeholder:text-[var(--text-mute2)]"
                       placeholder={t('admin:blueprint.editor.fields.criticalOutcomesPlaceholder')}
@@ -862,7 +895,7 @@ export default function BlueprintEditor() {
                     <p className="text-xs text-[var(--text-faint)]">{t('admin:blueprint.editor.fields.criticalTasksHelp')}</p>
                     <textarea
                       value={form.critical_tasks}
-                      onChange={(e) => set('critical_tasks', e.target.value)}
+                      onChange={(e) => setDemandList('critical_tasks', e.target.value)}
                       rows={5}
                       className="w-full rounded-md border border-[var(--divider)] bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] shadow-sm focus:border-cyan-400/50 focus:outline-none placeholder:text-[var(--text-mute2)]"
                       placeholder={t('admin:blueprint.editor.fields.criticalTasksPlaceholder')}

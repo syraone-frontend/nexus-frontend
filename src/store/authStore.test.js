@@ -64,6 +64,37 @@ describe('authStore', () => {
     expect(state.token).toBeNull();
   });
 
+  it.each([
+    ['INVALID_CREDENTIALS', 401, 'auth:errors.invalidCredentials'],
+    ['ACCOUNT_DEACTIVATED', 403, 'errors:ACCOUNT_DEACTIVATED'],
+  ])('login translates %s instead of showing the English detail', async (code, status, key) => {
+    vi.resetModules();
+    const { default: api } = await import('../lib/http');
+    const { default: i18n } = await import('../i18n/index.js');
+    const { default: useAuthStore } = await import('./authStore.js');
+    await i18n.changeLanguage('ar');
+
+    api.post.mockRejectedValueOnce({ response: { status, data: { error_code: code, detail: 'English text' } } });
+    await expect(useAuthStore.getState().login('a@b.c', 'pw')).rejects.toBeDefined();
+
+    const { error } = useAuthStore.getState();
+    expect(error).not.toBe('English text');
+    expect(error).toBe(i18n.t(key));
+    expect(error).toMatch(/[\u0600-\u06FF]/);
+    await i18n.changeLanguage('en');
+  });
+
+  it('login maps the edge proxy HTML 429 to the rate-limit message', async () => {
+    vi.resetModules();
+    const { default: api } = await import('../lib/http');
+    const { default: i18n } = await import('../i18n/index.js');
+    const { default: useAuthStore } = await import('./authStore.js');
+    await i18n.changeLanguage('en');
+    api.post.mockRejectedValueOnce({ message: 'Request failed with status code 429', response: { status: 429, data: '<html>429</html>' } });
+    await expect(useAuthStore.getState().login('a@b.c', 'pw')).rejects.toBeDefined();
+    expect(useAuthStore.getState().error).toBe(i18n.t('errors:RATE_LIMITED'));
+  });
+
   it('logout clears token, user, and storage', async () => {
     vi.resetModules();
     localStorage.setItem('nexus_token', 'tok');

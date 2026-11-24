@@ -124,12 +124,35 @@ describe('Blueprint Studio approval workflow', () => {
       },
     });
     fireEvent.click(await screen.findByRole('button', { name: /submit for review/i }));
+    // Drafts also show the assessor's direct approve; wait for under_review first.
+    await waitFor(() => expect(screen.queryByRole('button', { name: /submit for review/i })).not.toBeInTheDocument());
     fireEvent.click(await screen.findByRole('button', { name: /approve blueprint/i }));
     fireEvent.change(screen.getByLabelText(/approval reason/i), { target: { value: 'Reviewed with hiring manager' } });
     fireEvent.click(screen.getByRole('button', { name: /confirm approval/i }));
     await waitFor(() => expect(mockPost).toHaveBeenCalledWith('/blueprints/bp-1/approve', { reason: 'Reviewed with hiring manager' }));
     await waitFor(() => expect(screen.queryByRole('button', { name: /approve blueprint/i })).not.toBeInTheDocument());
     expect(screen.getAllByText('approved').length).toBeGreaterThan(0);
+  });
+
+  test('assessor can owner-approve a draft directly, even below the submit BQ gate', async () => {
+    setup({
+      role: 'assessor',
+      blueprint: { blueprint_quality_score: 0.4 },
+      handlers: { '/approve': () => Promise.resolve({ data: { ...bp, approval_status: 'approved' } }) },
+    });
+    expect(await screen.findByRole('button', { name: /submit for review/i })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: /approve blueprint/i }));
+    fireEvent.change(screen.getByLabelText(/approval reason/i), { target: { value: 'Owner sign-off' } });
+    fireEvent.click(screen.getByRole('button', { name: /confirm approval/i }));
+    await waitFor(() => expect(mockPost).toHaveBeenCalledWith('/blueprints/bp-1/approve', { reason: 'Owner sign-off' }));
+    expect(mockPost.mock.calls.some(([u]) => /submit-review/.test(u))).toBe(false);
+    await waitFor(() => expect(screen.getAllByText('approved').length).toBeGreaterThan(0));
+  });
+
+  test.each(['admin', 'governance'])('%s is not offered a direct approve on drafts', async (role) => {
+    setup({ role });
+    await screen.findByRole('button', { name: /submit for review/i });
+    expect(screen.queryByRole('button', { name: /approve blueprint/i })).not.toBeInTheDocument();
   });
 
   test('assessor rejected by the current backend (403): status is NOT changed locally', async () => {

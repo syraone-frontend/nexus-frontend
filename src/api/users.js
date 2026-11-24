@@ -31,6 +31,24 @@ export async function listUsers() {
   return users.filter((u) => u?.id && !seen.has(u.id) && seen.add(u.id));
 }
 
+/**
+ * Every account from the admin-only /auth/users list, across all pages.
+ * It returns `{ users, total, page, limit, pages }` (50 per page by default,
+ * 500 max), so ask for the max to keep it to one request in practice.
+ */
+export async function listAuthUsers() {
+  const params = { limit: 500 };
+  const first = await api.get('/auth/users', { params });
+  const users = [...usersFromResponse(first.data)];
+  const pages = Number(first.data?.pages) || 1;
+  for (let page = 2; page <= Math.min(pages, MAX_PAGES); page += 1) {
+    const res = await api.get('/auth/users', { params: { ...params, page } });
+    users.push(...usersFromResponse(res.data));
+  }
+  const seen = new Set();
+  return users.filter((u) => u?.id && !seen.has(u.id) && seen.add(u.id));
+}
+
 /** Users who can take an assessment (`user` is the legacy candidate role). */
 export const isCandidateUser = (u) => u?.role === 'candidate' || u?.role === 'user';
 
