@@ -50,6 +50,9 @@ export default function Login() {
   const navigate = useNavigate()
   const location = useLocation()
   const { t } = useTranslation('auth')
+  // Set by the http interceptor when an admin deactivated this account
+  const deactivated = new URLSearchParams(location.search).get('reason') === 'deactivated'
+  const shownError = error || (deactivated ? t('errors:ACCOUNT_DEACTIVATED') : null)
 
   // Map the global cursor onto the Spline canvas every frame so the robot tracks
   // the mouse EVERYWHERE on the page — all the time, including when the pointer is
@@ -169,10 +172,10 @@ export default function Login() {
             </div>
 
             <form onSubmit={handleSubmit} className="login-form">
-              {error && (
+              {shownError && (
                 <div className="login-error">
                   <span className="login-error-dot" />
-                  {error}
+                  {shownError}
                 </div>
               )}
 

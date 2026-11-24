@@ -12,6 +12,14 @@ function formatAuthError(err) {
     return i18n.t('auth:errors.networkError');
   }
   const status = err.response?.status;
+  // Translate known codes first so the Arabic UI doesn't show English `detail`.
+  const code = err.response?.data?.error_code;
+  if (code === 'INVALID_CREDENTIALS') return i18n.t('auth:errors.invalidCredentials');
+  if (code && code !== 'VALIDATION_ERROR' && i18n.exists(`errors:${code}`)) {
+    return i18n.t(`errors:${code}`);
+  }
+  // The edge proxy answers 429 with an HTML page, not JSON
+  if (status === 429) return i18n.t('errors:RATE_LIMITED');
   const detail = errorDetail(err);
   if (detail) return detail;
   if (status === 401) return i18n.t('auth:errors.invalidCredentials');
