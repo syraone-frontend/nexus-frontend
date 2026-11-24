@@ -68,6 +68,7 @@ api.interceptors.request.use((config) => {
 // another tab or an earlier request already rotated it, that token is reused
 // and no second /auth/refresh is sent.
 const REFRESH_LOCK = 'nexus-refresh';
+const REFRESH_TIMEOUT_MS = 15000;
 let refreshInFlight = null;
 
 function clearSession() {
@@ -101,9 +102,14 @@ async function performRefresh(failedAccess) {
   try {
     // Bare axios (not `api`) so this call bypasses the interceptors below and
     // can't recurse on its own 401.
-    const { data } = await axios.post(`${API_BASE_URL}/auth/refresh`, {
-      refresh_token: refreshToken,
-    });
+    // The timeout matters: this call holds the cross-tab lock, so a stalled
+    // request would block every other tab's refresh. A timeout is a
+    // no-response error, so it keeps the session (see below).
+    const { data } = await axios.post(
+      `${API_BASE_URL}/auth/refresh`,
+      { refresh_token: refreshToken },
+      { timeout: REFRESH_TIMEOUT_MS },
+    );
     if (!data?.access_token) throw new Error('refresh returned no access token');
     storeTokens(data);
     return data.access_token;

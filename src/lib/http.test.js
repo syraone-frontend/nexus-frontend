@@ -80,6 +80,7 @@ describe('api client', () => {
     expect(postSpy).toHaveBeenCalledWith(
       expect.stringContaining('/auth/refresh'),
       { refresh_token: 'r1' },
+      expect.objectContaining({ timeout: 15000 }),
     );
     expect(localStorage.getItem('nexus_token')).toBe('new');
     expect(localStorage.getItem('nexus_refresh')).toBe('r2');
@@ -216,6 +217,20 @@ describe('api client', () => {
     const axios = (await import('axios')).default;
     const { default: api } = await import('./http.js');
     vi.spyOn(axios, 'post').mockRejectedValue(Object.assign(new Error('Network Error'), { request: {} }));
+    api.defaults.adapter = (config) => reject(config, 401, { error_code: 'SESSION_EXPIRED' });
+
+    await expect(api.get('/protected')).rejects.toBeTruthy();
+    expect(localStorage.getItem('nexus_token')).toBe('old');
+    expect(localStorage.getItem('nexus_refresh')).toBe('r1');
+  });
+
+  it('keeps the session when the refresh times out (it holds the cross-tab lock)', async () => {
+    window.history.pushState({}, '', '/login');
+    localStorage.setItem('nexus_token', 'old');
+    localStorage.setItem('nexus_refresh', 'r1');
+    const axios = (await import('axios')).default;
+    const { default: api } = await import('./http.js');
+    vi.spyOn(axios, 'post').mockRejectedValue(Object.assign(new Error('timeout of 15000ms exceeded'), { code: 'ECONNABORTED', request: {} }));
     api.defaults.adapter = (config) => reject(config, 401, { error_code: 'SESSION_EXPIRED' });
 
     await expect(api.get('/protected')).rejects.toBeTruthy();
