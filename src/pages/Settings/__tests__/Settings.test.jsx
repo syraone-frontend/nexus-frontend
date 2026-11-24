@@ -9,29 +9,43 @@ vi.mock('@/lib/http', () => ({
   API_ROOT_URL: 'http://localhost:8000',
 }));
 
+const mockHealth = (body, status = 200) => {
+  const fetchMock = vi.fn().mockResolvedValue({ ok: status < 400, status, json: () => Promise.resolve(body) });
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+};
+
 beforeEach(async () => {
   vi.clearAllMocks();
   await i18n.changeLanguage('en');
 });
 
 test('translates the raw API/DB health status codes instead of printing them raw', async () => {
-  api.get.mockResolvedValue({
-    data: { status: 'ok', database: 'ok', version: '0.1.0' },
-  });
+  const fetchMock = mockHealth({ status: 'ok', database: 'ok', version: '0.1.0' });
   render(<Settings />);
+  expect(fetchMock).toHaveBeenCalledWith('http://localhost:8000/health');
+  expect(api.get).not.toHaveBeenCalled();
 
   await waitFor(() => expect(screen.getAllByText('Operational')).toHaveLength(2));
   expect(screen.queryByText('ok')).not.toBeInTheDocument();
 });
 
 test('translates a degraded/error status instead of printing the raw code', async () => {
-  api.get.mockResolvedValue({
-    data: { status: 'degraded', database: 'error', version: '0.1.0' },
-  });
+  // /health answers 503 with the body when degraded
+  mockHealth({ status: 'degraded', database: 'error', version: '0.1.0' }, 503);
   render(<Settings />);
 
   await waitFor(() => expect(screen.getByText('Degraded')).toBeInTheDocument());
   expect(screen.getByText('Error')).toBeInTheDocument();
   expect(screen.queryByText('degraded')).not.toBeInTheDocument();
   expect(screen.queryByText('error')).not.toBeInTheDocument();
+});
+
+test('uses the Scoring screen domain names and the V1 use cases', async () => {
+  mockHealth({ status: 'ok', database: 'ok' });
+  render(<Settings />);
+  expect(await screen.findByText('Personality Architecture')).toBeInTheDocument();
+  expect(screen.getByText('Values & Motivational DNA')).toBeInTheDocument();
+  expect(screen.queryByText('Interview')).not.toBeInTheDocument();
+  expect(screen.getByText('Development')).toBeInTheDocument();
 });

@@ -1,24 +1,26 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import api, { API_ROOT_URL } from '@/lib/http';
+import { API_ROOT_URL } from '@/lib/http';
+import { glossaryLabel } from '@/i18n/enumLabel';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import PageHeader from '@/components/common/PageHeader';
 
+// Same domain names as the Scoring screen (admin:scoring.domainArchitecture.*).
+// V1 scope: D3 and D5 are Phase 2.
 const ACTIVE_DOMAINS = [
-  { id: 'D1', status: 'active' },
-  { id: 'D2', status: 'active' },
-  { id: 'D3', status: 'phase_2' },
-  { id: 'D4', status: 'active' },
-  { id: 'D5', status: 'phase_2' },
-  { id: 'D6', status: 'active' },
+  { id: 'D1', key: 'personality', status: 'active' },
+  { id: 'D2', key: 'cognitive', status: 'active' },
+  { id: 'D3', key: 'values', status: 'phase_2' },
+  { id: 'D4', key: 'leadership', status: 'active' },
+  { id: 'D5', key: 'resilience', status: 'phase_2' },
+  { id: 'D6', key: 'social', status: 'active' },
 ];
 
-const USE_CASES = [
-  'selection', 'development', 'high_potential', 'succession', 'team_composition', 'coaching',
-];
+// V1 use cases (PRD §0.4): developmental and hiring support on a validated blueprint only
+const USE_CASES = ['developmental', 'hiring_support_validated_blueprint'];
 
 // Backend /health returns raw status codes ("ok"/"degraded"/"error"); translate
 // them instead of printing the raw code.
@@ -45,18 +47,15 @@ export default function Settings() {
     setHealthLoading(true);
     setHealthError('');
     try {
-      // Health endpoint is usually at the root, not under /api/v1
-      const res = await api.get('/health');
-      setHealth(res.data);
+      // /health lives at the API root, not under /api/v1. It answers 503 with
+      // the same JSON body when degraded, so read the body whatever the status.
+      const res = await fetch(`${API_ROOT_URL}/health`);
+      let data = null;
+      try { data = await res.json(); } catch { data = null; }
+      if (data && typeof data === 'object') setHealth(data);
+      else setHealthError(t('settings.platformHealth.couldNotReach'));
     } catch {
-      // Try alternative path
-      try {
-        const res2 = await fetch(`${API_ROOT_URL}/health`);
-        const data = await res2.json();
-        setHealth(data);
-      } catch {
-        setHealthError(t('settings.platformHealth.couldNotReach'));
-      }
+      setHealthError(t('settings.platformHealth.couldNotReach'));
     } finally {
       setHealthLoading(false);
     }
@@ -155,7 +154,7 @@ export default function Settings() {
                       {d.status === 'active' ? t('settings.v1Configuration.active') : t('settings.v1Configuration.phase2')}
                     </span>
                   </div>
-                  <p className="text-xs text-[var(--text-faint)] mt-1">{t(`settings.v1Configuration.domains.${d.id}`)}</p>
+                  <p className="text-xs text-[var(--text-faint)] mt-1">{t(`scoring.domainArchitecture.${d.key}`)}</p>
                 </div>
               ))}
             </div>
@@ -170,9 +169,9 @@ export default function Settings() {
               {USE_CASES.map((uc) => (
                 <span
                   key={uc}
-                  className="inline-flex items-center rounded-lg border border-[var(--divider)] bg-transparent px-3 py-1.5 text-xs text-[var(--text-muted)] capitalize"
+                  className="inline-flex items-center rounded-lg border border-[var(--divider)] bg-transparent px-3 py-1.5 text-xs text-[var(--text-muted)]"
                 >
-                  {t(`settings.v1Configuration.useCases.${uc}`)}
+                  {glossaryLabel(t, 'useCase', uc)}
                 </span>
               ))}
             </div>
