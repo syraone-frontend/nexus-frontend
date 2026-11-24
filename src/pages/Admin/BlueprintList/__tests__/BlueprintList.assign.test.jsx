@@ -12,7 +12,7 @@ import '@/i18n';
 
 vi.mock('@/store/confirmStore', () => ({ confirmDialog: vi.fn() }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { role: 'assessor' }, token: 't' }) }));
-vi.mock('@/store/toastStore', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/store/toastStore', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 
 const ROWS = [
   { id: 'bp-1', role_title: 'Approved Role', blueprint_code: 'AR-01', role_level: 'Manager', approval_status: 'approved', blueprint_version: 1, dimensions: [] },
@@ -67,6 +67,19 @@ describe('BlueprintList Assign', () => {
     await clickAssign();
     await screen.findByText(/SESSIONS \?session_form_id=sf-9&blueprint_id=bp-1/);
     expect(postMock).toHaveBeenCalledWith('/blueprints/bp-1/build-form');
+    expect(toast.info).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores a second Assign while the form is still being built', async () => {
+    let resolveBuild;
+    postMock.mockImplementation(() => new Promise((r) => { resolveBuild = r; }));
+    renderList();
+    await clickAssign();
+    await waitFor(() => expect(postMock).toHaveBeenCalledTimes(1));
+    await clickAssign();
+    expect(postMock).toHaveBeenCalledTimes(1);
+    resolveBuild({ data: { session_form_id: 'sf-9', blueprint_id: 'bp-1', created: true } });
+    await screen.findByText(/SESSIONS \?session_form_id=sf-9/);
   });
 
   it('surfaces a build failure', async () => {

@@ -3,7 +3,7 @@
  * Lists all role blueprints with status, BQ score, filters, and action buttons.
  */
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Pencil, History, UserPlus, Send, CheckCircle2, ShieldCheck, Ban, Archive, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -154,7 +154,12 @@ export default function BlueprintList() {
     fetchBlueprints();
   }, [fetchBlueprints]);
 
+  // build-form can run the assessment-agent pipeline (slow); without a lock a
+  // second Assign click while it runs could build a duplicate form.
+  const assignInFlight = useRef(false);
   const handleAssign = async (id) => {
+    if (assignInFlight.current) return;
+    assignInFlight.current = true;
     try {
       let res;
       try {
@@ -163,6 +168,7 @@ export default function BlueprintList() {
         // An approved blueprint with no live form yet (e.g. approved from the
         // editor, or its form was archived by an edit): build it, then assign.
         if (err?.response?.status !== 404) throw err;
+        toast.info(t('blueprintList.toast.buildingForm'));
         res = await api.post(`/blueprints/${id}/build-form`);
       }
       const params = new URLSearchParams();
@@ -174,6 +180,8 @@ export default function BlueprintList() {
       toast.error(translateError(err), {
         title: t('blueprintList.toast.cannotAssignTitle'),
       });
+    } finally {
+      assignInFlight.current = false;
     }
   };
 

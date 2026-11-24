@@ -954,6 +954,7 @@
     },
     "toast": {
       "noFormForBlueprint": "No form for this blueprint yet. Create one via the Assessment Agent or finish the intake flow.",
+      "buildingForm": "Building the assessment form for this blueprint. This can take a minute…",
       "cannotAssignTitle": "Cannot assign",
       "actionSucceeded": "Blueprint {{action}} succeeded",
       "actionFailed": "Failed to {{action}}",
