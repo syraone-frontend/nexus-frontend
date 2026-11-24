@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import api from '@/lib/http';
+import { translateError } from '@/lib/http';
+import { DIMENSIONS } from '@/pages/Admin/BlueprintEditor/dimensions';
+import { OPTION_KEYS, domainOfDimension, buildCustomItemPayload } from './customItemPayload';
 
 const MODULES = ['D1', 'D2', 'D3', 'D4', 'D5'];
-const OPTION_KEYS = ['option_a', 'option_b', 'option_c', 'option_d', 'option_e'];
 
 // Default Likert labels per option key. The `option_*` keys themselves are
 // the stable identifiers used by the scoring backend (see `keyed_answer`);
@@ -30,12 +31,14 @@ function buildDefaultOptions(t) {
  * Props:
  *   open: boolean
  *   defaultModule: 'D1'..'D5'
+ *   modules: the form's domains (defaults to D1..D5)
  *   onClose(): close
  *   onSubmit(payload): submits the authored item
  */
 export default function CustomItemAuthor({
   open,
   defaultModule = 'D1',
+  modules,
   onClose,
   onSubmit,
 }) {
@@ -46,7 +49,6 @@ export default function CustomItemAuthor({
   const [reverseScored, setReverseScored] = useState(false);
   const [module, setModule] = useState(defaultModule);
   const [dimensionId, setDimensionId] = useState('');
-  const [dimensions, setDimensions] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
@@ -63,16 +65,11 @@ export default function CustomItemAuthor({
     }
   }, [open, defaultModule, t]);
 
-  // Try to load dimensions catalog (best-effort; falls back to free text)
-  useEffect(() => {
-    if (!open) return;
-    api
-      .get('/dimensions')
-      .then(({ data }) => setDimensions(data || []))
-      .catch(() => setDimensions([]));
-  }, [open]);
-
   if (!open) return null;
+
+  const moduleOptions = modules && modules.length ? modules : MODULES;
+  // Only the chosen domain's dimensions: the backend rejects a mismatch
+  const dimensions = DIMENSIONS.filter((d) => domainOfDimension(d.id) === module);
 
   const updateOption = (key, value) =>
     setOptions((prev) => ({ ...prev, [key]: value }));
@@ -89,21 +86,14 @@ export default function CustomItemAuthor({
     }
     setSubmitting(true);
     setError(null);
-    const payload = {
-      stem: stem.trim(),
-      response_options: options,
-      scoring: {
-        keyed_answer: keyedAnswer,
-        reverse_scored: reverseScored,
-      },
-      dimension_id: dimensionId,
-      module,
-    };
+    const payload = buildCustomItemPayload({
+      stem, options, keyedAnswer, reverseScored, dimensionId,
+    });
     try {
       await onSubmit(payload);
       onClose && onClose();
     } catch (err) {
-      setError(err?.message || t('customItemAuthor.errors.authorFailed'));
+      setError(translateError(err) || t('customItemAuthor.errors.authorFailed'));
     } finally {
       setSubmitting(false);
     }
@@ -169,29 +159,19 @@ export default function CustomItemAuthor({
                 <label className="sfe-form-label" htmlFor="cia-dim">
                   {t('customItemAuthor.dimensionLabel')}
                 </label>
-                {dimensions.length ? (
-                  <select
-                    id="cia-dim"
-                    className="sfe-select"
-                    value={dimensionId}
-                    onChange={(e) => setDimensionId(e.target.value)}
-                  >
-                    <option value="">{t('customItemAuthor.selectPlaceholder')}</option>
-                    {dimensions.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.code || d.name || d.id}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <input
-                    id="cia-dim"
-                    className="sfe-input"
-                    value={dimensionId}
-                    onChange={(e) => setDimensionId(e.target.value)}
-                    placeholder={t('customItemAuthor.dimensionPlaceholder')}
-                  />
-                )}
+                <select
+                  id="cia-dim"
+                  className="sfe-select"
+                  value={dimensionId}
+                  onChange={(e) => setDimensionId(e.target.value)}
+                >
+                  <option value="">{t('customItemAuthor.selectPlaceholder')}</option>
+                  {dimensions.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.id} · {t(`glossary:dimension.name.${d.nameKey}`, { defaultValue: d.id })}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div className="sfe-form-row">
                 <label className="sfe-form-label" htmlFor="cia-module">
@@ -201,9 +181,12 @@ export default function CustomItemAuthor({
                   id="cia-module"
                   className="sfe-select"
                   value={module}
-                  onChange={(e) => setModule(e.target.value)}
+                  onChange={(e) => {
+                    setModule(e.target.value);
+                    setDimensionId('');
+                  }}
                 >
-                  {MODULES.map((m) => (
+                  {moduleOptions.map((m) => (
                     <option key={m} value={m}>
                       {m}
                     </option>
