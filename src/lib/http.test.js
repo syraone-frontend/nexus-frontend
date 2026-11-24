@@ -123,4 +123,158 @@ describe('api client', () => {
     expect(postSpy).not.toHaveBeenCalled();
     expect(localStorage.getItem('nexus_token')).toBeNull();
   });
+  // Shared helpers for the single-use refresh tests below.
+  const reject = (config, status, data = {}) => Promise.reject(Object.assign(new Error(`status ${status}`), {
+    config,
+    response: { data, status, statusText: '', headers: {}, config, request: {} },
+    isAxiosError: true,
+  }));
+  const ok = (config, data) => Promise.resolve({ data, status: 200, statusText: '', headers: {}, config, request: {} });
+  const authOf = (config) => config.headers.Authorization || config.headers.get?.('Authorization');
+
+  // Serialising fake of the Web Locks API (jsdom has none)
+  function fakeLocks() {
+    let tail = Promise.resolve();
+    const locks = {
+      request: vi.fn((_name, cb) => {
+        const run = tail.then(() => cb());
+        tail = run.catch(() => {});
+        return run;
+      }),
+    };
+    Object.defineProperty(navigator, 'locks', { value: locks, configurable: true });
+    return locks;
+  }
+  const dropLocks = () => { delete navigator.locks; };
+
+  it('sends one /auth/refresh for parallel 401s and holds the cross-tab lock', async () => {
+    const locks = fakeLocks();
+    localStorage.setItem('nexus_token', 'old');
+    localStorage.setItem('nexus_refresh', 'r1');
+    const axios = (await import('axios')).default;
+    const { default: api } = await import('./http.js');
+    const postSpy = vi.spyOn(axios, 'post')
+      .mockResolvedValue({ data: { access_token: 'new', refresh_token: 'r2' } });
+    api.defaults.adapter = (config) => (authOf(config) === 'Bearer new'
+      ? ok(config, { url: config.url }) : reject(config, 401, { error_code: 'SESSION_EXPIRED' }));
+
+    const results = await Promise.all([api.get('/a'), api.get('/b'), api.get('/c')]);
+    expect(results.map((r) => r.data.url)).toEqual(['/a', '/b', '/c']);
+    expect(postSpy).toHaveBeenCalledTimes(1);
+    expect(locks.request).toHaveBeenCalledWith('nexus-refresh', expect.any(Function));
+    expect(localStorage.getItem('nexus_refresh')).toBe('r2');
+    dropLocks();
+  });
+
+  it('reuses a token another tab stored instead of spending the refresh token again', async () => {
+    fakeLocks();
+    localStorage.setItem('nexus_token', 'old');
+    localStorage.setItem('nexus_refresh', 'r1');
+    const axios = (await import('axios')).default;
+    const { default: api } = await import('./http.js');
+    const postSpy = vi.spyOn(axios, 'post');
+    api.defaults.adapter = (config) => {
+      if (authOf(config) === 'Bearer from-other-tab') return ok(config, { ok: true });
+      // Another tab rotates the pair while this request is in flight
+      localStorage.setItem('nexus_token', 'from-other-tab');
+      localStorage.setItem('nexus_refresh', 'r2');
+      return reject(config, 401, { error_code: 'SESSION_EXPIRED' });
+    };
+
+    const res = await api.get('/protected');
+    expect(res.data).toEqual({ ok: true });
+    expect(postSpy).not.toHaveBeenCalled();
+    expect(localStorage.getItem('nexus_refresh')).toBe('r2');
+    dropLocks();
+  });
+
+  it('does not wipe tokens another tab stored after this refresh failed', async () => {
+    window.history.pushState({}, '', '/login');
+    localStorage.setItem('nexus_token', 'old');
+    localStorage.setItem('nexus_refresh', 'r1');
+    const axios = (await import('axios')).default;
+    const { default: api } = await import('./http.js');
+    vi.spyOn(axios, 'post').mockImplementation(() => {
+      // Another tab won the race and stored the rotated pair
+      localStorage.setItem('nexus_token', 'other');
+      localStorage.setItem('nexus_refresh', 'r2');
+      return Promise.reject(Object.assign(new Error('401'), { request: {}, response: { status: 401, data: { error_code: 'UNAUTHORIZED' } } }));
+    });
+    api.defaults.adapter = (config) => (authOf(config) === 'Bearer other'
+      ? ok(config, { ok: true }) : reject(config, 401, { error_code: 'SESSION_EXPIRED' }));
+
+    const res = await api.get('/protected');
+    expect(res.data).toEqual({ ok: true });
+    expect(localStorage.getItem('nexus_token')).toBe('other');
+    expect(localStorage.getItem('nexus_refresh')).toBe('r2');
+  });
+
+  it('keeps the session when the refresh fails on a network error', async () => {
+    window.history.pushState({}, '', '/login');
+    localStorage.setItem('nexus_token', 'old');
+    localStorage.setItem('nexus_refresh', 'r1');
+    const axios = (await import('axios')).default;
+    const { default: api } = await import('./http.js');
+    vi.spyOn(axios, 'post').mockRejectedValue(Object.assign(new Error('Network Error'), { request: {} }));
+    api.defaults.adapter = (config) => reject(config, 401, { error_code: 'SESSION_EXPIRED' });
+
+    await expect(api.get('/protected')).rejects.toBeTruthy();
+    expect(localStorage.getItem('nexus_token')).toBe('old');
+    expect(localStorage.getItem('nexus_refresh')).toBe('r1');
+  });
+
+  it('signs a deactivated account out with a reason on 403 ACCOUNT_DEACTIVATED', async () => {
+    window.history.pushState({}, '', '/dashboard');
+    const originalLocation = window.location;
+    delete window.location;
+    window.location = { ...originalLocation, pathname: '/dashboard', href: '' };
+    localStorage.setItem('nexus_token', 'tok');
+    localStorage.setItem('nexus_refresh', 'r1');
+    const axios = (await import('axios')).default;
+    const { default: api } = await import('./http.js');
+    const postSpy = vi.spyOn(axios, 'post');
+    api.defaults.adapter = (config) => reject(config, 403, { error_code: 'ACCOUNT_DEACTIVATED', detail: 'deactivated' });
+
+    await expect(api.get('/protected')).rejects.toBeTruthy();
+    expect(postSpy).not.toHaveBeenCalled();
+    expect(localStorage.getItem('nexus_token')).toBeNull();
+    expect(window.location.href).toBe('/login?reason=deactivated');
+    window.location = originalLocation;
+  });
+
+  it('leaves a 409 ACCOUNT_DEACTIVATED (assignment row error) alone', async () => {
+    localStorage.setItem('nexus_token', 'tok');
+    const { default: api } = await import('./http.js');
+    api.defaults.adapter = (config) => reject(config, 409, { error_code: 'ACCOUNT_DEACTIVATED' });
+    await expect(api.post('/sessions/assign', {})).rejects.toBeTruthy();
+    expect(localStorage.getItem('nexus_token')).toBe('tok');
+  });
+
+  it('sends a deactivated account to login when the refresh itself returns 403', async () => {
+    const originalLocation = window.location;
+    delete window.location;
+    window.location = { ...originalLocation, pathname: '/dashboard', href: '' };
+    localStorage.setItem('nexus_token', 'old');
+    localStorage.setItem('nexus_refresh', 'r1');
+    const axios = (await import('axios')).default;
+    const { default: api } = await import('./http.js');
+    vi.spyOn(axios, 'post').mockRejectedValue(Object.assign(new Error('403'), {
+      request: {}, response: { status: 403, data: { error_code: 'ACCOUNT_DEACTIVATED' } },
+    }));
+    api.defaults.adapter = (config) => reject(config, 401, { error_code: 'SESSION_EXPIRED' });
+
+    await expect(api.get('/protected')).rejects.toBeTruthy();
+    expect(localStorage.getItem('nexus_refresh')).toBeNull();
+    expect(window.location.href).toBe('/login?reason=deactivated');
+    window.location = originalLocation;
+  });
+
+  it('storeTokens saves both tokens and ignores an empty body', async () => {
+    const { storeTokens } = await import('./http.js');
+    storeTokens(undefined);
+    expect(localStorage.getItem('nexus_token')).toBeNull();
+    storeTokens({ access_token: 'a', refresh_token: 'r' });
+    expect(localStorage.getItem('nexus_token')).toBe('a');
+    expect(localStorage.getItem('nexus_refresh')).toBe('r');
+  });
 });
