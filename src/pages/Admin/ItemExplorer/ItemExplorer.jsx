@@ -21,6 +21,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import api from '@/lib/http';
+import { listItemBanks } from '@/api/itemBanks';
 import PageHeader from '@/components/common/PageHeader';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import EmptyState from '@/components/common/EmptyState';
@@ -55,7 +56,7 @@ export default function ItemExplorer() {
   const filters = useFilters({ defaults: ITEM_EXPLORER_DEFAULTS });
 
   useEffect(() => {
-    api.get('/item-banks').then(({ data }) => setBanks(data));
+    listItemBanks().then(setBanks).catch(() => setBanks([]));
   }, []);
 
   const fetchItems = useCallback(async (loadMore = false) => {
