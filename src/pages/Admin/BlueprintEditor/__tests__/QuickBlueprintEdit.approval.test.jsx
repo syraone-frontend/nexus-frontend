@@ -72,7 +72,30 @@ describe('Blueprint Studio approval workflow', () => {
     i18n.changeLanguage('en');
   });
 
-  test.each(['admin', 'governance', 'assessor'])('%s is offered Submit on drafts and Approve on under-review', async (role) => {
+  test.each(['admin', 'governance', 'assessor'])('%s is offered Submit on drafts', async (role) => {
+    setup({ role });
+    expect(await screen.findByRole('button', { name: /submit for review/i })).toBeEnabled();
+  });
+
+  test('admin is not offered Approve (the backend allows governance and the owning assessor only)', async () => {
+    setup({ role: 'admin', blueprint: { approval_status: 'under_review' } });
+    await screen.findByRole('heading', { name: 'Tech Lead' });
+    expect(screen.queryByRole('button', { name: /approve blueprint/i })).not.toBeInTheDocument();
+  });
+
+  test('governance validates an approved blueprint with a reason', async () => {
+    setup({
+      role: 'governance',
+      blueprint: { approval_status: 'approved' },
+      handlers: { '/validate': () => Promise.resolve({ data: { ...{ id: 'bp-1' }, approval_status: 'validated' } }) },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: /validate blueprint/i }));
+    fireEvent.change(screen.getByLabelText(/validation reason/i), { target: { value: 'criterion study done' } });
+    fireEvent.click(screen.getByRole('button', { name: /confirm validation/i }));
+    await waitFor(() => expect(mockPost).toHaveBeenCalledWith('/blueprints/bp-1/validate', { reason: 'criterion study done' }));
+  });
+
+  test.each(['governance', 'assessor'])('%s is offered Submit on drafts and Approve on under-review', async (role) => {
     const { unmount } = setup({ role });
     expect(await screen.findByRole('button', { name: /submit for review/i })).toBeEnabled();
     expect(screen.queryByText(/governance reviewer/i)).not.toBeInTheDocument();
@@ -224,7 +247,7 @@ describe('Blueprint Studio approval workflow', () => {
 
   test('a 403 on approve explains the server rejected it and keeps the form open', async () => {
     setup({
-      role: 'admin',
+      role: 'assessor',
       blueprint: { approval_status: 'under_review' },
       handlers: { '/approve': () => Promise.reject({ response: { status: 403, data: { detail: 'Forbidden' } } }) },
     });
@@ -235,8 +258,8 @@ describe('Blueprint Studio approval workflow', () => {
     expect(screen.getByLabelText(/approval reason/i)).toBeInTheDocument(); // still open to retry/cancel
   });
 
-  test('no workflow on already-approved blueprints', async () => {
-    setup({ blueprint: { approval_status: 'approved' } });
+  test('no workflow on already-approved blueprints for non-governance roles', async () => {
+    setup({ role: 'assessor', blueprint: { approval_status: 'approved' } });
     await screen.findByRole('heading', { name: 'Tech Lead' });
     expect(screen.queryByRole('button', { name: /submit for review/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /approve blueprint/i })).not.toBeInTheDocument();

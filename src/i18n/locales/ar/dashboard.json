@@ -350,7 +350,7 @@
       "rulesLabel": "قواعد الحوكمة",
       "rulesSub": "P1-P7 نشطة",
       "nonNegotiablesLabel": "غير القابلة للتفاوض",
-      "nonNegotiablesSub": "تفويضات PRD مُطبَّقة",
+      "nonNegotiablesSub": "قواعد المنصة مُطبَّقة",
       "pendingReviewLabel": "بانتظار المراجعة",
       "pendingReviewSub": "تقييمات بانتظار التوقيع",
       "complianceLabel": "الامتثال",
@@ -391,7 +391,9 @@
       "rolefitBlueprint": "ملاءمة الدور تتطلب مواصفات دور مُعتمدًا",
       "auditSev1": "فشل التدقيق يحجب جميع العمليات (SEV-1)",
       "consentPerUseCase": "الموافقة لكل حالة استخدام، منفصلة وقابلة للإلغاء"
-    }
+    },
+    "reportReviews": "مراجعة التقارير الموقوفة",
+    "reportReviewsDesc": "وافق على التقارير التي توقفها بوابة الإصدار للمراجعة البشرية أو ارفضها"
   },
   "analyticsMini": {
     "eyebrow": "بوابة التحليلات",

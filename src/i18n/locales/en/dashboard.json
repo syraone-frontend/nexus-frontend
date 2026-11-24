@@ -342,7 +342,7 @@
       "rulesLabel": "Governance Rules",
       "rulesSub": "P1-P7 active",
       "nonNegotiablesLabel": "Non-Negotiables",
-      "nonNegotiablesSub": "PRD mandates enforced",
+      "nonNegotiablesSub": "Platform rules enforced",
       "pendingReviewLabel": "Pending Review",
       "pendingReviewSub": "Assessments awaiting sign-off",
       "complianceLabel": "Compliance",
@@ -383,7 +383,9 @@
       "rolefitBlueprint": "Role-fit requires validated blueprint",
       "auditSev1": "Audit failure blocks ALL operations (SEV-1)",
       "consentPerUseCase": "Consent is per-use-case, separate, revocable"
-    }
+    },
+    "reportReviews": "Review held reports",
+    "reportReviewsDesc": "Approve or reject reports the release gate is holding for human review"
   },
   "analyticsMini": {
     "eyebrow": "Analytics Portal",

@@ -19,7 +19,10 @@ export const SUBMIT_MIN_BQ = 0.70;
  * assessor's attempt surfaces the server's 403 and the status is NOT changed
  * locally. Other roles (e.g. manager) see no lifecycle actions.
  */
-const LIFECYCLE_ROLES =['admin', 'governance', 'assessor'];
+const LIFECYCLE_ROLES = ['admin', 'governance', 'assessor'];
+// Backend: POST /approve is governance + assessor (own blueprints); /validate is governance only
+const APPROVE_ROLES = ['governance', 'assessor'];
+const VALIDATE_ROLES = ['governance'];
 
 const k = (key) => `admin:blueprint.quickEdit.lifecycle.${key}`;
 
@@ -35,18 +38,23 @@ const k = (key) => `admin:blueprint.quickEdit.lifecycle.${key}`;
  * status from that response (never assumed), so a rejected call changes nothing.
  */
 export default function BlueprintApprovalPanel({ blueprintId, status, bq, isDirty, onTransitioned }) {
-  const { t } = useTranslation(['admin']);
+  const { t } = useTranslation(['admin', 'errors']);
   const { user } = useAuth();
   const reasonId = useId();
   const inFlight = useRef(false);
-  const [busy, setBusy] = useState(null); // null | 'submit' | 'approve'
+  const [busy, setBusy] = useState(null); // null | 'submit' | 'approve' | 'validate'
   const [failedChecks, setFailedChecks] = useState(null);
   const [approving, setApproving] = useState(false); // reason form open
   const [reason, setReason] = useState('');
 
-  if (status !== 'draft' && status !== 'under_review') return null;
-
-  if (!LIFECYCLE_ROLES.includes(user?.role)) return null;
+  const role = user?.role;
+  if (status === 'approved') {
+    if (!VALIDATE_ROLES.includes(role)) return null;
+  } else if (status === 'under_review') {
+    if (!APPROVE_ROLES.includes(role)) return null;
+  } else if (status !== 'draft' || !LIFECYCLE_ROLES.includes(role)) {
+    return null;
+  }
 
   // Wraps a transition with a re-entrancy lock (state alone lags a fast double click).
   const run = async (kind, fn) => {
@@ -62,7 +70,12 @@ export default function BlueprintApprovalPanel({ blueprintId, status, bq, isDirt
   };
 
   const failToast = (err, fallbackKey) => {
-    const msg = err?.response?.status === 403 ? t(k('forbidden')) : (errorDetail(err) || t(k(fallbackKey)));
+    const fallback = errorDetail(err) || t(k(fallbackKey));
+    const code = err?.response?.data?.error_code;
+    // Coded errors (GATE_BLOCKED, REASON_REQUIRED, INSUFFICIENT_REVIEWERS…) carry dict details; show the translation
+    const msg = err?.response?.status === 403
+      ? t(k('forbidden'))
+      : (code ? t(`errors:${code}`, { defaultValue: fallback }) : fallback);
     toast.error(msg, { title: t(k('failedTitle')) });
   };
 
@@ -93,17 +106,19 @@ export default function BlueprintApprovalPanel({ blueprintId, status, bq, isDirt
     }
   });
 
-  const handleApprove = () => run('approve', async () => {
+  // Approve (under_review -> approved) or Validate (approved -> validated); both need a reason
+  const isValidate = status === 'approved';
+  const handleApprove = () => run(isValidate ? 'validate' : 'approve', async () => {
     const trimmed = reason.trim();
     if (!trimmed) return;
     try {
-      const { data } = await api.post(`/blueprints/${blueprintId}/approve`, { reason: trimmed });
+      const { data } = await api.post(`/blueprints/${blueprintId}/${isValidate ? 'validate' : 'approve'}`, { reason: trimmed });
       await onTransitioned?.(data);
       setApproving(false);
       setReason('');
-      toast.success(t(k('approved')));
+      toast.success(t(k(isValidate ? 'validated' : 'approved')));
     } catch (err) {
-      failToast(err, 'approveFailed');
+      failToast(err, isValidate ? 'validateFailed' : 'approveFailed');
     }
   });
 
@@ -143,7 +158,7 @@ export default function BlueprintApprovalPanel({ blueprintId, status, bq, isDirt
     );
   }
 
-  // under_review
+  // under_review (approve) or approved (validate)
   return (
     <div className="qbe-approval">
       {!approving ? (
@@ -154,16 +169,16 @@ export default function BlueprintApprovalPanel({ blueprintId, status, bq, isDirt
             onClick={() => setApproving(true)}
             disabled={isDirty}
           >
-            {t(k('approve'))}
+            {isValidate ? t(k('validate')) : t(k('approve'))}
           </button>
-          <p className="qbe-approval__hint">{isDirty ? t(k('saveFirst')) : t(k('approveHint'))}</p>
+          <p className="qbe-approval__hint">{isDirty ? t(k('saveFirst')) : (isValidate ? t(k('validateHint')) : t(k('approveHint')))}</p>
         </>
       ) : (
         <form
           className="qbe-approval__form"
           onSubmit={(e) => { e.preventDefault(); handleApprove(); }}
         >
-          <label htmlFor={reasonId}>{t(k('reasonLabel'))}</label>
+          <label htmlFor={reasonId}>{isValidate ? t(k('validateReasonLabel')) : t(k('reasonLabel'))}</label>
           <textarea
             id={reasonId}
             className="qbe-textarea"
@@ -188,9 +203,9 @@ export default function BlueprintApprovalPanel({ blueprintId, status, bq, isDirt
               type="submit"
               className="qbe-btn qbe-btn--primary"
               disabled={!!busy || !reason.trim()}
-              aria-busy={busy === 'approve'}
+              aria-busy={busy === 'approve' || busy === 'validate'}
             >
-              {busy === 'approve' ? t(k('approving')) : t(k('confirmApprove'))}
+              {busy ? (isValidate ? t(k('validating')) : t(k('approving'))) : (isValidate ? t(k('confirmValidate')) : t(k('confirmApprove')))}
             </button>
           </div>
         </form>
