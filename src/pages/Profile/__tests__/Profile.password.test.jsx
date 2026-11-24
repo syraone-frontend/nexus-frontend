@@ -9,9 +9,11 @@ vi.mock('@/hooks/useAuth', () => ({ useAuth: vi.fn() }));
 vi.mock('@/lib/http', () => ({
   default: { post: vi.fn(), patch: vi.fn() },
   translateError: (e) => e?.message || '',
+  storeTokens: vi.fn(),
 }));
 
 import { useAuth } from '@/hooks/useAuth';
+import api, { storeTokens } from '@/lib/http';
 import Profile from '../Profile.jsx';
 
 const USER = {
@@ -46,5 +48,26 @@ describe('Change Password — visibility toggle', () => {
 
     await user.click(screen.getAllByRole('button', { name: /hide password/i })[0]);
     expect(field).toHaveAttribute('type', 'password');
+  });
+});
+
+describe('Change Password — token rotation', () => {
+  it('stores the new token pair the server returns so the user stays signed in', async () => {
+    const pair = { access_token: 'new-a', refresh_token: 'new-r', token_type: 'bearer', expires_in: 900 };
+    api.post.mockResolvedValueOnce({ data: pair });
+    const user = userEvent.setup();
+    render(<Profile />);
+
+    await user.type(screen.getByPlaceholderText(/enter current password/i), 'OldPass!1');
+    await user.type(screen.getByPlaceholderText(/enter new password/i), 'NewPass!12');
+    await user.type(screen.getByPlaceholderText(/^confirm new password/i), 'NewPass!12');
+    await user.click(screen.getByRole('button', { name: /update password/i }));
+
+    expect(api.post).toHaveBeenCalledWith('/auth/me/password', {
+      current_password: 'OldPass!1',
+      new_password: 'NewPass!12',
+    });
+    expect(storeTokens).toHaveBeenCalledWith(pair);
+    expect(await screen.findByRole('status')).toHaveTextContent(/password updated/i);
   });
 });

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { glossaryLabel } from '@/i18n/enumLabel';
 import { useAuth } from '@/hooks/useAuth';
-import api, { translateError } from '@/lib/http';
+import api, { translateError, storeTokens } from '@/lib/http';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -101,10 +101,13 @@ export default function Profile() {
     }
     setPwBusy(true);
     try {
-      await api.post('/auth/me/password', {
+      const res = await api.post('/auth/me/password', {
         current_password: pw.current_password,
         new_password: pw.new_password,
       });
+      // The server revokes every old token and returns a fresh pair for this
+      // device; without storing it the next request signs the user out.
+      storeTokens(res?.data);
       setPwSuccess(t('profile.passwordUpdated', { defaultValue: 'Password updated.' }));
       setPw({ current_password: '', new_password: '', confirm: '' });
       setPwShown({ current_password: false, new_password: false, confirm: false });
