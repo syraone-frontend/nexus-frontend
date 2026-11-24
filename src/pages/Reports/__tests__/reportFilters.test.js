@@ -46,7 +46,7 @@ describe('buildReportSchema', () => {
     const v = s.find((x) => x.key === 'validity');
     expect(v.options.map((o) => o.value)).toEqual(['all', 'VALID', 'CAUTION']);
     const a = s.find((x) => x.key === 'audience');
-    expect(a.options.map((o) => o.value)).toEqual(['all', 'candidate', 'admin', 'assessor', 'researcher']);
+    expect(a.options.map((o) => o.value)).toEqual(['all', 'candidate', 'admin', 'assessor', 'hiring_manager', 'researcher']);
   });
 });
 
@@ -67,5 +67,19 @@ describe('onePerSession', () => {
       { id: 'x', audience_type: 'candidate' },
     ]);
     expect(out.map((r) => r.id)).toEqual(['c3', 'x']);
+  });
+});
+
+describe('latestPerAudience', () => {
+  it('keeps the newest row per session, audience and language', async () => {
+    const { latestPerAudience } = await import('../reportFilters');
+    const rows = [
+      { id: 'old', session_id: 's1', audience_type: 'hiring_manager', report_language: 'en', generated_at: iso(2) },
+      { id: 'new', session_id: 's1', audience_type: 'hiring_manager', report_language: 'en', generated_at: iso(1) },
+      { id: 'ar', session_id: 's1', audience_type: 'hiring_manager', report_language: 'ar', generated_at: iso(3) },
+      { id: 'adm', session_id: 's1', audience_type: 'admin', generated_at: iso(3) },
+      { id: 'loose' },
+    ];
+    expect(latestPerAudience(rows).map((r) => r.id).sort()).toEqual(['adm', 'ar', 'loose', 'new']);
   });
 });

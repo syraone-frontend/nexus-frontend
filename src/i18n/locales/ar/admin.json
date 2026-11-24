@@ -1416,7 +1416,8 @@
       "domain6Override": "تجاوز المجال 6",
       "roleFitOverride": "تجاوز ملاءمة الدور",
       "normsBenchmarks": "المعايير والمقاييس",
-      "helpCenter": "مركز المساعدة"
+      "helpCenter": "مركز المساعدة",
+      "reportReviews": "مراجعة التقارير"
     },
     "actions": {
       "signOut": "تسجيل الخروج",

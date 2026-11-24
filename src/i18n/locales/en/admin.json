@@ -1396,7 +1396,8 @@
       "domain6Override": "Domain 6 Override",
       "roleFitOverride": "Role-Fit Override",
       "normsBenchmarks": "Norms & Benchmarks",
-      "helpCenter": "Help Center"
+      "helpCenter": "Help Center",
+      "reportReviews": "Report Reviews"
     },
     "actions": {
       "signOut": "Sign Out",

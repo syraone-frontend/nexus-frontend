@@ -21,6 +21,8 @@ import { allowedAudiencesForRole, defaultAudienceForRole } from '@/lib/reportAud
 import { getPdfDomains, downloadReportPdf } from '@/api/reports';
 import { toast } from '@/store/toastStore';
 import { normalizeLanguage } from '@/api/userPreferences';
+import { isInterpretationRestricted, isHeldForReview, canReviewReports } from '@/lib/reportRelease';
+import { heldReportsForSession } from '@/api/reportReview';
 
 import './report-theme.css';
 import CinematicAdminReport from './admin/CinematicAdminReport';
@@ -28,6 +30,7 @@ import AudienceSwitcher from './AudienceSwitcher';
 import { isMeasuredDimension, normalizedOutputState, scoreValue } from './dimensionVisibility';
 import { localizedDimName, localizedDimDesc, localizedDomainLabel } from './admin/util';
 import { buildQualityRows } from './reportQuality';
+import ReportReviewActions from './ReportReviewActions';
 
 // ══════════════════════════════════════════════════════════════════
 // UTILITIES
@@ -70,13 +73,6 @@ function formatValidity(state, unknownLabel = 'UNKNOWN', t) {
   return t ? glossaryLabel(t, 'validityState', state) : state.replace(/_/g, ' ');
 }
 
-function isInterpretationRestricted(report) {
-  return Boolean(
-    report?.interpretation_restricted
-      ?? report?.layer_a?.interpretation_restricted
-      ?? report?.layer_e?.interpretation_restricted
-  );
-}
 
 function releaseRestrictionNotice(report, t) {
   // The backend still composes this in English; fall back to our own copy so
@@ -155,7 +151,7 @@ function TopBar({ audience, onAudienceChange, onBack, onDownloadPdf, audiences, 
         {/* minWidth:0 so this flex item can shrink; min-width:auto made it
             the one element in the topbar chain that refused to, so it pushed
             out of the row instead of wrapping. */}
-        <div ref={pdfMenuRef} style={{ position: 'relative', minWidth: 0 }}>
+        {onDownloadPdf && <div ref={pdfMenuRef} style={{ position: 'relative', minWidth: 0 }}>
           <button
             className="nr-btn nr-btn-primary"
             onClick={() => pdfDomains?.length ? setShowPdfMenu(!showPdfMenu) : onDownloadPdf()}
@@ -177,7 +173,7 @@ function TopBar({ audience, onAudienceChange, onBack, onDownloadPdf, audiences, 
               ))}
             </div>
           )}
-        </div>
+        </div>}
       </div>
     </header>
   );
@@ -240,7 +236,7 @@ function ScoreRing({ value }) {
   );
 }
 
-function Hero({ layerA, report, compositeScore, counts, user, restricted, dimensions }) {
+function Hero({ layerA, report, compositeScore, counts, user, restricted, dimensions, hideComposite = false, audience }) {
   const { t, i18n } = useTranslation(['reports', 'glossary']);
   const withheldCount = Math.max(0, dimensions.length - counts.total);
   return (
@@ -257,7 +253,10 @@ function Hero({ layerA, report, compositeScore, counts, user, restricted, dimens
             {layerA?.title ? layerA.title.split('—')[0].trim() : t('viewer.hero.fallbackTitle')}
             <br />
             <span className="nr-gradient-text">
-              {layerA?.title?.includes('—')
+              {hideComposite && audience
+                // Candidates: name the audience they asked for, never the row served
+                ? t(`admin.list.audienceOptions.${audience}.label`, { defaultValue: t('viewer.hero.fallbackTitleSuffix') })
+                : layerA?.title?.includes('—')
                 // The backend appends the audience ("… — Admin"); reuse the
                 // audience labels the report list already ships.
                 ? t(`admin.list.audienceOptions.${layerA.title.split('—')[1].trim().toLowerCase()}.label`,
@@ -301,7 +300,8 @@ function Hero({ layerA, report, compositeScore, counts, user, restricted, dimens
             <div className="nr-label">{t('viewer.restricted.releaseDecision')}</div>
             <div className="nr-mono nr-restricted-decision">{glossaryLabel(t, 'releaseDecision', report?.release_decision || layerA?.release_decision)}</div>
           </div>
-        ) : (
+        ) : hideComposite ? null : (
+          // PRD Key Decision #4: no single overall score for candidates
           <div className="nr-hero-aside nr-hero-score">
             <div className="nr-label">{t('viewer.hero.composite')}</div>
             <ScoreRing value={compositeScore} />
@@ -1248,6 +1248,68 @@ function localizeReportLabels(report, t) {
 // MAIN COMPONENT
 // ══════════════════════════════════════════════════════════════════
 
+// Staff (admin/governance) release decision on a held report. Acts on every
+// held row of the session so the candidate's copy is released too.
+function ReviewDecisionBar({ sessionId, onDone }) {
+  const { t } = useTranslation('reports');
+  return (
+    <section className="nr-section nr-fade" data-testid="review-decision-bar">
+      <div className="nr-card" style={{ padding: '22px 28px', borderLeft: '3px solid var(--nr-primary-dark)' }}>
+        <div className="nr-label" style={{ marginBottom: 6 }}>{t('review.barLabel')}</div>
+        <p className="nr-body" style={{ marginBottom: 14 }}>{t('review.barBody')}</p>
+        <ReportReviewActions
+          appearance="report"
+          reportIds={async () => (await heldReportsForSession(sessionId)).map((r) => r.id)}
+          onDone={onDone}
+        />
+      </div>
+    </section>
+  );
+}
+
+// What a candidate sees while their report is held, or has no interpretable result.
+function CandidateHeldState({ state, onBack }) {
+  const { t } = useTranslation('reports');
+  const key = state === 'unavailable' ? 'unavailable' : 'underReview';
+  return (
+    <div className="nexus-report">
+      <div className="nr-error" role="status" data-testid="candidate-held">
+        <div className="nr-label" style={{ marginBottom: 8 }}>{t(`viewer.candidateHeld.${key}.title`)}</div>
+        <div style={{ fontSize: 15, marginBottom: 16 }}>{t(`viewer.candidateHeld.${key}.body`)}</div>
+        <button className="nr-btn nr-btn-secondary" onClick={onBack}>
+          {t('viewer.error.back')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// One in-flight generation per session/audience/language. Re-renders, a
+// remount (StrictMode) or a quick tab switch back reuse the same request, so
+// opening a missing audience never inserts duplicate report rows.
+const pendingGenerations = new Map();
+
+/** Generate one audience. Resolves to null on success, else an error message. */
+function generateAudienceOnce(sessionId, audience, language) {
+  const key = `${sessionId}|${audience}|${language}`;
+  if (!pendingGenerations.has(key)) {
+    const request = api
+      .post(`/reports/generate/${sessionId}?audiences=${audience}&language=${language}`)
+      .then((res) => {
+        const items = Array.isArray(res?.data?.reports) ? res.data.reports : [];
+        const failed = items.filter((r) => r && r.ok === false && (!r.audience || r.audience === audience));
+        if (failed.length && failed.length === items.length) {
+          return failed.map((r) => r.detail).filter(Boolean).join(' ') || translateError({ response: { data: failed[0] } });
+        }
+        return null;
+      })
+      .catch((err) => translateError(err))
+      .finally(() => { pendingGenerations.delete(key); });
+    pendingGenerations.set(key, request);
+  }
+  return pendingGenerations.get(key);
+}
+
 // Route guard: a role only opens the audiences it is allowed (lib/reportAudience).
 // Redirects before ReportViewerPage mounts, so a disallowed audience is never fetched.
 export default function ReportViewer() {
@@ -1285,6 +1347,15 @@ function ReportViewerPage({ audiences }) {
   );
   const visibleDims = useMemo(() => dimensions.filter(isMeasuredDimension), [dimensions]);
 
+  // Localize through a ref: `t` changes identity as namespaces load, and as an
+  // effect dependency it re-ran the fetch, so a second run could 404 and POST
+  // /reports/generate again while the first generation was still running.
+  const tRef = useRef(t);
+  useEffect(() => { tRef.current = t; }, [t]);
+  const [reloadKey, setReloadKey] = useState(0);
+  // A candidate whose report is held or has no interpretable result: 'review' | 'unavailable'
+  const [candidateState, setCandidateState] = useState(null);
+
   // Fetch report
   useEffect(() => {
     if (!sessionId || !audience) return;
@@ -1293,28 +1364,40 @@ function ReportViewerPage({ audiences }) {
     setError('');
     setReport(null);
     setSelectedDimId(null);
+    setCandidateState(null);
 
     const reportLanguage = normalizeLanguage(localStorage.getItem('lang') || i18n.language);
     const reportUrl = `/reports/session/${sessionId}/audience/${audience}?language=${reportLanguage}`;
 
     async function loadReport() {
+      const tr = tRef.current;
       try {
         let res;
         try {
           res = await api.get(reportUrl);
         } catch (err) {
+          const code = err?.response?.data?.error_code;
+          if (user?.role === 'candidate' && (code === 'RESULTS_NOT_READY' || code === 'RESULTS_UNAVAILABLE')) {
+            if (!cancelled) setCandidateState(code === 'RESULTS_NOT_READY' ? 'review' : 'unavailable');
+            return;
+          }
           const canGenerate = user?.role === 'admin' || user?.role === 'assessor';
           if (err?.response?.status === 404 && !canGenerate) {
             // Not generated yet (e.g. hiring_manager reports are made on demand
             // until the backend creates all audiences at completion)
-            if (!cancelled) setError(t('viewer.error.notReady'));
+            if (!cancelled) setError(tr('viewer.error.notReady'));
             return;
           }
           if (err?.response?.status !== 404) throw err;
-          await api.post(`/reports/generate/${sessionId}?audiences=${audience}&language=${reportLanguage}`);
+          // Generate only when this audience is missing, once per session/audience/language
+          const failure = await generateAudienceOnce(sessionId, audience, reportLanguage);
+          if (failure) {
+            if (!cancelled) setError(failure);
+            return;
+          }
           res = await api.get(reportUrl);
         }
-        if (!cancelled) setReport(localizeReportLabels(res.data, t));
+        if (!cancelled) setReport(localizeReportLabels(res.data, tRef.current));
       } catch (err) {
         if (!cancelled) setError(translateError(err));
       } finally {
@@ -1325,7 +1408,7 @@ function ReportViewerPage({ audiences }) {
     loadReport();
 
     return () => { cancelled = true; };
-  }, [sessionId, audience, i18n.language, user?.role, t]);
+  }, [sessionId, audience, i18n.language, user?.role, reloadKey]);
 
   // Auto-select top salience dimension once data loads
   useEffect(() => {
@@ -1446,6 +1529,17 @@ function ReportViewerPage({ audiences }) {
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
 
+  const reloadReport = useCallback(() => setReloadKey((k) => k + 1), []);
+  const isCandidate = user?.role === 'candidate';
+  const heldForReview = isHeldForReview(report);
+  // A candidate never gets the PDF of another audience's row (old backends
+  // serve the candidate the admin report, and the PDF is keyed by report id)
+  const servedAudience = report?.served_audience || report?.audience_type;
+  const canDownloadPdf = !isCandidate || !servedAudience || servedAudience === 'candidate';
+  const reviewBar = canReviewReports(user?.role) && heldForReview
+    ? <ReviewDecisionBar sessionId={sessionId} onDone={reloadReport} />
+    : null;
+
   // Render states
   if (loading) {
     return (
@@ -1472,16 +1566,29 @@ function ReportViewerPage({ audiences }) {
     );
   }
 
+  // PRD §8.8/§8.9: while a report is held the candidate gets a plain status,
+  // never the restricted (quality metrics / flags) view staff review from.
+  if (candidateState || (isCandidate && report && heldForReview)) {
+    return <CandidateHeldState state={candidateState || 'review'} onBack={() => navigate('/reports')} />;
+  }
+
   if (!report) return null;
 
   if (!loading && !error && report && audience === 'admin' && !isInterpretationRestricted(report)) {
     return (
-      <CinematicAdminReport
-        report={report}
-        audienceSwitcher={
-          <AudienceSwitcher audience={audience} audiences={audiences} onChange={handleAudienceChange} />
-        }
-      />
+      <>
+        {reviewBar && (
+          <div className="nexus-report" style={{ minHeight: 0 }}>
+            <div className="nr-container" style={{ paddingTop: 24 }}>{reviewBar}</div>
+          </div>
+        )}
+        <CinematicAdminReport
+          report={report}
+          audienceSwitcher={
+            <AudienceSwitcher audience={audience} audiences={audiences} onChange={handleAudienceChange} />
+          }
+        />
+      </>
     );
   }
 
@@ -1508,7 +1615,7 @@ function ReportViewerPage({ audiences }) {
         audience={audience}
         onAudienceChange={handleAudienceChange}
         onBack={() => navigate('/reports')}
-        onDownloadPdf={handleDownloadPdf}
+        onDownloadPdf={canDownloadPdf ? handleDownloadPdf : null}
         audiences={audiences}
         sessionId={sessionId}
         pdfDomains={pdfDomains}
@@ -1524,6 +1631,8 @@ function ReportViewerPage({ audiences }) {
             user={user}
             restricted={interpretationRestricted}
             dimensions={dimensions}
+            hideComposite={isCandidate}
+            audience={audience}
           />
         </div>
 
@@ -1531,6 +1640,7 @@ function ReportViewerPage({ audiences }) {
           <NavRail sections={navSections} activeId={activeSection} onJump={handleJump} />
 
           <main>
+            {reviewBar}
             <ReleaseRestrictionNotice report={report} dimensions={dimensions} />
             {!interpretationRestricted && (
               <ExecutiveSummary summary={summaryBlock} clusterInsight={clusterInsight} />

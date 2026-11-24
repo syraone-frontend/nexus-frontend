@@ -1,0 +1,49 @@
+/**
+ * Release state of a report, from the fields every report payload carries
+ * (list rows and full reports alike).
+ *
+ * Approving a held report (POST /reports/{id}/review) only rewrites the row's
+ * top-level `release_decision` to "auto_release"; the stored layer_a/layer_e
+ * blobs keep `interpretation_restricted: true` and `human_review_required:
+ * true`, and the API reads those first. So a released decision wins over the
+ * flags here, or an approved report would keep rendering as restricted.
+ */
+
+const RELEASED = new Set(['auto_release', 'auto_release_with_caution']);
+const HELD = new Set(['blocked', 'restricted_pending_review', 'hold']);
+
+const decisionOf = (report) => String(report?.release_decision || '').toLowerCase();
+
+/** True once the release gate (or a reviewer) has let the report out. */
+export function isReleased(report) {
+  return RELEASED.has(decisionOf(report));
+}
+
+/** True while a report waits for a human release decision. */
+export function isHeldForReview(report) {
+  if (!report || isReleased(report)) return false;
+  return Boolean(
+    HELD.has(decisionOf(report))
+      || report.human_review_required
+      || report.interpretation_restricted
+      || report.layer_a?.interpretation_restricted
+      || report.layer_e?.interpretation_restricted,
+  );
+}
+
+/** Interpretation restricted pending review, and not released since. */
+export function isInterpretationRestricted(report) {
+  if (!report || isReleased(report)) return false;
+  return Boolean(
+    report.interpretation_restricted
+      ?? report.layer_a?.interpretation_restricted
+      ?? report.layer_e?.interpretation_restricted,
+  );
+}
+
+/** Roles that may approve or reject a held report. */
+export const REPORT_REVIEW_ROLES = ['admin', 'governance'];
+
+export function canReviewReports(role) {
+  return REPORT_REVIEW_ROLES.includes(role);
+}

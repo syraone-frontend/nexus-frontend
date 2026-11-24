@@ -19,7 +19,7 @@ const APP_ROUTE_PATHS = [
   '/admin/agent-intake', '/role-fit/:sessionId/:blueprintId', '/help', '/norms',
   '/notifications', '/onboarding', '/compare', '/interview-guide',
   '/interview-guide/:sessionId', '/dev-plan', '/dev-plan/:sessionId', '/cohort', '/share',
-  '/share/:sessionId', '/admin/audit',
+  '/share/:sessionId', '/admin/audit', '/admin/report-reviews',
 ];
 
 const flatten = (items) => items.flatMap((i) => (i.children ? i.children : [i]));
@@ -71,6 +71,8 @@ describe('canAccess', () => {
     expect(canAccess('manager', '/role-fit/:sessionId/:blueprintId')).toBe(true);
     expect(canAccess('analytics', '/role-fit/:sessionId/:blueprintId')).toBe(false);
     expect(canAccess('governance', '/admin/audit')).toBe(false);
+    expect(canAccess('governance', '/admin/report-reviews')).toBe(true);
+    expect(canAccess('assessor', '/admin/report-reviews')).toBe(false);
     expect(canAccess('assessor', '/onboarding')).toBe(false);
   });
 

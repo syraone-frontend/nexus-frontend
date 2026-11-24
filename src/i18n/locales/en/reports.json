@@ -25,12 +25,44 @@
       "viewReport": "View Report"
     }
   },
+  "review": {
+    "heading": "Report reviews",
+    "subtitle": "Reports held by the release gate. Approve to release them to their audiences, or reject.",
+    "loading": "Loading held reports…",
+    "emptyTitle": "Nothing waiting for review",
+    "emptyDescription": "Every generated report has been released or decided.",
+    "audiences": "Audiences:",
+    "openReport": "Open report",
+    "notesLabel": "Reviewer notes (optional)",
+    "notesPlaceholder": "What did you check, and why is this decision right?",
+    "approve": "Approve and release",
+    "approving": "Approving…",
+    "reject": "Reject",
+    "rejecting": "Rejecting…",
+    "approvedToast": "Report approved and released",
+    "rejectedToast": "Report rejected",
+    "failedTitle": "Report review",
+    "forbidden": "Your role isn't permitted to review reports on this server yet.",
+    "nothingPending": "There is no held report left to review for this session.",
+    "barLabel": "Release decision needed",
+    "barBody": "The release gate is holding this report for human review. Approving releases it to the candidate and other audiences."
+  },
   "viewer": {
     "loading": "Preparing your report",
     "error": {
       "title": "Error",
       "back": "← Back to Reports",
       "notReady": "This report has not been prepared yet. Please check back later, or ask an assessor to generate it."
+    },
+    "candidateHeld": {
+      "underReview": {
+        "title": "Your report is being reviewed",
+        "body": "Your assessment is complete. A specialist is reviewing your results before they are released, and your report will appear here once it is approved."
+      },
+      "unavailable": {
+        "title": "Results not available",
+        "body": "Your responses did not meet the quality standards needed to produce reliable results, so no interpretive report has been produced. Please contact your administrator."
+      }
     },
     "topbar": {
       "back": "← All Reports",
@@ -228,6 +260,10 @@
         "researcher": {
           "label": "Researcher",
           "description": "Raw data, all layers, all QC detail"
+        },
+        "hiring_manager": {
+          "label": "Hiring Manager",
+          "description": "Role-relevant summary for the hiring manager"
         }
       },
       "tabs": {
@@ -1006,7 +1042,8 @@
       "candidate": "Candidate",
       "admin": "Admin",
       "assessor": "Assessor",
-      "researcher": "Researcher"
+      "researcher": "Researcher",
+      "hiring_manager": "Hiring Manager"
     },
     "useCaseLabel": "Use case",
     "useCaseAny": "Any use case",

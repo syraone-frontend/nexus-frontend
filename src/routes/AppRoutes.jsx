@@ -38,6 +38,7 @@ const ScoringDashboard = lazy(() => import('@/pages/Admin/ScoringDashboard/Scori
 const QCDashboard = lazy(() => import('@/pages/Admin/QCDashboard/QCDashboard'));
 const ReportViewer = lazy(() => import('@/pages/Reports/ReportViewer'));
 const ReportList = lazy(() => import('@/pages/Reports/ReportList'));
+const ReviewQueue = lazy(() => import('@/pages/Reports/ReviewQueue'));
 const ContextForm = lazy(() => import('@/pages/Admin/ContextForm/ContextForm'));
 const BlueprintList = lazy(() => import('@/pages/Admin/BlueprintList/BlueprintList'));
 const BlueprintEditor = lazy(() => import('@/pages/Admin/BlueprintEditor/BlueprintEditor'));
@@ -122,6 +123,7 @@ export default function AppRoutes() {
             <Route path="/admin/blueprints/:id" element={guard('/admin/blueprints/:id', <QuickBlueprintEdit />)} />
             <Route path="/reports" element={guard('/reports', <ReportList />)} />
             <Route path="/reports/:sessionId/:audience" element={guard('/reports/:sessionId/:audience', <ReportViewer />)} />
+            <Route path="/admin/report-reviews" element={guard('/admin/report-reviews', <ReviewQueue />)} />
             <Route path="/admin/analytics" element={guard('/admin/analytics', <AnalyticsDashboard />)} />
             <Route path="/admin/domain6" element={guard('/admin/domain6', <DomainSixCompute />)} />
             <Route path="/admin/role-fit" element={guard('/admin/role-fit', <RoleFitCompute />)} />
