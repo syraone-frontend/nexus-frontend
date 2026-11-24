@@ -1588,7 +1588,7 @@
   },
   "auditTrail": {
     "title": "Audit Trail",
-    "subtitle": "Every mutation logged by AuditMiddleware. Filter by action, severity, and time window.",
+    "subtitle": "Every change made on the platform is recorded here. Filter by action, severity, and time window.",
     "filters": {
       "since": "Since",
       "severity": "Severity",
@@ -1895,7 +1895,7 @@
       "stepSubtitle": "Step {{num}} — {{name}}",
       "initialising": "Initialising…",
       "agent": "Agent",
-      "admin": "Admin",
+      "admin": "You",
       "session": "SESSION {{id}}",
       "activeSession": "Active session",
       "typing": "Agent is typing",
