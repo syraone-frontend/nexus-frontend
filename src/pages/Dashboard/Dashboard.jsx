@@ -518,9 +518,9 @@ export default function Dashboard() {
   const qc = overview?.qc;
   const confidence = overview?.confidence_distribution || {};
 
-  // Derived data: item bank count
-  const bankItems = Array.isArray(itemBank) && itemBank.length > 0
-    ? itemBank[0]?.item_count ?? itemBank.reduce((sum, b) => sum + (b.item_count || 0), 0)
+  // Derived data: items across every bank (the newest bank alone can be empty)
+  const bankItems = Array.isArray(itemBank)
+    ? itemBank.reduce((sum, b) => sum + (b.item_count || 0), 0)
     : 0;
 
   // Stat cards
