@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
 import { downloadReportPdf as downloadPdf } from '@/api/reports';
 import { normalizeLanguage } from '@/api/userPreferences';
+import { triggerScoringAllowingConflict } from '@/lib/scoringActions';
 import { getSessionForm } from '@/api/sessionForms';
 import { voidSession, resetSession, reopenSession } from '@/api/sessions';
 import { listUsers, isCandidateUser, matchesUserQuery } from '@/api/users';
@@ -214,10 +215,16 @@ export default function Sessions() {
     setScoreSuccess('');
     setError('');
     try {
-      const res = await api.post(`/scoring/trigger/${sessionId}`);
+      // 409: the session is already scored (completion scores it), which is
+      // not an error for this button.
+      const { alreadyScored, run } = await triggerScoringAllowingConflict(sessionId);
+      if (alreadyScored) {
+        setScoreSuccess(t('sessions.scoring.alreadyScored', { sessionId: sessionId.slice(0, 8) }));
+        return;
+      }
       setScoreSuccess(t('sessions.scoring.triggered', {
         sessionId: sessionId.slice(0, 8),
-        runId: (res.data?.id || res.data?.run_id || 'N/A').toString().slice(0, 8),
+        runId: (run?.id || run?.run_id || 'N/A').toString().slice(0, 8),
       }));
     } catch (err) {
       setError(translateError(err));

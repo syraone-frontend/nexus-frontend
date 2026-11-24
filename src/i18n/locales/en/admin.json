@@ -592,7 +592,8 @@
       "adminReportNotAvailable": "Admin report is not available for this session yet."
     },
     "scoring": {
-      "triggered": "Scoring triggered for session {{sessionId}}... — Run ID: {{runId}}"
+      "triggered": "Scoring triggered for session {{sessionId}}... — Run ID: {{runId}}",
+      "alreadyScored": "Session {{sessionId}}... is already scored (or scoring is in progress). Use the report actions to generate its reports."
     },
     "filters": {
       "searchPlaceholder": "Search candidate or email…",
@@ -803,7 +804,8 @@
       "perDomain": "Per Domain",
       "noDomains": "No domains",
       "loadingDomains": "Loading...",
-      "downloadFailed": "PDF download failed"
+      "downloadFailed": "PDF download failed",
+      "partialFailure": "Some reports could not be generated: {{audiences}}"
     },
     "noResults": "No assessments match your filters."
   },
@@ -1426,6 +1428,7 @@
       "run": "Run Scoring",
       "running": "Running...",
       "runComplete": "Scoring run completed — Run ID: {{runId}}",
+      "alreadyScored": "This session is already scored (or scoring is in progress). Load its scores below, or generate reports.",
       "runIdLabel": "Run ID:",
       "statusLabel": "Status:",
       "versionLabel": "Version:",
