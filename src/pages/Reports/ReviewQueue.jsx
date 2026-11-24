@@ -39,7 +39,8 @@ export default function ReviewQueue() {
       // limit/latest are ignored by backends that don't paginate the list
       const [list, q] = await Promise.all([
         api.get('/reports', { params: { limit: 500, latest: true } }),
-        getReviewQueue().catch(() => ({ items: [], forbidden: false })),
+        // A failed queue read falls back to listing every held row
+        getReviewQueue().catch(() => ({ items: [], forbidden: true })),
       ]);
       setReports(Array.isArray(list.data) ? list.data : []);
       setQueue(q.items || []);
@@ -53,7 +54,10 @@ export default function ReviewQueue() {
 
   useEffect(() => { load(); }, [load]);
 
-  const groups = useMemo(() => groupHeldBySession(reports, queue), [reports, queue]);
+  const groups = useMemo(
+    () => groupHeldBySession(reports, queue, { queueAuthoritative: !queueForbidden }),
+    [reports, queue, queueForbidden],
+  );
 
   return (
     <div className="space-y-6">

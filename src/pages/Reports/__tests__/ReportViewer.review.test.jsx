@@ -102,4 +102,25 @@ describe('report viewer review flow', () => {
     await waitFor(() => expect(postMock).toHaveBeenCalledTimes(1));
     expect(postMock.mock.calls[0][0]).toContain('/reports/generate/session-1?audiences=hiring_manager');
   });
+
+  it('sends one decision per run when the queue has run-level entries, and hides the bar after a reject', async () => {
+    auth.role = 'governance';
+    getMock.mockImplementation((url) => {
+      if (url.includes('/pdf/domains')) return Promise.resolve({ data: { domains: [] } });
+      if (url === '/reports/review-queue') {
+        return Promise.resolve({ data: [{ report_id: 'report-admin', report_ids: ['report-admin', 'report-cand'], session_id: 'session-1' }] });
+      }
+      return Promise.resolve({ data: heldReport });
+    });
+    postMock.mockResolvedValue({ data: { status: 'rejected' } });
+    renderAt('/reports/session-1/admin');
+    fireEvent.click(await screen.findByRole('button', { name: 'Reject' }));
+    await waitFor(() => expect(postMock).toHaveBeenCalledTimes(1));
+    expect(postMock).toHaveBeenCalledWith('/reports/report-admin/review', { status: 'rejected' });
+    // The report reloads (still held after a reject) without the decision bar
+    const reportGets = () => getMock.mock.calls.filter(([u]) => u.startsWith('/reports/session/session-1/audience/admin')).length;
+    await waitFor(() => expect(reportGets()).toBe(2));
+    expect((await screen.findAllByText(/Release restricted/i)).length).toBeGreaterThan(0);
+    expect(screen.queryByTestId('review-decision-bar')).not.toBeInTheDocument();
+  });
 });

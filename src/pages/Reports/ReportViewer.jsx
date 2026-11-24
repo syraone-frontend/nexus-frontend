@@ -22,7 +22,7 @@ import { getPdfDomains, downloadReportPdf } from '@/api/reports';
 import { toast } from '@/store/toastStore';
 import { normalizeLanguage } from '@/api/userPreferences';
 import { isInterpretationRestricted, isHeldForReview, canReviewReports } from '@/lib/reportRelease';
-import { heldReportsForSession } from '@/api/reportReview';
+import { reviewTargetsForSession } from '@/api/reportReview';
 
 import './report-theme.css';
 import CinematicAdminReport from './admin/CinematicAdminReport';
@@ -1259,7 +1259,7 @@ function ReviewDecisionBar({ sessionId, onDone }) {
         <p className="nr-body" style={{ marginBottom: 14 }}>{t('review.barBody')}</p>
         <ReportReviewActions
           appearance="report"
-          reportIds={async () => (await heldReportsForSession(sessionId)).map((r) => r.id)}
+          reportIds={() => reviewTargetsForSession(sessionId)}
           onDone={onDone}
         />
       </div>
@@ -1299,7 +1299,8 @@ function generateAudienceOnce(sessionId, audience, language) {
         const items = Array.isArray(res?.data?.reports) ? res.data.reports : [];
         const failed = items.filter((r) => r && r.ok === false && (!r.audience || r.audience === audience));
         if (failed.length && failed.length === items.length) {
-          return failed.map((r) => r.detail).filter(Boolean).join(' ') || translateError({ response: { data: failed[0] } });
+          // error_code first (translated), the backend's English detail as fallback
+          return translateError({ response: { data: failed[0] } });
         }
         return null;
       })
@@ -1355,6 +1356,7 @@ function ReportViewerPage({ audiences }) {
   const [reloadKey, setReloadKey] = useState(0);
   // A candidate whose report is held or has no interpretable result: 'review' | 'unavailable'
   const [candidateState, setCandidateState] = useState(null);
+  const [reviewDecidedFor, setReviewDecidedFor] = useState(null);
 
   // Fetch report
   useEffect(() => {
@@ -1536,8 +1538,14 @@ function ReportViewerPage({ audiences }) {
   // serve the candidate the admin report, and the PDF is keyed by report id)
   const servedAudience = report?.served_audience || report?.audience_type;
   const canDownloadPdf = !isCandidate || !servedAudience || servedAudience === 'candidate';
-  const reviewBar = canReviewReports(user?.role) && heldForReview
-    ? <ReviewDecisionBar sessionId={sessionId} onDone={reloadReport} />
+  // A rejected report stays held, so hide the bar once this reviewer decided
+  const reviewBar = canReviewReports(user?.role) && heldForReview && reviewDecidedFor !== sessionId
+    ? (
+      <ReviewDecisionBar
+        sessionId={sessionId}
+        onDone={(status) => { if (status !== 'approved') setReviewDecidedFor(sessionId); reloadReport(); }}
+      />
+    )
     : null;
 
   // Render states
