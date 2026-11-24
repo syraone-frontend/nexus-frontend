@@ -156,10 +156,18 @@ export default function BlueprintList() {
 
   const handleAssign = async (id) => {
     try {
-      const res = await api.get(`/blueprints/${id}/latest-session-form`);
+      let res;
+      try {
+        res = await api.get(`/blueprints/${id}/latest-session-form`);
+      } catch (err) {
+        // An approved blueprint with no live form yet (e.g. approved from the
+        // editor, or its form was archived by an edit): build it, then assign.
+        if (err?.response?.status !== 404) throw err;
+        res = await api.post(`/blueprints/${id}/build-form`);
+      }
       const params = new URLSearchParams();
-      if (res.data.session_form_id) params.set('session_form_id', res.data.session_form_id);
-      else if (res.data.base_form_id) params.set('form_id', res.data.base_form_id);
+      if (res.data?.session_form_id) params.set('session_form_id', res.data.session_form_id);
+      else if (res.data?.base_form_id) params.set('form_id', res.data.base_form_id);
       params.set('blueprint_id', id);
       navigate(`/admin/sessions?${params.toString()}`);
     } catch (err) {

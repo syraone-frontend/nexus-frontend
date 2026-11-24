@@ -298,6 +298,7 @@
         "saveFirst": "Save your changes before continuing.",
         "approve": "Approve blueprint",
         "approveHint": "Approving makes this blueprint available for assessments.",
+        "ownerApproveHint": "As the blueprint's owner you can also approve it directly. Gates are advisory and the validity tier is recorded.",
         "reasonLabel": "Approval reason",
         "reasonPlaceholder": "Why is this blueprint ready for use?",
         "confirmApprove": "Confirm approval",
