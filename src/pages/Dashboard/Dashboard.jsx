@@ -4,6 +4,7 @@ import { pipelineStageLabel as stageLabel, healthItemName, healthItemLabel, heal
 import { glossaryLabel } from '@/i18n/enumLabel';
 import { useAuth } from '@/hooks/useAuth';
 import api, { API_ROOT_URL } from '@/lib/http';
+import { listItemBanks } from '@/api/itemBanks';
 import { toast } from '@/store/toastStore';
 import {
   AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
@@ -487,7 +488,7 @@ export default function Dashboard() {
       // panels failed instead of silently seeing an incomplete dashboard.
       const promises = [
         api.get('/analytics/overview').then(r => setOverview(r.data)),
-        api.get('/item-banks').then(r => setItemBank(r.data)),
+        listItemBanks().then(setItemBank),
         api.get('/sessions/admin/all').then(r => setAllSessions(r.data)),
         api.get('/analytics/dimensions/distributions').then(r => setDimDistributions(r.data)),
         api.get('/analytics/items/stats').then(r => setItemStats(r.data)),
@@ -517,9 +518,9 @@ export default function Dashboard() {
   const qc = overview?.qc;
   const confidence = overview?.confidence_distribution || {};
 
-  // Derived data: item bank count
-  const bankItems = Array.isArray(itemBank) && itemBank.length > 0
-    ? itemBank[0]?.item_count ?? itemBank.reduce((sum, b) => sum + (b.item_count || 0), 0)
+  // Derived data: items across every bank (the newest bank alone can be empty)
+  const bankItems = Array.isArray(itemBank)
+    ? itemBank.reduce((sum, b) => sum + (b.item_count || 0), 0)
     : 0;
 
   // Stat cards

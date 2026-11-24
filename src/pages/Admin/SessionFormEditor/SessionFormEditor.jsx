@@ -463,6 +463,7 @@ export default function SessionFormEditor() {
       <CustomItemAuthor
         open={showCustom}
         defaultModule={expandedModule || cardModules[0] || 'D1'}
+        modules={cardModules}
         onClose={() => setShowCustom(false)}
         onSubmit={handleCustomSubmit}
       />
