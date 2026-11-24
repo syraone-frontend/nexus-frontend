@@ -13,6 +13,8 @@
 // the editor must bind without null checks, and a partially-populated or empty
 // blueprint must never throw.
 
+import { indexMap, remapDemands, pruneDemands } from './demandLinks';
+
 // ---------------------------------------------------------------------------
 // Small pure utilities
 // ---------------------------------------------------------------------------
@@ -348,8 +350,12 @@ function parseDimensions(dimensions) {
   });
 }
 
-/** form dimension rows -> DimensionCreate-compatible payload rows. */
-function buildDimensions(dimensions) {
+/**
+ * form dimension rows -> DimensionCreate-compatible payload rows.
+ * `fixDemands` rewrites each row's addressed_demands so they point at the
+ * outcomes/tasks actually being sent (see buildPayload).
+ */
+function buildDimensions(dimensions, fixDemands = (x) => x) {
   return arr(dimensions).map((d) => {
     const row = obj(d);
     return {
@@ -359,9 +365,17 @@ function buildDimensions(dimensions) {
       excluded: Boolean(row.excluded),
       target_level: numOrNull(row.target_level),
       rationale: row.rationale == null ? '' : str(row.rationale),
-      addressed_demands: Array.isArray(row.addressed_demands) ? row.addressed_demands : [],
+      addressed_demands: fixDemands(Array.isArray(row.addressed_demands) ? row.addressed_demands : []),
     };
   });
+}
+
+/** The item texts the stored addressed_demands indexes refer to. */
+function demandBase(bp) {
+  return {
+    outcomes: arr(bp.critical_outcomes).map((x) => str(x)),
+    tasks: arr(bp.critical_tasks).map((t) => (t && typeof t === 'object' ? str(t.name) : str(t))),
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -391,6 +405,9 @@ export function parseBlueprint(bp) {
     // Stash the original intake_evidence verbatim so buildPayload can preserve
     // categories/sub-keys the editor renders no controls for (see buildEvidence).
     _rawIntakeEvidence: obj(src.intake_evidence),
+    // The outcome/task lists the dimensions' addressed_demands indexes point
+    // into, as loaded. buildPayload re-maps the links onto the edited lists.
+    _demandBase: demandBase(src),
     dimensions: parseDimensions(src.dimensions),
   };
 }
@@ -419,15 +436,30 @@ export function buildPayload(form) {
     job_family: jobFamily,
   };
 
+  const critical_outcomes = splitLines(f.critical_outcomes);
+  const critical_tasks = normalizeTasks(f.critical_tasks); // trims + drops empty names
+
+  // addressed_demands are positional links into the critical lists, and the
+  // backend 422s any that point past the end. Follow each link from the list
+  // it was loaded against to the list being sent (so deleting an outcome or a
+  // task drops its links and shifts the later ones down), then prune anything
+  // still out of range or malformed.
+  const base = obj(f._demandBase);
+  const maps = {};
+  if (Array.isArray(base.outcomes)) maps.outcome = indexMap(base.outcomes, critical_outcomes);
+  if (Array.isArray(base.tasks)) maps.task = indexMap(base.tasks, critical_tasks.map((t) => t.name));
+  const fixDemands = (demands) =>
+    pruneDemands(remapDemands(demands, maps), critical_outcomes.length, critical_tasks.length);
+
   return {
     role_title: roleTitle,
     role_level: str(f.role_level),
     job_family: jobFamily, // free-text, trimmed to match role_title + validation
-    critical_outcomes: splitLines(f.critical_outcomes),
-    critical_tasks: normalizeTasks(f.critical_tasks), // trims + drops empty names
+    critical_outcomes,
+    critical_tasks,
     context_flags: parseContextFlags(f.context_flags),
     intake_evidence,
-    dimensions: buildDimensions(f.dimensions),
+    dimensions: buildDimensions(f.dimensions, fixDemands),
     change_type: 'minor',
   };
 }

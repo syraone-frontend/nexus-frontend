@@ -363,7 +363,8 @@ describe('round-trip preserves data the editor does not render (data-loss regres
 
 describe('addressed_demands round-trip', () => {
   test('addressed_demands round-trips through parse then build (not wiped on save)', () => {
-    const resp = { role_title: 'R', dimensions: [
+    // The link must point at a real outcome: dev 422s dangling indexes.
+    const resp = { role_title: 'R', critical_outcomes: ['O1'], dimensions: [
       { dimension_id: 'D1-CE', weight: 1.5, required: true, excluded: false, target_level: 80,
         rationale: 'r', addressed_demands: [{ source: 'critical_outcomes', index: 0 }] },
     ]};
@@ -376,6 +377,73 @@ describe('addressed_demands round-trip', () => {
   test('missing addressed_demands defaults to [] (added/legacy dims)', () => {
     const form = parseBlueprint({ dimensions: [{ dimension_id: 'D2-AR', weight: 1 }] });
     expect(form.dimensions[0].addressed_demands).toEqual([]);
+    expect(buildPayload(form).dimensions[0].addressed_demands).toEqual([]);
+  });
+
+  // B8: dev checks every link against the lists being saved (422 otherwise).
+  const BP = {
+    role_title: 'R',
+    critical_outcomes: ['O1', 'O2', 'O3'],
+    critical_tasks: [{ name: 'T1', importance: 3 }, { name: 'T2', importance: 4 }, { name: 'T3', importance: 2 }],
+    dimensions: [{
+      dimension_id: 'D1-CE', weight: 1,
+      addressed_demands: [
+        { source: 'task', index: 0 }, { source: 'task', index: 1 }, { source: 'task', index: 2 },
+        { source: 'outcome', index: 2 },
+      ],
+    }],
+  };
+
+  test('deleting a task drops its links and shifts later task links down', () => {
+    const form = parseBlueprint(BP);
+    form.critical_tasks = form.critical_tasks.filter((_, i) => i !== 1); // delete T2
+    expect(buildPayload(form).dimensions[0].addressed_demands).toEqual([
+      { source: 'task', index: 0 }, { source: 'task', index: 1 }, { source: 'outcome', index: 2 },
+    ]);
+  });
+
+  test('deleting an outcome line drops its links and shifts later outcome links down', () => {
+    const form = parseBlueprint(BP);
+    form.critical_outcomes = 'O2\nO3'; // delete O1
+    expect(buildPayload(form).dimensions[0].addressed_demands).toEqual([
+      { source: 'task', index: 0 }, { source: 'task', index: 1 }, { source: 'task', index: 2 },
+      { source: 'outcome', index: 1 },
+    ]);
+  });
+
+  test('deleting the linked outcome removes the link', () => {
+    const form = parseBlueprint(BP);
+    form.critical_outcomes = 'O1\nO2';
+    expect(buildPayload(form).dimensions[0].addressed_demands.filter((d) => d.source === 'outcome')).toEqual([]);
+  });
+
+  test('editing an item in place keeps its link', () => {
+    const form = parseBlueprint(BP);
+    form.critical_outcomes = 'O1\nO2\nO3 (renamed)';
+    expect(buildPayload(form).dimensions[0].addressed_demands).toContainEqual({ source: 'outcome', index: 2 });
+  });
+
+  test('a blank task row does not shift links', () => {
+    const form = parseBlueprint(BP);
+    form.critical_tasks = [form.critical_tasks[0], { name: '', importance: 3 }, ...form.critical_tasks.slice(1)];
+    expect(buildPayload(form).dimensions[0].addressed_demands).toEqual(BP.dimensions[0].addressed_demands);
+  });
+
+  test('legacy dangling indexes and string entries are pruned so the save is accepted', () => {
+    const form = parseBlueprint({
+      ...BP,
+      critical_tasks: [{ name: 'T1' }],
+      dimensions: [{ dimension_id: 'D1-CE', weight: 1, addressed_demands: [
+        'Lead the team', { source: 'task', index: 4 }, { source: 'tasks', index: 0 }, { source: 'banana', index: 0 },
+      ] }],
+    });
+    expect(buildPayload(form).dimensions[0].addressed_demands).toEqual([{ source: 'tasks', index: 0 }]);
+  });
+
+  test('every link in the payload is in range', () => {
+    const form = parseBlueprint(BP);
+    form.critical_tasks = [];
+    form.critical_outcomes = '';
     expect(buildPayload(form).dimensions[0].addressed_demands).toEqual([]);
   });
 });
