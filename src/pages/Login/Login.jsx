@@ -50,6 +50,10 @@ export default function Login() {
   const navigate = useNavigate()
   const location = useLocation()
   const { t } = useTranslation('auth')
+  // The http client signs a deactivated account out to /login?reason=deactivated
+  const signedOutNotice = new URLSearchParams(location.search).get('reason') === 'deactivated'
+    ? t('errors:ACCOUNT_DEACTIVATED')
+    : null
 
   // Map the global cursor onto the Spline canvas every frame so the robot tracks
   // the mouse EVERYWHERE on the page — all the time, including when the pointer is
@@ -169,10 +173,10 @@ export default function Login() {
             </div>
 
             <form onSubmit={handleSubmit} className="login-form">
-              {error && (
-                <div className="login-error">
+              {(error || signedOutNotice) && (
+                <div className="login-error" role="alert">
                   <span className="login-error-dot" />
-                  {error}
+                  {error || signedOutNotice}
                 </div>
               )}
 

@@ -106,6 +106,27 @@ describe('Login page', () => {
     expect(screen.getByText('Invalid credentials')).toBeInTheDocument();
   });
 
+  // The http client sends a deactivated user here with ?reason=deactivated
+  it('explains a deactivated-account sign-out', () => {
+    render(
+      <MemoryRouter initialEntries={['/login?reason=deactivated']}>
+        <Login />
+      </MemoryRouter>
+    );
+    expect(screen.getByText(i18n.t('errors:ACCOUNT_DEACTIVATED'))).toBeInTheDocument();
+  });
+
+  it('prefers a fresh login error over the deactivated notice', () => {
+    authState.error = 'Invalid credentials';
+    render(
+      <MemoryRouter initialEntries={['/login?reason=deactivated']}>
+        <Login />
+      </MemoryRouter>
+    );
+    expect(screen.getByText('Invalid credentials')).toBeInTheDocument();
+    expect(screen.queryByText(i18n.t('errors:ACCOUNT_DEACTIVATED'))).not.toBeInTheDocument();
+  });
+
   it('disables submit button and shows Authenticating… while loading', () => {
     authState.isLoading = true;
     renderLogin();

@@ -53,6 +53,7 @@
   "REPORT_GENERATION_FAILED": "Report generation failed. Try again, or contact support if it keeps failing.",
   "REPORT_NOT_FOUND": "This report could not be found. It may not have been generated yet.",
   "REPORT_NOT_GENERATED": "This report hasn't been generated yet. Generate it first.",
+  "REQUEST_REF": "(Ref: {{id}})",
   "RESULTS_NOT_READY": "Results aren't ready yet. Check back after scoring completes.",
   "REVIEWER_ALREADY_INVITED": "This reviewer has already been invited.",
   "REVIEWER_MUST_WITHDRAW_FIRST": "This reviewer must withdraw their existing review first.",
