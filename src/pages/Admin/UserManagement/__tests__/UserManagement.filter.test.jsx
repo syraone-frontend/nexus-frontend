@@ -9,10 +9,11 @@ vi.mock('@/lib/http', () => ({
   translateError: (e) => e?.message || 'error',
   default: {
     get: vi.fn((url) => url === '/auth/users'
-      ? Promise.resolve({ data: [
+      // Paginated page object, as GET /auth/users returns on dev
+      ? Promise.resolve({ data: { users: [
           { id: '1', full_name: 'Layla Hassan', email: 'layla@acme.io', role: 'assessor', created_at: '2026-06-01T00:00:00Z' },
           { id: '2', full_name: 'Omar Farouk', email: 'omar@nw.co', role: 'candidate', created_at: '2026-06-05T00:00:00Z' },
-        ] })
+        ], total: 2, page: 1, limit: 500, pages: 1 } })
       : Promise.resolve({ data: [] })),
     post: vi.fn(),
   },

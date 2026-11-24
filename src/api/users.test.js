@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import api from '@/lib/http';
-import { listUsers, usersFromResponse, isCandidateUser, matchesUserQuery } from './users';
+import { listUsers, listAuthUsers, usersFromResponse, isCandidateUser, matchesUserQuery } from './users';
 
 vi.mock('@/lib/http', () => ({ default: { get: vi.fn() } }));
 
@@ -28,6 +28,23 @@ describe('listUsers', () => {
   it('makes a single request for the old array response', async () => {
     api.get.mockResolvedValue({ data: [{ id: 'x' }] });
     expect(await listUsers()).toEqual([{ id: 'x' }]);
+    expect(api.get).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('listAuthUsers', () => {
+  it('reads the /auth/users page object across pages at the max page size', async () => {
+    api.get.mockImplementation((_url, cfg) => Promise.resolve({ data: cfg?.params?.page === 2
+      ? { users: [{ id: 'b' }], total: 2, page: 2, limit: 500, pages: 2 }
+      : { users: [{ id: 'a' }], total: 2, page: 1, limit: 500, pages: 2 } }));
+    expect((await listAuthUsers()).map((u) => u.id)).toEqual(['a', 'b']);
+    expect(api.get).toHaveBeenNthCalledWith(1, '/auth/users', { params: { limit: 500 } });
+    expect(api.get).toHaveBeenNthCalledWith(2, '/auth/users', { params: { limit: 500, page: 2 } });
+  });
+
+  it('returns an empty list for an empty page', async () => {
+    api.get.mockResolvedValue({ data: { users: [], total: 0, page: 1, limit: 500, pages: 0 } });
+    expect(await listAuthUsers()).toEqual([]);
     expect(api.get).toHaveBeenCalledTimes(1);
   });
 });
