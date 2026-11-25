@@ -44,6 +44,21 @@ export function isHeldForReview(report) {
   );
 }
 
+const UNINTERPRETABLE = new Set(['INVALID', 'VALID_BUT_UNINTERPRETABLE']);
+
+/**
+ * What a candidate can do with their report, from a list row or a full report:
+ * 'unavailable' (no interpretable result, final), 'review' (held for a human
+ * release decision) or null (released, open it). Same order as the backend's
+ * candidate gate (RESULTS_UNAVAILABLE before RESULTS_NOT_READY).
+ */
+export function candidateReportState(report) {
+  if (!report) return null;
+  if (UNINTERPRETABLE.has(String(report.validity_state || '').toUpperCase())) return 'unavailable';
+  if (isHeldForReview(report)) return 'review';
+  return null;
+}
+
 /** Interpretation restricted pending review, and not released since. */
 export function isInterpretationRestricted(report) {
   if (!report || isReleased(report)) return false;
