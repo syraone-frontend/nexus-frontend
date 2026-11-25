@@ -478,7 +478,7 @@ function ReleaseRestrictionNotice({ report, dimensions }) {
 // DIMENSION GRID (the centerpiece)
 // ══════════════════════════════════════════════════════════════════
 
-function DimensionGrid({ dimensions, salienceScores, selectedId, onSelect, restricted = false }) {
+function DimensionGrid({ dimensions, salienceScores, selectedId, onSelect, restricted = false, withheldCount = 0 }) {
   const { t } = useTranslation(['reports', 'glossary']);
   // Group by domain
   const byDomain = useMemo(() => {
@@ -506,6 +506,13 @@ function DimensionGrid({ dimensions, salienceScores, selectedId, onSelect, restr
               ? t('viewer.restricted.grid.subtitle', { dimensions: dimensions.length, domains: byDomain.size })
               : t('viewer.sections.dimensions.subtitle', { dimensions: dimensions.length, domains: byDomain.size })}
           </p>
+          {/* PRD §8.11: say that withheld dimensions exist instead of silently
+              dropping them. */}
+          {!restricted && withheldCount > 0 && (
+            <p className="nr-section-sub" data-testid="withheld-note">
+              {t('viewer.sections.dimensions.withheldNote', { count: withheldCount })}
+            </p>
+          )}
         </div>
         {restricted ? <RestrictedLegend /> : <Legend />}
       </div>
@@ -1285,7 +1292,8 @@ function CandidateHeldState({ state, onBack }) {
   const key = state === 'unavailable' ? 'unavailable' : 'underReview';
   return (
     <div className="nexus-report">
-      <div className="nr-error" role="status" data-testid="candidate-held">
+      {/* Neutral, not .nr-error red: being under review is not a failure. */}
+      <div className="nr-error" role="status" data-testid="candidate-held" style={{ color: 'var(--nr-fg)' }}>
         <div className="nr-label" style={{ marginBottom: 8 }}>{t(`viewer.candidateHeld.${key}.title`)}</div>
         <div style={{ fontSize: 15, marginBottom: 16 }}>{t(`viewer.candidateHeld.${key}.body`)}</div>
         <button className="nr-btn nr-btn-secondary" onClick={onBack}>
@@ -1490,6 +1498,9 @@ function ReportViewerPage({ audiences }) {
     }));
     const weakest = avgs.reduce((a, b) => (a.avg < b.avg ? a : b));
     const strongest = avgs.reduce((a, b) => (a.avg > b.avg ? a : b));
+    // One domain is both "strength" and "gap": say nothing rather than
+    // anchoring the profile on a single (possibly low) score (BUG-32).
+    if (strongest.id === weakest.id) return null;
     return t('viewer.clusterInsight', {
       strongest: strongest.label.toLowerCase(),
       strongestAvg: Math.round(strongest.avg),
@@ -1672,6 +1683,7 @@ function ReportViewerPage({ audiences }) {
               selectedId={selectedDimId}
               onSelect={setSelectedDimId}
               restricted={interpretationRestricted}
+              withheldCount={dimensions.length - visibleDims.length}
             />
 
             {selectedDim && (

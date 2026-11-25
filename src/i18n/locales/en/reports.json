@@ -166,7 +166,8 @@
         "nav": "Dimensions",
         "eyebrow": "Section 02",
         "title": "Dimension Profile",
-        "subtitle": "{{dimensions}} measured dimensions across {{domains}} domains. Click any dimension to open its drilldown below.",
+        "subtitle": "Measured dimensions: {{dimensions}} · Domains: {{domains}}. Click any dimension to open its drilldown below.",
+        "withheldNote": "Some dimensions you were assessed on ({{count}}) are not shown, because the available evidence was not precise enough to report them reliably. This is not a negative result.",
         "domainAverage": "Domain Average"
       },
       "strengths": {
@@ -230,7 +231,7 @@
       "notReliable": "Not reliably measured",
       "perHundred": "/ 100"
     },
-    "clusterInsight": "Your profile anchors on {{strongest}} (average {{strongestAvg}}), with focused development opportunity in {{weakest}} (average {{weakestAvg}}).",
+    "clusterInsight": "Your clearest strength area is {{strongest}}; your main development area is {{weakest}}.",
     "footer": {
       "platformLine": "Nexus Intelligence Platform · Report {{id}}",
       "versionsLine": "Scoring {{scoring}} · Policy {{policy}}",
