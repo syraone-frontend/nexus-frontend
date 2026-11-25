@@ -18,16 +18,17 @@ vi.mock('@/lib/http', () => ({
           { id: 's2', status: 'expired', use_case: 'developmental', completed_at: new Date().toISOString() },
         ] });
       }
-      if (url === '/reports/session/s1?language=en') {
+      if (url === '/reports/session/s1') {
         return Promise.resolve({ data: [
           { id: 'rA', audience_type: 'admin', validity_state: 'VALID' },
-          { id: 'rC', audience_type: 'candidate', validity_state: 'VALID' },
+          { id: 'rC', audience_type: 'candidate', validity_state: 'VALID', report_language: 'en' },
         ] });
       }
-      if (url === '/reports/session/s2?language=en') {
+      if (url === '/reports/session/s2') {
         return Promise.resolve({ data: [
           { id: 'rExpiredA', audience_type: 'admin', validity_state: 'VALID' },
-          { id: 'rExpired', audience_type: 'candidate', validity_state: 'VALID' },
+          // BUG-28: only an Arabic candidate report exists; the English UI must still list it.
+          { id: 'rExpired', audience_type: 'candidate', validity_state: 'VALID', report_language: 'ar' },
         ] });
       }
       return Promise.resolve({ data: [] });
