@@ -74,6 +74,8 @@ export const ROLE_NAV = {
     { labelKey: 'sessions', path: '/admin/sessions' },
     { labelKey: 'candidates', path: '/candidates' },
     { labelKey: 'reports', path: '/reports' },
+    // Their own candidates' held developmental reports (BUG-53, PRD 9.11)
+    { labelKey: 'reportReviews', path: '/admin/report-reviews' },
     {
       type: 'group', labelKey: 'insights', code: '05',
       children: [

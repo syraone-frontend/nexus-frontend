@@ -52,7 +52,8 @@ export const ROUTE_ROLES = {
 
   '/admin/governance': ['admin', 'governance'],
   // Release decisions on held reports (POST /reports/{id}/review)
-  '/admin/report-reviews': ['admin', 'governance'],
+  // Assessors: their own candidates' developmental reports only (BUG-53)
+  '/admin/report-reviews': ['admin', 'governance', 'assessor'],
   // Norms has no backend yet; hidden from everyone but admin and governance
   '/norms': ['admin', 'governance'],
   // Managers get a read-only view

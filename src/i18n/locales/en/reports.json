@@ -33,6 +33,7 @@
   "review": {
     "heading": "Report reviews",
     "subtitle": "Reports held by the release gate. Approve to release them to their audiences, or reject.",
+    "subtitleAssessor": "Your candidates' developmental reports held by the release gate. Approve to release them to the candidate, or reject. Hiring-support reports are reviewed by governance.",
     "loading": "Loading held reports…",
     "emptyTitle": "Nothing waiting for review",
     "emptyDescription": "Every generated report has been released or decided.",

@@ -26,10 +26,16 @@ describe('reportRelease', () => {
     expect(isHeldForReview(null)).toBe(false);
   });
 
-  it('only admin and governance review reports', () => {
+  it('admin and governance review every report; an assessor only developmental ones (BUG-53)', () => {
     expect(canReviewReports('admin')).toBe(true);
     expect(canReviewReports('governance')).toBe(true);
-    expect(canReviewReports('assessor')).toBe(false);
+    expect(canReviewReports('assessor')).toBe(true);
+    expect(canReviewReports('manager')).toBe(false);
+    expect(canReviewReports('candidate')).toBe(false);
+    expect(canReviewReports('assessor', { use_case: 'developmental' })).toBe(true);
+    expect(canReviewReports('assessor', { use_case: 'hiring_support_validated_blueprint' })).toBe(false);
+    expect(canReviewReports('assessor', null)).toBe(false);
+    expect(canReviewReports('governance', { use_case: 'hiring_support_validated_blueprint' })).toBe(true);
   });
 });
 
