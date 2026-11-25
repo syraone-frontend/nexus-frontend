@@ -81,7 +81,7 @@ describe('SessionScoringInternals', () => {
     fireEvent.click(await screen.findByRole('button', { name: /re-run pipeline/i }));
     await waitFor(() => expect(rerunPipeline).toHaveBeenCalledWith('s1'));
     expect(onPipelineChanged).toHaveBeenCalled();
-    expect(await screen.findByRole('status')).toHaveTextContent(/complete/);
+    expect(await screen.findByRole('status')).toHaveTextContent(/status: Complete/);
   });
 
   test('governance sees the run but not the re-run action or Domain 6', async () => {

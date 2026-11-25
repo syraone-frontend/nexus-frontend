@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useAuthStore from '@/store/authStore';
 import { canScoring, getCalibrationMeta, reloadCalibration, rerunPipeline } from '@/api/scoring';
+import { pipelineStageLabel, pipelineStatusLabel } from '@/components/scoring/scoringLabels';
 import { translateError } from '@/lib/http';
 import { confirmDialog } from '@/store/confirmStore';
 import { Button } from '@/components/ui/button';
@@ -106,7 +107,9 @@ function RerunCard({ t }) {
         {error && <p role="alert" className="text-sm text-rose-400">{error}</p>}
         {result && (
           <div role="status" className="rounded-md border border-[var(--divider)] p-3 text-sm space-y-1">
-            <p className="text-emerald-400">{t('w3Scoring.rerun.done', { status: result.status ?? '' })}</p>
+            <p className={result.status === 'failed' ? 'text-rose-400' : result.status === 'partial' ? 'text-amber-400' : 'text-emerald-400'}>
+              {t('w3Scoring.rerun.done', { status: pipelineStatusLabel(t, result.status) })}
+            </p>
             <p className="text-[var(--text-muted)]">
               {t('w3Scoring.rerun.domain6Run')}: <bdi className="font-mono text-xs">{result.domain6_run_id || t('w3Scoring.common.none')}</bdi>
             </p>
@@ -115,7 +118,7 @@ function RerunCard({ t }) {
             </p>
             {skipped.length > 0 && (
               <p className="text-amber-400">
-                {t('w3Scoring.rerun.skipped')}: <bdi>{skipped.map((s) => s.stage || String(s)).join(', ')}</bdi>
+                {t('w3Scoring.rerun.skipped')}: <bdi>{skipped.map((s) => pipelineStageLabel(t, s?.stage ?? s)).join(', ')}</bdi>
               </p>
             )}
           </div>

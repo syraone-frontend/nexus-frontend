@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
 import { computeRoleFit } from '@/api/scoring';
-import { fitBandLabel, confidenceLabel, fmtNum } from '@/components/scoring/scoringLabels';
+import { fitBandLabel, confidenceLabel, fmtNum, roleFitGovernanceLabel } from '@/components/scoring/scoringLabels';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -180,7 +180,7 @@ export default function RoleFitCompute() {
               <CardContent className="pt-6 space-y-3">
                 <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider">{t('roleFitCompute.overall.detailsHeading')}</p>
                 <Stat label={t('w3Scoring.roleFit.confidence')}>{confidenceLabel(t, result.confidence)}</Stat>
-                <Stat label={t('w3Scoring.roleFit.governance')}><bdi className="font-mono text-xs">{result.governance_state || '—'}</bdi></Stat>
+                <Stat label={t('w3Scoring.roleFit.governance')}>{roleFitGovernanceLabel(t, result.governance_state)}</Stat>
                 <Stat label={t('w3Scoring.roleFit.coverage')}>
                   {typeof result.coverage_ratio === 'number' ? `${Math.round(result.coverage_ratio * 100)}%` : '—'}
                 </Stat>

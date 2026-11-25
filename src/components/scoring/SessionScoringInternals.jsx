@@ -6,6 +6,7 @@ import { translateError } from '@/lib/http';
 import { confirmDialog } from '@/store/confirmStore';
 import ScoringRunInspector from './ScoringRunInspector';
 import Domain6Results from './Domain6Results';
+import { pipelineStatusLabel } from './scoringLabels';
 
 /**
  * Scoring internals for one session (Session detail page): the scoring run
@@ -27,7 +28,7 @@ export default function SessionScoringInternals({ sessionId, pipelineStatus, onP
 
   const [rerunning, setRerunning] = useState(false);
   const [rerunError, setRerunError] = useState('');
-  const [rerunInfo, setRerunInfo] = useState('');
+  const [rerunInfo, setRerunInfo] = useState(null);
   const [d6, setD6] = useState({ data: null, error: '' });
 
   useEffect(() => {
@@ -48,10 +49,10 @@ export default function SessionScoringInternals({ sessionId, pipelineStatus, onP
     if (!ok) return;
     setRerunning(true);
     setRerunError('');
-    setRerunInfo('');
+    setRerunInfo(null);
     try {
       const res = await rerunPipeline(sessionId);
-      setRerunInfo(t('w3Scoring.rerun.done', { status: res?.status ?? '' }));
+      setRerunInfo({ status: res?.status, text: t('w3Scoring.rerun.done', { status: pipelineStatusLabel(t, res?.status) }) });
       await onPipelineChanged?.();
     } catch (err) {
       setRerunError(translateError(err));
@@ -79,7 +80,14 @@ export default function SessionScoringInternals({ sessionId, pipelineStatus, onP
       </div>
       {canRerun && <p className="text-xs text-[var(--text-mute2)]">{t('w3Scoring.rerun.hint')}</p>}
       {rerunError && <p role="alert" className="text-sm text-rose-400">{rerunError}</p>}
-      {rerunInfo && <p role="status" className="text-sm text-emerald-400">{rerunInfo}</p>}
+      {rerunInfo && (
+        <p
+          role="status"
+          className={`text-sm ${rerunInfo.status === 'failed' ? 'text-rose-400' : rerunInfo.status === 'partial' ? 'text-amber-400' : 'text-emerald-400'}`}
+        >
+          {rerunInfo.text}
+        </p>
+      )}
 
       {showRun && (
         <div className="rounded-xl border border-[var(--divider)] p-4 space-y-2">

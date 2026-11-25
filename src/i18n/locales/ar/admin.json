@@ -2235,6 +2235,21 @@
       "DDI": "مؤشر انضباط القرار",
       "PDRI": "مؤشر مخاطر التشوّه تحت الضغط",
       "ECSI": "مؤشر ثبات الضوابط الأخلاقية"
+    },
+    "pipelineStatus": {
+      "pending": "قيد الانتظار",
+      "complete": "مكتمل",
+      "partial": "مكتمل جزئيًا",
+      "failed": "فشل"
+    },
+    "pipelineStage": {
+      "domain6": "المجال السادس",
+      "role_fit": "ملاءمة الدور"
+    },
+    "roleFitGovernance": {
+      "selection_ready": "جاهز للاختيار",
+      "advisory_only": "استشاري فقط",
+      "blocked": "محظور"
     }
   }
 }

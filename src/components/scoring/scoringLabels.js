@@ -28,7 +28,10 @@ export const runStatusLabel = (t, v) => lookup(t, 'runStatus', v);
 export const severityLabel = (t, v) => lookup(t, 'severity', v);
 export const triggerLabel = (t, v) => lookup(t, 'trigger', v);
 export const d6GovernanceLabel = (t, v) => lookup(t, 'd6Governance', v);
-export const confidenceLabel = (t, v) => lookup(t, 'confidence', v);
+export const pipelineStatusLabel = (t, v) => lookup(t, 'pipelineStatus', v);
+export const pipelineStageLabel = (t, v) => lookup(t, 'pipelineStage', v);
+export const roleFitGovernanceLabel = (t, v) => lookup(t, 'roleFitGovernance', v);
+export const confidenceLabel =(t, v) => lookup(t, 'confidence', v);
 export const caiBandLabel = (t, v) => lookup(t, 'caiBand', v, CAI_BAND_KEYS);
 export const fitBandLabel = (t, v) => lookup(t, 'fitBand', v, FIT_BAND_KEYS);
 export const d6IndexLabel = (t, v) => lookup(t, 'd6Index', v, {

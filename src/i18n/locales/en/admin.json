@@ -2215,6 +2215,21 @@
       "DDI": "Decision Discipline Index",
       "PDRI": "Pressure Distortion Risk Index",
       "ECSI": "Ethical Constraint Stability Index"
+    },
+    "pipelineStatus": {
+      "pending": "Pending",
+      "complete": "Complete",
+      "partial": "Partial",
+      "failed": "Failed"
+    },
+    "pipelineStage": {
+      "domain6": "Domain 6",
+      "role_fit": "Role fit"
+    },
+    "roleFitGovernance": {
+      "selection_ready": "Selection-ready",
+      "advisory_only": "Advisory only",
+      "blocked": "Blocked"
     }
   }
 }

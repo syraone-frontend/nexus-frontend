@@ -65,7 +65,8 @@ describe('ScoringInternalsPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: /re-run pipeline/i }));
     await waitFor(() => expect(rerunPipeline).toHaveBeenCalledWith('s7'));
     expect(await screen.findByText('d6-2')).toBeInTheDocument();
-    expect(screen.getByText('role_fit')).toBeInTheDocument();
+    expect(screen.getByText('Role fit')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('status: Partial');
   });
 
   test('an assessor gets no calibration reload', () => {
