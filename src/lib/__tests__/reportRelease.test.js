@@ -91,3 +91,15 @@ describe('displayReleaseDecision', () => {
     })).toBe('restricted_pending_review');
   });
 });
+
+describe('candidateReportState', () => {
+  it('is review for a held report, unavailable for an uninterpretable one, null once released', async () => {
+    const { candidateReportState } = await import('@/lib/reportRelease');
+    expect(candidateReportState({ release_decision: 'restricted_pending_review', validity_state: 'PASS_WITH_LIMITS' })).toBe('review');
+    expect(candidateReportState({ release_decision: 'blocked' })).toBe('review');
+    expect(candidateReportState({ validity_state: 'INVALID', release_decision: 'auto_release' })).toBe('unavailable');
+    expect(candidateReportState({ validity_state: 'VALID_BUT_UNINTERPRETABLE', release_decision: 'restricted_pending_review' })).toBe('unavailable');
+    expect(candidateReportState({ validity_state: 'PASS_WITH_LIMITS', release_decision: 'auto_release', human_review_required: true })).toBeNull();
+    expect(candidateReportState(null)).toBeNull();
+  });
+});

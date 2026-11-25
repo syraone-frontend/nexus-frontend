@@ -26,7 +26,12 @@
         "developmental": "تغذية راجعة تطويرية",
         "selection": "دعم الاختيار"
       },
-      "viewReport": "عرض التقرير"
+      "viewReport": "عرض التقرير",
+      "viewStatus": "عرض الحالة",
+      "status": {
+        "review": "قيد المراجعة",
+        "unavailable": "النتائج غير متاحة"
+      }
     }
   },
   "review": {

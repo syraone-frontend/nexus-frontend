@@ -22,7 +22,12 @@
         "developmental": "Developmental Feedback",
         "selection": "Selection Support"
       },
-      "viewReport": "View Report"
+      "viewReport": "View Report",
+      "viewStatus": "View status",
+      "status": {
+        "review": "Under review",
+        "unavailable": "Results unavailable"
+      }
     }
   },
   "review": {

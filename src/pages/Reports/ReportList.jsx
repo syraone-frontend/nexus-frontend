@@ -13,6 +13,7 @@ import api, { translateError } from '@/lib/http';
 import { normalizeLanguage } from '@/api/userPreferences';
 import { defaultAudienceForRole } from '@/lib/reportAudience';
 import { mapWithConcurrency } from '@/lib/mapWithConcurrency';
+import { candidateReportState } from '@/lib/reportRelease';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import { REPORT_DEFAULTS, buildReportSchema, filterReports, distinctValues, onePerSession, latestPerAudience } from './reportFilters';
@@ -154,6 +155,10 @@ function CandidateReports() {
         <div className="space-y-4">
           {sessionsWithReports.map(session => {
             const report = reports[session.id];
+            // Held or uninterpretable: no validity badge and no "View Report"
+            // (a candidate must not see "Pass with Limits" on an unreleased
+            // report); the button opens the neutral status page instead.
+            const held = candidateReportState(report);
             const open = () => navigate(`/reports/${session.id}/candidate`);
             return (
               <Card key={session.id} className="bg-[var(--surface-base)] border-[var(--divider)] hover:border-[var(--primary)]/20 cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--primary)]"
@@ -178,10 +183,23 @@ function CandidateReports() {
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <ValidityBadge state={report.validity_state} />
-                      <Button size="sm" className="bg-[var(--nr-primary-dark)] text-[var(--nr-on-primary)] hover:bg-[var(--nr-primary-deep)] font-semibold disabled:opacity-50">
-                        {t('list.card.viewReport')}
-                      </Button>
+                      {held ? (
+                        <span data-testid="candidate-report-status"
+                          className="inline-flex items-center rounded-full border border-[var(--divider)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
+                          {t(`list.card.status.${held}`)}
+                        </span>
+                      ) : (
+                        <ValidityBadge state={report.validity_state} />
+                      )}
+                      {held ? (
+                        <Button size="sm" variant="outline" className="font-semibold">
+                          {t('list.card.viewStatus')}
+                        </Button>
+                      ) : (
+                        <Button size="sm" className="bg-[var(--nr-primary-dark)] text-[var(--nr-on-primary)] hover:bg-[var(--nr-primary-deep)] font-semibold disabled:opacity-50">
+                          {t('list.card.viewReport')}
+                        </Button>
+                      )}
                     </div>
                   </div>
                 </CardContent>
