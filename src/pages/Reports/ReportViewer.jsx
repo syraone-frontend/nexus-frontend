@@ -990,6 +990,8 @@ function CautionsSection({ narrativeBlocks }) {
 // GOVERNANCE (ADMIN)
 // ══════════════════════════════════════════════════════════════════
 
+// layer_e carries no validity_state; read the report's own so this section
+// agrees with the header (BUG-25).
 function GovernanceSection({ layerE, visibilityLedger, report }) {
   const { t } = useTranslation(['reports', 'glossary']);
   if (!layerE) return null;
@@ -1016,7 +1018,7 @@ function GovernanceSection({ layerE, visibilityLedger, report }) {
       </div>
 
       <div className="nr-grid-3" style={{ marginBottom: 24 }}>
-        <GovKV label={t('admin.viewer.governance.kv.validityState')} value={formatValidity(layerE.validity_state, t('viewer.validity.unknown'), t)} />
+        <GovKV label={t('admin.viewer.governance.kv.validityState')} value={formatValidity(layerE.validity_state ?? report?.validity_state ?? report?.layer_a?.validity_state, t('viewer.validity.unknown'), t)} />
         <GovKV label={t('admin.viewer.governance.kv.qcFlags')} value={layerE.qc_flag_count ?? 0} />
         <GovKV label={t('admin.viewer.governance.kv.releaseDecision')} value={releaseDecision ? glossaryLabel(t, 'releaseDecision', releaseDecision) : t('admin.viewer.governance.kv.releaseDecisionFallback')} />
         <GovKV label={t('admin.viewer.governance.kv.scoringVersion')} value={layerE.scoring_version} mono />
