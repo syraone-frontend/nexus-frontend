@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { domainPercent } from './domainScore';
 import { pipelineStageLabel as stageLabel, healthItemName, healthItemLabel, healthItemStatus } from './pipelineLabels';
 import { glossaryLabel } from '@/i18n/enumLabel';
 import { computeFunnelCounts } from './funnelCounts';
@@ -576,11 +577,9 @@ export default function Dashboard() {
     });
     return Object.entries(domainMap).map(([domain, data]) => {
       const avg = data.scores.length > 0 ? data.scores.reduce((a, b) => a + b, 0) / data.scores.length : 0;
-      // Normalize to 0-100 scale (assuming scores are on 1-5 scale)
-      const normalized = Math.min(100, Math.round((avg / 5) * 100));
       return {
         domain: domainLabel(domain),
-        score: normalized,
+        score: domainPercent(domain, avg),
         color: DOMAIN_COLORS[domain] || '#2DB4A5',
       };
     });
