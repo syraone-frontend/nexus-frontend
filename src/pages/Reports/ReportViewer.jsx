@@ -21,7 +21,7 @@ import { allowedAudiencesForRole, defaultAudienceForRole } from '@/lib/reportAud
 import { getPdfDomains, downloadReportPdf } from '@/api/reports';
 import { toast } from '@/store/toastStore';
 import { normalizeLanguage } from '@/api/userPreferences';
-import { isInterpretationRestricted, isHeldForReview, canReviewReports } from '@/lib/reportRelease';
+import { isInterpretationRestricted, isHeldForReview, canReviewReports, displayReleaseDecision } from '@/lib/reportRelease';
 import { reviewTargetsForSession } from '@/api/reportReview';
 
 import './report-theme.css';
@@ -965,7 +965,7 @@ function GovernanceSection({ layerE, visibilityLedger, report }) {
       <div className="nr-grid-3" style={{ marginBottom: 24 }}>
         <GovKV label={t('admin.viewer.governance.kv.validityState')} value={formatValidity(layerE.validity_state ?? report?.validity_state ?? report?.layer_a?.validity_state, t('viewer.validity.unknown'), t)} />
         <GovKV label={t('admin.viewer.governance.kv.qcFlags')} value={layerE.qc_flag_count ?? 0} />
-        <GovKV label={t('admin.viewer.governance.kv.releaseDecision')} value={releaseDecision ? glossaryLabel(t, 'releaseDecision', releaseDecision) : t('admin.viewer.governance.kv.releaseDecisionFallback')} />
+        <GovKV label={t('admin.viewer.governance.kv.releaseDecision')} value={releaseDecision ? glossaryLabel(t, 'releaseDecision', displayReleaseDecision(report) || releaseDecision) : t('admin.viewer.governance.kv.releaseDecisionFallback')} />
         <GovKV label={t('admin.viewer.governance.kv.scoringVersion')} value={layerE.scoring_version} mono />
         <GovKV label={t('admin.viewer.governance.kv.policyVersion')} value={layerE.reporting_policy_version} mono />
         <GovKV label={t('admin.viewer.governance.kv.humanReview')} value={humanReviewRequired ? t('admin.viewer.governance.kv.humanReviewRequired') : t('admin.viewer.governance.kv.humanReviewNotRequired')} />
@@ -1157,7 +1157,7 @@ function ReportFooter({ report, layerA }) {
           return a ? t(`admin.viewer.audienceSwitcher.${snakeToCamel(a)}`, { defaultValue: a }) : '—';
         })(),
       })}</div>
-      <div>{t('viewer.footer.releaseLine', { date: formatDate(report?.generated_at, i18n.language), release: glossaryLabel(t, 'releaseDecision', report?.release_decision) || '—' })}</div>
+      <div>{t('viewer.footer.releaseLine', { date: formatDate(report?.generated_at, i18n.language), release: glossaryLabel(t, 'releaseDecision', displayReleaseDecision(report)) || '—' })}</div>
     </footer>
   );
 }

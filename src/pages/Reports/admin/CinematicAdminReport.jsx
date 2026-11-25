@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { displayReleaseDecision } from '@/lib/reportRelease';
 
 import { translateError } from '@/lib/http';
 import { toast } from '@/store/toastStore';
@@ -62,7 +63,7 @@ export default function CinematicAdminReport({ report, embedded = false, audienc
   const sessionId = report?.session_id;
   const scoringVersion = report?.layer_a?.scoring_version || '—';
   const policyVersion = report?.reporting_policy_version || '—';
-  const releaseDecision = report?.release_decision || '—';
+  const releaseDecision = displayReleaseDecision(report) || '—';
   const validityState = report?.validity_state || '—';
 
   // Cursor gradient

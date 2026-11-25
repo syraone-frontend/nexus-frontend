@@ -19,6 +19,19 @@ export function isReleased(report) {
   return RELEASED.has(decisionOf(report));
 }
 
+/**
+ * The release decision to display. A reviewer's approval is stored as
+ * "auto_release" plus `released_after_review` on the layers, so show it as
+ * "approved_after_review" rather than as an automatic release.
+ */
+export function displayReleaseDecision(report) {
+  if (!report) return '';
+  if (isReleased(report) && (report.layer_e?.released_after_review || report.layer_a?.released_after_review)) {
+    return 'approved_after_review';
+  }
+  return report.release_decision || report.layer_e?.release_decision || report.layer_a?.release_decision || '';
+}
+
 /** True while a report waits for a human release decision. */
 export function isHeldForReview(report) {
   if (!report || isReleased(report)) return false;

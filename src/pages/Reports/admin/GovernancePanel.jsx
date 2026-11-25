@@ -3,6 +3,8 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isMeasuredDimension } from '../dimensionVisibility';
 import { useReveal } from './util';
+import { glossaryLabel } from '@/i18n/enumLabel';
+import { displayReleaseDecision } from '@/lib/reportRelease';
 
 export default function GovernancePanel({ report }) {
   const { t } = useTranslation('reports');
@@ -15,7 +17,8 @@ export default function GovernancePanel({ report }) {
   const visible = dimensions.filter(isMeasuredDimension).length;
   const hidden = dimensions.length - visible;
   const releaseDecision = (report?.release_decision || '—').replace(/_/g, ' ').toUpperCase();
-  const useCase = (report?.use_case || '—').replace(/_/g, ' ').toUpperCase();
+  const releaseLabel = glossaryLabel(t, 'releaseDecision', displayReleaseDecision(report)).toUpperCase() || '—';
+  const useCase = glossaryLabel(t, 'useCase', report?.use_case || report?.layer_a?.purpose) || '—';
   const validityState = report?.validity_state || '—';
   const policyVersion = report?.reporting_policy_version || '—';
   const scoringVersion = layerE.scoring_version || report?.layer_a?.scoring_version || '—';
@@ -42,8 +45,8 @@ export default function GovernancePanel({ report }) {
       <div className="gov-grid">
         <div className="gov-card">
           <div className="title">{t('admin.cinematic.governance.cards.validityRelease')}</div>
-          <div className="gov-row"><span className="k">{t('admin.cinematic.governance.labels.validityState')}</span><span className={'v ' + (validityState === 'VALID' ? 'green' : 'gold')}>{validityState}</span></div>
-          <div className="gov-row"><span className="k">{t('admin.cinematic.governance.labels.releaseDecision')}</span><span className="v"><span className="gov-status-pill">{releaseDecision}</span></span></div>
+          <div className="gov-row"><span className="k">{t('admin.cinematic.governance.labels.validityState')}</span><span className={'v ' + (validityState === 'VALID' ? 'green' : 'gold')}>{validityState === '—' ? '—' : glossaryLabel(t, 'validityState', validityState)}</span></div>
+          <div className="gov-row"><span className="k">{t('admin.cinematic.governance.labels.releaseDecision')}</span><span className="v"><span className="gov-status-pill">{releaseLabel}</span></span></div>
           <div className="gov-row"><span className="k">{t('admin.cinematic.governance.labels.qcFlags')}</span><span className="v">{layerE.qc_flag_count ?? 0}</span></div>
           <div className="gov-row"><span className="k">{t('admin.cinematic.governance.labels.humanReview')}</span><span className="v">{humanReviewRequired ? t('admin.cinematic.governance.labels.humanReviewRequired') : t('admin.cinematic.governance.labels.humanReviewNotRequired')}</span></div>
         </div>

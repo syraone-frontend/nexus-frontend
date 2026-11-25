@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isReleased, isHeldForReview, isInterpretationRestricted, canReviewReports } from '@/lib/reportRelease';
+import { isReleased, isHeldForReview, isInterpretationRestricted, canReviewReports, displayReleaseDecision } from '@/lib/reportRelease';
 import { groupHeldBySession } from '@/api/reportReview';
 
 const held = {
@@ -69,5 +69,25 @@ describe('groupHeldBySession with the queue as source of truth', () => {
     const groups = groupHeldBySession(rows, queue);
     expect(groups).toHaveLength(1);
     expect(groups[0]).toMatchObject({ session_id: 's1', subject_name: 'Dana', report_ids: ['r1'], audiences: ['admin', 'candidate'], codes: ['PILOT_MODEL'] });
+  });
+});
+
+describe('displayReleaseDecision', () => {
+  it('shows a reviewer approval as approved_after_review', () => {
+    expect(displayReleaseDecision({
+      release_decision: 'auto_release',
+      layer_e: { release_decision: 'auto_release', released_after_review: true },
+    })).toBe('approved_after_review');
+  });
+
+  it('keeps a genuine automatic release as is', () => {
+    expect(displayReleaseDecision({ release_decision: 'auto_release', layer_e: {} })).toBe('auto_release');
+  });
+
+  it('keeps a held decision even if a layer carries the flag', () => {
+    expect(displayReleaseDecision({
+      release_decision: 'restricted_pending_review',
+      layer_a: { released_after_review: true },
+    })).toBe('restricted_pending_review');
   });
 });

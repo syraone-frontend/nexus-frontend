@@ -328,7 +328,8 @@
     "autoReleaseWithCaution": "صدر تلقائيًا مع تحفّظ",
     "restrictedPendingReview": "مقيَّد بانتظار المراجعة",
     "hold": "معلّق",
-    "blocked": "محظور"
+    "blocked": "محظور",
+    "approvedAfterReview": "اعتُمد بعد المراجعة"
   },
   "gateReason": {
     "confidenceHigh": "ثقة عالية",

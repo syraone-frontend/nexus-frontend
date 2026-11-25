@@ -80,7 +80,7 @@ export default function CinematicHero({
     <div ref={heroRef} className={'hero' + (revealed ? ' in' : '')} data-anim>
       <div className="hero-top">
         <div className="eyebrow">
-          {validityState || '—'}<span className="dot">·</span>{glossaryLabel(t, 'useCase', useCase).toUpperCase()}
+          {validityState && validityState !== '—' ? glossaryLabel(t, 'validityState', validityState).toUpperCase() : '—'}<span className="dot">·</span>{glossaryLabel(t, 'useCase', useCase).toUpperCase()}
         </div>
         <div className="hero-id">{sid} · {t('admin.cinematic.hero.adminView')}</div>
       </div>
@@ -114,7 +114,7 @@ export default function CinematicHero({
           <div className="row"><span>{t('admin.cinematic.hero.meta.session')}</span><strong>{sid}…</strong></div>
           <div className="row"><span>{t('admin.cinematic.hero.meta.scoringEngine')}</span><strong>{scoringVersion || '—'}</strong></div>
           <div className="row"><span>{t('admin.cinematic.hero.meta.policy')}</span><strong>{policyVersion || '—'}</strong></div>
-          <div className="row status"><span>{t('admin.cinematic.hero.meta.releaseDecision')}</span><strong>{(releaseDecision || '—').replace(/_/g, ' ').toUpperCase()}</strong></div>
+          <div className="row status"><span>{t('admin.cinematic.hero.meta.releaseDecision')}</span><strong>{releaseDecision && releaseDecision !== '—' ? glossaryLabel(t, 'releaseDecision', releaseDecision).toUpperCase() : '—'}</strong></div>
         </div>
       </div>
     </div>
