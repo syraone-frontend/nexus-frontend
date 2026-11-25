@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import api from '@/lib/http';
 import { createSessionForm } from '@/api/sessionForms';
 import { useIntakeCategories } from '@/constants/intakeCategories';
-import { labelOf, truncate, summariseEvidence } from './evidenceSummary';
+import { labelOf, truncate, summariseEvidence, formatField, fieldLabel } from './evidenceSummary';
+import { toGlossaryKey } from '@/i18n/enumLabel';
 import './BlueprintSummary.css';
 
 function humanizeKey(k) {
@@ -42,17 +43,24 @@ function ReadableEvidence({ data }) {
         if (Array.isArray(v) && v.length === 0) return null;
         const isPrimitive = typeof v !== 'object';
         const primaryLabel = !isPrimitive ? labelOf(v) : null;
+        // BUG-56: localised field names and human values (scales, enum codes,
+        // years) instead of humanised keys and raw codes.
+        const primitiveText = !isPrimitive
+          ? null
+          : typeof v === 'boolean'
+            ? t(v ? 'agentIntake.evidence.yes' : 'agentIntake.evidence.no')
+            : formatField(k, v, t);
         return (
           <Fragment key={k}>
-            <dt>{humanizeKey(k)}</dt>
+            <dt>{fieldLabel(k, t)}</dt>
             <dd>
               {isPrimitive ? (
-                String(v)
+                primitiveText
               ) : Array.isArray(v) ? (
                 <ul className="bps-ev-bullets">
                   {v.map((it, i) => (
                     <li key={i}>
-                      {typeof it === 'object' && it !== null ? labelOf(it) || <ReadableEvidence data={it} /> : String(it)}
+                      {typeof it === 'object' && it !== null ? labelOf(it) || <ReadableEvidence data={it} /> : formatField(k, [it], t)}
                     </li>
                   ))}
                 </ul>
@@ -288,7 +296,13 @@ export default function BlueprintSummary({
             {pickAr(blueprint, 'role_title', i18n.language)}
           </h1>
           <div className="bps-meta">
-            <span>{blueprint.role_level}</span>
+            <span>
+              {blueprint.role_level
+                ? t(`contextForm.jobLevel.${toGlossaryKey(blueprint.role_level)}`, {
+                    defaultValue: blueprint.role_level,
+                  })
+                : null}
+            </span>
             <span className="bps-dot" aria-hidden="true">·</span>
             <span>{pickAr(blueprint, 'job_family', i18n.language)}</span>
             <span className="bps-dot" aria-hidden="true">·</span>

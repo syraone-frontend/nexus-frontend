@@ -1366,7 +1366,8 @@
       "principal": "رئيسي",
       "seniorProfessional": "اختصاصي أول",
       "head": "رئيس قسم",
-      "vicePresident": "نائب رئيس"
+      "vicePresident": "نائب رئيس",
+      "seniorLeader": "قائد أول"
     }
   },
   "blueprint_gateReport": {
@@ -1940,7 +1941,35 @@
         "requirements": "المتطلبات الأساسية",
         "critical_demands": "المتطلبات الحرجة",
         "notes": "ملاحظات",
-        "context_flags": "السياق"
+        "context_flags": "السياق",
+        "risk": "درجة المخاطرة",
+        "importance": "الأهمية",
+        "flags": "السياق"
+      },
+      "scaleValue": "{{label}} {{value}} من 5",
+      "yearsValue_zero": "بدون خبرة سابقة",
+      "yearsValue_one": "خبرة سنة واحدة",
+      "yearsValue_two": "خبرة سنتين",
+      "yearsValue_few": "خبرة {{count}} سنوات",
+      "yearsValue_many": "خبرة {{count}} سنة",
+      "yearsValue_other": "خبرة {{count}} سنة",
+      "yes": "نعم",
+      "no": "لا",
+      "values": {
+        "workMode": {
+          "remote": "عن بُعد",
+          "hybrid": "هجين",
+          "onsite": "حضوري في موقع العمل",
+          "shift": "نظام المناوبات"
+        },
+        "flag": {
+          "regulated": "بيئة منظَّمة",
+          "customerFacing": "تواصل مع العملاء",
+          "fastGrowth": "نمو سريع",
+          "turnaround": "مرحلة تحوّل",
+          "innovationHeavy": "ابتكار مكثَّف",
+          "highVolume": "حجم عمل مرتفع"
+        }
       }
     },
     "chat": {

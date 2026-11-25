@@ -434,7 +434,7 @@ export default function AssessmentShell() {
                   ? 'bg-[#2DB4A5] scale-125 shadow-[0_0_6px_rgba(45,180,165,0.6)]'
                   : responses[item.item_id]
                     ? 'bg-[#2DB4A5]/40'
-                    : 'bg-white/[0.1]'
+                    : 'bg-[var(--divider-strong)]'
                 }`}
               title={
                 responses[item.item_id]

@@ -159,6 +159,39 @@
     --divider:         #D5DCE3;
     --divider-strong:  #C7D0D9;
     --divider-hard:    #B9C4CF;
+    /* ---- Agent-intake palette (--ai-*) ----
+       Shared by the intake chat (.ai-shell), its summary (.bps-shell), the
+       session-form editor and the gate-report panel. Defined globally so every
+       consumer follows the theme; these were hard-coded dark inside .ai-shell,
+       so light mode rendered black panels (BUG-56). Text-role colours are the
+       darker teal/green/amber/red so they keep >=4.5:1 on the light surfaces. */
+    --ai-bg-base:        var(--surface-base);
+    --ai-bg-surface:     var(--surface-raised);
+    --ai-bg-elevated:    var(--surface-elevated);
+    --ai-bg-input:       var(--surface-elevated);
+    --ai-border:         rgba(26, 35, 50, 0.10);
+    --ai-border-mid:     rgba(26, 35, 50, 0.16);
+    --ai-border-hi:      rgba(26, 35, 50, 0.24);
+    --ai-border-hover:   rgba(26, 35, 50, 0.36);
+    --ai-text-primary:   var(--text-primary);
+    --ai-text-secondary: var(--text-muted);
+    --ai-text-tertiary:  #5A6B7D;
+    --ai-accent:         #12756B;
+    --ai-accent-hover:   #0E5F57;
+    --ai-accent-muted:   rgba(18, 117, 107, 0.12);
+    --ai-accent-dim:     rgba(18, 117, 107, 0.05);
+    --ai-accent-soft-text: rgba(18, 117, 107, 0.8);
+    --ai-info:           #0B6577;
+    --ai-hover:          rgba(26, 35, 50, 0.04);
+    --ai-overlay:        rgba(237, 241, 244, 0.85);
+    --ai-danger:         #B3261E;
+    --ai-violet:         #5B3FB5;
+    --ai-amber:          #8A5208;
+    --ai-green:          #1C7049;
+    --ai-red:            #B3261E;
+    --ai-status-captured:    #1C7049;
+    --ai-status-in-progress: #8A5208;
+    --ai-status-pending:     #B9C4CF;
 }
 
 /* ================================================================
@@ -255,6 +288,34 @@ html.dark {
     --nr-pressed-deep:
         inset -6px -6px 12px rgba(255, 255, 255, 0.035),
         inset 6px 6px 12px rgba(0, 0, 0, 0.6);
+    /* agent-intake palette — dark (the original cinematic values) */
+    --ai-bg-base:        #09090e;
+    --ai-bg-surface:     #0f0f16;
+    --ai-bg-elevated:    #151520;
+    --ai-bg-input:       #111119;
+    --ai-border:         rgba(255, 255, 255, 0.08);
+    --ai-border-mid:     rgba(255, 255, 255, 0.12);
+    --ai-border-hi:      rgba(255, 255, 255, 0.18);
+    --ai-border-hover:   rgba(255, 255, 255, 0.28);
+    --ai-text-primary:   #e8e8f0;
+    --ai-text-secondary: #8e8ea8;
+    --ai-text-tertiary:  #4e4e66;
+    --ai-accent:         #5dd8d0;
+    --ai-accent-hover:   #6ee8e0;
+    --ai-accent-muted:   rgba(93, 216, 208, 0.15);
+    --ai-accent-dim:     rgba(93, 216, 208, 0.06);
+    --ai-accent-soft-text: rgba(93, 216, 208, 0.6);
+    --ai-info:           rgb(34, 211, 238);
+    --ai-hover:          rgba(255, 255, 255, 0.02);
+    --ai-overlay:        rgba(9, 9, 14, 0.85);
+    --ai-danger:         #f87171;
+    --ai-violet:         #c4b5fd;
+    --ai-amber:          #e8a84c;
+    --ai-green:          #3db87a;
+    --ai-red:            #e86b6b;
+    --ai-status-captured:    #3db87a;
+    --ai-status-in-progress: #e8a84c;
+    --ai-status-pending:     #3a3a52;
 }
 
 html.dark {

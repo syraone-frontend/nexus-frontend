@@ -1,22 +1,25 @@
 /*
- * BlueprintSummary.css — Cinematic Dark + Scientific Instrument.
- * Tokens reused from AgentIntake.css (via .ai-shell parent where applicable).
- * No new colors invented beyond what's already in the ai-* palette.
+ * BlueprintSummary.css — Scientific Instrument (light + dark).
+ * The bps palette aliases the theme-aware --ai-* tokens in src/index.css, so
+ * the summary follows light/dark (it was hard-coded dark: BUG-56).
  */
 
 .bps-shell {
-  --bps-bg-base:     #09090e;
-  --bps-bg-surface:  #0f0f16;
-  --bps-bg-elevated: #151520;
-  --bps-border:      rgba(255, 255, 255, 0.08);
-  --bps-border-mid:  rgba(255, 255, 255, 0.12);
-  --bps-text:        #e8e8f0;
-  --bps-text-2:      #8e8ea8;
-  --bps-text-3:      #4e4e66;
-  --bps-accent:      #5dd8d0;
-  --bps-amber:       #e8a84c;
-  --bps-green:       #3db87a;
-  --bps-red:         #e86b6b;
+  --bps-bg-base:     var(--ai-bg-base);
+  --bps-bg-surface:  var(--ai-bg-surface);
+  --bps-bg-elevated: var(--ai-bg-elevated);
+  --bps-border:      var(--ai-border);
+  --bps-border-mid:  var(--ai-border-mid);
+  --bps-divider:     var(--ai-border-mid);
+  --bps-text:        var(--ai-text-primary);
+  --bps-text-1:      var(--ai-text-primary);
+  --bps-text-2:      var(--ai-text-secondary);
+  --bps-text-3:      var(--ai-text-tertiary);
+  --bps-accent:      var(--ai-accent);
+  --bps-amber:       var(--ai-amber);
+  --bps-green:       var(--ai-green);
+  --bps-red:         var(--ai-red);
+  --bps-hover:       var(--ai-hover);
 
   /* This review renders inside the /admin/agent-intake route, which AppLayout
      viewport-locks (main overflow:hidden) for the chat shell's internal scroll.
@@ -142,8 +145,8 @@
 .bps-domain-chip {
   font-size: 0.75rem;
   color: var(--bps-text-2);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--bps-divider, rgba(255, 255, 255, 0.1));
+  background: var(--bps-hover);
+  border: 1px solid var(--bps-divider);
   border-radius: 999px;
   padding: 0.2rem 0.7rem;
 }
@@ -180,12 +183,12 @@
   background: none;
   border: 0;
   padding: 10px 0;
-  text-align: left;
+  text-align: start;
   color: inherit;
   font: inherit;
   cursor: pointer;
 }
-.bps-ev-toggle:hover { background: rgba(255,255,255,0.02); }
+.bps-ev-toggle:hover { background: var(--bps-hover); }
 .bps-ev-caret {
   color: var(--bps-text-3);
   font-size: 0.75rem;
@@ -205,7 +208,8 @@
   background: var(--bps-bg-base);
   border: 1px solid var(--bps-border);
   padding: 12px;
-  margin: 0 0 12px 28px;
+  margin-block: 0 12px;
+  margin-inline: 28px 0;
   color: var(--bps-text-2);
   white-space: pre-wrap;
   word-break: break-word;
@@ -213,12 +217,13 @@
 }
 
 .bps-ev-body {
-  padding: 10px 14px 14px 34px;
+  padding-block: 10px 14px;
+  padding-inline: 34px 14px;
   font-size: 0.875rem;
   color: var(--bps-text-2);
 }
 .bps-ev-empty {
-  color: var(--bps-text-3, #94a3b8);
+  color: var(--bps-text-3);
   font-style: italic;
 }
 .bps-ev-plain { white-space: pre-wrap; }
@@ -230,7 +235,7 @@
   margin: 0;
 }
 .bps-ev-dl dt {
-  color: var(--bps-text-3, #94a3b8);
+  color: var(--bps-text-3);
   font-size: 0.75rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -239,12 +244,12 @@
 }
 .bps-ev-dl dd {
   margin: 0;
-  color: var(--bps-text-1, #e5e7eb);
+  color: var(--bps-text-1);
 }
 .bps-ev-bullets {
   list-style: disc;
   margin: 0;
-  padding-left: 18px;
+  padding-inline-start: 18px;
 }
 .bps-ev-bullets li + li { margin-top: 4px; }
 .bps-ev-bullets .bps-ev-dl {
@@ -260,7 +265,7 @@
   font-size: 0.8125rem;
 }
 .bps-dim-table th {
-  text-align: left;
+  text-align: start;
   font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: 0.625rem;
   letter-spacing: 0.1em;
@@ -403,7 +408,7 @@
 .bps-btn-link:hover:not(:disabled) {
   color: var(--bps-accent);
   border-color: transparent;
-  background: rgba(255,255,255,0.04);
+  background: var(--bps-hover);
 }
 .bps-btn-wrap { display: inline-flex; }
 
