@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import ItemRenderer from '@/components/assessment/ItemRenderer';
 import ConsentScreen from './ConsentScreen';
 import CompletionScreen from './CompletionScreen';
+import { savedResponses, formatResponses } from './savedResponses';
 
 // Index of the module a /next-module payload describes
 const moduleIndexOf = (data) => data.module_index ?? (data.module?.sequence_position ?? 0);
@@ -103,8 +104,14 @@ export default function AssessmentShell() {
           index: moduleIndexOf(data),
           total: data.total_modules ?? 0,
         });
-        setCurrentItemIndex(0);
-        setResponses({});
+        // Items answered before a pause come back flagged `answered` (the
+        // server keeps the value). Count them as done and resume at the
+        // first unanswered one instead of restarting the module at Q1.
+        const items = data.items || [];
+        const saved = savedResponses(items);
+        const firstOpen = items.findIndex((it) => !it.answered);
+        setCurrentItemIndex(firstOpen > 0 ? firstOpen : 0);
+        setResponses(saved);
         itemStartTime.current = Date.now();
       }
 
@@ -177,12 +184,7 @@ export default function AssessmentShell() {
       setSubmitError(null);
 
       if (responsesSavedFor.current !== moduleIdx) {
-        const formattedResponses = currentItems.map((item, idx) => ({
-          item_id: item.item_id,
-          response_value: responses[item.item_id]?.value || null,
-          response_time_ms: responses[item.item_id]?.response_time_ms || 0,
-          sequence_position: idx + 1,
-        }));
+        const formattedResponses = formatResponses(currentItems, responses);
 
         try {
           await api.post(`/sessions/${sessionId}/responses`, {
@@ -233,6 +235,18 @@ export default function AssessmentShell() {
   const handlePause = async () => {
     try {
       setPausing(true);
+      setSubmitError(null);
+      // Answers lived only in memory until the module was submitted, so a
+      // pause threw them away. Save what's answered first.
+      const answered = formatResponses(currentItems, responses);
+      if (answered.length > 0) {
+        try {
+          await api.post(`/sessions/${sessionId}/responses`, { responses: answered });
+        } catch (err) {
+          setSubmitError(translateError(err) || t('errors.submitResponses'));
+          return;
+        }
+      }
       await api.put(`/sessions/${sessionId}/pause`);
       navigate('/dashboard');
     } catch (err) {
