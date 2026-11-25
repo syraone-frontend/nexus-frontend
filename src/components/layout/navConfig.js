@@ -18,8 +18,6 @@ export const ADMIN_NAV = [
     type: 'group', labelKey: 'insights', code: '05',
     children: [
       { labelKey: 'compareCandidates', path: '/compare' },
-      { labelKey: 'interviewGuide', path: '/interview-guide' },
-      { labelKey: 'developmentPlan', path: '/dev-plan' },
       { labelKey: 'cohortAnalytics', path: '/cohort' },
     ],
   },
@@ -80,8 +78,6 @@ export const ROLE_NAV = {
       type: 'group', labelKey: 'insights', code: '05',
       children: [
         { labelKey: 'compareCandidates', path: '/compare' },
-        { labelKey: 'interviewGuide', path: '/interview-guide' },
-        { labelKey: 'developmentPlan', path: '/dev-plan' },
         { labelKey: 'cohortAnalytics', path: '/cohort' },
       ],
     },

@@ -66,8 +66,6 @@ const NormsViewer = lazy(() => import('@/pages/Norms/NormsViewer'));
 const NotificationsCenter = lazy(() => import('@/pages/Notifications/NotificationsCenter'));
 const OnboardingWizard = lazy(() => import('@/pages/Onboarding/OnboardingWizard'));
 const CompareCandidates = lazy(() => import('@/pages/Compare/CompareCandidates'));
-const InterviewGuide = lazy(() => import('@/pages/InterviewGuide/InterviewGuide'));
-const DevelopmentPlan = lazy(() => import('@/pages/DevPlan/DevelopmentPlan'));
 const CohortAnalytics = lazy(() => import('@/pages/Cohort/CohortAnalytics'));
 const ShareReport = lazy(() => import('@/pages/Share/ShareReport'));
 const SharedReportViewer = lazy(() => import('@/pages/Share/ShareReport').then(m => ({ default: m.SharedReportViewer })));
@@ -140,10 +138,6 @@ export default function AppRoutes() {
             <Route path="/notifications" element={guard('/notifications', <NotificationsCenter />)} />
             <Route path="/onboarding" element={guard('/onboarding', <OnboardingWizard />)} />
             <Route path="/compare" element={guard('/compare', <CompareCandidates />)} />
-            <Route path="/interview-guide" element={guard('/interview-guide', <InterviewGuide />)} />
-            <Route path="/interview-guide/:sessionId" element={guard('/interview-guide/:sessionId', <InterviewGuide />)} />
-            <Route path="/dev-plan" element={guard('/dev-plan', <DevelopmentPlan />)} />
-            <Route path="/dev-plan/:sessionId" element={guard('/dev-plan/:sessionId', <DevelopmentPlan />)} />
             <Route path="/cohort" element={guard('/cohort', <CohortAnalytics />)} />
             <Route path="/share" element={guard('/share', <ShareReport />)} />
             <Route path="/share/:sessionId" element={guard('/share/:sessionId', <ShareReport />)} />
