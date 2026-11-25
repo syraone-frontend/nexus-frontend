@@ -59,8 +59,8 @@ export const ROUTE_ROLES = {
   '/admin/report-reviews': ['admin', 'governance'],
   // Norms has no backend yet; hidden from everyone but admin and governance
   '/norms': ['admin', 'governance'],
-  // Managers get a read-only view
-  '/role-fit/:sessionId/:blueprintId': ['admin', 'governance', 'manager'],
+  // GET /role-fit is admin + governance only on the backend
+  '/role-fit/:sessionId/:blueprintId': ['admin', 'governance'],
   '/admin/analytics': ['admin', 'analytics'],
   // Outcome linkage: GET /outcomes (assessors see their own blueprints'),
   // POST /outcomes admin + governance only

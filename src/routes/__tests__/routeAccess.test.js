@@ -83,7 +83,7 @@ describe('canAccess', () => {
     expect(canAccess('candidate', '/share/:sessionId')).toBe(false);
     expect(canAccess('governance', '/norms')).toBe(true);
     expect(canAccess('assessor', '/norms')).toBe(false);
-    expect(canAccess('manager', '/role-fit/:sessionId/:blueprintId')).toBe(true);
+    expect(canAccess('manager', '/role-fit/:sessionId/:blueprintId')).toBe(false); // GET /role-fit 403s
     expect(canAccess('analytics', '/role-fit/:sessionId/:blueprintId')).toBe(false);
     expect(canAccess('governance', '/admin/audit')).toBe(false);
     expect(canAccess('governance', '/admin/report-reviews')).toBe(true);
