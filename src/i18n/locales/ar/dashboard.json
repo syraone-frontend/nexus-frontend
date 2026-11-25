@@ -85,7 +85,13 @@
       "moderate": "● دقة متوسطة",
       "limited": "● دقة محدودة"
     },
-    "noSignal": "لا توجد إشارة"
+    "noSignal": "لا توجد إشارة",
+    "mvFlag": {
+      "clean": "لا قيم مفقودة",
+      "caution": "بعض القيم مفقودة",
+      "high": "قيم مفقودة كثيرة",
+      "unresolved": "غير محسوم"
+    }
   },
   "empty": {
     "noData": "لا توجد بيانات",
@@ -134,7 +140,9 @@
       "scoringPending": "بانتظار احتساب الدرجات",
       "scoringRunning": "جارٍ احتساب الدرجات",
       "scoringFailed": "فشل احتساب الدرجات",
-      "reportsGenerated": "التقارير المنشأة"
+      "reportsGenerated": "التقارير المنشأة",
+      "scoringStuck": "تقييم متعثّر",
+      "sessionsReported": "جلسات بتقارير"
     },
     "completeProgress": "{{completed}}/{{total}} مكتمل",
     "loadingShort": "جارٍ التحميل",
@@ -180,7 +188,14 @@
     "scoringRuns_two": "عمليتا احتساب",
     "scoringRuns_few": "{{count}} عمليات احتساب",
     "scoringRuns_many": "{{count}} عملية احتساب",
-    "scoringRuns_other": "{{count}} عملية احتساب"
+    "scoringRuns_other": "{{count}} عملية احتساب",
+    "stuckRuns": "عمليات متعثّرة",
+    "stuck_zero": "لا عمليات متعثّرة",
+    "stuck_one": "عملية متعثّرة واحدة",
+    "stuck_two": "عمليتان متعثّرتان",
+    "stuck_few": "{{count}} عمليات متعثّرة",
+    "stuck_many": "{{count}} عملية متعثّرة",
+    "stuck_other": "{{count}} عملية متعثّرة"
   },
   "candidate": {
     "title": "تقييماتي",
@@ -351,7 +366,7 @@
       "rulesLabel": "قواعد الحوكمة",
       "rulesSub": "P1-P7 نشطة",
       "nonNegotiablesLabel": "غير القابلة للتفاوض",
-      "nonNegotiablesSub": "تفويضات PRD مُطبَّقة",
+      "nonNegotiablesSub": "قواعد المنصة مُطبَّقة",
       "pendingReviewLabel": "بانتظار المراجعة",
       "pendingReviewSub": "تقييمات بانتظار التوقيع",
       "complianceLabel": "الامتثال",
@@ -392,7 +407,9 @@
       "rolefitBlueprint": "ملاءمة الدور تتطلب مواصفات دور مُعتمدًا",
       "auditSev1": "فشل التدقيق يحجب جميع العمليات (SEV-1)",
       "consentPerUseCase": "الموافقة لكل حالة استخدام، منفصلة وقابلة للإلغاء"
-    }
+    },
+    "reportReviews": "مراجعة التقارير الموقوفة",
+    "reportReviewsDesc": "وافق على التقارير التي توقفها بوابة الإصدار للمراجعة البشرية أو ارفضها"
   },
   "analyticsMini": {
     "eyebrow": "بوابة التحليلات",

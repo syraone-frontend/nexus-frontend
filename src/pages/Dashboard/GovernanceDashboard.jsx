@@ -15,6 +15,8 @@ const V1_RULES = [
   { ruleKey: 'p7Rule', detailKey: 'p7Detail', color: '#22d3ee' },
 ];
 
+const PENDING_REVIEW_STATES = new Set(['under_review', 'reviewed']);
+
 const NON_NEGOTIABLES = [
   'v1Scope',
   'drBlocked',
@@ -39,8 +41,9 @@ export default function GovernanceDashboard() {
     // Load blueprints pending review
     api.get('/blueprints').then(r => {
       if (Array.isArray(r.data)) {
+        // The API field is approval_status; `status` is kept for older payloads
         const pending = r.data.filter(bp =>
-          (bp.status || '').toLowerCase() === 'under_review'
+          PENDING_REVIEW_STATES.has(String(bp.approval_status ?? bp.status ?? '').toLowerCase())
         ).length;
         setPendingReviewCount(pending);
       }
@@ -117,6 +120,10 @@ export default function GovernanceDashboard() {
                 </span>
               )}
             </div>
+          </Link>
+          <Link to="/admin/report-reviews" className="glass-card p-5 group hover-float">
+            <p className="text-sm font-medium text-[var(--text-secondary)] group-hover:text-rose-400 transition-colors">{t('governance.reportReviews')}</p>
+            <p className="text-xs text-[var(--text-faint)] mt-1">{t('governance.reportReviewsDesc')}</p>
           </Link>
           <Link to="/admin/governance" className="glass-card p-5 group hover-float">
             <p className="text-sm font-medium text-[var(--text-secondary)] group-hover:text-rose-400 transition-colors">{t('governance.governanceOverview')}</p>

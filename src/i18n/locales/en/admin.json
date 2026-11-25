@@ -308,7 +308,14 @@
         "approveFailed": "Could not approve the blueprint.",
         "forbidden": "The server rejected this action: your role isn't permitted to perform it yet. The blueprint status was not changed.",
         "failedTitle": "Approval workflow",
-        "statusRefreshFailed": "The action succeeded, but the updated status couldn't be loaded. Refresh to see it."
+        "statusRefreshFailed": "The action succeeded, but the updated status couldn't be loaded. Refresh to see it.",
+        "validate": "Validate blueprint",
+        "validateHint": "Validation confirms the evidence for hiring-support use. Governance only.",
+        "validateReasonLabel": "Validation reason",
+        "confirmValidate": "Confirm validation",
+        "validating": "Validating…",
+        "validated": "Blueprint validated",
+        "validateFailed": "Could not validate the blueprint."
       },
       "remixTitle": "This assessment has assigned candidates",
       "remixBody": "{{count}} candidate(s) are already assigned to this assessment. Saving would change the assessment they're taking. Remix it into a new version that carries your edits — the current version stays untouched for them.",
@@ -1400,7 +1407,8 @@
       "domain6Override": "Domain 6 Override",
       "roleFitOverride": "Role-Fit Override",
       "normsBenchmarks": "Norms & Benchmarks",
-      "helpCenter": "Help Center"
+      "helpCenter": "Help Center",
+      "reportReviews": "Report Reviews"
     },
     "actions": {
       "signOut": "Sign Out",
@@ -1585,7 +1593,7 @@
   },
   "auditTrail": {
     "title": "Audit Trail",
-    "subtitle": "Every mutation logged by AuditMiddleware. Filter by action, severity, and time window.",
+    "subtitle": "Every change made on the platform is recorded here. Filter by action, severity, and time window.",
     "filters": {
       "since": "Since",
       "severity": "Severity",
@@ -1892,7 +1900,7 @@
       "stepSubtitle": "Step {{num}} — {{name}}",
       "initialising": "Initialising…",
       "agent": "Agent",
-      "admin": "Admin",
+      "admin": "You",
       "session": "SESSION {{id}}",
       "activeSession": "Active session",
       "typing": "Agent is typing",

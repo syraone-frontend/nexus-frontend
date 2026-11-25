@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
+import { useAuth } from '@/hooks/useAuth';
 import { glossaryLabel } from '@/i18n/enumLabel';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
@@ -104,7 +105,8 @@ function groupSessionsByDay(sessions, days) {
 /* ── Main Component ── */
 /* ══════════════════════════════════════════ */
 export default function AnalyticsDashboard() {
-  const { t } = useTranslation('common');
+  const { t } = useTranslation(['common', 'glossary']);
+  const { user } = useAuth();
   const [overview, setOverview] = useState(null);
   const [itemStats, setItemStats] = useState(null);
   const [dimensions, setDimensions] = useState(null);
@@ -139,7 +141,10 @@ export default function AnalyticsDashboard() {
 
   function loadSessions() {
     if (allSessions) return;
-    api.get('/sessions/admin/all').then(r => setAllSessions(r.data)).catch(() => {});
+    // The raw session list is admin/assessor-only; the analytics role gets the aggregates
+    if (user?.role === 'admin') {
+      api.get('/sessions/admin/all').then(r => setAllSessions(r.data)).catch(() => {});
+    }
     api.get('/analytics/sessions/metrics').then(r => setSessionMetrics(r.data)).catch(() => {});
   }
 
@@ -392,7 +397,7 @@ export default function AnalyticsDashboard() {
                     {methodDistData.map(d => (
                       <div key={d.name} className="flex items-center gap-2">
                         <span className="w-2.5 h-2.5 rounded-full animate-glow-pulse" style={{ backgroundColor: d.color, color: d.color }} />
-                        <span className="text-xs text-[var(--text-muted)]">{d.name}</span>
+                        <span className="text-xs text-[var(--text-muted)]">{glossaryLabel(t, 'method', d.name)}</span>
                         <span className="text-xs font-bold text-[var(--text-secondary)] font-mono">{d.value}</span>
                       </div>
                     ))}
@@ -421,7 +426,7 @@ export default function AnalyticsDashboard() {
                     {bankStateData.map(d => (
                       <div key={d.name} className="flex items-center gap-2">
                         <span className="w-2.5 h-2.5 rounded-full animate-glow-pulse" style={{ backgroundColor: d.color, color: d.color }} />
-                        <span className="text-xs text-[var(--text-muted)]">{d.name}</span>
+                        <span className="text-xs text-[var(--text-muted)]">{glossaryLabel(t, 'governance', d.name)}</span>
                         <span className="text-xs font-bold text-[var(--text-secondary)] font-mono">{d.value}</span>
                       </div>
                     ))}
@@ -476,7 +481,7 @@ export default function AnalyticsDashboard() {
                         <td className="px-4 py-2.5 text-[var(--text-secondary)] font-mono">{item.item_code}</td>
                         <td className="px-4 py-2.5 text-[var(--text-muted)]">{item.domain_id}</td>
                         <td className="px-4 py-2.5 text-[var(--text-muted)]">{item.dimension_id}</td>
-                        <td className="px-4 py-2.5 text-[var(--text-muted)]">{item.method_family}</td>
+                        <td className="px-4 py-2.5 text-[var(--text-muted)]">{item.method_family ? glossaryLabel(t, 'method', item.method_family) : '—'}</td>
                         <td className="px-4 py-2.5 text-[var(--text-muted)] text-right font-mono">{item.response_count}</td>
                         <td className="px-4 py-2.5 text-[var(--text-muted)] text-right font-mono">{item.mean_score ?? '-'}</td>
                         <td className="px-4 py-2.5 text-[var(--text-muted)] text-right font-mono">{item.score_sd ?? '-'}</td>
@@ -594,7 +599,7 @@ export default function AnalyticsDashboard() {
                     return (
                       <div key={status} className="group">
                         <div className="flex justify-between mb-1">
-                          <span className="text-sm text-[var(--text-muted)] group-hover:text-[var(--text-secondary)] transition-colors">{status}</span>
+                          <span className="text-sm text-[var(--text-muted)] group-hover:text-[var(--text-secondary)] transition-colors">{glossaryLabel(t, 'sessionStatus', status)}</span>
                           <span className="text-sm font-bold text-[var(--text-secondary)] font-mono">{count}</span>
                         </div>
                         <div className="h-2.5 bg-transparent rounded-full overflow-hidden">
@@ -620,7 +625,7 @@ export default function AnalyticsDashboard() {
                     return (
                       <div key={uc} className="group">
                         <div className="flex justify-between mb-1">
-                          <span className="text-sm text-[var(--text-muted)] group-hover:text-[var(--text-secondary)] transition-colors">{uc}</span>
+                          <span className="text-sm text-[var(--text-muted)] group-hover:text-[var(--text-secondary)] transition-colors">{glossaryLabel(t, 'useCase', uc)}</span>
                           <span className="text-sm font-bold text-[var(--text-secondary)] font-mono">{count}</span>
                         </div>
                         <div className="h-2.5 bg-transparent rounded-full overflow-hidden">

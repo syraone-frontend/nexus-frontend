@@ -253,6 +253,10 @@ export default function BlueprintList() {
       key, label: t(`blueprintList.actions.${key}`), icon: ACTION_ICONS[key], tone,
       onSelect: () => handleAction(bp.id, action),
     };
+    const reasonAction = (key, show) => show && user?.role === 'governance' && {
+      key, label: t(`blueprintList.actions.${key}`), icon: ACTION_ICONS[key],
+      onSelect: () => navigate(`/admin/blueprints/${bp.id}`),
+    };
     return [
       !isArchived && { key: 'edit', label: t('blueprintList.actions.edit'), icon: Pencil,
         onSelect: () => navigate(`/admin/blueprints/${bp.id}`) },
@@ -261,8 +265,11 @@ export default function BlueprintList() {
       ['approved', 'validated'].includes(s) && { key: 'assign', label: t('blueprintList.actions.assign'),
         icon: UserPlus, tone: 'accent', onSelect: () => handleAssign(bp.id) },
       lifecycle('submit', 'submit-review', s === 'draft'),
-      lifecycle('approve', 'approve', s === 'under_review'),
-      lifecycle('validate', 'validate', s === 'approved'),
+      // Approve/Validate need a written reason (and /approve is governance +
+      // owning assessor, /validate governance only): open the blueprint, whose
+      // approval panel collects the reason, instead of posting an empty body.
+      reasonAction('approve', s === 'under_review'),
+      reasonAction('validate', s === 'approved'),
       lifecycle('deprecate', 'deprecate', ['approved', 'validated'].includes(s), 'warning'),
       !isArchived && canManageLifecycle && { key: 'archive', label: t('blueprintList.actions.archive'),
         icon: Archive, tone: 'warning', separatorBefore: true, onSelect: () => handleArchive(bp.id, bp.role_title) },

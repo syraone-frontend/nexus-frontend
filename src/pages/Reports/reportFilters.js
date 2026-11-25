@@ -3,7 +3,7 @@ import { buildUseCaseOptions } from '@/constants/filterOptions';
 
 export const REPORT_DEFAULTS = { search: '', audience: 'all', useCase: 'any', validity: 'all', date: 'any', sort: 'newest' };
 
-const AUDIENCES = ['candidate', 'admin', 'assessor', 'researcher'];
+const AUDIENCES = ['candidate', 'admin', 'assessor', 'hiring_manager', 'researcher'];
 const DAYS = { d1: 1, d7: 7, d30: 30 };
 
 /** Sorted unique non-empty values of `key` across rows. */
@@ -71,6 +71,24 @@ export function onePerSession(rows) {
     if (!current || (r.audience_type === 'admin' && current.audience_type !== 'admin')) {
       picked.set(r.session_id, r);
     }
+  }
+  return [...picked.values(), ...loose];
+}
+
+/**
+ * Pure: the newest row per (session, audience, language). Regenerating a
+ * report inserts a new row, so the list grew a duplicate every time an
+ * audience was regenerated. Rows without a session_id are kept as they are.
+ */
+export function latestPerAudience(rows) {
+  const picked = new Map();
+  const loose = [];
+  const stamp = (r) => new Date(r?.generated_at || 0).getTime() || 0;
+  for (const r of rows || []) {
+    if (!r?.session_id) { loose.push(r); continue; }
+    const key = `${r.session_id}|${r.audience_type}|${r.report_language || 'en'}`;
+    const current = picked.get(key);
+    if (!current || stamp(r) > stamp(current)) picked.set(key, r);
   }
   return [...picked.values(), ...loose];
 }

@@ -29,6 +29,7 @@ export const ADMIN_NAV = [
     type: 'group', labelKey: 'advanced', code: '06', muted: true,
     children: [
       { labelKey: 'blueprints', path: '/admin/blueprints' },
+      { labelKey: 'reportReviews', path: '/admin/report-reviews' },
       { labelKey: 'qcReview', path: '/admin/qc' },
       { labelKey: 'scoring', path: '/admin/scoring' },
       { labelKey: 'analytics', path: '/admin/analytics' },
@@ -96,6 +97,7 @@ export const ROLE_NAV = {
     { labelKey: 'dashboard', path: '/dashboard' },
     { labelKey: 'assessments', path: '/admin/blueprints' },
     { labelKey: 'governance', path: '/admin/governance' },
+    { labelKey: 'reportReviews', path: '/admin/report-reviews' },
     { labelKey: 'profile', path: '/profile' },
   ],
   analytics: [

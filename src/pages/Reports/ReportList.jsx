@@ -15,7 +15,7 @@ import { defaultAudienceForRole } from '@/lib/reportAudience';
 import { mapWithConcurrency } from '@/lib/mapWithConcurrency';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
-import { REPORT_DEFAULTS, buildReportSchema, filterReports, distinctValues, onePerSession } from './reportFilters';
+import { REPORT_DEFAULTS, buildReportSchema, filterReports, distinctValues, onePerSession, latestPerAudience } from './reportFilters';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,13 +34,14 @@ import LoadingSpinner from '@/components/common/LoadingSpinner';
 import EmptyState from '@/components/common/EmptyState';
 
 // ── Audience options for admin generation ──
-const AUDIENCE_OPTION_IDS = ['candidate', 'admin', 'assessor', 'researcher'];
+const AUDIENCE_OPTION_IDS = ['candidate', 'admin', 'assessor', 'hiring_manager', 'researcher'];
 
 const AUDIENCE_COLOR = {
   admin: 'text-cyan-400 bg-cyan-400/10 border-cyan-400/30',
   candidate: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/30',
   assessor: 'text-violet-400 bg-violet-400/10 border-violet-400/30',
   researcher: 'text-amber-400 bg-amber-400/10 border-amber-400/30',
+  hiring_manager: 'text-sky-400 bg-sky-400/10 border-sky-400/30',
 };
 
 function AudienceBadge({ audience, t }) {
@@ -225,7 +226,10 @@ function AdminReports() {
   // Admins see every audience row. Other staff open the same view whichever
   // row they click, so they get one row per assessment (the admin one).
   const isAdmin = user?.role === 'admin';
-  const listed = useMemo(() => (isAdmin ? allReports : onePerSession(allReports)), [isAdmin, allReports]);
+  const listed = useMemo(() => {
+    const latest = latestPerAudience(allReports);
+    return isAdmin ? latest : onePerSession(latest);
+  }, [isAdmin, allReports]);
   const validityValues = useMemo(() => distinctValues(listed, 'validity_state'), [listed]);
   const schema = useMemo(() => buildReportSchema(validityValues), [validityValues]);
   const visible = useMemo(() => filterReports(listed, filters.values), [listed, filters.values]);

@@ -7,6 +7,8 @@ import api, { API_ROOT_URL } from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
 import { formatRelativeTime } from '@/utils/formatRelativeTime';
 import { defaultAudienceForRole } from '@/lib/reportAudience';
+import { canAccess } from '@/routes/routeAccess';
+import { onePerSession } from '@/pages/Reports/reportFilters';
 
 function snakeToCamel(s) {
   if (!s || typeof s !== 'string') return s;
@@ -45,19 +47,22 @@ export default function ManagerDashboard() {
         ]);
         if (cancelled) return;
         if (bp.status === 'fulfilled') setBlueprints(Array.isArray(bp.value.data) ? bp.value.data : []);
-        if (rep.status === 'fulfilled') setReports(Array.isArray(rep.value.data) ? rep.value.data : (rep.value.data?.reports || []));
+        if (rep.status === 'fulfilled') setReports(onePerSession(Array.isArray(rep.value.data) ? rep.value.data : (rep.value.data?.reports || [])));
         if (noti.status === 'fulfilled') setNotifications(Array.isArray(noti.value.data) ? noti.value.data : []);
-        try {
-          const s = await api.get('/sessions/admin/all?limit=50');
-          if (!cancelled) setSessions(Array.isArray(s.data) ? s.data : (s.data?.sessions || []));
-        } catch { /* sessions endpoint may 403 for non-admin; silent */ }
+        // /sessions/admin/all is admin/assessor-only: only those roles ask for it
+        if (canAccess(user?.role, '/admin/sessions')) {
+          try {
+            const s = await api.get('/sessions/admin/all?limit=50');
+            if (!cancelled) setSessions(Array.isArray(s.data) ? s.data : (s.data?.sessions || []));
+          } catch { /* sessions are optional on this dashboard */ }
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
     })();
 
     return () => { cancelled = true; };
-  }, []);
+  }, [user?.role]);
 
   // Derived metrics
   const metrics = useMemo(() => {
@@ -71,7 +76,10 @@ export default function ManagerDashboard() {
     }).length;
 
     const inProgress = sessions.filter(s => ['in_progress', 'active', 'started'].includes(s.status?.toLowerCase())).length;
-    const completed  = sessions.filter(s => COMPLETED_STATUSES.has(s.status?.toLowerCase())).length;
+    // Roles without the session list: every reported session was completed
+    const completed  = sessions.length
+      ? sessions.filter(s => COMPLETED_STATUSES.has(s.status?.toLowerCase())).length
+      : reports.length;
 
     return {
       bpTotal: blueprints.length,
@@ -139,7 +147,7 @@ export default function ManagerDashboard() {
           ].map((s, i) => (
             <div key={s.step} className="flex items-start gap-3 min-w-[160px]">
               {i > 0 && <div className="h-px flex-1 bg-white/[0.06] mt-4" style={{ minWidth: 12 }} />}
-              <Link to={s.to} className="group flex flex-col items-center gap-2 min-w-[120px]">
+              <MaybeLink to={canAccess(user?.role, s.to) ? s.to : null} className="group flex flex-col items-center gap-2 min-w-[120px]">
                 <div className="w-8 h-8 rounded-full border border-teal-400/30 bg-teal-400/5 flex items-center justify-center text-teal-400 text-[10px] font-mono group-hover:bg-teal-400/15 group-hover:border-teal-400/60 transition-colors">
                   {s.step}
                 </div>
@@ -147,7 +155,7 @@ export default function ManagerDashboard() {
                   <div className="text-xs text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">{s.label}</div>
                   <div className="text-lg font-mono text-[var(--text-primary)] mt-1 tabular-nums">{s.value}</div>
                 </div>
-              </Link>
+              </MaybeLink>
             </div>
           ))}
         </div>
@@ -203,6 +211,12 @@ export default function ManagerDashboard() {
       </div>
     </div>
   );
+}
+
+// A link only where this role may open the target; plain text otherwise (no 403 page)
+function MaybeLink({ to, className, children }) {
+  if (to) return <Link to={to} className={className}>{children}</Link>;
+  return <div className={className}>{children}</div>;
 }
 
 function StatCard({ label, value, sub, color }) {

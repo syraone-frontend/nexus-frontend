@@ -367,10 +367,8 @@ export default function AssessmentShell() {
       <div className="max-w-2xl mx-auto px-4 py-8">
         {currentItem && (
           <div className="mb-4 text-xs text-[var(--text-faint)]">
+            {/* No item codes: candidates never see item identifiers (PRD §4.2 exposure controls) */}
             {t('shell.questionCounter', { current: currentItemIndex + 1, total: currentItems.length })}
-            {currentItem.item_code && (
-              <span className="ml-2 font-mono opacity-50">{currentItem.item_code}</span>
-            )}
           </div>
         )}
 

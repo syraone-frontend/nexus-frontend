@@ -3439,7 +3439,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Settings renders in 
               <p
                 class="text-xs text-[var(--text-faint)] mt-1"
               >
-                البنية المعرفية
+                بنية الشخصية
               </p>
             </div>
             <div
@@ -3462,7 +3462,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Settings renders in 
               <p
                 class="text-xs text-[var(--text-faint)] mt-1"
               >
-                البنية الشخصية
+                البنية المعرفية
               </p>
             </div>
             <div
@@ -3485,7 +3485,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Settings renders in 
               <p
                 class="text-xs text-[var(--text-faint)] mt-1"
               >
-                المقابلة
+                القيم والحمض النووي للدوافع
               </p>
             </div>
             <div
@@ -3508,7 +3508,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Settings renders in 
               <p
                 class="text-xs text-[var(--text-faint)] mt-1"
               >
-                الحكم الموقفي
+                القيادة والتأثير
               </p>
             </div>
             <div
@@ -3531,7 +3531,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Settings renders in 
               <p
                 class="text-xs text-[var(--text-faint)] mt-1"
               >
-                مركز التقييم
+                بنية المرونة والضغط
               </p>
             </div>
             <div
@@ -3554,7 +3554,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Settings renders in 
               <p
                 class="text-xs text-[var(--text-faint)] mt-1"
               >
-                الذكاء الاجتماعي والعلاقاتي
+                الذكاء الاجتماعي والعلائقي
               </p>
             </div>
           </div>
@@ -3576,34 +3576,14 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Settings renders in 
             class="flex flex-wrap gap-2"
           >
             <span
-              class="inline-flex items-center rounded-lg border border-[var(--divider)] bg-transparent px-3 py-1.5 text-xs text-[var(--text-muted)] capitalize"
+              class="inline-flex items-center rounded-lg border border-[var(--divider)] bg-transparent px-3 py-1.5 text-xs text-[var(--text-muted)]"
             >
-              الاختيار
+              تطوير
             </span>
             <span
-              class="inline-flex items-center rounded-lg border border-[var(--divider)] bg-transparent px-3 py-1.5 text-xs text-[var(--text-muted)] capitalize"
+              class="inline-flex items-center rounded-lg border border-[var(--divider)] bg-transparent px-3 py-1.5 text-xs text-[var(--text-muted)]"
             >
-              التطوير
-            </span>
-            <span
-              class="inline-flex items-center rounded-lg border border-[var(--divider)] bg-transparent px-3 py-1.5 text-xs text-[var(--text-muted)] capitalize"
-            >
-              الإمكانات العالية
-            </span>
-            <span
-              class="inline-flex items-center rounded-lg border border-[var(--divider)] bg-transparent px-3 py-1.5 text-xs text-[var(--text-muted)] capitalize"
-            >
-              التعاقب الوظيفي
-            </span>
-            <span
-              class="inline-flex items-center rounded-lg border border-[var(--divider)] bg-transparent px-3 py-1.5 text-xs text-[var(--text-muted)] capitalize"
-            >
-              تكوين الفريق
-            </span>
-            <span
-              class="inline-flex items-center rounded-lg border border-[var(--divider)] bg-transparent px-3 py-1.5 text-xs text-[var(--text-muted)] capitalize"
-            >
-              التدريب
+              التوظيف
             </span>
           </div>
         </div>
@@ -3634,7 +3614,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Settings renders in 
               <span
                 class="text-sm font-mono text-[var(--text-muted)]"
               >
-                70%
+                85%
               </span>
             </div>
             <div
