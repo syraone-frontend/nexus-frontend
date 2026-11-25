@@ -87,6 +87,28 @@ describe('report viewer review flow', () => {
     expect(postMock).toHaveBeenCalledWith('/reports/report-cand/review', { status: 'approved' });
   });
 
+  // BUG-53: an assessor decides their own candidates' developmental reports
+  // (PRD 9.11); hiring-support reports stay with governance.
+  it.each([
+    ['developmental', true],
+    ['hiring_support_validated_blueprint', false],
+  ])('assessor review bar on a %s report: %s', async (useCase, shown) => {
+    auth.role = 'assessor';
+    const report = { ...heldReport, use_case: useCase, audience_type: 'assessor', served_audience: 'assessor' };
+    getMock.mockImplementation((url) => {
+      if (url.includes('/pdf/domains')) return Promise.resolve({ data: { domains: [] } });
+      if (url === '/reports/session/session-1') return Promise.resolve({ data: [report] });
+      return Promise.resolve({ data: report });
+    });
+    renderAt('/reports/session-1/assessor');
+    await screen.findAllByText(/D1-CE/);
+    if (shown) {
+      expect(await screen.findByRole('button', { name: 'Approve and release' })).toBeInTheDocument();
+    } else {
+      expect(screen.queryByRole('button', { name: 'Approve and release' })).not.toBeInTheDocument();
+    }
+  });
+
   it('generates a missing audience only once', async () => {
     auth.role = 'admin';
     let generated = false;

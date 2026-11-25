@@ -14,6 +14,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '@/hooks/useAuth';
 import api, { translateError } from '@/lib/http';
 import { glossaryLabel } from '@/i18n/enumLabel';
 import { formatDate } from '@/utils/formatDate';
@@ -26,6 +27,7 @@ import ReportReviewActions from './ReportReviewActions';
 export default function ReviewQueue() {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation(['reports', 'glossary']);
+  const { user } = useAuth();
   const [reports, setReports] = useState([]);
   const [queue, setQueue] = useState([]);
   const [queueForbidden, setQueueForbidden] = useState(false);
@@ -61,7 +63,8 @@ export default function ReviewQueue() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('review.heading')} subtitle={t('review.subtitle')} />
+      <PageHeader title={t('review.heading')}
+        subtitle={t(user?.role === 'assessor' ? 'review.subtitleAssessor' : 'review.subtitle')} />
 
       {error && (
         <div role="alert" className="rounded-md border border-rose-400/20 bg-rose-400/10 px-3 py-2.5 text-sm text-rose-400">{error}</div>

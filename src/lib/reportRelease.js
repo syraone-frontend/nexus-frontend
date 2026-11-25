@@ -70,8 +70,16 @@ export function isInterpretationRestricted(report) {
 }
 
 /** Roles that may approve or reject a held report. */
-export const REPORT_REVIEW_ROLES = ['admin', 'governance'];
+export const REPORT_REVIEW_ROLES = ['admin', 'governance', 'assessor'];
 
-export function canReviewReports(role) {
-  return REPORT_REVIEW_ROLES.includes(role);
+/**
+ * Whether `role` may decide this held report. Admin and governance decide
+ * every report; an assessor only developmental ones (PRD 9.11) of their own
+ * candidates (they only ever see their own; the backend enforces ownership
+ * too). Without a report, whether the role may review at all.
+ */
+export function canReviewReports(role, report) {
+  if (!REPORT_REVIEW_ROLES.includes(role)) return false;
+  if (role !== 'assessor' || report === undefined) return true;
+  return report?.use_case === 'developmental';
 }

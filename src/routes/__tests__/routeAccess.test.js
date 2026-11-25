@@ -87,7 +87,8 @@ describe('canAccess', () => {
     expect(canAccess('analytics', '/role-fit/:sessionId/:blueprintId')).toBe(false);
     expect(canAccess('governance', '/admin/audit')).toBe(false);
     expect(canAccess('governance', '/admin/report-reviews')).toBe(true);
-    expect(canAccess('assessor', '/admin/report-reviews')).toBe(false);
+    expect(canAccess('assessor', '/admin/report-reviews')).toBe(true); // BUG-53: own developmental reports
+    expect(canAccess('manager', '/admin/report-reviews')).toBe(false);
     expect(canAccess('assessor', '/onboarding')).toBe(false);
   });
 

@@ -1495,7 +1495,7 @@ function ReportViewerPage({ audiences }) {
   const servedAudience = report?.served_audience || report?.audience_type;
   const canDownloadPdf = !isCandidate || !servedAudience || servedAudience === 'candidate';
   // A rejected report stays held, so hide the bar once this reviewer decided
-  const reviewBar = canReviewReports(user?.role) && heldForReview && reviewDecidedFor !== sessionId
+  const reviewBar = canReviewReports(user?.role, report) && heldForReview && reviewDecidedFor !== sessionId
     ? (
       <ReviewDecisionBar
         sessionId={sessionId}
