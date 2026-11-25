@@ -2487,5 +2487,97 @@
       "advisory_only": "Advisory only",
       "blocked": "Blocked"
     }
+  },
+  "w3Feed": {
+    "common": {
+      "listSeparator": ", "
+    },
+    "insightFeed": {
+      "heading": "Insight feed",
+      "loading": "Loading insights…",
+      "noReport": "No report has been generated for this session yet. Insights appear once the report is ready.",
+      "empty": "This report produced no insights to show.",
+      "loadError": "The insight feed could not be loaded.",
+      "footnote": "Generated {{when}} from the latest report. Insight text comes from the scoring engines and is shown as written.",
+      "types": {
+        "profile": "Profile",
+        "growth": "Growth",
+        "archetype": "Archetype",
+        "style": "Decision style",
+        "strength": "Strength",
+        "blind_spot": "Blind spot",
+        "wellbeing": "Wellbeing",
+        "learning": "Learning",
+        "alignment": "Alignment",
+        "other": "Insight"
+      }
+    },
+    "formPreview": {
+      "eyebrow": "Form preview",
+      "title": "Assessment form",
+      "subtitle": "Read-only view of the form's settings and every item in delivery order.",
+      "back": "← Back",
+      "loading": "Loading form…",
+      "loadError": "The form could not be loaded.",
+      "previewLink": "Preview form",
+      "noItemsTitle": "No items",
+      "noItems": "This form has no items to preview.",
+      "noText": "(no item text)",
+      "moduleHeading": "Module {{module}} · {{count}} items",
+      "meta": {
+        "version": "Version",
+        "items": "Items",
+        "status": "Status",
+        "active": "Active",
+        "inactive": "Inactive",
+        "jobLevel": "Job level",
+        "domains": "Target domains",
+        "condition": "Counterbalance condition",
+        "modules": "Module order",
+        "created": "Created"
+      },
+      "tryIt": {
+        "button": "Try it yourself",
+        "starting": "Starting…",
+        "hint": "Starts a real session on this form under your own account, so you can take it as a candidate would.",
+        "confirm": "Start a session on this form under your own account? It is recorded like any other session.",
+        "confirmLabel": "Start session",
+        "error": "The session could not be started."
+      }
+    },
+    "bankStats": {
+      "heading": "Bank summary",
+      "loading": "Loading bank summary…",
+      "loadError": "The bank summary could not be loaded.",
+      "byDomain": "Items by domain",
+      "byMethod": "Items by method",
+      "byState": "Items by governance state",
+      "difFlagged": "DIF-flagged items",
+      "difHint": "Quarantined pending a DIF review.",
+      "none": "No items"
+    },
+    "itemBankTemplate": {
+      "button": "Download CSV template",
+      "downloading": "Downloading…",
+      "hint": "Start from the template so the columns match what the upload expects.",
+      "error": "The template could not be downloaded."
+    },
+    "roleTemplate": {
+      "viewDetails": "View details",
+      "hideDetails": "Hide details",
+      "loading": "Loading template…",
+      "loadError": "The template details could not be loaded.",
+      "contextValues": "Context values",
+      "requirements": "Dimension requirements",
+      "noValue": "None",
+      "provenance": "Source: {{text}}",
+      "notes": "Notes: {{text}}",
+      "columns": {
+        "dimension": "Dimension",
+        "requiredLevel": "Required level",
+        "weight": "Weight",
+        "critical": "Critical threshold"
+      }
+    }
   }
 }

@@ -31,3 +31,20 @@ export async function listItemBanks() {
   const seen = new Set();
   return banks.filter((b) => b?.id != null && !seen.has(String(b.id)) && seen.add(String(b.id)));
 }
+
+/**
+ * Aggregate counts for one bank: by domain, method and governance state, plus
+ * the DIF-flagged count. GET /item-banks/{bank_id}/stats (admin only).
+ */
+export async function getBankStats(bankId) {
+  const { data } = await api.get(`/item-banks/${bankId}/stats`);
+  return data;
+}
+
+export const ITEM_BANK_TEMPLATE_FILENAME = 'item_bank_template.csv';
+
+/** The CSV template for POST /item-banks/upload, as a Blob. GET /item-banks/template (admin only). */
+export async function fetchItemBankTemplate() {
+  const { data } = await api.get('/item-banks/template', { responseType: 'blob' });
+  return data instanceof Blob ? data : new Blob([data], { type: 'text/csv' });
+}

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import api, { translateError } from '@/lib/http';
 import { listUsers, isCandidateUser } from '@/api/users';
 import { confirmDialog } from '@/store/confirmStore';
@@ -273,6 +274,9 @@ export default function AssessmentAgent() {
                         <button onClick={() => loadExactQuestions(s)} style={{ padding: '6px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer', background: GOLD, color: '#06302c', border: 'none' }}>
                           {t('assessmentAgent.saved.useExact')}
                         </button>
+                        <Link to={`/admin/forms/${s.form_id}`} style={{ padding: '6px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', border: '1px solid var(--divider-strong)' }}>
+                          {t('w3Feed.formPreview.previewLink')}
+                        </Link>
                         <button onClick={() => loadSettings(s)} style={{ padding: '6px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer', background: 'var(--surface-base)', color: 'var(--text-secondary)', border: '1px solid var(--divider-strong)' }}>
                           {t('assessmentAgent.saved.loadSettings')}
                         </button>
@@ -379,6 +383,11 @@ export default function AssessmentAgent() {
             <h2 style={{ fontSize: 18, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 16 }}>
               {t('assessmentAgent.coverage.heading')}
             </h2>
+            {result.form_id && (
+              <Link to={`/admin/forms/${result.form_id}`} style={{ display: 'inline-block', marginBottom: 16, fontSize: 13, color: GOLD }}>
+                {t('w3Feed.formPreview.previewLink')}
+              </Link>
+            )}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16, marginBottom: 20 }}>
               {[
                 { label: t('assessmentAgent.coverage.totalItems'), value: result.coverage_report.total_items },

@@ -71,6 +71,9 @@ export const ROUTE_ROLES = {
   '/admin/item-banks': ADMIN,
   '/admin/item-explorer': ADMIN,
   '/admin/forms': ADMIN,
+  // Form preview: GET /forms/{id} + /assessment-agent/preview/{id} are admin +
+  // owning assessor; assessors reach it from the Assessment Agent page
+  '/admin/forms/:formId': ADMIN_ASSESSOR,
   '/admin/assessments': ADMIN,
   // Legacy Assessment Agent page (not in the sidebar). Every /assessment-agent
   // endpoint is open to assessors (owner-scoped) on the backend.

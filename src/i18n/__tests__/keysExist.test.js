@@ -37,6 +37,11 @@ const I18N_CLEAN_PAGES = {
   "pages/Teams/TeamAggregate.jsx": { t: "admin" },
   "pages/DevPlan/SessionDevPlans.jsx": { t: "admin" },
   "pages/Admin/Sessions/SessionContexts.jsx": { t: "admin" },
+  "pages/Admin/FormPreview/FormPreview.jsx": { t: "admin" },
+  "pages/Admin/Sessions/SessionInsightFeed.jsx": { t: "admin" },
+  "pages/Admin/ItemExplorer/BankStatsPanel.jsx": { t: "admin" },
+  "pages/Admin/ItemBankUpload/TemplateDownloadButton.jsx": { t: "admin" },
+  "pages/Admin/AgentIntake/RoleTemplateDetail.jsx": { t: "admin" },
 };
 
 const load = (lang, ns) =>

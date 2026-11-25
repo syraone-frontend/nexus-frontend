@@ -8,6 +8,7 @@ import { PipelineStatus } from "@/components/PipelineStatus";
 import SessionScoringInternals from "@/components/scoring/SessionScoringInternals";
 import AssessmentBundleView from "./AssessmentBundleView";
 import SessionContexts from "./SessionContexts";
+import SessionInsightFeed from "./SessionInsightFeed";
 import PageHeader from "@/components/common/PageHeader";
 import { glossaryLabel } from "@/i18n/enumLabel";
 import { formatDateTime } from "@/utils/formatDate";
@@ -294,6 +295,9 @@ export default function SessionDetail() {
           <p className="text-sm text-rose-300">{t("sessions.detail.bundleLoadError")}</p>
         ) : null}
       </section>
+
+      {/* ── Insight feed (staff view of the latest report) ── */}
+      <SessionInsightFeed sessionId={sessionId} />
     </div>
   );
 }

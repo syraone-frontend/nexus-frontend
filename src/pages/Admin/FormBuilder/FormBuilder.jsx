@@ -15,6 +15,7 @@ import {
 import api, { translateError } from '@/lib/http';
 import { listItemBanks } from '@/api/itemBanks';
 import PageHeader from '@/components/common/PageHeader';
+import { Link } from 'react-router-dom';
 
 const ALL_DOMAINS = [
   { id: 'D1', labelKey: 'formBuilder.domains.d1', enabled: true },
@@ -195,7 +196,10 @@ export default function FormBuilder() {
 
       {result && (
         <div className="p-3 rounded-lg bg-emerald-400/10 border border-emerald-400/20 text-sm text-emerald-400 animate-fade-in">
-          {t('formBuilder.result.success', { id: result.id, count: result.item_count || 0 })}
+          {t('formBuilder.result.success', { id: result.id, count: result.item_count || 0 })}{' '}
+          <Link to={`/admin/forms/${result.id}`} className="underline" data-testid="form-builder-preview-link">
+            {t('w3Feed.formPreview.previewLink')}
+          </Link>
         </div>
       )}
 

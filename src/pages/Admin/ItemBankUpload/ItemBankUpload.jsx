@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import api, { translateError } from '@/lib/http';
 import PageHeader from '@/components/common/PageHeader';
+import TemplateDownloadButton from './TemplateDownloadButton';
 
 export default function ItemBankUpload() {
   const { t } = useTranslation('admin');
@@ -57,6 +58,7 @@ export default function ItemBankUpload() {
       <Card className="bg-transparent border-[var(--divider)]">
         <CardHeader>
           <CardTitle className="text-[var(--text-primary)]">{t('itemBankUpload.uploadCsv')}</CardTitle>
+          <TemplateDownloadButton />
         </CardHeader>
         <CardContent>
           <form onSubmit={handleUpload} className="space-y-4">

@@ -58,6 +58,14 @@ describe('canAccess', () => {
     expect(canAccess('candidate', '/admin/assessment-agent')).toBe(false);
   });
 
+  it('opens form preview to admins and assessors only (same as GET /forms/{id})', () => {
+    expect(canAccess('admin', '/admin/forms/:formId')).toBe(true);
+    expect(canAccess('assessor', '/admin/forms/:formId')).toBe(true);
+    for (const role of ['manager', 'governance', 'analytics', 'candidate']) {
+      expect(canAccess(role, '/admin/forms/:formId')).toBe(false);
+    }
+  });
+
   it('denies unknown paths', () => {
     expect(canAccess('admin', '/no/such/route')).toBe(false);
   });
