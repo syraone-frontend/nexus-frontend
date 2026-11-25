@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
+import RoleTemplateDetail from './RoleTemplateDetail';
 
 /**
  * RoleTemplatePicker — optional "Use a role template" link that opens a
@@ -26,6 +27,7 @@ export default function RoleTemplatePicker({
   const [error, setError] = useState(null);
   const [applying, setApplying] = useState(false);
   const [appliedId, setAppliedId] = useState(null);
+  const [expandedId, setExpandedId] = useState(null);
 
   const loadTemplates = useCallback(async () => {
     setLoading(true);
@@ -128,6 +130,17 @@ export default function RoleTemplatePicker({
                   {tpl.description && (
                     <p className="role-template-picker__desc">{tpl.description}</p>
                   )}
+                  <button
+                    type="button"
+                    aria-expanded={expandedId === tpl.template_id}
+                    onClick={() => setExpandedId((id) => (id === tpl.template_id ? null : tpl.template_id))}
+                    data-testid={`role-template-picker-details-${tpl.template_id}`}
+                  >
+                    {expandedId === tpl.template_id
+                      ? t('w3Feed.roleTemplate.hideDetails')
+                      : t('w3Feed.roleTemplate.viewDetails')}
+                  </button>
+                  {expandedId === tpl.template_id && <RoleTemplateDetail templateId={tpl.template_id} />}
                   <button
                     type="button"
                     disabled={applying}
