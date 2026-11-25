@@ -1135,11 +1135,11 @@
       "decreaseAriaLabel": "Decrease {{module}} question count",
       "increaseAriaLabel": "Increase {{module}} question count",
       "labels": {
-        "d1": "Personality Architecture",
-        "d2": "Cognitive & Judgment",
-        "d3": "Values & Purpose",
-        "d4": "Interpersonal Dynamics",
-        "d5": "Self-Regulation"
+        "d1": "Character & Work Style",
+        "d2": "Thinking & Problem Solving",
+        "d3": "Drivers & Motivation",
+        "d4": "Emotional Intelligence",
+        "d5": "Workplace Effectiveness"
       }
     },
     "addBank": {
