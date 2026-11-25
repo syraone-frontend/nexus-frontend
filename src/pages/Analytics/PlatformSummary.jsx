@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { translateError } from '@/lib/http';
 import { getDashboardSummary } from '@/api/adminActions';
-import { glossaryLabel } from '@/i18n/enumLabel';
+import { nsLabel } from '@/i18n/enumLabel';
 
 /** Count tiles, in display order. Scoring runs stay split by outcome. */
 const COUNT_KEYS = [
@@ -32,7 +32,7 @@ const COUNT_LABEL_KEYS = {
  * Aggregate counts only — no per-person data and no composite score.
  */
 export default function PlatformSummary() {
-  const { t } = useTranslation(['admin', 'glossary']);
+  const { t } = useTranslation('admin');
   const [summary, setSummary] = useState(null);
   const [error, setError] = useState('');
 
@@ -94,7 +94,7 @@ export default function PlatformSummary() {
                     key={status}
                     className="inline-flex items-center gap-2 rounded-full border border-[var(--divider)] px-3 py-1 text-xs"
                   >
-                    <span className="text-[var(--text-muted)]">{glossaryLabel(t, 'blueprintStatus', status)}</span>
+                    <span className="text-[var(--text-muted)]">{nsLabel(t, 'admin', 'blueprintList.status', status)}</span>
                     <span className="font-mono tabular-nums text-[var(--text-primary)]">{n}</span>
                   </li>
                 ))}

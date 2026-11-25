@@ -2111,7 +2111,7 @@
       "heading": "Data retention purge",
       "subtitle": "Permanently delete data that is past the retention window (PRD 9.6). This can't be undone.",
       "willDelete": "Running the purge deletes:",
-      "scopeSessions": "Completed assessment sessions older than {{months}} months, with their responses, scores, reports, consents, share links, development plans and notifications.",
+      "scopeSessions": "Completed assessment sessions older than {{months}} months, with their responses, scores, QC flags, reports, consents, share links, development plans, outcome records and notifications.",
       "scopeAudit": "Audit events older than {{months}} months.",
       "noPreview": "The server can't preview how many rows match before deleting. The counts appear only after the purge has run.",
       "phrase": "PURGE",
@@ -2121,7 +2121,30 @@
       "confirm": "Permanently delete all completed sessions older than {{dataMonths}} months and audit events older than {{auditMonths}} months? This can't be undone.",
       "done": "Retention purge finished.",
       "failed": "The retention purge failed. Try again, or check the server logs.",
-      "resultTotal": "Deleted {{total}} rows in total."
+      "resultTotal": "Deleted {{total}} rows in total.",
+      "tables": {
+        "assessmentSessions": "Assessment sessions",
+        "responses": "Responses",
+        "contexts": "Assessment contexts",
+        "consents": "Consents",
+        "scoringRuns": "Scoring runs",
+        "itemScores": "Item scores",
+        "dimensionScores": "Dimension scores",
+        "domainScores": "Domain scores",
+        "domain6Runs": "Domain 6 runs",
+        "domain6Scores": "Domain 6 scores",
+        "roleFitRuns": "Role-fit runs",
+        "roleFitOutputs": "Role-fit outputs",
+        "pipelineRuns": "Pipeline runs",
+        "qcFlags": "QC flags",
+        "constructExceptionFlags": "Construct exception flags",
+        "reports": "Reports",
+        "reportShareTokens": "Report share links",
+        "developmentPlans": "Development plans",
+        "outcomeRecords": "Outcome records",
+        "notifications": "Notifications",
+        "auditEvents": "Audit events"
+      }
     }
   }
 }

@@ -52,7 +52,9 @@ describe('RetentionPurgeCard', () => {
     await waitFor(() => expect(screen.getByTestId('purge-result')).toBeInTheDocument());
     expect(api.post).toHaveBeenCalledWith('/admin/retention/purge');
     expect(screen.getByText('Deleted 14 rows in total.')).toBeInTheDocument();
-    expect(screen.getByText('responses')).toBeInTheDocument();
+    // table keys render as translated labels, not raw identifiers
+    expect(screen.getByText('Responses')).toBeInTheDocument();
+    expect(screen.getByText('Audit events')).toBeInTheDocument();
     expect(onPurged).toHaveBeenCalled();
     // the phrase resets so a second run needs typing again
     expect(runButton()).toBeDisabled();

@@ -7,6 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { getV1Config, purgeExpiredData, purgeRows } from '@/api/adminActions';
+import { nsLabel } from '@/i18n/enumLabel';
 
 /** Defaults the backend RetentionPolicy uses, shown if /admin/v1-config fails. */
 const DEFAULT_RETENTION = { data_months: 24, audit_months: 36 };
@@ -118,7 +119,7 @@ export default function RetentionPurgeCard({ onPurged }) {
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-xs">
                 {rows.map(([table, n]) => (
                   <li key={table} className="flex justify-between gap-3 border-b border-[var(--divider)] py-1">
-                    <span className="font-mono text-[var(--text-muted)] truncate" dir="ltr">{table}</span>
+                    <span className="text-[var(--text-muted)] truncate" title={table}>{nsLabel(t, 'admin', 'w3Analytics.purge.tables', table)}</span>
                     <span className="font-mono tabular-nums text-[var(--text-primary)]">{n}</span>
                   </li>
                 ))}

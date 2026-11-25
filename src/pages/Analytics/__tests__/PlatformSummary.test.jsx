@@ -15,7 +15,7 @@ describe('PlatformSummary', () => {
   it('renders counts and the blueprint status breakdown from dashboard-summary', async () => {
     api.get.mockResolvedValue({ data: {
       counts: { users: 12, item_banks: 2, items: 340, reports: 7, blueprints: 4, completed_scoring_runs: 9, failed_scoring_runs: 1, role_fit_runs: 3 },
-      blueprint_status: { approved: 3, draft: 1, rejected: 0 },
+      blueprint_status: { approved: 3, draft: 1, deprecated: 2, archived: 0 },
     } });
     render(<PlatformSummary />);
     await waitFor(() => expect(screen.getByTestId('summary-users')).toHaveTextContent('12'));
@@ -25,7 +25,9 @@ describe('PlatformSummary', () => {
     expect(screen.getByText('Approved')).toBeInTheDocument();
     expect(screen.getByText('Draft')).toBeInTheDocument();
     // zero-count statuses are left out
-    expect(screen.queryByText('Rejected')).not.toBeInTheDocument();
+    expect(screen.queryByText('Archived')).not.toBeInTheDocument();
+    // every backend status has a label (deprecated/archived were missing from glossary)
+    expect(screen.getByText('Deprecated')).toBeInTheDocument();
     // aggregates only: no composite/overall score is shown
     expect(screen.queryByText(/composite|overall/i)).not.toBeInTheDocument();
   });
