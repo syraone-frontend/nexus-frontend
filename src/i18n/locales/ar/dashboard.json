@@ -139,7 +139,8 @@
     "completeProgress": "{{completed}}/{{total}} مكتمل",
     "loadingShort": "جارٍ التحميل",
     "last24h": "آخر ٢٤ ساعة: <strong>{{count}}</strong> تشغيل",
-    "errorRate": "معدل الأخطاء: <strong>{{rate}}%</strong>"
+    "errorRate": "معدل الأخطاء: <strong>{{rate}}%</strong>",
+    "windowNote": "أعداد الجلسات المكتملة والاحتساب والتقارير تغطي آخر {{days}} يومًا"
   },
   "funnel": {
     "created": "تم الإنشاء",

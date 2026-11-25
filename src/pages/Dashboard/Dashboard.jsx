@@ -18,6 +18,8 @@ import { ScrollReveal, StaggerGroup, StaggerItem, ScrollProgress } from '@/compo
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 import { formatRelativeTime } from '@/utils/formatRelativeTime';
 
+const PIPELINE_WINDOW = '180d';
+
 /* ── Pipeline Stages (static configuration). `nameKey` resolves through the
    dashboard namespace so labels translate. Fallback `name` keeps the file
    self-describing if i18n is unavailable. ── */
@@ -496,7 +498,9 @@ export default function Dashboard() {
         api.get('/analytics/items/stats').then(r => setItemStats(r.data)),
         api.get('/blueprints').then(r => setBlueprints(r.data)),
         api.get('/analytics/platform-intelligence').then(r => setPlatform(r.data)),
-        api.get('/analytics/pipeline-status').then(r => setPipelineStatus(r.data)),
+        // Widest window the API offers: the default 7d made Completed / Sessions
+        // Reported look far below the all-time counts shown elsewhere.
+        api.get('/analytics/pipeline-status', { params: { window: PIPELINE_WINDOW } }).then(r => setPipelineStatus(r.data)),
         // health has its own meaningful state, so it handles its own failure
         fetch(`${API_ROOT_URL}/health`)
           .then(r => setSystemHealth(r.ok ? 'ok' : 'error'))
@@ -1195,6 +1199,8 @@ export default function Dashboard() {
               />
             </span>
             <span style={{ color: 'var(--text-faint)' }}>
+              {td('pipeline.windowNote', { days: parseInt(pipelineStatus.window?.key || PIPELINE_WINDOW, 10) })}
+              {' · '}
               <Trans
                 i18nKey="pipeline.errorRate"
                 ns="dashboard"

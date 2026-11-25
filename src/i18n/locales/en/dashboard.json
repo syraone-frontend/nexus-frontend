@@ -139,7 +139,8 @@
     "completeProgress": "{{completed}}/{{total}} COMPLETE",
     "loadingShort": "LOADING",
     "last24h": "Last 24h: <strong>{{count}}</strong> runs",
-    "errorRate": "Error rate: <strong>{{rate}}%</strong>"
+    "errorRate": "Error rate: <strong>{{rate}}%</strong>",
+    "windowNote": "Completed, scoring and reported counts cover the last {{days}} days"
   },
   "funnel": {
     "created": "Created",
