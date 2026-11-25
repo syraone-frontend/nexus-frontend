@@ -878,23 +878,23 @@
       "live": "مباشر"
     },
     "tiles": {
-      "composite": "المؤشر المركّب",
-      "compositeUnit": "/ 100",
-      "compositeCaption_one": "موزون عبر بُعد واحد",
-      "compositeCaption_other": "موزون عبر {{count}} بُعد",
+      "composite": "الأبعاد المقيسة",
+      "compositeUnit": "",
+      "compositeCaption_one": "يُعرض بمفرده، دون درجة إجمالية",
+      "compositeCaption_other": "يُعرض كلٌّ منها بمفرده، دون درجة إجمالية",
       "highConfidence": "ثقة عالية",
       "bands": "نطاقات الأبعاد",
       "strong": "قوي",
       "moderate": "متوسط",
-      "atRisk": "في خطر",
+      "atRisk": "قيد التطوير",
       "validation": "التحقق والمعايرة",
       "validity": "الصلاحية",
       "qcFlags": "علامات ضبط الجودة",
       "calibrated": "مُعايَر",
-      "compositeCaption_zero": "غير موزون",
-      "compositeCaption_two": "موزون عبر بُعدين",
-      "compositeCaption_few": "موزون عبر {{count}} أبعاد",
-      "compositeCaption_many": "موزون عبر {{count}} بُعدًا"
+      "compositeCaption_zero": "لا توجد أبعاد مقيسة",
+      "compositeCaption_two": "يُعرض كلٌّ منهما بمفرده، دون درجة إجمالية",
+      "compositeCaption_few": "يُعرض كلٌّ منها بمفرده، دون درجة إجمالية",
+      "compositeCaption_many": "يُعرض كلٌّ منها بمفرده، دون درجة إجمالية"
     },
     "frame": {
       "id": "شبكة الأبعاد",

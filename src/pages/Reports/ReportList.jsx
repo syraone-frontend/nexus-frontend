@@ -86,15 +86,20 @@ function CandidateReports() {
         // Reports outlive the "completed" status. A completed assessment may
         // later be marked expired/voided, but its report should remain visible.
         const reportLanguage = normalizeLanguage(localStorage.getItem('lang') || i18n.language);
+        // All languages: asking for the UI language only made a report that
+        // exists in the other language look "pending" after a language switch.
+        // Prefer one in the UI language; the viewer generates the missing
+        // language on demand when it is opened.
         const results = await mapWithConcurrency(candidateSessions, 4, (s) =>
-          api.get(`/reports/session/${s.id}?language=${reportLanguage}`));
+          api.get(`/reports/session/${s.id}`));
         if (cancelled) return;
         const reportMap = {};
         results.forEach((res, i) => {
           if (res.status !== 'fulfilled') return;
           // The candidate's own report only — never the full admin one
-          const own = (res.value.data || []).find(r => r.audience_type === 'candidate');
-          if (own) reportMap[candidateSessions[i].id] = own;
+          const own = (res.value.data || []).filter(r => r.audience_type === 'candidate');
+          const pick = own.find(r => r.report_language === reportLanguage) || own[0];
+          if (pick) reportMap[candidateSessions[i].id] = pick;
         });
         const reportSessionIds = new Set(Object.keys(reportMap));
         const completedSessions = candidateSessions.filter(
