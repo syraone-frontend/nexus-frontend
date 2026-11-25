@@ -208,6 +208,7 @@ export default function AgentIntake() {
           session={session}
           pending={pending}
           onSubmit={postTurn}
+          errorMessage={error && session ? translateError(error) : null}
         />
       </main>
 

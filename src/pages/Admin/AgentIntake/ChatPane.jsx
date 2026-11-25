@@ -21,7 +21,7 @@ function bubbleDir(content) {
  *
  * Styling classes are defined in AgentIntake.css (scoped under .ai-shell).
  */
-export function ChatPane({ session, pending, onSubmit }) {
+export function ChatPane({ session, pending, onSubmit, errorMessage = null }) {
   // A finalized/abandoned intake refuses new turns (400 INTAKE_SESSION_CLOSED),
   // so the composer must say so rather than accept input it cannot deliver —
   // typing into a live-looking box and getting nothing back is what "clicking
@@ -60,7 +60,11 @@ export function ChatPane({ session, pending, onSubmit }) {
     const msg = draft.trim();
     if (!msg || pending || closed) return;
     setDraft('');
-    onSubmit(msg);
+    // A failed turn (502, 409 INTAKE_TURN_IN_PROGRESS...) used to drop the
+    // typed text with nothing on screen: put it back so Send retries it.
+    Promise.resolve(onSubmit(msg)).then((ok) => {
+      if (ok === false) setDraft((cur) => cur || msg);
+    });
   };
 
   const handleKeyDown = (e) => {
@@ -193,6 +197,11 @@ export function ChatPane({ session, pending, onSubmit }) {
             {t('agentIntake.chat.send')}
           </button>
         </div>
+        {errorMessage && !pending && (
+          <p className="ai-composer-error" role="alert" style={{ color: 'var(--danger, #C94D49)', fontSize: 12, margin: '6px 0 0' }}>
+            {errorMessage}
+          </p>
+        )}
         <p className="ai-composer-hint">
           {closed ? t('agentIntake.chat.sessionClosed') : t('agentIntake.chat.sendHint')}
         </p>

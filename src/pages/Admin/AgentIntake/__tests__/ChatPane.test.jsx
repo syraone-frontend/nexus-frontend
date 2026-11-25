@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { vi, beforeAll, afterEach } from 'vitest';
 import i18n from '@/i18n';
 import { ChatPane } from '../ChatPane';
@@ -220,4 +220,27 @@ describe('ChatPane composer on a closed session', () => {
     fireEvent.keyDown(box, { key: 'Enter' });
     expect(onSubmit).not.toHaveBeenCalled();
   });
+});
+
+// BUG-13: a failed turn (502 / 409 INTAKE_TURN_IN_PROGRESS) dropped the typed
+// text silently. The composer must give it back and show the error.
+test('restores the draft and shows the error when a turn fails', async () => {
+  const onSubmit = vi.fn().mockResolvedValue(false);
+  const session = { turns: [], current_stage: 'role_identity', status: 'in_progress' };
+  const { rerender } = render(<ChatPane session={session} pending={false} onSubmit={onSubmit} />);
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Team Lead' } });
+  fireEvent.click(screen.getByRole('button', { name: /send/i }));
+  await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue('Team Lead'));
+  rerender(<ChatPane session={session} pending={false} onSubmit={onSubmit} errorMessage="The assistant is still answering" />);
+  expect(screen.getByRole('alert')).toHaveTextContent('The assistant is still answering');
+});
+
+test('keeps the composer empty after a successful turn', async () => {
+  const onSubmit = vi.fn().mockResolvedValue(true);
+  const session = { turns: [], current_stage: 'role_identity', status: 'in_progress' };
+  render(<ChatPane session={session} pending={false} onSubmit={onSubmit} />);
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Team Lead' } });
+  fireEvent.click(screen.getByRole('button', { name: /send/i }));
+  await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+  expect(screen.getByRole('textbox')).toHaveValue('');
 });

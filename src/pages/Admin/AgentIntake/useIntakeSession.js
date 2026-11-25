@@ -123,7 +123,7 @@ export function useIntakeSession() {
 
   const postTurn = useCallback(
     async (message) => {
-      if (!session) return;
+      if (!session) return false;
       setPending(true);
       setError(null);
       // Optimistically append the user's turn so it shows in the transcript
@@ -142,12 +142,15 @@ export function useIntakeSession() {
         // agent reply); this full replace clears the optimistic placeholder.
         const updated = await api.postTurn(session.id, message, i18n.language);
         setSession(localizeSession(updated, i18n.language));
+        return true;
       } catch (e) {
         setError(e);
         // Roll the optimistic turn back if the request failed.
         setSession((prev) =>
           prev ? { ...prev, turns: (prev.turns ?? []).filter((tn) => !tn._optimistic) } : prev
         );
+        // false tells the composer to give the admin their text back.
+        return false;
       } finally {
         setPending(false);
       }
