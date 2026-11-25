@@ -8,7 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import PageHeader from '@/components/common/PageHeader';
 
-// Same domain names as the Scoring screen (admin:scoring.domainArchitecture.*).
+// Canonical enterprise domain names (glossary:domain.*), the ones reports and
+// the intake use (PRD §10).
 // V1 scope: D3 and D5 are Phase 2.
 const ACTIVE_DOMAINS = [
   { id: 'D1', key: 'personality', status: 'active' },
@@ -168,7 +169,7 @@ export default function Settings() {
                       {d.status === 'active' ? t('settings.v1Configuration.active') : t('settings.v1Configuration.phase2')}
                     </span>
                   </div>
-                  <p className="text-xs text-[var(--text-faint)] mt-1">{t(`scoring.domainArchitecture.${d.key}`)}</p>
+                  <p className="text-xs text-[var(--text-faint)] mt-1">{t(`glossary:domain.${d.id.toLowerCase()}`)}</p>
                 </div>
               ))}
             </div>

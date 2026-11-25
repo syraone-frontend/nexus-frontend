@@ -42,11 +42,13 @@ test('translates a degraded/error status instead of printing the raw code', asyn
   expect(screen.queryByText('error')).not.toBeInTheDocument();
 });
 
-test('uses the Scoring screen domain names and the V1 use cases', async () => {
+// BUG-29: the canonical enterprise names (glossary), as in reports and intake.
+test('uses the canonical domain names and the V1 use cases', async () => {
   mockHealth({ status: 'ok', database: 'ok' });
   render(<Settings />);
-  expect(await screen.findByText('Personality Architecture')).toBeInTheDocument();
-  expect(screen.getByText('Values & Motivational DNA')).toBeInTheDocument();
+  expect(await screen.findByText('Character & Work Style')).toBeInTheDocument();
+  expect(screen.getByText('Emotional Intelligence')).toBeInTheDocument();
+  expect(screen.queryByText('Personality Architecture')).not.toBeInTheDocument();
   expect(screen.queryByText('Interview')).not.toBeInTheDocument();
   expect(screen.getByText('Development')).toBeInTheDocument();
 });

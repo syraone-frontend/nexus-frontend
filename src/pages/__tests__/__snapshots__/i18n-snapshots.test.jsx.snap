@@ -3439,7 +3439,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Settings renders in 
               <p
                 class="text-xs text-[var(--text-faint)] mt-1"
               >
-                بنية الشخصية
+                الشخصية وأسلوب العمل
               </p>
             </div>
             <div
@@ -3462,7 +3462,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Settings renders in 
               <p
                 class="text-xs text-[var(--text-faint)] mt-1"
               >
-                البنية المعرفية
+                التفكير وحل المشكلات
               </p>
             </div>
             <div
@@ -3485,7 +3485,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Settings renders in 
               <p
                 class="text-xs text-[var(--text-faint)] mt-1"
               >
-                القيم والحمض النووي للدوافع
+                الدوافع والتحفيز
               </p>
             </div>
             <div
@@ -3508,7 +3508,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Settings renders in 
               <p
                 class="text-xs text-[var(--text-faint)] mt-1"
               >
-                القيادة والتأثير
+                الذكاء العاطفي
               </p>
             </div>
             <div
@@ -3531,7 +3531,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Settings renders in 
               <p
                 class="text-xs text-[var(--text-faint)] mt-1"
               >
-                بنية المرونة والضغط
+                الفاعلية في بيئة العمل
               </p>
             </div>
             <div
@@ -3554,7 +3554,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Settings renders in 
               <p
                 class="text-xs text-[var(--text-faint)] mt-1"
               >
-                الذكاء الاجتماعي والعلائقي
+                التوافق السياقي وتأثير القرار
               </p>
             </div>
           </div>
