@@ -12,7 +12,7 @@ vi.mock('@/lib/http', () => ({
 
 import api from '@/lib/http';
 import TeamAggregate from '../TeamAggregate';
-import { visibleAggregate, MIN_ANALYTICS_GROUP } from '../teamVisibility';
+import { visibleAggregate, MIN_AGGREGATE_GROUP } from '../teamVisibility';
 
 const dim = (id, mean, n, extra = {}) => ({ dimension_id: id, name: id, domain_id: id.split('-')[0], mean, min: mean - 10, max: mean + 10, stddev: 5, n, spread: 20, ...extra });
 
@@ -57,8 +57,8 @@ describe('visibleAggregate', () => {
   });
 
   it('suppresses the whole profile for analytics below the minimum group', () => {
-    expect(visibleAggregate({ ...AGG, reports_found: MIN_ANALYTICS_GROUP - 1 }, 'analytics'))
-      .toEqual({ suppressed: true, reports_found: MIN_ANALYTICS_GROUP - 1 });
+    expect(visibleAggregate({ ...AGG, reports_found: MIN_AGGREGATE_GROUP - 1 }, 'analytics'))
+      .toEqual({ suppressed: true, reports_found: MIN_AGGREGATE_GROUP - 1 });
     expect(visibleAggregate({ ...AGG, reports_found: 1 }, 'admin').suppressed).toBe(false);
   });
 });
@@ -85,7 +85,7 @@ describe('TeamAggregate page', () => {
     expect(api.get).not.toHaveBeenCalled();
     fireEvent.change(screen.getByLabelText('Member user IDs'), { target: { value: 'a, b, c' } });
     fireEvent.click(screen.getByRole('button', { name: 'Build team view' }));
-    expect(await screen.findByText(`Select at least ${MIN_ANALYTICS_GROUP} members.`)).toBeInTheDocument();
+    expect(await screen.findByText(`Select at least ${MIN_AGGREGATE_GROUP} members.`)).toBeInTheDocument();
     expect(api.post).not.toHaveBeenCalled();
   });
 
@@ -100,11 +100,31 @@ describe('TeamAggregate page', () => {
     expect(screen.queryByText('60–80')).not.toBeInTheDocument();
   });
 
+  it('holds managers to the same aggregate-only view (admin-report data)', async () => {
+    expect(visibleAggregate({ ...AGG, reports_found: 1 }, 'manager').suppressed).toBe(true);
+    auth.user = { id: 'm', role: 'manager' };
+    render(<MemoryRouter><TeamAggregate /></MemoryRouter>);
+    fireEvent.change(screen.getByLabelText('Member user IDs'), { target: { value: 'one-person' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Build team view' }));
+    expect(await screen.findByText(`Select at least ${MIN_AGGREGATE_GROUP} members.`)).toBeInTheDocument();
+    expect(api.post).not.toHaveBeenCalled();
+  });
+
+  it('suppresses the profile when too few reports come back', async () => {
+    api.post.mockResolvedValue({ data: { ...AGG, reports_found: 2 } });
+    auth.user = { id: 'an', role: 'analytics' };
+    render(<MemoryRouter><TeamAggregate /></MemoryRouter>);
+    fireEvent.change(screen.getByLabelText('Member user IDs'), { target: { value: 'a b c d e' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Build team view' }));
+    expect(await screen.findByText(/Too few assessment reports/)).toBeInTheDocument();
+    expect(screen.queryByText('By dimension')).not.toBeInTheDocument();
+  });
+
   it('shows the server error', async () => {
     api.post.mockRejectedValue({ response: { status: 400, data: { detail: 'Select at least one team member before aggregating.' } } });
     auth.user = { id: 'm', role: 'manager' };
     render(<MemoryRouter><TeamAggregate /></MemoryRouter>);
-    fireEvent.change(screen.getByLabelText('Member user IDs'), { target: { value: 'x' } });
+    fireEvent.change(screen.getByLabelText('Member user IDs'), { target: { value: 'a b c d e' } });
     fireEvent.click(screen.getByRole('button', { name: 'Build team view' }));
     expect(await screen.findByText('Select at least one team member before aggregating.')).toBeInTheDocument();
   });

@@ -4,10 +4,7 @@
  *
  * Product rules applied here:
  *  - no overall/composite number: the client strips `team_composite`;
- *  - the analytics role sees aggregates only, so for analytics the profile is
- *    suppressed below MIN_ANALYTICS_GROUP assessed members, dimensions measured
- *    for fewer members are dropped, and per-member extremes (range,
- *    complementary coverage) are hidden.
+ *  - analytics and managers get an aggregate-only view (see teamVisibility).
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';

@@ -2137,14 +2137,14 @@
       "idsHint": "Paste user IDs separated by commas, spaces or new lines.",
       "idsCount_one": "{{count}} ID entered",
       "idsCount_other": "{{count}} IDs entered",
-      "minGroupNote": "To protect individuals, the team view needs at least {{min}} members and only shows dimensions measured for at least {{min}} of them.",
+      "minGroupNote": "To protect individuals, the team view needs at least {{min}} members and is built from at least {{min}} assessment reports. Dimensions measured in fewer reports are not shown.",
       "submit": "Build team view",
       "submitting": "Building…",
       "needMembers": "Select at least {{min}} members.",
       "resultHeading": "Team profile",
       "reportsFound_one": "Based on {{count}} assessment report",
       "reportsFound_other": "Based on {{count}} assessment reports",
-      "suppressed": "Too few assessed members to show a team profile without exposing individual results. Add more members.",
+      "suppressed": "Too few assessment reports to show a team profile without exposing individual results. Add more members.",
       "noData": "None of the selected members has an assessment report yet.",
       "strengths": "Shared strengths",
       "gaps": "Shared gaps",
@@ -2158,7 +2158,7 @@
         "mean": "Team mean",
         "range": "Range",
         "spread": "Spread",
-        "n": "Members measured"
+        "n": "Reports measured"
       }
     },
     "devPlans": {

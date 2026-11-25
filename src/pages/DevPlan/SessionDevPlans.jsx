@@ -18,7 +18,7 @@ function counts(entries) {
   return { areas, actions };
 }
 
-export default function SessionDevPlans({ sessionId, onArchived }) {
+export default function SessionDevPlans({ sessionId, refreshKey, onArchived }) {
   const { t, i18n } = useTranslation('admin');
   const { user } = useAuth();
   const [plans, setPlans] = useState(null);
@@ -40,7 +40,7 @@ export default function SessionDevPlans({ sessionId, onArchived }) {
     let current = true;
     load(() => current);
     return () => { current = false; };
-  }, [sessionId, load]);
+  }, [sessionId, load, refreshKey]);
 
   async function archive(plan) {
     setNotice('');
