@@ -6,6 +6,7 @@ import { confirmDialog } from "@/store/confirmStore";
 import { translateError } from "@/lib/http";
 import { PipelineStatus } from "@/components/PipelineStatus";
 import AssessmentBundleView from "./AssessmentBundleView";
+import SessionInsightFeed from "./SessionInsightFeed";
 import PageHeader from "@/components/common/PageHeader";
 import { glossaryLabel } from "@/i18n/enumLabel";
 import { formatDateTime } from "@/utils/formatDate";
@@ -284,6 +285,9 @@ export default function SessionDetail() {
           <p className="text-sm text-rose-300">{t("sessions.detail.bundleLoadError")}</p>
         ) : null}
       </section>
+
+      {/* ── Insight feed (staff view of the latest report) ── */}
+      <SessionInsightFeed sessionId={sessionId} />
     </div>
   );
 }
