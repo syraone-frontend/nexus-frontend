@@ -1927,6 +1927,7 @@
         "flags": "Context"
       },
       "scaleValue": "{{label}} {{value}}/5",
+      "scaleOnly": "{{value}}/5",
       "yearsValue_one": "{{count}} year of experience",
       "yearsValue_other": "{{count}} years of experience",
       "yes": "Yes",

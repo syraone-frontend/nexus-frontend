@@ -402,9 +402,9 @@ export function SharedReportViewer() {
   // the same layout — the backend already suppresses restricted fields
   // per audience before the shared-view viewer ever receives the data.
   return (
-    <div style={{ background: '#06080d', minHeight: '100vh' }}>
+    <div style={{ background: 'var(--surface-base)', minHeight: '100vh' }}>
       {banner}
-      <Suspense fallback={<div style={{ padding: 48, color: '#cfd4dc', fontFamily: 'monospace' }}>{t('share.viewer.loadingShort')}</div>}>
+      <Suspense fallback={<div style={{ padding: 48, color: 'var(--text-muted)', fontFamily: 'monospace' }}>{t('share.viewer.loadingShort')}</div>}>
         <CinematicAdminReport report={report} embedded />
       </Suspense>
     </div>

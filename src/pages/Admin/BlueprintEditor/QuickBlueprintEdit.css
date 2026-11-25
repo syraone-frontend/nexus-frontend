@@ -289,7 +289,7 @@
 .qbe-select:focus { outline: none; border-color: var(--nr-primary); }
 .qbe-inp::placeholder,
 .qbe-textarea::placeholder { color: var(--nr-fg-faint); }
-.qbe-select option { background: #0c0c14; color: var(--nr-fg); }
+.qbe-select option { background: var(--surface-elevated); color: var(--nr-fg); }
 
 /* ── Sliders (decision scope, stakeholder loads) ─────────────── */
 .qbe-sld {

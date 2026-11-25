@@ -151,7 +151,7 @@ export default function AuditTrail() {
                               <div className="col-span-2 md:col-span-4">
                                 <div className="text-[var(--text-faint)] uppercase tracking-wider mb-1">{t('auditTrail.details.details')}</div>
                                 {/* TODO(i18n): JSON dump intentionally left as raw debug payload. */}
-                                <pre className="text-[10px] bg-black/30 border border-white/[0.06] rounded p-2 overflow-auto max-h-64 whitespace-pre-wrap break-all">
+                                <pre className="text-[10px] bg-[var(--surface-sunken)] text-[var(--text-secondary)] border border-[var(--divider)] rounded p-2 overflow-auto max-h-64 whitespace-pre-wrap break-all">
                                   {JSON.stringify(e.details, null, 2)}
                                 </pre>
                               </div>

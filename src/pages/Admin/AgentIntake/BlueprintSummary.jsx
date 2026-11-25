@@ -49,7 +49,7 @@ function ReadableEvidence({ data }) {
           ? null
           : typeof v === 'boolean'
             ? t(v ? 'agentIntake.evidence.yes' : 'agentIntake.evidence.no')
-            : formatField(k, v, t);
+            : formatField(k, v, t, { inline: false });
         return (
           <Fragment key={k}>
             <dt>{fieldLabel(k, t)}</dt>

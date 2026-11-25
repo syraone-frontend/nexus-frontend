@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useIntakeCategories } from '@/constants/intakeCategories';
+import { formatField } from './evidenceSummary';
 
 /**
  * EvidencePane — right rail of the Agent Intake flow.
@@ -116,12 +117,20 @@ function renderKV(obj, t) {
   return entries.map(([key, value]) => {
     let display;
     if (Array.isArray(value)) {
-      const slice = value.slice(0, 3).map(labelOfItem).filter(Boolean);
+      // Enum codes (context flags) through the shared formatter (BUG-57).
+      const slice = value
+        .slice(0, 3)
+        .map((it) => (it !== null && typeof it === 'object' ? labelOfItem(it) : formatField(key, [it], t)))
+        .filter(Boolean);
       display = slice.join(', ') + (value.length > 3 ? '\u2026' : '');
     } else if (value && typeof value === 'object') {
       display = labelOfItem(value);
+    } else if (typeof value === 'boolean') {
+      display = t(value ? 'agentIntake.evidence.yes' : 'agentIntake.evidence.no');
     } else {
-      display = String(value);
+      // Scales read "Autonomy level 2/5", work mode / level / years get their
+      // EN/AR labels instead of the raw captured value (BUG-57).
+      display = formatField(key, value, t, { inline: false });
     }
     return (
       <Fragment key={key}>

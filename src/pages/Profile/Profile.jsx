@@ -146,7 +146,7 @@ export default function Profile() {
         <div className="h-24 bg-gradient-to-r from-violet-500/20 via-cyan-500/10 to-emerald-500/20" />
         <CardContent className="relative pt-0">
           <div className="flex items-end gap-4 -mt-8">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-[var(--text-primary)] text-xl font-bold ring-4 ring-[#09090b] shadow-xl">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-[var(--text-primary)] text-xl font-bold ring-4 ring-[var(--surface-base)] shadow-xl">
               {initials}
             </div>
             <div className="pb-1 flex-1">
