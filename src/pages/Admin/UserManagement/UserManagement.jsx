@@ -31,6 +31,8 @@ import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import { USERS_FILTER_SCHEMA, USER_DEFAULTS, filterUsers } from './userFilters';
 import { listAuthUsers } from '@/api/users';
+import UserRowActions from './UserRowActions';
+import { activeAssessors, isActiveUser } from './userActions';
 
 /** Stable role values — labels and descriptions come from glossary i18n. */
 const ROLE_VALUES = ['admin', 'candidate', 'assessor', 'manager', 'governance', 'analytics'];
@@ -76,6 +78,8 @@ export default function UserManagement() {
   const [users, setUsers] = useState([]);
   const [usersLoading, setUsersLoading] = useState(true);
   const visibleUsers = useMemo(() => filterUsers(users, filters.values), [users, filters.values]);
+  const assessors = useMemo(() => activeAssessors(users), [users]);
+  const nameById = useMemo(() => Object.fromEntries(users.map((u) => [u.id, u.full_name || u.email])), [users]);
 
   // Per-assessor candidate-limit inline edit
   const [editingId, setEditingId] = useState(null);
@@ -346,12 +350,15 @@ export default function UserManagement() {
                       <TableHead className="text-[var(--text-muted)]">
                         {t('userManagement.list.columns.joined')}
                       </TableHead>
+                      <TableHead className="text-[var(--text-muted)] pe-6">
+                        {t('w3Analytics.users.actionsColumn')}
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {visibleUsers.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={6}>
+                        <TableCell colSpan={7}>
                           <EmptyState
                             icon="◇"
                             title={t('userManagement.list.noMatchTitle', { defaultValue: 'No users match' })}
@@ -369,10 +376,17 @@ export default function UserManagement() {
                           </span>
                         </TableCell>
                         <TableCell>
-                          <span className="inline-flex items-center gap-1.5 text-sm text-emerald-400">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]" />
-                            {t('userManagement.list.active')}
-                          </span>
+                          {isActiveUser(u) ? (
+                            <span className="inline-flex items-center gap-1.5 text-sm text-emerald-400">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]" />
+                              {t('userManagement.list.active')}
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 text-sm text-[var(--text-faint)]">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-faint)]" />
+                              {t('w3Analytics.users.inactive')}
+                            </span>
+                          )}
                         </TableCell>
                         <TableCell className="text-sm">
                           {u.role !== 'assessor' ? (
@@ -412,6 +426,15 @@ export default function UserManagement() {
                           )}
                         </TableCell>
                         <TableCell className="text-xs text-[var(--text-faint)]">{formatDate(u.created_at, i18n.language)}</TableCell>
+                        <TableCell className="pe-6">
+                          <UserRowActions
+                            user={u}
+                            currentUserId={currentUser?.id}
+                            assessors={assessors}
+                            ownerName={u.created_by ? nameById[u.created_by] : undefined}
+                            onChanged={loadUsers}
+                          />
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
