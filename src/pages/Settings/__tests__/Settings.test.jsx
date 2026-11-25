@@ -5,7 +5,7 @@ import Settings from '../Settings';
 import api from '@/lib/http';
 
 vi.mock('@/lib/http', () => ({
-  default: { get: vi.fn() },
+  default: { get: vi.fn(() => Promise.resolve({ data: {} })) },
   API_ROOT_URL: 'http://localhost:8000',
 }));
 
@@ -24,7 +24,8 @@ test('translates the raw API/DB health status codes instead of printing them raw
   const fetchMock = mockHealth({ status: 'ok', database: 'ok', version: '0.1.0' });
   render(<Settings />);
   expect(fetchMock).toHaveBeenCalledWith('http://localhost:8000/health');
-  expect(api.get).not.toHaveBeenCalled();
+  // Health goes through fetch; the only api call is /admin/v1-config.
+  expect(api.get).not.toHaveBeenCalledWith(expect.stringContaining('health'));
 
   await waitFor(() => expect(screen.getAllByText('Operational')).toHaveLength(2));
   expect(screen.queryByText('ok')).not.toBeInTheDocument();
@@ -55,4 +56,16 @@ test('shows the 85% completion floor the backend validity resolver applies', asy
   render(<Settings />);
   expect(await screen.findByText('85%')).toBeInTheDocument();
   expect(screen.queryByText('70%')).not.toBeInTheDocument();
+});
+
+test('shows the completion floor and retention from /admin/v1-config', async () => {
+  mockHealth({ status: 'ok', database: 'ok' });
+  api.get.mockResolvedValueOnce({ data: {
+    use_cases: ['developmental'], min_completion_ratio: 0.9,
+    retention: { data_months: 12, audit_months: 36, deletion_request_days: 14 },
+  } });
+  render(<Settings />);
+  expect(await screen.findByText('90%')).toBeInTheDocument();
+  expect(api.get).toHaveBeenCalledWith('/admin/v1-config');
+  expect(screen.getByText(/12 months/)).toBeInTheDocument();
 });

@@ -3614,7 +3614,8 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Settings renders in 
               <span
                 class="text-sm font-mono text-[var(--text-muted)]"
               >
-                85%
+                85
+                %
               </span>
             </div>
             <div
@@ -3656,7 +3657,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Settings renders in 
               <span
                 class="text-sm text-[var(--text-muted)]"
               >
-                أربعة مستويات (كاملة / تحذير / منخفضة / محجوبة)
+                7 حالات (ظاهرة / بتحذير / منخفضة / غير مقيسة بموثوقية / مخفية / محجوبة / غير مُنشأة)
               </span>
             </div>
           </div>
@@ -3702,7 +3703,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Settings renders in 
             <span
               class="text-sm text-[var(--text-muted)]"
             >
-              محفوظة بلا حد زمني (V1)
+              24 شهرًا ثم تُحذف · تُنفَّذ طلبات الحذف خلال 30 يومًا
             </span>
           </div>
           <div

@@ -30,7 +30,7 @@
       "outputStateResolution": "Output State Resolution",
       "moderate": "MODERATE",
       "flagMeanImputation": "Flag + Mean Imputation",
-      "fourLevelStates": "4-level (FULL / CAUTION / DOWNGRADED / BLOCKED)",
+      "fourLevelStates": "7 states (Visible / Caution / Downgraded / Not reliably measured / Hidden / Blocked / Not generated)",
       "domains": {
         "D1": "Cognitive Architecture",
         "D2": "Personality Architecture",
@@ -51,7 +51,7 @@
     "dataRetention": {
       "heading": "Data Retention",
       "assessmentData": "Assessment Data",
-      "assessmentDataValue": "Retained indefinitely (V1)",
+      "assessmentDataValue": "{{months}} months, then purged · deletion on request within {{days}} days",
       "scoringRuns": "Scoring Runs",
       "scoringRunsValue": "Full audit trail preserved",
       "reports": "Reports",

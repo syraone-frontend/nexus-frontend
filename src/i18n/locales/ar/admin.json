@@ -30,7 +30,7 @@
       "outputStateResolution": "تحديد حالة المخرجات",
       "moderate": "متوسطة",
       "flagMeanImputation": "وضع علامة + إسناد المتوسط",
-      "fourLevelStates": "أربعة مستويات (كاملة / تحذير / منخفضة / محجوبة)",
+      "fourLevelStates": "7 حالات (ظاهرة / بتحذير / منخفضة / غير مقيسة بموثوقية / مخفية / محجوبة / غير مُنشأة)",
       "domains": {
         "D1": "البنية المعرفية",
         "D2": "البنية الشخصية",
@@ -51,7 +51,7 @@
     "dataRetention": {
       "heading": "الاحتفاظ بالبيانات",
       "assessmentData": "بيانات التقييم",
-      "assessmentDataValue": "محفوظة بلا حد زمني (V1)",
+      "assessmentDataValue": "{{months}} شهرًا ثم تُحذف · تُنفَّذ طلبات الحذف خلال {{days}} يومًا",
       "scoringRuns": "عمليات التقييم",
       "scoringRunsValue": "سجل تدقيق كامل محفوظ",
       "reports": "التقارير",

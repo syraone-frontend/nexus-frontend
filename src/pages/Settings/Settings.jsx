@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { API_ROOT_URL } from '@/lib/http';
+import api, { API_ROOT_URL } from '@/lib/http';
 import { glossaryLabel } from '@/i18n/enumLabel';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -22,6 +22,13 @@ const ACTIVE_DOMAINS = [
 // V1 use cases (PRD §0.4): developmental and hiring support on a validated blueprint only
 const USE_CASES = ['developmental', 'hiring_support_validated_blueprint'];
 
+// Fallback until GET /admin/v1-config answers; the backend is the source.
+const DEFAULT_V1_CONFIG = {
+  use_cases: USE_CASES,
+  min_completion_ratio: 0.85,
+  retention: { data_months: 24, audit_months: 36, deletion_request_days: 30 },
+};
+
 // Backend /health returns raw status codes ("ok"/"degraded"/"error"); translate
 // them instead of printing the raw code.
 function healthStatusLabel(t, value) {
@@ -38,6 +45,13 @@ export default function Settings() {
   const [health, setHealth] = useState(null);
   const [healthLoading, setHealthLoading] = useState(true);
   const [healthError, setHealthError] = useState('');
+  const [v1Config, setV1Config] = useState(DEFAULT_V1_CONFIG);
+
+  useEffect(() => {
+    api.get('/admin/v1-config')
+      .then((r) => { if (r?.data?.use_cases) setV1Config(r.data); })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     checkHealth();
@@ -166,7 +180,7 @@ export default function Settings() {
           <div>
             <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-3">{t('settings.v1Configuration.supportedUseCases')}</p>
             <div className="flex flex-wrap gap-2">
-              {USE_CASES.map((uc) => (
+              {v1Config.use_cases.map((uc) => (
                 <span
                   key={uc}
                   className="inline-flex items-center rounded-lg border border-[var(--divider)] bg-transparent px-3 py-1.5 text-xs text-[var(--text-muted)]"
@@ -186,7 +200,7 @@ export default function Settings() {
               <div className="flex items-center justify-between py-2 border-b border-[var(--divider)]">
                 <span className="text-sm text-[var(--text-faint)]">{t('settings.v1Configuration.minimumCompletionRatio')}</span>
                 {/* validity_resolver: completion_ratio < 0.85 is INCOMPLETE (PRD §6.1) */}
-                <span className="text-sm font-mono text-[var(--text-muted)]">85%</span>
+                <span className="text-sm font-mono text-[var(--text-muted)]">{Math.round(v1Config.min_completion_ratio * 100)}%</span>
               </div>
               <div className="flex items-center justify-between py-2 border-b border-[var(--divider)]">
                 <span className="text-sm text-[var(--text-faint)]">{t('settings.v1Configuration.confidenceThreshold')}</span>
@@ -217,7 +231,7 @@ export default function Settings() {
           <div className="space-y-2">
             <div className="flex items-center justify-between py-2 border-b border-[var(--divider)]">
               <span className="text-sm text-[var(--text-faint)]">{t('settings.dataRetention.assessmentData')}</span>
-              <span className="text-sm text-[var(--text-muted)]">{t('settings.dataRetention.assessmentDataValue')}</span>
+              <span className="text-sm text-[var(--text-muted)]">{t('settings.dataRetention.assessmentDataValue', { months: v1Config.retention.data_months, days: v1Config.retention.deletion_request_days })}</span>
             </div>
             <div className="flex items-center justify-between py-2 border-b border-[var(--divider)]">
               <span className="text-sm text-[var(--text-faint)]">{t('settings.dataRetention.scoringRuns')}</span>
