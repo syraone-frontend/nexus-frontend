@@ -7,10 +7,11 @@ import { normalizeLanguage } from '@/api/userPreferences';
 import { useAuth } from '@/hooks/useAuth';
 import { defaultAudienceForRole } from '@/lib/reportAudience';
 import { fetchReportPdf, saveBlob } from '@/api/reports';
+import { isHeldForReview } from '@/lib/reportRelease';
 import { Button } from '@/components/ui/button';
 
 export default function CompletionScreen({ sessionId }) {
-  const { t, i18n } = useTranslation('assessment');
+  const { t, i18n } = useTranslation(['assessment', 'reports']);
   const navigate = useNavigate();
   const { user } = useAuth();
   // The candidate's own report, never the full admin one
@@ -19,6 +20,8 @@ export default function CompletionScreen({ sessionId }) {
   const [reportId, setReportId] = useState(null);
   const [pdfBlob, setPdfBlob] = useState(null);
   const [checking, setChecking] = useState(true);
+  // Held by the release gate: no PDF until a reviewer approves it
+  const [underReview, setUnderReview] = useState(false);
 
   useEffect(() => {
     if (!sessionId) { setChecking(false); return; }
@@ -36,6 +39,11 @@ export default function CompletionScreen({ sessionId }) {
         const resp = await api.get(`/reports/session/${sessionId}?language=${reportLanguage}`);
         const reports = resp.data || [];
         const ownReport = reports.find(r => r.audience_type === audience);
+        if (ownReport && isHeldForReview(ownReport)) {
+          setUnderReview(true);
+          setChecking(false);
+          return;
+        }
         if (ownReport) {
           const blob = await fetchReportPdf(ownReport.id);
           if (cancelled) return;
@@ -134,7 +142,14 @@ export default function CompletionScreen({ sessionId }) {
           </div>
         )}
 
-        {!checking && !reportReady && (
+        {underReview && (
+          <div className="py-2 space-y-1" role="status" data-testid="report-under-review">
+            <p className="text-sm font-medium text-[var(--text-primary)]">{t('reports:viewer.candidateHeld.underReview.title')}</p>
+            <p className="text-sm text-[var(--text-faint)]">{t('reports:viewer.candidateHeld.underReview.body')}</p>
+          </div>
+        )}
+
+        {!checking && !reportReady && !underReview && (
           <div className="py-2">
             <p className="text-sm text-[var(--text-faint)]">
               {t('completion.reportProcessing')}

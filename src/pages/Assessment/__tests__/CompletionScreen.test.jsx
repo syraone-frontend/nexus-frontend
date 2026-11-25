@@ -58,4 +58,26 @@ describe('CompletionScreen', () => {
     });
     expect(api.get).toHaveBeenCalledTimes(1);
   });
+
+  // A report the release gate holds can't be downloaded (409) until approved:
+  // say it is being reviewed instead of polling for a minute.
+  it('shows the under-review state for a held candidate report and fetches no PDF', async () => {
+    api.get.mockResolvedValue({ data: [
+      { id: 'rC', audience_type: 'candidate', release_decision: 'restricted_pending_review', human_review_required: true },
+    ] });
+
+    render(<MemoryRouter><CompletionScreen sessionId="s1" /></MemoryRouter>);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2100);
+    });
+
+    expect(screen.getByTestId('report-under-review')).toBeInTheDocument();
+    expect(screen.getByText('reports:viewer.candidateHeld.underReview.title')).toBeInTheDocument();
+    expect(api.get).not.toHaveBeenCalledWith('/reports/rC/pdf', expect.anything());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10_000);
+    });
+    expect(api.get).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('completion.reportProcessing')).not.toBeInTheDocument();
+  });
 });
