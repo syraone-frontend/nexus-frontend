@@ -689,7 +689,19 @@ export default function AppLayout() {
   const roleLabel = t(`glossary:role.name.${role}`, { defaultValue: role });
 
   return (
-    <div className={[!isReportRoute && 'app-ds', spaceTheme && 'zedny-theme', spaceTheme && 'deep-space'].filter(Boolean).join(' ') || undefined} style={{ minHeight: '100vh', display: 'flex', background: 'var(--nr-bg)', position: 'relative' }}>
+    <div
+      className={[!isReportRoute && 'app-ds', spaceTheme && 'zedny-theme', spaceTheme && 'deep-space'].filter(Boolean).join(' ') || undefined}
+      style={{
+        minHeight: '100vh',
+        display: 'flex',
+        background: 'var(--nr-bg)',
+        position: 'relative',
+        // Full-bleed pages (the report's fixed ticker) pin their left edge to
+        // this instead of hardcoding the rail's expanded width, so folding
+        // the sidebar doesn't leave them stranded with a stale gap.
+        '--app-sidebar-w': collapsed ? '88px' : '248px',
+      }}
+    >
       {/* Animated deep-space backdrop — paints behind all content (z-index 0). */}
       {spaceTheme && <Starfield />}
 

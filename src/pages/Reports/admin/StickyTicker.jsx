@@ -8,15 +8,38 @@ export default function StickyTicker({ sectionLabel, sessionId, composite }) {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
+    // scrollHeight only changes when the report's content reflows (resize),
+    // not on every scroll tick — cache it instead of re-reading (and forcing
+    // layout) on each 'scroll' event.
+    let scrollHeight = document.documentElement.scrollHeight;
+    const recomputeScrollHeight = () => { scrollHeight = document.documentElement.scrollHeight; };
+
+    const update = () => {
+      raf = 0;
+      const max = scrollHeight - window.innerHeight;
       const p = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
       setPct(p);
       setShow(window.scrollY > 200);
     };
-    onScroll();
+
+    // Native 'scroll' events can fire far more often than once per frame —
+    // pinning a setState to every tick repaints this fixed + backdrop-filter
+    // bar that often too, which Safari's compositor visibly can't keep up
+    // with (Chrome absorbs it fine). Coalesce to one update per frame.
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(update);
+    };
+
+    update();
     document.addEventListener('scroll', onScroll, { passive: true });
-    return () => document.removeEventListener('scroll', onScroll);
+    window.addEventListener('resize', recomputeScrollHeight);
+    return () => {
+      document.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', recomputeScrollHeight);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, []);
 
   const sid = sessionId ? sessionId.slice(0, 8).toUpperCase() : '—';

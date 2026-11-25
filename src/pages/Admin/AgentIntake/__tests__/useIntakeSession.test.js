@@ -306,4 +306,45 @@ describe('useIntakeSession', () => {
     expect(result.current.session.turns).toHaveLength(1);
     expect(result.current.error).toBeInstanceOf(Error);
   });
+
+  test('fetchSuggestions keeps the same identity across session updates', async () => {
+    // AgentIntake.jsx lists fetchSuggestions in a useEffect dependency array.
+    // If fetchSuggestions got a new identity every time the session changed
+    // (including from its own empty-suggestions response), that effect would
+    // re-fire and re-call fetchSuggestions forever — an unbounded fetch loop,
+    // observed live as 80+ requests/session once Gemini started returning
+    // suggestions payloads OpenAI rarely did. Guard the fix by asserting the
+    // reference itself never changes, regardless of how many times the
+    // session updates.
+    api.createSession.mockResolvedValue({
+      id: 's1',
+      current_stage: 'role_identity',
+      turns: [],
+      evidence: {},
+      status: 'in_progress',
+    });
+    api.getSuggestions.mockResolvedValue({ suggestions: {} });
+    api.postTurn.mockResolvedValue({
+      id: 's1',
+      current_stage: 'job_purpose',
+      turns: [{ turn_index: 0, role: 'user', content: 'hi' }],
+      evidence: { role_identity: { role_title: 'X' } },
+      status: 'in_progress',
+    });
+
+    const { result } = renderHook(() => useIntakeSession());
+    await act(async () => {
+      await result.current.start();
+    });
+    const firstIdentity = result.current.fetchSuggestions;
+
+    await act(async () => {
+      await result.current.fetchSuggestions();
+    });
+    await act(async () => {
+      await result.current.postTurn('hi');
+    });
+
+    expect(result.current.fetchSuggestions).toBe(firstIdentity);
+  });
 });
