@@ -105,12 +105,13 @@ const bandOf = (score) => {
   return 'risk';
 };
 
+// Theme-aware (BUG-57): resolved from the --cg-* tokens on .cg-root.
 const bandAccent = {
-  strong:   '#6BE89A',
-  moderate: '#FFC857',
-  risk:     '#FF9356',
-  hidden:   '#525873',
-  unknown:  '#525873',
+  strong:   'var(--cg-strong)',
+  moderate: 'var(--cg-moderate)',
+  risk:     'var(--cg-risk)',
+  hidden:   'var(--cg-ink-4)',
+  unknown:  'var(--cg-ink-4)',
 };
 
 function withOutputState(dim, outputStates = {}) {
@@ -774,14 +775,76 @@ export default function ControlGrid() {
         /* Imports happen at app load; IBM Plex + Instrument Serif are assumed
            to be available project-wide. If not, the fallbacks are acceptable. */
 
+        /* BUG-57: the grid was hard-coded dark, so light mode showed a black
+           page. Colours are tokens: dark keeps the original values, light
+           (html:not(.dark)) maps to the app surfaces with >=4.5:1 text. */
+        .cg-root {
+          --cg-bg: #07080C;
+          --cg-panel: #0A0B11;
+          --cg-panel-2: #0E1018;
+          --cg-cell-1: #11141C;
+          --cg-cell-2: #14171F;
+          --cg-cell-3: #16191F;
+          --cg-ink: #F2F3F8;
+          --cg-ink-2: #C8CBD6;
+          --cg-ink-3: #8389A0;
+          --cg-ink-4: #525873;
+          --cg-sep: #2E3245;
+          --cg-line: rgba(255,255,255,0.07);
+          --cg-line-2: rgba(255,255,255,0.12);
+          --cg-line-3: rgba(255,255,255,0.22);
+          --cg-tint-1: rgba(255,255,255,0.02);
+          --cg-tint-2: rgba(255,255,255,0.04);
+          --cg-tint-3: rgba(255,255,255,0.06);
+          --cg-accent: #4DE5D2;
+          --cg-strong: #6BE89A;
+          --cg-moderate: #FFC857;
+          --cg-risk: #FF9356;
+          --cg-red: #FF5370;
+          --cg-violet: #B58CFF;
+          --cg-head-top: rgba(20,23,31,.6);
+          --cg-head-bottom: rgba(10,11,17,.4);
+          --cg-scrim: rgba(10,11,17,.55);
+          --cg-vignette: rgba(0,0,0,.55);
+        }
+        html:not(.dark) .cg-root {
+          --cg-bg: var(--surface-base);
+          --cg-panel: var(--surface-raised);
+          --cg-panel-2: var(--surface-elevated);
+          --cg-cell-1: #F4F7F9;
+          --cg-cell-2: #FFFFFF;
+          --cg-cell-3: #FFFFFF;
+          --cg-ink: #1A2332;
+          --cg-ink-2: #334457;
+          --cg-ink-3: #4E5E72;
+          --cg-ink-4: #5A6B7D;
+          --cg-sep: #B9C4CF;
+          --cg-line: rgba(26,35,50,0.10);
+          --cg-line-2: rgba(26,35,50,0.16);
+          --cg-line-3: rgba(26,35,50,0.28);
+          --cg-tint-1: rgba(26,35,50,0.02);
+          --cg-tint-2: rgba(26,35,50,0.04);
+          --cg-tint-3: rgba(26,35,50,0.06);
+          --cg-accent: #0F7468;
+          --cg-strong: #1C7049;
+          --cg-moderate: #8A5208;
+          --cg-risk: #A6461A;
+          --cg-red: #B3261E;
+          --cg-violet: #5B3FB5;
+          --cg-head-top: rgba(244,247,249,.9);
+          --cg-head-bottom: rgba(237,241,244,.7);
+          --cg-scrim: rgba(237,241,244,.7);
+          --cg-vignette: rgba(26,35,50,.10);
+        }
+
         .cg-root {
           position: fixed;
           top: 64px;
           left: 248px;
           right: 0;
           bottom: 0;
-          background: #07080C;
-          color: #F2F3F8;
+          background: var(--cg-bg);
+          color: var(--cg-ink);
           font-family: "IBM Plex Sans", -apple-system, system-ui, sans-serif;
           font-size: 14px;
           line-height: 1.4;
@@ -801,8 +864,8 @@ export default function ControlGrid() {
         .cg-layer-grid {
           z-index: 1;
           background-image:
-            linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px);
+            linear-gradient(to right, var(--cg-tint-2) 1px, transparent 1px),
+            linear-gradient(to bottom, var(--cg-tint-2) 1px, transparent 1px);
           background-size: 64px 64px;
           mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
           -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
@@ -810,9 +873,9 @@ export default function ControlGrid() {
         .cg-layer-vignette {
           z-index: 2;
           background:
-            radial-gradient(ellipse at top left, rgba(77,229,210,.06), transparent 50%),
-            radial-gradient(ellipse at bottom right, rgba(181,140,255,.05), transparent 60%),
-            radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,.55) 100%);
+            radial-gradient(ellipse at top left, color-mix(in srgb, var(--cg-accent) 6%, transparent), transparent 50%),
+            radial-gradient(ellipse at bottom right, color-mix(in srgb, var(--cg-violet) 5%, transparent), transparent 60%),
+            radial-gradient(ellipse at center, transparent 30%, var(--cg-vignette) 100%);
         }
 
         .cg-shell {
@@ -830,8 +893,8 @@ export default function ControlGrid() {
           align-items: center;
           padding: 0 24px;
           gap: 24px;
-          border-bottom: 1px solid rgba(255,255,255,0.07);
-          background: linear-gradient(to bottom, rgba(20,23,31,.6), rgba(10,11,17,.4));
+          border-bottom: 1px solid var(--cg-line);
+          background: linear-gradient(to bottom, var(--cg-head-top), var(--cg-head-bottom));
           backdrop-filter: blur(12px);
           -webkit-backdrop-filter: blur(12px);
         }
@@ -844,12 +907,12 @@ export default function ControlGrid() {
           width: 26px;
           height: 26px;
           border-radius: 50%;
-          border: 1px solid rgba(255,255,255,0.22);
+          border: 1px solid var(--cg-line-3);
           background:
-            radial-gradient(circle at 30% 30%, #4DE5D2 0%, transparent 45%),
-            radial-gradient(circle at 70% 60%, #B58CFF 0%, transparent 45%),
-            #0E1018;
-          box-shadow: 0 0 12px rgba(77,229,210,.25);
+            radial-gradient(circle at 30% 30%, var(--cg-accent) 0%, transparent 45%),
+            radial-gradient(circle at 70% 60%, var(--cg-violet) 0%, transparent 45%),
+            var(--cg-panel-2);
+          box-shadow: 0 0 12px color-mix(in srgb, var(--cg-accent) 25%, transparent);
         }
         .cg-brand-name {
           font-family: "Instrument Serif", "Times New Roman", serif;
@@ -859,14 +922,14 @@ export default function ControlGrid() {
         .cg-brand-divider {
           width: 1px;
           height: 18px;
-          background: rgba(255,255,255,0.12);
+          background: var(--cg-line-2);
         }
         .cg-brand-sub {
           font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 10px;
           letter-spacing: 0.18em;
           text-transform: uppercase;
-          color: #8389A0;
+          color: var(--cg-ink-3);
         }
 
         .cg-session-picker {
@@ -880,20 +943,20 @@ export default function ControlGrid() {
           font-size: 10px;
           letter-spacing: 0.18em;
           text-transform: uppercase;
-          color: #8389A0;
+          color: var(--cg-ink-3);
         }
         .cg-picker-loading {
           font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 11px;
-          color: #8389A0;
+          color: var(--cg-ink-3);
         }
         .cg-select {
           font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 11px;
           letter-spacing: 0.06em;
-          color: #F2F3F8;
-          background: #0E1018;
-          border: 1px solid rgba(255,255,255,0.12);
+          color: var(--cg-ink);
+          background: var(--cg-panel-2);
+          border: 1px solid var(--cg-line-2);
           padding: 7px 12px;
           border-radius: 2px;
           min-width: 360px;
@@ -901,9 +964,9 @@ export default function ControlGrid() {
           cursor: pointer;
           transition: border-color .2s;
         }
-        .cg-select:hover { border-color: #4DE5D2; }
-        .cg-select:focus { outline: none; border-color: #4DE5D2; box-shadow: 0 0 0 1px rgba(77,229,210,.4); }
-        .cg-select option { background: #0E1018; color: #F2F3F8; }
+        .cg-select:hover { border-color: var(--cg-accent); }
+        .cg-select:focus { outline: none; border-color: var(--cg-accent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--cg-accent) 40%, transparent); }
+        .cg-select option { background: var(--cg-panel-2); color: var(--cg-ink); }
 
         .cg-run-meta {
           justify-self: end;
@@ -914,13 +977,13 @@ export default function ControlGrid() {
           font-size: 10.5px;
           letter-spacing: 0.14em;
           text-transform: uppercase;
-          color: #8389A0;
+          color: var(--cg-ink-3);
         }
-        .cg-meta-k { color: #525873; }
-        .cg-meta-v { color: #F2F3F8; }
-        .cg-meta-sep { color: #2E3245; }
+        .cg-meta-k { color: var(--cg-ink-4); }
+        .cg-meta-v { color: var(--cg-ink); }
+        .cg-meta-sep { color: var(--cg-sep); }
         .cg-live {
-          color: #6BE89A;
+          color: var(--cg-strong);
           display: inline-flex;
           align-items: center;
           gap: 6px;
@@ -929,14 +992,14 @@ export default function ControlGrid() {
           content: "";
           width: 7px; height: 7px;
           border-radius: 50%;
-          background: #6BE89A;
-          box-shadow: 0 0 6px #6BE89A;
+          background: var(--cg-strong);
+          box-shadow: 0 0 6px var(--cg-strong);
           animation: cgPulse 2.4s ease-out infinite;
         }
         @keyframes cgPulse {
-          0%   { box-shadow: 0 0 0 0 rgba(107,232,154,.6); }
-          70%  { box-shadow: 0 0 0 7px rgba(107,232,154,0); }
-          100% { box-shadow: 0 0 0 0 rgba(107,232,154,0); }
+          0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--cg-strong) 60%, transparent); }
+          70%  { box-shadow: 0 0 0 7px color-mix(in srgb, var(--cg-strong) 0%, transparent); }
+          100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--cg-strong) 0%, transparent); }
         }
 
         /* Hero */
@@ -944,12 +1007,12 @@ export default function ControlGrid() {
           display: grid;
           grid-template-columns: 1.15fr 1.3fr 1.1fr;
           gap: 1px;
-          background: rgba(255,255,255,0.07);
-          border-bottom: 1px solid rgba(255,255,255,0.07);
+          background: var(--cg-line);
+          border-bottom: 1px solid var(--cg-line);
           padding: 0;
         }
         .cg-tile {
-          background: #0A0B11;
+          background: var(--cg-panel);
           padding: 22px 28px;
           position: relative;
         }
@@ -958,7 +1021,7 @@ export default function ControlGrid() {
           font-size: 9.5px;
           letter-spacing: 0.22em;
           text-transform: uppercase;
-          color: #525873;
+          color: var(--cg-ink-4);
           margin-bottom: 12px;
         }
         .cg-tile-composite { }
@@ -973,7 +1036,7 @@ export default function ControlGrid() {
           line-height: 0.85;
           letter-spacing: -0.04em;
           font-feature-settings: "tnum" 1;
-          background: linear-gradient(135deg, #F2F3F8 30%, #4DE5D2 100%);
+          background: linear-gradient(135deg, var(--cg-ink) 30%, var(--cg-accent) 100%);
           -webkit-background-clip: text;
           background-clip: text;
           color: transparent;
@@ -981,7 +1044,7 @@ export default function ControlGrid() {
         .cg-composite-unit {
           font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 13px;
-          color: #8389A0;
+          color: var(--cg-ink-3);
           letter-spacing: 0.06em;
         }
         .cg-composite-cap {
@@ -990,20 +1053,20 @@ export default function ControlGrid() {
           font-size: 9.5px;
           text-transform: uppercase;
           letter-spacing: 0.16em;
-          color: #525873;
+          color: var(--cg-ink-4);
         }
         .cg-composite-bar {
           margin-top: 14px;
           height: 2px;
-          background: rgba(255,255,255,0.07);
+          background: var(--cg-line);
           position: relative;
           overflow: hidden;
         }
         .cg-composite-bar-fill {
           position: absolute;
           inset: 0 auto 0 0;
-          background: linear-gradient(to right, #4DE5D2, #B58CFF);
-          box-shadow: 0 0 12px rgba(77,229,210,.5);
+          background: linear-gradient(to right, var(--cg-accent), var(--cg-violet));
+          box-shadow: 0 0 12px color-mix(in srgb, var(--cg-accent) 50%, transparent);
           transition: width .5s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .cg-composite-sub {
@@ -1014,18 +1077,18 @@ export default function ControlGrid() {
           font-size: 10px;
           letter-spacing: 0.12em;
           text-transform: uppercase;
-          color: #8389A0;
+          color: var(--cg-ink-3);
         }
 
         .cg-stat-row {
           display: grid;
           grid-template-columns: repeat(3, 1fr);
           gap: 1px;
-          background: rgba(255,255,255,0.07);
-          border: 1px solid rgba(255,255,255,0.07);
+          background: var(--cg-line);
+          border: 1px solid var(--cg-line);
         }
         .cg-stat {
-          background: #0A0B11;
+          background: var(--cg-panel);
           padding: 14px 10px 12px;
           text-align: center;
         }
@@ -1035,23 +1098,23 @@ export default function ControlGrid() {
           line-height: 1;
           font-feature-settings: "tnum" 1;
         }
-        .cg-stat-strong { color: #6BE89A; }
-        .cg-stat-mod    { color: #FFC857; }
-        .cg-stat-risk   { color: #FF9356; }
+        .cg-stat-strong { color: var(--cg-strong); }
+        .cg-stat-mod    { color: var(--cg-moderate); }
+        .cg-stat-risk   { color: var(--cg-risk); }
         .cg-stat-lbl {
           margin-top: 8px;
           font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 9px;
           text-transform: uppercase;
           letter-spacing: 0.18em;
-          color: #8389A0;
+          color: var(--cg-ink-3);
         }
         .cg-stat-thresh {
           margin-top: 3px;
           font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 8.5px;
           letter-spacing: 0.12em;
-          color: #525873;
+          color: var(--cg-ink-4);
         }
 
         .cg-val-row {
@@ -1059,7 +1122,7 @@ export default function ControlGrid() {
           grid-template-columns: 110px 1fr;
           align-items: baseline;
           padding: 6px 0;
-          border-bottom: 1px dashed rgba(255,255,255,0.07);
+          border-bottom: 1px dashed var(--cg-line);
         }
         .cg-val-row:last-child { border-bottom: 0; }
         .cg-val-label {
@@ -1067,26 +1130,26 @@ export default function ControlGrid() {
           font-size: 9.5px;
           letter-spacing: 0.18em;
           text-transform: uppercase;
-          color: #525873;
+          color: var(--cg-ink-4);
         }
         .cg-val-value {
           font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 16px;
-          color: #F2F3F8;
+          color: var(--cg-ink);
           letter-spacing: 0.03em;
         }
         .cg-val-valid, .cg-val-pass, .cg-val-valid-run {
-          color: #6BE89A;
+          color: var(--cg-strong);
         }
         .cg-val-pass-with-limits, .cg-val-limited {
-          color: #FFC857;
+          color: var(--cg-moderate);
         }
         .cg-val-invalid, .cg-val-fail, .cg-val-blocked {
-          color: #FF5370;
+          color: var(--cg-red);
         }
         .cg-val-sub {
           font-size: 10px;
-          color: #8389A0;
+          color: var(--cg-ink-3);
           margin-left: 8px;
           letter-spacing: 0.06em;
         }
@@ -1096,19 +1159,19 @@ export default function ControlGrid() {
           display: grid;
           grid-template-columns: 1fr 380px;
           gap: 1px;
-          background: rgba(255,255,255,0.07);
+          background: var(--cg-line);
           overflow: hidden;
           min-height: 0;
         }
         .cg-grid-wrap {
-          background: #07080C;
+          background: var(--cg-bg);
           padding: 22px 28px 20px;
           overflow: auto;
           scrollbar-width: thin;
-          scrollbar-color: rgba(255,255,255,0.22) transparent;
+          scrollbar-color: var(--cg-line-3) transparent;
         }
         .cg-grid-wrap::-webkit-scrollbar { width: 6px; height: 6px; }
-        .cg-grid-wrap::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 2px; }
+        .cg-grid-wrap::-webkit-scrollbar-thumb { background: var(--cg-line-3); border-radius: 2px; }
 
         .cg-frame-header {
           display: flex;
@@ -1116,7 +1179,7 @@ export default function ControlGrid() {
           align-items: center;
           margin-bottom: 18px;
           padding-bottom: 12px;
-          border-bottom: 1px dashed rgba(255,255,255,0.07);
+          border-bottom: 1px dashed var(--cg-line);
           font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 10px;
           letter-spacing: 0.18em;
@@ -1125,12 +1188,12 @@ export default function ControlGrid() {
         .cg-frame-id {
           display: flex;
           gap: 10px;
-          color: #8389A0;
+          color: var(--cg-ink-3);
         }
-        .cg-frame-id-strong { color: #F2F3F8; }
-        .cg-frame-id-sep { color: #2E3245; }
+        .cg-frame-id-strong { color: var(--cg-ink); }
+        .cg-frame-id-sep { color: var(--cg-sep); }
         .cg-frame-status {
-          color: #4DE5D2;
+          color: var(--cg-accent);
           display: inline-flex;
           align-items: center;
           gap: 8px;
@@ -1138,9 +1201,9 @@ export default function ControlGrid() {
         .cg-frame-status::before {
           content: "";
           width: 6px; height: 6px;
-          background: #4DE5D2;
+          background: var(--cg-accent);
           border-radius: 50%;
-          box-shadow: 0 0 6px #4DE5D2;
+          box-shadow: 0 0 6px var(--cg-accent);
         }
 
         .cg-groups {
@@ -1158,15 +1221,15 @@ export default function ControlGrid() {
           font-size: 9.5px;
           letter-spacing: 0.2em;
           text-transform: uppercase;
-          color: #8389A0;
+          color: var(--cg-ink-3);
         }
-        .cg-group-id { color: #F2F3F8; }
-        .cg-group-name { color: #8389A0; }
-        .cg-group-count { color: #525873; }
+        .cg-group-id { color: var(--cg-ink); }
+        .cg-group-name { color: var(--cg-ink-3); }
+        .cg-group-count { color: var(--cg-ink-4); }
         .cg-group-rule {
           flex: 1;
           height: 1px;
-          background: rgba(255,255,255,0.07);
+          background: var(--cg-line);
         }
 
         .cg-grid {
@@ -1189,7 +1252,7 @@ export default function ControlGrid() {
         }
 
         .cg-cell {
-          --c: #FFC857;
+          --c: var(--cg-moderate);
           position: relative;
           overflow: hidden;
           background:
@@ -1197,8 +1260,8 @@ export default function ControlGrid() {
               color-mix(in srgb, var(--c) 14%, transparent),
               color-mix(in srgb, var(--c) 4%, transparent) 60%,
               transparent),
-            #11141C;
-          border: 1px solid color-mix(in srgb, var(--c) 22%, rgba(255,255,255,0.07));
+            var(--cg-cell-1);
+          border: 1px solid color-mix(in srgb, var(--c) 22%, var(--cg-line));
           padding: 12px 12px 10px;
           min-height: 108px;
           display: flex;
@@ -1206,7 +1269,7 @@ export default function ControlGrid() {
           gap: 8px;
           cursor: pointer;
           text-align: left;
-          color: #F2F3F8;
+          color: var(--cg-ink);
           font: inherit;
           transform: translateY(0);
           transition:
@@ -1223,7 +1286,7 @@ export default function ControlGrid() {
               color-mix(in srgb, var(--c) 22%, transparent),
               color-mix(in srgb, var(--c) 8%, transparent) 60%,
               transparent),
-            #14171F;
+            var(--cg-cell-2);
           box-shadow:
             0 0 0 1px color-mix(in srgb, var(--c) 35%, transparent),
             0 0 28px color-mix(in srgb, var(--c) 45%, transparent),
@@ -1256,7 +1319,7 @@ export default function ControlGrid() {
               color-mix(in srgb, var(--c) 24%, transparent),
               color-mix(in srgb, var(--c) 9%, transparent) 60%,
               transparent),
-            #16191F;
+            var(--cg-cell-3);
           box-shadow:
             inset 0 0 0 1px var(--c),
             inset 0 0 22px color-mix(in srgb, var(--c) 18%, transparent),
@@ -1379,22 +1442,22 @@ export default function ControlGrid() {
           font-size: 9.5px;
           letter-spacing: 0.14em;
           text-transform: uppercase;
-          color: #C8CBD6;
+          color: var(--cg-ink-2);
         }
         .cg-cell-method {
           font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 8.5px;
           letter-spacing: 0.1em;
-          color: #525873;
+          color: var(--cg-ink-4);
           padding: 1px 5px;
-          border: 1px solid rgba(255,255,255,0.07);
+          border: 1px solid var(--cg-line);
           border-radius: 1px;
         }
         .cg-cell-name {
           font-family: "Instrument Serif", serif;
           font-size: 15px;
           line-height: 1.2;
-          color: #F2F3F8;
+          color: var(--cg-ink);
           letter-spacing: -0.005em;
         }
         .cg-cell-score-row {
@@ -1425,21 +1488,21 @@ export default function ControlGrid() {
           font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 8.5px;
           letter-spacing: 0.12em;
-          color: #8389A0;
+          color: var(--cg-ink-3);
           text-transform: uppercase;
         }
         .cg-cell-hidden-stamp {
           font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 10px;
           letter-spacing: 0.18em;
-          color: #525873;
-          border: 1px dashed #525873;
+          color: var(--cg-ink-4);
+          border: 1px dashed var(--cg-ink-4);
           padding: 3px 8px;
           text-transform: uppercase;
         }
         .cg-cell-bar {
           height: 2px;
-          background: rgba(255,255,255,0.07);
+          background: var(--cg-line);
           position: relative;
           overflow: hidden;
         }
@@ -1451,43 +1514,43 @@ export default function ControlGrid() {
 
         /* Drilldown */
         .cg-drill {
-          background: #0A0B11;
+          background: var(--cg-panel);
           padding: 24px 22px;
           overflow: auto;
           scrollbar-width: thin;
-          scrollbar-color: rgba(255,255,255,0.22) transparent;
+          scrollbar-color: var(--cg-line-3) transparent;
         }
         .cg-drill::-webkit-scrollbar { width: 6px; }
-        .cg-drill::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 2px; }
+        .cg-drill::-webkit-scrollbar-thumb { background: var(--cg-line-3); border-radius: 2px; }
 
         .cg-drill-empty {
           text-align: center;
           padding: 60px 16px;
-          color: #8389A0;
+          color: var(--cg-ink-3);
         }
         .cg-drill-empty-ico {
           font-size: 32px;
-          color: #4DE5D2;
+          color: var(--cg-accent);
           opacity: 0.5;
           margin-bottom: 16px;
         }
         .cg-drill-empty-title {
           font-family: "Instrument Serif", serif;
           font-size: 18px;
-          color: #C8CBD6;
+          color: var(--cg-ink-2);
           margin-bottom: 8px;
         }
         .cg-drill-empty-sub {
           font-size: 12px;
           line-height: 1.5;
-          color: #525873;
+          color: var(--cg-ink-4);
           max-width: 260px;
           margin: 0 auto;
         }
 
         .cg-drill-head {
           padding-bottom: 18px;
-          border-bottom: 1px solid rgba(255,255,255,0.07);
+          border-bottom: 1px solid var(--cg-line);
           margin-bottom: 18px;
         }
         .cg-drill-id {
@@ -1495,14 +1558,14 @@ export default function ControlGrid() {
           font-size: 10px;
           letter-spacing: 0.2em;
           text-transform: uppercase;
-          color: #4DE5D2;
+          color: var(--cg-accent);
           margin-bottom: 6px;
         }
         .cg-drill-name {
           font-family: "Instrument Serif", serif;
           font-size: 24px;
           line-height: 1.2;
-          color: #F2F3F8;
+          color: var(--cg-ink);
           letter-spacing: -0.01em;
         }
         .cg-drill-domain {
@@ -1511,7 +1574,7 @@ export default function ControlGrid() {
           font-size: 9.5px;
           letter-spacing: 0.16em;
           text-transform: uppercase;
-          color: #525873;
+          color: var(--cg-ink-4);
         }
 
         .cg-drill-score {
@@ -1524,14 +1587,14 @@ export default function ControlGrid() {
           font-family: "Instrument Serif", serif;
           font-size: 64px;
           line-height: 0.85;
-          color: #F2F3F8;
+          color: var(--cg-ink);
           letter-spacing: -0.03em;
           font-feature-settings: "tnum" 1;
         }
         .cg-drill-score-unit {
           font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 12px;
-          color: #8389A0;
+          color: var(--cg-ink-3);
           letter-spacing: 0.06em;
         }
 
@@ -1539,12 +1602,12 @@ export default function ControlGrid() {
           display: grid;
           grid-template-columns: 1fr 1fr;
           gap: 1px;
-          background: rgba(255,255,255,0.07);
-          border: 1px solid rgba(255,255,255,0.07);
+          background: var(--cg-line);
+          border: 1px solid var(--cg-line);
           margin-bottom: 22px;
         }
         .cg-drill-kv > div {
-          background: #0A0B11;
+          background: var(--cg-panel);
           padding: 10px 12px;
         }
         .cg-drill-kv dt {
@@ -1552,13 +1615,13 @@ export default function ControlGrid() {
           font-size: 8.5px;
           letter-spacing: 0.18em;
           text-transform: uppercase;
-          color: #525873;
+          color: var(--cg-ink-4);
           margin-bottom: 4px;
         }
         .cg-drill-kv dd {
           font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 12px;
-          color: #F2F3F8;
+          color: var(--cg-ink);
           letter-spacing: 0.02em;
         }
 
@@ -1567,7 +1630,7 @@ export default function ControlGrid() {
           font-size: 9.5px;
           letter-spacing: 0.22em;
           text-transform: uppercase;
-          color: #525873;
+          color: var(--cg-ink-4);
           margin-bottom: 10px;
         }
         .cg-drill-facets {
@@ -1587,7 +1650,7 @@ export default function ControlGrid() {
         .cg-facet-id {
           font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 10px;
-          color: #C8CBD6;
+          color: var(--cg-ink-2);
           letter-spacing: 0.04em;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -1595,30 +1658,30 @@ export default function ControlGrid() {
         }
         .cg-facet-bar {
           height: 3px;
-          background: rgba(255,255,255,0.07);
+          background: var(--cg-line);
           position: relative;
           overflow: hidden;
         }
         .cg-facet-bar-fill {
           position: absolute;
           top: 0; bottom: 0; left: 0;
-          background: linear-gradient(to right, #4DE5D2, #B58CFF);
-          box-shadow: 0 0 8px rgba(77,229,210,.4);
+          background: linear-gradient(to right, var(--cg-accent), var(--cg-violet));
+          box-shadow: 0 0 8px color-mix(in srgb, var(--cg-accent) 40%, transparent);
         }
         .cg-facet-num {
           font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 11px;
-          color: #F2F3F8;
+          color: var(--cg-ink);
           text-align: right;
           font-feature-settings: "tnum" 1;
         }
         .cg-drill-empty-facets {
           font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 10px;
-          color: #525873;
+          color: var(--cg-ink-4);
           text-align: center;
           padding: 14px;
-          border: 1px dashed rgba(255,255,255,0.07);
+          border: 1px dashed var(--cg-line);
         }
 
         /* Empty states */
@@ -1629,13 +1692,13 @@ export default function ControlGrid() {
         .cg-empty-title {
           font-family: "Instrument Serif", serif;
           font-size: 22px;
-          color: #C8CBD6;
+          color: var(--cg-ink-2);
           margin-bottom: 8px;
         }
         .cg-empty-sub {
           font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 11px;
-          color: #8389A0;
+          color: var(--cg-ink-3);
           letter-spacing: 0.04em;
           max-width: 420px;
           margin: 0 auto 10px;
@@ -1643,7 +1706,7 @@ export default function ControlGrid() {
         .cg-empty-hint {
           font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 10px;
-          color: #525873;
+          color: var(--cg-ink-4);
           letter-spacing: 0.14em;
           text-transform: uppercase;
         }
@@ -1651,9 +1714,9 @@ export default function ControlGrid() {
         /* Skeleton */
         .cg-skel {
           background: linear-gradient(90deg,
-            rgba(255,255,255,0.02) 0%,
-            rgba(255,255,255,0.06) 50%,
-            rgba(255,255,255,0.02) 100%);
+            var(--cg-tint-1) 0%,
+            var(--cg-tint-3) 50%,
+            var(--cg-tint-1) 100%);
           background-size: 200% 100%;
           animation: cgShimmer 1.6s linear infinite;
           border-radius: 2px;
@@ -1669,26 +1732,26 @@ export default function ControlGrid() {
           grid-template-columns: 1fr auto 1fr;
           align-items: center;
           padding: 0 24px;
-          border-top: 1px solid rgba(255,255,255,0.07);
-          background: rgba(10,11,17,.55);
+          border-top: 1px solid var(--cg-line);
+          background: var(--cg-scrim);
           backdrop-filter: blur(8px);
           font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
           font-size: 10px;
           letter-spacing: 0.14em;
           text-transform: uppercase;
-          color: #8389A0;
+          color: var(--cg-ink-3);
         }
         .cg-bottom-left { display: flex; align-items: center; gap: 12px; }
-        .cg-bottom-center { justify-self: center; color: #C8CBD6; }
+        .cg-bottom-center { justify-self: center; color: var(--cg-ink-2); }
         .cg-bottom-right { justify-self: end; }
         .cg-bottom-link {
-          color: #4DE5D2;
+          color: var(--cg-accent);
           text-decoration: none;
           transition: color .2s;
         }
-        .cg-bottom-link:hover { color: #B58CFF; }
+        .cg-bottom-link:hover { color: var(--cg-violet); }
         .cg-clock {
-          color: #F2F3F8;
+          color: var(--cg-ink);
           font-feature-settings: "tnum" 1;
           letter-spacing: 0.08em;
         }

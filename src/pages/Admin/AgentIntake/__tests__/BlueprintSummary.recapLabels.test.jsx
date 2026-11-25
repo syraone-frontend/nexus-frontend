@@ -103,6 +103,9 @@ describe('BlueprintSummary recap + header', () => {
     fireEvent.click(screen.getByText('Professional · 3 years of experience'));
     expect(screen.getByText('Expected experience (years)')).toBeInTheDocument();
     expect(screen.getByText('3 years of experience')).toBeInTheDocument();
+    // BUG-57: the expanded row already names the field, so scales show "n/5"
+    fireEvent.click(screen.getByText('Autonomy level 2/5 · Complexity 2/5 · Ambiguity 4/5 · Risk 4/5'));
+    expect(screen.getAllByText('4/5')).toHaveLength(2);
   });
 
   test('AR: header level and recap are Arabic', async () => {

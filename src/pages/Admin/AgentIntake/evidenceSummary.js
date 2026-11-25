@@ -71,8 +71,10 @@ function valueLabel(key, value, t) {
 /**
  * Human text of one captured field, or '' when there is nothing to show.
  * Without `t` (non-React callers) values are returned as captured.
+ * `inline: false` drops the field name from scale values ("2/5") for
+ * key/value layouts that already show it (BUG-57).
  */
-function formatField(key, value, t) {
+function formatField(key, value, t, { inline = true } = {}) {
   if (value === null || value === undefined) return '';
   if (Array.isArray(value)) {
     return value
@@ -83,7 +85,9 @@ function formatField(key, value, t) {
   if (typeof value === 'object') return labelOf(value);
   if (!t) return String(value);
   if (typeof value === 'number' && SCALE_FIELDS.has(key)) {
-    return t('agentIntake.evidence.scaleValue', { label: fieldLabel(key, t), value });
+    return inline
+      ? t('agentIntake.evidence.scaleValue', { label: fieldLabel(key, t), value })
+      : t('agentIntake.evidence.scaleOnly', { value });
   }
   if (typeof value === 'number' && key === 'years_experience_expected') {
     return t('agentIntake.evidence.yearsValue', { count: value });

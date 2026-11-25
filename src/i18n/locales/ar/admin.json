@@ -1945,6 +1945,7 @@
         "flags": "السياق"
       },
       "scaleValue": "{{label}} {{value}} من 5",
+      "scaleOnly": "{{value}} من 5",
       "yearsValue_zero": "بدون خبرة سابقة",
       "yearsValue_one": "خبرة سنة واحدة",
       "yearsValue_two": "خبرة سنتين",
