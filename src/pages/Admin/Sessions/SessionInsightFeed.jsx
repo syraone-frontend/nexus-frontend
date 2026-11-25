@@ -6,7 +6,7 @@ import { formatDateTime } from '@/utils/formatDate';
 
 const KNOWN_TYPES = new Set([
   'profile', 'growth', 'archetype', 'style', 'strength', 'blind_spot',
-  'wellbeing', 'learning', 'readiness', 'alignment',
+  'wellbeing', 'learning', 'alignment',
 ]);
 
 /**

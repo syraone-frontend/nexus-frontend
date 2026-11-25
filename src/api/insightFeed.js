@@ -3,12 +3,16 @@ import api from '@/lib/http';
 /**
  * Feed entry types never shown in the UI.
  *
- * `projection` ("Future Self") is built from the average of every visible
- * dimension score, which is an overall/composite score. The PRD forbids a
- * composite score anywhere, so the entry is dropped on the client until the
- * backend stops emitting it.
+ * - `projection` ("Future Self") is built from the average of every visible
+ *   dimension score, which is an overall/composite score.
+ * - `readiness` ("Leadership Readiness") is a verdict band ("Ready Now",
+ *   "Developing", ...) cut from a weighted composite across nine dimensions
+ *   from four domains, with missing dimensions filled in as 50.
+ *
+ * The PRD forbids a composite score or overall verdict anywhere, so both are
+ * dropped on the client until the backend stops emitting them.
  */
-export const HIDDEN_INSIGHT_TYPES = new Set(['projection']);
+export const HIDDEN_INSIGHT_TYPES = new Set(['projection', 'readiness']);
 
 /** Feed entries safe to show, in feed order. Tolerates a missing/odd payload. */
 export function visibleInsights(payload) {

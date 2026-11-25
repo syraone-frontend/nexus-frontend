@@ -23,12 +23,14 @@ describe('SessionInsightFeed', () => {
         { id: '1', type: 'profile', headline: 'Strongest cluster: Drive', body: 'Lean in.' },
         { id: '2', type: 'projection', headline: '12-month optimized: 82/100', body: 'Current 68.' },
         { id: '3', type: 'blind_spot', headline: 'Blind spot: Listening', body: '' },
+        { id: '4', type: 'readiness', headline: 'Ready Now · 0–6 months', body: 'Profile indicates readiness.' },
       ],
     } });
     render(<SessionInsightFeed sessionId="s1" />);
     expect(await screen.findByText('Strongest cluster: Drive')).toBeInTheDocument();
     expect(screen.getByText('Blind spot: Listening')).toBeInTheDocument();
     expect(screen.queryByText(/12-month optimized/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Ready Now/)).not.toBeInTheDocument();
     expect(screen.getAllByTestId('insight-item')).toHaveLength(2);
     expect(screen.getByText('Blind spot')).toBeInTheDocument();
     expect(mockGet).toHaveBeenCalledWith('/insight-feed/admin/s1');

@@ -10,11 +10,12 @@ vi.mock('@/lib/http', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
 beforeEach(() => vi.clearAllMocks());
 
 describe('visibleInsights', () => {
-  it('drops the composite-score projection entry and keeps the rest in order', () => {
+  it('drops the composite-derived projection and readiness entries and keeps the rest in order', () => {
     const payload = { feed: [
       { id: 'a', type: 'profile' },
       { id: 'b', type: 'projection', headline: '12-month optimized: 80/100' },
       { id: 'c', type: 'growth' },
+      { id: 'd', type: 'readiness', headline: 'Ready Now · 0–6 months' },
     ] };
     expect(visibleInsights(payload).map((i) => i.id)).toEqual(['a', 'c']);
   });
