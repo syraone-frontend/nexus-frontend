@@ -126,9 +126,11 @@ export default function BlueprintList() {
   const { t, i18n } = useTranslation('admin');
   const navigate = useNavigate();
   const { user } = useAuth();
-  // Submit/Approve/Validate/Deprecate are admin/governance-only on the backend —
-  // hiding them from assessors avoids dead buttons that 403 ("not authorized").
-  const canManageLifecycle = ['admin', 'governance'].includes(user?.role);
+  // Submit / Deprecate / Archive: admin, governance and the owning assessor
+  // (the backend's submit-review, deprecate and transition roles; an assessor
+  // only lists their own blueprints). Same as the History lifecycle panel.
+  // Approve / Validate are handled by reasonAction below.
+  const canManageLifecycle = ['admin', 'governance', 'assessor'].includes(user?.role);
   // Authoring (create / edit / assign / delete) follows the backend write roles.
   // The manager role is read-only (PRD §9.8), so it only gets History.
   const canAuthor = ['admin', 'governance', 'assessor'].includes(user?.role);
@@ -268,7 +270,7 @@ export default function BlueprintList() {
   };
 
   // Menu items for one row, filtered by role and lifecycle status.
-  // Lifecycle transitions (incl. Archive) are admin/governance-only on the backend.
+  // Lifecycle transitions (incl. Archive) follow canManageLifecycle.
   const buildRowActions = (bp) => {
     const s = bp.approval_status;
     const isArchived = s === 'archived';

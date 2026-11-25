@@ -1,10 +1,10 @@
 /**
  * BlueprintList per-row Actions dropdown.
  *
- * Each row has one independent Actions menu. Lifecycle actions
- * (Submit/Approve/Validate/Deprecate/Archive) require admin or governance on
- * the backend, so they're hidden from assessors, who see Edit, History, Assign
- * (on approved/validated) and Delete. Archive and Delete confirm first.
+ * Each row has one independent Actions menu. Submit/Deprecate/Archive go to
+ * admin, governance and the owning assessor (the backend's roles); Approve and
+ * Validate open the blueprint for a written reason and are governance-only
+ * here. Archive and Delete confirm first.
  * Archive is only offered on a deprecated blueprint (the backend's only path to
  * archived) and goes through POST /transition: there is no /archive route.
  */
@@ -74,10 +74,10 @@ describe('BlueprintList actions dropdown', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
-  it('hides governance-only lifecycle actions from an assessor but keeps Assign', async () => {
+  it('gives an assessor Deprecate but not the governance-only Validate', async () => {
     renderAs('assessor');
     const menu = await openMenu('Approved Role');
-    expect(itemNames(menu)).toEqual(['Edit', 'History', 'Assign', 'Delete']);
+    expect(itemNames(menu)).toEqual(['Edit', 'History', 'Assign', 'Deprecate', 'Delete']);
   });
 
   it('shows lifecycle actions to governance, Archive only once deprecated', async () => {
