@@ -19,6 +19,7 @@ import api, { translateError } from '@/lib/http';
 import { glossaryLabel } from '@/i18n/enumLabel';
 import { formatDate } from '@/utils/formatDate';
 import { getReviewQueue, groupHeldBySession } from '@/api/reportReview';
+import { canReviewReports } from '@/lib/reportRelease';
 import PageHeader from '@/components/common/PageHeader';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import EmptyState from '@/components/common/EmptyState';
@@ -117,9 +118,18 @@ export default function ReviewQueue() {
                   {t('review.openReport')}
                 </button>
               </div>
-              <div className="mt-4 max-w-xl">
-                <ReportReviewActions reportIds={g.report_ids} onDone={load} />
-              </div>
+              {(g.can_decide ?? canReviewReports(user?.role, g)) ? (
+                <div className="mt-4 max-w-xl">
+                  <ReportReviewActions reportIds={g.report_ids} onDone={load} />
+                </div>
+              ) : (
+                // BUG-55: an assessor sees their candidates' hiring-support
+                // reports but governance decides them (PRD 9.11).
+                <p className="mt-4 inline-flex rounded-full border border-[var(--divider)] px-2.5 py-0.5 text-xs text-[var(--text-secondary)]"
+                  data-testid="awaiting-governance">
+                  {t('review.awaitingGovernance')}
+                </p>
+              )}
             </li>
           ))}
         </ul>
