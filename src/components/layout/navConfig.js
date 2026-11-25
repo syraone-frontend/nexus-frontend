@@ -21,6 +21,8 @@ export const ADMIN_NAV = [
       { labelKey: 'interviewGuide', path: '/interview-guide' },
       { labelKey: 'developmentPlan', path: '/dev-plan' },
       { labelKey: 'cohortAnalytics', path: '/cohort' },
+      { labelKey: 'teamView', path: '/teams' },
+      { labelKey: 'outcomes', path: '/admin/outcomes' },
     ],
   },
 
@@ -83,6 +85,7 @@ export const ROLE_NAV = {
         { labelKey: 'interviewGuide', path: '/interview-guide' },
         { labelKey: 'developmentPlan', path: '/dev-plan' },
         { labelKey: 'cohortAnalytics', path: '/cohort' },
+        { labelKey: 'outcomes', path: '/admin/outcomes' },
       ],
     },
     { labelKey: 'profile', path: '/profile' },
@@ -91,6 +94,7 @@ export const ROLE_NAV = {
     { labelKey: 'dashboard', path: '/dashboard' },
     { labelKey: 'reports', path: '/reports' },
     { labelKey: 'assessments', path: '/admin/blueprints' },
+    { labelKey: 'teamView', path: '/teams' },
     { labelKey: 'profile', path: '/profile' },
   ],
   governance: [
@@ -98,11 +102,13 @@ export const ROLE_NAV = {
     { labelKey: 'assessments', path: '/admin/blueprints' },
     { labelKey: 'governance', path: '/admin/governance' },
     { labelKey: 'reportReviews', path: '/admin/report-reviews' },
+    { labelKey: 'outcomes', path: '/admin/outcomes' },
     { labelKey: 'profile', path: '/profile' },
   ],
   analytics: [
     { labelKey: 'dashboard', path: '/dashboard' },
     { labelKey: 'analytics', path: '/admin/analytics' },
+    { labelKey: 'teamView', path: '/teams' },
     { labelKey: 'profile', path: '/profile' },
   ],
 };

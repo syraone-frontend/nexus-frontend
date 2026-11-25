@@ -3,6 +3,8 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { vi, describe, test, expect, beforeEach, afterAll } from "vitest";
 import i18n from "@/i18n";
 
+// The role-contexts panel loads its own data; keep it off the network
+vi.mock("@/api/contexts", () => ({ listContextsForSession: vi.fn(() => Promise.resolve([])), getContext: vi.fn(), completenessPct: () => 0, CONTEXT_SCALE_FIELDS: [] }));
 vi.mock("@/api/sessions", () => ({
   getPipelineStatus: vi.fn(),
   getAssessmentBundle: vi.fn(),

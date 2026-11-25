@@ -18,6 +18,7 @@ import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import { PICKER_FILTER_SCHEMA, PICKER_DEFAULTS, filterPicks } from '@/lib/pickerFilters';
 import { isMeasuredDimension, scoreValue } from '@/pages/Reports/dimensionVisibility';
+import SessionDevPlans from './SessionDevPlans';
 
 // Convert "D1-CE" -> "d1Ce" for glossary lookup.
 function dimToGlossaryKey(code) {
@@ -282,6 +283,8 @@ function DevelopmentPlanPage() {
 
       {error && <p className="text-xs text-rose-400">{error}</p>}
       {!report && !error && <p className="text-sm text-[var(--text-faint)]">{t('devPlan.loadingReport')}</p>}
+
+      <SessionDevPlans sessionId={sessionId} />
 
       {focusAreas.length > 0 && focusAreas.map(d => {
         const entry = plan[d.dimension_id] || { actions: [], notes: '' };

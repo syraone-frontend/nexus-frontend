@@ -1408,7 +1408,9 @@
       "roleFitOverride": "Role-Fit Override",
       "normsBenchmarks": "Norms & Benchmarks",
       "helpCenter": "Help Center",
-      "reportReviews": "Report Reviews"
+      "reportReviews": "Report Reviews",
+      "outcomes": "Hiring outcomes",
+      "teamView": "Team view"
     },
     "actions": {
       "signOut": "Sign Out",
@@ -2064,6 +2066,133 @@
       "confidence": "conf",
       "backToEdit": "Back to Edit",
       "sendForReview": "Send for Review"
+    }
+  },
+  "w3Outcomes": {
+    "common": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "loadFailed": "Could not load this data. Try again.",
+      "none": "—",
+      "you": "You",
+      "shortId": "ID {{id}}"
+    },
+    "outcomes": {
+      "title": "Hiring outcomes",
+      "subtitle": "Record how hired candidates actually performed, so assessment results can later be checked against real outcomes.",
+      "filterBlueprint": "Blueprint",
+      "allBlueprints": "All blueprints",
+      "listHeading": "Recorded outcomes",
+      "empty": "No outcomes recorded yet.",
+      "emptyDesc": "Once a hired candidate has a measurable result on the job, record it here against the blueprint they were assessed on.",
+      "readOnlyNote": "You can view outcomes for your own blueprints. Recording outcomes is limited to admins and governance.",
+      "col": {
+        "observedAt": "Observed",
+        "blueprint": "Blueprint",
+        "session": "Session",
+        "metric": "Metric",
+        "value": "Value",
+        "notes": "Notes"
+      },
+      "form": {
+        "heading": "Record an outcome",
+        "blueprint": "Blueprint",
+        "blueprintPlaceholder": "Select a blueprint",
+        "session": "Candidate session",
+        "sessionPlaceholder": "Select a session",
+        "sessionIdLabel": "Candidate session ID",
+        "sessionIdPlaceholder": "UUID of the candidate's assessment session",
+        "metric": "Performance metric",
+        "metricPlaceholder": "e.g. 12-month performance rating",
+        "value": "Performance value (0 to 1)",
+        "valueHint": "Normalise the result to a 0–1 scale, e.g. a rating of 4 out of 5 is 0.8.",
+        "observedAt": "Observed on",
+        "observedAtHint": "Leave empty to use today.",
+        "notes": "Notes",
+        "notesPlaceholder": "Optional context about how this outcome was measured",
+        "submit": "Record outcome",
+        "submitting": "Recording…",
+        "confirm": "Record this outcome? Outcome records cannot be edited or deleted afterwards.",
+        "confirmLabel": "Record",
+        "success": "Outcome recorded.",
+        "errors": {
+          "blueprint": "Select a blueprint.",
+          "session": "Enter a valid session ID.",
+          "metric": "Enter a metric name (up to 100 characters).",
+          "value": "Enter a value between 0 and 1."
+        }
+      }
+    },
+    "teams": {
+      "title": "Team view",
+      "subtitle": "Combine the latest assessment results of a group into one team profile: shared strengths, shared gaps, and where one member covers for others.",
+      "membersHeading": "Team members",
+      "teamName": "Team name",
+      "teamNamePlaceholder": "Optional, e.g. Platform squad",
+      "search": "Search by name or email",
+      "selectedCount_one": "{{count}} selected",
+      "selectedCount_other": "{{count}} selected",
+      "noUsers": "No candidates match.",
+      "idsLabel": "Member user IDs",
+      "idsHint": "Paste user IDs separated by commas, spaces or new lines.",
+      "idsCount_one": "{{count}} ID entered",
+      "idsCount_other": "{{count}} IDs entered",
+      "minGroupNote": "To protect individuals, the team view needs at least {{min}} members and only shows dimensions measured for at least {{min}} of them.",
+      "submit": "Build team view",
+      "submitting": "Building…",
+      "needMembers": "Select at least {{min}} members.",
+      "resultHeading": "Team profile",
+      "reportsFound_one": "Based on {{count}} assessment report",
+      "reportsFound_other": "Based on {{count}} assessment reports",
+      "suppressed": "Too few assessed members to show a team profile without exposing individual results. Add more members.",
+      "noData": "None of the selected members has an assessment report yet.",
+      "strengths": "Shared strengths",
+      "gaps": "Shared gaps",
+      "complementary": "Complementary coverage",
+      "complementaryHint": "Dimensions where results vary widely and at least one member is strong.",
+      "noneInGroup": "None",
+      "byDimension": "By dimension",
+      "col": {
+        "dimension": "Dimension",
+        "domain": "Domain",
+        "mean": "Team mean",
+        "range": "Range",
+        "spread": "Spread",
+        "n": "Members measured"
+      }
+    },
+    "devPlans": {
+      "heading": "All plans for this session",
+      "subtitle": "Every active development plan on this session, from every author.",
+      "empty": "No active plans on this session yet.",
+      "author": "Author",
+      "horizon": "{{n}}-day horizon",
+      "focusAreas_one": "{{count}} focus area",
+      "focusAreas_other": "{{count}} focus areas",
+      "actions_one": "{{count}} action",
+      "actions_other": "{{count}} actions",
+      "updated": "Updated {{date}}",
+      "archive": "Archive",
+      "archiving": "Archiving…",
+      "archiveConfirm": "Archive this development plan? It will no longer appear for this session.",
+      "archiveConfirmLabel": "Archive",
+      "archived": "Plan archived.",
+      "ownOnly": "Only the author can archive a plan."
+    },
+    "contexts": {
+      "heading": "Role contexts",
+      "subtitle": "Context forms describing the role this session was assessed for. The newest one is used for scoring.",
+      "empty": "No context form has been recorded for this session.",
+      "newest": "In use",
+      "completeness": "Completeness {{pct}}%",
+      "created": "Created {{date}}",
+      "view": "View details",
+      "hide": "Hide details",
+      "jobFamily": "Job family",
+      "jobLevel": "Job level",
+      "leadershipScope": "Leadership scope",
+      "successNotes": "Success profile notes",
+      "demands": "Role demands (1–5)"
     }
   }
 }

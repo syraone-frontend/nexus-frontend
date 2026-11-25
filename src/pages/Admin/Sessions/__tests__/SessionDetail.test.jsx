@@ -8,6 +8,8 @@ beforeAll(() => {
 });
 
 // Mock the API module before importing the component
+// The role-contexts panel loads its own data; keep it off the network
+vi.mock("@/api/contexts", () => ({ listContextsForSession: vi.fn(() => Promise.resolve([])), getContext: vi.fn(), completenessPct: () => 0, CONTEXT_SCALE_FIELDS: [] }));
 vi.mock("@/api/sessions", () => ({
   getPipelineStatus: vi.fn(),
   getAssessmentBundle: vi.fn(),
