@@ -784,18 +784,14 @@ export default function Dashboard() {
           {/* ── A. Report Intelligence ── */}
           <div className="glass-card p-6 reveal-on-scroll" style={{ animationDelay: '350ms' }}>
             <SectionHeader>{td('sections.reportIntelligence')}</SectionHeader>
-            <div className="grid grid-cols-4 gap-4 mb-6">
+            {/* No "average composite" tile: PRD Key Decision #4 forbids an
+                omnibus score anywhere, including the platform average. */}
+            <div className="grid grid-cols-3 gap-4 mb-6">
               <PlatformKpi
                 label={td('reports.totalReports')}
                 value={platform.reports.total}
                 trend={td('reports.trend.last7d', { count: platform.reports.last_7_days })}
                 accent="#2DB4A5"
-              />
-              <PlatformKpi
-                label={td('reports.avgComposite')}
-                value={platform.reports.avg_composite ?? '—'}
-                trend={td('reports.trend.acrossDimensions')}
-                accent="#4DD4C5"
               />
               <PlatformKpi
                 label={td('reports.autoReleaseRate')}
