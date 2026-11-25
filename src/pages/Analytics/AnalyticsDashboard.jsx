@@ -122,19 +122,23 @@ export default function AnalyticsDashboard() {
     api.get('/analytics/overview').then(r => setOverview(r.data)).catch(err => {
       setError(translateError(err) || t('analytics.errors.loadFailed'));
     });
+    // The Overview tab shows item and dimension counts too; loading them only
+    // when their tab was opened left it at "ITEMS 0" / "No dimension data".
+    loadItemStats();
+    loadDimensions();
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, []);
 
   function loadItemStats() {
     if (itemStats) return;
-    api.get('/analytics/items/stats').then(r => setItemStats(r.data)).catch(err => {
+    api.get('/analytics/items/stats').then(r => setItemStats(Array.isArray(r.data) ? r.data : [])).catch(err => {
       setError(translateError(err) || t('analytics.errors.loadItemStatsFailed'));
     });
   }
 
   function loadDimensions() {
     if (dimensions) return;
-    api.get('/analytics/dimensions/distributions').then(r => setDimensions(r.data)).catch(err => {
+    api.get('/analytics/dimensions/distributions').then(r => setDimensions(Array.isArray(r.data) ? r.data : [])).catch(err => {
       setError(translateError(err) || t('analytics.errors.loadDimensionsFailed'));
     });
   }
