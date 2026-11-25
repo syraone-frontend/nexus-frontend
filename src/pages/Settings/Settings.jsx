@@ -185,7 +185,8 @@ export default function Settings() {
             <div className="space-y-2">
               <div className="flex items-center justify-between py-2 border-b border-[var(--divider)]">
                 <span className="text-sm text-[var(--text-faint)]">{t('settings.v1Configuration.minimumCompletionRatio')}</span>
-                <span className="text-sm font-mono text-[var(--text-muted)]">70%</span>
+                {/* validity_resolver: completion_ratio < 0.85 is INCOMPLETE (PRD §6.1) */}
+                <span className="text-sm font-mono text-[var(--text-muted)]">85%</span>
               </div>
               <div className="flex items-center justify-between py-2 border-b border-[var(--divider)]">
                 <span className="text-sm text-[var(--text-faint)]">{t('settings.v1Configuration.confidenceThreshold')}</span>

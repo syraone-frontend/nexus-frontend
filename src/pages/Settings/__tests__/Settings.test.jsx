@@ -49,3 +49,10 @@ test('uses the Scoring screen domain names and the V1 use cases', async () => {
   expect(screen.queryByText('Interview')).not.toBeInTheDocument();
   expect(screen.getByText('Development')).toBeInTheDocument();
 });
+
+test('shows the 85% completion floor the backend validity resolver applies', async () => {
+  mockHealth({ status: 'ok', database: 'ok' });
+  render(<Settings />);
+  expect(await screen.findByText('85%')).toBeInTheDocument();
+  expect(screen.queryByText('70%')).not.toBeInTheDocument();
+});
