@@ -15,26 +15,8 @@
    DESIGN TOKENS — identical to Phase 2 interactive.html
 ───────────────────────────────────────────────────────────────────── */
 .ai-shell {
-  --ai-bg-base:      #09090e;
-  --ai-bg-surface:   #0f0f16;
-  --ai-bg-elevated:  #151520;
-  --ai-bg-input:     #111119;
-
-  --ai-border:       rgba(255, 255, 255, 0.08);
-  --ai-border-mid:   rgba(255, 255, 255, 0.12);
-  --ai-border-hi:    rgba(255, 255, 255, 0.18);
-
-  --ai-text-primary:   #e8e8f0;
-  --ai-text-secondary: #8e8ea8;
-  --ai-text-tertiary:  #4e4e66;
-
-  --ai-accent:       #5dd8d0;
-  --ai-accent-muted: rgba(93, 216, 208, 0.15);
-  --ai-accent-dim:   rgba(93, 216, 208, 0.06);
-
-  --ai-status-captured:    #3db87a;
-  --ai-status-in-progress: #e8a84c;
-  --ai-status-pending:     #3a3a52;
+  /* Colour tokens (--ai-bg-*, --ai-text-*, --ai-accent*, ...) are theme-aware
+     and live in src/index.css (:root = light, html.dark = dark). */
 
   --ai-sp-1:  4px;
   --ai-sp-2:  8px;
@@ -214,7 +196,7 @@
   line-height: 1.35;
 }
 
-.ai-step-item.completed .ai-step-num  { color: rgba(93, 216, 208, 0.6); }
+.ai-step-item.completed .ai-step-num  { color: var(--ai-accent-soft-text); }
 .ai-step-item.completed .ai-step-name { color: var(--ai-text-secondary); }
 .ai-step-item.current .ai-step-num    { color: var(--ai-accent); }
 .ai-step-item.current .ai-step-name   { color: var(--ai-text-primary); font-weight: 500; }
@@ -437,7 +419,7 @@
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: rgb(34, 211, 238);
+  color: var(--ai-info);
   margin-top: 2px;
 }
 
@@ -690,10 +672,10 @@
 .ai-btn:focus-visible { outline: 1px solid var(--ai-accent); outline-offset: 2px; }
 
 .ai-btn-secondary { background: transparent; border: 1px solid var(--ai-border-hi); color: var(--ai-text-secondary); }
-.ai-btn-secondary:hover { border-color: rgba(255, 255, 255, 0.28); color: var(--ai-text-primary); }
+.ai-btn-secondary:hover { border-color: var(--ai-border-hover); color: var(--ai-text-primary); }
 
 .ai-btn-primary { background: var(--ai-accent); border: 1px solid var(--ai-accent); color: var(--ai-bg-base); }
-.ai-btn-primary:hover:not(:disabled) { background: #6ee8e0; }
+.ai-btn-primary:hover:not(:disabled) { background: var(--ai-accent-hover); }
 .ai-btn-primary:disabled { opacity: 0.3; cursor: not-allowed; }
 
 /* ─────────────────────────────────────────────────────────────────────
@@ -718,7 +700,7 @@
 .ai-dim-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(9, 9, 14, 0.85);
+  background: var(--ai-overlay);
   backdrop-filter: blur(4px);
   z-index: 49;
 }
@@ -884,7 +866,7 @@
   height: 100vh;
   font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: var(--ai-text-sm);
-  color: #f87171;
+  color: var(--ai-danger);
   letter-spacing: 0.05em;
   background-color: var(--ai-bg-base);
 }
@@ -967,7 +949,7 @@
   border-radius: 3px;
   font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
   font-size: var(--ai-text-2xs);
-  color: #f87171;
+  color: var(--ai-danger);
   letter-spacing: 0.02em;
   line-height: 1.5;
 }

@@ -1346,7 +1346,8 @@
       "principal": "Principal",
       "seniorProfessional": "Senior Professional",
       "head": "Head",
-      "vicePresident": "Vice President"
+      "vicePresident": "Vice President",
+      "seniorLeader": "Senior Leader"
     }
   },
   "blueprint_gateReport": {
@@ -1918,7 +1919,31 @@
         "requirements": "Requirements",
         "critical_demands": "Critical demands",
         "notes": "Notes",
-        "context_flags": "Context"
+        "context_flags": "Context",
+        "risk": "Risk",
+        "importance": "Importance",
+        "flags": "Context"
+      },
+      "scaleValue": "{{label}} {{value}}/5",
+      "yearsValue_one": "{{count}} year of experience",
+      "yearsValue_other": "{{count}} years of experience",
+      "yes": "Yes",
+      "no": "No",
+      "values": {
+        "workMode": {
+          "remote": "Remote",
+          "hybrid": "Hybrid",
+          "onsite": "On-site",
+          "shift": "Shift work"
+        },
+        "flag": {
+          "regulated": "Regulated",
+          "customerFacing": "Customer-facing",
+          "fastGrowth": "Fast growth",
+          "turnaround": "Turnaround",
+          "innovationHeavy": "Innovation-heavy",
+          "highVolume": "High volume"
+        }
       }
     },
     "chat": {
