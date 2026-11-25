@@ -65,7 +65,8 @@ export default function FormBuilder() {
     try {
       const { data } = await api.post('/forms', {
         name: formName,
-        bank_id: Number(selectedBank),
+        // Bank ids are UUIDs: Number() made them NaN, sent as null (422).
+        bank_id: selectedBank,
         target_domains: targetDomains,
         target_job_level: jobLevel,
       });
@@ -103,7 +104,10 @@ export default function FormBuilder() {
               <Label className="text-[var(--text-muted)]">{t('formBuilder.fields.itemBankLabel')}</Label>
               <Select value={selectedBank} onValueChange={setSelectedBank}>
                 <SelectTrigger className="w-full max-w-md bg-transparent border-[var(--divider)]">
-                  <SelectValue placeholder={t('formBuilder.fields.itemBankPlaceholder')} />
+                  <SelectValue placeholder={t('formBuilder.fields.itemBankPlaceholder')}>
+                    {(value) => banks.find((b) => String(b.id) === value)?.name
+                      ?? t('formBuilder.fields.itemBankPlaceholder')}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {banks.map((bank) => (
