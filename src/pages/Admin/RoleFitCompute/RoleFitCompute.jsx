@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
+import { computeRoleFit } from '@/api/scoring';
+import { fitBandLabel, confidenceLabel, fmtNum } from '@/components/scoring/scoringLabels';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import {
   Select,
   SelectContent,
@@ -18,36 +19,25 @@ import EmptyState from '@/components/common/EmptyState';
 import { ManualOverrideBanner } from '@/components/ManualOverrideBanner';
 
 const FIT_BAND_COLORS = {
-  EXCELLENT: 'bg-emerald-400/10 text-emerald-400 border-emerald-400/20',
-  GOOD: 'bg-cyan-400/10 text-cyan-400 border-cyan-400/20',
-  ADEQUATE: 'bg-amber-400/10 text-amber-400 border-amber-400/20',
-  MARGINAL: 'bg-orange-400/10 text-orange-400 border-orange-400/20',
-  POOR: 'bg-rose-400/10 text-rose-400 border-rose-400/20',
+  'Strong Fit': 'bg-emerald-400/10 text-emerald-400 border-emerald-400/20',
+  'Good Fit': 'bg-cyan-400/10 text-cyan-400 border-cyan-400/20',
+  'Conditional Fit': 'bg-amber-400/10 text-amber-400 border-amber-400/20',
+  'Weak Fit': 'bg-rose-400/10 text-rose-400 border-rose-400/20',
 };
 
-function FitBadge({ band }) {
+function FitBadge({ band, t }) {
   return (
     <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${FIT_BAND_COLORS[band] || 'bg-transparent text-[var(--text-muted)] border-[var(--divider)]'}`}>
-      {band || 'N/A'}
+      {fitBandLabel(t, band)}
     </span>
   );
 }
 
-function FitBar({ label, score, max = 1 }) {
-  const pct = Math.max(0, Math.min(100, (score / max) * 100));
-  const color = pct >= 80 ? 'from-emerald-400 to-cyan-400' : pct >= 60 ? 'from-cyan-400 to-sky-400' : pct >= 40 ? 'from-amber-400 to-orange-400' : 'from-rose-400 to-orange-400';
+function Stat({ label, children }) {
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-[var(--text-muted)]">{label}</span>
-        <span className="text-xs font-mono text-[var(--text-muted)]">{typeof score === 'number' ? score.toFixed(2) : '--'}</span>
-      </div>
-      <div className="h-2 bg-transparent rounded-full overflow-hidden">
-        <div
-          className={`h-full rounded-full bg-gradient-to-r ${color} transition-all duration-700 ease-out`}
-          style={{ width: `${pct}%` }}
-        />
-      </div>
+    <div className="flex items-center justify-between gap-3">
+      <span className="text-xs text-[var(--text-faint)]">{label}</span>
+      <span className="text-sm text-[var(--text-secondary)]">{children}</span>
     </div>
   );
 }
@@ -90,8 +80,7 @@ export default function RoleFitCompute() {
     setError('');
     setResult(null);
     try {
-      const res = await api.post(`/role-fit/${sid}/${bid}`);
-      setResult(res.data);
+      setResult(await computeRoleFit(sid, bid));
     } catch (err) {
       setError(translateError(err));
     } finally {
@@ -174,91 +163,65 @@ export default function RoleFitCompute() {
         </CardContent>
       </Card>
 
-      {/* Results */}
+      {/* Results: fit band, coverage and per-dimension fits. No single overall
+          fit number is shown (PRD: no overall/composite score). */}
       {result && (
-        <div className="space-y-6 animate-in fade-in duration-500">
-          {/* Prerequisites */}
-          {result.prerequisites_failed && (
-            <Card className="bg-rose-400/5 border-rose-400/20">
-              <CardContent className="pt-6">
-                <div className="flex items-start gap-3">
-                  <span className="text-rose-400 text-lg">&#9888;</span>
-                  <div>
-                    <p className="text-sm font-medium text-rose-400">{t('roleFitCompute.prerequisites.heading')}</p>
-                    <p className="text-xs text-rose-400/70 mt-1">
-                      {result.prerequisite_reason || t('roleFitCompute.prerequisites.default')}
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Overall Fit */}
+        <div className="space-y-6 animate-in fade-in duration-500" data-testid="role-fit-result">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Card className="bg-transparent border-[var(--divider)] hover:border-cyan-400/20 hover:bg-cyan-400/5 transition-all duration-300">
-              <CardContent className="pt-6 text-center">
-                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-2">{t('roleFitCompute.overall.heading')}</p>
-                <p className="text-5xl font-bold font-mono text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">
-                  {result.overall_fit_score != null ? result.overall_fit_score.toFixed(2) : result.fit_score != null ? result.fit_score.toFixed(2) : '--'}
-                </p>
-                <div className="mt-3">
-                  <FitBadge band={result.fit_band || result.overall_fit_band} />
-                </div>
+            <Card className="bg-transparent border-[var(--divider)]">
+              <CardContent className="pt-6 text-center space-y-3">
+                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider">{t('w3Scoring.roleFit.band')}</p>
+                <FitBadge band={result.fit_band} t={t} />
+                <p className="text-xs text-[var(--text-mute2)]">{t('w3Scoring.roleFit.noOverall')}</p>
               </CardContent>
             </Card>
 
             <Card className="bg-transparent border-[var(--divider)]">
-              <CardContent className="pt-6">
-                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-4">{t('roleFitCompute.overall.detailsHeading')}</p>
-                <div className="space-y-3">
-                  {result.role_title && (
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-[var(--text-faint)]">{t('roleFitCompute.overall.role')}</span>
-                      <span className="text-sm text-[var(--text-secondary)]">{result.role_title}</span>
-                    </div>
-                  )}
-                  {result.blueprint_code && (
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-[var(--text-faint)]">{t('roleFitCompute.overall.assessment')}</span>
-                      <span className="text-sm font-mono text-[var(--text-muted)]">{result.blueprint_code}</span>
-                    </div>
-                  )}
-                  {result.dimensions_matched != null && (
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-[var(--text-faint)]">{t('roleFitCompute.overall.dimensionsMatched')}</span>
-                      <span className="text-sm font-mono text-[var(--text-muted)]">{result.dimensions_matched}</span>
-                    </div>
-                  )}
-                </div>
+              <CardContent className="pt-6 space-y-3">
+                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider">{t('roleFitCompute.overall.detailsHeading')}</p>
+                <Stat label={t('w3Scoring.roleFit.confidence')}>{confidenceLabel(t, result.confidence)}</Stat>
+                <Stat label={t('w3Scoring.roleFit.governance')}><bdi className="font-mono text-xs">{result.governance_state || '—'}</bdi></Stat>
+                <Stat label={t('w3Scoring.roleFit.coverage')}>
+                  {typeof result.coverage_ratio === 'number' ? `${Math.round(result.coverage_ratio * 100)}%` : '—'}
+                </Stat>
+                <Stat label={t('w3Scoring.roleFit.aboveTarget')}>{result.dimensions_above_target ?? '—'}</Stat>
+                <Stat label={t('w3Scoring.roleFit.belowTarget')}>{result.dimensions_below_target ?? '—'}</Stat>
+                <Stat label={t('w3Scoring.roleFit.blueprintVersion')}><bdi className="font-mono text-xs">{result.blueprint_version || '—'}</bdi></Stat>
               </CardContent>
             </Card>
           </div>
 
-          {/* Per-dimension fit bars */}
-          {result.dimension_fits && Object.keys(result.dimension_fits).length > 0 && (
+          {Array.isArray(result.dimension_fits) && result.dimension_fits.length > 0 && (
             <Card className="bg-transparent border-[var(--divider)]">
               <CardHeader className="border-b border-[var(--divider)]">
                 <CardTitle className="text-[var(--text-primary)] text-base">{t('roleFitCompute.perDimension.heading')}</CardTitle>
               </CardHeader>
-              <CardContent className="pt-6 space-y-4">
-                {Object.entries(result.dimension_fits).map(([dim, data]) => {
-                  const score = typeof data === 'number' ? data : data?.fit_score ?? data?.score ?? 0;
-                  return <FitBar key={dim} label={dim} score={score} />;
-                })}
+              <CardContent className="pt-6 overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-xs text-[var(--text-faint)] border-b border-[var(--divider)]">
+                      <th className="text-start py-2 pe-3">{t('w3Scoring.roleFit.dimension')}</th>
+                      <th className="text-end py-2 pe-3">{t('w3Scoring.roleFit.person')}</th>
+                      <th className="text-end py-2 pe-3">{t('w3Scoring.roleFit.target')}</th>
+                      <th className="text-end py-2 pe-3">{t('w3Scoring.roleFit.gap')}</th>
+                      <th className="text-end py-2">{t('w3Scoring.roleFit.weight')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {result.dimension_fits.map((d) => (
+                      <tr key={d.id || d.dimension_id} className="border-b border-[var(--divider)]">
+                        <td className="py-2 pe-3"><bdi className="font-mono text-xs">{d.dimension_id}</bdi></td>
+                        <td className="py-2 pe-3 text-end font-mono">{fmtNum(d.person_score, 1)}</td>
+                        <td className="py-2 pe-3 text-end font-mono">{fmtNum(d.target_score, 1)}</td>
+                        <td className={`py-2 pe-3 text-end font-mono ${d.gap < 0 ? 'text-rose-400' : 'text-emerald-400'}`}>{fmtNum(d.gap, 2)}</td>
+                        <td className="py-2 text-end font-mono">{fmtNum(d.weight, 2)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </CardContent>
             </Card>
           )}
-
-          {/* Raw Response */}
-          <details className="group">
-            <summary className="cursor-pointer text-xs text-[var(--text-mute2)] hover:text-[var(--text-faint)] transition-colors">
-              {t('roleFitCompute.rawResponse')}
-            </summary>
-            <pre className="mt-3 rounded-lg bg-transparent border border-[var(--divider)] p-4 text-xs text-[var(--text-faint)] overflow-auto max-h-64 font-mono">
-              {JSON.stringify(result, null, 2)}
-            </pre>
-          </details>
         </div>
       )}
 
