@@ -136,6 +136,21 @@ describe('BlueprintList actions dropdown', () => {
     expect(confirmDialog.mock.calls[1][1]).toMatchObject({ destructive: true });
   });
 
+  it('deprecates only after confirmation', async () => {
+    confirmDialog.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    renderAs('governance');
+
+    let menu = await openMenu('Approved Role');
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Deprecate' }));
+    await waitFor(() => expect(confirmDialog).toHaveBeenCalledTimes(1));
+    expect(postMock).not.toHaveBeenCalled();
+
+    menu = await openMenu('Approved Role');
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Deprecate' }));
+    await waitFor(() => expect(postMock).toHaveBeenCalledWith('/blueprints/1/deprecate'));
+    expect(confirmDialog.mock.calls[1][1]).toMatchObject({ destructive: true });
+  });
+
   it('on a 409 "in use" it asks a second time and force-deletes on confirm', async () => {
     deleteMock
       .mockRejectedValueOnce({ response: { status: 409, data: { detail: { error: 'blueprint_in_use', session_count: 2 } } } })

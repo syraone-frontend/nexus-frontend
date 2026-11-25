@@ -157,7 +157,7 @@ export default function BlueprintDiffPanel({ blueprint, role }) {
                             <li key={c.field}>
                               {t(FIELD_KEYS[c.field])}:{' '}
                               <span className="text-rose-300">{valueText(c.field, c.before)}</span>
-                              <span aria-hidden="true"> → </span>
+                              {' '}<span aria-hidden="true" className="inline-block rtl:rotate-180">→</span>{' '}
                               <span className="text-emerald-300">{valueText(c.field, c.after)}</span>
                             </li>
                           ))}

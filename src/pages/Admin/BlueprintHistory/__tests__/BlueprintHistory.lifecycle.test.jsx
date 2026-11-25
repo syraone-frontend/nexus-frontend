@@ -16,6 +16,7 @@ import { confirmDialog } from '@/store/confirmStore';
 vi.mock('@/store/toastStore', () => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
 }));
+import { toast } from '@/store/toastStore';
 
 vi.mock('@/hooks/useAuth', () => ({ useAuth: vi.fn() }));
 import { useAuth } from '@/hooks/useAuth';
@@ -140,6 +141,18 @@ describe('BlueprintHistory lifecycle panel', () => {
     await userEvent.click(within(panel).getByRole('button', { name: 'Fill in Arabic text' }));
     await waitFor(() => expect(postMock).toHaveBeenCalledWith('/blueprints/bp1/translate'));
     expect(await within(panel).findByRole('alert')).toHaveTextContent(/only sends what is left/);
+  });
+
+  it('reports every translated field, excluded-dimension reasons included', async () => {
+    confirmDialog.mockResolvedValue(true);
+    postMock.mockResolvedValueOnce({ data: {
+      blueprint_id: 'bp1', translated: { blueprint_fields: 1, dimensions: 2, excluded: 1 },
+      left_untranslated: 0, translation_status: 'done',
+    } });
+    renderAs('governance');
+    const panel = await lifecycle();
+    await userEvent.click(within(panel).getByRole('button', { name: 'Fill in Arabic text' }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Arabic text filled in (4 fields).'));
   });
 
   it('gives a manager no lifecycle panel and no outcome weights, but quality + diff', async () => {

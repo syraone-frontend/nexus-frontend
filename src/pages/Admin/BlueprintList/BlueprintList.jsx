@@ -240,6 +240,15 @@ export default function BlueprintList() {
     }
   };
 
+  // Deprecating retires the blueprint from new assessments: confirm first.
+  const handleDeprecate = async (id, roleTitle) => {
+    if (!(await confirmDialog(t('w3Bp.lifecycle.confirm.deprecated', { title: roleTitle }), {
+      destructive: true,
+      confirmLabel: t('blueprintList.actions.deprecate'),
+    }))) return;
+    handleAction(id, 'deprecate');
+  };
+
   const handleArchive = async (id, roleTitle) => {
     if (!(await confirmDialog(t('blueprintList.confirm.archive', { title: roleTitle }), {
       destructive: true,
@@ -265,7 +274,9 @@ export default function BlueprintList() {
     const isArchived = s === 'archived';
     const lifecycle = (key, action, show, tone) => show && canManageLifecycle && {
       key, label: t(`blueprintList.actions.${key}`), icon: ACTION_ICONS[key], tone,
-      onSelect: () => handleAction(bp.id, action),
+      onSelect: action === 'deprecate'
+        ? () => handleDeprecate(bp.id, bp.role_title || bp.blueprint_code)
+        : () => handleAction(bp.id, action),
     };
     const reasonAction = (key, show) => show && user?.role === 'governance' && {
       key, label: t(`blueprintList.actions.${key}`), icon: ACTION_ICONS[key],

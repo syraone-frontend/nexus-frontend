@@ -2121,8 +2121,10 @@
       "run": "Fill in Arabic text",
       "running": "Translating…",
       "confirm": "Fill in the missing Arabic text for \"{{title}}\"?",
-      "success": "Arabic text filled in ({{fields}} fields).",
-      "partial": "{{fields}} fields translated; {{left}} could not be translated yet. Try again later.",
+      "success_one": "Arabic text filled in ({{count}} field).",
+      "success_other": "Arabic text filled in ({{count}} fields).",
+      "partial_one": "{{count}} field translated; {{left}} could not be translated yet. Try again later.",
+      "partial_other": "{{count}} fields translated; {{left}} could not be translated yet. Try again later.",
       "retryHint": "Anything already translated was saved; trying again only sends what is left.",
       "conflict": "The blueprint was edited while it was being translated, so that translation was not saved. Its new text is being translated in the background."
     },

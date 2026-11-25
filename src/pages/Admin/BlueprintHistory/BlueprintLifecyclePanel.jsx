@@ -133,10 +133,12 @@ export default function BlueprintLifecyclePanel({ blueprint, role, onChanged }) 
     setBusy('translate');
     try {
       const res = await translateBlueprint(blueprint.id);
-      const fields = (res?.translated?.blueprint_fields ?? 0) + (res?.translated?.dimensions ?? 0);
+      // translated = {blueprint_fields, dimensions, excluded} counts.
+      const tr = res?.translated || {};
+      const count = (Number(tr.blueprint_fields) || 0) + (Number(tr.dimensions) || 0) + (Number(tr.excluded) || 0);
       const left = Number(res?.left_untranslated) || 0;
-      if (left > 0) toast.warning(t('w3Bp.translate.partial', { fields, left }));
-      else toast.success(t('w3Bp.translate.success', { fields }));
+      if (left > 0) toast.warning(t('w3Bp.translate.partial', { count, left }));
+      else toast.success(t('w3Bp.translate.success', { count }));
       onChanged?.({ ...blueprint, translation_status: res?.translation_status ?? blueprint.translation_status });
     } catch (err) {
       const status = err?.response?.status;
