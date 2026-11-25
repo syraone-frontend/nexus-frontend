@@ -22,7 +22,7 @@ import {
   buildCompareFilterSchema,
   filterPicks,
 } from '@/lib/pickerFilters';
-import { isMeasuredDimension, scoreValue } from '@/pages/Reports/dimensionVisibility';
+import { isMeasuredDimension, normalizedOutputState, scoreValue } from '@/pages/Reports/dimensionVisibility';
 
 const MAX_SELECTIONS = 5;
 const PALETTE = ['#5be9d3', '#f4c772', '#e07a5f', '#a78bfa', '#34d399'];
@@ -61,6 +61,12 @@ function dimToGlossaryKey(code) {
   const [domain, suffix] = code.split('-');
   if (!suffix) return code;
   return `${domain.toLowerCase()}${suffix.charAt(0).toUpperCase()}${suffix.slice(1).toLowerCase()}`;
+}
+
+// The report shows DOWNGRADED dimensions as "score withheld"; Compare must not
+// reveal those numbers either.
+function isComparable(d) {
+  return isMeasuredDimension(d) && normalizedOutputState(d) !== 'DOWNGRADED';
 }
 
 export default function CompareCandidates() {
@@ -125,14 +131,14 @@ export default function CompareCandidates() {
     const ids = new Set();
     for (const sid of selected) {
       const dims = reportData[sid]?.layer_b?.dimensions || [];
-      for (const d of dims) if (isMeasuredDimension(d)) ids.add(d.dimension_id);
+      for (const d of dims) if (isComparable(d)) ids.add(d.dimension_id);
     }
     return [...ids].sort();
   }, [selected, reportData]);
 
   const scoreFor = useCallback((sid, dimId) => {
     const dims = reportData[sid]?.layer_b?.dimensions || [];
-    const d = dims.find(x => x.dimension_id === dimId && isMeasuredDimension(x));
+    const d = dims.find(x => x.dimension_id === dimId && isComparable(x));
     return scoreValue(d);
   }, [reportData]);
 
@@ -143,13 +149,6 @@ export default function CompareCandidates() {
 
   function subjectOf(sid) {
     return reportData[sid]?.layer_a?.subject_name || allReports?.find(r => r.session_id === sid)?.subject_name || sid.slice(0, 8);
-  }
-
-  function compositeOf(sid) {
-    const dims = reportData[sid]?.layer_b?.dimensions || [];
-    const vis = dims.filter(isMeasuredDimension);
-    if (!vis.length) return null;
-    return Math.round(vis.reduce((a, d) => a + scoreValue(d), 0) / vis.length);
   }
 
   const biggestGap = useMemo(() => {
@@ -294,21 +293,17 @@ export default function CompareCandidates() {
 
       {selected.length >= 2 && (
         <>
-          {/* Composite strip */}
+          {/* Candidate strip. No composite number: PRD Key Decision #4 bans
+              an omnibus score, so Compare stays per-dimension only. */}
           {/* Wraps to more rows on narrow screens instead of squeezing names and IDs */}
           <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(9.5rem, 1fr))' }}>
             {selected.map((sid, idx) => {
-              const c = compositeOf(sid);
               return (
                 <Card key={sid} className="bg-transparent border-white/[0.08]">
                   <CardContent className="p-4 space-y-2">
                     <div className="flex items-start gap-2">
                       <span className="w-2.5 h-2.5 rounded-full shrink-0 mt-1" style={{ background: PALETTE[idx] }} />
                       <CandidateLabel name={subjectOf(sid)} assessment={assessmentOf(sid)} sid={sid} t={t} nameClassName="text-xs text-[var(--text-secondary)]" />
-                    </div>
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-3xl font-mono font-light text-[var(--text-primary)]">{c ?? '—'}</span>
-                      <span className="text-[10px] text-[var(--text-faint)]">{t('compare.composite.unit')}</span>
                     </div>
                   </CardContent>
                 </Card>
