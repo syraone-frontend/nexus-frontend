@@ -216,9 +216,9 @@ export default function SessionDetail() {
               </span>
               <select value={editUseCase} onChange={(e) => setEditUseCase(e.target.value)}
                 className="mt-1 w-full px-3 py-2 rounded bg-[var(--surface-raised)] border border-[var(--divider-strong)] text-sm">
-                {['developmental','hiring_support_validated_blueprint','coaching',
-                  'succession_planning','team_development','self_reflection',
-                  'onboarding','promotion_readiness'].map((u) => (
+                {/* PRD §0.4 V1 use cases, plus the session's own value so a
+                    legacy session still shows what it has. */}
+                {[...new Set(['developmental', 'hiring_support_validated_blueprint', editUseCase].filter(Boolean))].map((u) => (
                   <option key={u} value={u}>{glossaryLabel(t, 'useCase', u)}</option>
                 ))}
               </select>

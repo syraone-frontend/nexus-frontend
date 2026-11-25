@@ -12,15 +12,11 @@ const JOB_LEVELS = [
   { value: 'manager_plus', labelKey: 'managerPlus' },
   { value: 'senior_plus', labelKey: 'seniorPlus' },
 ];
+// PRD §0.4 V1: only these two use cases may be assigned. Older sessions with
+// other values still load; they just can't be picked for new work.
 const USE_CASES = [
   { value: 'developmental', labelKey: 'developmental' },
   { value: 'hiring_support_validated_blueprint', labelKey: 'hiringSupport' },
-  { value: 'coaching', labelKey: 'coaching' },
-  { value: 'succession_planning', labelKey: 'successionPlanning' },
-  { value: 'team_development', labelKey: 'teamDevelopment' },
-  { value: 'self_reflection', labelKey: 'selfReflection' },
-  { value: 'onboarding', labelKey: 'onboarding' },
-  { value: 'promotion_readiness', labelKey: 'promotionReadiness' },
 ];
 const STATUS_COLORS = { STRONG: '#22c55e', SUFFICIENT: '#3b82f6', MIN_PARTIAL: '#f59e0b', UNDERCOVERED: '#ef4444' };
 

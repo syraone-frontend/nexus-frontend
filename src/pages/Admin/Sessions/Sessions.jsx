@@ -415,12 +415,6 @@ export default function Sessions() {
                 >
                   <option value="developmental">{t('sessions.assignPanel.useCase.developmental')}</option>
                   <option value="hiring_support_validated_blueprint">{t('sessions.assignPanel.useCase.hiringSupport')}</option>
-                  <option value="coaching">{t('sessions.assignPanel.useCase.coaching')}</option>
-                  <option value="succession_planning">{t('sessions.assignPanel.useCase.successionPlanning')}</option>
-                  <option value="team_development">{t('sessions.assignPanel.useCase.teamDevelopment')}</option>
-                  <option value="self_reflection">{t('sessions.assignPanel.useCase.selfReflection')}</option>
-                  <option value="onboarding">{t('sessions.assignPanel.useCase.onboarding')}</option>
-                  <option value="promotion_readiness">{t('sessions.assignPanel.useCase.promotionReadiness')}</option>
                 </select>
               </div>
               <Button

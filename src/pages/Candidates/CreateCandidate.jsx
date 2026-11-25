@@ -10,15 +10,11 @@ import { nsLabel } from '@/i18n/enumLabel';
 
 // All assessment use cases the backend `UseCase` enum supports, mapped to their
 // glossary i18n labels (camelCase keys under `glossary:useCase.*`).
+// PRD §0.4 V1: only these two use cases may be assigned. Older sessions with
+// other values still load; they just can't be picked for new work.
 const USE_CASES = [
   { value: 'developmental', key: 'developmental' },
   { value: 'hiring_support_validated_blueprint', key: 'hiringSupportValidatedBlueprint' },
-  { value: 'coaching', key: 'coaching' },
-  { value: 'succession_planning', key: 'successionPlanning' },
-  { value: 'team_development', key: 'teamDevelopment' },
-  { value: 'self_reflection', key: 'selfReflection' },
-  { value: 'onboarding', key: 'onboarding' },
-  { value: 'promotion_readiness', key: 'promotionReadiness' },
 ];
 
 export default function CreateCandidate() {
