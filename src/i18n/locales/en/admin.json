@@ -1392,8 +1392,6 @@
       "governance": "Governance",
       "analytics": "Analytics",
       "compareCandidates": "Compare Candidates",
-      "interviewGuide": "Interview Guide",
-      "developmentPlan": "Development Plan",
       "cohortAnalytics": "Cohort Analytics",
       "blueprints": "Blueprints",
       "qcReview": "QC Review",
@@ -2287,24 +2285,6 @@
         "spread": "Spread",
         "n": "Reports measured"
       }
-    },
-    "devPlans": {
-      "heading": "All plans for this session",
-      "subtitle": "Every active development plan on this session, from every author.",
-      "empty": "No active plans on this session yet.",
-      "author": "Author",
-      "horizon": "{{n}}-day horizon",
-      "focusAreas_one": "{{count}} focus area",
-      "focusAreas_other": "{{count}} focus areas",
-      "actions_one": "{{count}} action",
-      "actions_other": "{{count}} actions",
-      "updated": "Updated {{date}}",
-      "archive": "Archive",
-      "archiving": "Archiving…",
-      "archiveConfirm": "Archive this development plan? It will no longer appear for this session.",
-      "archiveConfirmLabel": "Archive",
-      "archived": "Plan archived.",
-      "ownOnly": "Only the author can archive a plan."
     },
     "contexts": {
       "heading": "Role contexts",

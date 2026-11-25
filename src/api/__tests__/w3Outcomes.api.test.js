@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import api from '@/lib/http';
 import { listOutcomes, createOutcome } from '../outcomes';
 import { aggregateTeam, parseIdList } from '../teams';
-import { listDevPlansForSession, archiveDevPlan } from '../devPlans';
 import { listContextsForSession, getContext } from '../contexts';
 
 vi.mock('@/lib/http', () => ({ default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() } }));
@@ -56,16 +55,7 @@ describe('teams client', () => {
   });
 });
 
-describe('dev plan + context clients', () => {
-  it('hits the session and archive endpoints', async () => {
-    api.get.mockResolvedValue({ data: [{ id: 'p' }] });
-    api.delete.mockResolvedValue({ data: { ok: true } });
-    expect(await listDevPlansForSession('s1')).toEqual([{ id: 'p' }]);
-    expect(api.get).toHaveBeenLastCalledWith('/dev-plans/session/s1');
-    expect(await archiveDevPlan('p1')).toEqual({ ok: true });
-    expect(api.delete).toHaveBeenCalledWith('/dev-plans/p1');
-  });
-
+describe('context clients', () => {
   it('hits both context endpoints', async () => {
     api.get.mockResolvedValue({ data: [{ id: 'c' }] });
     expect(await listContextsForSession('s1')).toEqual([{ id: 'c' }]);

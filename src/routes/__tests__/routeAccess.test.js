@@ -17,8 +17,8 @@ const APP_ROUTE_PATHS = [
   '/reports/:sessionId/:audience', '/admin/analytics', '/admin/domain6', '/admin/role-fit',
   '/admin/users', '/candidates', '/settings', '/profile', '/coach', '/admin/control-grid',
   '/admin/agent-intake', '/role-fit/:sessionId/:blueprintId', '/help', '/norms',
-  '/notifications', '/onboarding', '/compare', '/interview-guide',
-  '/interview-guide/:sessionId', '/dev-plan', '/dev-plan/:sessionId', '/cohort', '/share',
+  '/notifications', '/onboarding', '/compare',
+  '/cohort', '/share',
   '/share/:sessionId', '/admin/audit', '/admin/report-reviews',
 ];
 

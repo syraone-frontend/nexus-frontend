@@ -35,7 +35,6 @@ const I18N_CLEAN_PAGES = {
   "pages/Admin/BlueprintHistory/OutcomeWeightsPanel.jsx": { t: "admin" },
   "pages/Admin/Outcomes/OutcomesPage.jsx": { t: "admin" },
   "pages/Teams/TeamAggregate.jsx": { t: "admin" },
-  "pages/DevPlan/SessionDevPlans.jsx": { t: "admin" },
   "pages/Admin/Sessions/SessionContexts.jsx": { t: "admin" },
   "pages/Admin/FormPreview/FormPreview.jsx": { t: "admin" },
   "pages/Admin/Sessions/SessionInsightFeed.jsx": { t: "admin" },

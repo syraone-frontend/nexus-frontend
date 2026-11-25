@@ -1,9 +1,7 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, within, fireEvent, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, within, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import i18n from '@/i18n';
-import DevelopmentPlan from '@/pages/DevPlan/DevelopmentPlan';
-import InterviewGuide from '@/pages/InterviewGuide/InterviewGuide';
 import CompareCandidates from '@/pages/Compare/CompareCandidates';
 
 // One candidate with two assessments, plus a session whose form has no name.
@@ -40,57 +38,6 @@ function mockApi({ sessionsFail = false } = {}) {
 const renderAt = (path, element) =>
   render(<MemoryRouter initialEntries={[path]}><Routes><Route path={path} element={element} /></Routes></MemoryRouter>);
 
-const PICKERS = [
-  ['Development Plan', '/dev-plan', <DevelopmentPlan key="dp" />],
-  ['Interview Guide', '/interview-guide', <InterviewGuide key="ig" />],
-];
-
-describe('Insights pickers show "Candidate – Assessment"', () => {
-  beforeEach(async () => { getMock.mockReset(); await i18n.changeLanguage('en'); });
-  afterEach(async () => { await i18n.changeLanguage('en'); });
-
-  it.each(PICKERS)('%s: same candidate, two assessments are distinguishable; ID kept', async (_n, path, el) => {
-    mockApi();
-    renderAt(path, el);
-    const a = await screen.findByText('Auto: Product and Innovation Lead');
-    const b = screen.getByText('Senior Backend Engineer – Assessment');
-    const cardA = a.closest('a');
-    const cardB = b.closest('a');
-    expect(cardA).not.toBe(cardB);
-    expect(within(cardA).getByText('Nagham Essam')).toBeInTheDocument();
-    expect(within(cardB).getByText('Nagham Essam')).toBeInTheDocument();
-    expect(cardA).toHaveTextContent('4b3f2fcb');
-    expect(cardB).toHaveTextContent('4d632ceb');
-    // Missing name: placeholder, never the candidate name or ID substituted in.
-    const missing = within(screen.getByText('Test Candidate').closest('a')).getByTestId('assessment-name-missing');
-    expect(missing).toHaveTextContent('Assessment name unavailable');
-  });
-
-  it.each(PICKERS)('%s: search also matches the assessment name', async (_n, path, el) => {
-    mockApi();
-    renderAt(path, el);
-    await screen.findByText('Auto: Product and Innovation Lead');
-    fireEvent.change(screen.getByPlaceholderText(/search/i), { target: { value: 'backend' } });
-    await waitFor(() => expect(screen.queryByText('Auto: Product and Innovation Lead')).toBeNull());
-    expect(screen.getByText('Senior Backend Engineer – Assessment')).toBeInTheDocument();
-  });
-
-  it.each(PICKERS)('%s: sessions lookup failing still lists candidates with the fallback', async (_n, path, el) => {
-    mockApi({ sessionsFail: true });
-    renderAt(path, el);
-    expect(await screen.findAllByText('Nagham Essam')).toHaveLength(2);
-    await waitFor(() => expect(screen.getAllByTestId('assessment-name-missing')).toHaveLength(3));
-  });
-
-  it('Arabic: fallback is translated', async () => {
-    await i18n.changeLanguage('ar');
-    mockApi();
-    renderAt('/dev-plan', <DevelopmentPlan />);
-    const missing = await screen.findByTestId('assessment-name-missing');
-    expect(missing).toHaveTextContent('اسم التقييم غير متوفر');
-  });
-});
-
 describe('Compare Candidates shows the assessment name', () => {
   beforeEach(async () => { getMock.mockReset(); await i18n.changeLanguage('en'); });
 
@@ -115,6 +62,16 @@ describe('Compare Candidates shows the assessment name', () => {
     const headers = (await screen.findAllByRole('columnheader')).slice(1);
     expect(within(headers[0]).getByText('Auto: Product and Innovation Lead')).toBeInTheDocument();
     expect(within(headers[1]).getByText('Senior Backend Engineer – Assessment')).toBeInTheDocument();
+  });
+
+  // Was covered through the Development Plan picker, removed in BUG-52.
+  it('Arabic: the missing-name fallback is translated', async () => {
+    await i18n.changeLanguage('ar');
+    mockApi();
+    renderAt('/compare', <CompareCandidates />);
+    const missing = await screen.findByTestId('assessment-name-missing');
+    expect(missing).toHaveTextContent('اسم التقييم غير متوفر');
+    await i18n.changeLanguage('en');
   });
 });
 

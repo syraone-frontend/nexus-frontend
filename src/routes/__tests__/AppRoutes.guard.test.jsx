@@ -11,6 +11,7 @@ vi.mock('@/pages/Admin/UserManagement/UserManagement', () => ({ default: () => <
 vi.mock('@/pages/Reports/ReportList', () => ({ default: () => <div>REPORTS</div> }));
 vi.mock('@/pages/Dashboard/CandidateDashboard', () => ({ default: () => <div>ASSESSMENTS</div> }));
 vi.mock('@/pages/Candidates/CreateCandidate', () => ({ default: () => <div>CREATE CANDIDATE</div> }));
+vi.mock('@/pages/NotFound/NotFound', () => ({ default: () => <div>NOT FOUND</div> }));
 
 import { useAuth } from '@/hooks/useAuth';
 import AppRoutes from '../AppRoutes';
@@ -49,4 +50,12 @@ describe('AppRoutes role guard', () => {
     visit('/candidates', 'manager');
     expect(await screen.findByText('FORBIDDEN')).toBeInTheDocument();
   });
+
+  // BUG-52: the Interview Guide and Development Plan pages were removed; old
+  // links and bookmarks land on NotFound instead of crashing.
+  it.each(['/interview-guide', '/interview-guide/s1', '/dev-plan', '/dev-plan/s1'])(
+    'shows NotFound for the removed page %s', async (path) => {
+      visit(path, 'admin');
+      expect(await screen.findByText('NOT FOUND')).toBeInTheDocument();
+    });
 });

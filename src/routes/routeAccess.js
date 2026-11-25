@@ -39,10 +39,6 @@ export const ROUTE_ROLES = {
   '/admin/session-forms/:id': ADMIN_ASSESSOR,
   '/candidates': ADMIN_ASSESSOR,
   '/compare': ADMIN_ASSESSOR,
-  '/interview-guide': ADMIN_ASSESSOR,
-  '/interview-guide/:sessionId': ADMIN_ASSESSOR,
-  '/dev-plan': ADMIN_ASSESSOR,
-  '/dev-plan/:sessionId': ADMIN_ASSESSOR,
   '/cohort': ADMIN_ASSESSOR,
 
   // Sharing is for admins and hiring managers only
