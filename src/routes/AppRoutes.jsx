@@ -33,6 +33,7 @@ const NotFound = lazy(() => import('@/pages/NotFound/NotFound'));
 const ItemBankUpload = lazy(() => import('@/pages/Admin/ItemBankUpload/ItemBankUpload'));
 const ItemExplorer = lazy(() => import('@/pages/Admin/ItemExplorer/ItemExplorer'));
 const FormBuilder = lazy(() => import('@/pages/Admin/FormBuilder/FormBuilder'));
+const FormPreview = lazy(() => import('@/pages/Admin/FormPreview/FormPreview'));
 const AssessmentShell = lazy(() => import('@/pages/Assessment/AssessmentShell'));
 const ScoringDashboard = lazy(() => import('@/pages/Admin/ScoringDashboard/ScoringDashboard'));
 const QCDashboard = lazy(() => import('@/pages/Admin/QCDashboard/QCDashboard'));
@@ -108,6 +109,7 @@ export default function AppRoutes() {
             <Route path="/admin/item-banks" element={guard('/admin/item-banks', <ItemBankUpload />)} />
             <Route path="/admin/item-explorer" element={guard('/admin/item-explorer', <ItemExplorer />)} />
             <Route path="/admin/forms" element={guard('/admin/forms', <FormBuilder />)} />
+            <Route path="/admin/forms/:formId" element={guard('/admin/forms/:formId', <FormPreview />)} />
             <Route path="/admin/sessions" element={guard('/admin/sessions', <Sessions />)} />
             <Route path="/admin/sessions/:sessionId" element={guard('/admin/sessions/:sessionId', <SessionDetail />)} />
             <Route path="/admin/session-forms/:id" element={guard('/admin/session-forms/:id', <SessionFormEditor />)} />
