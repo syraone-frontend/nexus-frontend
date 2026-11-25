@@ -5,6 +5,7 @@ import { getPipelineStatus, getAssessmentBundle, getSessionDetail, voidSession, 
 import { confirmDialog } from "@/store/confirmStore";
 import { translateError } from "@/lib/http";
 import { PipelineStatus } from "@/components/PipelineStatus";
+import SessionScoringInternals from "@/components/scoring/SessionScoringInternals";
 import AssessmentBundleView from "./AssessmentBundleView";
 import SessionContexts from "./SessionContexts";
 import PageHeader from "@/components/common/PageHeader";
@@ -276,6 +277,11 @@ export default function SessionDetail() {
 
       {/* ── Role contexts ── */}
       <SessionContexts sessionId={sessionId} />
+      <SessionScoringInternals
+        sessionId={sessionId}
+        pipelineStatus={pipelineStatus}
+        onPipelineChanged={() => getPipelineStatus(sessionId).then(setPipelineStatus).catch(() => {})}
+      />
 
       {/* ── Assessment bundle ── */}
       <section className="space-y-3">

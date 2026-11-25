@@ -2321,5 +2321,171 @@
       "successNotes": "Success profile notes",
       "demands": "Role demands (1–5)"
     }
+  },
+  "w3Scoring": {
+    "common": {
+      "none": "None",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "session": {
+      "heading": "Scoring internals"
+    },
+    "run": {
+      "heading": "Scoring run",
+      "idLabel": "Scoring run ID",
+      "idPlaceholder": "Paste a scoring run UUID...",
+      "inspect": "Inspect run",
+      "loading": "Loading scoring run...",
+      "id": "Run ID",
+      "status": "Status",
+      "scoringVersion": "Scoring version",
+      "weightVersion": "Synthesis weights",
+      "started": "Started",
+      "completed": "Completed",
+      "validity": "Validity state",
+      "qcFlags": "QC flags",
+      "error": "Error",
+      "failedNote": "This run failed. The team can look it up by its run ID."
+    },
+    "flags": {
+      "heading": "Construct exception flags ({{count}})",
+      "advisory": "Advisory only. Governance decides whether a flag blocks publication or calls for recalibration.",
+      "empty": "No exception flags were raised for this run.",
+      "family": "Construct family",
+      "dimension": "Dimension",
+      "trigger": "Trigger",
+      "severity": "Severity",
+      "details": "Details"
+    },
+    "rerun": {
+      "heading": "Re-run assessment pipeline",
+      "button": "Re-run pipeline",
+      "running": "Re-running...",
+      "hint": "Recomputes Domain 6 and role fit from the session's latest scoring run. Scores themselves are not recalculated.",
+      "confirm": "Re-run the pipeline for this session? Domain 6 and role-fit results will be recomputed and replace the latest ones.",
+      "done": "Pipeline re-run finished with status: {{status}}.",
+      "sessionLabel": "Session ID",
+      "sessionPlaceholder": "Enter a scored session UUID...",
+      "domain6Run": "Domain 6 run",
+      "roleFitRun": "Role-fit run",
+      "skipped": "Skipped stages"
+    },
+    "calibration": {
+      "heading": "Calibration",
+      "hint": "Shows which IRT/GGUM calibrations the scoring engine has loaded. Reload after new calibration files are deployed.",
+      "load": "Show loaded calibrations",
+      "loading": "Loading...",
+      "reload": "Reload calibrations",
+      "reloading": "Reloading...",
+      "confirm": "Reload the calibration files into the live scoring engine? Runs scored after this use the new parameters.",
+      "reloaded": "Calibrations reloaded.",
+      "model": "Model",
+      "loaded": "Loaded",
+      "items": "Items calibrated",
+      "irt2pl": "2PL IRT (cognitive)",
+      "ggum": "GGUM (personality)",
+      "gaussianIp": "Gaussian ideal point"
+    },
+    "d6": {
+      "heading": "Domain 6 indices",
+      "loading": "Loading Domain 6...",
+      "confidence": "Confidence",
+      "caiBand": "CAI band",
+      "formulaVersion": "Formula version",
+      "computedAt": "Computed",
+      "noScores": "No indices were returned.",
+      "index": "Index",
+      "value": "Value",
+      "governance": "Governance",
+      "blockedReason": "Blocked reason"
+    },
+    "d6Page": {
+      "subtitle": "Compute Domain 6 contextual indices (CAI, DII and the secondary indices) for a scored session against a role context.",
+      "contextPlaceholder": "Enter a context UUID...",
+      "contextRequired": "Computing needs both a scored session and a context. Showing the latest results needs only the session.",
+      "loadLatest": "Show latest results",
+      "emptyDescription": "Enter a scored session and a context, then compute, or show the session's latest Domain 6 results."
+    },
+    "roleFit": {
+      "band": "Fit band",
+      "noOverall": "Read the fit per dimension below; there is no single overall score.",
+      "confidence": "Confidence",
+      "governance": "Governance state",
+      "coverage": "Dimension coverage",
+      "aboveTarget": "Dimensions above target",
+      "belowTarget": "Dimensions below target",
+      "blueprintVersion": "Blueprint version",
+      "dimension": "Dimension",
+      "person": "Candidate",
+      "target": "Target",
+      "gap": "Gap",
+      "weight": "Weight"
+    },
+    "runStatus": {
+      "pending": "Pending",
+      "running": "Running",
+      "completed": "Completed",
+      "failed": "Failed"
+    },
+    "severity": {
+      "info": "Info",
+      "warning": "Warning",
+      "error": "Error",
+      "critical": "Critical"
+    },
+    "trigger": {
+      "low_precision": "Low precision",
+      "parameter_instability": "Parameter instability"
+    },
+    "d6Governance": {
+      "visible": "Visible",
+      "degraded": "Degraded",
+      "blocked": "Blocked"
+    },
+    "confidence": {
+      "high": "High",
+      "moderate": "Moderate",
+      "low": "Low",
+      "provisional": "Provisional"
+    },
+    "caiBand": {
+      "strong": "Strong contextual fit",
+      "good": "Good fit with manageable stretch",
+      "mixed": "Mixed or conditional fit",
+      "weak": "Weak fit",
+      "poor": "Poor fit"
+    },
+    "fitBand": {
+      "strongFit": "Strong Fit",
+      "goodFit": "Good Fit",
+      "conditionalFit": "Conditional Fit",
+      "weakFit": "Weak Fit"
+    },
+    "d6Index": {
+      "CAI": "Contextual Alignment Index",
+      "DII": "Decision Influence Index",
+      "AFI": "Ambiguity Fit Index",
+      "ECFI": "Execution-Context Fit Index",
+      "SII": "Stakeholder-Influence Index",
+      "DDI": "Decision Discipline Index",
+      "PDRI": "Pressure Distortion Risk Index",
+      "ECSI": "Ethical Constraint Stability Index"
+    },
+    "pipelineStatus": {
+      "pending": "Pending",
+      "complete": "Complete",
+      "partial": "Partial",
+      "failed": "Failed"
+    },
+    "pipelineStage": {
+      "domain6": "Domain 6",
+      "role_fit": "Role fit"
+    },
+    "roleFitGovernance": {
+      "selection_ready": "Selection-ready",
+      "advisory_only": "Advisory only",
+      "blocked": "Blocked"
+    }
   }
 }
