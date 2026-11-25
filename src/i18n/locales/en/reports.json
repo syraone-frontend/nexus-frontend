@@ -394,6 +394,7 @@
         "adminView": "ADMIN VIEW",
         "title": "Nexus Assessment Report — ",
         "titleEmphasis": "Admin",
+        "measuredLab": "measured dimensions",
         "bandTag": {
           "strong": "STRONG · COMPOSITE INDEX",
           "moderate": "MODERATE · COMPOSITE INDEX",
@@ -405,7 +406,7 @@
           "strong": "STRONG",
           "moderate": "MODERATE",
           "developing": "DEVELOPING",
-          "dimsWeighted": "{{total}} DIMS · WEIGHTED"
+          "dimsWeighted": "{{total}} DIMS MEASURED"
         },
         "meta": {
           "subject": "SUBJECT",
@@ -418,8 +419,8 @@
       },
       "summary": {
         "sectionNum": "SECTION 01",
-        "title": "What This Score Means",
-        "blurb": "A plain-language read on the composite, the profile shape, and what stands out.",
+        "title": "Profile Overview",
+        "blurb": "How the measured dimensions are spread across bands. Each dimension is reported on its own; there is no overall score.",
         "compositeTag": "COMPOSITE · {{band}}",
         "highestDim": "HIGHEST DIMENSION",
         "legend": {

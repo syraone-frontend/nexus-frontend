@@ -5,7 +5,7 @@ import { glossaryLabel } from '@/i18n/enumLabel';
 import { useCountUp, useReveal, prefersReducedMotion } from './util';
 
 export default function CinematicHero({
-  composite, bands, total,
+  bands, total,
   subjectName, useCase, sessionId, scoringVersion, policyVersion,
   releaseDecision, validityState,
 }) {
@@ -18,7 +18,9 @@ export default function CinematicHero({
 
   useReveal(heroRef, () => setRevealed(true));
 
-  const compositeShown = useCountUp(composite, { trigger: revealed, duration: 1400 });
+  // PRD Key Decision #4: no composite / overall score. The big numeral is the
+  // number of measured dimensions, each reported on its own.
+  const measuredShown = useCountUp(total, { trigger: revealed, duration: 1400 });
   const strongShown = useCountUp(bands.strong, { trigger: revealed, duration: 1100 });
   const modShown    = useCountUp(bands.moderate, { trigger: revealed, duration: 1100 });
   const devShown    = useCountUp(bands.developing, { trigger: revealed, duration: 1100 });
@@ -72,11 +74,7 @@ export default function CinematicHero({
   }, []);
 
   const sid = sessionId ? sessionId.slice(0, 8).toUpperCase() : '—';
-  const isStrong = composite >= 65;
-  const bandTag = isStrong ? t('admin.cinematic.hero.bandTag.strong')
-    : composite >= 40 ? t('admin.cinematic.hero.bandTag.moderate')
-    : composite > 0 ? t('admin.cinematic.hero.bandTag.developing')
-    : t('admin.cinematic.hero.bandTag.insufficient');
+  const bandTag = total > 0 ? null : t('admin.cinematic.hero.bandTag.insufficient');
 
   return (
     <div ref={heroRef} className={'hero' + (revealed ? ' in' : '')} data-anim>
@@ -92,10 +90,10 @@ export default function CinematicHero({
       <div className="hero-grid">
         <div>
           <div ref={scoreRef} className="hero-score">
-            <div ref={numRef} className="hero-num">{compositeShown}</div>
+            <div ref={numRef} className="hero-num">{measuredShown}</div>
             <div className="hero-score-lab">
-              / 100
-              <span className="strong-tag">{bandTag}</span>
+              {t('admin.cinematic.hero.measuredLab')}
+              {bandTag && <span className="strong-tag">{bandTag}</span>}
             </div>
           </div>
           <div className="hero-bar" title={t('admin.cinematic.hero.barTitle')}>

@@ -152,7 +152,7 @@ export default function CinematicAdminReport({ report, embedded = false, audienc
       <StickyTicker
         sectionLabel={t('admin.cinematic.ticker.sectionPrefix', { num: activeMeta.num, label: activeMeta.label })}
         sessionId={sessionId}
-        composite={composite}
+        composite={null}
       />
 
       <div className="stage">
@@ -220,7 +220,6 @@ export default function CinematicAdminReport({ report, embedded = false, audienc
         </div>
 
         <CinematicHero
-          composite={composite}
           bands={bands}
           total={visibleDims.length}
           subjectName={subjectName}
@@ -254,18 +253,17 @@ export default function CinematicAdminReport({ report, embedded = false, audienc
                   {t('admin.cinematic.summary.blurb')}
                 </div>
               </div>
-              <div className={'summary-card interp interp-' + interp.band}>
-                <div className="interp-head">
-                  <div className="interp-score">
-                    <span className="big">{composite}</span>
-                    <span className="scale">/ 100</span>
+              <div className="summary-card interp">
+                {/* No composite number, verdict band or "overall profile"
+                    headline (PRD Key Decision #4). Only when nothing was
+                    measured is the headline shown, as it says exactly that. */}
+                {visibleDims.length === 0 && (
+                  <div className="interp-head">
+                    <div className="interp-title">
+                      <div className="interp-headline">{interp.headline}</div>
+                    </div>
                   </div>
-                  <div className="interp-title">
-                    <div className="quote-tag">{t('admin.cinematic.summary.compositeTag', { band: interp.band.toUpperCase() })}</div>
-                    <div className="interp-headline">{interp.headline}</div>
-                  </div>
-                </div>
-                <p className="interp-body">{interp.paragraph}</p>
+                )}
                 {interp.pattern && (
                   <p className="interp-pattern">{interp.pattern}</p>
                 )}

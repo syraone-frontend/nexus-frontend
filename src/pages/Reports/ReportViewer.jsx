@@ -183,60 +183,7 @@ function TopBar({ audience, onAudienceChange, onBack, onDownloadPdf, audiences, 
 // HERO
 // ══════════════════════════════════════════════════════════════════
 
-function ScoreRing({ value }) {
-  const size = 220;
-  const stroke = 12;
-  const r = (size - stroke * 2) / 2;
-  const c = 2 * Math.PI * r;
-  const clamped = Math.max(0, Math.min(100, value || 0));
-  const offset = c - (clamped / 100) * c;
-
-  return (
-    <div className="nr-ring">
-      <svg viewBox={`0 0 ${size} ${size}`}>
-        <defs>
-          <linearGradient id="nrRingGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#5DE0D1" />
-            <stop offset="100%" stopColor="#2DB4A5" />
-          </linearGradient>
-        </defs>
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke="rgba(183, 198, 215, 0.25)"
-          strokeWidth={stroke}
-        />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke="url(#nrRingGrad)"
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          strokeDasharray={c}
-          strokeDashoffset={offset}
-          style={{
-            transition: 'stroke-dashoffset 1.2s cubic-bezier(0.16, 1, 0.3, 1)',
-            filter: 'drop-shadow(0 0 6px rgba(77, 212, 197, 0.4))',
-          }}
-        />
-      </svg>
-      <div className="nr-ring-inner">
-        <div>
-          <div className="nr-ring-num">
-            <Counter value={Math.round(clamped)} />
-          </div>
-          <div className="nr-ring-unit">/ 100</div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Hero({ layerA, report, compositeScore, counts, user, restricted, dimensions, hideComposite = false, audience }) {
+function Hero({ layerA, report, counts, user, restricted, dimensions, hideComposite = false, audience }) {
   const { t, i18n } = useTranslation(['reports', 'glossary']);
   const withheldCount = Math.max(0, dimensions.length - counts.total);
   return (
@@ -300,16 +247,7 @@ function Hero({ layerA, report, compositeScore, counts, user, restricted, dimens
             <div className="nr-label">{t('viewer.restricted.releaseDecision')}</div>
             <div className="nr-mono nr-restricted-decision">{glossaryLabel(t, 'releaseDecision', report?.release_decision || layerA?.release_decision)}</div>
           </div>
-        ) : hideComposite ? null : (
-          // PRD Key Decision #4: no single overall score for candidates
-          <div className="nr-hero-aside nr-hero-score">
-            <div className="nr-label">{t('viewer.hero.composite')}</div>
-            <ScoreRing value={compositeScore} />
-            <div className="nr-label" style={{ textAlign: 'center', color: 'var(--nr-fg-muted)' }}>
-              {t('viewer.hero.weighted', { count: counts.total })}
-            </div>
-          </div>
-        )}
+        ) : null /* PRD Key Decision #4: no composite ring for any audience (BUG-33) */}
       </div>
     </section>
   );
@@ -1466,11 +1404,6 @@ function ReportViewerPage({ audiences }) {
   }, [isAdmin, report, interpretationRestricted]);
 
   // Derived data
-  const compositeScore = useMemo(() => {
-    if (visibleDims.length === 0) return 0;
-    return visibleDims.reduce((s, d) => s + Number(d.standardized_score), 0) / visibleDims.length;
-  }, [visibleDims]);
-
   const counts = useMemo(() => {
     let strong = 0, moderate = 0, low = 0;
     visibleDims.forEach((d) => {
@@ -1657,7 +1590,6 @@ function ReportViewerPage({ audiences }) {
           <Hero
             layerA={report.layer_a}
             report={report}
-            compositeScore={compositeScore}
             counts={counts}
             user={user}
             restricted={interpretationRestricted}

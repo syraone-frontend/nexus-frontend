@@ -75,7 +75,10 @@ describe('CinematicAdminReport i18n', () => {
     );
 
     expect(await screen.findByRole('button', { name: /download pdf/i })).toBeInTheDocument();
-    expect(container.textContent).toContain('What This Score Means');
+    expect(container.textContent).toContain('Profile Overview');
+    // BUG-33 / PRD Key Decision #4: no composite anywhere in the admin report.
+    expect(container.textContent).not.toMatch(/composite/i);
+    expect(container.textContent).not.toContain('/ 100');
     expect(container.textContent).not.toContain('cinematic.actions');
     expect(container.textContent).not.toContain('cinematic.hero');
     expect(container.textContent).not.toContain('cinematic.summary');
