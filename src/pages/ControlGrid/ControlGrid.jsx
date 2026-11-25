@@ -164,10 +164,9 @@ function CompositeTile({ scores, outputStates, t }) {
   const visible = dims
     .map((d) => withOutputState(d, outputStates))
     .filter(isMeasuredDimension);
-  const avg =
-    visible.length > 0
-      ? visible.reduce((s, d) => s + scoreValue(d), 0) / visible.length
-      : null;
+  // PRD Key Decision #4: no composite / total-person index. The tile shows how
+  // many dimensions were measured, not an average of them.
+  const avg = scores ? visible.length : null;
 
   // Confidence proportion: fraction of dims with HIGH confidence
   const highCount = visible.filter(
@@ -195,16 +194,9 @@ function CompositeTile({ scores, outputStates, t }) {
         <span className="cg-composite-num">
           {avg == null ? '—' : animatedAvg}
         </span>
-        <span className="cg-composite-unit">{t('controlGrid.tiles.compositeUnit')}</span>
       </div>
       <div className="cg-composite-cap">
         {t('controlGrid.tiles.compositeCaption', { count: visible.length })}
-      </div>
-      <div className="cg-composite-bar">
-        <div
-          className="cg-composite-bar-fill"
-          style={{ width: avg == null ? '0%' : `${Math.min(100, Math.max(0, avg))}%` }}
-        />
       </div>
       <div className="cg-composite-sub">
         <span>{t('controlGrid.tiles.highConfidence')}</span>
