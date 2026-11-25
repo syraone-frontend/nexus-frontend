@@ -5,8 +5,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import api, { translateError } from '@/lib/http';
 import { getBestSessionReport, dedupeReportsBySession } from '@/api/sessionReport';
-import { useAssessmentNames, assessmentNameFor } from '@/api/assessmentNames';
-import CandidateAssessmentName from '@/components/common/CandidateAssessmentName';
 import PageHeader from '@/components/common/PageHeader';
 import EmptyState from '@/components/common/EmptyState';
 import { Card, CardContent } from '@/components/ui/card';
@@ -14,8 +12,8 @@ import { Badge } from '@/components/ui/badge';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import {
-  buildCohortSchema, COHORT_DEFAULTS, filterComposites,
-  PAGE_FILTER_KEYS, RANKING_FILTER_KEYS, pickSchema, scopeFilters,
+  buildCohortSchema, COHORT_DEFAULTS,
+  PAGE_FILTER_KEYS, pickSchema, scopeFilters,
 } from './cohortFilters';
 import { isMeasuredDimension, scoreValue } from '@/pages/Reports/dimensionVisibility';
 import { mapWithConcurrency } from '@/lib/mapWithConcurrency';
@@ -40,7 +38,6 @@ export default function CohortAnalytics() {
   const [error, setError] = useState('');
   const [progress, setProgress] = useState(0);
   const filters = useFilters({ defaults: COHORT_DEFAULTS });
-  const assessmentNames = useAssessmentNames();
 
   useEffect(() => {
     let cancelled = false;
@@ -71,9 +68,7 @@ export default function CohortAnalytics() {
 
   const schema = useMemo(() => buildCohortSchema(useCases), [useCases]);
   const pageSchema = useMemo(() => pickSchema(schema, PAGE_FILTER_KEYS), [schema]);
-  const rankingSchema = useMemo(() => pickSchema(schema, RANKING_FILTER_KEYS), [schema]);
   const pageFilters = scopeFilters(filters, PAGE_FILTER_KEYS);
-  const rankingFilters = scopeFilters(filters, RANKING_FILTER_KEYS);
 
   const filteredIds = useMemo(() => {
     if (!reports) return [];
@@ -111,34 +106,6 @@ export default function CohortAnalytics() {
   const topStrengths = dimEntries.slice(0, 5);
   const topGaps = [...dimEntries].sort((a, b) => a[1].mean - b[1].mean).slice(0, 5);
 
-  // Composite distribution
-  const composites = useMemo(() => {
-    // Fall back to the candidate name from the report list when the report's
-    // own layer_a.subject_name is empty.
-    const nameBySession = {};
-    const rowBySession = {};
-    for (const r of reports || []) {
-      if (r.subject_name && !nameBySession[r.session_id]) nameBySession[r.session_id] = r.subject_name;
-      if (!rowBySession[r.session_id]) rowBySession[r.session_id] = r;
-    }
-    const out = [];
-    for (const sid of filteredIds) {
-      const dims = (details[sid]?.layer_b?.dimensions || []).filter(isMeasuredDimension);
-      if (!dims.length) continue;
-      out.push({
-        sid,
-        composite: dims.reduce((a, d) => a + scoreValue(d), 0) / dims.length,
-        name: details[sid]?.layer_a?.subject_name || nameBySession[sid] || sid.slice(0, 8),
-        // One candidate can be ranked once per assessment: the assessment name tells the rows apart.
-        assessment: assessmentNameFor(rowBySession[sid] || { session_id: sid }, assessmentNames),
-      });
-    }
-    return out.sort((a, b) => b.composite - a.composite);
-  }, [filteredIds, details, reports, assessmentNames]);
-
-  const visibleComposites = useMemo(() => filterComposites(composites, filters.values), [composites, filters.values]);
-
-  const cohortMean = composites.length ? Math.round(composites.reduce((a, c) => a + c.composite, 0) / composites.length) : null;
 
   return (
     <div className="space-y-8 max-w-6xl">
@@ -174,24 +141,17 @@ export default function CohortAnalytics() {
           {/* Use case scopes everything below; search + sort live with the ranking table they affect. */}
           <FilterBar schema={pageSchema} filters={pageFilters} t={t} />
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {/* No composite mean/range tiles and no composite ranking table:
+              PRD Key Decision #4 bans a single overall score, and ranking named
+              people by one is the case it exists for. */}
+          <div className="grid grid-cols-2 gap-3">
             <Card className="bg-transparent border-white/[0.08]"><CardContent className="p-4">
               <p className="text-[10px] text-[var(--text-faint)] uppercase tracking-widest mb-1">{t('cohort.stats.cohortSize')}</p>
               <p className="text-3xl font-mono text-[var(--text-primary)]">{filteredIds.length}</p>
             </CardContent></Card>
             <Card className="bg-transparent border-white/[0.08]"><CardContent className="p-4">
-              <p className="text-[10px] text-[var(--text-faint)] uppercase tracking-widest mb-1">{t('cohort.stats.meanComposite')}</p>
-              <p className={`text-3xl font-mono ${cohortMean >= 65 ? 'text-emerald-400' : cohortMean >= 40 ? 'text-amber-400' : 'text-rose-400'}`}>{cohortMean ?? '—'}</p>
-            </CardContent></Card>
-            <Card className="bg-transparent border-white/[0.08]"><CardContent className="p-4">
               <p className="text-[10px] text-[var(--text-faint)] uppercase tracking-widest mb-1">{t('cohort.stats.dimensionsCovered')}</p>
               <p className="text-3xl font-mono text-[var(--text-primary)]">{dimEntries.length}</p>
-            </CardContent></Card>
-            <Card className="bg-transparent border-white/[0.08]"><CardContent className="p-4">
-              <p className="text-[10px] text-[var(--text-faint)] uppercase tracking-widest mb-1">{t('cohort.stats.compositeSpread')}</p>
-              <p className="text-3xl font-mono text-[var(--text-primary)]">
-                {composites.length ? `${Math.round(composites[composites.length - 1].composite)}–${Math.round(composites[0].composite)}` : '—'}
-              </p>
             </CardContent></Card>
           </div>
 
@@ -222,46 +182,6 @@ export default function CohortAnalytics() {
             </section>
           </div>
 
-          <section aria-labelledby="cohort-composite-ranking">
-            <h2 id="cohort-composite-ranking" className="text-sm text-[var(--text-faint)] uppercase tracking-[0.18em] mb-3 font-mono">{t('cohort.sections.compositeRanking')}</h2>
-            <FilterBar schema={rankingSchema} filters={rankingFilters} t={t} shown={visibleComposites.length} total={composites.length} />
-            <Card className="bg-transparent border-white/[0.08]"><CardContent className="p-0">
-              <table className="w-full text-xs">
-                <thead><tr className="border-b border-white/[0.06]">
-                  <th className="text-start px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono">{t('cohort.table.rank')}</th>
-                  <th className="text-start px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono">{t('cohort.table.candidate')}</th>
-                  <th className="text-end px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono">{t('cohort.table.composite')}</th>
-                </tr></thead>
-                <tbody>
-                  {visibleComposites.length === 0 && composites.length > 0 ? (
-                    <tr>
-                      <td colSpan={3} className="px-4 py-4 text-center text-xs text-[var(--text-faint)]">
-                        {t('cohort.filters.noMatch', { defaultValue: 'No candidates match.' })}
-                      </td>
-                    </tr>
-                  ) : visibleComposites.map((c, i) => (
-                    <tr key={c.sid} className="border-b border-white/[0.04] hover:bg-white/[0.015]">
-                      <td className="px-4 py-2 text-[var(--text-faint)] font-mono">{String(i + 1).padStart(2, '0')}</td>
-                      <td className="px-4 py-2">
-                        {/* Session ID under the name: candidates can share a name */}
-                        <span className="block">
-                          <CandidateAssessmentName name={c.name} assessment={c.assessment} className="text-[var(--text-primary)]" />
-                        </span>
-                        <bdi dir="ltr" aria-label={t('compare.candidateId', { id: c.sid.slice(0, 8).toUpperCase() })} className="inline-block mt-0.5 font-mono text-[11px] tracking-wide text-[var(--text-secondary)] bg-white/[0.06] border border-white/[0.08] rounded px-1.5 py-px">
-                          #{c.sid.slice(0, 8).toUpperCase()}
-                        </bdi>
-                      </td>
-                      <td className="px-4 py-2 text-end">
-                        <span className={`font-mono ${c.composite >= 65 ? 'text-emerald-400' : c.composite >= 40 ? 'text-amber-400' : 'text-rose-400'}`}>
-                          {Math.round(c.composite)}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </CardContent></Card>
-          </section>
         </>
       )}
     </div>
