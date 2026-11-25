@@ -291,7 +291,7 @@ function AdminReports() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('allReports.heading')} subtitle={t('allReports.subtitle')} />
+      <PageHeader title={t('allReports.heading')} subtitle={t(user?.role === 'manager' ? 'allReports.subtitleManager' : 'allReports.subtitle')} />
 
       <Tabs defaultValue="all">
         <TabsList>

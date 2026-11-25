@@ -42,4 +42,11 @@ describe('ReportList for managers', () => {
     await screen.findByText('Omar Farouk');
     expect(screen.queryByRole('tab', { name: /generate/i })).not.toBeInTheDocument();
   });
+
+  it('describes the list as hiring-manager reports, not every report', async () => {
+    render(<MemoryRouter initialEntries={['/reports']}><ReportList /></MemoryRouter>);
+    await screen.findByText('Omar Farouk');
+    expect(screen.getByText('Hiring-manager reports for assessed candidates.')).toBeInTheDocument();
+    expect(screen.queryByText(/across the platform/i)).not.toBeInTheDocument();
+  });
 });

@@ -1036,6 +1036,7 @@
   "allReports": {
     "heading": "Reports",
     "subtitle": "Every assessment report across the platform.",
+    "subtitleManager": "Hiring-manager reports for assessed candidates.",
     "tabs": {
       "all": "All reports",
       "generate": "Generate"
