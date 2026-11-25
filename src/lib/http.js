@@ -3,6 +3,7 @@ export { fieldErrors } from './fieldErrors';
 import i18n from '../i18n/index.js';
 import { errorDetail } from './errorDetail';
 import { API_BASE_URL } from './apiBase';
+import { markUtcTimestamps } from './utcTimestamps';
 export { API_ROOT_URL } from './apiBase';
 
 // ── Error translation ──────────────────────────────────────────────────────
@@ -138,7 +139,14 @@ function refreshAccessToken(failedAccess) {
 
 // Response interceptor — silent refresh on 401, else redirect to login.
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    // Blobs/buffers (PDFs) pass through untouched.
+    const rt = response.config?.responseType;
+    if (rt !== 'blob' && rt !== 'arraybuffer' && response.data != null) {
+      response.data = markUtcTimestamps(response.data);
+    }
+    return response;
+  },
   async (error) => {
     const original = error.config || {};
     const url = original.url || '';
