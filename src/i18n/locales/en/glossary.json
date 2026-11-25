@@ -354,6 +354,10 @@
     "qualityFairnessBelowThreshold": "Fairness below threshold",
     "qualityReliabilityBelowThreshold": "Reliability below threshold",
     "qualityValidityBelowThreshold": "Validity below threshold",
-    "responseQualityConcern": "Response quality concern"
+    "responseQualityConcern": "Response quality concern",
+    "restrictedOutput": "Restricted output",
+    "highConsequenceUseCase": "High-consequence use case",
+    "blueprintImmature": "Blueprint not yet mature",
+    "fairnessWarning": "Fairness warning"
   }
 }
