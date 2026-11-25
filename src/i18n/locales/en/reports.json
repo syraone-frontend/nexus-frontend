@@ -200,6 +200,7 @@
     "footer": {
       "platformLine": "Nexus Intelligence Platform · Report {{id}}",
       "versionsLine": "Scoring {{scoring}} · Policy {{policy}}",
+      "provenanceLine": "Synthesis {{synthesis}} · Blueprint {{blueprint}} · {{useCase}} · {{audience}}",
       "releaseLine": "{{date}} · Release {{release}}"
     },
     "restrictionNotice": "Interpretive conclusions are restricted pending human review because enterprise quality thresholds were not met. Use raw dimension results and governance metadata only.",

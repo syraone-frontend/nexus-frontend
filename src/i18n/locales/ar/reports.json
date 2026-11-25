@@ -204,6 +204,7 @@
     "footer": {
       "platformLine": "منصة نيكسوس للذكاء التقييمي · تقرير {{id}}",
       "versionsLine": "الاحتساب {{scoring}} · السياسة {{policy}}",
+      "provenanceLine": "أوزان التركيب {{synthesis}} · مواصفات الدور {{blueprint}} · {{useCase}} · {{audience}}",
       "releaseLine": "{{date}} · الإصدار {{release}}"
     },
     "restrictionNotice": "الاستنتاجات التفسيرية مقيَّدة بانتظار مراجعة بشرية لأن عتبات الجودة المؤسسية لم تتحقق. استخدم نتائج الأبعاد الخام وبيانات الحوكمة فقط.",

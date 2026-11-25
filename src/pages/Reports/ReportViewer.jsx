@@ -14,7 +14,7 @@
 import { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { glossaryLabel } from '@/i18n/enumLabel';
+import { glossaryLabel, snakeToCamel } from '@/i18n/enumLabel';
 import api, { translateError } from '@/lib/http';
 import { useAuth } from '@/hooks/useAuth';
 import { allowedAudiencesForRole, defaultAudienceForRole } from '@/lib/reportAudience';
@@ -1200,6 +1200,16 @@ function ReportFooter({ report, layerA }) {
     }}>
       <div>{t('viewer.footer.platformLine', { id: report?.id?.slice(0, 8) || '' })}</div>
       <div>{t('viewer.footer.versionsLine', { scoring: layerA?.scoring_version || '—', policy: layerA?.reporting_policy_version || '—' })}</div>
+      {/* Checklist A-14: synthesis weights, blueprint state, use case, audience. */}
+      <div>{t('viewer.footer.provenanceLine', {
+        synthesis: layerA?.synthesis_weight_version || '—',
+        blueprint: layerA?.blueprint_state ? glossaryLabel(t, 'blueprintStatus', layerA.blueprint_state) : '—',
+        useCase: glossaryLabel(t, 'useCase', report?.use_case) || '—',
+        audience: (() => {
+          const a = report?.served_audience || report?.audience_type;
+          return a ? t(`admin.viewer.audienceSwitcher.${snakeToCamel(a)}`, { defaultValue: a }) : '—';
+        })(),
+      })}</div>
       <div>{t('viewer.footer.releaseLine', { date: formatDate(report?.generated_at, i18n.language), release: glossaryLabel(t, 'releaseDecision', report?.release_decision) || '—' })}</div>
     </footer>
   );
