@@ -29,6 +29,9 @@ const I18N_CLEAN_PAGES = {
   "pages/Admin/BlueprintEditor/BlueprintEditor.jsx": { t: "admin" },
   "pages/Admin/BlueprintEditor/QuickBlueprintEdit.jsx": { t: "admin" },
   "pages/Dashboard/Dashboard.jsx": { t: "glossary", td: "dashboard" },
+  "pages/Analytics/PlatformSummary.jsx": { t: "admin" },
+  "pages/Admin/UserManagement/UserRowActions.jsx": { t: "admin" },
+  "pages/Admin/AuditTrail/RetentionPurgeCard.jsx": { t: "admin" },
 };
 
 const load = (lang, ns) =>

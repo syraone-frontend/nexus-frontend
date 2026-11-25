@@ -2065,5 +2065,63 @@
       "backToEdit": "Back to Edit",
       "sendForReview": "Send for Review"
     }
+  },
+  "w3Analytics": {
+    "summary": {
+      "heading": "Platform totals",
+      "subtitle": "Platform-wide counts across all records. Aggregates only, no individual data.",
+      "loading": "Loading platform totals…",
+      "loadFailed": "Couldn't load platform totals.",
+      "blueprintStatus": "Blueprints by status",
+      "noBlueprints": "No blueprints yet.",
+      "counts": {
+        "users": "Active users",
+        "itemBanks": "Item banks",
+        "items": "Items",
+        "blueprints": "Blueprints",
+        "reports": "Reports",
+        "completedScoringRuns": "Completed scoring runs",
+        "failedScoringRuns": "Failed scoring runs",
+        "roleFitRuns": "Role-fit runs"
+      }
+    },
+    "users": {
+      "actionsColumn": "Actions",
+      "inactive": "Inactive",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "confirmActivate": "Reactivate {{name}}? They will be able to sign in again.",
+      "confirmDeactivate": "Deactivate {{name}}? They will be signed out everywhere and can't sign in until an admin reactivates them.",
+      "activated": "{{name}} is active again.",
+      "deactivated": "{{name}} has been deactivated.",
+      "statusFailed": "Couldn't change this account's status.",
+      "ownerLabel": "Assign to assessor",
+      "chooseAssessor": "Choose assessor…",
+      "assign": "Assign",
+      "confirmAssign": "Assign {{name}} to {{assessor}}? Candidates can't be moved to another assessor afterwards.",
+      "assigned": "{{name}} now belongs to {{assessor}}.",
+      "assignFailed": "Couldn't assign this candidate.",
+      "noAssessors": "No active assessors to assign to.",
+      "ownedBy": "Owner: {{owner}}",
+      "unknownOwner": "another assessor",
+      "assignOwner": "Assign owner…",
+      "cancel": "Cancel"
+    },
+    "purge": {
+      "heading": "Data retention purge",
+      "subtitle": "Permanently delete data that is past the retention window (PRD 9.6). This can't be undone.",
+      "willDelete": "Running the purge deletes:",
+      "scopeSessions": "Completed assessment sessions older than {{months}} months, with their responses, scores, reports, consents, share links, development plans and notifications.",
+      "scopeAudit": "Audit events older than {{months}} months.",
+      "noPreview": "The server can't preview how many rows match before deleting. The counts appear only after the purge has run.",
+      "phrase": "PURGE",
+      "typeToConfirm": "Type {{phrase}} to enable the purge",
+      "run": "Run purge",
+      "running": "Purging…",
+      "confirm": "Permanently delete all completed sessions older than {{dataMonths}} months and audit events older than {{auditMonths}} months? This can't be undone.",
+      "done": "Retention purge finished.",
+      "failed": "The retention purge failed. Try again, or check the server logs.",
+      "resultTotal": "Deleted {{total}} rows in total."
+    }
   }
 }
