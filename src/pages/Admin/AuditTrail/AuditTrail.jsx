@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import { buildAuditSchema, buildAuditQuery, AUDIT_DEFAULTS } from './auditFilters';
+import RetentionPurgeCard from './RetentionPurgeCard';
 
 const SEVERITY_COLOR = {
   info: 'text-[var(--text-faint)] bg-white/[0.03] border-white/10',
@@ -183,6 +184,9 @@ export default function AuditTrail() {
           </div>
         </div>
       )}
+
+      {/* Data retention purge (PRD 9.6) — this page is admin-only, as is the endpoint */}
+      <RetentionPurgeCard onPurged={() => fetchEvents(0)} />
     </div>
   );
 }

@@ -42,6 +42,9 @@ const I18N_CLEAN_PAGES = {
   "pages/Admin/ItemExplorer/BankStatsPanel.jsx": { t: "admin" },
   "pages/Admin/ItemBankUpload/TemplateDownloadButton.jsx": { t: "admin" },
   "pages/Admin/AgentIntake/RoleTemplateDetail.jsx": { t: "admin" },
+  "pages/Analytics/PlatformSummary.jsx": { t: "admin" },
+  "pages/Admin/UserManagement/UserRowActions.jsx": { t: "admin" },
+  "pages/Admin/AuditTrail/RetentionPurgeCard.jsx": { t: "admin" },
 };
 
 const load = (lang, ns) =>

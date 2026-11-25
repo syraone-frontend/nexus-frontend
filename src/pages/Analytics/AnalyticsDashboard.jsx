@@ -10,6 +10,7 @@ import LoadingSpinner from '@/components/common/LoadingSpinner';
 import AnimatedCounter from '@/components/common/AnimatedCounter';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
+import PlatformSummary from './PlatformSummary';
 import { buildItemsSchema, ITEMS_DEFAULTS, filterItems, distinctValues } from './itemStatsFilters';
 import { buildDimensionsSchema, DIMENSIONS_DEFAULTS, filterDimensions } from './dimensionsFilters';
 import {
@@ -291,6 +292,9 @@ export default function AnalyticsDashboard() {
             <StatMini label={t('analytics.stats.completion')} value={sessions ? ((sessions.avg_completion_ratio ?? 0) * 100).toFixed(1) : '0'} suffix="%" gradient="from-violet-400 to-violet-300" delay={400} accentColor={COLORS.violet} />
             <StatMini label={t('analytics.stats.dimensions')} value={dimensions ? dimensions.length : 18} gradient="from-sky-400 to-sky-300" delay={500} accentColor={COLORS.sky} />
           </div>
+
+          {/* Platform totals (dashboard-summary) */}
+          <PlatformSummary />
 
           {/* Charts row */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
