@@ -5,7 +5,6 @@ import i18n from '@/i18n';
 import DevelopmentPlan from '@/pages/DevPlan/DevelopmentPlan';
 import InterviewGuide from '@/pages/InterviewGuide/InterviewGuide';
 import CompareCandidates from '@/pages/Compare/CompareCandidates';
-import CohortAnalytics from '@/pages/Cohort/CohortAnalytics';
 
 // One candidate with two assessments, plus a session whose form has no name.
 const REPORTS = [
@@ -119,20 +118,5 @@ describe('Compare Candidates shows the assessment name', () => {
   });
 });
 
-describe('Cohort Analytics ranking shows the assessment name', () => {
-  beforeEach(async () => { getMock.mockReset(); await i18n.changeLanguage('en'); });
-
-  it('lists each candidate-assessment record with its assessment and ID', async () => {
-    mockApi();
-    renderAt('/cohort', <CohortAnalytics />);
-    const ranking = await screen.findByRole('region', { name: /composite ranking/i });
-    await within(ranking).findByText('Auto: Product and Innovation Lead');
-    const rowA = within(ranking).getByText('Auto: Product and Innovation Lead').closest('tr');
-    const rowB = within(ranking).getByText('Senior Backend Engineer – Assessment').closest('tr');
-    expect(rowA).not.toBe(rowB);
-    expect(within(rowA).getByText('#4B3F2FCB')).toBeInTheDocument();
-    expect(within(rowB).getByText('#4D632CEB')).toBeInTheDocument();
-    const rowC = within(ranking).getByText('Test Candidate').closest('tr');
-    expect(within(rowC).getByTestId('assessment-name-missing')).toBeInTheDocument();
-  });
-});
+// The Cohort Analytics composite ranking was removed (BUG-23, PRD Key
+// Decision #4: no single overall score), so it has no case here any more.
