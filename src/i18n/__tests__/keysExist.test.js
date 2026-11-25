@@ -29,6 +29,10 @@ const I18N_CLEAN_PAGES = {
   "pages/Admin/BlueprintEditor/BlueprintEditor.jsx": { t: "admin" },
   "pages/Admin/BlueprintEditor/QuickBlueprintEdit.jsx": { t: "admin" },
   "pages/Dashboard/Dashboard.jsx": { t: "glossary", td: "dashboard" },
+  "pages/Admin/BlueprintHistory/BlueprintLifecyclePanel.jsx": { t: "admin" },
+  "pages/Admin/BlueprintHistory/BlueprintQualityPanel.jsx": { t: "admin" },
+  "pages/Admin/BlueprintHistory/BlueprintDiffPanel.jsx": { t: "admin" },
+  "pages/Admin/BlueprintHistory/OutcomeWeightsPanel.jsx": { t: "admin" },
 };
 
 const load = (lang, ns) =>

@@ -2065,5 +2065,127 @@
       "backToEdit": "Back to Edit",
       "sendForReview": "Send for Review"
     }
+  },
+  "w3Bp": {
+    "lifecycle": {
+      "heading": "Lifecycle",
+      "transitionHeading": "Change status",
+      "noTransitions": "No status change is available to you from the current status.",
+      "reasonLabel": "Reason",
+      "reasonPlaceholder": "Why this change? Required to approve or validate.",
+      "reasonRequired": "Add a reason before approving or validating this blueprint.",
+      "success": "Blueprint status updated.",
+      "target": {
+        "draft": "Return to draft",
+        "underReview": "Submit for review",
+        "approved": "Approve",
+        "validated": "Validate",
+        "deprecated": "Deprecate",
+        "archived": "Archive"
+      },
+      "confirm": {
+        "draft": "Return \"{{title}}\" to draft? It leaves review and can be edited again.",
+        "underReview": "Submit \"{{title}}\" for review? The quality gates run first.",
+        "approved": "Approve \"{{title}}\"? It becomes available for assessments.",
+        "validated": "Validate \"{{title}}\"? This records it as validated for selection use.",
+        "deprecated": "Deprecate \"{{title}}\"? It will no longer be offered for new assessments.",
+        "archived": "Archive \"{{title}}\"? This is the final lifecycle state and cannot be undone."
+      }
+    },
+    "version": {
+      "heading": "New version",
+      "help": "Copies this blueprint into a new draft version linked to this one. The current version is left unchanged.",
+      "changeTypeLabel": "Change type",
+      "changeType": {
+        "major": "Major",
+        "minor": "Minor",
+        "patch": "Patch"
+      },
+      "summaryLabel": "Change summary",
+      "summaryPlaceholder": "What will change in the new version (optional)",
+      "create": "Create new version",
+      "confirm": "Create a new draft version of \"{{title}}\"?",
+      "success": "New version {{version}} created."
+    },
+    "translate": {
+      "heading": "Arabic text",
+      "help": "Fills in the Arabic role title, job family and dimension rationales that are still missing. Existing translations are kept.",
+      "statusLabel": "Translation status:",
+      "status": {
+        "pending": "Pending",
+        "running": "In progress",
+        "done": "Complete",
+        "partial": "Partly translated",
+        "failed": "Failed"
+      },
+      "run": "Fill in Arabic text",
+      "running": "Translating…",
+      "confirm": "Fill in the missing Arabic text for \"{{title}}\"?",
+      "success": "Arabic text filled in ({{fields}} fields).",
+      "partial": "{{fields}} fields translated; {{left}} could not be translated yet. Try again later.",
+      "retryHint": "Anything already translated was saved; trying again only sends what is left.",
+      "conflict": "The blueprint was edited while it was being translated, so that translation was not saved. Its new text is being translated in the background."
+    },
+    "quality": {
+      "heading": "Blueprint quality",
+      "help": "Blueprint quality (BQ) rates how well this blueprint is built. It says nothing about any candidate.",
+      "load": "Check quality",
+      "refresh": "Recheck",
+      "loading": "Checking…",
+      "bqLabel": "BQ",
+      "component": "Component",
+      "value": "Value",
+      "weight": "Weight",
+      "gate": {
+        "blocked": "Blocked",
+        "advisoryOnly": "Advisory use only",
+        "selectionReady": "Ready for selection"
+      }
+    },
+    "diff": {
+      "heading": "Changes from previous version",
+      "compare": "Compare with previous version",
+      "loading": "Comparing…",
+      "against": "Compared with version {{version}} ({{code}}).",
+      "unavailable": "The previous version is not available to you.",
+      "noChanges": "No differences found.",
+      "fieldCol": "Field",
+      "before": "Before",
+      "after": "After",
+      "added": "Added",
+      "removed": "Removed",
+      "yes": "Yes",
+      "no": "No",
+      "dimensionsHeading": "Dimensions",
+      "field": {
+        "roleTitle": "Role title",
+        "roleLevel": "Role level",
+        "jobFamily": "Job family",
+        "version": "Version",
+        "status": "Status",
+        "changeType": "Change type",
+        "changeSummary": "Change summary",
+        "criticalOutcomes": "Critical outcomes",
+        "evidenceSources": "Evidence sources",
+        "weight": "Weight",
+        "required": "Required",
+        "targetLevel": "Target level",
+        "excluded": "Excluded"
+      }
+    },
+    "outcome": {
+      "heading": "Outcome-linked weights",
+      "help": "Fits dimension weights against recorded job outcomes across many hires. Runs only once enough outcome records exist.",
+      "run": "Recompute weights",
+      "running": "Recomputing…",
+      "confirm": "Recompute the outcome-linked weights for this blueprint? A new result is saved when there is enough data.",
+      "insufficient": "Not enough data yet: {{current}} of {{required}} matched outcome records.",
+      "missingRuns_one": "{{count}} outcome record has no scoring run yet.",
+      "missingRuns_other": "{{count}} outcome records have no scoring run yet.",
+      "summary": "Sample size {{n}} · R² {{r2}}",
+      "dimension": "Dimension",
+      "beta": "Coefficient",
+      "pValue": "p-value"
+    }
   }
 }

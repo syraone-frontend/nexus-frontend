@@ -12,6 +12,11 @@ import api, { translateError } from '@/lib/http';
 import { Card, CardContent } from '@/components/ui/card';
 import PageHeader from '@/components/common/PageHeader';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
+import { useAuth } from '@/hooks/useAuth';
+import BlueprintLifecyclePanel from './BlueprintLifecyclePanel';
+import BlueprintQualityPanel from './BlueprintQualityPanel';
+import BlueprintDiffPanel from './BlueprintDiffPanel';
+import OutcomeWeightsPanel from './OutcomeWeightsPanel';
 
 const STATE_COLORS = {
   draft:        'text-zinc-400',
@@ -58,13 +63,18 @@ function StateLabel({ state, t }) {
 export default function BlueprintHistory() {
   const { t, i18n } = useTranslation('admin');
   const { id } = useParams();
+  const { user } = useAuth();
+  const role = user?.role;
   const [bp, setBp] = useState(null);
   const [audit, setAudit] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     async function load() {
+      setLoading(true);
+      setError(null);
       try {
         const [bpResp, auditResp] = await Promise.all([
           api.get(`/blueprints/${id}`),
@@ -79,7 +89,10 @@ export default function BlueprintHistory() {
       }
     }
     load();
-  }, [id]);
+  }, [id, reloadKey]);
+
+  // A lifecycle change rewrites the state and appends an audit row: refetch both.
+  const handleChanged = () => setReloadKey((k) => k + 1);
 
   if (loading) return <LoadingSpinner text={t('blueprintHistory.loading')} />;
 
@@ -125,6 +138,16 @@ export default function BlueprintHistory() {
           })}
           glowColor="violet"
         />
+      </div>
+
+      {/* Lifecycle, quality, version diff, outcome weights (role-gated inside) */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <BlueprintLifecyclePanel blueprint={bp} role={role} onChanged={handleChanged} />
+        <div className="space-y-4">
+          <BlueprintQualityPanel blueprintId={bp.id} role={role} />
+          <BlueprintDiffPanel blueprint={bp} role={role} />
+          <OutcomeWeightsPanel blueprintId={bp.id} role={role} />
+        </div>
       </div>
 
       {/* Audit trail */}
