@@ -128,6 +128,9 @@ export default function BlueprintList() {
   // Submit/Approve/Validate/Deprecate are admin/governance-only on the backend —
   // hiding them from assessors avoids dead buttons that 403 ("not authorized").
   const canManageLifecycle = ['admin', 'governance'].includes(user?.role);
+  // Authoring (create / edit / assign / delete) follows the backend write roles.
+  // The manager role is read-only (PRD §9.8), so it only gets History.
+  const canAuthor = ['admin', 'governance', 'assessor'].includes(user?.role);
   const [blueprints, setBlueprints] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -258,11 +261,11 @@ export default function BlueprintList() {
       onSelect: () => navigate(`/admin/blueprints/${bp.id}`),
     };
     return [
-      !isArchived && { key: 'edit', label: t('blueprintList.actions.edit'), icon: Pencil,
+      !isArchived && canAuthor && { key: 'edit', label: t('blueprintList.actions.edit'), icon: Pencil,
         onSelect: () => navigate(`/admin/blueprints/${bp.id}`) },
       { key: 'history', label: t('blueprintList.actions.history'), icon: History,
         onSelect: () => navigate(`/admin/blueprints/${bp.id}/history`) },
-      ['approved', 'validated'].includes(s) && { key: 'assign', label: t('blueprintList.actions.assign'),
+      canAuthor && ['approved', 'validated'].includes(s) && { key: 'assign', label: t('blueprintList.actions.assign'),
         icon: UserPlus, tone: 'accent', onSelect: () => handleAssign(bp.id) },
       lifecycle('submit', 'submit-review', s === 'draft'),
       // Approve/Validate need a written reason (and /approve is governance +
@@ -273,7 +276,7 @@ export default function BlueprintList() {
       lifecycle('deprecate', 'deprecate', ['approved', 'validated'].includes(s), 'warning'),
       !isArchived && canManageLifecycle && { key: 'archive', label: t('blueprintList.actions.archive'),
         icon: Archive, tone: 'warning', separatorBefore: true, onSelect: () => handleArchive(bp.id, bp.role_title) },
-      { key: 'delete', label: t('blueprintList.actions.delete'), icon: Trash2, tone: 'danger',
+      canAuthor && { key: 'delete', label: t('blueprintList.actions.delete'), icon: Trash2, tone: 'danger',
         separatorBefore: !(!isArchived && canManageLifecycle),
         onSelect: () => handleDelete(bp.id, bp.role_title) },
     ].filter(Boolean);
@@ -285,9 +288,9 @@ export default function BlueprintList() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <PageHeader title={t('blueprintList.title')} subtitle={t('blueprintList.subtitle')} glowColor="violet" />
-        <Button onClick={() => navigate('/admin/agent-intake')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400">
+        {canAuthor && <Button onClick={() => navigate('/admin/agent-intake')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400">
           + {t('blueprintList.newBlueprint')}
-        </Button>
+        </Button>}
       </div>
 
       <FilterBar schema={BLUEPRINT_FILTER_SCHEMA} filters={filters} t={t} shown={visibleRows.length} total={blueprints.length} />

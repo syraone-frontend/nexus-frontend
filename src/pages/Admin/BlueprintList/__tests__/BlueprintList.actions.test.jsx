@@ -156,4 +156,12 @@ describe('BlueprintList actions dropdown', () => {
     await waitFor(() => expect(confirmDialog).toHaveBeenCalledTimes(2));
     expect(deleteMock).toHaveBeenCalledTimes(1);
   });
+
+  // BUG-15: the manager role is read-only (PRD §9.8): History only, no New.
+  it('gives a manager History only and no New button', async () => {
+    renderAs('manager');
+    const menu = await openMenu('Approved Role');
+    expect(itemNames(menu)).toEqual(['History']);
+    expect(screen.queryByRole('button', { name: /new/i })).toBeNull();
+  });
 });
