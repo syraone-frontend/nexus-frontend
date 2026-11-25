@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { nsLabel } from '@/i18n/enumLabel';
 import { useAuth } from '@/hooks/useAuth';
 import api, { translateError } from '@/lib/http';
+import { transitionBlueprint } from '@/api/blueprints';
 import { toast } from '@/store/toastStore';
 import { confirmDialog } from '@/store/confirmStore';
 import FilterBar from '@/components/filters/FilterBar';
@@ -244,7 +245,17 @@ export default function BlueprintList() {
       destructive: true,
       confirmLabel: t('blueprintList.actions.archive'),
     }))) return;
-    handleAction(id, 'archive');
+    // There is no POST /archive route: archiving is the deprecated -> archived
+    // step of the unified transition endpoint.
+    try {
+      await transitionBlueprint(id, 'archived');
+      toast.success(t('blueprintList.toast.actionSucceeded', {
+        action: t('blueprintList.actions.archive').toLocaleLowerCase(i18n.language),
+      }));
+      fetchBlueprints();
+    } catch (err) {
+      toast.error(translateError(err), { title: t('blueprintList.toast.actionFailedTitle') });
+    }
   };
 
   // Menu items for one row, filtered by role and lifecycle status.
@@ -274,10 +285,10 @@ export default function BlueprintList() {
       reasonAction('approve', s === 'under_review'),
       reasonAction('validate', s === 'approved'),
       lifecycle('deprecate', 'deprecate', ['approved', 'validated'].includes(s), 'warning'),
-      !isArchived && canManageLifecycle && { key: 'archive', label: t('blueprintList.actions.archive'),
+      s === 'deprecated' && canManageLifecycle && { key: 'archive', label: t('blueprintList.actions.archive'),
         icon: Archive, tone: 'warning', separatorBefore: true, onSelect: () => handleArchive(bp.id, bp.role_title) },
       canAuthor && { key: 'delete', label: t('blueprintList.actions.delete'), icon: Trash2, tone: 'danger',
-        separatorBefore: !(!isArchived && canManageLifecycle),
+        separatorBefore: !(s === 'deprecated' && canManageLifecycle),
         onSelect: () => handleDelete(bp.id, bp.role_title) },
     ].filter(Boolean);
   };

@@ -5,6 +5,8 @@
  * (Submit/Approve/Validate/Deprecate/Archive) require admin or governance on
  * the backend, so they're hidden from assessors, who see Edit, History, Assign
  * (on approved/validated) and Delete. Archive and Delete confirm first.
+ * Archive is only offered on a deprecated blueprint (the backend's only path to
+ * archived) and goes through POST /transition: there is no /archive route.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, within, fireEvent } from '@testing-library/react';
@@ -20,6 +22,7 @@ import { useAuth } from '@/hooks/useAuth';
 const ROWS = [
   { id: '1', role_title: 'Approved Role', blueprint_code: 'AR-01', role_level: 'Manager', approval_status: 'approved', blueprint_version: 1, dimensions: [] },
   { id: '2', role_title: 'Archived Role', blueprint_code: 'AX-01', role_level: 'Manager', approval_status: 'archived', blueprint_version: 1, dimensions: [] },
+  { id: '3', role_title: 'Deprecated Role', blueprint_code: 'DP-01', role_level: 'Manager', approval_status: 'deprecated', blueprint_version: 1, dimensions: [] },
 ];
 const getMock = vi.fn(() => Promise.resolve({ data: ROWS }));
 const postMock = vi.fn(() => Promise.resolve({}));
@@ -77,10 +80,13 @@ describe('BlueprintList actions dropdown', () => {
     expect(itemNames(menu)).toEqual(['Edit', 'History', 'Assign', 'Delete']);
   });
 
-  it('shows lifecycle actions and Archive to governance', async () => {
+  it('shows lifecycle actions to governance, Archive only once deprecated', async () => {
     renderAs('governance');
-    const menu = await openMenu('Approved Role');
-    expect(itemNames(menu)).toEqual(['Edit', 'History', 'Assign', 'Validate', 'Deprecate', 'Archive', 'Delete']);
+    let menu = await openMenu('Approved Role');
+    expect(itemNames(menu)).toEqual(['Edit', 'History', 'Assign', 'Validate', 'Deprecate', 'Delete']);
+    await userEvent.keyboard('{Escape}');
+    menu = await openMenu('Deprecated Role');
+    expect(itemNames(menu)).toEqual(['Edit', 'History', 'Archive', 'Delete']);
   });
 
   it('omits Edit and Archive for an already archived blueprint', async () => {
@@ -119,14 +125,14 @@ describe('BlueprintList actions dropdown', () => {
     confirmDialog.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
     renderAs('governance');
 
-    let menu = await openMenu('Approved Role');
+    let menu = await openMenu('Deprecated Role');
     await userEvent.click(within(menu).getByRole('menuitem', { name: 'Archive' }));
     await waitFor(() => expect(confirmDialog).toHaveBeenCalledTimes(1));
     expect(postMock).not.toHaveBeenCalled();
 
-    menu = await openMenu('Approved Role');
+    menu = await openMenu('Deprecated Role');
     await userEvent.click(within(menu).getByRole('menuitem', { name: 'Archive' }));
-    await waitFor(() => expect(postMock).toHaveBeenCalledWith('/blueprints/1/archive'));
+    await waitFor(() => expect(postMock).toHaveBeenCalledWith('/blueprints/3/transition', { to_state: 'archived' }));
     expect(confirmDialog.mock.calls[1][1]).toMatchObject({ destructive: true });
   });
 
