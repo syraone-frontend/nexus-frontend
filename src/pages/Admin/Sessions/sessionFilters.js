@@ -46,6 +46,8 @@ export function filterSessions(rows, v, now = Date.now()) {
   });
   if (v.sort === 'name') out = sortRows(out, (r) => r.candidate_name || r.candidate_email || '', 'asc');
   else if (v.sort === 'completion') out = sortRows(out, (r) => r.completion_ratio || 0, 'desc');
-  else out = sortRows(out, (r) => new Date(r.started_at || 0).getTime(), v.sort === 'oldest' ? 'asc' : 'desc');
+  // Not-started sessions have no started_at; their last_activity is the time
+  // they were assigned (model default), so they no longer sink to the bottom.
+  else out = sortRows(out, (r) => new Date(r.started_at || r.last_activity || 0).getTime(), v.sort === 'oldest' ? 'asc' : 'desc');
   return out;
 }

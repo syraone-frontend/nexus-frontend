@@ -22,6 +22,12 @@ describe('filterSessions', () => {
   it('returns all rows for defaults (newest first)', () => {
     expect(filterSessions(ROWS, SESSIONS_DEFAULTS, NOW).map((r) => r.id)).toEqual(['1', '2', '6', '3', '4']);
   });
+  // BUG-4: a just-assigned, not-started session has no started_at; it sorts by
+  // last_activity (its assignment time) instead of sinking to the bottom.
+  it('sorts a fresh not-started session to the top of newest first', () => {
+    const fresh = { id: '9', candidate_name: 'New', status: 'not_started', completion_ratio: 0, started_at: null, last_activity: iso(0.01) };
+    expect(filterSessions([...ROWS, fresh], SESSIONS_DEFAULTS, NOW).map((r) => r.id)[0]).toBe('9');
+  });
   it('filters by status', () => {
     expect(filterSessions(ROWS, { ...SESSIONS_DEFAULTS, status: 'completed' }, NOW).map((r) => r.id)).toEqual(['1', '3']);
     expect(filterSessions(ROWS, { ...SESSIONS_DEFAULTS, status: 'expired' }, NOW).map((r) => r.id)).toEqual(['6']);
