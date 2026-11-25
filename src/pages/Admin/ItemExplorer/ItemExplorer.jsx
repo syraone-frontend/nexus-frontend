@@ -28,6 +28,7 @@ import EmptyState from '@/components/common/EmptyState';
 import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import { ITEM_EXPLORER_SCHEMA, ITEM_EXPLORER_DEFAULTS, buildItemQuery } from './itemExplorerFilters';
+import BankStatsPanel from './BankStatsPanel';
 
 const PAGE_SIZE = 25;
 
@@ -124,6 +125,7 @@ export default function ItemExplorer() {
       {/* FilterBar + items table — only when a bank is selected */}
       {selectedBank && (
         <>
+          <BankStatsPanel bankId={selectedBank} />
           <FilterBar schema={ITEM_EXPLORER_SCHEMA} filters={filters} t={t} shown={items.length} total={items.length} />
 
           <Card className="bg-transparent border-[var(--divider)]">
