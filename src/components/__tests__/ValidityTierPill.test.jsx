@@ -20,7 +20,7 @@ test("advisory_only renders its label", () => {
 
 test("blocked renders its label", () => {
   render(<ValidityTierPill tier="blocked" />);
-  expect(screen.getByText(/BLOCKED/i)).toBeInTheDocument();
+  expect(screen.getByText(/NOT SELECTION-READY/i)).toBeInTheDocument();
 });
 
 test("null tier renders nothing", () => {

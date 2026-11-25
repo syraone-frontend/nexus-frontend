@@ -78,7 +78,7 @@
   "validityTier": {
     "selectionReady": "جاهز للاختيار",
     "advisoryOnly": "استشاري فقط",
-    "blocked": "محظور"
+    "blocked": "غير جاهز للاختيار"
   },
   "toaster": {
     "dismiss": "إغلاق"
