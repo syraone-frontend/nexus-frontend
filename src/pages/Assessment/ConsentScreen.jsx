@@ -3,9 +3,20 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 
+// Keyed by the session's real use_case values (backend app/core/use_cases.py).
+// It used to list only 'selection' / 'development', which no session carries,
+// so every candidate got the generic text with no use-case disclosure.
 const TEMPLATE_KEYS = {
   selection: 'selectionTemplate',
+  hiring_support_validated_blueprint: 'selectionTemplate',
+  promotion_readiness: 'selectionTemplate',
+  succession_planning: 'selectionTemplate',
   development: 'developmentTemplate',
+  developmental: 'developmentTemplate',
+  coaching: 'developmentTemplate',
+  team_development: 'developmentTemplate',
+  onboarding: 'developmentTemplate',
+  self_reflection: 'developmentTemplate',
   default: 'defaultTemplate',
 };
 
