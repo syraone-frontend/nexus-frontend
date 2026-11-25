@@ -29,6 +29,11 @@ const I18N_CLEAN_PAGES = {
   "pages/Admin/BlueprintEditor/BlueprintEditor.jsx": { t: "admin" },
   "pages/Admin/BlueprintEditor/QuickBlueprintEdit.jsx": { t: "admin" },
   "pages/Dashboard/Dashboard.jsx": { t: "glossary", td: "dashboard" },
+  "pages/Admin/FormPreview/FormPreview.jsx": { t: "admin" },
+  "pages/Admin/Sessions/SessionInsightFeed.jsx": { t: "admin" },
+  "pages/Admin/ItemExplorer/BankStatsPanel.jsx": { t: "admin" },
+  "pages/Admin/ItemBankUpload/TemplateDownloadButton.jsx": { t: "admin" },
+  "pages/Admin/AgentIntake/RoleTemplateDetail.jsx": { t: "admin" },
 };
 
 const load = (lang, ns) =>
