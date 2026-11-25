@@ -33,7 +33,7 @@
   "review": {
     "heading": "Report reviews",
     "subtitle": "Reports held by the release gate. Approve to release them to their audiences, or reject.",
-    "subtitleAssessor": "Your candidates' developmental reports held by the release gate. Approve to release them to the candidate, or reject. Hiring-support reports are reviewed by governance.",
+    "subtitleAssessor": "Your candidates' reports held by the release gate. You can approve or reject developmental reports; hiring-support reports are decided by governance.",
     "loading": "Loading held reports…",
     "emptyTitle": "Nothing waiting for review",
     "emptyDescription": "Every generated report has been released or decided.",
@@ -53,7 +53,8 @@
     "barLabel": "Release decision needed",
     "barBody": "The release gate is holding this report for human review. Approving releases it to the candidate and other audiences.",
     "noRecord": "This server has no review record for this report yet, so it can't be released from here. Regenerate the report, then try again.",
-    "queueForbidden": "The review queue isn't open to your role on this server, so trigger details may be missing. Held reports are still listed."
+    "queueForbidden": "The review queue isn't open to your role on this server, so trigger details may be missing. Held reports are still listed.",
+    "awaitingGovernance": "Awaiting governance decision"
   },
   "viewer": {
     "loading": "Preparing your report",

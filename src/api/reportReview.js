@@ -97,6 +97,8 @@ function groupFromRunQueue(reports, queue) {
       };
       bySession.set(sessionId, group);
     }
+    // can_decide (BUG-55): whether the caller may approve/reject this entry.
+    if (typeof q.can_decide === 'boolean') group.can_decide = (group.can_decide ?? true) && q.can_decide;
     if (!group.report_ids.includes(q.report_id)) group.report_ids.push(q.report_id);
     for (const a of q.audiences || [q.audience_type]) if (a && !group.audiences.includes(a)) group.audiences.push(a);
     for (const c of q.trigger_codes || []) if (c && !group.codes.includes(c)) group.codes.push(c);
