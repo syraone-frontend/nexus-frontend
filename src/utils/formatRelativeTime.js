@@ -16,7 +16,7 @@
 export function formatRelativeTime(date, t) {
   if (!date) return '';
   const now = Date.now();
-  const then = new Date(date).getTime();
+  const then = parseServerDate(date).getTime();
   if (Number.isNaN(then)) return '';
   const seconds = Math.max(0, Math.floor((now - then) / 1000));
   if (seconds < 60) return t('common:timeAgo.justNow');
@@ -26,4 +26,16 @@ export function formatRelativeTime(date, t) {
   if (hrs < 24) return t('common:timeAgo.hours', { count: hrs });
   const days = Math.floor(hrs / 24);
   return t('common:timeAgo.days', { count: days });
+}
+
+/**
+ * The API sends naive UTC timestamps ("2026-11-25T00:06:15", no offset).
+ * `new Date()` reads those as LOCAL time, so in Cairo (UTC+2) an action done
+ * seconds ago showed as "2 hours ago". Treat an offset-less ISO string as UTC.
+ */
+export function parseServerDate(date) {
+  if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(date)) {
+    return new Date(`${date}Z`);
+  }
+  return new Date(date);
 }
