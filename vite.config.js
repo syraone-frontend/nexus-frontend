@@ -43,6 +43,9 @@ export default defineConfig(({ mode }) => {
       environment: 'jsdom',
       setupFiles: ['./src/test/setup.js'],
       css: false,
+      // BUG-54: without this, apiBase.js falls back to the PROD API and any
+      // unmocked request in a test hits it. A dead local port fails fast.
+      env: { VITE_API_URL: 'http://127.0.0.1:9/api/v1' },
     },
   }
 })
