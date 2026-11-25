@@ -128,7 +128,7 @@ export default function FormPreview() {
           </Meta>
           <Meta label={t('w3Feed.formPreview.meta.condition')}>{form.counterbalance_condition}</Meta>
           <Meta label={t('w3Feed.formPreview.meta.modules')}>
-            {(form.module_order || []).join(' → ') || '—'}
+            <span dir="ltr">{(form.module_order || []).join(' → ') || '—'}</span>
           </Meta>
           <Meta label={t('w3Feed.formPreview.meta.created')}>
             {formatDateTime(form.created_at, i18n.language) || '—'}

@@ -2,6 +2,14 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getRoleTemplate } from '@/api/roleTemplates';
 import { translateError } from '@/lib/http';
+import { glossaryLabel } from '@/i18n/enumLabel';
+
+// Context keys with a label outside contextForm.scaleFields.*
+const FIELD_LABEL_KEYS = {
+  job_family: 'contextForm.fields.jobFamilyLabel',
+  job_level: 'contextForm.fields.jobLevelLabel',
+  leadership_scope: 'contextForm.fields.leadershipScopeLabel',
+};
 
 function formatValue(value) {
   if (value === null || value === undefined || value === '') return null;
@@ -16,7 +24,7 @@ function formatValue(value) {
  * role-template picker before the user applies it.
  */
 export default function RoleTemplateDetail({ templateId }) {
-  const { t } = useTranslation('admin');
+  const { t } = useTranslation(['admin', 'glossary']);
   const [result, setResult] = useState({ templateId: null, tpl: null, error: '' });
 
   useEffect(() => {
@@ -37,6 +45,7 @@ export default function RoleTemplateDetail({ templateId }) {
   if (!tpl) return <p className="role-template-picker__desc">{t('w3Feed.roleTemplate.loading')}</p>;
 
   const contextEntries = Object.entries(tpl.context_values || {});
+  const contextLabel = (key) => t(FIELD_LABEL_KEYS[key] || `contextForm.scaleFields.${key}.label`, { defaultValue: key });
   const requirements = Array.isArray(tpl.dimension_requirements) ? tpl.dimension_requirements : [];
 
   return (
@@ -49,7 +58,7 @@ export default function RoleTemplateDetail({ templateId }) {
           <dl className="grid grid-cols-2 gap-x-3 gap-y-1">
             {contextEntries.map(([key, value]) => (
               <div key={key} className="contents">
-                <dt className="opacity-70 font-mono" dir="ltr">{key}</dt>
+                <dt className="opacity-70">{contextLabel(key)}</dt>
                 <dd dir="auto">{formatValue(value) ?? t('w3Feed.roleTemplate.noValue')}</dd>
               </div>
             ))}
@@ -73,7 +82,10 @@ export default function RoleTemplateDetail({ templateId }) {
             <tbody>
               {requirements.map((r) => (
                 <tr key={r.dimension_id}>
-                  <td className="font-mono" dir="ltr">{r.dimension_id}</td>
+                  <td>
+                    {glossaryLabel(t, 'dimension.name', r.dimension_id)}{' '}
+                    <span className="font-mono opacity-60" dir="ltr">{r.dimension_id}</span>
+                  </td>
                   <td>{r.required_level}</td>
                   <td>{r.weight}</td>
                   <td>{r.critical_threshold ?? '—'}</td>

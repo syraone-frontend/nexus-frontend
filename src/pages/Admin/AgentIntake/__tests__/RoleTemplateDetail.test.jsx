@@ -14,7 +14,7 @@ import RoleTemplatePicker from '../RoleTemplatePicker';
 const LIST = [{ template_id: 'ops_lead', template_version: '1.0', context_name: 'Ops lead', description: 'Runs ops' }];
 const DETAIL = {
   ...LIST[0],
-  context_values: { pace: 'high', regions: ['GCC', 'EU'] },
+  context_values: { ambiguity_level: 4, job_level: 'Manager', regions: ['GCC', 'EU'] },
   dimension_requirements: [{ dimension_id: 'D1-SA', required_level: 60, weight: 1.5, critical_threshold: 45 }],
   provenance: 'Expert panel',
   notes: null,
@@ -36,7 +36,13 @@ describe('RoleTemplatePicker details', () => {
     fireEvent.click(await screen.findByTestId('role-template-picker-details-ops_lead'));
     const detail = await screen.findByTestId('role-template-detail-ops_lead');
     expect(detail).toHaveTextContent('GCC, EU');
+    // Context keys read as their form labels, unknown keys as-is
+    expect(detail).toHaveTextContent('Ambiguity Level');
+    expect(detail).toHaveTextContent('Job Level');
+    expect(detail).toHaveTextContent('regions');
+    expect(detail).not.toHaveTextContent('ambiguity_level');
     expect(detail).toHaveTextContent('D1-SA');
+    expect(detail).toHaveTextContent('Social Assertiveness');
     expect(detail).toHaveTextContent('45');
     expect(detail).toHaveTextContent('Source: Expert panel');
     expect(mockGet).toHaveBeenCalledWith('/role-templates/ops_lead');
