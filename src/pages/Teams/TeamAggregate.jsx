@@ -33,6 +33,7 @@ export default function TeamAggregate() {
   const canPick = role === 'admin';
 
   const [people, setPeople] = useState([]);
+  const [peopleState, setPeopleState] = useState('loading'); // loading | ready | error
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState(() => new Set());
   const [idsText, setIdsText] = useState('');
@@ -45,7 +46,9 @@ export default function TeamAggregate() {
 
   useEffect(() => {
     if (!canPick) return;
-    listUsers().then((us) => setPeople(us.filter(isCandidateUser))).catch(() => setPeople([]));
+    listUsers()
+      .then((us) => { setPeople(us.filter(isCandidateUser)); setPeopleState('ready'); })
+      .catch(() => { setPeople([]); setPeopleState('error'); });
   }, [canPick]);
 
   const ids = canPick ? [...picked] : parseIdList(idsText);
@@ -66,7 +69,7 @@ export default function TeamAggregate() {
   async function submit(e) {
     e.preventDefault();
     setError('');
-    if (ids.length < min) { setError(t('w3Outcomes.teams.needMembers', { min })); return; }
+    if (ids.length < min) { setError(min > 1 ? t('w3Outcomes.teams.needMembers', { min }) : t('w3Outcomes.teams.needOneMember')); return; }
     setBusy(true);
     try {
       setResult(await aggregateTeam(ids, teamName));
@@ -114,7 +117,11 @@ export default function TeamAggregate() {
             <input aria-label={t('w3Outcomes.teams.search')} className={inputCls} value={query}
               placeholder={t('w3Outcomes.teams.search')} onChange={(e) => setQuery(e.target.value)} />
             <p className="text-xs text-[var(--text-faint)]">{t('w3Outcomes.teams.selectedCount', { count: picked.size })}</p>
-            {shownPeople.length === 0
+            {peopleState === 'loading'
+              ? <p className="text-xs text-[var(--text-faint)]">{t('w3Outcomes.common.loading')}</p>
+              : peopleState === 'error'
+                ? <p role="alert" className="text-xs text-rose-400">{t('w3Outcomes.teams.usersFailed')}</p>
+                : shownPeople.length === 0
               ? <p className="text-xs text-[var(--text-faint)]">{t('w3Outcomes.teams.noUsers')}</p>
               : (
                 <ul className="max-h-64 overflow-y-auto space-y-1">

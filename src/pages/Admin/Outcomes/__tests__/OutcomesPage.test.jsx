@@ -137,4 +137,12 @@ describe('OutcomesPage', () => {
       await i18n.changeLanguage('en');
     }
   });
+
+  it('warns when the blueprint or session pickers fail to load', async () => {
+    api.get.mockImplementation((url) => (url === '/outcomes'
+      ? Promise.resolve({ data: [] })
+      : Promise.reject(new Error('down'))));
+    renderPage();
+    expect(await screen.findByText('Could not load the blueprint or session lists. Reload the page to try again.')).toBeInTheDocument();
+  });
 });

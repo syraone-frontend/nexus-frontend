@@ -43,18 +43,19 @@ export default function OutcomesPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [success, setSuccess] = useState('');
+  const [pickersFailed, setPickersFailed] = useState(false);
 
   useEffect(() => {
     api.get('/blueprints')
       .then((r) => setBlueprints(Array.isArray(r.data) ? r.data : (Array.isArray(r.data?.items) ? r.data.items : [])))
-      .catch(() => setBlueprints([]));
+      .catch(() => { setBlueprints([]); setPickersFailed(true); });
   }, []);
 
   useEffect(() => {
     if (!canWrite || !canPickSession) return;
     api.get('/sessions/admin/all', { params: { size: 500 } })
       .then((r) => setSessions(Array.isArray(r.data) ? r.data : []))
-      .catch(() => setSessions([]));
+      .catch(() => { setSessions([]); setPickersFailed(true); });
   }, [canWrite, canPickSession]);
 
   const load = useCallback(async () => {
@@ -124,6 +125,10 @@ export default function OutcomesPage() {
 
       {!canWrite && (
         <p className="text-xs text-[var(--text-faint)]" role="note">{t('w3Outcomes.outcomes.readOnlyNote')}</p>
+      )}
+
+      {pickersFailed && (
+        <p role="alert" className="text-sm text-amber-400">{t('w3Outcomes.outcomes.pickersFailed')}</p>
       )}
 
       {canWrite && (

@@ -128,4 +128,19 @@ describe('TeamAggregate page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Build team view' }));
     expect(await screen.findByText('Select at least one team member before aggregating.')).toBeInTheDocument();
   });
+
+  it('asks an admin for one member in the singular, without calling the API', async () => {
+    render(<MemoryRouter><TeamAggregate /></MemoryRouter>);
+    expect(await screen.findByText('Lina Haddad')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Build team view' }));
+    expect(await screen.findByText('Select at least one member.')).toBeInTheDocument();
+    expect(api.post).not.toHaveBeenCalled();
+  });
+
+  it('says so when the people list cannot load, instead of "no candidates match"', async () => {
+    api.get.mockRejectedValue(new Error('down'));
+    render(<MemoryRouter><TeamAggregate /></MemoryRouter>);
+    expect(await screen.findByText('Could not load the people list. Reload the page to try again.')).toBeInTheDocument();
+    expect(screen.queryByText('No candidates match.')).not.toBeInTheDocument();
+  });
 });
