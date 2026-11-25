@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/table';
 import PageHeader from '@/components/common/PageHeader';
 import EmptyState from '@/components/common/EmptyState';
+import ScoringInternalsPanel from './ScoringInternalsPanel';
 
 // Maps backend domain_id → translation key under
 // `admin:scoring.domainArchitecture.*`. Resolved via t() at render so the
@@ -569,6 +570,11 @@ export default function ScoringDashboard() {
           </Tabs>
         </div>
       )}
+
+      <ScoringInternalsPanel
+        key={scoresData?.scoring_run?.id || 'none'}
+        defaultRunId={scoresData?.scoring_run?.id || ''}
+      />
     </div>
   );
 }

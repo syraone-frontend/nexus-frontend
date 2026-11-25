@@ -5,6 +5,7 @@ import { getPipelineStatus, getAssessmentBundle, getSessionDetail, voidSession, 
 import { confirmDialog } from "@/store/confirmStore";
 import { translateError } from "@/lib/http";
 import { PipelineStatus } from "@/components/PipelineStatus";
+import SessionScoringInternals from "@/components/scoring/SessionScoringInternals";
 import AssessmentBundleView from "./AssessmentBundleView";
 import PageHeader from "@/components/common/PageHeader";
 import { glossaryLabel } from "@/i18n/enumLabel";
@@ -272,6 +273,12 @@ export default function SessionDetail() {
           <p className="text-sm text-rose-300">{t("sessions.detail.pipelineLoadError")}</p>
         ) : null}
       </section>
+
+      <SessionScoringInternals
+        sessionId={sessionId}
+        pipelineStatus={pipelineStatus}
+        onPipelineChanged={() => getPipelineStatus(sessionId).then(setPipelineStatus).catch(() => {})}
+      />
 
       {/* ── Assessment bundle ── */}
       <section className="space-y-3">
