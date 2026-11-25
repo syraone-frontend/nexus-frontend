@@ -87,6 +87,9 @@ export default function CompareCandidates() {
   }, [t]);
 
   async function toggleSelect(sessionId) {
+    // A load error belongs to the card that failed; don't leave it on screen
+    // after that card is deselected or another one is picked (BUG-22).
+    setError('');
     if (selected.includes(sessionId)) {
       setSelected(selected.filter(s => s !== sessionId));
       return;
