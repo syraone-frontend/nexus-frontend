@@ -73,6 +73,8 @@ const ShareReport = lazy(() => import('@/pages/Share/ShareReport'));
 const SharedReportViewer = lazy(() => import('@/pages/Share/ShareReport').then(m => ({ default: m.SharedReportViewer })));
 const AuditTrail = lazy(() => import('@/pages/Admin/AuditTrail/AuditTrail'));
 const CreateCandidate = lazy(() => import('@/pages/Candidates/CreateCandidate'));
+const OutcomesPage = lazy(() => import('@/pages/Admin/Outcomes/OutcomesPage'));
+const TeamAggregate = lazy(() => import('@/pages/Teams/TeamAggregate'));
 
 // Role check per route from ROUTE_ROLES; the layout's ProtectedRoute has
 // already handled sign-in and user loading.
@@ -148,6 +150,8 @@ export default function AppRoutes() {
             <Route path="/share" element={guard('/share', <ShareReport />)} />
             <Route path="/share/:sessionId" element={guard('/share/:sessionId', <ShareReport />)} />
             <Route path="/admin/audit" element={guard('/admin/audit', <AuditTrail />)} />
+            <Route path="/admin/outcomes" element={guard('/admin/outcomes', <OutcomesPage />)} />
+            <Route path="/teams" element={guard('/teams', <TeamAggregate />)} />
           </Route>
 
           {/* Public read-only shared-report viewer — no auth required */}

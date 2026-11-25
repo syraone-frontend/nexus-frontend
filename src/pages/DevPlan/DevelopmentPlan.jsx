@@ -18,6 +18,7 @@ import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import { PICKER_FILTER_SCHEMA, PICKER_DEFAULTS, filterPicks } from '@/lib/pickerFilters';
 import { isMeasuredDimension, scoreValue } from '@/pages/Reports/dimensionVisibility';
+import SessionDevPlans from './SessionDevPlans';
 
 // Convert "D1-CE" -> "d1Ce" for glossary lookup.
 function dimToGlossaryKey(code) {
@@ -90,10 +91,11 @@ function DevelopmentPlanPage() {
     () => filterPicks(withAssessmentNames(reports || [], assessmentNames), pickFilters.values),
     [reports, assessmentNames, pickFilters.values],
   );
-  // eslint-disable-next-line no-unused-vars -- set on save for future read (tracked for persistence)
   const [planId, setPlanId] = useState(null);
   const [horizon, setHorizon] = useState('90');
   const [saveState, setSaveState] = useState('idle'); // idle | saving | saved | error
+  // Bumped after each autosave so the session's plan list re-reads
+  const [savedTick, setSavedTick] = useState(0);
   const saveTimerRef = useRef(null);
   // Body of the autosave waiting for the debounce; flushed if the page unmounts first.
   const pendingSaveRef = useRef(null);
@@ -151,12 +153,24 @@ function DevelopmentPlanPage() {
         const r = await api.post('/dev-plans', body);
         if (!mountedRef.current) return;
         setPlanId(r.data.id);
+        setSavedTick((n) => n + 1);
         setSaveState('saved');
         setTimeout(() => { if (mountedRef.current) setSaveState('idle'); }, 1200);
       } catch {
         if (mountedRef.current) setSaveState('error');
       }
     }, 800);
+  }
+
+  // Own plan archived from the list below: drop the editor's copy and any
+  // queued autosave, or the next edit would silently re-create the plan.
+  function handlePlanArchived(archived) {
+    if (archived?.id && planId && archived.id !== planId) return;
+    clearTimeout(saveTimerRef.current);
+    pendingSaveRef.current = null;
+    setPlan({});
+    setPlanId(null);
+    setSaveState('idle');
   }
 
   const visibleDims = useMemo(() => {
@@ -282,6 +296,8 @@ function DevelopmentPlanPage() {
 
       {error && <p className="text-xs text-rose-400">{error}</p>}
       {!report && !error && <p className="text-sm text-[var(--text-faint)]">{t('devPlan.loadingReport')}</p>}
+
+      <SessionDevPlans sessionId={sessionId} refreshKey={savedTick} onArchived={handlePlanArchived} />
 
       {focusAreas.length > 0 && focusAreas.map(d => {
         const entry = plan[d.dimension_id] || { actions: [], notes: '' };

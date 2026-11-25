@@ -33,6 +33,10 @@ const I18N_CLEAN_PAGES = {
   "pages/Admin/BlueprintHistory/BlueprintQualityPanel.jsx": { t: "admin" },
   "pages/Admin/BlueprintHistory/BlueprintDiffPanel.jsx": { t: "admin" },
   "pages/Admin/BlueprintHistory/OutcomeWeightsPanel.jsx": { t: "admin" },
+  "pages/Admin/Outcomes/OutcomesPage.jsx": { t: "admin" },
+  "pages/Teams/TeamAggregate.jsx": { t: "admin" },
+  "pages/DevPlan/SessionDevPlans.jsx": { t: "admin" },
+  "pages/Admin/Sessions/SessionContexts.jsx": { t: "admin" },
 };
 
 const load = (lang, ns) =>

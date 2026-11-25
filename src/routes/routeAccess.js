@@ -62,6 +62,11 @@ export const ROUTE_ROLES = {
   // Managers get a read-only view
   '/role-fit/:sessionId/:blueprintId': ['admin', 'governance', 'manager'],
   '/admin/analytics': ['admin', 'analytics'],
+  // Outcome linkage: GET /outcomes (assessors see their own blueprints'),
+  // POST /outcomes admin + governance only
+  '/admin/outcomes': ['admin', 'governance', 'assessor'],
+  // POST /teams/aggregate; analytics gets the aggregate-only view
+  '/teams': ['admin', 'manager', 'analytics'],
 
   '/admin/item-banks': ADMIN,
   '/admin/item-explorer': ADMIN,

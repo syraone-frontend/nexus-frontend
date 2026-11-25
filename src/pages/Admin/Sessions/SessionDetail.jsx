@@ -6,6 +6,7 @@ import { confirmDialog } from "@/store/confirmStore";
 import { translateError } from "@/lib/http";
 import { PipelineStatus } from "@/components/PipelineStatus";
 import AssessmentBundleView from "./AssessmentBundleView";
+import SessionContexts from "./SessionContexts";
 import PageHeader from "@/components/common/PageHeader";
 import { glossaryLabel } from "@/i18n/enumLabel";
 import { formatDateTime } from "@/utils/formatDate";
@@ -272,6 +273,9 @@ export default function SessionDetail() {
           <p className="text-sm text-rose-300">{t("sessions.detail.pipelineLoadError")}</p>
         ) : null}
       </section>
+
+      {/* ── Role contexts ── */}
+      <SessionContexts sessionId={sessionId} />
 
       {/* ── Assessment bundle ── */}
       <section className="space-y-3">
