@@ -60,7 +60,7 @@ export function EvidencePane({ evidence = {}, currentStage }) {
               {showBody && catEvidence && (
                 <div className="ai-evidence-body">
                   <div className="ai-evidence-kv">
-                    {renderKV(catEvidence)}
+                    {renderKV(catEvidence, t)}
                   </div>
                 </div>
               )}
@@ -87,7 +87,7 @@ function isPopulated(obj) {
  * Render key-value pairs from an evidence object.
  * Arrays are truncated to 3 items with an ellipsis suffix.
  */
-function renderKV(obj) {
+function renderKV(obj, t) {
   const entries = Object.entries(obj).filter(([, v]) => {
     if (v === null || v === undefined) return false;
     if (Array.isArray(v)) return v.length > 0;
@@ -125,7 +125,7 @@ function renderKV(obj) {
     }
     return (
       <Fragment key={key}>
-        <span className="ai-ev-key">{key.replace(/_/g, '\u202F')}</span>
+        <span className="ai-ev-key">{t(`agentIntake.evidence.keys.${key}`, { defaultValue: key.replace(/_/g, '\u202F') })}</span>
         <span className="ai-ev-val">{display}</span>
       </Fragment>
     );
