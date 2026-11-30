@@ -29,7 +29,7 @@ export default function ForcedChoiceItem({ item, value, onChange }) {
                     : 'border-[var(--sy-line-2)] bg-[var(--sy-glass-2)] text-[var(--sy-text)] hover:bg-[var(--sy-glass-3)] hover:border-[var(--sy-muted)]'
                   }`}
               >
-                <span className={`inline-block text-xs font-bold mb-2 px-2.5 py-0.5 rounded-full transition-colors ${isSelected ? 'bg-[var(--sy-on-ink)] text-[var(--sy-ink)]' : 'bg-[var(--sy-well)] text-[var(--sy-muted)]'}`}>
+                <span className={`inline-block text-xs font-bold mb-2 px-2.5 py-0.5 rounded-full transition-colors ${isSelected ? 'bg-[var(--sy-on-ink)] text-[var(--sy-ink)]' : 'bg-[var(--sy-well)] text-[var(--sy-text)]'}`}>
                   {t('items.forcedChoice.optionLabel', { choice })}
                 </span>
                 <p className="text-[15px] font-medium leading-relaxed">{text}</p>

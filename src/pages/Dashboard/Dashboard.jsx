@@ -39,6 +39,9 @@ const pipelineStages = [
 /* ── Colour meaning (rebrand/REBRAND_PLAN.md state → tone mapping) ──
    Results and confidence use the neutral confidence scale, never red/green.
    Categorical series use chartTheme's SERIES (no verdict colours). */
+// Not generated / unresolved: lighter than every scale step.
+const QUALITY_UNSET = 'color-mix(in srgb, var(--sy-faint) 45%, transparent)';
+
 const CONFIDENCE_COLORS = {
   HIGH: CONFIDENCE.high,
   MODERATE: CONFIDENCE.moderate,
@@ -771,11 +774,13 @@ export default function Dashboard() {
                 data={platform.quality.mv_flags}
                 labelFor={(code) => qualitySignalLabel(td, code)}
                 emptyLabel={td('quality.noSignal')}
+                // Response-quality flags describe a candidate's answers: neutral
+                // confidence scale, never red/green (tomato is for system errors).
                 palette={{
-                  MV_CLEAN: TONE.pine,
-                  MV_CAUTION: TONE.butter,
-                  MV_HIGH: TONE.tomato,
-                  MV_UNRESOLVED: TONE.faint,
+                  MV_CLEAN: CONFIDENCE.high,
+                  MV_CAUTION: CONFIDENCE.moderate,
+                  MV_HIGH: CONFIDENCE.low,
+                  MV_UNRESOLVED: QUALITY_UNSET,
                 }}
               />
               <QualityBlock
@@ -783,11 +788,11 @@ export default function Dashboard() {
                 data={platform.quality.rq_levels}
                 emptyLabel={td('quality.noSignal')}
                 palette={{
-                  'RQ-0': TONE.pine,
+                  'RQ-0': CONFIDENCE.high,
                   'RQ-1': CONFIDENCE.moderate,
-                  'RQ-2': TONE.butter,
-                  'RQ-3': TONE.tomato,
-                  'RQ-4': TONE.faint,
+                  'RQ-2': CONFIDENCE.low,
+                  'RQ-3': TONE.muted,
+                  'RQ-4': QUALITY_UNSET,
                 }}
               />
               <div className={`${WELL_PANEL} flex flex-col items-center justify-center`}>

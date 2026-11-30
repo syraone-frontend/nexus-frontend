@@ -111,7 +111,7 @@ export default function CompletionScreen({ sessionId }) {
         {reportReady && (
           <div className="space-y-4 py-2">
             {/* Released: pine (DESIGN state mapping) */}
-            <div className="flex items-center justify-center gap-2 rounded-[22px] border border-[color-mix(in_srgb,var(--sy-pine-line)_35%,transparent)] bg-[color-mix(in_srgb,var(--sy-pine)_12%,transparent)] px-4 py-3 text-[var(--sy-pine-line)]">
+            <div className="flex items-center justify-center gap-2 rounded-[22px] border border-[color-mix(in_srgb,var(--sy-pine-line)_35%,transparent)] bg-[color-mix(in_srgb,var(--sy-pine)_12%,transparent)] px-4 py-3 text-[var(--sy-pine-ink)]">
               <svg aria-hidden="true" className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -154,7 +154,7 @@ export default function CompletionScreen({ sessionId }) {
               <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-[var(--sy-butter)]" />
               {t('reports:viewer.candidateHeld.underReview.title')}
             </p>
-            <p className="text-sm text-[var(--sy-muted)]">{t('reports:viewer.candidateHeld.underReview.body')}</p>
+            <p className="text-sm text-[var(--sy-text)]">{t('reports:viewer.candidateHeld.underReview.body')}</p>
           </div>
         )}
 

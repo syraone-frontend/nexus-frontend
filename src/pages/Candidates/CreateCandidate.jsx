@@ -302,9 +302,9 @@ export default function CreateCandidate() {
         <div className="space-y-2">
           {visibleCandidates.map((c) => (
             <div key={c.id} className="rounded-[18px] border border-[var(--sy-rim)] bg-[var(--sy-glass)] px-4 py-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-              <span className="text-[13.5px] font-semibold text-[var(--sy-text)]">{c.full_name}</span>
-              <span className="flex min-w-0 items-baseline gap-3">
-                <span className="text-xs text-[var(--sy-text)]">{c.role_title || '—'}</span>
+              <span className="min-w-0 max-w-full truncate text-[13.5px] font-semibold text-[var(--sy-text)]">{c.full_name}</span>
+              <span className="flex min-w-0 max-w-full items-baseline gap-3">
+                <span className="min-w-0 text-xs text-[var(--sy-text)] [overflow-wrap:anywhere]">{c.role_title || '—'}</span>
                 <span className="text-xs text-[var(--sy-muted)] truncate">{c.email}</span>
               </span>
             </div>

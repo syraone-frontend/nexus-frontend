@@ -289,7 +289,10 @@ export default function AssessmentShell() {
       <div className={SCREEN}>
         <div className="min-h-screen flex items-center justify-center px-4">
           <div className="glass-card max-w-md w-full p-6 text-center space-y-5">
-            <p className="text-[15px] font-semibold text-[var(--sy-bad)]">{error}</p>
+            <p className="flex items-center justify-center gap-2 text-[15px] font-semibold text-[var(--sy-text)]">
+              <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-[var(--sy-tomato)]" />
+              {error}
+            </p>
             <div className="flex flex-wrap justify-center gap-2">
               <Button onClick={retryLoad} className={INK_PILL}>
                 {t('shell.retry')}
@@ -348,8 +351,10 @@ export default function AssessmentShell() {
     <div className={SCREEN}>
       {/* Top bar */}
       <header className="sticky top-0 z-10 px-3 sm:px-5 pt-3 pb-2 flex items-center justify-between gap-3 bg-[color-mix(in_srgb,var(--sy-bg)_78%,transparent)] border-b border-[var(--sy-line)]">
-        <div className="flex items-center gap-3 min-w-0">
-          <h1 className="text-[15px] font-semibold tracking-[-0.005em] text-[var(--sy-text)] truncate">
+        {/* Phones: the module badge drops under the greeting so the title gets
+            the full width (a squeezed RTL title clipped inside the Latin name). */}
+        <div className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3">
+          <h1 className="max-w-full truncate text-[15px] font-semibold tracking-[-0.005em] text-[var(--sy-text)]">
             {session?.candidate_first_name
               ? t('shell.titleGreeting', { name: session.candidate_first_name })
               : t('shell.title')}
@@ -380,12 +385,15 @@ export default function AssessmentShell() {
       </header>
 
       {/* Progress */}
-      <div className="px-3 sm:px-5 pt-3 pb-1">
-        <div className="max-w-2xl mx-auto">
+      <div className="pt-3 pb-1">
+        {/* Same box as <main> below so the meter lines up with the item pane */}
+        <div className="max-w-2xl mx-auto px-3 sm:px-5">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-2 text-[12.5px]">
-            <span className="section-label">{moduleInfo?.name}</span>
-            <span className="text-[var(--sy-muted)] tabular-nums">
-              <span className="font-semibold text-[var(--sy-text)]">{currentItemIndex + 1}</span>{' '}
+            {/* This row sits on the bare mesh (no glass), where --sy-muted drops
+                under 4.5:1 on the peach blob: text colour, hierarchy by weight. */}
+            <span className="section-label text-[var(--sy-text)]!">{moduleInfo?.name}</span>
+            <span className="font-medium text-[var(--sy-text)] tabular-nums">
+              <span className="font-bold">{currentItemIndex + 1}</span>{' '}
               <span>/ {currentItems.length}</span> — {t('shell.answeredCounter', { answered: answeredCount, total: currentItems.length })}
             </span>
           </div>
@@ -402,7 +410,7 @@ export default function AssessmentShell() {
       {/* Item content: one question per screen */}
       <main className="max-w-2xl mx-auto px-3 sm:px-5 pt-6 pb-12">
         {currentItem && (
-          <div className="mb-3 text-[12.5px] font-semibold text-[var(--sy-muted)] tabular-nums">
+          <div className="mb-3 text-[12.5px] font-semibold text-[var(--sy-text)] tabular-nums">
             {/* No item codes: candidates never see item identifiers (PRD §4.2 exposure controls) */}
             {t('shell.questionCounter', { current: currentItemIndex + 1, total: currentItems.length })}
           </div>
@@ -421,7 +429,10 @@ export default function AssessmentShell() {
             role="alert"
             className="mt-8 rounded-[14px] border border-[color-mix(in_srgb,var(--sy-tomato)_30%,transparent)] bg-[color-mix(in_srgb,var(--sy-tomato)_8%,transparent)] p-4 text-sm"
           >
-            <p className="font-semibold text-[var(--sy-bad)]">{submitError}</p>
+            <p className="flex items-center gap-2 font-semibold text-[var(--sy-text)]">
+              <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-[var(--sy-tomato)]" />
+              {submitError}
+            </p>
             <p className="text-[var(--sy-muted)] mt-1">{t('errors.submitRetryHint')}</p>
           </div>
         )}
@@ -494,7 +505,11 @@ export default function AssessmentShell() {
 }
 
 // Page frame: transparent so the app mesh shows through; text from tokens.
-const SCREEN = 'min-h-screen text-[var(--sy-text)]';
+// `relative z-[1]` lifts the page above the fixed mesh (.sy-mesh is a
+// positioned z-index:0 sibling inside #root, so unpositioned content painted
+// *under* its blurred blobs: the Next button and the progress labels came out
+// washed, the ink pill read as disabled).
+const SCREEN = 'relative z-[1] min-h-screen text-[var(--sy-text)]';
 
 // Primary (one per area) and secondary pills, DESIGN §9.1.
 const INK_PILL = 'h-11 rounded-full px-6 border-transparent bg-[var(--sy-ink)] text-[var(--sy-on-ink)] text-[13.5px] font-semibold hover:bg-[var(--sy-ink)] hover:brightness-[1.15] dark:hover:brightness-[.92] disabled:opacity-45';
