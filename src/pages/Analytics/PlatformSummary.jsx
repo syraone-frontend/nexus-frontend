@@ -51,28 +51,28 @@ export default function PlatformSummary() {
     .sort((a, b) => b[1] - a[1]);
 
   return (
-    <section className="glass-card p-6 space-y-5" aria-labelledby="w3-platform-summary">
-      <div>
-        <h3 id="w3-platform-summary" className="text-sm font-semibold text-[var(--text-primary)]">
+    <section className="glass-card p-[18px] space-y-5" aria-labelledby="w3-platform-summary">
+      <div className="min-h-10">
+        <h3 id="w3-platform-summary" className="text-[15px] font-semibold tracking-[-0.01em] text-sy-text">
           {t('w3Analytics.summary.heading')}
         </h3>
-        <p className="text-xs text-[var(--text-faint)] mt-1">{t('w3Analytics.summary.subtitle')}</p>
+        <p className="text-xs text-sy-muted mt-1">{t('w3Analytics.summary.subtitle')}</p>
       </div>
 
       {error ? (
-        <p role="alert" className="text-sm text-rose-400">{error}</p>
+        <p role="alert" className="text-sm text-sy-bad">{error}</p>
       ) : !summary ? (
-        <p className="text-sm text-[var(--text-faint)]">{t('w3Analytics.summary.loading')}</p>
+        <p className="text-sm text-sy-muted">{t('w3Analytics.summary.loading')}</p>
       ) : (
         <>
           <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {COUNT_KEYS.map((key) => (
-              <div key={key} className="rounded-lg border border-[var(--divider)] p-3 min-w-0">
-                <dt className="text-[11px] uppercase tracking-wider text-[var(--text-faint)] truncate">
+              <div key={key} className="rounded-[18px] bg-sy-well p-3 min-w-0">
+                <dt className="text-[12.5px] text-sy-muted truncate">
                   {t(`w3Analytics.summary.counts.${COUNT_LABEL_KEYS[key]}`)}
                 </dt>
                 <dd
-                  className={`mt-1 text-xl font-semibold tabular-nums ${key === 'failed_scoring_runs' && counts[key] > 0 ? 'text-rose-400' : 'text-[var(--text-primary)]'}`}
+                  className={`mt-1 text-[21px] leading-none font-semibold tracking-[-0.02em] tabular-nums ${key === 'failed_scoring_runs' && counts[key] > 0 ? 'text-sy-bad' : 'text-sy-text'}`}
                   data-testid={`summary-${key}`}
                 >
                   {Number(counts[key] ?? 0).toLocaleString()}
@@ -82,20 +82,20 @@ export default function PlatformSummary() {
           </dl>
 
           <div>
-            <h4 className="text-xs font-semibold text-[var(--text-muted)] mb-2">
+            <h4 className="section-label mb-2">
               {t('w3Analytics.summary.blueprintStatus')}
             </h4>
             {statusEntries.length === 0 ? (
-              <p className="text-xs text-[var(--text-faint)]">{t('w3Analytics.summary.noBlueprints')}</p>
+              <p className="text-xs text-sy-muted">{t('w3Analytics.summary.noBlueprints')}</p>
             ) : (
               <ul className="flex flex-wrap gap-2">
                 {statusEntries.map(([status, n]) => (
                   <li
                     key={status}
-                    className="inline-flex items-center gap-2 rounded-full border border-[var(--divider)] px-3 py-1 text-xs"
+                    className="inline-flex items-center gap-2 rounded-full bg-sy-well px-3 py-1 text-xs font-semibold"
                   >
-                    <span className="text-[var(--text-muted)]">{nsLabel(t, 'admin', 'blueprintList.status', status)}</span>
-                    <span className="font-mono tabular-nums text-[var(--text-primary)]">{n}</span>
+                    <span className="text-sy-muted">{nsLabel(t, 'admin', 'blueprintList.status', status)}</span>
+                    <span className="tabular-nums text-sy-text">{n}</span>
                   </li>
                 ))}
               </ul>
