@@ -14,8 +14,13 @@ export const TONE = {
   muted: 'var(--sy-muted)',
 };
 
-/** Ordered series palette for multi-series charts (no red/green semantics). */
-export const SERIES = [TONE.pine, TONE.butter, TONE.ink, TONE.faint, TONE.tomato];
+/** Soft pine: a fifth calm tone for people/categories. */
+TONE.pineSoft = 'color-mix(in srgb, var(--sy-pine-line) 45%, transparent)';
+
+/** Ordered series palette for multi-series charts. No tomato: series often
+ *  stand for people or categories, and tomato reads as "bad". Use
+ *  TONE.tomato only for a highlighted "needs attention" value. */
+export const SERIES = [TONE.pine, TONE.butter, TONE.ink, TONE.faint, TONE.pineSoft];
 
 /** Neutral confidence scale for dimension results — never red/green on a person. */
 export const CONFIDENCE = {
