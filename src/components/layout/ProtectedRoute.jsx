@@ -20,11 +20,11 @@ export default function ProtectedRoute({ children, allowedRoles, routePath }) {
   if (!user && userLoadError) {
     return (
       <div role="alert" className="min-h-screen flex flex-col items-center justify-center gap-4 p-6 text-center">
-        <p className="text-[var(--text-secondary)]">{t('session.loadFailed')}</p>
+        <p className="text-[var(--sy-text)]">{t('session.loadFailed')}</p>
         <button
           type="button"
           onClick={() => fetchUser()}
-          className="px-4 py-2 rounded-lg bg-[var(--accent)] text-white font-medium"
+          className="neu-btn neu-btn-primary"
         >
           {t('session.retry')}
         </button>

@@ -6,6 +6,7 @@ import LanguageSwitcher from '@/components/common/LanguageSwitcher.jsx';
 import { useAuth } from '@/hooks/useAuth';
 import { localizeDigits } from '@/utils/localizeDigits';
 import { useTheme } from '@/hooks/useTheme';
+import BrandMark from '@/components/brand/BrandMark';
 import { ADMIN_NAV, ADMIN_BOTTOM, ROLE_NAV } from './navConfig';
 
 // ══════════════════════════════════════════════════════════════════
@@ -19,7 +20,7 @@ function ChevronIcon({ open }) {
       style={{
         width: 12,
         height: 12,
-        color: 'var(--nr-fg-faint)',
+        color: 'var(--sy-muted)',
         transform: open ? 'rotate(90deg)' : 'rotate(0deg)',
         transition: 'transform 0.2s',
       }}
@@ -33,7 +34,7 @@ function ChevronIcon({ open }) {
 
 function LogoutIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
       <path d="M6 14H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h3" strokeLinecap="round" />
       <path d="M11 11l3-3-3-3M14 8H6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
@@ -42,7 +43,7 @@ function LogoutIcon() {
 
 function SunIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="12" cy="12" r="4" />
       <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
     </svg>
@@ -51,7 +52,7 @@ function SunIcon() {
 
 function MoonIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
       <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
     </svg>
   );
@@ -86,14 +87,14 @@ function CollapseToggleIcon({ collapsed }) {
 // never renders blank.
 // ══════════════════════════════════════════════════════════════════
 
-function NavIcon({ name, size = 20 }) {
+function NavIcon({ name, size = 18 }) {
   const p = {
     width: size,
     height: size,
     viewBox: '0 0 24 24',
     fill: 'none',
     stroke: 'currentColor',
-    strokeWidth: 1.8,
+    strokeWidth: 1.7,
     strokeLinecap: 'round',
     strokeLinejoin: 'round',
     'aria-hidden': true,
@@ -159,7 +160,7 @@ function NavIcon({ name, size = 20 }) {
 }
 
 // ══════════════════════════════════════════════════════════════════
-// Theme toggle — neumorphic pill with sun/moon crossfade
+// Theme toggle — glass icon button: moon in light, sun in dark
 // ══════════════════════════════════════════════════════════════════
 
 function ThemeToggle() {
@@ -173,77 +174,9 @@ function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={isDark ? t('appLayout.actions.switchToLightTheme') : t('appLayout.actions.switchToDarkTheme')}
       title={isDark ? t('appLayout.actions.lightMode') : t('appLayout.actions.darkMode')}
-      style={{
-        position: 'relative',
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 8,
-        padding: '8px 6px',
-        width: 68,
-        height: 34,
-        borderRadius: 999,
-        background: 'var(--nr-bg)',
-        border: 'none',
-        cursor: 'pointer',
-        boxShadow: 'var(--nr-pressed-sm)',
-        transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-      }}
+      className="sy-ibtn"
     >
-      {/* Sliding pill */}
-      <span
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          top: 4,
-          left: isDark ? 38 : 4,
-          width: 26,
-          height: 26,
-          borderRadius: 999,
-          background: isDark
-            ? 'linear-gradient(135deg, #7AE1D7, #2DB4A5)'
-            : 'linear-gradient(135deg, #FFD166, #F5B544)',
-          boxShadow: isDark
-            ? '-2px -2px 4px rgba(255,255,255,0.04), 2px 2px 6px rgba(0,0,0,0.55), inset 1px 1px 2px rgba(255,255,255,0.25)'
-            : '-2px -2px 4px rgba(255,255,255,0.9), 2px 2px 6px rgba(183,198,215,0.5), inset 1px 1px 2px rgba(255,255,255,0.4)',
-          display: 'grid',
-          placeItems: 'center',
-          color: '#FFFFFF',
-          transition: 'left 0.35s cubic-bezier(0.16, 1, 0.3, 1), background 0.35s ease',
-          zIndex: 2,
-        }}
-      >
-        {isDark ? <MoonIcon /> : <SunIcon />}
-      </span>
-
-      {/* Background icons (faint, indicate the "off" state) */}
-      <span
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          left: 10,
-          top: 9,
-          color: 'var(--nr-fg-faint)',
-          opacity: isDark ? 0.5 : 0,
-          transition: 'opacity 0.3s',
-          pointerEvents: 'none',
-        }}
-      >
-        <SunIcon />
-      </span>
-      <span
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          right: 10,
-          top: 9,
-          color: 'var(--nr-fg-faint)',
-          opacity: isDark ? 0 : 0.5,
-          transition: 'opacity 0.3s',
-          pointerEvents: 'none',
-        }}
-      >
-        <MoonIcon />
-      </span>
+      {isDark ? <SunIcon /> : <MoonIcon />}
     </button>
   );
 }
@@ -271,14 +204,18 @@ const NAV_LABEL_STYLE = {
   overflow: 'hidden',
 };
 
-// `showCode` = the admin rail's numbered, uppercase style. Role menus have no
-// codes, so their groups use the same pill style as their plain links.
+// `showCode` = the admin rail's numbered style: its groups read as section
+// labels (DESIGN §4 group label). Role menus have no codes, so their groups use
+// the same row style as their plain links.
+// Colours, hover and the active ink pill live in the scoped <style> block of
+// AppLayout (.sy-nav-*), so only layout stays inline here.
 function NavGroup({ item, pathname, openGroups, toggle, collapsed = false, onRequestExpand, showCode = false }) {
   const { t, i18n } = useTranslation('admin');
   const isOpen = openGroups.has(item.code);
   const hasActiveChild = item.children.some((c) => pathname === c.path);
   const isMuted = !!item.muted;
   const label = t(`appLayout.nav.${item.labelKey}`);
+  const stateClass = `${hasActiveChild ? ' has-active-child' : ''}${isMuted ? ' is-muted' : ''}`;
 
   // Collapsed rail: the group can't expand inline (no room for children), so its
   // icon button re-opens the sidebar and pops that group open in one click.
@@ -289,44 +226,38 @@ function NavGroup({ item, pathname, openGroups, toggle, collapsed = false, onReq
         onClick={() => onRequestExpand?.(item.code)}
         title={label}
         aria-label={label}
+        className={`sy-nav-item is-collapsed${stateClass}`}
         style={{
           width: '100%',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '13px 0',
-          borderRadius: 12,
-          background: 'transparent',
+          minHeight: 44,
+          padding: 0,
+          borderRadius: 14,
           border: 'none',
           cursor: 'pointer',
-          color: hasActiveChild ? 'var(--nr-primary-dark)' : isMuted ? 'var(--nr-fg-muted)' : 'var(--nr-fg)',
-          transition: 'all 0.2s',
         }}
-        onMouseEnter={(e) => { if (!hasActiveChild) e.currentTarget.style.color = 'var(--nr-primary-dark)'; }}
-        onMouseLeave={(e) => { if (!hasActiveChild) e.currentTarget.style.color = isMuted ? 'var(--nr-fg-muted)' : 'var(--nr-fg)'; }}
       >
-        <NavIcon name={item.labelKey} />
+        <span className="sy-nav-ico" style={{ display: 'inline-flex' }}>
+          <NavIcon name={item.labelKey} />
+        </span>
       </button>
     );
   }
 
-  const restColor = hasActiveChild ? 'var(--nr-primary-dark)' : isMuted ? 'var(--nr-fg-muted)' : 'var(--nr-fg)';
   const headerStyle = showCode
     ? {
-        borderRadius: 12,
-        background: 'transparent',
-        fontFamily: 'var(--font-mono, monospace)',
-        fontSize: isMuted ? 11 : 12.5,
-        fontWeight: isMuted ? 600 : 700,
-        letterSpacing: '0.12em',
+        minHeight: 40,
+        fontSize: 11.5,
+        fontWeight: 700,
+        letterSpacing: '0.06em',
         textTransform: 'uppercase',
       }
     : {
-        // Same pill as NavLink so the group reads as one of the menu items
-        borderRadius: 999,
-        background: 'var(--nr-bg)',
-        boxShadow: 'var(--nr-raised-xs)',
-        fontSize: 15,
+        // Same row as NavLink so the group reads as one of the menu items
+        minHeight: 44,
+        fontSize: 13.5,
         fontWeight: 600,
       };
 
@@ -338,52 +269,28 @@ function NavGroup({ item, pathname, openGroups, toggle, collapsed = false, onReq
         aria-expanded={isOpen}
         aria-controls={`nav-group-${item.code}`}
         title={label}
+        className={`sy-nav-item ${showCode ? 'sy-nav-group--label' : 'sy-nav-group'}${stateClass}`}
         style={{
           width: '100%',
           display: 'flex',
           alignItems: 'center',
           gap: NAV_ICON_GAP,
-          padding: '13px 8px',
+          padding: '6px 8px',
+          borderRadius: 14,
           border: 'none',
           cursor: 'pointer',
           textAlign: 'start',
-          color: restColor,
-          transition: 'all 0.2s',
           ...headerStyle,
         }}
-        onMouseEnter={(e) => {
-          if (!hasActiveChild) e.currentTarget.style.color = 'var(--nr-primary-dark)';
-          if (!showCode) e.currentTarget.style.boxShadow = 'var(--nr-raised-sm)';
-        }}
-        onMouseLeave={(e) => {
-          if (!hasActiveChild) e.currentTarget.style.color = restColor;
-          if (!showCode) e.currentTarget.style.boxShadow = 'var(--nr-raised-xs)';
-        }}
       >
-        <span
-          style={{
-            display: 'inline-flex',
-            flexShrink: 0,
-            opacity: isMuted ? 0.7 : 1,
-            color: hasActiveChild ? 'var(--nr-primary)' : showCode ? 'inherit' : 'var(--nr-fg-faint)',
-          }}
-        >
-          <NavIcon name={item.labelKey} size={18} />
+        <span className="sy-nav-ico" style={{ display: 'inline-flex', flexShrink: 0 }}>
+          <NavIcon name={item.labelKey} />
         </span>
         {showCode && (
           <span
             aria-hidden="true"
-            style={{
-              fontFamily: 'var(--font-mono, monospace)',
-              fontSize: 9,
-              fontWeight: isMuted ? 500 : 800,
-              letterSpacing: '0.16em',
-              width: NAV_CODE_WIDTH,
-              flexShrink: 0,
-              textAlign: 'center',
-              color: hasActiveChild ? 'var(--nr-primary)' : 'var(--nr-fg-faint)',
-              opacity: isMuted ? 0.6 : 1,
-            }}
+            className="sy-nav-code"
+            style={{ width: NAV_CODE_WIDTH }}
           >
             {localizeDigits(item.code, i18n.language)}
           </span>
@@ -399,30 +306,27 @@ function NavGroup({ item, pathname, openGroups, toggle, collapsed = false, onReq
         hidden={!isOpen}
         style={{
           overflow: 'hidden',
-          transition: 'all 0.25s ease-out',
-          // A rendered child link is ~68px tall (icon + 10px y-padding + 4px
-          // gap), not 48 — the old estimate clamped the panel shorter than its
-          // content and clipped the last item(s) with no way to scroll to them.
-          // 80px/item + a small base keeps comfortable headroom (incl. any
-          // label wrap) so every child is always visible.
+          transition: 'opacity 0.25s ease-out',
+          // A rendered child link is ~44px tall (+4px gap); 80px/item + a small
+          // base keeps comfortable headroom (incl. any label wrap) so every
+          // child is always visible and never clipped.
           maxHeight: isOpen ? `${item.children.length * 80 + 12}px` : 0,
           opacity: isOpen ? 1 : 0,
         }}
       >
         {/* Guide line sits under the group icon's centre (8px padding + 9px). Logical
             insets keep the indent on the correct side in Arabic (RTL). */}
-        <div style={{ marginInlineStart: 16, paddingInlineStart: 6, paddingTop: 4, paddingBottom: 4, position: 'relative' }}>
+        <div style={{ marginInlineStart: 16, paddingInlineStart: 8, paddingTop: 2, paddingBottom: 4, position: 'relative' }}>
           <span
             aria-hidden="true"
             style={{
               position: 'absolute',
               insetInlineStart: 0,
-              top: 6,
-              bottom: 6,
-              width: 2,
-              background: 'var(--nr-bg)',
-              boxShadow: 'var(--nr-pressed-sm)',
-              borderRadius: 2,
+              top: 8,
+              bottom: 8,
+              width: 1,
+              background: 'var(--sy-line-2)',
+              borderRadius: 1,
             }}
           />
           {item.children.map((child) => {
@@ -433,35 +337,22 @@ function NavGroup({ item, pathname, openGroups, toggle, collapsed = false, onReq
                 to={child.path}
                 aria-current={isActive ? 'page' : undefined}
                 title={t(`appLayout.nav.${child.labelKey}`)}
+                className="sy-nav-item"
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: 8,
-                  padding: '10px 8px',
+                  minHeight: 40,
+                  padding: '6px 8px',
+                  paddingInlineEnd: 18,
                   marginTop: 4,
-                  borderRadius: 999,
+                  borderRadius: 14,
                   fontSize: 13,
-                  fontWeight: isActive ? 650 : 550,
-                  color: isActive ? 'var(--nr-primary-dark)' : 'var(--nr-fg)',
+                  fontWeight: 600,
                   textDecoration: 'none',
-                  background: 'var(--nr-bg)',
-                  boxShadow: isActive ? 'var(--nr-pressed-sm)' : 'none',
-                  transition: 'all 0.2s',
-                }}
-                onMouseEnter={(e) => {
-                  if (!isActive) {
-                    e.currentTarget.style.color = 'var(--nr-fg)';
-                    e.currentTarget.style.boxShadow = 'var(--nr-raised-xs)';
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (!isActive) {
-                    e.currentTarget.style.color = 'var(--nr-fg)';
-                    e.currentTarget.style.boxShadow = 'none';
-                  }
                 }}
               >
-                <span style={{ display: 'inline-flex', flexShrink: 0, color: isActive ? 'var(--nr-primary)' : 'var(--nr-fg-faint)' }}>
+                <span className="sy-nav-ico" style={{ display: 'inline-flex', flexShrink: 0 }}>
                   <NavIcon name={child.labelKey} size={17} />
                 </span>
                 <span style={NAV_LABEL_STYLE}>{t(`appLayout.nav.${child.labelKey}`)}</span>
@@ -488,61 +379,35 @@ function NavLink({ item, pathname, showCode = false, collapsed = false }) {
       to={item.path}
       aria-current={isActive ? 'page' : undefined}
       title={label}
+      className={`sy-nav-item${collapsed ? ' is-collapsed' : ''}`}
       style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: collapsed ? 'center' : 'flex-start',
-        // 108px of the 248px rail was padding, leaving nav labels 64px — enough
-        // for "Create Assessment" to fragment into "Creat / e / Asses / sment".
-        // Trimming the horizontal padding and gap here and on the rail's inner
-        // panel widened the label box, but the first pass sized it against a
-        // measurement that dropped text-transform/letter-spacing: uppercase
-        // ASSESSMENT at 15px + 0.08em needs ~112px and the box gave exactly
-        // ~112px, so it still split as "ASSESSMEN / T" at the default desktop
-        // width. Shave the gap and tracking a touch so the longest word keeps
-        // a real margin instead of losing a coin-flip.
+        // Keep the horizontal padding and gap tight so the label box stays
+        // wide enough that long words ("Assessments") never fragment. The
+        // extra inline-end padding leaves room for the active item's dot.
         gap: collapsed ? 0 : NAV_ICON_GAP,
-        padding: collapsed ? '13px 0' : '13px 8px',
-        borderRadius: 999,
+        padding: collapsed ? '0' : '6px 8px',
+        paddingInlineEnd: collapsed ? 0 : 18,
+        minHeight: 44,
+        borderRadius: 14,
         textDecoration: 'none',
-        background: 'var(--nr-bg)',
-        boxShadow: isActive ? 'var(--nr-pressed-sm)' : 'var(--nr-raised-xs)',
-        color: isActive ? 'var(--nr-primary-dark)' : 'var(--nr-fg)',
-        fontSize: 15,
-        fontWeight: showCode ? 650 : 600,
-        letterSpacing: showCode ? '0.06em' : 'normal',
-        textTransform: showCode ? 'uppercase' : 'none',
-        transition: 'all 0.2s',
-      }}
-      onMouseEnter={(e) => {
-        if (!isActive) {
-          e.currentTarget.style.color = 'var(--nr-fg)';
-          e.currentTarget.style.boxShadow = 'var(--nr-raised-sm)';
-        }
-      }}
-      onMouseLeave={(e) => {
-        if (!isActive) {
-          e.currentTarget.style.color = 'var(--nr-fg)';
-          e.currentTarget.style.boxShadow = 'var(--nr-raised-xs)';
-        }
+        fontSize: 13.5,
+        fontWeight: 600,
+        // Sentence case, no tracking (Syra): the old uppercase admin style is retired.
+        letterSpacing: 'normal',
+        textTransform: 'none',
       }}
     >
-      <span style={{ display: 'inline-flex', flexShrink: 0, color: isActive ? 'var(--nr-primary)' : 'var(--nr-fg-faint)' }}>
-        <NavIcon name={item.labelKey} size={collapsed ? 20 : 18} />
+      <span className="sy-nav-ico" style={{ display: 'inline-flex', flexShrink: 0 }}>
+        <NavIcon name={item.labelKey} />
       </span>
       {!collapsed && showCode && item.code && (
         <span
           aria-hidden="true"
-          style={{
-            fontFamily: 'var(--font-mono, monospace)',
-            fontSize: 9,
-            fontWeight: 800,
-            letterSpacing: '0.16em',
-            width: NAV_CODE_WIDTH,
-            flexShrink: 0,
-            textAlign: 'center',
-            color: isActive ? 'var(--nr-primary)' : 'var(--nr-fg-faint)',
-          }}
+          className="sy-nav-code"
+          style={{ width: NAV_CODE_WIDTH }}
         >
           {localizeDigits(item.code, i18n.language)}
         </span>
@@ -682,6 +547,8 @@ export default function AppLayout() {
   // when an unexpected role slips through.
   const roleLabel = t(`glossary:role.name.${role}`, { defaultValue: role });
 
+  const initial = user?.full_name?.charAt(0)?.toUpperCase() || '?';
+
   return (
     <div
       className={!isReportRoute ? 'app-ds' : undefined}
@@ -697,8 +564,96 @@ export default function AppLayout() {
       }}
     >
 
-      {/* ── Responsive behavior (scoped) ── */}
+      {/* ── Responsive behavior + Syra shell look (scoped) ── */}
       <style>{`
+        /* Sidebar pane: glass with a lit rim (DESIGN §5, elevation 2) */
+        .app-sidebar__pane {
+          background: var(--sy-glass);
+          border: 1px solid var(--sy-rim);
+          border-radius: var(--sy-r-card);
+          box-shadow: var(--sy-shadow);
+          color: var(--sy-text);
+        }
+        .app-sidebar__rule { height: 1px; background: var(--sy-line); border-radius: 1px; }
+
+        /* Nav rows: transparent, well on hover, ink pill + butter dot when current */
+        .sy-nav-item {
+          position: relative;
+          background: transparent;
+          color: var(--sy-text);
+          transition: background-color .15s ease, color .15s ease;
+        }
+        .sy-nav-item:hover { background: var(--sy-well); }
+        .sy-nav-item.is-muted { color: var(--sy-muted); }
+        .sy-nav-item.is-muted .sy-nav-ico { opacity: .7; }
+        .sy-nav-ico { color: var(--sy-muted); }
+        .sy-nav-item.has-active-child .sy-nav-ico { color: var(--sy-text); }
+        .sy-nav-item.is-collapsed.has-active-child { background: var(--sy-well); }
+        .sy-nav-item[aria-current="page"],
+        .sy-nav-item[aria-current="page"]:hover {
+          background: var(--sy-pill);
+          color: var(--sy-on-pill);
+        }
+        .sy-nav-item[aria-current="page"] .sy-nav-ico,
+        .sy-nav-item[aria-current="page"] .sy-nav-code { color: inherit; opacity: .9; }
+        .sy-nav-item[aria-current="page"]::after {
+          content: '';
+          position: absolute;
+          inset-inline-end: 8px;
+          top: 50%;
+          width: 5px; height: 5px;
+          margin-top: -2.5px;
+          border-radius: 50%;
+          background: var(--sy-butter);
+        }
+        .sy-nav-item.is-collapsed[aria-current="page"]::after { inset-inline-end: 6px; }
+        /* Admin rail groups read as section labels (11.5px/700 uppercase .06em, muted) */
+        .sy-nav-group--label { color: var(--sy-muted); }
+        .sy-nav-group--label.has-active-child { color: var(--sy-text); }
+        html[lang="ar"] .sy-nav-group--label { text-transform: none !important; font-size: 13px !important; }
+        .sy-nav-code {
+          flex-shrink: 0;
+          text-align: center;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: .01em;
+          font-variant-numeric: tabular-nums;
+          color: var(--sy-faint);
+        }
+
+        /* Icon buttons (DESIGN §9.1 .ibtn / .ibtn--glass) */
+        .sy-ibtn {
+          width: 40px; height: 40px;
+          display: inline-grid; place-items: center;
+          padding: 0;
+          border-radius: 50%;
+          background: var(--sy-glass-2);
+          border: 1px solid var(--sy-rim);
+          color: var(--sy-text);
+          cursor: pointer;
+          transition: background-color .15s ease, border-color .15s ease;
+        }
+        .sy-ibtn:hover { background: var(--sy-glass-3); border-color: var(--sy-line-2); }
+        .sy-ibtn--ghost { width: 32px; height: 32px; background: transparent; border-color: transparent; color: var(--sy-muted); }
+        .sy-ibtn--ghost:hover { background: var(--sy-well); border-color: transparent; color: var(--sy-text); }
+
+        .app-signout {
+          background: transparent;
+          border: 1px solid var(--sy-line-2);
+          color: var(--sy-muted);
+          transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+        }
+        .app-signout:hover { background: var(--sy-well); color: var(--sy-bad); }
+        .app-user-link { transition: background-color .15s ease; }
+        .app-user-link:hover { background: var(--sy-well); }
+
+        .app-topbar {
+          background: color-mix(in srgb, var(--sy-bg) 70%, transparent);
+          -webkit-backdrop-filter: blur(14px);
+          backdrop-filter: blur(14px);
+          border-bottom: 1px solid var(--sy-line);
+        }
+
         @media (max-width: 960px) {
           /* Class, not aria-label: the label is translated ("رئيسي" in Arabic),
              so the drawer rule never matched there and the sidebar stayed in
@@ -710,10 +665,16 @@ export default function AppLayout() {
             transform: translateX(${mobileNavOpen ? '0' : (isRtl ? '105%' : '-105%')});
             transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
             z-index: 60 !important;
-            box-shadow: ${mobileNavOpen ? `${isRtl ? '-24px' : '24px'} 0 60px rgba(0,0,0,0.25)` : 'none'};
+          }
+          /* As a drawer the pane floats over content: use the popover surface */
+          aside.app-sidebar .app-sidebar__pane {
+            background: var(--sy-glass-3);
+            -webkit-backdrop-filter: blur(16px);
+            backdrop-filter: blur(16px);
+            box-shadow: ${mobileNavOpen ? 'var(--sy-shadow-pop)' : 'none'};
           }
           main > header { padding-inline-start: 68px !important; }
-          .mobile-menu-btn { display: inline-flex !important; }
+          .mobile-menu-btn { display: inline-grid !important; }
           .mobile-nav-overlay { display: ${mobileNavOpen ? 'block' : 'none'}; }
           main [style*="padding: 32px 40px"],
           main [style*="padding: 40px 48px"] { padding: 20px !important; }
@@ -743,8 +704,9 @@ export default function AppLayout() {
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(15, 23, 42, 0.4)',
-            backdropFilter: 'blur(4px)',
+            background: 'var(--sy-backdrop)',
+            WebkitBackdropFilter: 'blur(6px)',
+            backdropFilter: 'blur(6px)',
             zIndex: 55,
           }}
         />
@@ -758,12 +720,12 @@ export default function AppLayout() {
           position: 'fixed',
           top: 8,
           insetInlineStart: 8,
-          zIndex: 50,
-          padding: '8px 14px',
+          zIndex: 100,
+          padding: '10px 16px',
           borderRadius: 999,
-          background: 'var(--nr-primary-dark)',
-          color: '#fff',
-          fontSize: 12,
+          background: 'var(--sy-ink)',
+          color: 'var(--sy-on-ink)',
+          fontSize: 13.5,
           fontWeight: 600,
           textDecoration: 'none',
         }}
@@ -780,7 +742,7 @@ export default function AppLayout() {
           flexShrink: 0,
           display: 'flex',
           flexDirection: 'column',
-          padding: collapsed ? 12 : 18,
+          padding: collapsed ? 12 : 16,
           position: 'sticky',
           top: 0,
           height: '100vh',
@@ -789,65 +751,42 @@ export default function AppLayout() {
         }}
       >
         <div
+          className="app-sidebar__pane"
           style={{
             flex: 1,
             display: 'flex',
             flexDirection: 'column',
-            background: 'var(--nr-bg)',
-            borderRadius: 24,
-            boxShadow: 'var(--nr-raised-lg)',
-            padding: collapsed ? '10px' : '20px 8px',
+            padding: collapsed ? '14px 10px' : '18px 8px 14px',
             overflow: 'hidden',
             transition: 'padding 0.28s ease',
           }}
         >
           {/* Logo — links home, the conventional affordance users expect */}
-          <div style={{ paddingBottom: collapsed ? 12 : 20, borderBottom: '2px solid transparent', position: 'relative' }}>
+          <div style={{ paddingBottom: collapsed ? 12 : 14, paddingInline: collapsed ? 0 : 6, position: 'relative' }}>
             <Link
               to="/dashboard"
-              style={{ display: 'flex', alignItems: 'center', gap: 12, justifyContent: collapsed ? 'center' : 'flex-start', textDecoration: 'none', color: 'inherit' }}
+              style={{ display: 'flex', flexDirection: 'column', alignItems: collapsed ? 'center' : 'flex-start', gap: 6, textDecoration: 'none', color: 'inherit' }}
             >
-              <div
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 12,
-                  flexShrink: 0,
-                  background: 'linear-gradient(135deg, #5DE0D1, #2DB4A5)',
-                  display: 'grid',
-                  placeItems: 'center',
-                  boxShadow:
-                    '-3px -3px 6px rgba(255,255,255,0.9), 3px 3px 8px rgba(45,180,165,0.35), inset 1px 1px 2px rgba(255,255,255,0.4)',
-                }}
-              >
-                <span style={{ fontSize: 16, fontWeight: 800, color: '#FFF', letterSpacing: '-0.04em' }}>N</span>
-              </div>
-              {!collapsed && (
-                <div>
-                  <h1
-                    style={{
-                      fontSize: 14,
-                      fontWeight: 800,
-                      letterSpacing: '0.2em',
-                      color: 'var(--nr-fg)',
-                      margin: 0,
-                    }}
-                  >
-                    NEXUS
+              {collapsed ? (
+                <BrandMark compact />
+              ) : (
+                <>
+                  <h1 style={{ margin: 0, display: 'flex', lineHeight: 1 }}>
+                    <BrandMark />
                   </h1>
                   <p
                     style={{
-                      fontSize: 9,
-                      color: 'var(--nr-fg-muted)',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.15em',
-                      margin: '2px 0 0',
-                      fontFamily: 'var(--font-mono, monospace)',
+                      fontSize: 12,
+                      fontWeight: 500,
+                      color: 'var(--sy-muted)',
+                      margin: 0,
+                      paddingInlineStart: 48,
+                      lineHeight: 1.3,
                     }}
                   >
                     {t('appLayout.brandSub', { role: roleLabel })}
                   </p>
-                </div>
+                </>
               )}
             </Link>
 
@@ -858,38 +797,15 @@ export default function AppLayout() {
               title={collapsed ? t('appLayout.actions.expandSidebar', { defaultValue: 'Expand sidebar' }) : t('appLayout.actions.collapseSidebar', { defaultValue: 'Collapse sidebar' })}
               aria-label={collapsed ? t('appLayout.actions.expandSidebar', { defaultValue: 'Expand sidebar' }) : t('appLayout.actions.collapseSidebar', { defaultValue: 'Collapse sidebar' })}
               aria-expanded={!collapsed}
-              className="sidebar-fold-btn"
-              style={{
-                marginTop: 14,
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: '8px 0',
-                borderRadius: 12,
-                background: 'var(--nr-bg)',
-                border: 'none',
-                cursor: 'pointer',
-                color: 'var(--nr-fg-muted)',
-                boxShadow: 'var(--nr-raised-xs)',
-                transition: 'all 0.2s',
-              }}
-              onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--nr-primary-dark)'; e.currentTarget.style.boxShadow = 'var(--nr-raised-sm)'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--nr-fg-muted)'; e.currentTarget.style.boxShadow = 'var(--nr-raised-xs)'; }}
+              className="sidebar-fold-btn sy-ibtn sy-ibtn--ghost"
+              style={collapsed
+                ? { display: 'grid', margin: '12px auto 0' }
+                : { position: 'absolute', top: 3, insetInlineEnd: 0 }}
             >
               <CollapseToggleIcon collapsed={collapsed} />
             </button>
 
-            <div
-              aria-hidden="true"
-              style={{
-                marginTop: collapsed ? 12 : 18,
-                height: 2,
-                background: 'var(--nr-bg)',
-                boxShadow: 'var(--nr-pressed-sm)',
-                borderRadius: 2,
-              }}
-            />
+            <div aria-hidden="true" className="app-sidebar__rule" style={{ marginTop: collapsed ? 12 : 16 }} />
           </div>
 
           {/* Navigation */}
@@ -900,10 +816,10 @@ export default function AppLayout() {
               // so overflowY:auto can't kick in — the long admin nav (groups +
               // bottom links) gets pushed past the fold instead of scrolling.
               minHeight: 0,
-              marginTop: 16,
+              marginTop: 4,
               display: 'flex',
               flexDirection: 'column',
-              gap: 6,
+              gap: 4,
               overflowY: 'auto',
               paddingInline: 4,
             }}
@@ -950,28 +866,16 @@ export default function AppLayout() {
           {isAdmin && (
             <div
               style={{
-                marginTop: 12,
-                paddingTop: 12,
-                borderTop: 'none',
+                marginTop: 10,
+                paddingTop: 10,
+                paddingInline: 4,
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 6,
+                gap: 4,
                 position: 'relative',
               }}
             >
-              <div
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: 2,
-                  background: 'var(--nr-bg)',
-                  boxShadow: 'var(--nr-pressed-sm)',
-                  borderRadius: 2,
-                }}
-              />
+              <div aria-hidden="true" className="app-sidebar__rule" style={{ position: 'absolute', top: 0, insetInline: 6 }} />
               {ADMIN_BOTTOM.map((item) => (
                 <NavLink key={item.path} item={item} pathname={location.pathname} collapsed={collapsed} />
               ))}
@@ -981,68 +885,54 @@ export default function AppLayout() {
           {/* User area */}
           <div
             style={{
-              marginTop: 14,
-              paddingTop: 14,
+              marginTop: 10,
+              paddingTop: 10,
+              paddingInline: 4,
               position: 'relative',
             }}
           >
-            <div
-              aria-hidden="true"
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                height: 2,
-                background: 'var(--nr-bg)',
-                boxShadow: 'var(--nr-pressed-sm)',
-                borderRadius: 2,
-              }}
-            />
+            <div aria-hidden="true" className="app-sidebar__rule" style={{ position: 'absolute', top: 0, insetInline: 6 }} />
             <Link
               to="/profile"
               aria-label={t('appLayout.actions.openProfile')}
+              className="app-user-link"
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: collapsed ? 'center' : 'flex-start',
                 gap: 10,
-                padding: collapsed ? '10px 0 12px' : '10px 4px 12px',
+                padding: collapsed ? '6px 0' : '6px',
+                marginBottom: 8,
                 textDecoration: 'none',
                 color: 'inherit',
-                borderRadius: 12,
+                borderRadius: 14,
                 cursor: 'pointer',
-                transition: 'box-shadow 0.2s',
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.boxShadow = 'var(--nr-pressed-sm)'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.boxShadow = 'none'; }}
             >
               <div
                 title={collapsed ? user?.full_name : undefined}
                 style={{
                   width: 36,
                   height: 36,
-                  borderRadius: 12,
-                  background: 'linear-gradient(135deg, #5DE0D1, #2DB4A5)',
+                  borderRadius: '50%',
+                  background: 'color-mix(in srgb, var(--sy-butter) 55%, var(--sy-glass-2))',
                   display: 'grid',
                   placeItems: 'center',
                   fontSize: 13,
                   fontWeight: 700,
-                  color: '#FFF',
-                  boxShadow:
-                    '-3px -3px 6px rgba(255,255,255,0.9), 3px 3px 6px rgba(45,180,165,0.3), inset 1px 1px 2px rgba(255,255,255,0.4)',
+                  color: 'var(--sy-on-butter)',
                   flexShrink: 0,
                 }}
               >
-                {user?.full_name?.charAt(0)?.toUpperCase() || '?'}
+                {initial}
               </div>
               {!collapsed && (
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p
                     style={{
-                      fontSize: 12,
+                      fontSize: 13.5,
                       fontWeight: 600,
-                      color: 'var(--nr-fg)',
+                      color: 'var(--sy-text)',
                       margin: 0,
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
@@ -1053,8 +943,8 @@ export default function AppLayout() {
                   </p>
                   <p
                     style={{
-                      fontSize: 10,
-                      color: 'var(--nr-fg-muted)',
+                      fontSize: 12,
+                      color: 'var(--sy-muted)',
                       margin: '2px 0 0',
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
@@ -1071,32 +961,19 @@ export default function AppLayout() {
               onClick={logout}
               title={collapsed ? t('appLayout.actions.signOut') : undefined}
               aria-label={t('appLayout.actions.signOut')}
+              className="app-signout"
               style={{
                 width: '100%',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: collapsed ? 0 : 8,
-                padding: collapsed ? '10px 0' : '10px 14px',
+                minHeight: 40,
+                padding: collapsed ? '0' : '0 14px',
                 borderRadius: 999,
-                background: 'var(--nr-bg)',
-                color: 'var(--nr-fg-muted)',
-                border: 'none',
                 cursor: 'pointer',
-                fontSize: 11,
+                fontSize: 12.5,
                 fontWeight: 600,
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
-                boxShadow: 'var(--nr-raised-xs)',
-                transition: 'all 0.2s',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.color = 'var(--nr-low)';
-                e.currentTarget.style.boxShadow = 'var(--nr-raised-sm)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.color = 'var(--nr-fg-muted)';
-                e.currentTarget.style.boxShadow = 'var(--nr-raised-xs)';
               }}
             >
               <LogoutIcon />{!collapsed && <> {t('appLayout.actions.signOut')}</>}
@@ -1137,40 +1014,29 @@ export default function AppLayout() {
             height: 'var(--app-topbar-h)',
             display: 'flex',
             alignItems: 'center',
-            padding: '0 32px 0 12px',
+            padding: '0 32px 0 16px',
             position: 'sticky',
             top: 0,
             zIndex: 10,
-            background: 'var(--nr-bg)',
-            boxShadow: '0 10px 22px -18px rgba(var(--nr-sh-dark), 0.35)',
           }}
         >
           {/* Mobile menu toggle — hidden on desktop via the style block above */}
           <button
             type="button"
-            className="mobile-menu-btn"
+            className="mobile-menu-btn sy-ibtn"
             aria-label={mobileNavOpen ? t('appLayout.actions.closeMenu') : t('appLayout.actions.openMenu')}
             aria-expanded={mobileNavOpen}
             onClick={() => setMobileNavOpen((v) => !v)}
             style={{
               position: 'fixed',
-              top: 12,
+              top: 10,
               insetInlineStart: 12,
               width: 44,
               height: 44,
-              borderRadius: 12,
-              background: 'var(--nr-bg)',
-              border: 'none',
-              boxShadow: 'var(--nr-raised-sm)',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
               zIndex: 70,
-              color: 'var(--nr-fg)',
-              padding: 0,
             }}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
               {mobileNavOpen ? (
                 <>
                   <line x1="18" y1="6" x2="6" y2="18" />
@@ -1192,10 +1058,11 @@ export default function AppLayout() {
               display: 'inline-flex',
               alignItems: 'center',
               gap: 10,
-              padding: '8px 18px',
+              minHeight: 40,
+              padding: '0 16px',
               borderRadius: 999,
-              background: 'var(--nr-bg)',
-              boxShadow: 'var(--nr-pressed-sm)',
+              background: 'var(--sy-glass-2)',
+              border: '1px solid var(--sy-rim)',
             }}
           >
             <span
@@ -1204,19 +1071,16 @@ export default function AppLayout() {
                 width: 6,
                 height: 6,
                 borderRadius: '50%',
-                background: 'var(--nr-primary)',
-                boxShadow: '0 0 8px var(--nr-primary)',
+                background: 'var(--sy-butter)',
               }}
             />
             <h2
               style={{
-                fontSize: 12,
+                fontSize: 13.5,
                 fontWeight: 600,
-                color: 'var(--nr-fg)',
-                letterSpacing: '0.14em',
-                textTransform: 'uppercase',
+                color: 'var(--sy-text)',
+                letterSpacing: '-0.005em',
                 margin: 0,
-                fontFamily: 'var(--font-mono, monospace)',
               }}
             >
               {pageLabel}
@@ -1226,18 +1090,18 @@ export default function AppLayout() {
           <div
             className="app-topbar-actions"
             style={{
-              marginLeft: 'auto',
+              marginInlineStart: 'auto',
               display: 'flex',
               alignItems: 'center',
-              gap: 14,
+              gap: 10,
             }}
           >
             <span
               className="app-topbar-user"
               style={{
-                fontSize: 12,
-                color: 'var(--nr-fg-muted)',
-                fontWeight: 500,
+                fontSize: 13.5,
+                color: 'var(--sy-muted)',
+                fontWeight: 600,
               }}
             >
               {user?.full_name}
@@ -1246,13 +1110,33 @@ export default function AppLayout() {
               className="app-topbar-presence"
               aria-hidden="true"
               style={{
-                width: 10,
-                height: 10,
+                position: 'relative',
+                width: 44,
+                height: 44,
                 borderRadius: '50%',
-                background: 'var(--nr-primary)',
-                boxShadow: '0 0 0 3px rgba(77, 212, 197, 0.2), 0 0 8px var(--nr-primary)',
+                background: 'color-mix(in srgb, var(--sy-butter) 55%, var(--sy-glass-2))',
+                color: 'var(--sy-on-butter)',
+                display: 'grid',
+                placeItems: 'center',
+                fontSize: 15,
+                fontWeight: 700,
+                flexShrink: 0,
               }}
-            />
+            >
+              {initial}
+              <span
+                style={{
+                  position: 'absolute',
+                  insetInlineEnd: 1,
+                  bottom: 1,
+                  width: 10,
+                  height: 10,
+                  borderRadius: '50%',
+                  background: 'var(--sy-good)',
+                  boxShadow: '0 0 0 2px var(--sy-bg)',
+                }}
+              />
+            </div>
             <LanguageSwitcher />
             <NotificationBell />
             <ThemeToggle />
