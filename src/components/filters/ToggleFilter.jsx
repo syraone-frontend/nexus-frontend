@@ -6,20 +6,19 @@ export default function ToggleFilter({ label, checked, onChange }) {
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="inline-flex items-center gap-2.5 h-[42px] border-0 cursor-pointer rounded-[11px] px-[13px] text-[13px] whitespace-nowrap bg-[var(--surface-raised)]"
-      style={{ boxShadow: checked ? 'var(--nr-pressed-sm)' : 'var(--nr-raised-sm)' }}
+      className="inline-flex items-center gap-2.5 h-[42px] border border-sy-line-2 cursor-pointer rounded-full ps-3 pe-4 text-[13.5px] whitespace-nowrap bg-sy-glass-2 hover:bg-sy-glass-3 transition-colors"
     >
       <span
         aria-hidden
-        className="relative inline-block w-8 h-[18px] rounded-full"
-        style={{ background: checked ? 'var(--primary)' : 'var(--surface-sunken)', boxShadow: 'var(--nr-pressed-sm)' }}
+        className="relative inline-block w-[34px] h-5 rounded-full transition-colors"
+        style={{ background: checked ? 'var(--sy-pine)' : 'var(--sy-line-2)' }}
       >
         <span
-          className="absolute top-[2px] h-[14px] w-[14px] rounded-full bg-white transition-all"
-          style={{ insetInlineStart: checked ? 16 : 2 }}
+          className={`absolute top-[2px] h-4 w-4 rounded-full bg-sy-cream shadow-[0_1px_2px_var(--sy-line-2)] transition-transform duration-200 ${checked ? 'translate-x-3.5 rtl:-translate-x-3.5' : ''}`}
+          style={{ insetInlineStart: 2 }}
         />
       </span>
-      <span className={checked ? 'text-[var(--primary)] font-semibold' : 'text-[var(--text-secondary)]'}>{label}</span>
+      <span className={checked ? 'text-sy-text font-semibold' : 'text-sy-muted font-medium'}>{label}</span>
     </button>
   );
 }

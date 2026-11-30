@@ -6,10 +6,10 @@ import { formatDateTime } from '@/utils/formatDate';
 import { runStatusLabel, severityLabel, triggerLabel } from './scoringLabels';
 
 const SEVERITY_TONE = {
-  critical: 'text-rose-400 border-rose-400/30',
-  error: 'text-rose-400 border-rose-400/30',
-  warning: 'text-amber-400 border-amber-400/30',
-  info: 'text-cyan-400 border-cyan-400/30',
+  critical: 'before:bg-sy-tomato text-sy-bad',
+  error: 'before:bg-sy-tomato text-sy-text',
+  warning: 'before:bg-sy-butter text-sy-text',
+  info: 'before:bg-[var(--sy-pine-line)] text-sy-text',
 };
 
 function detailsSummary(details) {
@@ -52,8 +52,8 @@ export default function ScoringRunInspector({ runId }) {
   }, [runId]);
 
   if (!runId) return null;
-  if (state.loading) return <p className="text-sm text-[var(--text-faint)]">{t('w3Scoring.run.loading')}</p>;
-  if (state.error) return <p role="alert" className="text-sm text-rose-400">{state.error}</p>;
+  if (state.loading) return <p className="text-sm text-sy-muted">{t('w3Scoring.run.loading')}</p>;
+  if (state.error) return <p role="alert" className="text-sm text-sy-bad">{state.error}</p>;
 
   const { run, flags } = state;
   const gov = run?.governance_results || {};
@@ -75,25 +75,25 @@ export default function ScoringRunInspector({ runId }) {
             <Meta label={t('w3Scoring.run.qcFlags')}>{gov.qc_flag_count}</Meta>
           )}
           {run.error_details && (
-            <Meta label={t('w3Scoring.run.error')}><span className="text-rose-400">{t('w3Scoring.run.failedNote')}</span></Meta>
+            <Meta label={t('w3Scoring.run.error')}><span className="text-sy-bad">{t('w3Scoring.run.failedNote')}</span></Meta>
           )}
         </dl>
       )}
 
       <div>
-        <h4 className="text-xs uppercase tracking-[0.15em] text-[var(--text-faint)] mb-2">
+        <h4 className="text-[11.5px] font-bold uppercase tracking-[.06em] text-sy-muted mb-2">
           {t('w3Scoring.flags.heading', { count: flags.length })}
         </h4>
-        <p className="text-xs text-[var(--text-mute2)] mb-2">{t('w3Scoring.flags.advisory')}</p>
+        <p className="text-xs text-sy-muted mb-2">{t('w3Scoring.flags.advisory')}</p>
         {state.flagsError ? (
-          <p role="alert" className="text-sm text-rose-400">{state.flagsError}</p>
+          <p role="alert" className="text-sm text-sy-bad">{state.flagsError}</p>
         ) : flags.length === 0 ? (
-          <p className="text-sm text-[var(--text-faint)]">{t('w3Scoring.flags.empty')}</p>
+          <p className="text-sm text-sy-muted">{t('w3Scoring.flags.empty')}</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full border-separate border-spacing-0 text-[13.5px] text-sy-text">
               <thead>
-                <tr className="text-xs text-[var(--text-faint)] border-b border-[var(--divider)]">
+                <tr className="text-[12px] font-semibold text-sy-muted [&>th]:border-b [&>th]:border-sy-line">
                   <th className="text-start py-2 pe-3">{t('w3Scoring.flags.family')}</th>
                   <th className="text-start py-2 pe-3">{t('w3Scoring.flags.dimension')}</th>
                   <th className="text-start py-2 pe-3">{t('w3Scoring.flags.trigger')}</th>
@@ -103,16 +103,16 @@ export default function ScoringRunInspector({ runId }) {
               </thead>
               <tbody>
                 {flags.map((f) => (
-                  <tr key={f.id} className="border-b border-[var(--divider)] align-top">
+                  <tr key={f.id} className="align-top transition-colors hover:bg-sy-well [&>td]:border-b [&>td]:border-sy-line last:[&>td]:border-b-0">
                     <td className="py-2 pe-3"><bdi className="font-mono text-xs">{f.construct_family}</bdi></td>
                     <td className="py-2 pe-3"><bdi className="font-mono text-xs">{f.dimension_id}</bdi></td>
                     <td className="py-2 pe-3">{triggerLabel(t, f.trigger)}</td>
                     <td className="py-2 pe-3">
-                      <span className={`inline-flex rounded-full border px-2 py-0.5 text-xs ${SEVERITY_TONE[f.severity] || 'text-[var(--text-muted)] border-[var(--divider)]'}`}>
+                      <span className={`inline-flex items-center gap-[7px] rounded-full bg-sy-well px-2.5 py-1 text-xs font-semibold before:size-[7px] before:flex-none before:rounded-full before:content-[''] ${SEVERITY_TONE[f.severity] || 'before:bg-sy-faint text-sy-muted'}`}>
                         {severityLabel(t, f.severity)}
                       </span>
                     </td>
-                    <td className="py-2 text-xs text-[var(--text-faint)]"><bdi>{detailsSummary(f.details)}</bdi></td>
+                    <td className="py-2 text-xs text-sy-muted"><bdi>{detailsSummary(f.details)}</bdi></td>
                   </tr>
                 ))}
               </tbody>
@@ -127,8 +127,8 @@ export default function ScoringRunInspector({ runId }) {
 function Meta({ label, children }) {
   return (
     <div>
-      <dt className="text-[10px] uppercase tracking-[0.15em] text-[var(--text-faint)]">{label}</dt>
-      <dd className="mt-1 text-[var(--text-primary)]">{children}</dd>
+      <dt className="text-[11.5px] font-bold uppercase tracking-[.06em] text-sy-muted">{label}</dt>
+      <dd className="mt-1 text-sy-text">{children}</dd>
     </div>
   );
 }

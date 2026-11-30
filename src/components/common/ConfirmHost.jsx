@@ -14,7 +14,7 @@ export default function ConfirmHost() {
     <Dialog open={!!request} onOpenChange={(open) => { if (!open) answer(false); }}>
       {request && (
         <DialogContent>
-          <DialogTitle className="text-base font-medium leading-relaxed">{request.message}</DialogTitle>
+          <DialogTitle className="text-[15px] font-semibold leading-relaxed tracking-normal">{request.message}</DialogTitle>
           <DialogFooter>
             <Button variant="outline" onClick={() => answer(false)}>
               {t('confirmDialog.cancel')}

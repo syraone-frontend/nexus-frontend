@@ -1,29 +1,33 @@
+/* ValidityTierPill: Syra §9.5 status pill. Validity is a judgement about a
+   candidate's result, so it uses the neutral confidence scale (--sy-conf-*),
+   never red/green. Text stays --sy-text for contrast; the dot carries the tier. */
 .vt-pill {
-  display: inline-block;
-  font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
-  font-size: 10px;
-  font-variant: small-caps;
-  padding: 4px 6px;
-  border-radius: 2px;
-  border: 1px solid;
-  font-weight: 500;
-  letter-spacing: 0.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px 4px 9px;
+  border-radius: 999px;
+  background: var(--sy-well);
+  color: var(--sy-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  --vt-dot: var(--sy-faint);
 }
 
-.vt-pill--selection_ready {
-  color: #5eead4;
-  border-color: #5eead4;
-  background-color: rgba(94, 234, 212, 0.05);
+.vt-pill::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--vt-dot);
 }
 
-.vt-pill--advisory_only {
-  color: #fbbf24;
-  border-color: #fbbf24;
-  background-color: rgba(251, 191, 36, 0.05);
-}
-
-.vt-pill--blocked {
-  color: #fb7185;
-  border-color: #fb7185;
-  background-color: rgba(251, 113, 133, 0.05);
-}
+.vt-pill--selection_ready { --vt-dot: var(--sy-conf-high); }
+.vt-pill--advisory_only { --vt-dot: var(--sy-conf-mid); }
+/* Lowest tier: hollow dot so it reads as "least" without a warning colour. */
+.vt-pill--blocked { --vt-dot: transparent; }
+.vt-pill--blocked::before { box-shadow: inset 0 0 0 1.5px var(--sy-conf-low); }

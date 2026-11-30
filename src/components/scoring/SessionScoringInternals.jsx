@@ -64,7 +64,7 @@ export default function SessionScoringInternals({ sessionId, pipelineStatus, onP
   return (
     <section className="space-y-4" aria-labelledby="w3-scoring-internals">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 id="w3-scoring-internals" className="text-[10px] uppercase tracking-[0.25em] text-[var(--text-faint)]">
+        <h3 id="w3-scoring-internals" className="text-[11.5px] font-bold uppercase tracking-[.06em] text-sy-muted">
           {t('w3Scoring.session.heading')}
         </h3>
         {canRerun && (
@@ -72,38 +72,38 @@ export default function SessionScoringInternals({ sessionId, pipelineStatus, onP
             type="button"
             onClick={handleRerun}
             disabled={rerunning}
-            className="px-3 py-1.5 text-sm rounded text-amber-300 border border-amber-400/30 disabled:opacity-50"
+            className="h-[34px] px-3.5 text-[12.5px] font-semibold rounded-full text-sy-text border border-sy-line-2 bg-sy-glass hover:bg-sy-glass-2 transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
           >
             {rerunning ? t('w3Scoring.rerun.running') : t('w3Scoring.rerun.button')}
           </button>
         )}
       </div>
-      {canRerun && <p className="text-xs text-[var(--text-mute2)]">{t('w3Scoring.rerun.hint')}</p>}
-      {rerunError && <p role="alert" className="text-sm text-rose-400">{rerunError}</p>}
+      {canRerun && <p className="text-xs text-sy-muted">{t('w3Scoring.rerun.hint')}</p>}
+      {rerunError && <p role="alert" className="text-sm text-sy-bad">{rerunError}</p>}
       {rerunInfo && (
         <p
           role="status"
-          className={`text-sm ${rerunInfo.status === 'failed' ? 'text-rose-400' : rerunInfo.status === 'partial' ? 'text-amber-400' : 'text-emerald-400'}`}
+          className={`text-sm ${rerunInfo.status === 'failed' ? 'text-sy-bad' : rerunInfo.status === 'partial' ? 'text-[var(--sy-butter-ink)]' : 'text-sy-good'}`}
         >
           {rerunInfo.text}
         </p>
       )}
 
       {showRun && (
-        <div className="rounded-xl border border-[var(--divider)] p-4 space-y-2">
-          <h4 className="text-sm text-[var(--text-primary)]">{t('w3Scoring.run.heading')}</h4>
+        <div className="rounded-[22px] border border-sy-rim bg-sy-glass shadow-[var(--sy-shadow)] p-[18px] space-y-3">
+          <h4 className="text-[15px] font-semibold tracking-[-.005em] text-sy-text">{t('w3Scoring.run.heading')}</h4>
           <ScoringRunInspector runId={runId} />
         </div>
       )}
 
       {showD6 && (
-        <div className="rounded-xl border border-[var(--divider)] p-4 space-y-2">
-          <h4 className="text-sm text-[var(--text-primary)]">{t('w3Scoring.d6.heading')}</h4>
+        <div className="rounded-[22px] border border-sy-rim bg-sy-glass shadow-[var(--sy-shadow)] p-[18px] space-y-3">
+          <h4 className="text-[15px] font-semibold tracking-[-.005em] text-sy-text">{t('w3Scoring.d6.heading')}</h4>
           {d6.error
-            ? <p role="alert" className="text-sm text-rose-400">{d6.error}</p>
+            ? <p role="alert" className="text-sm text-sy-bad">{d6.error}</p>
             : d6.data
               ? <Domain6Results data={d6.data} />
-              : <p className="text-sm text-[var(--text-faint)]">{t('w3Scoring.d6.loading')}</p>}
+              : <p className="text-sm text-sy-muted">{t('w3Scoring.d6.loading')}</p>}
         </div>
       )}
     </section>

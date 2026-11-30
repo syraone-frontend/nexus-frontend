@@ -6,8 +6,8 @@ export default function ForcedChoiceItem({ item, value, onChange }) {
   return (
     <Card>
       <CardContent className="pt-6">
-        <p className="text-base font-medium mb-6 leading-relaxed">{item.item_text}</p>
-        <p className="text-sm text-muted-foreground mb-4">{t('items.forcedChoice.instruction')}</p>
+        <p className="text-[17px] font-semibold tracking-[-.01em] mb-6 leading-relaxed text-sy-text">{item.item_text}</p>
+        <p className="text-[13.5px] text-sy-muted mb-4">{t('items.forcedChoice.instruction')}</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {['A', 'B'].map((choice) => {
             const text = choice === 'A' ? item.option_a : item.option_b;
@@ -18,16 +18,16 @@ export default function ForcedChoiceItem({ item, value, onChange }) {
                 key={choice}
                 type="button"
                 onClick={() => onChange({ selected: choice })}
-                className={`rounded-xl border-2 p-5 text-start transition-all cursor-pointer
+                className={`rounded-[22px] border p-5 text-start text-sy-text transition-[background-color,border-color,box-shadow] duration-150 cursor-pointer
                   ${isSelected
-                    ? 'border-cyan-400/40 bg-cyan-400/10 ring-1 ring-cyan-400/20 shadow-[0_0_10px_rgba(34,211,238,0.1)]'
-                    : 'border-[var(--divider)] hover:border-cyan-400/30 hover:bg-transparent'
+                    ? 'border-sy-text bg-sy-glass-3 shadow-[0_0_0_1px_var(--sy-text)]'
+                    : 'border-sy-line-2 bg-sy-glass-2 hover:bg-sy-glass-3 hover:border-sy-faint'
                   }`}
               >
-                <span className={`inline-block text-xs font-bold uppercase mb-2 px-2 py-0.5 rounded ${isSelected ? 'bg-cyan-400 text-black' : 'bg-transparent text-[var(--text-faint)]'}`}>
+                <span className={`inline-block text-[11px] font-bold uppercase mb-2 px-[9px] py-[3px] rounded-full ${isSelected ? 'bg-sy-ink text-sy-on-ink' : 'bg-sy-well text-sy-muted'}`}>
                   {t('items.forcedChoice.optionLabel', { choice })}
                 </span>
-                <p className="text-sm leading-relaxed">{text}</p>
+                <p className="text-sm font-medium leading-relaxed">{text}</p>
               </button>
             );
           })}

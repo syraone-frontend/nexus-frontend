@@ -76,11 +76,11 @@ export function StaggerGroup({
 }
 
 /**
- * ScrollProgress — a thin tungsten-accent bar pinned to the top of the
+ * ScrollProgress — a thin ink bar pinned to the top of the
  * viewport that fills left-to-right as you scroll the page. Uses spring
  * physics so the bar glides smoothly rather than jerking with every tick.
  */
-export function ScrollProgress({ color = '#2DB4A5', height = 2, targetRef }) {
+export function ScrollProgress({ color = 'var(--sy-ink)', height = 2, targetRef }) {
   const { scrollYProgress } = useScroll(targetRef ? { target: targetRef } : undefined)
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 })
   return (
@@ -93,7 +93,6 @@ export function ScrollProgress({ color = '#2DB4A5', height = 2, targetRef }) {
         transformOrigin: '0%',
         scaleX,
         zIndex: 500,
-        boxShadow: `0 0 12px ${color}80`,
       }}
     />
   )

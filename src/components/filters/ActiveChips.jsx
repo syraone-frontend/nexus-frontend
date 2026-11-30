@@ -9,20 +9,20 @@ export default function ActiveChips({ chips, labels, onRemove, onClear }) {
   if (!chips.length) return null;
   return (
     <div data-slot="active-chips" className="flex gap-2 items-center flex-wrap mt-[13px]">
-      <span className="font-mono text-[10px] tracking-[0.12em] uppercase text-[var(--text-mute2)]">{labels.active}</span>
+      <span className="text-[11.5px] font-bold tracking-[.06em] uppercase text-sy-muted">{labels.active}</span>
       {chips.map((c) => (
         <span
           key={c.key}
-          className="inline-flex items-center gap-[7px] rounded-lg text-xs font-medium text-[var(--nr-primary-deep)] bg-[var(--nr-primary-soft)]"
-          style={{ paddingInlineStart: 11, paddingInlineEnd: 8, paddingBlock: 5 }}
+          className="inline-flex items-center gap-[7px] h-[30px] rounded-full text-[12.5px] font-semibold text-sy-on-ink bg-sy-ink"
+          style={{ paddingInlineStart: 12, paddingInlineEnd: 7 }}
         >
-          <span className="font-mono text-[9.5px] tracking-[0.08em] uppercase opacity-70">{c.label}</span>
+          <span className="text-[11px] font-semibold opacity-70">{c.label}</span>
           {c.valueLabel}
           <button
             type="button"
             aria-label={labels.remove}
             onClick={() => onRemove(c.key)}
-            className="border-0 cursor-pointer bg-transparent text-inherit flex w-4 h-4 rounded-[5px] items-center justify-center opacity-70 hover:opacity-100"
+            className="border-0 cursor-pointer bg-transparent text-inherit flex w-[18px] h-[18px] rounded-full items-center justify-center opacity-70 hover:opacity-100 hover:bg-[color-mix(in_srgb,var(--sy-on-ink)_18%,transparent)]"
           >
             <X className="h-3 w-3" />
           </button>
@@ -31,7 +31,7 @@ export default function ActiveChips({ chips, labels, onRemove, onClear }) {
       <button
         type="button"
         onClick={onClear}
-        className="border-0 cursor-pointer bg-transparent text-xs font-medium text-[var(--text-faint)] underline underline-offset-2 hover:text-[var(--nr-low)] px-1"
+        className="border-0 cursor-pointer bg-transparent text-[12.5px] font-semibold text-sy-muted underline underline-offset-2 hover:text-sy-text px-1"
       >
         {labels.clearAll}
       </button>

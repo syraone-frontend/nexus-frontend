@@ -1,16 +1,23 @@
+// Syra §9.5 status: well pill + 7px dot in the state's tone (plan's state mapping).
+const GOOD = "before:bg-sy-good text-sy-text";
+const PINE = "before:bg-[var(--sy-pine-line)] text-sy-text";
+const BUTTER = "before:bg-sy-butter text-sy-text";
+const TOMATO = "before:bg-sy-tomato text-sy-bad";
+const FAINT = "before:bg-sy-faint text-sy-muted";
+
 const STATUS_STYLES = {
-  completed: "bg-emerald-400/10 text-emerald-400 border-emerald-400/20",
-  in_progress: "bg-[var(--primary)]/10 text-[var(--primary)] border-[var(--primary)]/20",
-  paused: "bg-amber-400/10 text-amber-400 border-amber-400/20",
-  not_started: "bg-transparent text-[var(--text-faint)] border-[var(--divider)]",
-  failed: "bg-rose-400/10 text-rose-400 border-rose-400/20",
-  draft: "bg-transparent text-[var(--text-faint)] border-[var(--divider)]",
-  under_review: "bg-amber-400/10 text-amber-400 border-amber-400/20",
-  approved: "bg-[var(--primary)]/10 text-[var(--primary)] border-[var(--primary)]/20",
-  validated: "bg-emerald-400/10 text-emerald-400 border-emerald-400/20",
-  deprecated: "bg-rose-400/10 text-rose-400 border-rose-400/20",
-  active: "bg-emerald-400/10 text-emerald-400 border-emerald-400/20",
-  blocked: "bg-rose-400/10 text-rose-400 border-rose-400/20",
+  completed: GOOD,
+  in_progress: PINE,
+  paused: BUTTER,
+  not_started: FAINT,
+  failed: TOMATO,
+  draft: FAINT,
+  under_review: BUTTER,
+  approved: PINE,
+  validated: GOOD,
+  deprecated: TOMATO,
+  active: GOOD,
+  blocked: TOMATO,
 };
 
 export default function StatusBadge({ status, label }) {
@@ -20,7 +27,7 @@ export default function StatusBadge({ status, label }) {
   // that haven't been migrated to i18n yet.
   const display = label != null ? label : (status || "unknown").replace(/_/g, " ");
   return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${style}`}>
+    <span className={`inline-flex items-center gap-[7px] rounded-full bg-sy-well px-2.5 py-1 text-xs font-semibold capitalize before:size-[7px] before:flex-none before:rounded-full before:content-[''] ${style}`}>
       {display}
     </span>
   );

@@ -10,8 +10,8 @@ export default function LoadingSpinner({ text }) {
       aria-busy="true"
       className="flex flex-col items-center justify-center py-20"
     >
-      <div aria-hidden="true" className="w-8 h-8 border-2 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin mb-4" />
-      <p className="text-sm text-[var(--text-faint)]">{label}</p>
+      <div aria-hidden="true" className="w-8 h-8 border-[2.5px] border-sy-well border-t-sy-text rounded-full animate-spin mb-4" />
+      <p className="text-[13px] text-sy-muted">{label}</p>
     </div>
   );
 }
