@@ -388,7 +388,7 @@ export default function AssessmentShell() {
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-2 text-[12.5px]">
             {/* This row sits on the bare mesh (no glass), where --sy-muted drops
                 under 4.5:1 on the peach blob: text colour, hierarchy by weight. */}
-            <span className="section-label text-[var(--sy-text)]">{moduleInfo?.name}</span>
+            <span className="section-label text-[var(--sy-text)]!">{moduleInfo?.name}</span>
             <span className="font-medium text-[var(--sy-text)] tabular-nums">
               <span className="font-bold">{currentItemIndex + 1}</span>{' '}
               <span>/ {currentItems.length}</span> — {t('shell.answeredCounter', { answered: answeredCount, total: currentItems.length })}

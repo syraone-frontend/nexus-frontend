@@ -26,7 +26,7 @@ export default function SJTItem({ item, value, onChange }) {
     <Card className={ITEM_CARD}>
       <CardContent className="p-5 sm:p-7">
         <div className="rounded-[18px] bg-[var(--sy-well)] p-4 sm:p-5 mb-6">
-          <p className="section-label mb-2 text-[var(--sy-text)]">{t('items.sjt.scenarioLabel')}</p>
+          <p className="section-label mb-2 text-[var(--sy-text)]!">{t('items.sjt.scenarioLabel')}</p>
           <p className="text-[clamp(16px,1.5vw,18px)] font-semibold leading-[1.45] text-[var(--sy-text)]">{item.item_text}</p>
         </div>
         <p className="text-[13.5px] font-semibold text-[var(--sy-muted)] mb-3">{t('items.sjt.instruction')}</p>
