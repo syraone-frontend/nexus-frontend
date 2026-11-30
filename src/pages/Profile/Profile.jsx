@@ -34,18 +34,18 @@ function EyeOffIcon() {
 const CARD = 'glass-card gap-0 py-0 ring-0';
 const CARD_HEAD = 'px-[18px] pt-[18px] pb-[14px] border-b border-sy-line';
 const CARD_TITLE = 'text-[15px] font-semibold tracking-[-0.005em] text-sy-text flex items-center gap-2';
-const FIELD_LABEL = 'text-[12.5px] font-semibold text-sy-muted';
+const FIELD_LABEL = 'text-[12.5px] [html[lang=ar]_&]:text-[14px] font-semibold text-sy-muted';
 const INPUT = 'neu-input';
 const BTN_PRIMARY = 'neu-btn neu-btn-primary';
 const BTN_GHOST = 'neu-btn';
-const META_LABEL = 'text-[12.5px] font-semibold text-sy-muted mb-1.5';
+const META_LABEL = 'text-[12.5px] [html[lang=ar]_&]:text-[14px] font-semibold text-sy-muted mb-1.5';
 const OK_BOX = 'rounded-[14px] border border-[color-mix(in_srgb,var(--sy-good)_28%,transparent)] bg-[color-mix(in_srgb,var(--sy-good)_9%,transparent)] px-4 py-3';
 const ERR_BOX = 'rounded-[14px] border border-[color-mix(in_srgb,var(--sy-bad)_28%,transparent)] bg-[color-mix(in_srgb,var(--sy-bad)_9%,transparent)] px-4 py-3';
 const ROW = 'flex items-center justify-between gap-4 py-3 border-b border-sy-line';
 const ROW_KEY = 'text-sm text-sy-muted';
 const ROW_VAL = 'text-sm font-semibold text-sy-text text-end';
 const ROLE_PILL = 'inline-flex items-center rounded-full bg-sy-well px-3 py-1 text-xs font-semibold text-sy-text';
-const EYE_BTN = 'absolute inset-y-0 end-1 my-auto flex h-9 w-9 items-center justify-center rounded-full text-sy-muted hover:text-sy-text hover:bg-sy-well';
+const EYE_BTN = 'absolute inset-y-0 end-1 my-auto flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-full text-sy-muted hover:text-sy-text hover:bg-sy-well';
 
 export default function Profile() {
   const { t, i18n } = useTranslation(['common', 'glossary']);
@@ -154,13 +154,13 @@ export default function Profile() {
       <Card className={`${CARD} overflow-hidden`}>
         <div className="h-20 bg-sy-well" />
         <CardContent className="relative px-[18px] pt-0 pb-[18px]">
-          <div className="flex items-end gap-4 -mt-8">
+          <div className="flex flex-wrap items-end gap-x-4 gap-y-2 -mt-8">
             <div className="w-16 h-16 rounded-full bg-[color-mix(in_srgb,var(--sy-butter)_60%,var(--sy-solid))] flex items-center justify-center text-sy-on-butter text-xl font-bold ring-4 ring-[var(--sy-solid)]">
               {initials}
             </div>
-            <div className="pb-1 flex-1">
+            <div className="pb-1 flex-1 min-w-0 basis-40">
               <h2 className="text-[19px] font-semibold tracking-[-0.015em] text-sy-text">{user.full_name}</h2>
-              <p className="text-sm text-sy-muted">{user.email}</p>
+              <p className="text-sm text-sy-muted [overflow-wrap:anywhere]">{user.email}</p>
             </div>
             {!editing && (
               <Button

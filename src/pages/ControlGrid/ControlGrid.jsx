@@ -793,7 +793,8 @@ export default function ControlGrid() {
         .cg-root {
           position: fixed;
           top: 64px;
-          inset-inline-start: 248px;
+          /* follows the (foldable) rail instead of a hard-coded 248px */
+          inset-inline-start: var(--app-sidebar-w, 248px);
           inset-inline-end: 0;
           bottom: 0;
           background: var(--cg-bg);
@@ -1114,7 +1115,13 @@ export default function ControlGrid() {
           .cg-topbar { grid-template-columns: minmax(0, 1fr); }
           .cg-session-picker, .cg-run-meta { justify-self: start; }
           .cg-select { min-width: 0; width: 100%; }
+          /* Stacked layout: let the page scroll instead of squeezing rows into one viewport */
+          .cg-root { overflow-y: auto; }
+          .cg-shell { height: auto; min-height: 100%; grid-template-rows: none; grid-auto-rows: auto; }
         }
+        /* Phones: 16px fields so iOS doesn't zoom; 44px hit areas on touch */
+        @media (max-width: 760px) { .cg-select { font-size: 16px; } }
+        @media (pointer: coarse) { .cg-select { min-height: 44px; } }
 
         /* Dimension cell: a tile (22px) whose state shows as a dot + meter */
         .cg-cell {
@@ -1378,6 +1385,45 @@ export default function ControlGrid() {
         }
         .cg-bottom-link:hover { text-decoration-color: currentColor; }
         .cg-clock { color: var(--cg-ink); font-weight: 600; }
+      
+        /* Arabic glyphs read smaller than Latin at the same size: lift every sub-13.5px label */
+        html[lang="ar"] .cg-tile-label,
+        html[lang="ar"] .cg-picker-label,
+        html[lang="ar"] .cg-composite-cap,
+        html[lang="ar"] .cg-stat-lbl,
+        html[lang="ar"] .cg-val-label,
+        html[lang="ar"] .cg-drill-section-label,
+        html[lang="ar"] .cg-drill-kv dt,
+        html[lang="ar"] .cg-group-head,
+        html[lang="ar"] .cg-frame-header { font-size: 13.5px; }
+        html[lang="ar"] .cg-brand-sub { font-size: 14px; }
+        html[lang="ar"] .cg-picker-loading { font-size: 14px; }
+        html[lang="ar"] .cg-select { font-size: 14px; }
+        html[lang="ar"] .cg-run-meta { font-size: 14px; }
+        html[lang="ar"] .cg-live { font-size: 13.5px; }
+        html[lang="ar"] .cg-composite-cap { font-size: 14px; }
+        html[lang="ar"] .cg-composite-sub { font-size: 14px; }
+        html[lang="ar"] .cg-stat-lbl { font-size: 13.5px; }
+        html[lang="ar"] .cg-stat-thresh { font-size: 13.5px; }
+        html[lang="ar"] .cg-val-sub { font-size: 13.5px; }
+        html[lang="ar"] .cg-frame-status { font-size: 13.5px; }
+        html[lang="ar"] .cg-group-name { font-size: 14px; }
+        html[lang="ar"] .cg-group-count { font-size: 13.5px; }
+        html[lang="ar"] .cg-cell-id { font-size: 13.5px; }
+        html[lang="ar"] .cg-cell-method { font-size: 13.5px; }
+        html[lang="ar"] .cg-cell-conf { font-size: 13.5px; }
+        html[lang="ar"] .cg-cell-hidden-stamp { font-size: 13.5px; }
+        html[lang="ar"] .cg-drill-empty-sub { font-size: 14px; }
+        html[lang="ar"] .cg-drill-id { font-size: 13.5px; }
+        html[lang="ar"] .cg-drill-domain { font-size: 14px; }
+        html[lang="ar"] .cg-drill-score-unit { font-size: 14px; }
+        html[lang="ar"] .cg-drill-kv dt { font-size: 13.5px; }
+        html[lang="ar"] .cg-facet-id { font-size: 13.5px; }
+        html[lang="ar"] .cg-facet-num { font-size: 14px; }
+        html[lang="ar"] .cg-drill-empty-facets { font-size: 14px; }
+        html[lang="ar"] .cg-empty-sub { font-size: 14px; }
+        html[lang="ar"] .cg-empty-hint { font-size: 14px; }
+        html[lang="ar"] .cg-bottombar { font-size: 14px; }
       `}</style>
     </div>
   );

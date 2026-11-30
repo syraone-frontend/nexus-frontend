@@ -13,7 +13,7 @@ const badgeVariants = cva(
         secondary:
           "border-sy-rim bg-[var(--sy-plain)] text-[var(--sy-on-plain)] [a]:hover:bg-sy-glass-2",
         destructive:
-          "bg-sy-tomato text-sy-on-tomato [a]:hover:brightness-110",
+          "bg-[color-mix(in_srgb,var(--sy-tomato)_86%,var(--sy-brand-square))] text-sy-on-tomato [a]:hover:brightness-110",
         outline:
           "border-sy-line-2 bg-transparent text-sy-text [a]:hover:bg-sy-well",
         ghost:

@@ -261,7 +261,7 @@ export default function Login() {
         }
         .login-meta-item { color: var(--sy-muted); }
         .login-meta-time { color: var(--sy-text); font-variant-numeric: tabular-nums; }
-        .login-meta-sep { color: var(--sy-faint); }
+        .login-meta-sep { color: var(--sy-muted); }
 
         /* Theme toggle — glass icon button (moon in light, sun in dark) */
         .login-theme-toggle {
@@ -351,7 +351,7 @@ export default function Login() {
           outline: none; transition: border-color .15s ease, background-color .15s ease;
         }
         .login-input.has-toggle { padding-inline-end: 52px; }
-        .login-input::placeholder { color: var(--sy-faint); }
+        .login-input::placeholder { color: var(--sy-muted); }
         .login-input:hover { border-color: color-mix(in srgb, var(--sy-text) 28%, transparent); }
         .login-input.is-focused, .login-input:focus { border-color: var(--sy-text); }
         .login-pw-toggle {
@@ -444,6 +444,7 @@ export default function Login() {
           .login-brandpanel-mark { width: auto; }
           .login-brandpanel-mark img { width: 72px; }
           .login-brandpanel-caption { position: static; }
+          .login-brandpanel::before, .login-brandpanel::after { display: none; }
           .login-formcol { padding: 16px 0 32px; }
           .login-topbar { padding: 14px 16px; }
           .login-topbar-meta > :not(.login-theme-toggle) { display: none; }
@@ -480,6 +481,16 @@ export default function Login() {
         @media (prefers-reduced-motion: reduce) {
           .login-card { animation: none; }
         }
+      
+        /* Arabic glyphs read smaller than Latin at the same size */
+        html[lang="ar"] .login-brand-sub { font-size: 14px; }
+        html[lang="ar"] .login-topbar-meta { font-size: 14px; }
+        html[lang="ar"] .login-card-eyebrow { font-size: 14px; }
+        html[lang="ar"] .login-error { font-size: 14px; }
+        html[lang="ar"] .login-field-label { font-size: 14px; }
+        html[lang="ar"] .login-card-foot { font-size: 13.5px; }
+        html[lang="ar"] .login-brandpanel-line.is-sub { font-size: 14px; }
+        html[lang="ar"] .login-footer { font-size: 13.5px; }
       `}</style>
     </div>
   )

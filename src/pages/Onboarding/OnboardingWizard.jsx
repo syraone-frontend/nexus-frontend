@@ -18,7 +18,7 @@ const WORKSPACE_KEY = 'nx-workspace-name';
 
 // Syra look: ink for the current step, pine for completed ones, glass panes.
 const INPUT = 'neu-input';
-const LABEL = 'text-[12.5px] font-semibold text-sy-muted';
+const LABEL = 'text-[12.5px] [html[lang=ar]_&]:text-[14px] font-semibold text-sy-muted';
 const NEXT_CARD = 'glass-card p-5 group hover-float';
 const NEXT_TITLE = 'text-sm font-semibold text-sy-text group-hover:underline underline-offset-4';
 
@@ -129,7 +129,7 @@ export default function OnboardingWizard() {
               <div className="space-y-2">
                 <Label className={LABEL}>
                   {t('onboarding.steps.blueprint.jobFamilyLabel')}{' '}
-                  <span className="text-sy-faint font-normal">{t('onboarding.steps.blueprint.jobFamilyOptional')}</span>
+                  <span className="text-sy-muted font-normal">{t('onboarding.steps.blueprint.jobFamilyOptional')}</span>
                 </Label>
                 <Input value={roleFamily} onChange={(e) => setRoleFamily(e.target.value)} placeholder={t('onboarding.steps.blueprint.jobFamilyPlaceholder')} className={INPUT} />
               </div>
@@ -207,7 +207,7 @@ export default function OnboardingWizard() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate('/dashboard')}
-              className="text-[12.5px] font-semibold text-sy-muted hover:text-sy-text rounded-full px-3 min-h-[34px] hover:bg-sy-well"
+              className="text-[12.5px] [html[lang=ar]_&]:text-[14px] font-semibold text-sy-muted hover:text-sy-text rounded-full px-3 min-h-[34px] pointer-coarse:min-h-11 hover:bg-sy-well"
             >
               {t('onboarding.skipForNow')}
             </button>

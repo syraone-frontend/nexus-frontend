@@ -54,7 +54,7 @@ const healthTone = (score) => (score >= 80 ? 'pine' : score >= 50 ? 'butter' : '
 /* Segmented control look for the shared Tabs (DESIGN §9.2 .seg) */
 const SEG_LIST = 'h-auto group-data-horizontal/tabs:h-auto max-w-full overflow-x-auto rounded-full bg-sy-well p-[3px] gap-0.5 border-0';
 const SEG_TAB = [
-  'h-9 flex-none rounded-full px-4 text-[12.5px] font-semibold text-sy-muted hover:text-sy-text dark:text-sy-muted dark:hover:text-sy-text',
+  'h-9 pointer-coarse:h-11 flex-none rounded-full px-4 text-[12.5px] [html[lang=ar]_&]:text-[14px] font-semibold text-sy-muted hover:text-sy-text dark:text-sy-muted dark:hover:text-sy-text',
   'data-active:bg-sy-glass-3 data-active:text-sy-text data-active:shadow-none',
   'dark:data-active:bg-sy-glass-3 dark:data-active:border-transparent dark:data-active:text-sy-text',
   'group-data-[variant=default]/tabs-list:data-active:shadow-none',
@@ -68,7 +68,7 @@ const TD = 'px-3 py-3 text-sy-muted';
 const TD_R = 'px-3 py-3 text-end tabular-nums text-sy-text';
 
 /* Small ghost pill (DESIGN §9.1 .btn--ghost.btn--sm) */
-const GHOST_SM = 'inline-flex items-center h-[34px] px-4 rounded-full border border-sy-line-2 bg-sy-glass text-[12.5px] font-semibold text-sy-text hover:bg-sy-glass-2';
+const GHOST_SM = 'inline-flex items-center h-[34px] pointer-coarse:h-11 px-4 rounded-full border border-sy-line-2 bg-sy-glass text-[12.5px] [html[lang=ar]_&]:text-[14px] font-semibold text-sy-text hover:bg-sy-glass-2';
 
 /* Card head: 15px/600 title + optional tools (DESIGN §9.3) */
 function SectionHeader({ children, tools = null }) {
@@ -92,7 +92,7 @@ function StatMini({ label, value, suffix = '', delay = 0, icon = Activity }) {
         <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
       </span>
       <div className="min-w-0 flex flex-col-reverse">
-        <p className="mt-1.5 text-[12.5px] leading-tight text-sy-muted truncate">{label}</p>
+        <p className="mt-1.5 text-[12.5px] [html[lang=ar]_&]:text-[14px] leading-tight text-sy-muted truncate">{label}</p>
         <p className="text-[21px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-sy-text">
           {typeof value === 'number' ? <AnimatedCounter target={value} suffix={suffix} /> : <span>{value}{suffix}</span>}
         </p>
@@ -381,7 +381,7 @@ export default function AnalyticsDashboard() {
                       <span className="text-[34px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-sy-text">
                         {confidenceData.find(d => d.name === 'HIGH')?.value || 0}%
                       </span>
-                      <span className="mt-1 text-[12.5px] text-sy-muted">{t('analytics.labels.high')}</span>
+                      <span className="mt-1 text-[12.5px] [html[lang=ar]_&]:text-[14px] text-sy-muted">{t('analytics.labels.high')}</span>
                     </div>
                   </div>
                   <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 mt-4">
@@ -707,7 +707,7 @@ export default function AnalyticsDashboard() {
                 <Meter pct={qcHealthScore} tone={`var(--sy-${healthTone(qcHealthScore)})`} opacity={1} className="h-3" />
               </div>
               <Badge className={`rounded-full border-transparent text-[11px] font-bold px-[9px] ${
-                { pine: 'bg-sy-pine text-sy-on-pine', butter: 'bg-sy-butter text-sy-on-butter', tomato: 'bg-sy-tomato text-sy-on-tomato' }[healthTone(qcHealthScore)]
+                { pine: 'bg-sy-pine text-sy-on-pine', butter: 'bg-sy-butter text-sy-on-butter', tomato: 'bg-[color-mix(in_srgb,var(--sy-tomato)_86%,var(--sy-brand-square))] text-sy-on-tomato' }[healthTone(qcHealthScore)]
               }`}>
                 {qcHealthScore >= 80 ? t('analytics.qcHealth.good') : qcHealthScore >= 50 ? t('analytics.qcHealth.moderate') : t('analytics.qcHealth.poor')}
               </Badge>

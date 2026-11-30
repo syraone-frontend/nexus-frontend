@@ -21,7 +21,7 @@ import { defaultAudienceForRole } from '@/lib/reportAudience';
 // needs a look = butter, blocked = tomato, anything else neutral.
 const TONE = {
   good: 'text-sy-good bg-[color-mix(in_srgb,var(--sy-good)_14%,transparent)] border-transparent',
-  pine: 'text-[var(--sy-pine-line)] bg-[color-mix(in_srgb,var(--sy-pine)_16%,transparent)] border-transparent',
+  pine: 'text-[var(--sy-pine-ink)] bg-[color-mix(in_srgb,var(--sy-pine)_16%,transparent)] border-transparent',
   butter: 'text-[var(--sy-butter-ink)] bg-[color-mix(in_srgb,var(--sy-butter)_28%,transparent)] border-transparent',
   tomato: 'text-sy-bad bg-[color-mix(in_srgb,var(--sy-tomato)_14%,transparent)] border-transparent',
   plain: 'text-sy-muted bg-sy-well border-transparent',
@@ -118,8 +118,8 @@ export default function NotificationsCenter() {
       />
 
       <div className="flex items-center gap-3 flex-wrap">
-        <Button variant="outline" size="sm" className="neu-btn min-h-[34px] px-3.5 text-[12.5px]" onClick={markAllRead} disabled={unreadCount === 0}>{t('notifications.markAllRead')}</Button>
-        <Button variant="outline" size="sm" className="neu-btn min-h-[34px] px-3.5 text-[12.5px]" onClick={refresh}>{t('notifications.refresh')}</Button>
+        <Button variant="outline" size="sm" className="neu-btn min-h-[34px] px-3.5 text-[12.5px] [html[lang=ar]_&]:text-[14px]" onClick={markAllRead} disabled={unreadCount === 0}>{t('notifications.markAllRead')}</Button>
+        <Button variant="outline" size="sm" className="neu-btn min-h-[34px] px-3.5 text-[12.5px] [html[lang=ar]_&]:text-[14px]" onClick={refresh}>{t('notifications.refresh')}</Button>
       </div>
 
       <FilterBar schema={NOTIF_FILTER_SCHEMA} filters={filters} t={t} shown={visible?.length || 0} total={events?.length || 0} />

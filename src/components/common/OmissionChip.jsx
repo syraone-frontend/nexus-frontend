@@ -25,15 +25,15 @@ export default function OmissionChip({ code, text }) {
 
       <div className="flex min-w-0 flex-col gap-0.5">
         {code && (
-          <span className="text-[11px] font-bold tracking-[.06em] text-sy-muted uppercase tabular-nums">
+          <span className="text-[11px] font-bold tracking-[.06em] text-sy-muted uppercase [html[lang=ar]_&]:normal-case tabular-nums">
             {code}
           </span>
         )}
         {text && (
-          <span className="text-[12.5px] leading-snug text-sy-muted">{text}</span>
+          <span className="text-[12.5px] [html[lang=ar]_&]:text-[14px] leading-snug text-sy-muted">{text}</span>
         )}
         {!code && !text && (
-          <span className="text-[12.5px] text-sy-muted italic">
+          <span className="text-[12.5px] [html[lang=ar]_&]:text-[14px] text-sy-muted italic">
             {t('omission.scoreUnavailable')}
           </span>
         )}

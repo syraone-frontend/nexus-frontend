@@ -34,7 +34,8 @@
 
 .ps-pill--complete { background: var(--sy-pine); color: var(--sy-on-pine); }
 .ps-pill--partial  { background: var(--sy-butter); color: var(--sy-on-butter); }
-.ps-pill--failed   { background: var(--sy-tomato); color: var(--sy-on-tomato); }
+/* tomato mixed a touch toward ink so cream text clears 4.5:1 in dark too */
+.ps-pill--failed   { background: color-mix(in srgb, var(--sy-tomato) 86%, var(--sy-brand-square)); color: var(--sy-on-tomato); }
 .ps-pill--pending  { background: transparent; color: var(--sy-muted); border-color: var(--sy-line-2); }
 
 /* ── Stage wrapper (chevron + card) ──────────────────────────────── */
@@ -94,3 +95,9 @@
     align-items: flex-start;
   }
 }
+
+/* Arabic glyphs read smaller than Latin at the same size */
+html[lang="ar"] .ps-pill { font-size: 13.5px; }
+html[lang="ar"] .ps-chevron { font-size: 13.5px; }
+html[lang="ar"] .ps-stage__title { font-size: 13.5px; }
+html[lang="ar"] .ps-stage__reason { font-size: 13.5px; }

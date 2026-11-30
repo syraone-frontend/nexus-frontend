@@ -4,7 +4,7 @@ import useToastStore from '@/store/toastStore';
 const TYPE_STYLES = {
   // Syra §9.9 toast: ink surface, cream text; the icon disc carries the tone.
   success: { bar: 'bg-sy-pine text-sy-on-pine', icon: '✓' },
-  error:   { bar: 'bg-sy-tomato text-sy-on-tomato', icon: '!' },
+  error:   { bar: 'bg-[color-mix(in_srgb,var(--sy-tomato)_86%,var(--sy-brand-square))] text-sy-on-tomato', icon: '!' },
   warning: { bar: 'bg-sy-butter text-sy-on-butter', icon: '⚠' },
   info:    { bar: 'bg-[color-mix(in_srgb,var(--sy-on-ink)_18%,transparent)] text-sy-on-ink', icon: 'i' },
 };

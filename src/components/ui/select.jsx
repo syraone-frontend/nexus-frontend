@@ -43,7 +43,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "flex w-fit items-center justify-between gap-1.5 rounded-[14px] border border-sy-line-2 bg-sy-glass-2 py-2 ps-3.5 pe-3 text-base text-sy-text whitespace-nowrap transition-colors outline-none select-none hover:border-sy-text/40 focus-visible:border-sy-text focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45 aria-invalid:border-sy-bad data-placeholder:text-sy-faint data-[size=default]:h-[42px] data-[size=sm]:h-[34px] data-[size=sm]:text-[12.5px] md:text-sm *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "flex w-fit items-center justify-between gap-1.5 rounded-[14px] border border-sy-line-2 bg-sy-glass-2 py-2 ps-3.5 pe-3 text-base text-sy-text whitespace-nowrap transition-colors outline-none select-none hover:border-sy-text/40 focus-visible:border-sy-text focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45 aria-invalid:border-sy-bad data-placeholder:text-sy-muted data-[size=default]:h-[42px] data-[size=sm]:h-[34px] data-[size=sm]:text-[12.5px] md:text-sm *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}>
@@ -99,7 +99,7 @@ function SelectLabel({
   return (
     <SelectPrimitive.GroupLabel
       data-slot="select-label"
-      className={cn("px-2.5 pt-2 pb-1 text-[11.5px] font-bold tracking-[.06em] uppercase text-sy-muted", className)}
+      className={cn("px-2.5 pt-2 pb-1 text-[11.5px] [html[lang=ar]_&]:text-[13.5px] font-bold tracking-[.06em] uppercase [html[lang=ar]_&]:normal-case text-sy-muted", className)}
       {...props} />
   );
 }

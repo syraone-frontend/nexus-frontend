@@ -37,7 +37,7 @@ export default function Domain6Results({ data }) {
         <div className="overflow-x-auto">
           <table className="w-full border-separate border-spacing-0 text-[13.5px] text-sy-text">
             <thead>
-              <tr className="text-[12px] font-semibold text-sy-muted [&>th]:border-b [&>th]:border-sy-line">
+              <tr className="text-[12px] [html[lang=ar]_&]:text-[14px] font-semibold text-sy-muted [&>th]:border-b [&>th]:border-sy-line">
                 <th className="text-start py-2 pe-3">{t('w3Scoring.d6.index')}</th>
                 <th className="text-end py-2 pe-3">{t('w3Scoring.d6.value')}</th>
                 <th className="text-start py-2 pe-3">{t('w3Scoring.d6.governance')}</th>
@@ -73,7 +73,7 @@ export default function Domain6Results({ data }) {
 function Meta({ label, children }) {
   return (
     <div>
-      <dt className="text-[11.5px] font-bold uppercase tracking-[.06em] text-sy-muted">{label}</dt>
+      <dt className="text-[11.5px] [html[lang=ar]_&]:text-[13.5px] font-bold uppercase [html[lang=ar]_&]:normal-case tracking-[.06em] text-sy-muted">{label}</dt>
       <dd className="mt-1 text-sy-text">{children}</dd>
     </div>
   );

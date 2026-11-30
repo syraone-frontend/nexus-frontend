@@ -151,11 +151,11 @@ export default function CohortAnalytics() {
               people by one is the case it exists for. */}
           <div className="grid grid-cols-2 gap-3">
             <Card className={CARD}><CardContent className="p-[18px]">
-              <p className="text-[12.5px] text-sy-muted mb-1.5">{t('cohort.stats.cohortSize')}</p>
+              <p className="text-[12.5px] [html[lang=ar]_&]:text-[14px] text-sy-muted mb-1.5">{t('cohort.stats.cohortSize')}</p>
               <p className="text-3xl font-semibold leading-none tracking-[-0.02em] tabular-nums text-sy-text">{filteredIds.length}</p>
             </CardContent></Card>
             <Card className={CARD}><CardContent className="p-[18px]">
-              <p className="text-[12.5px] text-sy-muted mb-1.5">{t('cohort.stats.dimensionsCovered')}</p>
+              <p className="text-[12.5px] [html[lang=ar]_&]:text-[14px] text-sy-muted mb-1.5">{t('cohort.stats.dimensionsCovered')}</p>
               <p className="text-3xl font-semibold leading-none tracking-[-0.02em] tabular-nums text-sy-text">{dimEntries.length}</p>
             </CardContent></Card>
           </div>
