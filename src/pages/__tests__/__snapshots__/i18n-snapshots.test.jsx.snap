@@ -68,7 +68,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > ConsentScreen-defaul
         data-slot="card-footer"
       >
         <button
-          class="group/button inline-flex shrink-0 items-center justify-center border bg-clip-padding whitespace-nowrap transition-[background-color,border-color,color,filter,opacity] duration-150 outline-none select-none active:not-aria-[haspopup]:translate-y-px disabled:cursor-not-allowed aria-invalid:border-sy-bad [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 aria-expanded:brightness-[1.15] dark:aria-expanded:brightness-[.92] pointer-coarse:h-11 gap-2 has-data-[icon=inline-end]:pe-3.5 has-data-[icon=inline-start]:ps-3.5 h-11 rounded-full px-6 border-transparent bg-[var(--sy-ink)] text-[var(--sy-on-ink)] text-[13.5px] font-semibold hover:bg-[var(--sy-ink)] hover:brightness-[1.15] dark:hover:brightness-[.92] disabled:opacity-45"
+          class="group/button inline-flex shrink-0 items-center justify-center border bg-clip-padding whitespace-nowrap transition-[background-color,border-color,color,filter,opacity] duration-150 outline-none focus-visible:[outline:2px_solid_var(--sy-text)] focus-visible:outline-offset-2 select-none active:not-aria-[haspopup]:translate-y-px disabled:cursor-not-allowed aria-invalid:border-sy-bad [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 aria-expanded:brightness-[1.15] dark:aria-expanded:brightness-[.92] pointer-coarse:h-11 gap-2 has-data-[icon=inline-end]:pe-3.5 has-data-[icon=inline-start]:ps-3.5 h-11 rounded-full px-6 border-transparent bg-[var(--sy-ink)] text-[var(--sy-on-ink)] text-[13.5px] font-semibold hover:bg-[var(--sy-ink)] hover:brightness-[1.15] dark:hover:brightness-[.92] disabled:opacity-45"
           data-disabled=""
           data-slot="button"
           disabled=""
@@ -3011,7 +3011,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > ReportList renders i
       </div>
       <div
         aria-labelledby="base-ui-_r_1_"
-        class="flex-1 text-sm outline-none mt-6 space-y-4"
+        class="flex-1 text-sm outline-none focus-visible:[outline:2px_solid_var(--sy-text)] focus-visible:outline-offset-2 mt-6 space-y-4"
         data-activation-direction="none"
         data-index="0"
         data-orientation="horizontal"
@@ -3164,7 +3164,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > Settings renders in 
           حالة المنصة
         </div>
         <button
-          class="group/button inline-flex shrink-0 items-center justify-center rounded-full border bg-clip-padding font-semibold whitespace-nowrap transition-[background-color,border-color,color,filter,opacity] duration-150 outline-none select-none active:not-aria-[haspopup]:translate-y-px disabled:cursor-not-allowed disabled:opacity-45 aria-invalid:border-sy-bad [&_svg]:pointer-events-none [&_svg]:shrink-0 border-sy-line-2 bg-sy-glass text-sy-text hover:bg-sy-glass-2 aria-expanded:bg-sy-glass-2 h-[34px] pointer-coarse:h-11 gap-1.5 has-data-[icon=inline-end]:pe-2.5 has-data-[icon=inline-start]:ps-2.5 [&_svg:not([class*='size-'])]:size-3.5 neu-btn min-h-[34px] px-3.5 text-[12.5px] [html[lang=ar]_&]:text-[14px]"
+          class="group/button inline-flex shrink-0 items-center justify-center rounded-full border bg-clip-padding font-semibold whitespace-nowrap transition-[background-color,border-color,color,filter,opacity] duration-150 outline-none focus-visible:[outline:2px_solid_var(--sy-text)] focus-visible:outline-offset-2 select-none active:not-aria-[haspopup]:translate-y-px disabled:cursor-not-allowed disabled:opacity-45 aria-invalid:border-sy-bad [&_svg]:pointer-events-none [&_svg]:shrink-0 border-sy-line-2 bg-sy-glass text-sy-text hover:bg-sy-glass-2 aria-expanded:bg-sy-glass-2 h-[34px] pointer-coarse:h-11 gap-1.5 has-data-[icon=inline-end]:pe-2.5 has-data-[icon=inline-start]:ps-2.5 [&_svg:not([class*='size-'])]:size-3.5 neu-btn min-h-[34px] px-3.5 text-[12.5px] [html[lang=ar]_&]:text-[14px]"
           data-disabled=""
           data-slot="button"
           disabled=""
@@ -3902,7 +3902,7 @@ exports[`Arabic snapshots — hotspot pages render in RTL > UserManagement rende
             </div>
           </div>
           <button
-            class="group/button shrink-0 bg-clip-padding duration-150 outline-none select-none active:not-aria-[haspopup]:translate-y-px aria-invalid:border-sy-bad [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 dark:hover:brightness-[.92] aria-expanded:brightness-[1.15] dark:aria-expanded:brightness-[.92] has-data-[icon=inline-end]:pe-3.5 has-data-[icon=inline-start]:ps-3.5 inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-[background-color,filter,border-color] disabled:opacity-45 disabled:cursor-not-allowed h-[42px] px-[18px] text-[13.5px] pointer-coarse:h-11 border border-transparent bg-[var(--sy-ink)] text-[var(--sy-on-ink)] hover:bg-[var(--sy-ink)] hover:brightness-110"
+            class="group/button shrink-0 bg-clip-padding duration-150 outline-none focus-visible:[outline:2px_solid_var(--sy-text)] focus-visible:outline-offset-2 select-none active:not-aria-[haspopup]:translate-y-px aria-invalid:border-sy-bad [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 dark:hover:brightness-[.92] aria-expanded:brightness-[1.15] dark:aria-expanded:brightness-[.92] has-data-[icon=inline-end]:pe-3.5 has-data-[icon=inline-start]:ps-3.5 inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-[background-color,filter,border-color] disabled:opacity-45 disabled:cursor-not-allowed h-[42px] px-[18px] text-[13.5px] pointer-coarse:h-11 border border-transparent bg-[var(--sy-ink)] text-[var(--sy-on-ink)] hover:bg-[var(--sy-ink)] hover:brightness-110"
             data-disabled=""
             data-slot="button"
             disabled=""
