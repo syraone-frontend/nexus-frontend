@@ -383,8 +383,9 @@ export default function AssessmentShell() {
       </header>
 
       {/* Progress */}
-      <div className="px-3 sm:px-5 pt-3 pb-1">
-        <div className="max-w-2xl mx-auto">
+      <div className="pt-3 pb-1">
+        {/* Same box as <main> below so the meter lines up with the item pane */}
+        <div className="max-w-2xl mx-auto px-3 sm:px-5">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-2 text-[12.5px]">
             {/* This row sits on the bare mesh (no glass), where --sy-muted drops
                 under 4.5:1 on the peach blob: text colour, hierarchy by weight. */}
