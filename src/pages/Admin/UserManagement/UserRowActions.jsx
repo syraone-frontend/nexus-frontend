@@ -6,6 +6,7 @@ import { confirmDialog } from '@/store/confirmStore';
 import { Button } from '@/components/ui/button';
 import { assignCandidateOwner, setUserActive } from '@/api/adminActions';
 import { canAssignOwner, isActiveUser } from './userActions';
+import * as sy from '../common/syStyles';
 
 /**
  * Per-row admin actions on User Management: activate/deactivate and assign an
@@ -70,16 +71,16 @@ export default function UserRowActions({ user, currentUserId, assessors, ownerNa
   return (
     <div className="flex flex-col gap-2 min-w-[10rem]">
       {user.role === 'candidate' && user.created_by && (
-        <span className="text-xs text-[var(--text-faint)]">
+        <span className="text-xs text-[var(--sy-muted)]">
           {t('w3Analytics.users.ownedBy', { owner: ownerName || t('w3Analytics.users.unknownOwner') })}
         </span>
       )}
 
       {canAssignOwner(user) && (
         assessors.length === 0 ? (
-          <span className="text-xs text-[var(--text-faint)]">{t('w3Analytics.users.noAssessors')}</span>
+          <span className="text-xs text-[var(--sy-muted)]">{t('w3Analytics.users.noAssessors')}</span>
         ) : !picking ? (
-          <Button size="sm" variant="outline" className="w-fit" disabled={busy} onClick={() => setPicking(true)}>
+          <Button size="sm" variant="outline" className={`${sy.BTN_GHOST_SM} w-fit`} disabled={busy} onClick={() => setPicking(true)}>
             {t('w3Analytics.users.assignOwner')}
           </Button>
         ) : (
@@ -90,19 +91,19 @@ export default function UserRowActions({ user, currentUserId, assessors, ownerNa
               value={assessorId}
               disabled={busy}
               onChange={(e) => setAssessorId(e.target.value)}
-              className="h-8 max-w-[11rem] rounded-md border border-[var(--divider)] bg-transparent px-2 text-xs text-[var(--text-primary)]"
+              className="h-[34px] max-w-[11rem] rounded-[12px] border border-[color:var(--sy-line-2)] bg-[var(--sy-glass-2)] px-3 text-xs text-[var(--sy-text)] outline-none focus:border-[color:var(--sy-text)]"
             >
               <option value="">{t('w3Analytics.users.chooseAssessor')}</option>
               {assessors.map((a) => (
                 <option key={a.id} value={a.id}>{a.full_name || a.email}</option>
               ))}
             </select>
-            <Button size="sm" variant="outline" disabled={busy || !assessorId} onClick={assignOwner}>
+            <Button size="sm" variant="outline" disabled={busy || !assessorId} onClick={assignOwner} className={sy.BTN_INK_SM}>
               {t('w3Analytics.users.assign')}
             </Button>
             <button
               type="button"
-              className="text-xs text-[var(--text-faint)] hover:text-[var(--text-primary)]"
+              className={sy.ROW_ACTION}
               disabled={busy}
               onClick={() => { setPicking(false); setAssessorId(''); }}
             >
@@ -118,7 +119,7 @@ export default function UserRowActions({ user, currentUserId, assessors, ownerNa
           variant="outline"
           disabled={busy}
           onClick={toggleStatus}
-          className={active ? 'text-rose-400 border-rose-400/30 hover:bg-rose-400/10 w-fit' : 'text-emerald-400 border-emerald-400/30 hover:bg-emerald-400/10 w-fit'}
+          className={`${sy.BTN_GHOST_SM} w-fit ${active ? 'text-[var(--sy-bad)] hover:text-[var(--sy-bad)]' : ''}`}
         >
           {active ? t('w3Analytics.users.deactivate') : t('w3Analytics.users.activate')}
         </Button>

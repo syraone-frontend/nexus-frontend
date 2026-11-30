@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import PageHeader from '@/components/common/PageHeader';
+import * as sy from '../common/syStyles';
 
 const LINKS = [
   { key: 'qcReview', path: '/admin/qc', icon: '⚐' },
@@ -26,17 +27,17 @@ export default function Governance() {
           <Link
             key={link.path}
             to={link.path}
-            className="group rounded-xl bg-transparent border border-[var(--divider)] p-5 hover:bg-transparent hover:border-[var(--divider)] transition-all"
+            className={`group ${sy.TILE} p-[18px] stat-tile hover:bg-[var(--sy-glass-2)] transition-colors`}
           >
             <div className="flex items-start gap-3">
-              <span className="text-xl opacity-40 group-hover:opacity-70 transition-opacity">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--sy-well)] text-lg text-[var(--sy-text)]">
                 {link.icon}
               </span>
               <div>
-                <h3 className="text-sm font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">
+                <h3 className={sy.CARD_TITLE}>
                   {t(`governance.links.${link.key}.title`)}
                 </h3>
-                <p className="text-xs text-[var(--text-faint)] mt-1 leading-relaxed">
+                <p className="text-[12.5px] text-[var(--sy-muted)] mt-1 leading-relaxed">
                   {t(`governance.links.${link.key}.description`)}
                 </p>
               </div>
@@ -46,15 +47,15 @@ export default function Governance() {
       </div>
 
       {/* V1 use-case restrictions */}
-      <div className="rounded-xl bg-transparent border border-[var(--divider)] p-6 space-y-4">
-        <h2 className="text-sm font-semibold text-[var(--text-secondary)]">
+      <div className={`${sy.PANE} p-[22px] space-y-4`}>
+        <h2 className={sy.CARD_TITLE}>
           {t('governance.useCaseRestrictions.heading')}
         </h2>
-        <div className="space-y-3 text-xs text-[var(--text-faint)] leading-relaxed">
+        <div className="space-y-3 text-[13px] text-[var(--sy-muted)] leading-relaxed">
           <div className="flex items-start gap-2">
-            <span className="text-amber-400/60 mt-0.5">*</span>
+            <span className="mt-0.5 text-[var(--sy-butter-ink)]">*</span>
             <p>
-              <strong className="text-[var(--text-muted)]">
+              <strong className="font-semibold text-[var(--sy-text)]">
                 {t('governance.useCaseRestrictions.developmentalLabel')}
               </strong>
               {' — '}
@@ -62,9 +63,9 @@ export default function Governance() {
             </p>
           </div>
           <div className="flex items-start gap-2">
-            <span className="text-amber-400/60 mt-0.5">*</span>
+            <span className="mt-0.5 text-[var(--sy-butter-ink)]">*</span>
             <p>
-              <strong className="text-[var(--text-muted)]">
+              <strong className="font-semibold text-[var(--sy-text)]">
                 {t('governance.useCaseRestrictions.hiringLabel')}
               </strong>
               {' — '}
@@ -75,8 +76,8 @@ export default function Governance() {
       </div>
 
       {/* Governance status */}
-      <div className="rounded-xl bg-transparent border border-[var(--divider)] p-6 space-y-3">
-        <h2 className="text-sm font-semibold text-[var(--text-secondary)]">
+      <div className={`${sy.PANE} p-[22px] space-y-4`}>
+        <h2 className={sy.CARD_TITLE}>
           {t('governance.platformStatus.heading')}
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -86,11 +87,12 @@ export default function Governance() {
             { key: 'responseQcFlags' },
             { key: 'auditLogging' },
           ].map((item) => (
-            <div key={item.key} className="text-center">
-              <div className="text-xs text-emerald-400/70 font-medium">
+            <div key={item.key} className="rounded-[16px] border border-[color:var(--sy-line)] p-3 text-center">
+              <div className={sy.STATUS}>
+                <span aria-hidden className={sy.DOT} style={sy.dot('pine')} />
                 {t('governance.platformStatus.active')}
               </div>
-              <div className="text-[11px] text-[var(--text-faint)] mt-0.5">
+              <div className="text-[12px] text-[var(--sy-muted)] mt-1.5">
                 {t(`governance.platformStatus.${item.key}`)}
               </div>
             </div>

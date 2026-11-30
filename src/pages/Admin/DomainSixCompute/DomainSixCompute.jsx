@@ -11,8 +11,9 @@ import PageHeader from '@/components/common/PageHeader';
 import EmptyState from '@/components/common/EmptyState';
 import { ManualOverrideBanner } from '@/components/ManualOverrideBanner';
 import Domain6Results from '@/components/scoring/Domain6Results';
+import * as sy from '../common/syStyles';
 
-const INPUT_CLS = 'bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]';
+const INPUT_CLS = sy.INPUT_UI;
 
 /**
  * Domain 6 compute (POST /domain6/compute, which needs both a session and a
@@ -49,14 +50,14 @@ export default function DomainSixCompute() {
       <ManualOverrideBanner engine="domain6" />
       <PageHeader title={t('domainSixCompute.title')} subtitle={t('w3Scoring.d6Page.subtitle')} glowColor="emerald" />
 
-      <Card className="bg-transparent border-[var(--divider)]">
-        <CardHeader className="border-b border-[var(--divider)]">
-          <CardTitle className="text-[var(--text-primary)]">{t('domainSixCompute.params.heading')}</CardTitle>
+      <Card className={sy.CARD}>
+        <CardHeader className="border-b border-[color:var(--sy-line)]">
+          <CardTitle className={sy.CARD_TITLE}>{t('domainSixCompute.params.heading')}</CardTitle>
         </CardHeader>
         <CardContent className="pt-6 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="space-y-1.5">
-              <Label htmlFor="d6-session" className="text-[var(--text-muted)]">{t('domainSixCompute.params.sessionIdLabel')}</Label>
+              <Label htmlFor="d6-session" className={sy.LABEL}>{t('domainSixCompute.params.sessionIdLabel')}</Label>
               <Input
                 id="d6-session"
                 placeholder={t('domainSixCompute.params.sessionIdPlaceholder')}
@@ -66,7 +67,7 @@ export default function DomainSixCompute() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="d6-context" className="text-[var(--text-muted)]">{t('domainSixCompute.params.contextIdLabel')}</Label>
+              <Label htmlFor="d6-context" className={sy.LABEL}>{t('domainSixCompute.params.contextIdLabel')}</Label>
               <Input
                 id="d6-context"
                 placeholder={t('w3Scoring.d6Page.contextPlaceholder')}
@@ -75,9 +76,9 @@ export default function DomainSixCompute() {
                 onKeyDown={(e) => e.key === 'Enter' && run('compute')}
                 className={INPUT_CLS}
               />
-              <p className="text-xs text-[var(--text-mute2)]">
+              <p className={sy.HINT}>
                 {t('domainSixCompute.params.noContextHint')}{' '}
-                <Link to="/admin/context-form" className="text-cyan-400 hover:text-cyan-300 underline">
+                <Link to="/admin/context-form" className={sy.LINK}>
                   {t('domainSixCompute.params.createOne')}
                 </Link>
               </p>
@@ -85,17 +86,17 @@ export default function DomainSixCompute() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={() => run('compute')} disabled={!!busy || !sid || !cid}>
+            <Button onClick={() => run('compute')} disabled={!!busy || !sid || !cid} className={sy.BTN_INK}>
               {busy === 'compute' ? t('domainSixCompute.params.computing') : t('domainSixCompute.params.compute')}
             </Button>
-            <Button variant="outline" onClick={() => run('latest')} disabled={!!busy || !sid}>
+            <Button variant="outline" onClick={() => run('latest')} disabled={!!busy || !sid} className={sy.BTN_GHOST}>
               {busy === 'latest' ? t('w3Scoring.d6.loading') : t('w3Scoring.d6Page.loadLatest')}
             </Button>
           </div>
-          <p className="text-xs text-[var(--text-mute2)]">{t('w3Scoring.d6Page.contextRequired')}</p>
+          <p className={sy.HINT}>{t('w3Scoring.d6Page.contextRequired')}</p>
 
           {error && (
-            <div role="alert" className="rounded-md bg-rose-400/10 border border-rose-400/20 p-3 text-sm text-rose-400">
+            <div role="alert" className={sy.BANNER_ERR}>
               {error}
             </div>
           )}
@@ -103,9 +104,9 @@ export default function DomainSixCompute() {
       </Card>
 
       {result && (
-        <Card className="bg-transparent border-[var(--divider)]">
-          <CardHeader className="border-b border-[var(--divider)]">
-            <CardTitle className="text-[var(--text-primary)] text-base">{t('w3Scoring.d6.heading')}</CardTitle>
+        <Card className={sy.CARD}>
+          <CardHeader className="border-b border-[color:var(--sy-line)]">
+            <CardTitle className={sy.CARD_TITLE}>{t('w3Scoring.d6.heading')}</CardTitle>
           </CardHeader>
           <CardContent className="pt-6">
             <Domain6Results data={result} />

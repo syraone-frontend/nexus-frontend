@@ -26,6 +26,7 @@ import { useFilters } from '@/hooks/useFilters';
 import { useAuth } from '@/hooks/useAuth';
 import { canAccess } from '@/routes/routeAccess';
 import { SESSIONS_FILTER_SCHEMA, SESSIONS_DEFAULTS, filterSessions } from './sessionFilters';
+import * as sy from '../common/syStyles';
 
 function truncateId(id) {
   return id ? id.slice(0, 8) + '...' : '—';
@@ -298,7 +299,7 @@ export default function Sessions() {
           size="sm"
           onClick={loadSessions}
           disabled={loading}
-          className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent"
+          className={sy.BTN_GHOST_SM}
         >
           {loading ? t('sessions.loading') : t('sessions.actions.refresh')}
         </Button>
@@ -315,28 +316,28 @@ export default function Sessions() {
       )}
 
       {(sessionFormId || assignDirectMode) && (
-        <div className="p-5 rounded-lg bg-[var(--surface-raised)] border-2 border-cyan-400/60 shadow-[0_0_24px_rgba(34,211,238,0.15)] space-y-3">
-          <div className="text-base font-semibold text-cyan-300">{t('sessions.assignPanel.heading')}</div>
+        <div className={`${sy.PANE} p-[22px] space-y-4`}>
+          <div className={sy.SECTION_TITLE}>{t('sessions.assignPanel.heading')}</div>
           <div className="flex items-baseline justify-between gap-4">
             <div>
-              <div className="text-xs uppercase tracking-wider text-cyan-300/80">
+              <div className="section-label">
                 {assignDirectMode ? t('sessions.assignPanel.directLabel') : t('sessions.assignPanel.customizedLabel')}
               </div>
-              <div className="text-sm text-[var(--text-primary)] font-medium mt-1">
+              <div className="text-sm text-[var(--sy-text)] font-semibold mt-1">
                 {assignDirectMode
                   ? t('sessions.assignPanel.defaultFormName')
                   : (sessionFormMeta?.name || t('sessions.assignPanel.customizedFormName'))}
-                <span className="ml-2 font-mono text-xs text-[var(--text-faint)]">
+                <span className="ms-2 font-mono text-xs text-[var(--sy-muted)]">
                   {(sessionFormId || formId).slice(0, 8)}...
                 </span>
               </div>
               {assignDirectMode && blueprintId && (
-                <div className="text-xs text-[var(--text-muted)] mt-1">
+                <div className="text-xs text-[var(--sy-muted)] mt-1">
                   {t('sessions.assignPanel.assessmentRef', { id: blueprintId.slice(0, 8) })}
                 </div>
               )}
               {sessionFormMeta?.items && (
-                <div className="text-xs text-[var(--text-muted)] mt-1">
+                <div className="text-xs text-[var(--sy-muted)] mt-1">
                   {t('sessions.assignPanel.itemsCount', { count: sessionFormMeta.items.length })}
                   {sessionFormMeta.blueprint_id ? ` · ${t('sessions.assignPanel.assessmentRef', { id: String(sessionFormMeta.blueprint_id).slice(0, 8) })}` : ''}
                   {sessionFormMeta.locked_at ? t('sessions.assignPanel.lockedSuffix') : ''}
@@ -346,14 +347,14 @@ export default function Sessions() {
             <button
               type="button"
               onClick={() => navigate('/admin/sessions', { replace: true })}
-              className="text-xs text-[var(--text-faint)] hover:text-[var(--text-primary)] underline-offset-2 hover:underline"
+              className={sy.BTN_GHOST_SM}
             >
               {t('sessions.assignPanel.cancel')}
             </button>
           </div>
           <form onSubmit={handleAssignSessionForm} className="space-y-3">
             <div>
-              <label className="block text-xs text-[var(--text-faint)] mb-1">
+              <label className={`${sy.LABEL} mb-1.5`}>
                 {t('sessions.assignPanel.selectUsersLabel', { count: selectedIds.length })}
               </label>
               <input
@@ -361,40 +362,40 @@ export default function Sessions() {
                 value={userSearch}
                 onChange={(e) => setUserSearch(e.target.value)}
                 placeholder={t('sessions.searchPlaceholder')}
-                className="w-full px-3 py-2 mb-2 rounded bg-[var(--surface-raised)] border border-[var(--divider-strong)] text-sm text-[var(--text-secondary)] outline-none focus:border-cyan-400/50"
+                className={`${sy.INPUT_PILL} mb-2`}
               />
               {userList === null ? (
-                <div role="status" className="text-xs text-[var(--text-faint)] px-3 py-2 rounded border border-[var(--divider)]">
+                <div role="status" className="text-xs text-[var(--sy-muted)] px-4 py-3 rounded-[14px] bg-[var(--sy-well)]">
                   {t('sessions.assignPanel.loadingCandidates')}
                 </div>
               ) : userListError ? (
-                <div role="alert" className="text-xs text-rose-300 px-3 py-2 rounded border border-rose-400/30">
+                <div role="alert" className={`${sy.BANNER_ERR} text-xs`}>
                   {t('sessions.assignPanel.loadCandidatesFailed', { error: userListError })}
                 </div>
               ) : userList.length === 0 ? (
-                <div className="text-xs text-[var(--text-faint)] px-3 py-2 rounded border border-[var(--divider)]">
+                <div className="text-xs text-[var(--sy-muted)] px-4 py-3 rounded-[14px] bg-[var(--sy-well)]">
                   {t('sessions.assignPanel.noCandidates')}
                 </div>
               ) : matchingUsers.length === 0 ? (
-                <div role="status" className="text-xs text-[var(--text-faint)] px-3 py-2 rounded border border-[var(--divider)]">
+                <div role="status" className="text-xs text-[var(--sy-muted)] px-4 py-3 rounded-[14px] bg-[var(--sy-well)]">
                   {t('sessions.assignPanel.noMatches', { query: userSearch.trim() })}
                 </div>
               ) : (
-                <div className="max-h-48 overflow-y-auto rounded border border-[var(--divider)] divide-y divide-[var(--divider)]">
+                <div className="max-h-48 overflow-y-auto rounded-[14px] border border-[color:var(--sy-line-2)] bg-[var(--sy-glass-2)] divide-y divide-[color:var(--sy-line)]">
                   {matchingUsers.map((u) => {
                     const checked = selectedIds.includes(u.id);
                     return (
                       <label
                         key={u.id}
-                        className={`flex items-center gap-3 px-3 py-2 cursor-pointer text-sm ${checked ? 'bg-cyan-400/10' : 'hover:bg-[var(--surface-raised)]'}`}
+                        className={`flex items-center gap-3 px-4 py-2.5 cursor-pointer text-sm ${checked ? 'bg-[var(--sy-well)]' : 'hover:bg-[var(--sy-well)]'}`}
                       >
-                        <input type="checkbox" checked={checked} onChange={() => toggleSelectedUser(u.id)} />
+                        <input type="checkbox" checked={checked} onChange={() => toggleSelectedUser(u.id)} className={sy.CHECKBOX} />
                         <div className="flex-1 min-w-0">
-                          <div className="text-[var(--text-primary)] break-words">{u.full_name || u.email}</div>
-                          <bdi dir="ltr" className="block text-xs text-[var(--text-faint)] break-all">{u.email}</bdi>
+                          <div className="font-semibold text-[var(--sy-text)] break-words">{u.full_name || u.email}</div>
+                          <bdi dir="ltr" className="block text-xs text-[var(--sy-muted)] break-all">{u.email}</bdi>
                         </div>
                         {u.is_active === false && (
-                          <span className="shrink-0 text-[10px] uppercase tracking-wider text-amber-300/80">
+                          <span className={`shrink-0 ${sy.STATUS}`}><span aria-hidden className={sy.DOT} style={sy.dot('faint')} />
                             {t('sessions.assignPanel.inactive')}
                           </span>
                         )}
@@ -407,11 +408,11 @@ export default function Sessions() {
 
             <div className="flex flex-wrap items-end gap-3">
               <div>
-                <label className="block text-xs text-[var(--text-faint)] mb-1">{t('sessions.assignPanel.useCaseLabel')}</label>
+                <label className={`${sy.LABEL} mb-1.5`}>{t('sessions.assignPanel.useCaseLabel')}</label>
                 <select
                   value={assignUseCase}
                   onChange={(e) => setAssignUseCase(e.target.value)}
-                  className="px-3 py-2 rounded bg-[var(--surface-raised)] border border-[var(--divider-strong)] text-sm text-[var(--text-secondary)] outline-none"
+                  className={sy.INPUT}
                 >
                   <option value="developmental">{t('sessions.assignPanel.useCase.developmental')}</option>
                   <option value="hiring_support_validated_blueprint">{t('sessions.assignPanel.useCase.hiringSupport')}</option>
@@ -420,7 +421,7 @@ export default function Sessions() {
               <Button
                 type="submit"
                 disabled={assigning || selectedIds.length === 0}
-                className="bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/30"
+                className={sy.BTN_INK}
               >
                 {assigning
                   ? t('sessions.assignPanel.submitting')
@@ -428,33 +429,33 @@ export default function Sessions() {
               </Button>
             </div>
 
-            <label className="flex items-start gap-3 p-3 rounded border border-[var(--divider)] cursor-pointer hover:bg-[var(--surface-base)]">
+            <label className="flex items-start gap-3 p-3.5 rounded-[16px] bg-[var(--sy-well)] cursor-pointer">
               <input
                 type="checkbox"
                 checked={forceAllDomains}
                 onChange={(e) => setForceAllDomains(e.target.checked)}
-                className="mt-0.5"
+                className={`mt-0.5 ${sy.CHECKBOX}`}
               />
               <div>
-                <div className="text-sm text-[var(--text-primary)] font-medium">{t('sessions.assignPanel.forceAllDomainsLabel')}</div>
-                <div className="text-xs text-[var(--text-faint)] mt-0.5">
+                <div className="text-sm text-[var(--sy-text)] font-semibold">{t('sessions.assignPanel.forceAllDomainsLabel')}</div>
+                <div className={`${sy.HINT} mt-0.5`}>
                   {t('sessions.assignPanel.forceAllDomainsHelp')}
                 </div>
               </div>
             </label>
           </form>
           {assignOkCount != null && (
-            <div className="text-xs text-emerald-400">
+            <div className={`text-xs ${sy.TEXT_OK}`}>
               {t('sessions.assignPanel.successCount', { count: assignOkCount })}
             </div>
           )}
           {assignError && (
-            <div className="text-xs text-rose-400">{assignError}</div>
+            <div className={`text-xs ${sy.TEXT_ERR}`}>{assignError}</div>
           )}
           {assignResults.length > 0 && (
             <div className="space-y-1 pt-1">
               {assignResults.map((r, i) => (
-                <div key={i} className={`text-xs px-2 py-1 rounded ${r.ok ? 'text-emerald-400 bg-emerald-400/5' : 'text-rose-400 bg-rose-400/5'}`}>
+                <div key={i} className={`text-xs px-3 py-1.5 rounded-[12px] ${r.ok ? 'text-[var(--sy-good)] bg-[color-mix(in_srgb,var(--sy-good)_8%,transparent)]' : 'text-[var(--sy-bad)] bg-[color-mix(in_srgb,var(--sy-bad)_8%,transparent)]'}`}>
                   {r.ok
                     ? t('sessions.assignPanel.resultOk', { email: r.email, sessionId: r.session_id.slice(0, 8) })
                     : t('sessions.assignPanel.resultFail', { email: r.email, error: r.error })}
@@ -466,27 +467,27 @@ export default function Sessions() {
       )}
 
       {scoreSuccess && (
-        <div className="p-3 rounded-lg bg-emerald-400/10 border border-emerald-400/20 text-sm text-emerald-400 animate-fade-in">
+        <div className={`${sy.BANNER_OK} animate-fade-in`}>
           {scoreSuccess}
         </div>
       )}
       {error && (
-        <div className="p-3 rounded-lg bg-rose-400/10 border border-rose-400/20 text-sm text-rose-400">
+        <div className={sy.BANNER_ERR}>
           {error}
         </div>
       )}
 
-      <div className="rounded-xl bg-transparent border border-[var(--divider)] overflow-hidden">
+      <div className={sy.TABLE_WRAP}>
         <Table>
           <TableHeader>
-            <TableRow className="border-[var(--divider)] hover:bg-transparent">
-              <TableHead className="text-[var(--text-faint)]">{t('sessions.table.candidate', { defaultValue: 'Candidate' })}</TableHead>
-              <TableHead className="text-[var(--text-faint)]">{t('sessions.table.useCase')}</TableHead>
-              <TableHead className="text-[var(--text-faint)]">{t('sessions.table.status')}</TableHead>
-              <TableHead className="text-[var(--text-faint)]">{t('sessions.table.completion')}</TableHead>
-              <TableHead className="text-[var(--text-faint)]">{t('sessions.table.cbCondition')}</TableHead>
-              <TableHead className="text-[var(--text-faint)]">{t('sessions.table.created')}</TableHead>
-              <TableHead className="text-[var(--text-faint)] text-right">{t('sessions.table.actions')}</TableHead>
+            <TableRow className={sy.TR_HEAD}>
+              <TableHead className={sy.TH}>{t('sessions.table.candidate', { defaultValue: 'Candidate' })}</TableHead>
+              <TableHead className={sy.TH}>{t('sessions.table.useCase')}</TableHead>
+              <TableHead className={sy.TH}>{t('sessions.table.status')}</TableHead>
+              <TableHead className={sy.TH}>{t('sessions.table.completion')}</TableHead>
+              <TableHead className={sy.TH}>{t('sessions.table.cbCondition')}</TableHead>
+              <TableHead className={sy.TH}>{t('sessions.table.created')}</TableHead>
+              <TableHead className={`${sy.TH} text-end`}>{t('sessions.table.actions')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -510,19 +511,19 @@ export default function Sessions() {
               </TableRow>
             ) : (
               visibleSessions.map((s) => (
-                <TableRow key={s.id} className="border-[var(--divider)] hover:bg-transparent">
+                <TableRow key={s.id} className={sy.TR}>
                   <TableCell>
-                    <div className="text-sm text-[var(--text-primary)] truncate max-w-[220px]">
+                    <div className="text-sm font-semibold text-[var(--sy-text)] truncate max-w-[220px]">
                       {s.candidate_name || s.candidate_email || truncateId(s.id)}
                     </div>
                     {s.candidate_email && (
-                      <div className="text-xs text-[var(--text-faint)] font-mono truncate max-w-[220px]">{s.candidate_email}</div>
+                      <div className="text-xs text-[var(--sy-muted)] truncate max-w-[220px]">{s.candidate_email}</div>
                     )}
                     {s.form_name && (
-                      <div className="text-[10px] text-[var(--text-faint)] mt-0.5 truncate max-w-[220px]">{s.form_name}</div>
+                      <div className="text-[11px] text-[var(--sy-faint)] mt-0.5 truncate max-w-[220px]">{s.form_name}</div>
                     )}
                   </TableCell>
-                  <TableCell className="text-sm text-[var(--text-secondary)]">
+                  <TableCell className="text-sm text-[var(--sy-text)]">
                     {t(`glossary:useCase.${snakeToCamel(s.use_case)}`, { defaultValue: s.use_case })}
                   </TableCell>
                   <TableCell>
@@ -533,24 +534,24 @@ export default function Sessions() {
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <div className="w-20 h-1.5 bg-transparent rounded-full overflow-hidden">
+                      <div className={`w-20 ${sy.METER_TRACK}`}>
                         <div
-                          className="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 rounded-full transition-all"
+                          className={`${sy.METER_FILL} bg-[var(--sy-pine)]`}
                           style={{ width: `${(s.completion_ratio || 0) * 100}%` }}
                         />
                       </div>
-                      <span className="text-xs text-[var(--text-faint)]">
+                      <span className="text-xs text-[var(--sy-muted)] tabular-nums">
                         {Math.round((s.completion_ratio || 0) * 100)}%
                       </span>
                     </div>
                   </TableCell>
-                  <TableCell className="text-xs text-[var(--text-muted)] font-mono">
+                  <TableCell className="text-xs text-[var(--sy-muted)] font-mono">
                     {s.counterbalance_condition || '—'}
                   </TableCell>
-                  <TableCell className="text-xs text-[var(--text-faint)]">
+                  <TableCell className="text-xs text-[var(--sy-muted)] tabular-nums whitespace-nowrap">
                     {formatDate(s.started_at, i18n.language)}
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-end">
                     <div className="flex items-center justify-end gap-1">
                       {REPORTABLE_STATUSES.has(s.status) && (
                         <>
@@ -559,7 +560,7 @@ export default function Sessions() {
                             size="sm"
                             onClick={() => handleOpenAdminReport(s.id)}
                             disabled={reportBusyKey === `${s.id}:view-admin` || reportBusyKey === `${s.id}:download-admin`}
-                            className="text-xs text-cyan-400/70 hover:text-cyan-300 hover:bg-cyan-500/10 h-7 px-2"
+                            className={sy.ROW_ACTION}
                           >
                             {reportBusyKey === `${s.id}:view-admin` ? t('sessions.actions.opening') : t('sessions.actions.adminReport')}
                           </Button>
@@ -568,7 +569,7 @@ export default function Sessions() {
                             size="sm"
                             onClick={() => handleDownloadAdminReport(s.id)}
                             disabled={reportBusyKey === `${s.id}:view-admin` || reportBusyKey === `${s.id}:download-admin`}
-                            className="text-xs text-emerald-400/70 hover:text-emerald-300 hover:bg-emerald-500/10 h-7 px-2"
+                            className={sy.ROW_ACTION}
                           >
                             {reportBusyKey === `${s.id}:download-admin` ? t('sessions.actions.preparing') : t('sessions.actions.adminPdf')}
                           </Button>
@@ -582,7 +583,7 @@ export default function Sessions() {
                           variant="ghost"
                           size="sm"
                           onClick={() => navigate(`/admin/qc?session=${encodeURIComponent(s.id)}`)}
-                          className="text-xs text-[var(--text-faint)] hover:text-[var(--text-primary)] hover:bg-transparent h-7 px-2"
+                          className={sy.ROW_ACTION}
                         >
                           {t('sessions.actions.qc')}
                         </Button>
@@ -592,7 +593,7 @@ export default function Sessions() {
                           variant="ghost"
                           size="sm"
                           onClick={() => triggerScoring(s.id)}
-                          className="text-xs text-amber-400/70 hover:text-amber-300 hover:bg-amber-500/10 h-7 px-2"
+                          className={sy.ROW_ACTION}
                         >
                           {t('sessions.actions.score')}
                         </Button>
@@ -600,26 +601,26 @@ export default function Sessions() {
                       {['completed', 'voided', 'expired'].includes(s.status) && (
                         <Button variant="ghost" size="sm"
                           onClick={() => setConfirm({ action: 'reopen', sessionId: s.id })}
-                          className="text-xs text-sky-400/70 hover:text-sky-300 h-7 px-2">
+                          className={sy.ROW_ACTION}>
                           {t('sessions.actions.reopen', { defaultValue: 'Reopen' })}
                         </Button>
                       )}
                       {['not_started', 'in_progress', 'paused'].includes(s.status) && (
                         <Button variant="ghost" size="sm"
                           onClick={() => setConfirm({ action: 'reset', sessionId: s.id })}
-                          className="text-xs text-amber-400/70 hover:text-amber-300 h-7 px-2">
+                          className={sy.ROW_ACTION}>
                           {t('sessions.actions.reset', { defaultValue: 'Reset' })}
                         </Button>
                       )}
                       <Button variant="ghost" size="sm"
                         disabled={actionBusy === s.id}
                         onClick={() => setConfirm({ action: 'void', sessionId: s.id })}
-                        className="text-xs text-rose-400/70 hover:text-rose-300 h-7 px-2">
+                        className={sy.ROW_ACTION_DANGER}>
                         {t('sessions.actions.delete', { defaultValue: 'Delete' })}
                       </Button>
                       <Link
                         to={`/admin/sessions/${s.id}`}
-                        className="text-xs text-[var(--text-faint)] hover:text-[var(--text-primary)] transition-colors h-7 px-2 flex items-center"
+                        className={sy.ROW_ACTION}
                       >
                         {t('sessions.actions.view')}
                       </Link>
@@ -633,11 +634,11 @@ export default function Sessions() {
       </div>
 
       {confirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
+        <div className={`fixed inset-0 z-50 flex items-center justify-center px-4 ${sy.BACKDROP}`}
              onClick={() => setConfirm(null)}>
-          <div className="bg-[var(--surface-raised)] border border-[var(--divider-strong)] rounded-xl p-6 max-w-sm space-y-4"
+          <div className={`${sy.MODAL} max-w-sm space-y-4`}
                onClick={(e) => e.stopPropagation()}>
-            <p className="text-sm text-[var(--text-primary)]">
+            <p className="text-[13.5px] text-[var(--sy-text)]">
               {t(`sessions.confirm.${confirm.action}`, {
                 defaultValue: {
                   void: 'Permanently delete this session? This cannot be undone.',
@@ -647,11 +648,11 @@ export default function Sessions() {
               })}
             </p>
             <div className="flex justify-end gap-2">
-              <Button variant="ghost" size="sm" onClick={() => setConfirm(null)}>
+              <Button variant="ghost" size="sm" onClick={() => setConfirm(null)} className={sy.BTN_GHOST_SM}>
                 {t('sessions.confirm.cancel', { defaultValue: 'Cancel' })}
               </Button>
               <Button size="sm" onClick={runConfirmedAction}
-                className="bg-rose-500/20 text-rose-200 border border-rose-400/30">
+                className={confirm.action === 'reopen' ? sy.BTN_INK_SM : sy.BTN_DANGER_SM}>
                 {t('sessions.confirm.confirm', { defaultValue: 'Confirm' })}
               </Button>
             </div>

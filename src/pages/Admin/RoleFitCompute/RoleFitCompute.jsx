@@ -17,17 +17,20 @@ import {
 import PageHeader from '@/components/common/PageHeader';
 import EmptyState from '@/components/common/EmptyState';
 import { ManualOverrideBanner } from '@/components/ManualOverrideBanner';
+import * as sy from '../common/syStyles';
 
+// Fit band is a candidate result: neutral confidence scale, never red/green.
 const FIT_BAND_COLORS = {
-  'Strong Fit': 'bg-emerald-400/10 text-emerald-400 border-emerald-400/20',
-  'Good Fit': 'bg-cyan-400/10 text-cyan-400 border-cyan-400/20',
-  'Conditional Fit': 'bg-amber-400/10 text-amber-400 border-amber-400/20',
-  'Weak Fit': 'bg-rose-400/10 text-rose-400 border-rose-400/20',
+  'Strong Fit': 'confHigh',
+  'Good Fit': 'confMid',
+  'Conditional Fit': 'confMid',
+  'Weak Fit': 'confLow',
 };
 
 function FitBadge({ band, t }) {
   return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${FIT_BAND_COLORS[band] || 'bg-transparent text-[var(--text-muted)] border-[var(--divider)]'}`}>
+    <span className={sy.STATUS}>
+      <span aria-hidden className={sy.DOT} style={sy.dot(FIT_BAND_COLORS[band] || 'faint')} />
       {fitBandLabel(t, band)}
     </span>
   );
@@ -36,8 +39,8 @@ function FitBadge({ band, t }) {
 function Stat({ label, children }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className="text-xs text-[var(--text-faint)]">{label}</span>
-      <span className="text-sm text-[var(--text-secondary)]">{children}</span>
+      <span className="text-xs text-[var(--sy-muted)]">{label}</span>
+      <span className="text-sm text-[var(--sy-text)] tabular-nums">{children}</span>
     </div>
   );
 }
@@ -94,30 +97,30 @@ export default function RoleFitCompute() {
       <PageHeader title={t('roleFitCompute.title')} subtitle={t('roleFitCompute.subtitle')} glowColor="cyan" />
 
       {/* Input Card */}
-      <Card className="bg-transparent border-[var(--divider)]">
-        <CardHeader className="border-b border-[var(--divider)]">
-          <CardTitle className="text-[var(--text-primary)] flex items-center gap-2">
-            <span className="text-[var(--text-faint)]">&#9672;</span>
+      <Card className={sy.CARD}>
+        <CardHeader className="border-b border-[color:var(--sy-line)]">
+          <CardTitle className={`${sy.CARD_TITLE} flex items-center gap-2`}>
+            <span className="text-[var(--sy-muted)]">◈</span>
             {t('roleFitCompute.params.heading')}
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-6 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="space-y-1.5">
-              <Label htmlFor="rf-session" className="text-[var(--text-muted)]">{t('roleFitCompute.params.sessionIdLabel')}</Label>
+              <Label htmlFor="rf-session" className={sy.LABEL}>{t('roleFitCompute.params.sessionIdLabel')}</Label>
               <Input
                 id="rf-session"
                 placeholder={t('roleFitCompute.params.sessionIdPlaceholder')}
                 value={sessionId}
                 onChange={(e) => setSessionId(e.target.value)}
-                className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
+                className={sy.INPUT_UI}
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[var(--text-muted)]">{t('roleFitCompute.params.assessmentLabel')}</Label>
+              <Label className={sy.LABEL}>{t('roleFitCompute.params.assessmentLabel')}</Label>
               {blueprints.length > 0 ? (
                 <Select value={selectedBlueprint} onValueChange={setSelectedBlueprint}>
-                  <SelectTrigger className="bg-transparent border-[var(--divider)]">
+                  <SelectTrigger className={`${sy.INPUT_UI} w-full`}>
                     <SelectValue placeholder={t('roleFitCompute.params.selectAssessment')}>
                       {(value) => {
                         const bp = blueprints.find((b) => String(b.id) === value);
@@ -139,7 +142,7 @@ export default function RoleFitCompute() {
                   value={selectedBlueprint}
                   onChange={(e) => setSelectedBlueprint(e.target.value)}
                   disabled={loadingBp}
-                  className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
+                  className={sy.INPUT_UI}
                 />
               )}
             </div>
@@ -149,14 +152,14 @@ export default function RoleFitCompute() {
             <Button
               onClick={handleCompute}
               disabled={computing || !sessionId.trim() || !selectedBlueprint.trim()}
-              className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
+              className={sy.BTN_INK}
             >
               {computing ? t('roleFitCompute.params.computing') : t('roleFitCompute.params.compute')}
             </Button>
           </div>
 
           {error && (
-            <div className="rounded-md bg-rose-400/10 border border-rose-400/20 p-3 text-sm text-rose-400">
+            <div className={sy.BANNER_ERR}>
               {error}
             </div>
           )}
@@ -168,17 +171,17 @@ export default function RoleFitCompute() {
       {result && (
         <div className="space-y-6 animate-in fade-in duration-500" data-testid="role-fit-result">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Card className="bg-transparent border-[var(--divider)]">
+            <Card className={sy.CARD}>
               <CardContent className="pt-6 text-center space-y-3">
-                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider">{t('w3Scoring.roleFit.band')}</p>
+                <p className="section-label">{t('w3Scoring.roleFit.band')}</p>
                 <FitBadge band={result.fit_band} t={t} />
-                <p className="text-xs text-[var(--text-mute2)]">{t('w3Scoring.roleFit.noOverall')}</p>
+                <p className={sy.HINT}>{t('w3Scoring.roleFit.noOverall')}</p>
               </CardContent>
             </Card>
 
-            <Card className="bg-transparent border-[var(--divider)]">
+            <Card className={sy.CARD}>
               <CardContent className="pt-6 space-y-3">
-                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider">{t('roleFitCompute.overall.detailsHeading')}</p>
+                <p className="section-label">{t('roleFitCompute.overall.detailsHeading')}</p>
                 <Stat label={t('w3Scoring.roleFit.confidence')}>{confidenceLabel(t, result.confidence)}</Stat>
                 <Stat label={t('w3Scoring.roleFit.governance')}>{roleFitGovernanceLabel(t, result.governance_state)}</Stat>
                 <Stat label={t('w3Scoring.roleFit.coverage')}>
@@ -192,14 +195,14 @@ export default function RoleFitCompute() {
           </div>
 
           {Array.isArray(result.dimension_fits) && result.dimension_fits.length > 0 && (
-            <Card className="bg-transparent border-[var(--divider)]">
-              <CardHeader className="border-b border-[var(--divider)]">
-                <CardTitle className="text-[var(--text-primary)] text-base">{t('roleFitCompute.perDimension.heading')}</CardTitle>
+            <Card className={sy.CARD}>
+              <CardHeader className="border-b border-[color:var(--sy-line)]">
+                <CardTitle className={sy.CARD_TITLE}>{t('roleFitCompute.perDimension.heading')}</CardTitle>
               </CardHeader>
               <CardContent className="pt-6 overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-xs text-[var(--text-faint)] border-b border-[var(--divider)]">
+                    <tr className="text-[12px] font-semibold text-[var(--sy-muted)] border-b border-[color:var(--sy-line)]">
                       <th className="text-start py-2 pe-3">{t('w3Scoring.roleFit.dimension')}</th>
                       <th className="text-end py-2 pe-3">{t('w3Scoring.roleFit.person')}</th>
                       <th className="text-end py-2 pe-3">{t('w3Scoring.roleFit.target')}</th>
@@ -209,12 +212,12 @@ export default function RoleFitCompute() {
                   </thead>
                   <tbody>
                     {result.dimension_fits.map((d) => (
-                      <tr key={d.id || d.dimension_id} className="border-b border-[var(--divider)]">
+                      <tr key={d.id || d.dimension_id} className="border-b border-[color:var(--sy-line)] last:border-0 hover:bg-[var(--sy-well)]">
                         <td className="py-2 pe-3"><bdi className="font-mono text-xs">{d.dimension_id}</bdi></td>
-                        <td className="py-2 pe-3 text-end font-mono">{fmtNum(d.person_score, 1)}</td>
-                        <td className="py-2 pe-3 text-end font-mono">{fmtNum(d.target_score, 1)}</td>
-                        <td className={`py-2 pe-3 text-end font-mono ${d.gap < 0 ? 'text-rose-400' : 'text-emerald-400'}`}>{fmtNum(d.gap, 2)}</td>
-                        <td className="py-2 text-end font-mono">{fmtNum(d.weight, 2)}</td>
+                        <td className="py-2.5 pe-3 text-end tabular-nums">{fmtNum(d.person_score, 1)}</td>
+                        <td className="py-2.5 pe-3 text-end tabular-nums">{fmtNum(d.target_score, 1)}</td>
+                        <td className={`py-2.5 pe-3 text-end tabular-nums ${d.gap < 0 ? 'text-[var(--sy-muted)]' : 'text-[var(--sy-text)]'}`}>{fmtNum(d.gap, 2)}</td>
+                        <td className="py-2.5 text-end tabular-nums">{fmtNum(d.weight, 2)}</td>
                       </tr>
                     ))}
                   </tbody>

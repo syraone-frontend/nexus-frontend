@@ -33,6 +33,7 @@ import { USERS_FILTER_SCHEMA, USER_DEFAULTS, filterUsers } from './userFilters';
 import { listAuthUsers } from '@/api/users';
 import UserRowActions from './UserRowActions';
 import { activeAssessors, isActiveUser } from './userActions';
+import * as sy from '../common/syStyles';
 
 /** Stable role values — labels and descriptions come from glossary i18n. */
 const ROLE_VALUES = ['admin', 'candidate', 'assessor', 'manager', 'governance', 'analytics'];
@@ -49,13 +50,16 @@ function useRoles() {
   }));
 }
 
+// Roles are identities, not states: one neutral pill for every role
+// (tones are reserved for workflow state — DESIGN §3.1).
+const ROLE_PILL = 'border-[color:var(--sy-line)] bg-[var(--sy-plain)] text-[var(--sy-on-plain)] font-semibold';
 const ROLE_BADGE_COLORS = {
-  admin: 'bg-cyan-400/10 text-cyan-400 border-cyan-400/20',
-  candidate: 'bg-emerald-400/10 text-emerald-400 border-emerald-400/20',
-  assessor: 'bg-violet-400/10 text-violet-400 border-violet-400/20',
-  manager: 'bg-amber-400/10 text-amber-400 border-amber-400/20',
-  governance: 'bg-sky-400/10 text-sky-400 border-sky-400/20',
-  analytics: 'bg-rose-400/10 text-rose-400 border-rose-400/20',
+  admin: ROLE_PILL,
+  candidate: ROLE_PILL,
+  assessor: ROLE_PILL,
+  manager: ROLE_PILL,
+  governance: ROLE_PILL,
+  analytics: ROLE_PILL,
 };
 
 export default function UserManagement() {
@@ -165,10 +169,10 @@ export default function UserManagement() {
       />
 
       {/* Current User Info */}
-      <Card className="bg-transparent border-[var(--divider)] overflow-hidden">
-        <CardHeader className="border-b border-[var(--divider)]">
-          <CardTitle className="text-[var(--text-primary)] flex items-center gap-2">
-            <span className="text-[var(--text-faint)]">&#9671;</span>
+      <Card className={`${sy.CARD} overflow-hidden`}>
+        <CardHeader className="border-b border-[color:var(--sy-line)]">
+          <CardTitle className={`${sy.CARD_TITLE} flex items-center gap-2`}>
+            <span className="text-[var(--sy-muted)]">◇</span>
             {t('userManagement.currentUser.heading')}
           </CardTitle>
         </CardHeader>
@@ -176,46 +180,46 @@ export default function UserManagement() {
           {currentUser ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               <div>
-                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">
+                <p className="section-label mb-1">
                   {t('userManagement.currentUser.fullName')}
                 </p>
-                <p className="text-sm font-medium text-[var(--text-primary)]">{currentUser.full_name}</p>
+                <p className="text-sm font-medium text-[var(--sy-text)]">{currentUser.full_name}</p>
               </div>
               <div>
-                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">
+                <p className="section-label mb-1">
                   {t('userManagement.currentUser.email')}
                 </p>
-                <p className="text-sm text-[var(--text-secondary)]">{currentUser.email}</p>
+                <p className="text-sm text-[var(--sy-text)] break-all">{currentUser.email}</p>
               </div>
               <div>
-                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">
+                <p className="section-label mb-1">
                   {t('userManagement.currentUser.role')}
                 </p>
-                <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[currentUser.role] || 'bg-transparent text-[var(--text-muted)]'}`}>
+                <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[currentUser.role] || 'bg-transparent text-[var(--sy-muted)]'}`}>
                   {roleLabelByValue[currentUser.role] || currentUser.role}
                 </span>
               </div>
               <div>
-                <p className="text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">
+                <p className="section-label mb-1">
                   {t('userManagement.currentUser.status')}
                 </p>
-                <span className="inline-flex items-center gap-1.5 text-sm text-emerald-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]" />
+                <span className={sy.STATUS}>
+                  <span aria-hidden className={sy.DOT} style={sy.dot('good')} />
                   {t('userManagement.currentUser.active')}
                 </span>
               </div>
             </div>
           ) : (
-            <p className="text-sm text-[var(--text-faint)]">{t('userManagement.currentUser.loading')}</p>
+            <p className="text-sm text-[var(--sy-muted)]">{t('userManagement.currentUser.loading')}</p>
           )}
         </CardContent>
       </Card>
 
       {/* Register New User */}
-      <Card className="bg-transparent border-[var(--divider)]">
-        <CardHeader className="border-b border-[var(--divider)]">
-          <CardTitle className="text-[var(--text-primary)] flex items-center gap-2">
-            <span className="text-[var(--text-faint)]">+</span>
+      <Card className={sy.CARD}>
+        <CardHeader className="border-b border-[color:var(--sy-line)]">
+          <CardTitle className={`${sy.CARD_TITLE} flex items-center gap-2`}>
+            <span className="text-[var(--sy-muted)]">+</span>
             {t('userManagement.register.heading')}
           </CardTitle>
         </CardHeader>
@@ -223,7 +227,7 @@ export default function UserManagement() {
           <form onSubmit={handleRegister} className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div className="space-y-1.5">
-                <Label htmlFor="reg-name" className="text-[var(--text-muted)]">
+                <Label htmlFor="reg-name" className={sy.LABEL}>
                   {t('userManagement.register.nameLabel')}
                 </Label>
                 <Input
@@ -232,11 +236,11 @@ export default function UserManagement() {
                   onChange={(e) => handleChange('full_name', e.target.value)}
                   placeholder={t('userManagement.register.namePlaceholder')}
                   required
-                  className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
+                  className={sy.INPUT_UI}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="reg-email" className="text-[var(--text-muted)]">
+                <Label htmlFor="reg-email" className={sy.LABEL}>
                   {t('userManagement.register.emailLabel')}
                 </Label>
                 <Input
@@ -246,11 +250,11 @@ export default function UserManagement() {
                   onChange={(e) => handleChange('email', e.target.value)}
                   placeholder={t('userManagement.register.emailPlaceholder')}
                   required
-                  className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
+                  className={sy.INPUT_UI}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="reg-password" className="text-[var(--text-muted)]">
+                <Label htmlFor="reg-password" className={sy.LABEL}>
                   {t('userManagement.register.passwordLabel')}
                 </Label>
                 <Input
@@ -260,15 +264,15 @@ export default function UserManagement() {
                   onChange={(e) => handleChange('password', e.target.value)}
                   placeholder={t('userManagement.register.passwordPlaceholder')}
                   required
-                  className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
+                  className={sy.INPUT_UI}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-[var(--text-muted)]">
+                <Label className={sy.LABEL}>
                   {t('userManagement.register.roleLabel')}
                 </Label>
                 <Select value={formData.role} onValueChange={(v) => handleChange('role', v)}>
-                  <SelectTrigger className="bg-transparent border-[var(--divider)]">
+                  <SelectTrigger className={`${sy.INPUT_UI} w-full`}>
                     <SelectValue>{(value) => roleLabelByValue[value] || value}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
@@ -285,7 +289,7 @@ export default function UserManagement() {
             <Button
               type="submit"
               disabled={registering || !formData.email || !formData.full_name || !formData.password}
-              className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
+              className={sy.BTN_INK}
             >
               {registering
                 ? t('userManagement.register.submitting')
@@ -293,12 +297,12 @@ export default function UserManagement() {
             </Button>
 
             {regSuccess && (
-              <div className="rounded-md bg-emerald-400/10 border border-emerald-400/20 p-3 text-sm text-emerald-400">
+              <div className={sy.BANNER_OK}>
                 {regSuccess}
               </div>
             )}
             {regError && (
-              <div className="rounded-md bg-rose-400/10 border border-rose-400/20 p-3 text-sm text-rose-400">
+              <div className={sy.BANNER_ERR}>
                 {regError}
               </div>
             )}
@@ -307,10 +311,10 @@ export default function UserManagement() {
       </Card>
 
       {/* User List */}
-      <Card className="bg-transparent border-[var(--divider)]">
-        <CardHeader className="border-b border-[var(--divider)]">
-          <CardTitle className="text-[var(--text-primary)] flex items-center gap-2">
-            <span className="text-[var(--text-faint)]">&#9671;</span>
+      <Card className={sy.CARD}>
+        <CardHeader className="border-b border-[color:var(--sy-line)]">
+          <CardTitle className={`${sy.CARD_TITLE} flex items-center gap-2`}>
+            <span className="text-[var(--sy-muted)]">◇</span>
             {t('userManagement.list.heading')}
           </CardTitle>
         </CardHeader>
@@ -331,26 +335,26 @@ export default function UserManagement() {
               <div className="overflow-auto">
                 <Table>
                   <TableHeader>
-                    <TableRow className="border-[var(--divider)] hover:bg-transparent">
-                      <TableHead className="text-[var(--text-muted)] pl-6">
+                    <TableRow className={sy.TR_HEAD}>
+                      <TableHead className={`${sy.TH} ps-6`}>
                         {t('userManagement.list.columns.name')}
                       </TableHead>
-                      <TableHead className="text-[var(--text-muted)]">
+                      <TableHead className={sy.TH}>
                         {t('userManagement.list.columns.email')}
                       </TableHead>
-                      <TableHead className="text-[var(--text-muted)]">
+                      <TableHead className={sy.TH}>
                         {t('userManagement.list.columns.role')}
                       </TableHead>
-                      <TableHead className="text-[var(--text-muted)]">
+                      <TableHead className={sy.TH}>
                         {t('userManagement.list.columns.status')}
                       </TableHead>
-                      <TableHead className="text-[var(--text-muted)]">
+                      <TableHead className={sy.TH}>
                         {t('userManagement.candidateLimit.column')}
                       </TableHead>
-                      <TableHead className="text-[var(--text-muted)]">
+                      <TableHead className={sy.TH}>
                         {t('userManagement.list.columns.joined')}
                       </TableHead>
-                      <TableHead className="text-[var(--text-muted)] pe-6">
+                      <TableHead className={`${sy.TH} pe-6`}>
                         {t('w3Analytics.users.actionsColumn')}
                       </TableHead>
                     </TableRow>
@@ -367,30 +371,30 @@ export default function UserManagement() {
                         </TableCell>
                       </TableRow>
                     ) : visibleUsers.map((u) => (
-                      <TableRow key={u.id || u.email} className="border-[var(--divider)] hover:bg-transparent">
-                        <TableCell className="pl-6 font-medium text-[var(--text-primary)]">{u.full_name}</TableCell>
-                        <TableCell className="text-sm text-[var(--text-muted)]">{u.email}</TableCell>
+                      <TableRow key={u.id || u.email} className={sy.TR}>
+                        <TableCell className="ps-6 font-semibold text-[var(--sy-text)]">{u.full_name}</TableCell>
+                        <TableCell className="text-sm text-[var(--sy-muted)]">{u.email}</TableCell>
                         <TableCell>
-                          <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[u.role] || 'bg-transparent text-[var(--text-muted)]'}`}>
+                          <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[u.role] || 'bg-transparent text-[var(--sy-muted)]'}`}>
                             {roleLabelByValue[u.role] || u.role}
                           </span>
                         </TableCell>
                         <TableCell>
                           {isActiveUser(u) ? (
-                            <span className="inline-flex items-center gap-1.5 text-sm text-emerald-400">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]" />
+                            <span className={sy.STATUS}>
+                              <span aria-hidden className={sy.DOT} style={sy.dot('good')} />
                               {t('userManagement.list.active')}
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1.5 text-sm text-[var(--text-faint)]">
-                              <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-faint)]" />
+                            <span className={`${sy.STATUS} text-[var(--sy-muted)]`}>
+                              <span aria-hidden className={sy.DOT} style={sy.dot('faint')} />
                               {t('w3Analytics.users.inactive')}
                             </span>
                           )}
                         </TableCell>
                         <TableCell className="text-sm">
                           {u.role !== 'assessor' ? (
-                            <span className="text-[var(--text-faint)]">{t('userManagement.candidateLimit.notApplicable')}</span>
+                            <span className="text-[var(--sy-muted)]">{t('userManagement.candidateLimit.notApplicable')}</span>
                           ) : editingId === u.id ? (
                             <div className="flex items-center gap-2">
                               <Input
@@ -399,14 +403,14 @@ export default function UserManagement() {
                                 value={limitDraft}
                                 onChange={(e) => setLimitDraft(e.target.value)}
                                 placeholder={t('userManagement.candidateLimit.placeholder')}
-                                className="h-8 w-20 bg-transparent border-[var(--divider)]"
+                                className="h-[34px] w-20 rounded-[12px] border-[color:var(--sy-line-2)] bg-[var(--sy-glass-2)] tabular-nums"
                               />
-                              <Button size="sm" disabled={savingLimit} onClick={() => saveLimit(u)}>
+                              <Button size="sm" disabled={savingLimit} onClick={() => saveLimit(u)} className={sy.BTN_INK_SM}>
                                 {t('userManagement.candidateLimit.save')}
                               </Button>
                               <button
                                 type="button"
-                                className="text-xs text-[var(--text-faint)] hover:text-[var(--text-primary)]"
+                                className={sy.ROW_ACTION}
                                 onClick={() => { setEditingId(null); setLimitDraft(''); }}
                               >
                                 {t('userManagement.candidateLimit.cancel')}
@@ -416,16 +420,16 @@ export default function UserManagement() {
                             <button
                               type="button"
                               onClick={() => startEdit(u)}
-                              className="inline-flex items-center gap-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                              className={`${sy.ROW_ACTION} text-[var(--sy-text)]`}
                               title={t('userManagement.candidateLimit.edit')}
                             >
-                              <span className="font-mono tabular-nums">
+                              <span className="tabular-nums">
                                 {(u.candidate_count ?? 0)} / {u.candidate_limit == null ? '∞' : u.candidate_limit}
                               </span>
                             </button>
                           )}
                         </TableCell>
-                        <TableCell className="text-xs text-[var(--text-faint)]">{formatDate(u.created_at, i18n.language)}</TableCell>
+                        <TableCell className="text-xs tabular-nums text-[var(--sy-muted)] whitespace-nowrap">{formatDate(u.created_at, i18n.language)}</TableCell>
                         <TableCell className="pe-6">
                           <UserRowActions
                             user={u}
@@ -446,10 +450,10 @@ export default function UserManagement() {
       </Card>
 
       {/* Role Descriptions */}
-      <Card className="bg-transparent border-[var(--divider)]">
-        <CardHeader className="border-b border-[var(--divider)]">
-          <CardTitle className="text-[var(--text-primary)] flex items-center gap-2">
-            <span className="text-[var(--text-faint)]">&#9678;</span>
+      <Card className={sy.CARD}>
+        <CardHeader className="border-b border-[color:var(--sy-line)]">
+          <CardTitle className={`${sy.CARD_TITLE} flex items-center gap-2`}>
+            <span className="text-[var(--sy-muted)]">◎</span>
             {t('userManagement.roleReference.heading')}
           </CardTitle>
         </CardHeader>
@@ -458,14 +462,14 @@ export default function UserManagement() {
             {roles.map((role) => (
               <div
                 key={role.value}
-                className="rounded-xl border border-[var(--divider)] bg-transparent p-4 hover:bg-transparent hover:border-[var(--divider)] transition-all duration-200"
+                className="rounded-[16px] bg-[var(--sy-well)] p-4"
               >
                 <div className="flex items-center gap-2 mb-2">
                   <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[role.value]}`}>
                     {role.label}
                   </span>
                 </div>
-                <p className="text-xs text-[var(--text-faint)] leading-relaxed">{role.description}</p>
+                <p className="text-xs text-[var(--sy-muted)] leading-relaxed">{role.description}</p>
               </div>
             ))}
           </div>
