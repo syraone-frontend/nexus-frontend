@@ -45,9 +45,9 @@ function scoreBand(score) {
 
 function bandCSSVar(score) {
   const band = scoreBand(score);
-  if (band === 'high')     return { c: 'var(--nr-high)',     bg: 'var(--nr-high-bg)',     bandKey: 'strong' };
-  if (band === 'moderate') return { c: 'var(--nr-moderate)', bg: 'var(--nr-moderate-bg)', bandKey: 'moderate' };
-  if (band === 'low')      return { c: 'var(--nr-low)',      bg: 'var(--nr-low-bg)',      bandKey: 'developing' };
+  if (band === 'high')     return { c: 'var(--nr-high)',     bg: 'var(--nr-high-bg)',     f: 'var(--nr-high-fill)',     bandKey: 'strong' };
+  if (band === 'moderate') return { c: 'var(--nr-moderate)', bg: 'var(--nr-moderate-bg)', f: 'var(--nr-moderate-fill)', bandKey: 'moderate' };
+  if (band === 'low')      return { c: 'var(--nr-low)',      bg: 'var(--nr-low-bg)',      f: 'var(--nr-low-fill)',      bandKey: 'developing' };
   return { c: 'var(--nr-fg-mute2)', bg: 'var(--nr-bg-sunken)', bandKey: 'unknown' };
 }
 
@@ -550,7 +550,7 @@ function DimensionCell({ d, salience, selected, onSelect, restricted }) {
   return (
     <button
       className={`nr-cell ${selected ? 'is-selected' : ''} ${isCaution ? 'is-cautioned' : ''}`}
-      style={{ '--cell-c': band.c, '--cell-bg': band.bg }}
+      style={{ '--cell-c': band.c, '--cell-bg': band.bg, '--cell-f': band.f }}
       onClick={() => onSelect(d.dimension_id)}
     >
       <div className="nr-cell-head">

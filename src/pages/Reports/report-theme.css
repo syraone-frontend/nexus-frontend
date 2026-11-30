@@ -43,6 +43,10 @@
   --nr-moderate-bg:  color-mix(in srgb, var(--sy-conf-mid) 12%, transparent);
   --nr-low:          color-mix(in srgb, var(--sy-conf-low) 62%, var(--sy-text));
   --nr-low-bg:       color-mix(in srgb, var(--sy-conf-low) 14%, transparent);
+  /* bar fills use the raw scale so the strongest band reads strongest */
+  --nr-high-fill:     var(--sy-conf-high);
+  --nr-moderate-fill: var(--sy-conf-mid);
+  --nr-low-fill:      var(--sy-conf-low);
   /* attention (cautions, held for review): butter */
   --nr-caution:      var(--sy-butter-ink);
   --nr-caution-bg:   color-mix(in srgb, var(--sy-butter) 20%, transparent);
@@ -731,7 +735,7 @@ html.dark .nexus-report .nr-btn-primary:hover { filter: brightness(0.92); }
 .nexus-report .nr-cell-bar-fill {
   position: absolute;
   inset: 0 auto 0 0;
-  background: var(--cell-c);
+  background: var(--cell-f, var(--cell-c));
   border-radius: var(--nr-radius-pill);
   box-shadow: none;
 }

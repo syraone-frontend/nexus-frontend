@@ -69,7 +69,7 @@ export default function DimensionProfileChart({ visibleDims, onDomainHover }) {
 
       <div className={'dim-chart' + (hoverDomain ? ' has-hover' : '')}>
         {groups.length === 0 && (
-          <div style={{ color: 'var(--ink-3)', fontFamily: "'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace", fontSize: 12, padding: 24, textAlign: 'center' }}>
+          <div style={{ color: 'var(--ink-3)', fontFamily: 'var(--cr-font)', fontSize: 12, padding: 24, textAlign: 'center' }}>
             {t('admin.cinematic.dimChart.insufficient')}
           </div>
         )}
