@@ -182,7 +182,8 @@ function GaugeCard({ title, pct, loading }) {
   return (
     <div className="glass-card p-5">
       <p className="text-[15px] font-semibold tracking-[-0.005em] text-[var(--sy-text)] mb-3">{title}</p>
-      <div className="relative" style={{ width: '100%', height: 132 }}>
+      {/* 160px ring: the hole (72%) fits "100%" plus its label in Arabic too */}
+      <div className="relative" style={{ width: '100%', height: 160 }}>
         <ResponsiveContainer width="100%" height="100%">
           <RadialBarChart
             innerRadius="72%"
@@ -196,7 +197,7 @@ function GaugeCard({ title, pct, loading }) {
           </RadialBarChart>
         </ResponsiveContainer>
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-          <span className="text-[clamp(26px,2.6vw,32px)] font-semibold tracking-[-0.03em] text-[var(--sy-text)] tabular-nums leading-none">{loading ? '—' : `${pct}%`}</span>
+          <span className="text-[26px] font-semibold tracking-[-0.03em] text-[var(--sy-text)] tabular-nums leading-none">{loading ? '—' : `${pct}%`}</span>
           <span className="text-[11px] font-semibold text-[var(--sy-muted)] mt-1.5">{t('assessor.charts.completed')}</span>
         </div>
       </div>
