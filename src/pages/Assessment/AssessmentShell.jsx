@@ -289,7 +289,10 @@ export default function AssessmentShell() {
       <div className={SCREEN}>
         <div className="min-h-screen flex items-center justify-center px-4">
           <div className="glass-card max-w-md w-full p-6 text-center space-y-5">
-            <p className="text-[15px] font-semibold text-[var(--sy-bad)]">{error}</p>
+            <p className="flex items-center justify-center gap-2 text-[15px] font-semibold text-[var(--sy-text)]">
+              <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-[var(--sy-tomato)]" />
+              {error}
+            </p>
             <div className="flex flex-wrap justify-center gap-2">
               <Button onClick={retryLoad} className={INK_PILL}>
                 {t('shell.retry')}
@@ -423,7 +426,10 @@ export default function AssessmentShell() {
             role="alert"
             className="mt-8 rounded-[14px] border border-[color-mix(in_srgb,var(--sy-tomato)_30%,transparent)] bg-[color-mix(in_srgb,var(--sy-tomato)_8%,transparent)] p-4 text-sm"
           >
-            <p className="font-semibold text-[var(--sy-bad)]">{submitError}</p>
+            <p className="flex items-center gap-2 font-semibold text-[var(--sy-text)]">
+              <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-[var(--sy-tomato)]" />
+              {submitError}
+            </p>
             <p className="text-[var(--sy-muted)] mt-1">{t('errors.submitRetryHint')}</p>
           </div>
         )}

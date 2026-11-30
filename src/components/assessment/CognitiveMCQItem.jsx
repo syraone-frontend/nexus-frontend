@@ -44,7 +44,7 @@ export default function CognitiveMCQItem({ item, value, onChange }) {
                   }`}
               >
                 <span className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors
-                  ${isSelected ? 'bg-[var(--sy-on-ink)] text-[var(--sy-ink)]' : 'bg-[var(--sy-well)] text-[var(--sy-muted)]'}`}>
+                  ${isSelected ? 'bg-[var(--sy-on-ink)] text-[var(--sy-ink)]' : 'bg-[var(--sy-well)] text-[var(--sy-text)]'}`}>
                   {opt.key}
                 </span>
                 <span className="leading-relaxed">{opt.text}</span>

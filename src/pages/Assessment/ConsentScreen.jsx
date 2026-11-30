@@ -49,7 +49,7 @@ export default function ConsentScreen({ useCase, candidateName, onConsent, isSub
         <CardContent className="px-6 pt-5 sm:px-8">
           <div className="prose prose-sm max-w-none">
             {body.split('\n\n').map((paragraph, i) => (
-              <p key={i} className="text-[15px] leading-[1.65] text-[var(--sy-muted)] mb-3 whitespace-pre-line">
+              <p key={i} className="text-[15px] leading-[1.65] text-[var(--sy-text)] mb-3 whitespace-pre-line">
                 {paragraph}
               </p>
             ))}

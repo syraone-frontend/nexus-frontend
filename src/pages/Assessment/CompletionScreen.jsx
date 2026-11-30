@@ -154,7 +154,7 @@ export default function CompletionScreen({ sessionId }) {
               <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-[var(--sy-butter)]" />
               {t('reports:viewer.candidateHeld.underReview.title')}
             </p>
-            <p className="text-sm text-[var(--sy-muted)]">{t('reports:viewer.candidateHeld.underReview.body')}</p>
+            <p className="text-sm text-[var(--sy-text)]">{t('reports:viewer.candidateHeld.underReview.body')}</p>
           </div>
         )}
 
