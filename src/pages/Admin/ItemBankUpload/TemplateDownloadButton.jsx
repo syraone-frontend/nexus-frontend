@@ -30,12 +30,12 @@ export default function TemplateDownloadButton() {
         onClick={download}
         disabled={busy}
         data-testid="item-bank-template-download"
-        className={`text-xs ${sy.LINK} disabled:opacity-45`}
+        className={`text-xs rtl:text-[13px] ${sy.LINK} disabled:opacity-45`}
       >
         {busy ? t('w3Feed.itemBankTemplate.downloading') : t('w3Feed.itemBankTemplate.button')}
       </button>
       <p className={sy.HINT}>{t('w3Feed.itemBankTemplate.hint')}</p>
-      {error && <p role="alert" className={`text-xs ${sy.TEXT_ERR}`}>{error}</p>}
+      {error && <p role="alert" className={`text-xs rtl:text-[13px] ${sy.TEXT_ERR}`}>{error}</p>}
     </div>
   );
 }

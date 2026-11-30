@@ -55,7 +55,7 @@ export default function OutcomeWeightsPanel({ blueprintId, role }) {
             {busy ? t('w3Bp.outcome.running') : t('w3Bp.outcome.run')}
           </Button>
         </div>
-        <p className="text-xs text-sy-muted">{t('w3Bp.outcome.help')}</p>
+        <p className="text-xs rtl:text-[13px] text-sy-muted">{t('w3Bp.outcome.help')}</p>
 
         {error && (
           <div role="alert" className="rounded-[14px] border border-[color-mix(in_srgb,var(--sy-tomato)_30%,transparent)] bg-[color-mix(in_srgb,var(--sy-tomato)_10%,transparent)] px-3 py-2 text-sm text-sy-bad">
@@ -67,22 +67,22 @@ export default function OutcomeWeightsPanel({ blueprintId, role }) {
           <div className="rounded-[14px] border border-[color-mix(in_srgb,var(--sy-butter)_45%,transparent)] bg-[color-mix(in_srgb,var(--sy-butter)_16%,transparent)] px-3 py-2 text-sm text-[var(--sy-butter-ink)]">
             <p>{t('w3Bp.outcome.insufficient', { current: result.current_records, required: result.required_records })}</p>
             {result.missing_scoring_runs > 0 && (
-              <p className="text-xs mt-1">{t('w3Bp.outcome.missingRuns', { count: result.missing_scoring_runs })}</p>
+              <p className="text-xs rtl:text-[13px] mt-1">{t('w3Bp.outcome.missingRuns', { count: result.missing_scoring_runs })}</p>
             )}
           </div>
         )}
 
         {result?.status === 'ok' && (
           <div className="space-y-2">
-            <p className="text-xs text-sy-muted">
+            <p className="text-xs rtl:text-[13px] text-sy-muted">
               {t('w3Bp.outcome.summary', { n: result.sample_size, r2: fmt(result.r_squared) })}
             </p>
-            <table className="w-full text-[13px]">
+            <table className="w-full text-[13px] rtl:text-[14px]">
               <thead>
                 <tr className="text-sy-muted">
-                  <th className="pt-1 pb-2 text-start text-xs font-semibold">{t('w3Bp.outcome.dimension')}</th>
-                  <th className="pt-1 pb-2 text-end text-xs font-semibold">{t('w3Bp.outcome.beta')}</th>
-                  <th className="pt-1 pb-2 text-end text-xs font-semibold">{t('w3Bp.outcome.pValue')}</th>
+                  <th className="pt-1 pb-2 text-start text-xs rtl:text-[13px] font-semibold">{t('w3Bp.outcome.dimension')}</th>
+                  <th className="pt-1 pb-2 text-end text-xs rtl:text-[13px] font-semibold">{t('w3Bp.outcome.beta')}</th>
+                  <th className="pt-1 pb-2 text-end text-xs rtl:text-[13px] font-semibold">{t('w3Bp.outcome.pValue')}</th>
                 </tr>
               </thead>
               <tbody>

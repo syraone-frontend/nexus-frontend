@@ -169,7 +169,7 @@ export default function BlueprintLifecyclePanel({ blueprint, role, onChanged }) 
               <p className="text-sm text-sy-muted">{t('w3Bp.lifecycle.noTransitions')}</p>
             ) : (
               <>
-                <label className="block text-xs text-sy-muted" htmlFor="w3bp-reason">
+                <label className="block text-xs rtl:text-[13px] text-sy-muted" htmlFor="w3bp-reason">
                   {t('w3Bp.lifecycle.reasonLabel')}
                 </label>
                 <textarea
@@ -204,10 +204,10 @@ export default function BlueprintLifecyclePanel({ blueprint, role, onChanged }) 
             <h3 id="w3bp-version-heading" className="text-sm font-medium text-sy-text">
               {t('w3Bp.version.heading')}
             </h3>
-            <p className="text-xs text-sy-muted">{t('w3Bp.version.help')}</p>
+            <p className="text-xs rtl:text-[13px] text-sy-muted">{t('w3Bp.version.help')}</p>
             <div className="grid gap-2 sm:grid-cols-[10rem_1fr]">
               <div>
-                <label className="block text-xs text-sy-muted mb-1" htmlFor="w3bp-change-type">
+                <label className="block text-xs rtl:text-[13px] text-sy-muted mb-1" htmlFor="w3bp-change-type">
                   {t('w3Bp.version.changeTypeLabel')}
                 </label>
                 <select
@@ -222,7 +222,7 @@ export default function BlueprintLifecyclePanel({ blueprint, role, onChanged }) 
                 </select>
               </div>
               <div>
-                <label className="block text-xs text-sy-muted mb-1" htmlFor="w3bp-change-summary">
+                <label className="block text-xs rtl:text-[13px] text-sy-muted mb-1" htmlFor="w3bp-change-summary">
                   {t('w3Bp.version.summaryLabel')}
                 </label>
                 <input
@@ -246,9 +246,9 @@ export default function BlueprintLifecyclePanel({ blueprint, role, onChanged }) 
             <h3 id="w3bp-translate-heading" className="text-sm font-medium text-sy-text">
               {t('w3Bp.translate.heading')}
             </h3>
-            <p className="text-xs text-sy-muted">{t('w3Bp.translate.help')}</p>
+            <p className="text-xs rtl:text-[13px] text-sy-muted">{t('w3Bp.translate.help')}</p>
             {statusKey && (
-              <p className="text-xs text-sy-muted">
+              <p className="text-xs rtl:text-[13px] text-sy-muted">
                 {t('w3Bp.translate.statusLabel')} <strong className="text-sy-text">{t(statusKey)}</strong>
               </p>
             )}

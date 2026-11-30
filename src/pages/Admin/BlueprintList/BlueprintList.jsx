@@ -100,7 +100,7 @@ function StatusBadge({ status, t }) {
   const labelKey = STATUS_LABEL_KEYS[status];
   const label = labelKey ? t(`blueprintList.status.${labelKey}`) : status.replace('_', ' ');
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full bg-sy-well px-2.5 py-1 text-xs font-semibold ${status === 'archived' ? 'text-sy-muted' : 'text-sy-text'}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-full bg-sy-well px-2.5 py-1 text-xs rtl:text-[13px] font-semibold ${status === 'archived' ? 'text-sy-muted' : 'text-sy-text'}`}>
       <span aria-hidden="true" className={`size-[7px] shrink-0 rounded-full ${STATUS_DOTS[status] || 'bg-sy-faint'}`} />
       {label}
     </span>
@@ -108,12 +108,12 @@ function StatusBadge({ status, t }) {
 }
 
 function BQBadge({ score, t }) {
-  if (score == null) return <span className="text-xs text-sy-faint">--</span>;
+  if (score == null) return <span className="text-xs rtl:text-[13px] text-sy-muted">--</span>;
   const gate = score < 0.70 ? 'blocked' : score < 0.85 ? 'advisory_only' : 'selection_ready';
   const band = bqBand(score);
   return (
     <span className="inline-flex items-center gap-1.5">
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-sy-well px-2.5 py-1 text-xs font-semibold tabular-nums text-sy-text">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-sy-well px-2.5 py-1 text-xs rtl:text-[13px] font-semibold tabular-nums text-sy-text">
         <span aria-hidden="true" className={`size-[7px] shrink-0 rounded-full ${BQ_DOTS[gate]}`} />
         {score.toFixed(2)}
       </span>
@@ -319,7 +319,7 @@ export default function BlueprintList() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <PageHeader title={t('blueprintList.title')} subtitle={t('blueprintList.subtitle')} glowColor="violet" />
-        {canAuthor && <Button onClick={() => navigate('/admin/agent-intake')} className="h-[42px] rounded-full bg-sy-ink px-5 text-[13.5px] font-semibold text-sy-on-ink hover:bg-sy-ink hover:brightness-115 dark:hover:brightness-92">
+        {canAuthor && <Button onClick={() => navigate('/admin/agent-intake')} className="h-[42px] pointer-coarse:h-11 rounded-full bg-sy-ink px-5 text-[13.5px] font-semibold text-sy-on-ink hover:bg-sy-ink hover:brightness-115 dark:hover:brightness-92">
           + {t('blueprintList.newBlueprint')}
         </Button>}
       </div>
@@ -337,17 +337,17 @@ export default function BlueprintList() {
           <Table>
             <TableHeader>
               <TableRow className="border-sy-line hover:scale-100 hover:bg-transparent">
-                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.roleTitle')}</TableHead>
-                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.code')}</TableHead>
-                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.jobFamily')}</TableHead>
-                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.level')}</TableHead>
-                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.version')}</TableHead>
-                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.status')}</TableHead>
-                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.bqScore')}</TableHead>
-                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.validity')}</TableHead>
-                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.revalidation')}</TableHead>
-                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.dimensions')}</TableHead>
-                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-end text-xs font-semibold text-sy-muted">{t('blueprintList.table.actions')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs rtl:text-[13px] font-semibold text-sy-muted">{t('blueprintList.table.roleTitle')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs rtl:text-[13px] font-semibold text-sy-muted">{t('blueprintList.table.code')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs rtl:text-[13px] font-semibold text-sy-muted">{t('blueprintList.table.jobFamily')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs rtl:text-[13px] font-semibold text-sy-muted">{t('blueprintList.table.level')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs rtl:text-[13px] font-semibold text-sy-muted">{t('blueprintList.table.version')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs rtl:text-[13px] font-semibold text-sy-muted">{t('blueprintList.table.status')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs rtl:text-[13px] font-semibold text-sy-muted">{t('blueprintList.table.bqScore')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs rtl:text-[13px] font-semibold text-sy-muted">{t('blueprintList.table.validity')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs rtl:text-[13px] font-semibold text-sy-muted">{t('blueprintList.table.revalidation')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs rtl:text-[13px] font-semibold text-sy-muted">{t('blueprintList.table.dimensions')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-end text-xs rtl:text-[13px] font-semibold text-sy-muted">{t('blueprintList.table.actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -371,23 +371,23 @@ export default function BlueprintList() {
                     onClick={() => navigate(`/admin/blueprints/${bp.id}`)}
                   >
                     <TableCell className="px-3 py-3 font-semibold text-sy-text">{bp.role_title}</TableCell>
-                    <TableCell className="px-3 py-3 font-mono text-xs text-sy-muted">{bp.blueprint_code}</TableCell>
+                    <TableCell className="px-3 py-3 font-mono text-xs rtl:text-[13px] text-sy-muted">{bp.blueprint_code}</TableCell>
                     <TableCell className="px-3 py-3 text-sy-muted">{nsLabel(t, 'admin', 'contextForm.jobFamily', bp.job_family)}</TableCell>
                     <TableCell className="px-3 py-3 text-sy-muted">{nsLabel(t, 'admin', 'contextForm.jobLevel', bp.role_level)}</TableCell>
-                    <TableCell className="px-3 py-3 font-mono text-xs tabular-nums text-sy-muted">{bp.blueprint_version}</TableCell>
+                    <TableCell className="px-3 py-3 font-mono text-xs rtl:text-[13px] tabular-nums text-sy-muted">{bp.blueprint_version}</TableCell>
                     <TableCell className="px-3 py-3"><StatusBadge status={bp.approval_status} t={t} /></TableCell>
                     <TableCell className="px-3 py-3"><BQBadge score={bp.blueprint_quality_score} t={t} /></TableCell>
                     <TableCell className="px-3 py-3">
                       {bp.validity_tier
                         ? <ValidityTierPill tier={bp.validity_tier} />
-                        : <span className="text-sy-faint">—</span>}
+                        : <span className="text-sy-muted">—</span>}
                     </TableCell>
                     <TableCell className="px-3 py-3">
                       {(() => {
                         const w = revalidationWarning(bp.revalidation_due_at, t);
                         return w
                           ? <span style={{ color: w.color, fontSize: 12, fontWeight: 600 }}>{w.label}</span>
-                          : <span className="text-sy-faint">—</span>;
+                          : <span className="text-sy-muted">—</span>;
                       })()}
                     </TableCell>
                     <TableCell className="px-3 py-3 text-center tabular-nums text-sy-muted">{bp.dimensions?.length || 0}</TableCell>

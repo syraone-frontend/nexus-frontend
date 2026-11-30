@@ -442,3 +442,12 @@ html.dark .bps-btn-primary:hover:not(:disabled) { filter: brightness(.92); }
 .bps-form-picker-select:focus { outline: none; border-color: var(--sy-text); }
 .bps-form-picker-select option { background: var(--sy-solid); color: var(--sy-text); }
 .bps-badge.bps-badge-approved { color: var(--sy-on-pine); }
+
+/* rtl-size: Arabic glyphs read smaller than Latin at the same size — raise small labels (DESIGN §12 readable sizes) */
+[dir="rtl"] .bps-badge { font-size: 12.5px; }
+[dir="rtl"] .bps-section-meta { font-size: 13.5px; }
+[dir="rtl"] .bps-ev-dl dt { font-size: 13.5px; }
+[dir="rtl"] .bps-dim-table th { font-size: 13.5px; }
+[dir="rtl"] .bps-gate-verdict { font-size: 13.5px; }
+[dir="rtl"] .bps-gate-status { font-size: 13.5px; }
+[dir="rtl"] .bps-form-picker-label { font-size: 13.5px; }

@@ -26,7 +26,7 @@ const STATE_COLORS = {
   approved:     'text-[var(--sy-pine-line)]',
   validated:    'text-[var(--sy-pine-line)]',
   deprecated:   'text-sy-bad',
-  archived:     'text-sy-faint',
+  archived:     'text-sy-muted',
 };
 
 const STATE_LABEL_KEYS = {
@@ -124,7 +124,7 @@ export default function BlueprintHistory() {
       {/* Back link */}
       <Link
         to="/admin/blueprints"
-        className="inline-flex items-center gap-1.5 text-sm text-sy-muted hover:text-sy-text transition-colors"
+        className="inline-flex items-center gap-1.5 pointer-coarse:min-h-11 text-sm text-sy-muted hover:text-sy-text transition-colors"
       >
         {t('blueprintHistory.backToList')}
       </Link>
@@ -174,18 +174,18 @@ export default function BlueprintHistory() {
                     {/* Header row: transition + timestamp */}
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2 text-sm">
-                        <span className="text-xs text-sy-muted font-mono me-1">#{audit.length - idx}</span>
+                        <span className="text-xs rtl:text-[13px] text-sy-muted font-mono me-1">#{audit.length - idx}</span>
                         <StateLabel state={a.from_state} t={t} />
                         <span className="text-sy-muted">→</span>
                         <StateLabel state={a.to_state} t={t} />
                       </div>
-                      <div className="text-xs text-sy-muted">
+                      <div className="text-xs rtl:text-[13px] text-sy-muted">
                         {new Date(a.created_at).toLocaleString(i18n.language)}
                       </div>
                     </div>
 
                     {/* Meta row: actor + BQ */}
-                    <div className="flex items-center gap-4 text-xs text-sy-muted mb-2">
+                    <div className="flex items-center gap-4 text-xs rtl:text-[13px] text-sy-muted mb-2">
                       <span>
                         {t('blueprintHistory.auditTrail.actorLabel')} <code className="font-mono text-sy-text bg-sy-well px-1.5 rounded-md">{a.actor_id}</code>
                       </span>

@@ -82,7 +82,7 @@ export default function AuditTrail() {
         subtitle={t('auditTrail.subtitle')}
       />
 
-      {error && <p className={`text-xs ${sy.TEXT_ERR}`}>{error}</p>}
+      {error && <p className={`text-xs rtl:text-[13px] ${sy.TEXT_ERR}`}>{error}</p>}
 
       {/* Filters */}
       <Card className={sy.CARD}>
@@ -95,14 +95,14 @@ export default function AuditTrail() {
       <Card className={`${sy.CARD} py-0`}>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <table className="w-full text-[13px]">
+            <table className="w-full text-[13px] rtl:text-[14px]">
               <thead>
                 <tr className="border-b border-[color:var(--sy-line)]">
-                  <th className="text-start px-4 py-2.5 text-[12px] font-semibold text-[var(--sy-muted)] w-28">{t('auditTrail.table.when')}</th>
-                  <th className="text-start px-4 py-2.5 text-[12px] font-semibold text-[var(--sy-muted)]">{t('auditTrail.table.action')}</th>
-                  <th className="text-start px-4 py-2.5 text-[12px] font-semibold text-[var(--sy-muted)]">{t('auditTrail.table.resource')}</th>
-                  <th className="text-start px-4 py-2.5 text-[12px] font-semibold text-[var(--sy-muted)] w-20">{t('auditTrail.table.severity')}</th>
-                  <th className="text-end px-4 py-2.5 text-[12px] font-semibold text-[var(--sy-muted)] w-16">{t('auditTrail.table.http')}</th>
+                  <th className="text-start px-4 py-2.5 text-[12px] rtl:text-[13.5px] font-semibold text-[var(--sy-muted)] w-28">{t('auditTrail.table.when')}</th>
+                  <th className="text-start px-4 py-2.5 text-[12px] rtl:text-[13.5px] font-semibold text-[var(--sy-muted)]">{t('auditTrail.table.action')}</th>
+                  <th className="text-start px-4 py-2.5 text-[12px] rtl:text-[13.5px] font-semibold text-[var(--sy-muted)]">{t('auditTrail.table.resource')}</th>
+                  <th className="text-start px-4 py-2.5 text-[12px] rtl:text-[13.5px] font-semibold text-[var(--sy-muted)] w-20">{t('auditTrail.table.severity')}</th>
+                  <th className="text-end px-4 py-2.5 text-[12px] rtl:text-[13.5px] font-semibold text-[var(--sy-muted)] w-16">{t('auditTrail.table.http')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -123,7 +123,7 @@ export default function AuditTrail() {
                       <td className="px-4 py-3 text-[var(--sy-text)] font-semibold">{e.action}</td>
                       <td className="px-4 py-3 text-[var(--sy-text)]">
                         {e.resource_type && <span className={`${sy.BADGE.well} me-2`}>{e.resource_type}</span>}
-                        {e.resource_id && <code className="text-[11.5px] font-mono text-[var(--sy-muted)]">{e.resource_id.slice(0, 16)}{e.resource_id.length > 16 ? '…' : ''}</code>}
+                        {e.resource_id && <code className="text-[11.5px] rtl:text-[12.5px] font-mono text-[var(--sy-muted)]">{e.resource_id.slice(0, 16)}{e.resource_id.length > 16 ? '…' : ''}</code>}
                       </td>
                       <td className="px-4 py-3">
                         {e.severity && (
@@ -138,23 +138,23 @@ export default function AuditTrail() {
                           <span className={`font-semibold ${e.status_code.startsWith('2') ? sy.TEXT_OK : e.status_code.startsWith('4') ? sy.TEXT_WARN : sy.TEXT_ERR}`}>
                             {e.status_code}
                           </span>
-                        ) : <span className="text-[var(--sy-faint)]">—</span>}
+                        ) : <span className="text-[var(--sy-muted)]">—</span>}
                       </td>
                     </tr>
                     {expanded === e.id && (
                       <tr key={e.id + '-exp'} className="border-b border-[color:var(--sy-line)]">
                         <td colSpan={5} className="bg-[var(--sy-well)] px-4 py-4">
-                          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-[12px] font-mono text-[var(--sy-text)] break-all">
-                            <div><div className="section-label mb-1 font-sans">{t('auditTrail.details.eventId')}</div>{e.id}</div>
-                            <div><div className="section-label mb-1 font-sans">{t('auditTrail.details.requestId')}</div>{e.request_id || '—'}</div>
-                            <div><div className="section-label mb-1 font-sans">{t('auditTrail.details.userId')}</div>{e.user_id || '—'}</div>
-                            <div><div className="section-label mb-1 font-sans">{t('auditTrail.details.ip')}</div>{e.ip_address || '—'}</div>
-                            <div className="col-span-2 md:col-span-4"><div className="section-label mb-1 font-sans">{t('auditTrail.details.timestampUtc')}</div>{e.timestamp}</div>
+                          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-[12px] rtl:text-[13.5px] font-mono text-[var(--sy-text)] break-all">
+                            <div><div className="section-label rtl:!text-[13px] mb-1 font-sans">{t('auditTrail.details.eventId')}</div>{e.id}</div>
+                            <div><div className="section-label rtl:!text-[13px] mb-1 font-sans">{t('auditTrail.details.requestId')}</div>{e.request_id || '—'}</div>
+                            <div><div className="section-label rtl:!text-[13px] mb-1 font-sans">{t('auditTrail.details.userId')}</div>{e.user_id || '—'}</div>
+                            <div><div className="section-label rtl:!text-[13px] mb-1 font-sans">{t('auditTrail.details.ip')}</div>{e.ip_address || '—'}</div>
+                            <div className="col-span-2 md:col-span-4"><div className="section-label rtl:!text-[13px] mb-1 font-sans">{t('auditTrail.details.timestampUtc')}</div>{e.timestamp}</div>
                             {e.details && (
                               <div className="col-span-2 md:col-span-4">
-                                <div className="section-label mb-1 font-sans">{t('auditTrail.details.details')}</div>
+                                <div className="section-label rtl:!text-[13px] mb-1 font-sans">{t('auditTrail.details.details')}</div>
                                 {/* TODO(i18n): JSON dump intentionally left as raw debug payload. */}
-                                <pre className="text-[11.5px] bg-[var(--sy-glass-2)] text-[var(--sy-text)] border border-[color:var(--sy-line)] rounded-[14px] p-3 overflow-auto max-h-64 whitespace-pre-wrap break-all">
+                                <pre className="text-[11.5px] rtl:text-[12.5px] bg-[var(--sy-glass-2)] text-[var(--sy-text)] border border-[color:var(--sy-line)] rounded-[14px] p-3 overflow-auto max-h-64 whitespace-pre-wrap break-all">
                                   {JSON.stringify(e.details, null, 2)}
                                 </pre>
                               </div>
@@ -173,7 +173,7 @@ export default function AuditTrail() {
 
       {/* Pagination */}
       {events && total > limit && (
-        <div className="flex items-center justify-between text-xs text-[var(--sy-muted)]">
+        <div className="flex items-center justify-between text-xs rtl:text-[13px] text-[var(--sy-muted)]">
           <span className="tabular-nums">
             {t('auditTrail.pagination.range', {
               from: offset + 1,

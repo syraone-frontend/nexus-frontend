@@ -71,14 +71,14 @@ export default function UserRowActions({ user, currentUserId, assessors, ownerNa
   return (
     <div className="flex flex-col gap-2 min-w-[10rem]">
       {user.role === 'candidate' && user.created_by && (
-        <span className="text-xs text-[var(--sy-muted)]">
+        <span className="text-xs rtl:text-[13px] text-[var(--sy-muted)]">
           {t('w3Analytics.users.ownedBy', { owner: ownerName || t('w3Analytics.users.unknownOwner') })}
         </span>
       )}
 
       {canAssignOwner(user) && (
         assessors.length === 0 ? (
-          <span className="text-xs text-[var(--sy-muted)]">{t('w3Analytics.users.noAssessors')}</span>
+          <span className="text-xs rtl:text-[13px] text-[var(--sy-muted)]">{t('w3Analytics.users.noAssessors')}</span>
         ) : !picking ? (
           <Button size="sm" variant="outline" className={`${sy.BTN_GHOST_SM} w-fit`} disabled={busy} onClick={() => setPicking(true)}>
             {t('w3Analytics.users.assignOwner')}
@@ -91,7 +91,7 @@ export default function UserRowActions({ user, currentUserId, assessors, ownerNa
               value={assessorId}
               disabled={busy}
               onChange={(e) => setAssessorId(e.target.value)}
-              className="h-[34px] max-w-[11rem] rounded-[12px] border border-[color:var(--sy-line-2)] bg-[var(--sy-glass-2)] px-3 text-xs text-[var(--sy-text)] outline-none focus:border-[color:var(--sy-text)]"
+              className="h-[34px] pointer-coarse:h-11 max-w-[11rem] rounded-[12px] border border-[color:var(--sy-line-2)] bg-[var(--sy-glass-2)] px-3 text-xs rtl:text-[13px] text-[var(--sy-text)] outline-none focus:border-[color:var(--sy-text)]"
             >
               <option value="">{t('w3Analytics.users.chooseAssessor')}</option>
               {assessors.map((a) => (

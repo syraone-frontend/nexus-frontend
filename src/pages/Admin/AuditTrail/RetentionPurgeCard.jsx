@@ -71,10 +71,10 @@ export default function RetentionPurgeCard({ onPurged }) {
       <CardContent className="p-5 space-y-4">
         <div>
           <h2 className={sy.CARD_TITLE}>{t('w3Analytics.purge.heading')}</h2>
-          <p className="text-xs text-[var(--sy-muted)] mt-1">{t('w3Analytics.purge.subtitle')}</p>
+          <p className="text-xs rtl:text-[13px] text-[var(--sy-muted)] mt-1">{t('w3Analytics.purge.subtitle')}</p>
         </div>
 
-        <div className="rounded-[16px] bg-[var(--sy-well)] p-4 text-xs space-y-1.5">
+        <div className="rounded-[16px] bg-[var(--sy-well)] p-4 text-xs rtl:text-[13px] space-y-1.5">
           <p className="font-semibold text-[var(--sy-muted)]">{t('w3Analytics.purge.willDelete')}</p>
           <ul className="list-disc ps-5 space-y-1 text-[var(--sy-text)]">
             <li>{t('w3Analytics.purge.scopeSessions', { months: retention.data_months })}</li>
@@ -118,7 +118,7 @@ export default function RetentionPurgeCard({ onPurged }) {
               {t('w3Analytics.purge.resultTotal', { total: totalDeleted })}
             </p>
             {rows.length > 0 && (
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-xs">
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-xs rtl:text-[13px]">
                 {rows.map(([table, n]) => (
                   <li key={table} className="flex justify-between gap-3 border-b border-[color:var(--sy-line)] py-1.5">
                     <span className="text-[var(--sy-muted)] truncate" title={table}>{nsLabel(t, 'admin', 'w3Analytics.purge.tables', table)}</span>

@@ -10,9 +10,9 @@ function CountList({ title, counts, label, testId }) {
   const entries = Object.entries(counts || {}).sort(([, a], [, b]) => b - a);
   return (
     <div className="space-y-2" data-testid={testId}>
-      <p className="section-label">{title}</p>
+      <p className="section-label rtl:!text-[13px]">{title}</p>
       {entries.length === 0 ? (
-        <p className="text-sm text-[var(--sy-faint)]">{t('w3Feed.bankStats.none')}</p>
+        <p className="text-sm text-[var(--sy-muted)]">{t('w3Feed.bankStats.none')}</p>
       ) : (
         <ul className="space-y-1">
           {entries.map(([key, n]) => (
@@ -75,7 +75,7 @@ export default function BankStatsPanel({ bankId }) {
             label={(k) => glossaryLabel(t, 'governance', k)}
           />
           <div className="space-y-2">
-            <p className="section-label">{t('w3Feed.bankStats.difFlagged')}</p>
+            <p className="section-label rtl:!text-[13px]">{t('w3Feed.bankStats.difFlagged')}</p>
             <p className={`${sy.STAT_VALUE} ${sy.TEXT_WARN}`} data-testid="bank-stats-dif">{stats.dif_flagged_count ?? 0}</p>
             <p className={sy.HINT}>{t('w3Feed.bankStats.difHint')}</p>
           </div>

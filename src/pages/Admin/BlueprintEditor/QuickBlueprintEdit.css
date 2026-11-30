@@ -163,7 +163,7 @@
   font-size: 11px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--sy-faint);
+  color: var(--sy-muted);
   width: 16px;
   flex: none;
 }
@@ -351,14 +351,14 @@
 .qbe-sld--unset .qbe-range { opacity: 0.45; }
 .qbe-sld--unset .qbe-range::-webkit-slider-thumb { background: var(--sy-faint); box-shadow: none; }
 .qbe-sld--unset .qbe-range::-moz-range-thumb { background: var(--sy-faint); box-shadow: none; }
-.qbe-sld--unset .qbe-sld__v { color: var(--sy-faint); }
+.qbe-sld--unset .qbe-sld__v { color: var(--sy-muted); }
 
 /* ── String-list editor ──────────────────────────────────────── */
 .qbe-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .qbe-list__row { display: flex; align-items: center; gap: 8px; }
 .qbe-list__empty {
   font-size: 12.5px;
-  color: var(--sy-faint);
+  color: var(--sy-muted);
 }
 .qbe-iconbtn {
   flex: none;
@@ -557,7 +557,7 @@
   border-color: color-mix(in srgb, var(--sy-pine-line) 45%, transparent);
 }
 .qbe-tog.is-excluded {
-  color: var(--sy-faint);
+  color: var(--sy-muted);
   border-style: dashed;
   border-color: var(--sy-line-2);
 }
@@ -832,3 +832,38 @@ html.dark .qbe-btn--primary:hover { filter: brightness(0.92); }
 .qbe-modal__title { margin: 0 0 0.75rem; font-size: 20px; font-weight: 700; letter-spacing: -0.015em; }
 .qbe-modal__body { margin: 0 0 1.5rem; line-height: 1.6; color: var(--sy-muted); }
 .qbe-modal__actions { display: flex; gap: 0.75rem; justify-content: flex-end; }
+
+/* Touch: every control is at least 44px on its short side (DESIGN §12). */
+@media (pointer: coarse) {
+  .qbe-btn, .qbe-nav { min-height: 44px; }
+}
+
+/* rtl-size: Arabic glyphs read smaller than Latin at the same size — raise small labels (DESIGN §12 readable sizes) */
+[dir="rtl"] .qbe-topbar__title small { font-size: 12.5px; }
+[dir="rtl"] .qbe-pill { font-size: 13.5px; }
+[dir="rtl"] .qbe-rail__eyebrow { font-size: 12.5px; }
+[dir="rtl"] .qbe-nav__n { font-size: 12.5px; }
+[dir="rtl"] .qbe-card__sub { font-size: 13.5px; }
+[dir="rtl"] .qbe-rail__foldall { font-size: 13.5px; }
+[dir="rtl"] .qbe-fld label { font-size: 13.5px; }
+[dir="rtl"] .qbe-hint { font-size: 12.5px; }
+[dir="rtl"] .qbe-sld__t small { font-size: 13.5px; }
+[dir="rtl"] .qbe-list__empty { font-size: 13.5px; }
+[dir="rtl"] .qbe-dom__ct { font-size: 13.5px; }
+[dir="rtl"] .qbe-dim__nm small { font-size: 12.5px; }
+[dir="rtl"] .qbe-dim__wv { font-size: 13.5px; }
+[dir="rtl"] .qbe-seg { font-size: 13.5px; }
+[dir="rtl"] .qbe-tog { font-size: 13.5px; }
+[dir="rtl"] .qbe-dim--head { font-size: 13.5px; }
+[dir="rtl"] .qbe-dim__cap { font-size: 12.5px; }
+[dir="rtl"] .qbe-legend { font-size: 13.5px; }
+[dir="rtl"] .qbe-side__eyebrow { font-size: 12.5px; }
+[dir="rtl"] .qbe-ring__in span { font-size: 12.5px; }
+[dir="rtl"] .qbe-btn--ghost { font-size: 13.5px; }
+[dir="rtl"] .qbe-seg__cur { font-size: 13.5px; }
+[dir="rtl"] .qbe-est-empty,
+[dir="rtl"] .qbe-est-stale { font-size: 13.5px; }
+[dir="rtl"] .qbe-approval__hint { font-size: 13.5px; }
+[dir="rtl"] .qbe-approval__checks { font-size: 13.5px; }
+[dir="rtl"] .qbe-approval__form label { font-size: 13.5px; }
+[dir="rtl"] .qbe-assign-hint { font-size: 13.5px; }

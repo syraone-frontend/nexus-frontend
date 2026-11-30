@@ -118,7 +118,7 @@ export default function BlueprintEndorsement() {
           </div>
           <div className={`${sy.TABLE_WRAP} mb-5 overflow-x-auto`}>
           <table className="w-full text-[13.5px]">
-            <thead className="text-[12px] font-semibold text-[var(--sy-muted)] border-b border-[color:var(--sy-line)]">
+            <thead className="text-[12px] rtl:text-[13.5px] font-semibold text-[var(--sy-muted)] border-b border-[color:var(--sy-line)]">
               <tr><th className="text-start px-3 py-2.5">{t('reviewer.table.dimension')}</th><th className="text-start px-3 py-2.5">{t('reviewer.table.vote')}</th><th className="text-start px-3 py-2.5">{t('reviewer.table.rationale')}</th></tr>
             </thead>
             <tbody>
@@ -168,7 +168,7 @@ export default function BlueprintEndorsement() {
               </div>
               <div className={`${sy.TABLE_WRAP} overflow-x-auto`}>
               <table className="w-full text-[13.5px]">
-                <thead className="text-[12px] font-semibold text-[var(--sy-muted)] border-b border-[color:var(--sy-line)]">
+                <thead className="text-[12px] rtl:text-[13.5px] font-semibold text-[var(--sy-muted)] border-b border-[color:var(--sy-line)]">
                   <tr><th className="text-start px-3 py-2.5">{t('reviewer.agreement.dim')}</th><th className="px-3 py-2.5">{t('reviewer.agreement.ad')}</th><th className="px-3 py-2.5">{t('reviewer.agreement.endorse')}</th><th className="px-3 py-2.5">{t('reviewer.agreement.reject')}</th><th className="px-3 py-2.5">{t('reviewer.agreement.abstain')}</th></tr>
                 </thead>
                 <tbody>
