@@ -47,24 +47,24 @@ export default function OutcomeWeightsPanel({ blueprintId, role }) {
   const dims = result?.status === 'ok' ? Object.entries(result.coefficients?.dimensions || {}) : [];
 
   return (
-    <Card className="bg-transparent border-[var(--divider)]" data-testid="w3bp-outcome">
+    <Card className="rounded-card border border-[var(--sy-rim)] bg-sy-glass shadow-[var(--sy-shadow)] ring-0" data-testid="w3bp-outcome">
       <CardContent className="py-4 px-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-[var(--text-primary)]">{t('w3Bp.outcome.heading')}</h2>
+          <h2 className="text-[15px] font-semibold tracking-[-0.005em] text-sy-text">{t('w3Bp.outcome.heading')}</h2>
           <Button size="sm" variant="outline" disabled={busy} onClick={run}>
             {busy ? t('w3Bp.outcome.running') : t('w3Bp.outcome.run')}
           </Button>
         </div>
-        <p className="text-xs text-[var(--text-muted)]">{t('w3Bp.outcome.help')}</p>
+        <p className="text-xs text-sy-muted">{t('w3Bp.outcome.help')}</p>
 
         {error && (
-          <div role="alert" className="rounded-md bg-rose-400/10 border border-rose-400/20 px-3 py-2 text-sm text-rose-400">
+          <div role="alert" className="rounded-[14px] border border-[color-mix(in_srgb,var(--sy-tomato)_30%,transparent)] bg-[color-mix(in_srgb,var(--sy-tomato)_10%,transparent)] px-3 py-2 text-sm text-sy-bad">
             {error}
           </div>
         )}
 
         {result?.status === 'insufficient_data' && (
-          <div className="rounded-md bg-amber-400/10 border border-amber-400/20 px-3 py-2 text-sm text-amber-300">
+          <div className="rounded-[14px] border border-[color-mix(in_srgb,var(--sy-butter)_45%,transparent)] bg-[color-mix(in_srgb,var(--sy-butter)_16%,transparent)] px-3 py-2 text-sm text-[var(--sy-butter-ink)]">
             <p>{t('w3Bp.outcome.insufficient', { current: result.current_records, required: result.required_records })}</p>
             {result.missing_scoring_runs > 0 && (
               <p className="text-xs mt-1">{t('w3Bp.outcome.missingRuns', { count: result.missing_scoring_runs })}</p>
@@ -74,23 +74,23 @@ export default function OutcomeWeightsPanel({ blueprintId, role }) {
 
         {result?.status === 'ok' && (
           <div className="space-y-2">
-            <p className="text-xs text-[var(--text-muted)]">
+            <p className="text-xs text-sy-muted">
               {t('w3Bp.outcome.summary', { n: result.sample_size, r2: fmt(result.r_squared) })}
             </p>
-            <table className="w-full text-xs">
+            <table className="w-full text-[13px]">
               <thead>
-                <tr className="text-[var(--text-faint)]">
-                  <th className="py-1 text-start font-normal">{t('w3Bp.outcome.dimension')}</th>
-                  <th className="py-1 text-end font-normal">{t('w3Bp.outcome.beta')}</th>
-                  <th className="py-1 text-end font-normal">{t('w3Bp.outcome.pValue')}</th>
+                <tr className="text-sy-muted">
+                  <th className="pt-1 pb-2 text-start text-xs font-semibold">{t('w3Bp.outcome.dimension')}</th>
+                  <th className="pt-1 pb-2 text-end text-xs font-semibold">{t('w3Bp.outcome.beta')}</th>
+                  <th className="pt-1 pb-2 text-end text-xs font-semibold">{t('w3Bp.outcome.pValue')}</th>
                 </tr>
               </thead>
               <tbody>
                 {dims.map(([id, c]) => (
-                  <tr key={id} className="border-t border-[var(--divider)]">
-                    <td className="py-1 text-[var(--text-muted)]">{dimName(id)}</td>
-                    <td className="py-1 text-end text-[var(--text-primary)]" dir="ltr">{fmt(c?.beta)}</td>
-                    <td className="py-1 text-end text-[var(--text-faint)]" dir="ltr">{fmt(c?.p_value)}</td>
+                  <tr key={id} className="border-t border-sy-line">
+                    <td className="py-1 text-sy-muted">{dimName(id)}</td>
+                    <td className="py-1.5 text-end tabular-nums text-sy-text" dir="ltr">{fmt(c?.beta)}</td>
+                    <td className="py-1.5 text-end tabular-nums text-sy-muted" dir="ltr">{fmt(c?.p_value)}</td>
                   </tr>
                 ))}
               </tbody>
