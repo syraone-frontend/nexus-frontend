@@ -107,7 +107,7 @@ function highlight(text, query) {
   return (
     <>
       {text.slice(0, i)}
-      <mark style={{ background: 'rgba(245, 158, 11, 0.25)', color: 'var(--text-primary)' }}>{text.slice(i, i + query.length)}</mark>
+      <mark>{text.slice(i, i + query.length)}</mark>
       {text.slice(i + query.length)}
     </>
   );
@@ -178,10 +178,10 @@ export default function HelpCenter() {
           placeholder={t('admin:helpCenter.search.placeholder', { dims: totalDims, concepts: totalConcepts })}
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          className="bg-transparent border-white/[0.08] text-base"
+          className="neu-input rounded-full"
         />
         {q && (
-          <p className="text-xs text-[var(--text-faint)] mt-3">
+          <p className="text-xs text-sy-muted mt-3">
             {t('admin:helpCenter.search.matchSummary', {
               dimMatches: t('admin:helpCenter.search.dimMatches', { count: totalDimMatches }),
               conceptMatches: t('admin:helpCenter.search.conceptMatches', { count: totalConceptMatches }),
@@ -192,35 +192,35 @@ export default function HelpCenter() {
       </div>
 
       <section>
-        <h2 className="text-sm text-[var(--text-faint)] uppercase tracking-widest mb-4">{t('admin:helpCenter.sections.scoringConcepts')}</h2>
+        <h2 className="section-label mb-4">{t('admin:helpCenter.sections.scoringConcepts')}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {filteredConcepts.map(({ key, title, body }) => (
-            <Card key={key} className="bg-transparent border-white/[0.08]">
-              <CardContent className="p-5 space-y-2">
-                <div className="text-sm font-medium text-[var(--text-primary)]">{highlight(title, q)}</div>
-                <div className="text-xs text-[var(--text-secondary)] leading-relaxed">{highlight(body, q)}</div>
+            <Card key={key} className="glass-card gap-0 py-0 ring-0">
+              <CardContent className="p-[18px] space-y-2">
+                <div className="text-[15px] font-semibold tracking-[-0.005em] text-sy-text">{highlight(title, q)}</div>
+                <div className="text-xs text-sy-muted leading-relaxed">{highlight(body, q)}</div>
               </CardContent>
             </Card>
           ))}
           {filteredConcepts.length === 0 && (
-            <p className="col-span-full text-xs text-[var(--text-faint)]">{t('admin:helpCenter.empty.noConcepts')}</p>
+            <p className="col-span-full text-xs text-sy-muted">{t('admin:helpCenter.empty.noConcepts')}</p>
           )}
         </div>
       </section>
 
       <section>
-        <h2 className="text-sm text-[var(--text-faint)] uppercase tracking-widest mb-4">{t('admin:helpCenter.sections.dimensions')}</h2>
+        <h2 className="section-label mb-4">{t('admin:helpCenter.sections.dimensions')}</h2>
         <div className="space-y-6">
           {filteredGroups.map((group) => (
             <div key={group.domainKey}>
-              <h3 className="text-xs text-amber-400 uppercase tracking-[0.18em] mb-3 font-mono">{group.domainLabel}</h3>
+              <h3 className="text-[15px] font-semibold tracking-[-0.005em] text-sy-text mb-3">{group.domainLabel}</h3>
               <div className="space-y-2">
                 {group.items.map(({ glossaryKey, code, name, definition }) => (
                   <div key={glossaryKey} className="glass-card p-4 flex items-start gap-4">
-                    <Badge variant="outline" className="border-white/10 font-mono text-[10px] tracking-wider mt-0.5 shrink-0">{code}</Badge>
+                    <Badge variant="outline" className="rounded-full border-transparent bg-sy-well text-sy-text font-bold text-[11px] tabular-nums mt-0.5 shrink-0">{code}</Badge>
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm font-medium text-[var(--text-primary)]">{highlight(name, q)}</div>
-                      <div className="text-xs text-[var(--text-secondary)] leading-relaxed mt-1">{highlight(definition, q)}</div>
+                      <div className="text-[15px] font-semibold tracking-[-0.005em] text-sy-text">{highlight(name, q)}</div>
+                      <div className="text-xs text-sy-muted leading-relaxed mt-1">{highlight(definition, q)}</div>
                     </div>
                   </div>
                 ))}
@@ -228,7 +228,7 @@ export default function HelpCenter() {
             </div>
           ))}
           {filteredGroups.length === 0 && (
-            <p className="text-xs text-[var(--text-faint)]">{t('admin:helpCenter.empty.noDimensions')}</p>
+            <p className="text-xs text-sy-muted">{t('admin:helpCenter.empty.noDimensions')}</p>
           )}
         </div>
       </section>

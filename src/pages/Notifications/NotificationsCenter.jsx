@@ -17,15 +17,25 @@ import { NOTIF_FILTER_SCHEMA, NOTIF_DEFAULTS, filterNotifications } from './noti
 import { useAuth } from '@/hooks/useAuth';
 import { defaultAudienceForRole } from '@/lib/reportAudience';
 
+// Tone by meaning (Syra state mapping): done = good, approved/recovered = pine,
+// needs a look = butter, blocked = tomato, anything else neutral.
+const TONE = {
+  good: 'text-sy-good bg-[color-mix(in_srgb,var(--sy-good)_14%,transparent)] border-transparent',
+  pine: 'text-[var(--sy-pine-line)] bg-[color-mix(in_srgb,var(--sy-pine)_16%,transparent)] border-transparent',
+  butter: 'text-[var(--sy-butter-ink)] bg-[color-mix(in_srgb,var(--sy-butter)_28%,transparent)] border-transparent',
+  tomato: 'text-sy-bad bg-[color-mix(in_srgb,var(--sy-tomato)_14%,transparent)] border-transparent',
+  plain: 'text-sy-muted bg-sy-well border-transparent',
+};
+
 const KIND_META = {
-  session_completed: { icon: '✓', color: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/30' },
-  blueprint_approved: { icon: '✓', color: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/30' },
-  qc_flag: { icon: '!', color: 'text-amber-400 bg-amber-400/10 border-amber-400/30' },
-  gate_blocked: { icon: '⨯', color: 'text-rose-400 bg-rose-400/10 border-rose-400/30' },
-  reviewer_assigned: { icon: '◆', color: 'text-sky-400 bg-sky-400/10 border-sky-400/30' },
-  scoring_finished: { icon: '✓', color: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/30' },
-  audit_recovered: { icon: '↺', color: 'text-cyan-400 bg-cyan-400/10 border-cyan-400/30' },
-  default: { icon: '◇', color: 'text-[var(--text-faint)] bg-white/5 border-white/10' },
+  session_completed: { icon: '✓', color: TONE.good },
+  blueprint_approved: { icon: '✓', color: TONE.pine },
+  qc_flag: { icon: '!', color: TONE.butter },
+  gate_blocked: { icon: '⨯', color: TONE.tomato },
+  reviewer_assigned: { icon: '◆', color: TONE.butter },
+  scoring_finished: { icon: '✓', color: TONE.good },
+  audit_recovered: { icon: '↺', color: TONE.pine },
+  default: { icon: '◇', color: TONE.plain },
 };
 
 function timeAgo(ts, t) {
@@ -108,17 +118,17 @@ export default function NotificationsCenter() {
       />
 
       <div className="flex items-center gap-3 flex-wrap">
-        <Button variant="outline" size="sm" onClick={markAllRead} disabled={unreadCount === 0}>{t('notifications.markAllRead')}</Button>
-        <Button variant="outline" size="sm" onClick={refresh}>{t('notifications.refresh')}</Button>
+        <Button variant="outline" size="sm" className="neu-btn min-h-[34px] px-3.5 text-[12.5px]" onClick={markAllRead} disabled={unreadCount === 0}>{t('notifications.markAllRead')}</Button>
+        <Button variant="outline" size="sm" className="neu-btn min-h-[34px] px-3.5 text-[12.5px]" onClick={refresh}>{t('notifications.refresh')}</Button>
       </div>
 
       <FilterBar schema={NOTIF_FILTER_SCHEMA} filters={filters} t={t} shown={visible?.length || 0} total={events?.length || 0} />
 
-      {error && <p className="text-xs text-rose-400">{error}</p>}
+      {error && <p className="text-[13px] font-semibold text-sy-bad">{error}</p>}
 
-      {visible === null && <p className="text-sm text-[var(--text-faint)]">{t('notifications.loading')}</p>}
+      {visible === null && <p className="text-sm text-sy-muted">{t('notifications.loading')}</p>}
       {visible && visible.length === 0 && (
-        <Card className="bg-transparent border-white/[0.08]"><CardContent className="p-12 text-center text-sm text-[var(--text-faint)]">{events.length === 0 ? t('notifications.emptyState') : t('notifications.noMatching')}</CardContent></Card>
+        <Card className="glass-card gap-0 py-0 ring-0"><CardContent className="p-12 text-center text-sm text-sy-muted">{events.length === 0 ? t('notifications.emptyState') : t('notifications.noMatching')}</CardContent></Card>
       )}
 
       <div className="space-y-2">
@@ -128,38 +138,38 @@ export default function NotificationsCenter() {
           return (
             <Card
               key={e.id}
-              className={`bg-transparent border-white/[0.08] transition-opacity ${isRead ? 'opacity-50' : ''}`}
+              className={`glass-card gap-0 py-0 ring-0 cursor-pointer transition-opacity hover:bg-sy-glass-2 ${isRead ? 'opacity-60' : ''}`}
               onClick={() => markRead(e.id)}
               role="button"
               tabIndex={0}
             >
-              <CardContent className="p-4 flex items-start gap-4">
-                <span className={`shrink-0 w-8 h-8 rounded-full border ${meta.color} flex items-center justify-center text-sm`}>{meta.icon}</span>
+              <CardContent className="px-[18px] py-4 flex items-start gap-4">
+                <span className={`shrink-0 w-9 h-9 rounded-full border ${meta.color} flex items-center justify-center text-sm font-bold`}>{meta.icon}</span>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-baseline gap-3">
-                    <p className="text-sm font-medium text-[var(--text-primary)] flex-1">{notificationText(t, e).title}</p>
-                    <span className="text-[10px] text-[var(--text-faint)] font-mono shrink-0">{timeAgo(e.ts, t)}</span>
+                    <p className="text-sm font-semibold text-sy-text flex-1">{notificationText(t, e).title}</p>
+                    <span className="text-xs text-sy-muted tabular-nums shrink-0">{timeAgo(e.ts, t)}</span>
                   </div>
-                  {notificationText(t, e).detail && <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">{notificationText(t, e).detail}</p>}
+                  {notificationText(t, e).detail && <p className="text-xs text-sy-muted mt-1 leading-relaxed">{notificationText(t, e).detail}</p>}
                   <div className="flex items-center gap-3 mt-2">
                     {e.sessionId && reportAudience && (
                       <Link
                         to={`/reports/${e.sessionId}/${reportAudience}`}
                         onClick={(ev) => ev.stopPropagation()}
-                        className="text-[10px] text-amber-400 hover:text-amber-300 tracking-widest uppercase font-mono"
+                        className="text-xs font-semibold text-sy-text underline-offset-4 hover:underline"
                       >
                         {t('notifications.openReport')} →
                       </Link>
                     )}
                     <button
                       onClick={(ev) => { ev.stopPropagation(); dismiss(e.id); }}
-                      className="text-[10px] text-[var(--text-faint)] hover:text-rose-400 tracking-widest uppercase font-mono ml-auto"
+                      className="text-xs font-semibold text-sy-muted hover:text-sy-bad ms-auto"
                     >
                       {t('notifications.dismiss')}
                     </button>
                   </div>
                 </div>
-                {!isRead && <span className="w-2 h-2 rounded-full bg-amber-400 mt-2 shrink-0" aria-label={t('notifications.unread')} />}
+                {!isRead && <span className="w-2 h-2 rounded-full bg-sy-tomato mt-2 shrink-0" aria-label={t('notifications.unread')} />}
               </CardContent>
             </Card>
           );
