@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 const buttonVariants = cva(
   // Syra §9.1: pill controls, 600 13.5px, hover by brightness/fill, disabled .45.
   // Focus uses the global :focus-visible outline (index.css), no glow ring.
-  "group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding text-[13.5px] font-semibold whitespace-nowrap transition-[background-color,border-color,color,filter,opacity] duration-150 outline-none select-none active:not-aria-[haspopup]:translate-y-px disabled:cursor-not-allowed disabled:opacity-45 aria-invalid:border-sy-bad [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding text-[13.5px] font-semibold whitespace-nowrap transition-[background-color,border-color,color,filter,opacity] duration-150 outline-none focus-visible:[outline:2px_solid_var(--sy-text)] focus-visible:outline-offset-2 select-none active:not-aria-[haspopup]:translate-y-px disabled:cursor-not-allowed disabled:opacity-45 aria-invalid:border-sy-bad [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {

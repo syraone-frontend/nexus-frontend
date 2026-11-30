@@ -523,7 +523,12 @@ export default function AppLayout() {
       document.querySelector('.mobile-menu-btn')?.focus();
     };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    // Opening the drawer moves focus into it (the aside precedes <main>, so Tab
+    // from the toggle would otherwise land on the page behind the overlay).
+    const raf = requestAnimationFrame(() => {
+      document.querySelector('aside.app-sidebar a[href], aside.app-sidebar button')?.focus();
+    });
+    return () => { cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); };
   }, [mobileNavOpen]);
   // Lock body scroll when the mobile drawer is open.
   useEffect(() => {
