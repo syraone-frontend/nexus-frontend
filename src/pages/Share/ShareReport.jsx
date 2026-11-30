@@ -31,7 +31,7 @@ const FIELD_LABEL = 'text-[12.5px] font-semibold text-sy-muted mb-2 block';
 const CHIP = 'min-h-[30px] text-xs font-semibold px-3.5 py-1.5 rounded-full border transition-colors';
 const CHIP_ON = 'bg-sy-ink text-sy-on-ink border-transparent';
 const CHIP_OFF = 'bg-sy-glass-2 border-sy-line-2 text-sy-text hover:bg-sy-glass-3';
-const SY_GOOD_BOX = 'rounded-[18px] border border-[color-mix(in_srgb,var(--sy-pine)_26%,transparent)] bg-[color-mix(in_srgb,var(--sy-pine)_9%,transparent)]';
+const SY_GOOD_BOX = 'rounded-[18px] border border-sy-rim bg-sy-glass-2';
 const SY_BAD_BORDER = 'border-[color-mix(in_srgb,var(--sy-bad)_35%,transparent)]';
 
 function urlFor(token) {
