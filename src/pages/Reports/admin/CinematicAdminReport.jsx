@@ -8,7 +8,6 @@ import { translateError } from '@/lib/http';
 import { toast } from '@/store/toastStore';
 import { getPdfDomains, downloadReportPdf } from '@/api/reports';
 import './cinematic.css';
-import Particles from './Particles';
 import StickyTicker from './StickyTicker';
 import CinematicHero from './CinematicHero';
 import DimensionProfileChart from './DimensionProfileChart';
@@ -146,7 +145,6 @@ export default function CinematicAdminReport({ report, embedded = false, audienc
     <div className="cinematic-admin-report">
       <div className="atmos">
         <div className="atmos-gradient" />
-        <Particles />
         <div className="atmos-scan" />
       </div>
 

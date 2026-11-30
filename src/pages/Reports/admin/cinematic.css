@@ -113,7 +113,6 @@ html.dark .cinematic-admin-report {
 
 /* ── ATMOSPHERE: retired — the app mesh (App.jsx) is the backdrop ── */
 .cinematic-admin-report .atmos { display: none; }
-.cinematic-admin-report .atmos-particles { color: var(--sy-faint); }
 
 .cinematic-admin-report .stage {
   position: relative; z-index: 3;
