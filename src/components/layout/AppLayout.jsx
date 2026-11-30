@@ -514,6 +514,17 @@ export default function AppLayout() {
   // closing the drawer is a side effect of navigation, not a derivable render value.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setMobileNavOpen(false); }, [location.pathname]);
+  // Escape closes the mobile drawer and hands focus back to its toggle.
+  useEffect(() => {
+    if (!mobileNavOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      setMobileNavOpen(false);
+      document.querySelector('.mobile-menu-btn')?.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [mobileNavOpen]);
   // Lock body scroll when the mobile drawer is open.
   useEffect(() => {
     if (!mobileNavOpen) return;
@@ -566,6 +577,11 @@ export default function AppLayout() {
 
       {/* ── Responsive behavior + Syra shell look (scoped) ── */}
       <style>{`
+        /* AA on glass over the brightest mesh point (measured 4.0-4.4:1 with the
+           stock tokens). Scoped here until index.css takes the same values (see QA report). */
+        html:not(.dark) .app-ds { --sy-muted: #5b5e5a; --sy-conf-low-ink: #5b5e5a; --sy-butter-ink: #7f5d0a; } /* sy-allow-color: AA text tokens pending index.css */
+        html.dark .app-ds { --sy-muted: #b0b3ad; --sy-conf-low-ink: #b0b3ad; --sy-bad: #f59a7a; } /* sy-allow-color: AA text tokens pending index.css */
+
         /* Sidebar pane: glass with a lit rim (DESIGN §5, elevation 2) */
         .app-sidebar__pane {
           background: var(--sy-glass);
@@ -613,7 +629,9 @@ export default function AppLayout() {
         /* Arabic glyphs read smaller than Latin at the same size: lift the rail a step */
         html[lang="ar"] .sy-nav-item { font-size: 15px !important; }
         html[lang="ar"] .sy-nav-group--label { text-transform: none !important; font-size: 13.5px !important; }
-        html[lang="ar"] .app-sidebar__pane p { font-size: 13px !important; }
+        html[lang="ar"] .app-sidebar__pane p { font-size: 13.5px !important; }
+        html[lang="ar"] .sy-nav-code { font-size: 13px; }
+        html[lang="ar"] .app-signout { font-size: 14px !important; }
         .sy-nav-code {
           flex-shrink: 0;
           text-align: center;
@@ -621,7 +639,7 @@ export default function AppLayout() {
           font-weight: 700;
           letter-spacing: .01em;
           font-variant-numeric: tabular-nums;
-          color: var(--sy-faint);
+          color: var(--sy-muted);
         }
 
         /* Icon buttons (DESIGN §9.1 .ibtn / .ibtn--glass) */
@@ -666,7 +684,9 @@ export default function AppLayout() {
             inset-inline-start: 0; top: 0;
             height: 100dvh !important;
             transform: translateX(${mobileNavOpen ? '0' : (isRtl ? '105%' : '-105%')});
-            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear ${mobileNavOpen ? '0s' : '0.35s'};
+            /* Closed drawer: out of the tab order and the a11y tree once it has slid away */
+            visibility: ${mobileNavOpen ? 'visible' : 'hidden'};
             z-index: 60 !important;
           }
           /* As a drawer the pane floats over content: use the popover surface */
@@ -698,6 +718,12 @@ export default function AppLayout() {
           }
         }
         .mobile-menu-btn { display: none; }
+        /* Touch screens: every control reaches 44px on its short side (DESIGN §12) */
+        @media (pointer: coarse) {
+          .sy-nav-item { min-height: 44px !important; }
+          .sy-ibtn, .sy-ibtn--ghost { width: 44px; height: 44px; }
+          .app-signout, .app-user-link { min-height: 44px !important; }
+        }
       `}</style>
 
       {mobileNavOpen && (
@@ -1158,7 +1184,7 @@ export default function AppLayout() {
             // Intake owns the full content area edge-to-edge and never lets the
             // page scroll — its height:100% shell fills exactly here and pins its
             // own bottom (Finalise) bar.
-            padding: isIntakeRoute ? 0 : (isReportRoute ? (isNarrow ? '16px 16px 0' : '32px 32px 0') : 32),
+            padding: isIntakeRoute ? 0 : (isReportRoute ? (isNarrow ? '16px 16px 0' : '32px 32px 0') : 'clamp(16px, 4.5vw, 32px)'),
             // Lock vertical (keeps Finalise pinned in view) but keep horizontal
             // scroll for the shell's 1280px min-width on narrow screens.
             ...(isIntakeRoute ? { overflowY: 'hidden', overflowX: 'auto', minHeight: 0 } : null),

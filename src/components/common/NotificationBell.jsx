@@ -32,7 +32,9 @@ export default function NotificationBell() {
   const { user } = useAuth();
   // Open the report audience this role may see (lib/reportAudience)
   const reportAudience = defaultAudienceForRole(user?.role);
-  const { t } = useTranslation('common');
+  const { t, i18n } = useTranslation('common');
+  const isAr = i18n.language?.startsWith('ar');
+  const btnRef = useRef(null);
   const [unread, setUnread] = useState(0);
   const [events, setEvents] = useState([]);
   const [open, setOpen] = useState(false);
@@ -74,6 +76,18 @@ export default function NotificationBell() {
     return () => document.removeEventListener('click', onClick);
   }, [open]);
 
+  // Escape closes the panel and hands focus back to the bell.
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      btnRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
+
   function toggle() {
     if (!open) {
       fetchRecent();
@@ -87,13 +101,14 @@ export default function NotificationBell() {
   return (
     <div ref={wrapRef} style={{ position: 'relative' }}>
       <button
+        ref={btnRef}
         type="button"
+        className="sy-ibtn"
         onClick={toggle}
         aria-label={unread > 0 ? t('notificationBell.ariaLabelWithUnread', { count: unread }) : t('notificationBell.ariaLabel')}
         aria-expanded={open}
         style={{
           position: 'relative',
-          width: 40, height: 40,
           borderRadius: '50%',
           background: open ? 'var(--sy-glass-3)' : 'var(--sy-glass-2)',
           border: '1px solid var(--sy-rim)',
@@ -116,9 +131,9 @@ export default function NotificationBell() {
             minWidth: 16, height: 16,
             padding: '0 4px',
             borderRadius: 999,
-            background: 'var(--sy-tomato)',
+            background: 'color-mix(in srgb, var(--sy-tomato) 86%, var(--sy-brand-square))',
             color: 'var(--sy-on-tomato)',
-            fontSize: 9.5, fontWeight: 700,
+            fontSize: isAr ? 11 : 10, fontWeight: 700,
             display: 'grid', placeItems: 'center',
             fontVariantNumeric: 'tabular-nums',
             boxShadow: '0 0 0 2px var(--sy-bg)',
@@ -145,10 +160,10 @@ export default function NotificationBell() {
           <div style={{
             padding: '12px 16px',
             borderBottom: '1px solid var(--sy-line)',
-            fontSize: 11.5,
+            fontSize: isAr ? 13.5 : 11.5,
             fontWeight: 700,
-            letterSpacing: '0.06em',
-            textTransform: 'uppercase',
+            letterSpacing: isAr ? 0 : '0.06em',
+            textTransform: isAr ? 'none' : 'uppercase',
             color: 'var(--sy-muted)',
             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
           }}>
@@ -158,7 +173,7 @@ export default function NotificationBell() {
 
           <div style={{ maxHeight: 360, overflowY: 'auto' }}>
             {events.length === 0 && (
-              <div style={{ padding: 24, textAlign: 'center', fontSize: 13, color: 'var(--sy-muted)' }}>
+              <div style={{ padding: 24, textAlign: 'center', fontSize: isAr ? 14 : 13, color: 'var(--sy-muted)' }}>
                 {t('notificationBell.noRecent')}
               </div>
             )}
@@ -194,7 +209,7 @@ export default function NotificationBell() {
                     </span>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{
-                        fontSize: 13,
+                        fontSize: isAr ? 14.5 : 13,
                         color: 'var(--sy-text)',
                         fontWeight: isUnread ? 600 : 500,
                         lineHeight: 1.4,
@@ -203,7 +218,7 @@ export default function NotificationBell() {
                       </div>
                       {n.detail && (
                         <div style={{
-                          fontSize: 12,
+                          fontSize: isAr ? 13.5 : 12,
                           color: 'var(--sy-muted)',
                           marginTop: 3,
                           lineHeight: 1.45,
@@ -218,7 +233,7 @@ export default function NotificationBell() {
                       )}
                     </div>
                     <span style={{
-                      fontSize: 11.5,
+                      fontSize: isAr ? 13 : 11.5,
                       color: 'var(--sy-muted)',
                       fontVariantNumeric: 'tabular-nums',
                       flexShrink: 0, marginTop: 1,
