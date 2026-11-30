@@ -57,7 +57,7 @@ function gateReportOf(err) {
 }
 
 const inputCls =
-  'w-full rounded-md border border-[var(--divider)] bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-violet-400/50';
+  'w-full min-h-[44px] rounded-[14px] border border-sy-line-2 bg-sy-glass-2 px-3 py-2 text-sm text-sy-text placeholder:text-sy-faint focus:outline-none focus:border-sy-text';
 
 export default function BlueprintLifecyclePanel({ blueprint, role, onChanged }) {
   const { t } = useTranslation('admin');
@@ -156,20 +156,20 @@ export default function BlueprintLifecyclePanel({ blueprint, role, onChanged }) 
   const statusKey = TRANSLATION_STATUS_KEYS[blueprint.translation_status];
 
   return (
-    <Card className="bg-transparent border-[var(--divider)]" data-testid="w3bp-lifecycle">
+    <Card className="rounded-card border border-[var(--sy-rim)] bg-sy-glass shadow-[var(--sy-shadow)] ring-0" data-testid="w3bp-lifecycle">
       <CardContent className="py-4 px-5 space-y-5">
-        <h2 className="text-base font-semibold text-[var(--text-primary)]">{t('w3Bp.lifecycle.heading')}</h2>
+        <h2 className="text-[15px] font-semibold tracking-[-0.005em] text-sy-text">{t('w3Bp.lifecycle.heading')}</h2>
 
         {canLifecycle && (
           <section className="space-y-3" aria-labelledby="w3bp-transition-heading">
-            <h3 id="w3bp-transition-heading" className="text-sm font-medium text-[var(--text-secondary)]">
+            <h3 id="w3bp-transition-heading" className="text-sm font-medium text-sy-text">
               {t('w3Bp.lifecycle.transitionHeading')}
             </h3>
             {targets.length === 0 ? (
-              <p className="text-sm text-[var(--text-muted)]">{t('w3Bp.lifecycle.noTransitions')}</p>
+              <p className="text-sm text-sy-muted">{t('w3Bp.lifecycle.noTransitions')}</p>
             ) : (
               <>
-                <label className="block text-xs text-[var(--text-muted)]" htmlFor="w3bp-reason">
+                <label className="block text-xs text-sy-muted" htmlFor="w3bp-reason">
                   {t('w3Bp.lifecycle.reasonLabel')}
                 </label>
                 <textarea
@@ -200,14 +200,14 @@ export default function BlueprintLifecyclePanel({ blueprint, role, onChanged }) 
         )}
 
         {canLifecycle && (
-          <section className="space-y-3 border-t border-[var(--divider)] pt-4" aria-labelledby="w3bp-version-heading">
-            <h3 id="w3bp-version-heading" className="text-sm font-medium text-[var(--text-secondary)]">
+          <section className="space-y-3 border-t border-sy-line pt-4" aria-labelledby="w3bp-version-heading">
+            <h3 id="w3bp-version-heading" className="text-sm font-medium text-sy-text">
               {t('w3Bp.version.heading')}
             </h3>
-            <p className="text-xs text-[var(--text-muted)]">{t('w3Bp.version.help')}</p>
+            <p className="text-xs text-sy-muted">{t('w3Bp.version.help')}</p>
             <div className="grid gap-2 sm:grid-cols-[10rem_1fr]">
               <div>
-                <label className="block text-xs text-[var(--text-muted)] mb-1" htmlFor="w3bp-change-type">
+                <label className="block text-xs text-sy-muted mb-1" htmlFor="w3bp-change-type">
                   {t('w3Bp.version.changeTypeLabel')}
                 </label>
                 <select
@@ -222,7 +222,7 @@ export default function BlueprintLifecyclePanel({ blueprint, role, onChanged }) 
                 </select>
               </div>
               <div>
-                <label className="block text-xs text-[var(--text-muted)] mb-1" htmlFor="w3bp-change-summary">
+                <label className="block text-xs text-sy-muted mb-1" htmlFor="w3bp-change-summary">
                   {t('w3Bp.version.summaryLabel')}
                 </label>
                 <input
@@ -242,14 +242,14 @@ export default function BlueprintLifecyclePanel({ blueprint, role, onChanged }) 
         )}
 
         {canTranslate && (
-          <section className="space-y-2 border-t border-[var(--divider)] pt-4" aria-labelledby="w3bp-translate-heading">
-            <h3 id="w3bp-translate-heading" className="text-sm font-medium text-[var(--text-secondary)]">
+          <section className="space-y-2 border-t border-sy-line pt-4" aria-labelledby="w3bp-translate-heading">
+            <h3 id="w3bp-translate-heading" className="text-sm font-medium text-sy-text">
               {t('w3Bp.translate.heading')}
             </h3>
-            <p className="text-xs text-[var(--text-muted)]">{t('w3Bp.translate.help')}</p>
+            <p className="text-xs text-sy-muted">{t('w3Bp.translate.help')}</p>
             {statusKey && (
-              <p className="text-xs text-[var(--text-muted)]">
-                {t('w3Bp.translate.statusLabel')} <strong className="text-[var(--text-primary)]">{t(statusKey)}</strong>
+              <p className="text-xs text-sy-muted">
+                {t('w3Bp.translate.statusLabel')} <strong className="text-sy-text">{t(statusKey)}</strong>
               </p>
             )}
             <Button size="sm" variant="outline" disabled={busy !== null} onClick={runTranslate}>
@@ -259,7 +259,7 @@ export default function BlueprintLifecyclePanel({ blueprint, role, onChanged }) 
         )}
 
         {error && (
-          <div role="alert" className="rounded-md bg-rose-400/10 border border-rose-400/20 px-3 py-2 text-sm text-rose-400">
+          <div role="alert" className="rounded-[14px] border border-[color-mix(in_srgb,var(--sy-tomato)_30%,transparent)] bg-[color-mix(in_srgb,var(--sy-tomato)_10%,transparent)] px-3 py-2 text-sm text-sy-bad">
             {error}
           </div>
         )}

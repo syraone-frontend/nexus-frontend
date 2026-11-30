@@ -1145,7 +1145,7 @@ export default function QuickBlueprintEdit() {
               aria-valuetext={bq == null ? '—' : `${bqPercent}%`}
               aria-label={t('admin:blueprint.quickEdit.readout.qualityHeading')}
               style={{
-                background: `conic-gradient(var(--nr-primary) 0 ${bqPercent}%, rgba(127,127,140,0.18) ${bqPercent}% 100%)`,
+                background: `conic-gradient(var(--sy-conf-high) 0 ${bqPercent}%, var(--sy-well) ${bqPercent}% 100%)`,
               }}
             >
               <div className="qbe-ring__in">

@@ -19,12 +19,14 @@ import BlueprintDiffPanel from './BlueprintDiffPanel';
 import OutcomeWeightsPanel from './OutcomeWeightsPanel';
 
 const STATE_COLORS = {
-  draft:        'text-zinc-400',
-  under_review: 'text-sky-400',
-  approved:     'text-emerald-400',
-  validated:    'text-emerald-300',
-  deprecated:   'text-orange-400',
-  archived:     'text-zinc-500',
+  // Text-only state labels: butter-ink = needs a look, pine-line = approved,
+  // bad = deprecated, muted = draft / archived.
+  draft:        'text-sy-muted',
+  under_review: 'text-[var(--sy-butter-ink)]',
+  approved:     'text-[var(--sy-pine-line)]',
+  validated:    'text-[var(--sy-pine-line)]',
+  deprecated:   'text-sy-bad',
+  archived:     'text-sy-faint',
 };
 
 const STATE_LABEL_KEYS = {
@@ -48,7 +50,7 @@ function reasonLabel(reason, t) {
 }
 
 function StateLabel({ state, t }) {
-  const color = STATE_COLORS[state] || 'text-zinc-400';
+  const color = STATE_COLORS[state] || 'text-sy-muted';
   const key = STATE_LABEL_KEYS[state];
   const label = state
     ? (key ? t(`blueprintHistory.state.${key}`) : state.replace('_', ' '))
@@ -99,8 +101,8 @@ export default function BlueprintHistory() {
   if (error) {
     return (
       <div className="p-6">
-        <Card className="bg-rose-400/10 border-rose-400/20">
-          <CardContent className="py-4 text-sm text-rose-400">{t('blueprintHistory.errorPrefix', { message: error })}</CardContent>
+        <Card className="rounded-tile bg-[color-mix(in_srgb,var(--sy-tomato)_10%,transparent)] ring-1 ring-[color-mix(in_srgb,var(--sy-tomato)_30%,transparent)]">
+          <CardContent className="py-4 text-sm text-sy-bad">{t('blueprintHistory.errorPrefix', { message: error })}</CardContent>
         </Card>
       </div>
     );
@@ -108,7 +110,7 @@ export default function BlueprintHistory() {
 
   if (!bp) {
     return (
-      <div className="p-6 text-[var(--text-muted)]">{t('blueprintHistory.notFound')}</div>
+      <div className="p-6 text-sy-muted">{t('blueprintHistory.notFound')}</div>
     );
   }
 
@@ -122,7 +124,7 @@ export default function BlueprintHistory() {
       {/* Back link */}
       <Link
         to="/admin/blueprints"
-        className="inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+        className="inline-flex items-center gap-1.5 text-sm text-sy-muted hover:text-sy-text transition-colors"
       >
         {t('blueprintHistory.backToList')}
       </Link>
@@ -152,14 +154,14 @@ export default function BlueprintHistory() {
 
       {/* Audit trail */}
       <div>
-        <h2 className="text-base font-semibold text-[var(--text-primary)] mb-3">
+        <h2 className="text-[15px] font-semibold tracking-[-0.005em] text-sy-text mb-3">
           {t('blueprintHistory.auditTrail.heading')}
-          <span className="ms-2 text-sm font-normal text-[var(--text-muted)]">{t('blueprintHistory.auditTrail.eventCount', { count: audit.length })}</span>
+          <span className="ms-2 text-sm font-normal text-sy-muted">{t('blueprintHistory.auditTrail.eventCount', { count: audit.length })}</span>
         </h2>
 
         {audit.length === 0 ? (
-          <Card className="bg-transparent border-[var(--divider)]">
-            <CardContent className="py-6 text-sm text-[var(--text-muted)] text-center">
+          <Card className="rounded-card border border-[var(--sy-rim)] bg-sy-glass shadow-[var(--sy-shadow)] ring-0">
+            <CardContent className="py-6 text-sm text-sy-muted text-center">
               {t('blueprintHistory.auditTrail.empty')}
             </CardContent>
           </Card>
@@ -167,37 +169,37 @@ export default function BlueprintHistory() {
           <ol className="space-y-3">
             {audit.map((a, idx) => (
               <li key={a.id}>
-                <Card className="bg-transparent border-[var(--divider)] hover:border-violet-400/30 transition-colors">
+                <Card className="rounded-tile border border-[var(--sy-rim)] bg-sy-glass shadow-[var(--sy-shadow)] ring-0 transition-colors hover:bg-sy-glass-2">
                   <CardContent className="py-4 px-5">
                     {/* Header row: transition + timestamp */}
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2 text-sm">
-                        <span className="text-xs text-[var(--text-faint)] font-mono me-1">#{audit.length - idx}</span>
+                        <span className="text-xs text-sy-muted font-mono me-1">#{audit.length - idx}</span>
                         <StateLabel state={a.from_state} t={t} />
-                        <span className="text-[var(--text-faint)]">→</span>
+                        <span className="text-sy-muted">→</span>
                         <StateLabel state={a.to_state} t={t} />
                       </div>
-                      <div className="text-xs text-[var(--text-faint)]">
+                      <div className="text-xs text-sy-muted">
                         {new Date(a.created_at).toLocaleString(i18n.language)}
                       </div>
                     </div>
 
                     {/* Meta row: actor + BQ */}
-                    <div className="flex items-center gap-4 text-xs text-[var(--text-muted)] mb-2">
+                    <div className="flex items-center gap-4 text-xs text-sy-muted mb-2">
                       <span>
-                        {t('blueprintHistory.auditTrail.actorLabel')} <code className="font-mono text-[var(--text-primary)] bg-white/5 px-1 rounded">{a.actor_id}</code>
+                        {t('blueprintHistory.auditTrail.actorLabel')} <code className="font-mono text-sy-text bg-sy-well px-1.5 rounded-md">{a.actor_id}</code>
                       </span>
                       {a.bq_at_transition != null && (
                         <span>
                           {t('blueprintHistory.auditTrail.bqAtTransition')}{' '}
-                          <strong className="text-[var(--text-primary)]">{a.bq_at_transition.toFixed(3)}</strong>
+                          <strong className="tabular-nums text-sy-text">{a.bq_at_transition.toFixed(3)}</strong>
                         </span>
                       )}
                     </div>
 
                     {/* Reason */}
                     {a.reason && (
-                      <div className="text-sm text-[var(--text-muted)] italic border-s-2 border-violet-400/30 ps-3 mt-2">
+                      <div className="text-sm text-sy-muted italic border-s-2 border-sy-line-2 ps-3 mt-2">
                         {reasonLabel(a.reason, t)}
                       </div>
                     )}

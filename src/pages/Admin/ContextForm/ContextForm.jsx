@@ -61,14 +61,14 @@ function ScaleInput({ fieldKey, value, onChange, t }) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <Label className="text-xs font-medium text-[var(--text-muted)]">
+        <Label className="text-[12.5px] font-semibold text-sy-muted">
           {t(`contextForm.scaleFields.${fieldKey}.label`)}
         </Label>
-        <span className="rounded bg-transparent px-2 py-0.5 font-mono text-xs font-bold tabular-nums text-cyan-400">
+        <span className="rounded-full bg-sy-well px-2.5 py-0.5 text-[12px] font-bold tabular-nums text-sy-text">
           {value}
         </span>
       </div>
-      <p className="text-[11px] text-[var(--text-faint)]">
+      <p className="text-[12px] text-sy-faint">
         {t(`contextForm.scaleFields.${fieldKey}.desc`)}
       </p>
       <input
@@ -78,9 +78,9 @@ function ScaleInput({ fieldKey, value, onChange, t }) {
         step={1}
         value={value}
         onChange={(e) => onChange(fieldKey, parseInt(e.target.value, 10))}
-        className="w-full accent-cyan-400"
+        className="w-full accent-[var(--sy-ink)]"
       />
-      <div className="flex justify-between text-[10px] text-[var(--text-mute2)]">
+      <div className="flex justify-between text-[11px] font-semibold tabular-nums text-sy-faint">
         <span>{t('contextForm.scale.low')}</span>
         <span>{t('contextForm.scale.mid')}</span>
         <span>{t('contextForm.scale.high')}</span>
@@ -149,50 +149,50 @@ export default function ContextForm() {
       <PageHeader title={t('contextForm.title')} subtitle={t('contextForm.subtitle')} glowColor="emerald" />
 
       {error && (
-        <div className="rounded-lg border border-rose-400/20 bg-rose-400/10 p-3 text-sm text-rose-400">
+        <div className="rounded-[16px] border border-[color-mix(in_srgb,var(--sy-tomato)_28%,transparent)] bg-[color-mix(in_srgb,var(--sy-tomato)_10%,transparent)] px-4 py-3 text-[13.5px] text-sy-bad">
           {error}
         </div>
       )}
       {successId && (
-        <div className="rounded-lg border border-emerald-400/20 bg-emerald-400/10 p-3 text-sm text-emerald-400">
+        <div className="rounded-[16px] border border-[color-mix(in_srgb,var(--sy-good)_28%,transparent)] bg-[color-mix(in_srgb,var(--sy-good)_10%,transparent)] px-4 py-3 text-[13.5px] text-sy-good">
           {t('contextForm.result.success', { id: successId })}
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <Card className="bg-transparent border-[var(--divider)]">
+        <Card className="rounded-card border border-[var(--sy-rim)] bg-sy-glass shadow-[var(--sy-shadow)] ring-0">
           <CardHeader className="pb-4">
-            <CardTitle className="text-sm text-[var(--text-primary)]">{t('contextForm.sections.roleIdentity')}</CardTitle>
+            <CardTitle className="text-[15px] font-semibold tracking-[-0.005em] text-sy-text">{t('contextForm.sections.roleIdentity')}</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="context_name" className="text-[var(--text-muted)]">{t('contextForm.fields.contextNameLabel')}</Label>
+              <Label htmlFor="context_name" className="text-[12.5px] font-semibold text-sy-muted">{t('contextForm.fields.contextNameLabel')}</Label>
               <Input
                 id="context_name"
                 placeholder={t('contextForm.fields.contextNamePlaceholder')}
                 value={form.context_name}
                 onChange={(e) => handleChange('context_name', e.target.value)}
                 required
-                className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
+                className="min-h-11 rounded-[14px] border-sy-line-2 bg-sy-glass-2 px-3.5 text-[13.5px] text-sy-text placeholder:text-sy-faint focus-visible:border-sy-text focus-visible:ring-0"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="session_id" className="text-[var(--text-muted)]">{t('contextForm.fields.sessionIdLabel')}</Label>
+              <Label htmlFor="session_id" className="text-[12.5px] font-semibold text-sy-muted">{t('contextForm.fields.sessionIdLabel')}</Label>
               <Input
                 id="session_id"
                 placeholder={t('contextForm.fields.sessionIdPlaceholder')}
                 value={form.session_id}
                 onChange={(e) => handleChange('session_id', e.target.value)}
-                className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
+                className="min-h-11 rounded-[14px] border-sy-line-2 bg-sy-glass-2 px-3.5 text-[13.5px] text-sy-text placeholder:text-sy-faint focus-visible:border-sy-text focus-visible:ring-0"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="job_family" className="text-[var(--text-muted)]">{t('contextForm.fields.jobFamilyLabel')}</Label>
+              <Label htmlFor="job_family" className="text-[12.5px] font-semibold text-sy-muted">{t('contextForm.fields.jobFamilyLabel')}</Label>
               <select
                 id="job_family"
                 value={form.job_family}
                 onChange={(e) => handleChange('job_family', e.target.value)}
-                className="flex h-8 w-full rounded-lg border border-[var(--divider)] bg-transparent px-2.5 text-sm text-[var(--text-primary)] transition-colors focus-visible:border-cyan-400/50 focus-visible:outline-none"
+                className="flex min-h-11 w-full rounded-[14px] border border-sy-line-2 bg-sy-glass-2 px-3.5 text-[13.5px] text-sy-text transition-colors focus-visible:border-sy-text focus-visible:outline-none"
               >
                 {JOB_FAMILIES.map((jf) => (
                   <option key={jf.value} value={jf.value}>{t(jf.labelKey)}</option>
@@ -200,12 +200,12 @@ export default function ContextForm() {
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="job_level" className="text-[var(--text-muted)]">{t('contextForm.fields.jobLevelLabel')}</Label>
+              <Label htmlFor="job_level" className="text-[12.5px] font-semibold text-sy-muted">{t('contextForm.fields.jobLevelLabel')}</Label>
               <select
                 id="job_level"
                 value={form.job_level}
                 onChange={(e) => handleChange('job_level', e.target.value)}
-                className="flex h-8 w-full rounded-lg border border-[var(--divider)] bg-transparent px-2.5 text-sm text-[var(--text-primary)] transition-colors focus-visible:border-cyan-400/50 focus-visible:outline-none"
+                className="flex min-h-11 w-full rounded-[14px] border border-sy-line-2 bg-sy-glass-2 px-3.5 text-[13.5px] text-sy-text transition-colors focus-visible:border-sy-text focus-visible:outline-none"
               >
                 {JOB_LEVELS.map((jl) => (
                   <option key={jl.value} value={jl.value}>{t(jl.labelKey)}</option>
@@ -213,7 +213,7 @@ export default function ContextForm() {
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="leadership_scope" className="text-[var(--text-muted)]">{t('contextForm.fields.leadershipScopeLabel')}</Label>
+              <Label htmlFor="leadership_scope" className="text-[12.5px] font-semibold text-sy-muted">{t('contextForm.fields.leadershipScopeLabel')}</Label>
               <Input
                 id="leadership_scope"
                 type="number"
@@ -221,15 +221,15 @@ export default function ContextForm() {
                 max={4}
                 value={form.leadership_scope}
                 onChange={(e) => handleChange('leadership_scope', parseInt(e.target.value, 10) || 0)}
-                className="bg-transparent border-[var(--divider)] text-[var(--text-primary)]"
+                className="min-h-11 rounded-[14px] border-sy-line-2 bg-sy-glass-2 px-3.5 text-[13.5px] text-sy-text placeholder:text-sy-faint focus-visible:border-sy-text focus-visible:ring-0"
               />
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-transparent border-[var(--divider)]">
+        <Card className="rounded-card border border-[var(--sy-rim)] bg-sy-glass shadow-[var(--sy-shadow)] ring-0">
           <CardHeader className="pb-4">
-            <CardTitle className="text-sm text-[var(--text-primary)]">{t('contextForm.sections.contextDimensions')}</CardTitle>
+            <CardTitle className="text-[15px] font-semibold tracking-[-0.005em] text-sy-text">{t('contextForm.sections.contextDimensions')}</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {SCALE_FIELD_KEYS.map((key) => (
@@ -244,9 +244,9 @@ export default function ContextForm() {
           </CardContent>
         </Card>
 
-        <Card className="bg-transparent border-[var(--divider)]">
+        <Card className="rounded-card border border-[var(--sy-rim)] bg-sy-glass shadow-[var(--sy-shadow)] ring-0">
           <CardHeader className="pb-4">
-            <CardTitle className="text-sm text-[var(--text-primary)]">{t('contextForm.sections.successProfileNotes')}</CardTitle>
+            <CardTitle className="text-[15px] font-semibold tracking-[-0.005em] text-sy-text">{t('contextForm.sections.successProfileNotes')}</CardTitle>
           </CardHeader>
           <CardContent>
             <textarea
@@ -254,16 +254,16 @@ export default function ContextForm() {
               onChange={(e) => handleChange('success_profile_notes', e.target.value)}
               placeholder={t('contextForm.fields.successNotesPlaceholder')}
               rows={4}
-              className="w-full rounded-lg border border-[var(--divider)] bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] transition-colors focus-visible:border-cyan-400/50 focus-visible:outline-none placeholder:text-[var(--text-mute2)]"
+              className="w-full rounded-[14px] border border-sy-line-2 bg-sy-glass-2 px-3.5 py-2.5 text-[13.5px] leading-[1.45] text-sy-text transition-colors focus-visible:border-sy-text focus-visible:outline-none placeholder:text-sy-faint"
             />
           </CardContent>
         </Card>
 
         <div className="flex items-center gap-3">
-          <Button type="submit" disabled={loading || !form.context_name} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400">
+          <Button type="submit" disabled={loading || !form.context_name} className="h-[42px] rounded-full bg-sy-ink px-5 text-[13.5px] font-semibold text-sy-on-ink hover:bg-sy-ink hover:brightness-115 dark:hover:brightness-92">
             {loading ? t('contextForm.actions.creating') : t('contextForm.actions.create')}
           </Button>
-          <Button type="button" variant="outline" onClick={() => navigate('/dashboard')} className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent">
+          <Button type="button" variant="outline" onClick={() => navigate('/dashboard')} className="h-[42px] rounded-full border-sy-line-2 bg-sy-glass px-5 text-[13.5px] font-semibold text-sy-text hover:bg-sy-glass-2 hover:text-sy-text">
             {t('contextForm.actions.cancel')}
           </Button>
         </div>

@@ -41,10 +41,13 @@ import StatusBadgeShared from '@/components/common/StatusBadge';
 import { ValidityTierPill } from '@/components/ValidityTierPill';
 
 // ── BQ band helpers ─────────────────────────────────────────────────────────
+// Blueprint quality is a workflow gate (not a judgement of a person):
+// weak = failed gate (tomato), adequate = needs attention (butter),
+// strong = ready (pine). Solid badges carry their matching --sy-on-* text.
 const BQ_BANDS = [
-  { max: 0.70, key: 'weak',     bg: '#c93f3f', fg: '#fff' },
-  { max: 0.85, key: 'adequate', bg: '#d4a23c', fg: '#000' },
-  { max: 1.01, key: 'strong',   bg: '#3fa46a', fg: '#fff' },
+  { max: 0.70, key: 'weak',     bg: 'var(--sy-tomato)', fg: 'var(--sy-on-tomato)' },
+  { max: 0.85, key: 'adequate', bg: 'var(--sy-butter)', fg: 'var(--sy-on-butter)' },
+  { max: 1.01, key: 'strong',   bg: 'var(--sy-pine)',   fg: 'var(--sy-on-pine)' },
 ];
 
 function bqBand(bq) {
@@ -56,8 +59,8 @@ function revalidationWarning(dueAtIso, t) {
   if (!dueAtIso) return null;
   const due = new Date(dueAtIso);
   const days = Math.floor((due - Date.now()) / 86_400_000);
-  if (days < 0) return { color: '#c93f3f', label: t('blueprintList.revalidation.overdueDays', { days: -days }) };
-  if (days <= 30) return { color: '#d4a23c', label: t('blueprintList.revalidation.dueInDays', { days }) };
+  if (days < 0) return { color: 'var(--sy-bad)', label: t('blueprintList.revalidation.overdueDays', { days: -days }) };
+  if (days <= 30) return { color: 'var(--sy-butter-ink)', label: t('blueprintList.revalidation.dueInDays', { days }) };
   return null;
 }
 
@@ -65,20 +68,22 @@ function revalidationWarning(dueAtIso, t) {
 const ACTION_LABEL_KEYS = { 'submit-review': 'submit', approve: 'approve', validate: 'validate', deprecate: 'deprecate', archive: 'archive' };
 const ACTION_ICONS = { submit: Send, approve: CheckCircle2, validate: ShieldCheck, deprecate: Ban };
 
-// ── Status / BQ badge colour maps ───────────────────────────────────────────
-const STATUS_COLORS = {
-  draft: 'bg-transparent text-[var(--text-muted)]',
-  under_review: 'bg-sky-400/10 text-sky-400',
-  approved: 'bg-emerald-400/10 text-emerald-400',
-  validated: 'bg-emerald-400/10 text-emerald-400',
-  deprecated: 'bg-orange-400/10 text-orange-400',
-  archived: 'bg-transparent text-[var(--text-faint)]',
+// ── Status / BQ dot colour maps (DESIGN §9.5 status pill: --sy-well + dot) ──
+// draft / under review = needs a look (butter), approved / validated = pine,
+// deprecated = winding down (tomato), archived = faint.
+const STATUS_DOTS = {
+  draft: 'bg-sy-butter',
+  under_review: 'bg-sy-butter',
+  approved: 'bg-sy-pine',
+  validated: 'bg-sy-pine',
+  deprecated: 'bg-sy-tomato',
+  archived: 'bg-sy-faint',
 };
 
-const BQ_COLORS = {
-  blocked: 'bg-rose-400/10 text-rose-400',
-  advisory_only: 'bg-amber-400/10 text-amber-400',
-  selection_ready: 'bg-emerald-400/10 text-emerald-400',
+const BQ_DOTS = {
+  blocked: 'bg-sy-tomato',
+  advisory_only: 'bg-sy-butter',
+  selection_ready: 'bg-sy-pine',
 };
 
 // Map snake_case backend status to camelCase locale keys.
@@ -95,25 +100,27 @@ function StatusBadge({ status, t }) {
   const labelKey = STATUS_LABEL_KEYS[status];
   const label = labelKey ? t(`blueprintList.status.${labelKey}`) : status.replace('_', ' ');
   return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_COLORS[status] || 'bg-transparent text-[var(--text-muted)]'}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-full bg-sy-well px-2.5 py-1 text-xs font-semibold ${status === 'archived' ? 'text-sy-muted' : 'text-sy-text'}`}>
+      <span aria-hidden="true" className={`size-[7px] shrink-0 rounded-full ${STATUS_DOTS[status] || 'bg-sy-faint'}`} />
       {label}
     </span>
   );
 }
 
 function BQBadge({ score, t }) {
-  if (score == null) return <span className="text-xs text-[var(--text-mute2)]">--</span>;
+  if (score == null) return <span className="text-xs text-sy-faint">--</span>;
   const gate = score < 0.70 ? 'blocked' : score < 0.85 ? 'advisory_only' : 'selection_ready';
   const band = bqBand(score);
   return (
     <span className="inline-flex items-center gap-1.5">
-      <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${BQ_COLORS[gate]}`}>
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-sy-well px-2.5 py-1 text-xs font-semibold tabular-nums text-sy-text">
+        <span aria-hidden="true" className={`size-[7px] shrink-0 rounded-full ${BQ_DOTS[gate]}`} />
         {score.toFixed(2)}
       </span>
       {band && (
         <span style={{
           background: band.bg, color: band.fg,
-          padding: '2px 8px', borderRadius: 10, fontSize: 11, fontWeight: 600,
+          padding: '3px 9px', borderRadius: 999, fontSize: 11, fontWeight: 700,
         }}>
           {t(`blueprintList.bq.${band.key}`)}
         </span>
@@ -312,7 +319,7 @@ export default function BlueprintList() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <PageHeader title={t('blueprintList.title')} subtitle={t('blueprintList.subtitle')} glowColor="violet" />
-        {canAuthor && <Button onClick={() => navigate('/admin/agent-intake')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400">
+        {canAuthor && <Button onClick={() => navigate('/admin/agent-intake')} className="h-[42px] rounded-full bg-sy-ink px-5 text-[13.5px] font-semibold text-sy-on-ink hover:bg-sy-ink hover:brightness-115 dark:hover:brightness-92">
           + {t('blueprintList.newBlueprint')}
         </Button>}
       </div>
@@ -320,38 +327,38 @@ export default function BlueprintList() {
       <FilterBar schema={BLUEPRINT_FILTER_SCHEMA} filters={filters} t={t} shown={visibleRows.length} total={blueprints.length} />
 
       {error && (
-        <Card className="bg-rose-400/10 border-rose-400/20">
-          <CardContent className="py-4 text-sm text-rose-400">{error}</CardContent>
+        <Card className="rounded-tile bg-[color-mix(in_srgb,var(--sy-tomato)_10%,transparent)] ring-1 ring-[color-mix(in_srgb,var(--sy-tomato)_30%,transparent)]">
+          <CardContent className="py-4 text-sm text-sy-bad">{error}</CardContent>
         </Card>
       )}
 
-      <Card className="bg-transparent border-[var(--divider)]">
+      <Card className="rounded-card border border-[var(--sy-rim)] bg-sy-glass py-0 shadow-[var(--sy-shadow)] ring-0">
         <CardContent className="p-0">
           <Table>
             <TableHeader>
-              <TableRow className="border-[var(--divider)] hover:bg-transparent">
-                <TableHead className="text-[var(--text-muted)]">{t('blueprintList.table.roleTitle')}</TableHead>
-                <TableHead className="text-[var(--text-muted)]">{t('blueprintList.table.code')}</TableHead>
-                <TableHead className="text-[var(--text-muted)]">{t('blueprintList.table.jobFamily')}</TableHead>
-                <TableHead className="text-[var(--text-muted)]">{t('blueprintList.table.level')}</TableHead>
-                <TableHead className="text-[var(--text-muted)]">{t('blueprintList.table.version')}</TableHead>
-                <TableHead className="text-[var(--text-muted)]">{t('blueprintList.table.status')}</TableHead>
-                <TableHead className="text-[var(--text-muted)]">{t('blueprintList.table.bqScore')}</TableHead>
-                <TableHead className="text-[var(--text-muted)]">{t('blueprintList.table.validity')}</TableHead>
-                <TableHead className="text-[var(--text-muted)]">{t('blueprintList.table.revalidation')}</TableHead>
-                <TableHead className="text-[var(--text-muted)]">{t('blueprintList.table.dimensions')}</TableHead>
-                <TableHead className="text-end text-[var(--text-muted)]">{t('blueprintList.table.actions')}</TableHead>
+              <TableRow className="border-sy-line hover:scale-100 hover:bg-transparent">
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.roleTitle')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.code')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.jobFamily')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.level')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.version')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.status')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.bqScore')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.validity')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.revalidation')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.dimensions')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-end text-xs font-semibold text-sy-muted">{t('blueprintList.table.actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {loading ? (
-                <TableRow>
+                <TableRow className="border-0 hover:scale-100 hover:bg-transparent">
                   <TableCell colSpan={12}>
                     <LoadingSpinner text={t('blueprintList.table.loading')} />
                   </TableCell>
                 </TableRow>
               ) : blueprints.length === 0 ? (
-                <TableRow>
+                <TableRow className="border-0 hover:scale-100 hover:bg-transparent">
                   <TableCell colSpan={12}>
                     <EmptyState icon="\u25B3" title={t('blueprintList.table.emptyTitle')} description={t('blueprintList.table.emptyDescription')} />
                   </TableCell>
@@ -360,31 +367,31 @@ export default function BlueprintList() {
                 visibleRows.map((bp) => (
                   <TableRow
                     key={bp.id}
-                    className="cursor-pointer hover:bg-purple-500/10 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:scale-[1.01] border-[var(--divider)] transition-all duration-200"
+                    className="cursor-pointer border-sy-line text-[13.5px] transition-colors duration-150 last:border-0 hover:scale-100 hover:bg-sy-well"
                     onClick={() => navigate(`/admin/blueprints/${bp.id}`)}
                   >
-                    <TableCell className="font-medium text-[var(--text-primary)]">{bp.role_title}</TableCell>
-                    <TableCell className="font-mono text-xs text-[var(--text-faint)]">{bp.blueprint_code}</TableCell>
-                    <TableCell className="text-[var(--text-muted)]">{nsLabel(t, 'admin', 'contextForm.jobFamily', bp.job_family)}</TableCell>
-                    <TableCell className="text-[var(--text-muted)]">{nsLabel(t, 'admin', 'contextForm.jobLevel', bp.role_level)}</TableCell>
-                    <TableCell className="font-mono text-xs text-[var(--text-muted)]">{bp.blueprint_version}</TableCell>
-                    <TableCell><StatusBadge status={bp.approval_status} t={t} /></TableCell>
-                    <TableCell><BQBadge score={bp.blueprint_quality_score} t={t} /></TableCell>
-                    <TableCell>
+                    <TableCell className="px-3 py-3 font-semibold text-sy-text">{bp.role_title}</TableCell>
+                    <TableCell className="px-3 py-3 font-mono text-xs text-sy-muted">{bp.blueprint_code}</TableCell>
+                    <TableCell className="px-3 py-3 text-sy-muted">{nsLabel(t, 'admin', 'contextForm.jobFamily', bp.job_family)}</TableCell>
+                    <TableCell className="px-3 py-3 text-sy-muted">{nsLabel(t, 'admin', 'contextForm.jobLevel', bp.role_level)}</TableCell>
+                    <TableCell className="px-3 py-3 font-mono text-xs tabular-nums text-sy-muted">{bp.blueprint_version}</TableCell>
+                    <TableCell className="px-3 py-3"><StatusBadge status={bp.approval_status} t={t} /></TableCell>
+                    <TableCell className="px-3 py-3"><BQBadge score={bp.blueprint_quality_score} t={t} /></TableCell>
+                    <TableCell className="px-3 py-3">
                       {bp.validity_tier
                         ? <ValidityTierPill tier={bp.validity_tier} />
-                        : <span className="text-[var(--text-faint)]">—</span>}
+                        : <span className="text-sy-faint">—</span>}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="px-3 py-3">
                       {(() => {
                         const w = revalidationWarning(bp.revalidation_due_at, t);
                         return w
                           ? <span style={{ color: w.color, fontSize: 12, fontWeight: 600 }}>{w.label}</span>
-                          : <span className="text-[var(--text-faint)]">—</span>;
+                          : <span className="text-sy-faint">—</span>;
                       })()}
                     </TableCell>
-                    <TableCell className="text-center text-[var(--text-muted)]">{bp.dimensions?.length || 0}</TableCell>
-                    <TableCell className="text-end" onClick={(e) => e.stopPropagation()}>
+                    <TableCell className="px-3 py-3 text-center tabular-nums text-sy-muted">{bp.dimensions?.length || 0}</TableCell>
+                    <TableCell className="px-3 py-3 text-end" onClick={(e) => e.stopPropagation()}>
                       <ActionsMenu
                         label={t('blueprintList.table.actions')}
                         ariaLabel={t('blueprintList.actions.menuFor', { title: bp.role_title || bp.blueprint_code })}

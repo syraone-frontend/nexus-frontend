@@ -13,8 +13,8 @@ import { groupByModule } from './groupByModule';
 function Meta({ label, children }) {
   return (
     <div>
-      <p className="text-xs text-[var(--text-faint)]">{label}</p>
-      <p className="text-sm font-medium text-[var(--text-primary)] break-words">{children}</p>
+      <p className="text-[12px] font-semibold text-sy-muted">{label}</p>
+      <p className="mt-0.5 text-[15px] font-semibold tracking-[-0.005em] tabular-nums text-sy-text break-words">{children}</p>
     </div>
   );
 }
@@ -86,7 +86,7 @@ export default function FormPreview() {
       />
 
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={() => navigate(-1)} className="text-xs text-cyan-400 hover:text-cyan-300">
+        <button type="button" onClick={() => navigate(-1)} className="inline-flex h-[34px] items-center rounded-full border border-sy-line-2 bg-sy-glass px-4 text-[12.5px] font-semibold text-sy-text transition-colors hover:bg-sy-glass-2">
           {t('w3Feed.formPreview.back')}
         </button>
         {form && (
@@ -95,26 +95,26 @@ export default function FormPreview() {
             onClick={tryItYourself}
             disabled={starting || !form.is_active || !(preview?.items?.length)}
             data-testid="form-preview-try"
-            className="px-3 py-1.5 rounded-md text-xs font-semibold bg-[var(--primary)] text-black disabled:opacity-50"
+            className="inline-flex h-[34px] items-center rounded-full bg-sy-ink px-4 text-[12.5px] font-semibold text-sy-on-ink transition-[filter] hover:brightness-115 dark:hover:brightness-92 disabled:cursor-not-allowed disabled:opacity-45"
           >
             {starting ? t('w3Feed.formPreview.tryIt.starting') : t('w3Feed.formPreview.tryIt.button')}
           </button>
         )}
       </div>
       {form && (
-        <p className="text-xs text-[var(--text-faint)]">{t('w3Feed.formPreview.tryIt.hint')}</p>
+        <p className="text-[12px] text-sy-faint">{t('w3Feed.formPreview.tryIt.hint')}</p>
       )}
       {startError && (
-        <p role="alert" className="text-sm text-rose-400">{startError}</p>
+        <p role="alert" className="text-[13.5px] text-sy-bad">{startError}</p>
       )}
 
-      {loading && <p className="text-sm text-[var(--text-faint)]">{t('w3Feed.formPreview.loading')}</p>}
+      {loading && <p className="text-[13.5px] text-sy-muted">{t('w3Feed.formPreview.loading')}</p>}
       {!loading && error && (
-        <p role="alert" className="p-3 rounded-lg bg-rose-400/10 border border-rose-400/20 text-sm text-rose-400">{error}</p>
+        <p role="alert" className="rounded-[16px] border border-[color-mix(in_srgb,var(--sy-tomato)_28%,transparent)] bg-[color-mix(in_srgb,var(--sy-tomato)_10%,transparent)] px-4 py-3 text-[13.5px] text-sy-bad">{error}</p>
       )}
 
       {form && (
-        <section className="glass-card p-6 grid grid-cols-2 md:grid-cols-4 gap-4" data-testid="form-preview-meta">
+        <section className="glass-card p-[18px] sm:p-6 grid grid-cols-2 md:grid-cols-4 gap-4" data-testid="form-preview-meta">
           <Meta label={t('w3Feed.formPreview.meta.version')}>{form.version}</Meta>
           <Meta label={t('w3Feed.formPreview.meta.items')}>{form.item_count}</Meta>
           <Meta label={t('w3Feed.formPreview.meta.status')}>
@@ -142,20 +142,20 @@ export default function FormPreview() {
 
       {groups.map(([module, items]) => (
         <section key={module} className="glass-card p-6 space-y-3" data-testid={`form-preview-module-${module}`}>
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+          <h2 className="text-[15px] font-semibold tracking-[-0.005em] text-sy-text">
             {t('w3Feed.formPreview.moduleHeading', { module, count: items.length })}
           </h2>
           <ol className="space-y-3">
             {items.map((item) => (
-              <li key={`${item.item_id}-${item.sequence_order}`} className="border-t border-[var(--divider)] pt-3">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-faint)]">
-                  <span className="font-mono">#{item.sequence_order}</span>
-                  <span className="font-mono">{item.item_code}</span>
+              <li key={`${item.item_id}-${item.sequence_order}`} className="border-t border-sy-line pt-3">
+                <div className="flex flex-wrap items-center gap-2 text-[12px] text-sy-muted">
+                  <span className="font-semibold tabular-nums text-sy-text">#{item.sequence_order}</span>
+                  <span className="rounded-full bg-sy-well px-2 py-0.5 font-semibold tabular-nums">{item.item_code}</span>
                   <span>· {item.dimension_name || item.dimension_id}</span>
                   <span>· {domainLabel(item.domain_id)}</span>
                   <span>· {methodLabel(item.method_family)}</span>
                 </div>
-                <p className="mt-1 text-sm text-[var(--text-secondary)] whitespace-pre-line">
+                <p className="mt-1.5 text-[13.5px] leading-[1.45] text-sy-text whitespace-pre-line">
                   {item.item_text || t('w3Feed.formPreview.noText')}
                 </p>
               </li>

@@ -58,7 +58,7 @@ export default function RoleTemplateDetail({ templateId }) {
           <dl className="grid grid-cols-2 gap-x-3 gap-y-1">
             {contextEntries.map(([key, value]) => (
               <div key={key} className="contents">
-                <dt className="opacity-70">{contextLabel(key)}</dt>
+                <dt className="text-sy-muted">{contextLabel(key)}</dt>
                 <dd dir="auto">{formatValue(value) ?? t('w3Feed.roleTemplate.noValue')}</dd>
               </div>
             ))}
@@ -70,13 +70,13 @@ export default function RoleTemplateDetail({ templateId }) {
         {requirements.length === 0 ? (
           <p>{t('w3Feed.roleTemplate.noValue')}</p>
         ) : (
-          <table className="w-full text-start">
+          <table className="w-full text-start tabular-nums">
             <thead>
               <tr>
-                <th className="text-start font-normal opacity-70">{t('w3Feed.roleTemplate.columns.dimension')}</th>
-                <th className="text-start font-normal opacity-70">{t('w3Feed.roleTemplate.columns.requiredLevel')}</th>
-                <th className="text-start font-normal opacity-70">{t('w3Feed.roleTemplate.columns.weight')}</th>
-                <th className="text-start font-normal opacity-70">{t('w3Feed.roleTemplate.columns.critical')}</th>
+                <th className="text-start font-semibold text-sy-muted">{t('w3Feed.roleTemplate.columns.dimension')}</th>
+                <th className="text-start font-semibold text-sy-muted">{t('w3Feed.roleTemplate.columns.requiredLevel')}</th>
+                <th className="text-start font-semibold text-sy-muted">{t('w3Feed.roleTemplate.columns.weight')}</th>
+                <th className="text-start font-semibold text-sy-muted">{t('w3Feed.roleTemplate.columns.critical')}</th>
               </tr>
             </thead>
             <tbody>
@@ -84,7 +84,7 @@ export default function RoleTemplateDetail({ templateId }) {
                 <tr key={r.dimension_id}>
                   <td>
                     {glossaryLabel(t, 'dimension.name', r.dimension_id)}{' '}
-                    <span className="font-mono opacity-60" dir="ltr">{r.dimension_id}</span>
+                    <span className="text-sy-muted" dir="ltr">{r.dimension_id}</span>
                   </td>
                   <td>{r.required_level}</td>
                   <td>{r.weight}</td>
@@ -96,7 +96,7 @@ export default function RoleTemplateDetail({ templateId }) {
         )}
       </div>
       {(tpl.provenance || tpl.notes) && (
-        <div className="opacity-80 space-y-1">
+        <div className="text-sy-muted space-y-1">
           {tpl.provenance && <p>{t('w3Feed.roleTemplate.provenance', { text: tpl.provenance })}</p>}
           {tpl.notes && <p>{t('w3Feed.roleTemplate.notes', { text: tpl.notes })}</p>}
         </div>

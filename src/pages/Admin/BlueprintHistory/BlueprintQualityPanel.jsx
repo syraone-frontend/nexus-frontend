@@ -21,9 +21,9 @@ const COMPONENT_ROWS = [
 ];
 
 const GATE_STATUS = {
-  blocked: { key: 'w3Bp.quality.gate.blocked', cls: 'bg-rose-400/10 text-rose-400' },
-  advisory_only: { key: 'w3Bp.quality.gate.advisoryOnly', cls: 'bg-amber-400/10 text-amber-400' },
-  selection_ready: { key: 'w3Bp.quality.gate.selectionReady', cls: 'bg-emerald-400/10 text-emerald-400' },
+  blocked: { key: 'w3Bp.quality.gate.blocked', dot: 'bg-sy-tomato' },
+  advisory_only: { key: 'w3Bp.quality.gate.advisoryOnly', dot: 'bg-sy-butter' },
+  selection_ready: { key: 'w3Bp.quality.gate.selectionReady', dot: 'bg-sy-pine' },
 };
 
 const fmt = (v, digits) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(digits) : '—');
@@ -51,18 +51,18 @@ export default function BlueprintQualityPanel({ blueprintId, role }) {
   const gate = data ? GATE_STATUS[data.gate_status] : null;
 
   return (
-    <Card className="bg-transparent border-[var(--divider)]" data-testid="w3bp-quality">
+    <Card className="rounded-card border border-[var(--sy-rim)] bg-sy-glass shadow-[var(--sy-shadow)] ring-0" data-testid="w3bp-quality">
       <CardContent className="py-4 px-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-[var(--text-primary)]">{t('w3Bp.quality.heading')}</h2>
+          <h2 className="text-[15px] font-semibold tracking-[-0.005em] text-sy-text">{t('w3Bp.quality.heading')}</h2>
           <Button size="sm" variant="outline" disabled={loading} onClick={load}>
             {loading ? t('w3Bp.quality.loading') : data ? t('w3Bp.quality.refresh') : t('w3Bp.quality.load')}
           </Button>
         </div>
-        <p className="text-xs text-[var(--text-muted)]">{t('w3Bp.quality.help')}</p>
+        <p className="text-xs text-sy-muted">{t('w3Bp.quality.help')}</p>
 
         {error && (
-          <div role="alert" className="rounded-md bg-rose-400/10 border border-rose-400/20 px-3 py-2 text-sm text-rose-400">
+          <div role="alert" className="rounded-[14px] border border-[color-mix(in_srgb,var(--sy-tomato)_30%,transparent)] bg-[color-mix(in_srgb,var(--sy-tomato)_10%,transparent)] px-3 py-2 text-sm text-sy-bad">
             {error}
           </div>
         )}
@@ -70,26 +70,27 @@ export default function BlueprintQualityPanel({ blueprintId, role }) {
         {data && (
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-sm text-[var(--text-muted)]">{t('w3Bp.quality.bqLabel')}</span>
-              <strong className="text-2xl font-bold text-[var(--text-primary)]" dir="ltr">{fmt(data.bq_score, 3)}</strong>
-              <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${gate?.cls || 'bg-zinc-400/10 text-zinc-400'}`}>
+              <span className="text-sm text-sy-muted">{t('w3Bp.quality.bqLabel')}</span>
+              <strong className="text-2xl font-semibold tracking-[-0.03em] tabular-nums text-sy-text" dir="ltr">{fmt(data.bq_score, 3)}</strong>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-sy-well px-2.5 py-1 text-xs font-semibold text-sy-text">
+                <span aria-hidden="true" className={`size-[7px] shrink-0 rounded-full ${gate?.dot || 'bg-sy-faint'}`} />
                 {gate ? t(gate.key) : data.gate_status}
               </span>
             </div>
-            <table className="w-full text-xs">
+            <table className="w-full text-[13px]">
               <thead>
-                <tr className="text-[var(--text-faint)]">
-                  <th className="py-1 text-start font-normal">{t('w3Bp.quality.component')}</th>
-                  <th className="py-1 text-end font-normal">{t('w3Bp.quality.value')}</th>
-                  <th className="py-1 text-end font-normal">{t('w3Bp.quality.weight')}</th>
+                <tr className="text-sy-muted">
+                  <th className="pt-1 pb-2 text-start text-xs font-semibold">{t('w3Bp.quality.component')}</th>
+                  <th className="pt-1 pb-2 text-end text-xs font-semibold">{t('w3Bp.quality.value')}</th>
+                  <th className="pt-1 pb-2 text-end text-xs font-semibold">{t('w3Bp.quality.weight')}</th>
                 </tr>
               </thead>
               <tbody>
                 {COMPONENT_ROWS.map((r) => (
-                  <tr key={r.k} className="border-t border-[var(--divider)]">
-                    <td className="py-1 text-[var(--text-muted)]">{t(r.labelKey)}</td>
-                    <td className="py-1 text-end text-[var(--text-primary)]" dir="ltr">{fmt(data.components?.[r.k], 2)}</td>
-                    <td className="py-1 text-end text-[var(--text-faint)]" dir="ltr">×{r.weight}</td>
+                  <tr key={r.k} className="border-t border-sy-line">
+                    <td className="py-1 text-sy-muted">{t(r.labelKey)}</td>
+                    <td className="py-1.5 text-end tabular-nums text-sy-text" dir="ltr">{fmt(data.components?.[r.k], 2)}</td>
+                    <td className="py-1.5 text-end tabular-nums text-sy-muted" dir="ltr">×{r.weight}</td>
                   </tr>
                 ))}
               </tbody>

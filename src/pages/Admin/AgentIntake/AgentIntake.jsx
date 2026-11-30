@@ -184,7 +184,7 @@ export default function AgentIntake() {
               >
                 <div className="ai-step-icon" aria-hidden="true">
                   {status === 'completed' ? (
-                    <span className="ai-step-check">&#10003;</span>
+                    <span className="ai-step-check">{'\u2713'}</span>
                   ) : (
                     cat.num
                   )}
