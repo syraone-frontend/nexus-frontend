@@ -49,7 +49,7 @@ const AUDIENCE_COLOR = {
 };
 
 function AudienceBadge({ audience, t }) {
-  const cls = AUDIENCE_COLOR[audience] || 'text-sy-muted bg-transparent border-sy-line';
+  const cls = AUDIENCE_COLOR[audience] || 'text-[color-mix(in_srgb,var(--sy-muted)_68%,var(--sy-text))] bg-transparent border-sy-line';
   return (
     <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${cls}`}>
       {t(`allReports.audience.${audience}`, { defaultValue: audience })}
@@ -195,11 +195,11 @@ function CandidateReports() {
                         <ValidityBadge state={report.validity_state} />
                       )}
                       {held ? (
-                        <Button size="sm" variant="outline" className="font-semibold">
+                        <Button size="sm" variant="outline" className="font-semibold max-sm:min-h-11">
                           {t('list.card.viewStatus')}
                         </Button>
                       ) : (
-                        <Button size="sm" className="rounded-full bg-sy-ink text-sy-on-ink hover:bg-sy-ink hover:brightness-115 dark:hover:brightness-90 font-semibold disabled:opacity-45">
+                        <Button size="sm" className="rounded-full bg-sy-ink text-sy-on-ink hover:bg-sy-ink hover:brightness-115 dark:hover:brightness-90 font-semibold disabled:opacity-45 max-sm:min-h-11">
                           {t('list.card.viewReport')}
                         </Button>
                       )}
@@ -355,7 +355,7 @@ function AdminReports() {
                     <TableCell><ValidityBadge state={r.validity_state} /></TableCell>
                     <TableCell className="text-xs text-[var(--text-faint)]">{fmtDate(r.generated_at)}</TableCell>
                     <TableCell className="text-right">
-                      <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); openReport(r); }}>{t('allReports.table.view')}</Button>
+                      <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); openReport(r); }} className="max-sm:min-h-11">{t('allReports.table.view')}</Button>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -383,7 +383,7 @@ function AdminReports() {
                 </div>
               </div>
               <Button onClick={handleGenerate} disabled={generating || !canGenerate}
-                className="rounded-full bg-sy-ink text-sy-on-ink hover:bg-sy-ink hover:brightness-115 dark:hover:brightness-90 font-semibold disabled:opacity-45">
+                className="rounded-full bg-sy-ink text-sy-on-ink hover:bg-sy-ink hover:brightness-115 dark:hover:brightness-90 font-semibold disabled:opacity-45 max-sm:min-h-11">
                 {generating ? t('admin.list.generate.submitting') : t('admin.list.generate.submit')}
               </Button>
               {generateSuccess && <div className="rounded-[14px] border border-sy-good/25 bg-sy-good/10 px-3 py-2.5 text-sm text-sy-good">{generateSuccess}</div>}

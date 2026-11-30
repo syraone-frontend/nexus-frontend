@@ -18,7 +18,7 @@
   /* text */
   --ink-1: var(--sy-text);
   --ink-2: color-mix(in srgb, var(--sy-text) 82%, var(--sy-muted));
-  --ink-3: var(--sy-muted);
+  --ink-3: color-mix(in srgb, var(--sy-muted) 68%, var(--sy-text));
   --ink-4: var(--sy-faint);
 
   /* accent (was teal): pine, lifted in dark via --sy-pine-line */
@@ -52,7 +52,7 @@
   --easeOut: var(--sy-ease);
 
   /* type: Urbanist; Arabic falls through to IBM Plex Sans Arabic */
-  --cr-font: var(--sy-font);
+  --cr-font: var(--font-sans);
 
   background: transparent;
   color: var(--ink-1);
@@ -67,7 +67,6 @@
 }
 
 html[lang="ar"] .cinematic-admin-report {
-  --cr-font: 'IBM Plex Sans Arabic', var(--sy-font);
   line-height: 1.6;
 }
 
@@ -187,7 +186,7 @@ html.dark .cinematic-admin-report {
 /* Buttons: ghost pill + ink primary (DESIGN §9.1) */
 .cinematic-admin-report .report-btn {
   border-radius: 999px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 9px 20px;
   font-family: var(--cr-font);
   font-size: 13.5px;
@@ -445,7 +444,7 @@ html.dark .cinematic-admin-report .report-btn-primary:hover:not(:disabled) { fil
   transition: color 0.18s var(--easeOut), background-color 0.18s var(--easeOut);
   position: relative;
 }
-.cinematic-admin-report .nav-rail a .num { font-size: 11px; color: var(--ink-4); width: 22px; transition: color 0.18s var(--easeOut); }
+.cinematic-admin-report .nav-rail a .num { font-size: 11px; color: var(--ink-3); width: 22px; transition: color 0.18s var(--easeOut); }
 .cinematic-admin-report .nav-rail a.active { color: var(--sy-on-ink); background: var(--sy-ink); }
 .cinematic-admin-report .nav-rail a.active .num { color: var(--sy-butter); }
 .cinematic-admin-report .nav-rail a:hover:not(.active) { color: var(--ink-1); background: var(--sy-well); }
@@ -1094,4 +1093,8 @@ html[lang="ar"] .cinematic-admin-report * { text-transform: none !important; }
     break-after: avoid;
     page-break-after: avoid;
   }
+}
+
+@media (max-width: 620px) {
+  .cinematic-admin-report .nr-segment-btn { min-height: 44px; }
 }

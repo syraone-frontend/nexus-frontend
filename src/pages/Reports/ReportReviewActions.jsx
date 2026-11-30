@@ -54,13 +54,13 @@ export default function ReportReviewActions({ reportIds, onDone, appearance = 'a
   };
 
   const isReport = appearance === 'report';
-  const btn = isReport ? 'nr-btn' : 'inline-flex items-center justify-center rounded-md px-3 py-1.5 text-sm font-semibold disabled:opacity-50';
+  const btn = isReport ? 'nr-btn' : 'inline-flex items-center justify-center rounded-md px-3 py-1.5 text-sm font-semibold disabled:opacity-50 max-sm:min-h-11';
   const approveCls = isReport ? `${btn} nr-btn-primary` : `${btn} rounded-full bg-sy-ink text-sy-on-ink hover:brightness-115 dark:hover:brightness-90`;
   const rejectCls = isReport ? `${btn} nr-btn-secondary` : `${btn} rounded-full border border-sy-line-2 bg-sy-glass text-sy-bad hover:bg-sy-tomato/10`;
 
   return (
     <div className="report-review-actions" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <label htmlFor={notesId} className={isReport ? 'nr-label' : 'text-xs text-sy-muted'}>
+      <label htmlFor={notesId} className={isReport ? 'nr-label' : 'text-xs text-[color-mix(in_srgb,var(--sy-muted)_68%,var(--sy-text))]'}>
         {t('review.notesLabel')}
       </label>
       <textarea

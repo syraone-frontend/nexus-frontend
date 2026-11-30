@@ -72,7 +72,7 @@ export default function ReviewQueue() {
       )}
 
       {queueForbidden && !loading && (
-        <p className="text-xs text-sy-muted" role="note">{t('review.queueForbidden')}</p>
+        <p className="text-xs text-[color-mix(in_srgb,var(--sy-muted)_68%,var(--sy-text))]" role="note">{t('review.queueForbidden')}</p>
       )}
 
       {loading ? (
@@ -89,16 +89,16 @@ export default function ReviewQueue() {
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-sy-text truncate">{g.subject_name || g.subject_email || g.session_id.slice(0, 8)}</p>
                   {g.subject_email && g.subject_name && (
-                    <p className="text-xs text-sy-muted font-mono truncate">{g.subject_email}</p>
+                    <p className="text-xs text-[color-mix(in_srgb,var(--sy-muted)_68%,var(--sy-text))] font-mono truncate">{g.subject_email}</p>
                   )}
-                  <p className="text-xs text-sy-muted mt-1">
+                  <p className="text-xs text-[color-mix(in_srgb,var(--sy-muted)_68%,var(--sy-text))] mt-1">
                     {g.use_case ? glossaryLabel(t, 'useCase', g.use_case) : '—'}
                     {' · '}
                     {g.validity_state ? glossaryLabel(t, 'validityState', g.validity_state) : '—'}
                     {' · '}
                     {formatDate(g.generated_at, i18n.language)}
                   </p>
-                  <p className="text-xs text-sy-muted mt-1">
+                  <p className="text-xs text-[color-mix(in_srgb,var(--sy-muted)_68%,var(--sy-text))] mt-1">
                     {t('review.audiences')}{' '}
                     {g.audiences.map((a) => t(`allReports.audience.${a}`, { defaultValue: a })).join(', ')}
                   </p>
@@ -114,7 +114,7 @@ export default function ReviewQueue() {
                 </div>
                 <button
                   type="button"
-                  className="text-xs font-semibold text-sy-text underline-offset-2 hover:underline"
+                  className="text-xs font-semibold text-sy-text underline-offset-2 hover:underline max-sm:min-h-11 max-sm:px-2"
                   onClick={() => navigate(`/reports/${g.session_id}/admin`)}
                 >
                   {t('review.openReport')}
@@ -127,7 +127,7 @@ export default function ReviewQueue() {
               ) : (
                 // BUG-55: an assessor sees their candidates' hiring-support
                 // reports but governance decides them (PRD 9.11).
-                <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-sy-butter/20 px-2.5 py-0.5 text-xs font-semibold text-[var(--sy-butter-ink)] before:size-[7px] before:rounded-full before:bg-sy-butter before:content-['']"
+                <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-sy-butter/20 px-2.5 py-0.5 text-xs font-semibold text-[color-mix(in_srgb,var(--sy-butter-ink)_78%,var(--sy-text))] before:size-[7px] before:rounded-full before:bg-sy-butter before:content-['']"
                   data-testid="awaiting-governance">
                   {t('review.awaitingGovernance')}
                 </p>
