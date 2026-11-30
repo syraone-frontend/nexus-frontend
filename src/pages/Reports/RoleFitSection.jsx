@@ -24,10 +24,12 @@ import LoadingSpinner from '@/components/common/LoadingSpinner';
 // Map to camelCase keys for translation lookups while keeping the original
 // strings as the style-map keys (style only, never displayed text).
 const FIT_BAND_STYLES = {
-  'Strong Fit': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300',
-  'Good Fit': 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300',
-  'Conditional Fit': 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300',
-  'Weak Fit': 'bg-rose-100 text-rose-700 dark:bg-rose-900 dark:text-rose-300',
+  // Neutral confidence scale: a fit band is a result about a person, so it is
+  // never red/green (DESIGN state mapping). Strongest band reads strongest.
+  'Strong Fit': 'bg-[var(--sy-conf-high)] text-[var(--sy-on-pine)]',
+  'Good Fit': 'bg-[color-mix(in_srgb,var(--sy-conf-high)_16%,transparent)] text-[var(--sy-conf-high)]',
+  'Conditional Fit': 'bg-[color-mix(in_srgb,var(--sy-conf-mid)_16%,transparent)] text-[color-mix(in_srgb,var(--sy-conf-mid)_80%,var(--sy-text))]',
+  'Weak Fit': 'bg-sy-well text-sy-muted',
 };
 
 const FIT_BAND_KEY = {
@@ -38,9 +40,9 @@ const FIT_BAND_KEY = {
 };
 
 const CONFIDENCE_STYLES = {
-  High: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300',
-  Moderate: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300',
-  Low: 'bg-slate-100 text-[var(--text-muted)] dark:bg-[var(--surface-sunken)] dark:text-[var(--text-faint)]',
+  High: 'bg-[color-mix(in_srgb,var(--sy-conf-high)_16%,transparent)] text-[var(--sy-conf-high)]',
+  Moderate: 'bg-[color-mix(in_srgb,var(--sy-conf-mid)_16%,transparent)] text-[color-mix(in_srgb,var(--sy-conf-mid)_80%,var(--sy-text))]',
+  Low: 'bg-sy-well text-sy-muted',
 };
 
 const CONFIDENCE_KEY = {
@@ -55,19 +57,19 @@ function DimensionFitBar({ dim }) {
   const fitPercent = Math.round(dim.fit_value * 100);
   const gapSign = dim.gap > 0 ? '+' : '';
   const gapColor = dim.gap > 0
-    ? 'text-emerald-600 dark:text-emerald-400'
+    ? 'text-[var(--sy-conf-high)]'
     : dim.gap < 0
-    ? 'text-rose-600 dark:text-rose-400'
+    ? 'text-sy-muted'
     : 'text-muted-foreground';
 
   // Bar color based on fit value
   const barColor = dim.fit_value >= 0.85
-    ? 'bg-emerald-500'
+    ? 'bg-[var(--sy-conf-high)]'
     : dim.fit_value >= 0.75
-    ? 'bg-blue-500'
+    ? 'bg-[color-mix(in_srgb,var(--sy-conf-high)_55%,var(--sy-conf-mid))]'
     : dim.fit_value >= 0.60
-    ? 'bg-amber-500'
-    : 'bg-rose-500';
+    ? 'bg-[var(--sy-conf-mid)]'
+    : 'bg-[var(--sy-conf-low)]';
 
   return (
     <div className="space-y-1.5">
@@ -85,9 +87,9 @@ function DimensionFitBar({ dim }) {
           </span>
         </div>
       </div>
-      <div className="relative h-2 w-full overflow-hidden rounded-full bg-muted">
+      <div className="relative h-2 w-full overflow-hidden rounded-full bg-sy-well">
         <div
-          className={`absolute inset-y-0 left-0 rounded-full transition-all duration-500 ${barColor}`}
+          className={`absolute inset-y-0 start-0 rounded-full ${barColor}`}
           style={{ width: `${fitPercent}%` }}
         />
       </div>
@@ -152,8 +154,8 @@ export default function RoleFitSection({ data: externalData }) {
   if (error) {
     return (
       <div className="max-w-xl space-y-4">
-        <div className="rounded-lg border border-rose-400/20 bg-rose-400/10 p-4">
-          <p className="text-sm font-medium text-rose-400">{error}</p>
+        <div className="rounded-[14px] border border-sy-bad/25 bg-sy-bad/10 p-4">
+          <p className="text-sm font-medium text-sy-bad">{error}</p>
         </div>
         {isStandalone && (
           <Button variant="outline" onClick={() => navigate('/reports')}>
@@ -170,7 +172,7 @@ export default function RoleFitSection({ data: externalData }) {
     ? Math.round(fitData.overall_fit_score * 100)
     : null;
 
-  const bandStyle = FIT_BAND_STYLES[fitData.fit_band] || 'bg-slate-100 text-[var(--text-muted)]';
+  const bandStyle = FIT_BAND_STYLES[fitData.fit_band] || 'bg-sy-well text-sy-muted';
   const bandKey = FIT_BAND_KEY[fitData.fit_band];
   const bandLabel = bandKey ? t(`roleFit.fitBand.${bandKey}`) : (fitData.fit_band || t('roleFit.missingValue'));
   const confStyle = CONFIDENCE_STYLES[fitData.confidence] || CONFIDENCE_STYLES.Low;
@@ -214,7 +216,7 @@ export default function RoleFitSection({ data: externalData }) {
           </CardHeader>
           <CardContent>
             <div className="flex items-baseline gap-2">
-              <span className="text-5xl font-extrabold tabular-nums text-foreground">
+              <span className="text-5xl font-semibold tabular-nums tracking-tight text-foreground">
                 {fitPercent != null ? fitPercent : t('roleFit.missingValue')}
               </span>
               <span className="text-lg text-muted-foreground">{t('roleFit.cards.scoreUnit')}</span>
@@ -247,13 +249,13 @@ export default function RoleFitSection({ data: externalData }) {
           <CardContent>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <span className="text-3xl font-bold tabular-nums text-emerald-600">
+                <span className="text-3xl font-bold tabular-nums tracking-tight text-[var(--sy-conf-high)]">
                   {fitData.dimensions_above_target}
                 </span>
                 <p className="text-xs text-muted-foreground">{t('roleFit.cards.aboveTarget')}</p>
               </div>
               <div>
-                <span className="text-3xl font-bold tabular-nums text-rose-600">
+                <span className="text-3xl font-bold tabular-nums tracking-tight text-sy-text">
                   {fitData.dimensions_below_target}
                 </span>
                 <p className="text-xs text-muted-foreground">{t('roleFit.cards.belowTarget')}</p>
@@ -275,7 +277,7 @@ export default function RoleFitSection({ data: externalData }) {
         {fitData.governance_state && fitData.governance_state !== 'VISIBLE' && (
           <>
             <Separator orientation="vertical" className="h-4" />
-            <Badge variant="outline" className="text-amber-600 border-amber-300">
+            <Badge variant="outline" className="rounded-full text-[var(--sy-butter-ink)] border-[color-mix(in_srgb,var(--sy-butter)_60%,transparent)] bg-[color-mix(in_srgb,var(--sy-butter)_16%,transparent)]">
               {fitData.governance_state}
             </Badge>
           </>

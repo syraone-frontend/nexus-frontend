@@ -45,9 +45,9 @@ function scoreBand(score) {
 
 function bandCSSVar(score) {
   const band = scoreBand(score);
-  if (band === 'high')     return { c: 'var(--nr-high)',     bg: 'var(--nr-high-bg)',     bandKey: 'strong' };
-  if (band === 'moderate') return { c: 'var(--nr-moderate)', bg: 'var(--nr-moderate-bg)', bandKey: 'moderate' };
-  if (band === 'low')      return { c: 'var(--nr-low)',      bg: 'var(--nr-low-bg)',      bandKey: 'developing' };
+  if (band === 'high')     return { c: 'var(--nr-high)',     bg: 'var(--nr-high-bg)',     f: 'var(--nr-high-fill)',     bandKey: 'strong' };
+  if (band === 'moderate') return { c: 'var(--nr-moderate)', bg: 'var(--nr-moderate-bg)', f: 'var(--nr-moderate-fill)', bandKey: 'moderate' };
+  if (band === 'low')      return { c: 'var(--nr-low)',      bg: 'var(--nr-low-bg)',      f: 'var(--nr-low-fill)',      bandKey: 'developing' };
   return { c: 'var(--nr-fg-mute2)', bg: 'var(--nr-bg-sunken)', bandKey: 'unknown' };
 }
 
@@ -267,6 +267,7 @@ function KV({ label, value, mono }) {
 function MiniStat({ num, label, color }) {
   return (
     <div
+      className="nr-ministat"
       style={{
         background: 'var(--nr-bg)',
         borderRadius: 'var(--nr-radius)',
@@ -279,11 +280,11 @@ function MiniStat({ num, label, color }) {
         style={{
           fontFamily: 'var(--nr-font-display)',
           fontSize: 28,
-          fontWeight: 700,
+          fontWeight: 600,
           color,
           lineHeight: 1,
           letterSpacing: '-0.025em',
-          fontFeatureSettings: '"tnum" 1',
+          fontVariantNumeric: 'tabular-nums',
         }}
       >
         {num}
@@ -362,7 +363,7 @@ function ReleaseRestrictionNotice({ report, dimensions }) {
     <section id="sec-release-restriction" className="nr-section nr-fade nr-delay-1">
       <div className="nr-card" style={{
         padding: '28px 32px',
-        borderLeft: '3px solid var(--nr-caution)',
+        borderInlineStart: '4px solid var(--nr-caution-rule)',
         background: 'var(--nr-caution-bg)',
       }}>
         <div className="nr-label" style={{ color: 'var(--nr-caution)', marginBottom: 10 }}>
@@ -549,7 +550,7 @@ function DimensionCell({ d, salience, selected, onSelect, restricted }) {
   return (
     <button
       className={`nr-cell ${selected ? 'is-selected' : ''} ${isCaution ? 'is-cautioned' : ''}`}
-      style={{ '--cell-c': band.c, '--cell-bg': band.bg }}
+      style={{ '--cell-c': band.c, '--cell-bg': band.bg, '--cell-f': band.f }}
       onClick={() => onSelect(d.dimension_id)}
     >
       <div className="nr-cell-head">
@@ -632,7 +633,7 @@ function DimensionDrilldown({ dimension, narrative, isAdmin, facetDetail }) {
             )}
           </div>
         </div>
-        <div style={{ textAlign: 'right' }}>
+        <div style={{ textAlign: 'end' }}>
           <div className="nr-display" style={{ fontSize: 78, lineHeight: 0.9, color: band.c }}>
             <Counter value={Math.round(score)} />
           </div>
@@ -776,7 +777,7 @@ function NarrativeCard({ block, dimensions, accent, index, icon }) {
   return (
     <article className="nr-card" style={{ padding: '28px 32px', display: 'grid', gridTemplateColumns: '60px 1fr auto', gap: 24, alignItems: 'start' }}>
       <div style={{
-        width: 48, height: 48, borderRadius: 12,
+        width: 48, height: 48, borderRadius: 14,
         background: `color-mix(in srgb, ${accent} 10%, transparent)`,
         border: `1px solid color-mix(in srgb, ${accent} 25%, transparent)`,
         display: 'grid', placeItems: 'center',
@@ -798,7 +799,7 @@ function NarrativeCard({ block, dimensions, accent, index, icon }) {
       </div>
 
       {scoreValue(sourceDims[0]) != null && (
-        <div style={{ textAlign: 'right', minWidth: 80 }}>
+        <div style={{ textAlign: 'end', minWidth: 80 }}>
           <div className="nr-display" style={{ fontSize: 44, color: accent, lineHeight: 0.9 }}>
             {Math.round(scoreValue(sourceDims[0]))}
           </div>
@@ -873,7 +874,7 @@ function DomainBreakdown({ layerC, dimensions }) {
                       <span style={{ fontSize: 12, color: 'var(--nr-fg-2)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {localizedDimName(d, t)}
                       </span>
-                      <span className="nr-mono" style={{ fontSize: 12, fontWeight: 600, color: db.c, minWidth: 28, textAlign: 'right' }}>
+                      <span className="nr-mono" style={{ fontSize: 12, fontWeight: 600, color: db.c, minWidth: 28, textAlign: 'end' }}>
                         {Math.round(Number(d.standardized_score))}
                       </span>
                     </div>
@@ -919,7 +920,7 @@ function CautionsSection({ narrativeBlocks }) {
         {cautions.map((c, i) => (
           <div key={i} className="nr-card" style={{
             padding: '22px 26px',
-            borderLeft: '3px solid var(--nr-caution)',
+            borderInlineStart: '4px solid var(--nr-caution-rule)',
             background: 'var(--nr-caution-bg)',
           }}>
             <div className="nr-label" style={{ color: 'var(--nr-caution)', marginBottom: 6 }}>{t('viewer.sections.cautions.label')}</div>
@@ -1143,7 +1144,8 @@ function ReportFooter({ report, layerA }) {
       fontSize: 11,
       color: 'var(--nr-fg-muted)',
       fontFamily: 'var(--nr-font-mono)',
-      letterSpacing: '0.05em',
+      fontVariantNumeric: 'tabular-nums',
+      letterSpacing: '0.02em',
     }}>
       <div>{t('viewer.footer.platformLine', { id: report?.id?.slice(0, 8) || '' })}</div>
       <div>{t('viewer.footer.versionsLine', { scoring: layerA?.scoring_version || '—', policy: layerA?.reporting_policy_version || '—' })}</div>
@@ -1211,7 +1213,7 @@ function ReviewDecisionBar({ sessionId, onDone }) {
   const { t } = useTranslation('reports');
   return (
     <section className="nr-section nr-fade" data-testid="review-decision-bar">
-      <div className="nr-card" style={{ padding: '22px 28px', borderLeft: '3px solid var(--nr-primary-dark)' }}>
+      <div className="nr-card" style={{ padding: '22px 28px', borderInlineStart: '4px solid var(--nr-caution-rule)' }}>
         <div className="nr-label" style={{ marginBottom: 6 }}>{t('review.barLabel')}</div>
         <p className="nr-body" style={{ marginBottom: 14 }}>{t('review.barBody')}</p>
         <ReportReviewActions

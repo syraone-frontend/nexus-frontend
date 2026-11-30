@@ -1,134 +1,106 @@
 /* ================================================================
-   NEXUS REPORT — Neumorphic / Soft UI theme (scoped)
-   All visuals live inside .nexus-report to avoid clashing with
-   the global dark shadcn theme.
+   NEXUS REPORT — Syra theme (scoped to .nexus-report)
+   The report keeps its own --nr-* vocabulary (the JSX reads it in inline
+   styles) but every value is re-pointed at the --sy-* tokens in index.css,
+   so light/dark come from html.dark and nothing here is a raw colour.
+   Panes are glass over the app mesh; recessed bits are --sy-well.
+   Dimension results use the NEUTRAL confidence scale (--sy-conf-*):
+   never red/green on a person's trait. Cautions / held = butter,
+   released = pine.
    ================================================================ */
 
-/* Fonts self-hosted via @fontsource (src/fonts/latin.js + arabic.js) — no Google Fonts. */
-
 .nexus-report {
-  color-scheme: light;
-
   /* ---- surfaces ---- */
-  --nr-bg:           #EDF1F4;
-  --nr-bg-raised:    #EDF1F4;
-  --nr-bg-sunken:    #E3E8EC;
-  --nr-bg-alt:       #EDF1F4;
-  --nr-bg-white:     #FFFFFF;
+  --nr-bg:           var(--sy-glass);      /* pane fill */
+  --nr-bg-raised:    var(--sy-glass-2);
+  --nr-bg-sunken:    var(--sy-well);
+  --nr-bg-alt:       var(--sy-glass);
+  --nr-bg-white:     var(--sy-solid);
+  --nr-surface:      var(--sy-well);
+  --nr-rim:          var(--sy-rim);
 
   /* ---- text ---- */
-  --nr-fg:           #1A2332;
-  --nr-fg-2:         #334457;
-  --nr-fg-muted:     #4E5E72;
-  --nr-fg-faint:     #637486;
-  --nr-fg-mute2:     #7A8A9A;
+  --nr-fg:           var(--sy-text);
+  --nr-fg-2:         color-mix(in srgb, var(--sy-text) 82%, var(--sy-muted));
+  --nr-fg-muted:     var(--sy-muted);
+  --nr-fg-faint:     var(--sy-muted);
+  --nr-fg-mute2:     var(--sy-faint);
+  --nr-accent:       var(--sy-text);
 
-  /* ---- brand (bright mint-teal matching reference) ---- */
-  --nr-primary:      #4DD4C5;
-  --nr-primary-dark: #2DB4A5;
-  --nr-primary-deep: #1A968A;
-  --nr-primary-soft: #D8F3EF;
+  /* ---- accent: pine (lifted in dark via --sy-pine-line) ---- */
+  --nr-primary:      var(--sy-pine-line);
+  --nr-primary-dark: var(--sy-pine-line);
+  --nr-primary-deep: var(--sy-pine-line);
+  --nr-primary-soft: color-mix(in srgb, var(--sy-pine-line) 12%, transparent);
+  --nr-on-primary:   var(--sy-on-pine);
 
-  /* ---- score bands (desaturated to fit neumorphic palette) ---- */
-  --nr-high:         #2DA87B;
-  --nr-high-bg:      #DEF1E7;
-  --nr-moderate:     #D29333;
-  --nr-moderate-bg:  #F7EAD1;
-  --nr-low:          #C94D49;
-  --nr-low-bg:       #F7DEDD;
-  --nr-caution:      #B87E30;
-  --nr-caution-bg:   #F5E6CE;
+  /* ---- score bands → neutral confidence scale. The text steps are mixed
+     toward --sy-text so the numerals and labels keep AA on glass; bars use
+     the same value (still neutral, still ordered high → low). ---- */
+  --nr-high:         var(--sy-conf-high);
+  --nr-high-bg:      color-mix(in srgb, var(--sy-conf-high) 12%, transparent);
+  --nr-moderate:     color-mix(in srgb, var(--sy-conf-mid) 80%, var(--sy-text));
+  --nr-moderate-bg:  color-mix(in srgb, var(--sy-conf-mid) 12%, transparent);
+  --nr-low:          color-mix(in srgb, var(--sy-conf-low) 62%, var(--sy-text));
+  --nr-low-bg:       color-mix(in srgb, var(--sy-conf-low) 14%, transparent);
+  /* bar fills use the raw scale so the strongest band reads strongest */
+  --nr-high-fill:     var(--sy-conf-high);
+  --nr-moderate-fill: var(--sy-conf-mid);
+  --nr-low-fill:      var(--sy-conf-low);
+  /* attention (cautions, held for review): butter */
+  --nr-caution:      var(--sy-butter-ink);
+  --nr-caution-bg:   color-mix(in srgb, var(--sy-butter) 20%, transparent);
+  --nr-caution-rule: var(--sy-butter);
+  /* released / reportable: pine */
+  --nr-released:     var(--sy-pine-line);
 
-  /* ---- borders (mostly transparent — depth via shadows) ---- */
-  --nr-border:       rgba(183, 198, 215, 0.25);
-  --nr-border-soft:  rgba(183, 198, 215, 0.15);
-  --nr-hairline:     rgba(183, 198, 215, 0.4);
+  /* ---- lines ---- */
+  --nr-border:       var(--sy-line);
+  --nr-border-soft:  var(--sy-line);
+  --nr-hairline:     var(--sy-line-2);
 
-  /* ---- shadow RGB components ---- */
-  --nr-sh-light:     255, 255, 255;
-  --nr-sh-dark:      183, 198, 215;
+  /* ---- elevation: DESIGN §5 has three levels only. The neumorphic
+     raised/pressed pairs collapse onto pane shadow / flat. ---- */
+  --nr-raised-xs:    none;
+  --nr-raised-sm:    var(--sy-shadow);
+  --nr-raised:       var(--sy-shadow);
+  --nr-raised-lg:    var(--sy-shadow);
+  --nr-pressed:      none;
+  --nr-pressed-sm:   none;
+  --nr-pressed-deep: none;
 
-  /* ---- pre-composed shadow tokens ---- */
-  --nr-raised-xs:
-    -2px -2px 4px rgba(var(--nr-sh-light), 0.85),
-    2px 2px 4px rgba(var(--nr-sh-dark), 0.35);
+  /* ---- radii (DESIGN §5) ---- */
+  --nr-radius-sm:    14px;
+  --nr-radius:       var(--sy-r-tile);
+  --nr-radius-lg:    var(--sy-r-card);
+  --nr-radius-pill:  var(--sy-r-ctl);
 
-  --nr-raised-sm:
-    -3px -3px 6px rgba(var(--nr-sh-light), 0.85),
-    3px 3px 6px rgba(var(--nr-sh-dark), 0.4);
+  /* ---- type: Urbanist (Arabic falls through to IBM Plex Sans Arabic) ---- */
+  --nr-font-body:    var(--sy-font);
+  --nr-font-serif:   var(--sy-font);
+  --nr-font-display: var(--sy-font);
+  --nr-font-mono:    var(--sy-font), 'IBM Plex Sans Arabic';
+  --nr-mono:         var(--sy-font);
 
-  --nr-raised:
-    -6px -6px 14px rgba(var(--nr-sh-light), 0.9),
-    6px 6px 14px rgba(var(--nr-sh-dark), 0.4);
-
-  --nr-raised-lg:
-    -12px -12px 28px rgba(var(--nr-sh-light), 0.95),
-    12px 12px 28px rgba(var(--nr-sh-dark), 0.4);
-
-  --nr-pressed:
-    inset -4px -4px 8px rgba(var(--nr-sh-light), 0.85),
-    inset 4px 4px 8px rgba(var(--nr-sh-dark), 0.4);
-
-  --nr-pressed-sm:
-    inset -2px -2px 5px rgba(var(--nr-sh-light), 0.85),
-    inset 2px 2px 5px rgba(var(--nr-sh-dark), 0.35);
-
-  --nr-pressed-deep:
-    inset -6px -6px 12px rgba(var(--nr-sh-light), 0.9),
-    inset 6px 6px 12px rgba(var(--nr-sh-dark), 0.45);
-
-  /* ---- radii ---- */
-  --nr-radius-sm:    10px;
-  --nr-radius:       18px;
-  --nr-radius-lg:    28px;
-  --nr-radius-pill:  999px;
-
-  /* ---- type stack ---- */
-  --nr-font-body:    'IBM Plex Sans', 'Inter', 'Noto Sans Arabic', -apple-system, system-ui, sans-serif;
-  --nr-font-serif:   'Instrument Serif', 'Georgia', 'Noto Sans Arabic', serif;
-  --nr-font-display: 'Instrument Serif', 'Georgia', 'Noto Sans Arabic', serif;
-  --nr-font-mono:    'IBM Plex Mono', 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, 'SF Mono', monospace;
-
-  /* ---- shadcn overrides scoped to this subtree ---- */
-  --background:         #EDF1F4;
-  --foreground:         #2C3E50;
-  --card:               #EDF1F4;
-  --card-foreground:    #2C3E50;
-  --popover:            #EDF1F4;
-  --popover-foreground: #2C3E50;
-  --primary:            #2DB4A5;
-  --primary-foreground: #FFFFFF;
-  --secondary:          #EDF1F4;
-  --secondary-foreground: #2C3E50;
-  --muted:              #E3E8EC;
-  --muted-foreground:   #7A8B9A;
-  --accent:             #D8F3EF;
-  --accent-foreground:  #1A968A;
-  --destructive:        #C94D49;
-  --border:             rgba(183, 198, 215, 0.25);
-  --input:              #E3E8EC;
-  --ring:               #2DB4A5;
-
-  background: var(--nr-bg);
+  color-scheme: light;
+  /* Transparent: the app mesh (App.jsx) is the page background. */
+  background: transparent;
   color: var(--nr-fg);
   font-family: var(--nr-font-body);
+  font-weight: 500;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  letter-spacing: -0.003em;
   min-height: 100vh;
   position: relative;
   isolation: isolate;
 }
 
-.nexus-report::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background:
-    radial-gradient(ellipse 60% 50% at 15% 10%, rgba(77,212,197,0.05), transparent 60%),
-    radial-gradient(ellipse 50% 40% at 90% 95%, rgba(77,212,197,0.035), transparent 60%);
+html[lang="ar"] .nexus-report {
+  --nr-font-body:    'IBM Plex Sans Arabic', var(--sy-font);
+  --nr-font-serif:   'IBM Plex Sans Arabic', var(--sy-font);
+  --nr-font-display: 'IBM Plex Sans Arabic', var(--sy-font);
+  --nr-font-mono:    'IBM Plex Sans Arabic', var(--sy-font);
+  line-height: 1.6;
 }
 
 .nexus-report > * {
@@ -144,123 +116,136 @@
 }
 
 /* ================================================================
-   TYPOGRAPHY
+   TYPOGRAPHY — Urbanist, tight headings (DESIGN §4)
    ================================================================ */
 
 .nexus-report .nr-display {
   font-family: var(--nr-font-display);
-  font-weight: 400;
+  font-weight: 600;
   font-style: normal;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.025em;
   line-height: 1.04;
   color: var(--nr-fg);
 }
 
-.nexus-report .nr-display-xl { font-size: 72px; font-weight: 400; letter-spacing: -0.018em; }
-.nexus-report .nr-display-lg { font-size: 52px; font-weight: 400; letter-spacing: -0.014em; }
-.nexus-report .nr-display-md { font-size: 34px; font-weight: 400; letter-spacing: -0.008em; }
-.nexus-report .nr-display-sm { font-size: 24px; font-weight: 400; letter-spacing: -0.004em; }
+.nexus-report .nr-display-xl { font-size: 60px; font-weight: 600; letter-spacing: -0.03em; }
+.nexus-report .nr-display-lg { font-size: 44px; font-weight: 600; letter-spacing: -0.028em; }
+.nexus-report .nr-display-md { font-size: 30px; font-weight: 600; letter-spacing: -0.022em; }
+.nexus-report .nr-display-sm { font-size: 21px; font-weight: 600; letter-spacing: -0.015em; }
 
 .nexus-report .nr-body {
   font-size: 14.5px;
-  line-height: 1.62;
+  line-height: 1.6;
   color: var(--nr-fg-2);
-  font-weight: 400;
+  font-weight: 500;
 }
 
 .nexus-report .nr-body-lg {
   font-size: 16px;
-  line-height: 1.65;
-  font-weight: 400;
+  line-height: 1.6;
+  font-weight: 500;
   color: var(--nr-fg);
 }
 
 .nexus-report .nr-lede {
-  font-size: 20px;
+  font-size: 19px;
   line-height: 1.45;
-  font-weight: 400;
+  font-weight: 500;
   color: var(--nr-fg);
-  letter-spacing: -0.008em;
+  letter-spacing: -0.01em;
 }
 .nexus-report .nr-lede em {
   font-style: normal;
-  color: var(--nr-primary-dark);
-  font-weight: 600;
+  color: var(--nr-fg);
+  font-weight: 700;
 }
 
 .nexus-report .nr-eyebrow {
-  font-family: var(--nr-font-mono);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
+  font-family: var(--nr-font-body);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--nr-primary-dark);
+  color: var(--nr-primary);
   display: inline-flex;
   align-items: center;
   gap: 10px;
 }
 .nexus-report .nr-eyebrow::before {
   content: '';
-  width: 20px;
+  width: 18px;
   height: 2px;
-  background: var(--nr-primary);
+  background: currentColor;
   border-radius: 2px;
 }
 
 .nexus-report .nr-label {
-  font-family: var(--nr-font-mono);
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  font-family: var(--nr-font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--nr-fg-muted);
 }
 
 .nexus-report .nr-mono {
   font-family: var(--nr-font-mono);
-  font-feature-settings: 'tnum' 1, 'zero' 1;
+  font-variant-numeric: tabular-nums;
 }
 
+/* Second line of the hero title: a quieter tone, no gradient (DESIGN §16). */
 .nexus-report .nr-gradient-text {
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  background-image: linear-gradient(135deg, #5DE0D1 0%, #2DB4A5 50%, #1A968A 100%);
+  color: var(--sy-muted);
   display: inline-block;
 }
 
+/* Arabic: never uppercase or track (letter-spacing is zeroed in index.css). */
+html[lang="ar"] .nexus-report .nr-eyebrow,
+html[lang="ar"] .nexus-report .nr-label,
+html[lang="ar"] .nexus-report .nr-chip,
+html[lang="ar"] .nexus-report .nr-cell-id,
+html[lang="ar"] .nexus-report .nr-audit-meta,
+html[lang="ar"] .nexus-report .nr-table th,
+html[lang="ar"] .nexus-report .nr-rail-item,
+html[lang="ar"] .nexus-report .nr-topbar-sub,
+html[lang="ar"] .nexus-report .nr-stat-label,
+html[lang="ar"] .nexus-report .nr-drill-kpi-lbl,
+html[lang="ar"] .nexus-report .nr-ring-unit,
+html[lang="ar"] .nexus-report .nr-pdf-menu-label { text-transform: none; }
+
 /* ================================================================
-   NEUMORPHIC SURFACES
+   SURFACES — glass pane with a lit rim (DESIGN §5 "Pane")
    ================================================================ */
 
 .nexus-report .nr-card {
-  background: var(--nr-bg);
-  border-radius: var(--nr-radius);
-  box-shadow: var(--nr-raised);
-  border: none;
+  background: var(--sy-glass);
+  border-radius: var(--nr-radius-lg);
+  border: 1px solid var(--sy-rim);
+  box-shadow: var(--sy-shadow);
 }
 
+/* Recessed panel: flat --sy-well, no shadow */
 .nexus-report .nr-card-quiet {
-  background: var(--nr-bg);
+  background: var(--sy-well);
   border-radius: var(--nr-radius);
-  box-shadow: var(--nr-pressed);
+  box-shadow: none;
   border: none;
 }
 
 .nexus-report .nr-glass {
-  background: var(--nr-bg);
-  border-radius: var(--nr-radius);
-  box-shadow: var(--nr-raised);
-  border: none;
+  background: var(--sy-glass);
+  border-radius: var(--nr-radius-lg);
+  border: 1px solid var(--sy-rim);
+  box-shadow: var(--sy-shadow);
 }
 
 .nexus-report .nr-hero {
   position: relative;
-  background: var(--nr-bg);
+  background: var(--sy-glass);
   border-radius: var(--nr-radius-lg);
   padding: 48px 56px;
-  box-shadow: var(--nr-raised-lg);
-  border: none;
+  border: 1px solid var(--sy-rim);
+  box-shadow: var(--sy-shadow);
   overflow: hidden;
 }
 
@@ -301,10 +286,10 @@
 
 .nexus-report .nr-hero-title {
   margin-top: 18px;
-  /* Scales with the hero, not the viewport; 72px was the old fixed size. */
-  font-size: clamp(2.25rem, 7.2cqi, 4.5rem);
-  line-height: 1;
-  letter-spacing: -0.018em;
+  /* Scales with the hero, not the viewport. */
+  font-size: clamp(2rem, 6cqi, 3.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
   text-wrap: balance;
   overflow-wrap: break-word;
 }
@@ -320,9 +305,9 @@
 }
 
 .nexus-report .nr-hero-kv {
-  background: var(--nr-bg);
+  background: var(--sy-well);
   border-radius: var(--nr-radius-sm);
-  box-shadow: var(--nr-pressed-sm);
+  box-shadow: none;
   padding: 10px 14px;
   min-width: 0;
 }
@@ -340,7 +325,8 @@
 
 .nexus-report .nr-hero-kv.is-mono .nr-hero-kv-value {
   font-family: var(--nr-font-mono);
-  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
   /* IDs and versions are LTR tokens even in Arabic. */
   direction: ltr;
   unicode-bidi: isolate;
@@ -354,6 +340,11 @@
   gap: 14px;
 }
 
+/* MiniStat (inline-styled in ReportViewer): give the pane its rim */
+.nexus-report .nr-ministat {
+  border: 1px solid var(--sy-rim);
+}
+
 .nexus-report .nr-hero-score {
   display: flex;
   flex-direction: column;
@@ -361,16 +352,17 @@
   gap: 16px;
 }
 
+/* Held for review: butter (attention), not an error. */
 .nexus-report .nr-restricted-hero-status {
   width: 20rem;
   max-width: 100%;
   box-sizing: border-box;
   padding: 24px 28px;
   background: var(--nr-caution-bg);
-  border-radius: var(--nr-radius-sm);
+  border-radius: var(--nr-radius);
   /* Logical side so the accent bar sits on the reading-start edge in Arabic. */
-  border-inline-start: 3px solid var(--nr-caution);
-  box-shadow: var(--nr-raised);
+  border-inline-start: 4px solid var(--nr-caution-rule);
+  box-shadow: none;
 }
 
 .nexus-report .nr-restricted-hero-status .nr-rule { margin: 20px 0; }
@@ -379,8 +371,10 @@
   margin-top: 8px;
   color: var(--nr-fg);
   font-family: var(--nr-font-display);
-  font-size: 28px;
-  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-size: 26px;
+  line-height: 1.12;
 }
 
 /* Narrow hero (tablet, or desktop with sidebar + small window): one column.
@@ -401,18 +395,19 @@
   .nexus-report .nr-hero-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .nexus-report .nr-hero-stats > * { flex: 1 1 calc(50% - 7px); min-width: 0 !important; }
   .nexus-report .nr-restricted-hero-status { padding: 20px; }
-  .nexus-report .nr-restricted-hero-title { font-size: 24px; }
+  .nexus-report .nr-restricted-hero-title { font-size: 22px; }
 }
 
 .nexus-report .nr-restricted-decision {
   margin-top: 8px;
   color: var(--nr-caution);
-  font-size: 12px;
+  font-size: 12.5px;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
 /* ================================================================
-   BUTTONS
+   BUTTONS — ghost pill + one ink primary (DESIGN §9.1)
    ================================================================ */
 
 .nexus-report .nr-btn {
@@ -420,58 +415,55 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 22px;
+  min-height: 42px;
+  padding: 10px 20px;
   border-radius: var(--nr-radius-pill);
   font-family: var(--nr-font-body);
-  font-weight: 500;
-  font-size: 13px;
-  border: none;
+  font-weight: 600;
+  font-size: 13.5px;
+  border: 1px solid var(--sy-line-2);
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.18s var(--sy-ease), color 0.18s var(--sy-ease), filter 0.18s var(--sy-ease);
   white-space: nowrap;
-  background: var(--nr-bg);
+  background: var(--sy-glass);
   color: var(--nr-fg);
-  box-shadow: var(--nr-raised-sm);
+  box-shadow: none;
 }
 
 .nexus-report .nr-btn:hover {
-  box-shadow: var(--nr-raised);
-  color: var(--nr-primary-dark);
-  transform: translateY(-1px);
+  background: var(--sy-glass-2);
+  color: var(--nr-fg);
 }
 
-.nexus-report .nr-btn:active {
-  box-shadow: var(--nr-pressed-sm);
-  transform: translateY(0);
+.nexus-report .nr-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.nexus-report .nr-btn:focus-visible {
+  outline: 2px solid var(--sy-text);
+  outline-offset: 2px;
 }
 
 .nexus-report .nr-btn-primary {
-  background: linear-gradient(135deg, #5DE0D1 0%, #2DB4A5 100%);
-  color: #FFFFFF;
-  box-shadow:
-    -4px -4px 10px rgba(255, 255, 255, 0.8),
-    4px 4px 12px rgba(45, 180, 165, 0.4),
-    inset 1px 1px 2px rgba(255, 255, 255, 0.4),
-    inset -1px -1px 2px rgba(26, 150, 138, 0.25);
+  background: var(--sy-ink);
+  color: var(--sy-on-ink);
+  border-color: var(--sy-ink);
+  box-shadow: none;
 }
 
 .nexus-report .nr-btn-primary:hover {
-  color: #FFFFFF;
-  box-shadow:
-    -4px -4px 12px rgba(255, 255, 255, 0.9),
-    6px 6px 16px rgba(45, 180, 165, 0.5),
-    inset 1px 1px 2px rgba(255, 255, 255, 0.5);
-  transform: translateY(-2px);
+  background: var(--sy-ink);
+  color: var(--sy-on-ink);
+  filter: brightness(1.15);
 }
+html.dark .nexus-report .nr-btn-primary:hover { filter: brightness(0.92); }
 
 .nexus-report .nr-btn-primary:active {
-  box-shadow:
-    inset -2px -2px 5px rgba(255, 255, 255, 0.35),
-    inset 3px 3px 8px rgba(26, 150, 138, 0.4);
-  transform: translateY(0);
+  filter: none;
 }
 
-/* PDF download dropdown menu */
+/* PDF download dropdown menu (DESIGN §9.9 popover) */
 .nexus-report .nr-pdf-menu {
   position: absolute;
   top: calc(100% + 8px);
@@ -482,12 +474,13 @@
   min-width: 280px;
   width: max-content;
   max-width: min(360px, calc(100vw - 32px));
-  background: var(--nr-bg);
-  border: 1px solid var(--nr-border);
-  box-shadow:
-    var(--nr-raised-lg),
-    0 20px 40px rgba(0, 0, 0, 0.12);
-  padding: 6px 0;
+  background: var(--sy-glass-3);
+  border: 1px solid var(--sy-line);
+  border-radius: 18px;
+  box-shadow: var(--sy-shadow-pop);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  padding: 6px;
   z-index: 200;
   animation: nrMenuIn 0.18s ease-out;
 }
@@ -500,11 +493,13 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 10px 16px;
+  padding: 10px 14px;
   background: none;
   border: none;
+  border-radius: 12px;
   font: inherit;
-  font-size: 13px;
+  font-size: 13.5px;
+  font-weight: 600;
   color: var(--nr-fg);
   cursor: pointer;
   text-align: start;
@@ -518,7 +513,7 @@
   background: var(--nr-surface);
 }
 .nexus-report .nr-pdf-menu-full {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--nr-accent);
 }
 .nexus-report .nr-pdf-menu-divider {
@@ -527,52 +522,67 @@
   margin: 4px 0;
 }
 .nexus-report .nr-pdf-menu-label {
-  padding: 6px 16px 4px;
-  font-size: 10px;
-  font-weight: 600;
+  padding: 6px 14px 4px;
+  font-size: 11px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--nr-fg-faint);
 }
 .nexus-report .nr-pdf-menu-code {
   display: inline-block;
   min-width: 32px;
   font-family: var(--nr-mono);
-  font-size: 11px;
-  color: var(--nr-accent);
-  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--nr-fg-muted);
+  font-weight: 700;
 }
 
 .nexus-report .nr-btn-ghost {
-  background: var(--nr-bg);
-  color: var(--nr-fg-muted);
-  box-shadow: var(--nr-raised-sm);
+  background: var(--sy-glass);
+  color: var(--nr-fg);
 }
 
 .nexus-report .nr-btn-secondary {
-  background: var(--nr-bg);
+  background: var(--sy-glass);
   color: var(--nr-fg);
-  box-shadow: var(--nr-raised-sm);
+}
+
+/* Review decision: Approve = ink primary; Reject = ghost with tomato text */
+.nexus-report .report-review-actions .nr-btn-secondary { color: var(--sy-bad); }
+.nexus-report .report-review-actions .nr-btn-secondary:hover { background: color-mix(in srgb, var(--sy-tomato) 10%, transparent); }
+
+/* Review notes field (ReportReviewActions, report appearance) */
+.nexus-report .nr-textarea {
+  border-radius: 14px !important;
+  border: 1px solid var(--sy-line-2) !important;
+  background: var(--sy-glass-2) !important;
+  color: var(--nr-fg);
+}
+.nexus-report .nr-textarea:focus {
+  outline: none;
+  border-color: var(--sy-text) !important;
 }
 
 /* ================================================================
-   CHIPS
+   CHIPS — status pill: --sy-well + dot (DESIGN §9.5)
    ================================================================ */
 
 .nexus-report .nr-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
+  padding: 5px 11px;
   border-radius: var(--nr-radius-pill);
-  font-family: var(--nr-font-mono);
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.09em;
+  font-family: var(--nr-font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  background: var(--nr-bg);
+  background: var(--sy-well);
   color: var(--nr-fg-muted);
-  box-shadow: var(--nr-pressed-sm);
+  box-shadow: none;
   border: none;
 }
 
@@ -584,26 +594,26 @@
 
 .nexus-report .nr-chip-dot::before {
   content: '';
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: currentColor;
-  box-shadow: 0 0 6px currentColor;
+  flex: none;
 }
 
 /* ================================================================
-   DIMENSION CELL
+   DIMENSION CELL — glass tile; bar on a --sy-well track
    ================================================================ */
 
 .nexus-report .nr-cell {
   position: relative;
-  background: var(--nr-bg);
+  background: var(--sy-glass);
   border-radius: var(--nr-radius);
   padding: 22px 22px 20px;
   cursor: pointer;
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: var(--nr-raised);
-  border: none;
+  transition: transform 0.35s var(--sy-ease), background-color 0.2s var(--sy-ease);
+  box-shadow: var(--sy-shadow);
+  border: 1px solid var(--sy-rim);
   min-height: 132px;
   display: flex;
   flex-direction: column;
@@ -616,34 +626,35 @@
 
 .nexus-report .nr-cell:hover {
   transform: translateY(-3px);
-  box-shadow: var(--nr-raised-lg);
+  background: var(--sy-glass-2);
 }
 
 .nexus-report .nr-cell.is-selected {
-  box-shadow: var(--nr-pressed);
+  background: var(--sy-solid);
   transform: translateY(0);
 }
 
+/* Selection is the screen's ink accent: a 2px ink ring inside the tile */
 .nexus-report .nr-cell.is-selected::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: var(--nr-radius);
-  box-shadow: inset 0 0 0 2px var(--cell-c);
+  box-shadow: inset 0 0 0 2px var(--sy-ink);
   pointer-events: none;
-  opacity: 0.4;
 }
 
+/* Caution marker: a butter dot (attention), no glow */
 .nexus-report .nr-cell.is-cautioned::after {
   content: '';
   position: absolute;
   top: 12px;
   inset-inline-end: 12px;
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: var(--nr-caution);
-  box-shadow: 0 0 8px var(--nr-caution);
+  background: var(--nr-caution-rule);
+  box-shadow: 0 0 0 2px var(--sy-solid);
 }
 
 .nexus-report .nr-cell-head {
@@ -656,33 +667,33 @@
 
 .nexus-report .nr-cell-id {
   font-family: var(--nr-font-mono);
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   color: var(--nr-fg-muted);
   white-space: nowrap;
   flex: none;
-  padding: 5px 10px;
-  background: var(--nr-bg);
+  padding: 4px 10px;
+  background: var(--sy-well);
   border-radius: var(--nr-radius-pill);
-  box-shadow: var(--nr-pressed-sm);
+  box-shadow: none;
 }
 
+/* Salience rank: small ink badge */
 .nexus-report .nr-cell-salience {
   width: 22px;
   height: 22px;
   display: inline-grid;
   place-items: center;
   border-radius: 50%;
-  background: linear-gradient(135deg, #5DE0D1, #2DB4A5);
-  color: #FFFFFF;
+  background: var(--sy-ink);
+  color: var(--sy-on-ink);
   font-family: var(--nr-font-mono);
-  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
   font-weight: 700;
-  box-shadow:
-    -2px -2px 4px rgba(255, 255, 255, 0.8),
-    2px 2px 4px rgba(45, 180, 165, 0.4),
-    inset 1px 1px 2px rgba(255, 255, 255, 0.3);
+  box-shadow: none;
 }
 
 .nexus-report .nr-cell-name {
@@ -707,19 +718,18 @@
 
 .nexus-report .nr-cell-score {
   font-family: var(--nr-font-display);
-  font-size: 46px;
-  font-weight: 400;
+  font-size: 42px;
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.02em;
   color: var(--cell-c);
-  letter-spacing: -0.035em;
-  font-feature-settings: 'tnum' 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
 }
 
 .nexus-report .nr-cell-bar {
-  height: 6px;
-  background: var(--nr-bg);
-  box-shadow: var(--nr-pressed-sm);
+  height: 8px;
+  background: var(--sy-well);
+  box-shadow: none;
   border-radius: var(--nr-radius-pill);
   margin-top: 14px;
   position: relative;
@@ -728,14 +738,12 @@
 
 .nexus-report .nr-cell-bar-fill {
   position: absolute;
-  inset: 1px auto 1px 1px;
-  background: linear-gradient(90deg,
-    color-mix(in srgb, var(--cell-c) 60%, transparent),
-    var(--cell-c));
+  inset: 0 auto 0 0;
+  background: var(--cell-f, var(--cell-c));
   border-radius: var(--nr-radius-pill);
-  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--cell-c) 40%, transparent);
+  box-shadow: none;
 }
+[dir="rtl"] .nexus-report .nr-cell-bar-fill { inset: 0 0 0 auto; }
 
 .nexus-report .nr-cell-audit {
   cursor: default;
@@ -744,15 +752,15 @@
 
 .nexus-report .nr-cell-audit:hover {
   transform: none;
-  box-shadow: var(--nr-raised);
+  background: var(--sy-glass);
 }
 
 .nexus-report .nr-cell-audit.is-withheld {
-  border-inline-start: 3px solid var(--nr-caution);
+  border-inline-start: 4px solid var(--nr-caution-rule);
 }
 
 .nexus-report .nr-cell-audit.is-reportable {
-  border-inline-start: 3px solid var(--nr-high);
+  border-inline-start: 4px solid var(--nr-released);
 }
 
 /* The status chip wraps below the ID when the two do not fit on one line,
@@ -774,7 +782,9 @@
   margin-top: 12px;
   color: var(--nr-fg-muted);
   font-family: var(--nr-font-mono);
-  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 600;
   text-transform: uppercase;
 }
 
@@ -783,64 +793,60 @@
    ================================================================ */
 
 .nexus-report .nr-rule {
-  height: 2px;
-  background: var(--nr-bg);
-  box-shadow: var(--nr-pressed-sm);
-  border-radius: 2px;
+  height: 1px;
+  background: var(--sy-line);
+  box-shadow: none;
+  border-radius: 0;
   margin: 24px 0;
   border: none;
 }
 
 .nexus-report .nr-rule-gold {
-  height: 2px;
-  background: linear-gradient(to right, transparent, var(--nr-primary), transparent);
+  height: 1px;
+  background: var(--sy-line-2);
   border: 0;
 }
 
 /* ================================================================
-   TABLES
+   TABLES (DESIGN §9.7)
    ================================================================ */
 
 .nexus-report .nr-table {
   width: 100%;
   border-collapse: separate;
-  border-spacing: 0 8px;
+  border-spacing: 0;
   font-size: 13.5px;
 }
 
 .nexus-report .nr-table th {
-  text-align: left;
-  padding: 6px 20px 12px;
-  font-family: var(--nr-font-mono);
+  text-align: start;
+  padding: 10px 12px;
+  font-family: var(--nr-font-body);
   font-weight: 600;
-  font-size: 9.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--nr-fg-muted);
   border: none;
+  border-bottom: 1px solid var(--sy-line);
   background: transparent;
 }
 
 .nexus-report .nr-table td {
-  padding: 18px 20px;
+  padding: 12px;
   color: var(--nr-fg-2);
-  background: var(--nr-bg);
+  background: transparent;
   vertical-align: top;
   border: none;
-  box-shadow: var(--nr-raised-sm);
+  border-bottom: 1px solid var(--sy-line);
+  box-shadow: none;
 }
 
-.nexus-report .nr-table tbody tr td:first-child {
-  border-top-left-radius: var(--nr-radius-sm);
-  border-bottom-left-radius: var(--nr-radius-sm);
-}
-.nexus-report .nr-table tbody tr td:last-child {
-  border-top-right-radius: var(--nr-radius-sm);
-  border-bottom-right-radius: var(--nr-radius-sm);
-}
+.nexus-report .nr-table tbody tr:last-child td { border-bottom: none; }
 
 .nexus-report .nr-table tbody tr:hover td {
-  color: var(--nr-primary-dark);
+  background: var(--sy-well);
+  color: var(--nr-fg);
 }
 
 .nexus-report .nr-quality-wrap {
@@ -863,11 +869,11 @@
 }
 
 .nexus-report .nr-quality-table td {
-  background: color-mix(in srgb, var(--nr-bg) 82%, var(--nr-caution-bg));
+  background: transparent;
 }
 
 /* ================================================================
-   NAV RAIL
+   NAV RAIL — glass pane, round items, ink active pill + butter dot
    ================================================================ */
 
 .nexus-report .nr-rail {
@@ -876,33 +882,34 @@
   align-self: start;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 22px 18px;
-  background: var(--nr-bg);
-  border-radius: var(--nr-radius);
-  box-shadow: var(--nr-raised);
-  border: none;
+  gap: 4px;
+  padding: 10px;
+  background: var(--sy-glass);
+  border-radius: var(--nr-radius-lg);
+  box-shadow: var(--sy-shadow);
+  border: 1px solid var(--sy-rim);
 }
 
 .nexus-report .nr-rail-item {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 16px;
+  min-height: 44px;
+  padding: 10px 16px;
   border-radius: var(--nr-radius-pill);
-  font-family: var(--nr-font-mono);
-  font-size: 10px;
+  font-family: var(--nr-font-body);
+  font-size: 13.5px;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--nr-fg-muted);
   cursor: pointer;
-  background: var(--nr-bg);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  text-align: left;
+  background: transparent;
+  transition: background-color 0.18s var(--sy-ease), color 0.18s var(--sy-ease);
+  text-align: start;
   width: 100%;
   border: none;
-  box-shadow: var(--nr-raised-xs);
+  box-shadow: none;
 }
 
 .nexus-report .nr-rail-item::before {
@@ -911,26 +918,20 @@
   height: 6px;
   border-radius: 50%;
   background: var(--nr-fg-mute2);
-  transition: all 0.25s ease;
   flex-shrink: 0;
 }
 
 .nexus-report .nr-rail-item:hover {
-  color: var(--nr-primary-dark);
-  box-shadow: var(--nr-raised-sm);
-  transform: translateX(2px);
-}
-.nexus-report .nr-rail-item:hover::before {
-  background: var(--nr-primary);
+  color: var(--nr-fg);
+  background: var(--sy-well);
 }
 
 .nexus-report .nr-rail-item.is-active {
-  color: var(--nr-primary-dark);
-  box-shadow: var(--nr-pressed-sm);
+  color: var(--sy-on-ink);
+  background: var(--sy-ink);
 }
 .nexus-report .nr-rail-item.is-active::before {
-  background: var(--nr-primary);
-  box-shadow: 0 0 8px var(--nr-primary);
+  background: var(--sy-butter);
 }
 
 /* ================================================================
@@ -943,15 +944,15 @@
      the report renders without it). top:0 slid this bar under that header. */
   top: var(--app-topbar-h, 0px);
   z-index: 20;
-  padding: 20px 32px;
-  background: var(--nr-bg);
-  border: none;
+  padding: 14px 32px;
+  background: var(--sy-glass-3);
+  border: 1px solid var(--sy-line);
+  border-radius: var(--nr-radius-lg);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  box-shadow:
-    0 12px 24px -16px rgba(var(--nr-sh-dark), 0.4);
+  box-shadow: none;
 }
 
 .nexus-report .nr-topbar-brand {
@@ -972,85 +973,91 @@
   flex-wrap: wrap;
 }
 
+/* Brand square: always-dark, like the Syra mark in the app shell */
 .nexus-report .nr-topbar-mark {
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
-  background: var(--nr-bg);
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--sy-brand-square);
   display: grid;
   place-items: center;
-  color: var(--nr-primary-dark);
+  color: var(--sy-cream);
   font-family: var(--nr-font-display);
-  font-size: 20px;
-  font-weight: 800;
-  box-shadow: var(--nr-raised);
-  letter-spacing: -0.03em;
+  font-size: 18px;
+  font-weight: 700;
+  box-shadow: none;
+  letter-spacing: -0.02em;
 }
 
 .nexus-report .nr-topbar-title {
   font-family: var(--nr-font-body);
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--nr-fg);
-  letter-spacing: -0.008em;
+  letter-spacing: -0.005em;
 }
 
 .nexus-report .nr-topbar-sub {
-  font-family: var(--nr-font-mono);
-  font-size: 9.5px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
+  font-family: var(--nr-font-body);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--nr-fg-muted);
   margin-top: 3px;
 }
 
 .nexus-report .nr-divider-v {
-  width: 2px;
+  width: 1px;
   height: 28px;
-  background: var(--nr-bg);
-  box-shadow:
-    inset 1px 0 0 rgba(var(--nr-sh-dark), 0.3),
-    inset -1px 0 0 rgba(var(--nr-sh-light), 0.8);
-  border-radius: 2px;
+  background: var(--sy-line-2);
+  box-shadow: none;
+  border-radius: 0;
 }
 
 /* ================================================================
-   SEGMENTED SWITCHER
+   SEGMENTED SWITCHER (DESIGN §9.2 .seg)
    ================================================================ */
 
 .nexus-report .nr-segment {
   display: inline-flex;
-  padding: 5px;
-  background: var(--nr-bg);
+  padding: 3px;
+  background: var(--sy-well);
   border-radius: var(--nr-radius-pill);
-  box-shadow: var(--nr-pressed);
+  box-shadow: none;
   border: none;
 }
 
 .nexus-report .nr-segment-btn {
-  padding: 9px 18px;
-  font-family: var(--nr-font-mono);
-  font-size: 10px;
+  min-height: 36px;
+  padding: 8px 16px;
+  font-family: var(--nr-font-body);
+  font-size: 12.5px;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--nr-fg-muted);
   background: transparent;
   border: 0;
   border-radius: var(--nr-radius-pill);
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.2s var(--sy-ease), color 0.2s var(--sy-ease);
 }
 
 .nexus-report .nr-segment-btn:hover {
-  color: var(--nr-primary-dark);
+  color: var(--nr-fg);
 }
 
 .nexus-report .nr-segment-btn.is-active {
-  background: var(--nr-bg);
-  color: var(--nr-primary-dark);
-  box-shadow: var(--nr-raised-sm);
+  background: var(--sy-glass-3);
+  color: var(--nr-fg);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--sy-text) 10%, transparent), 0 4px 12px -6px color-mix(in srgb, var(--sy-text) 25%, transparent);
+}
+
+.nexus-report .nr-segment-btn:focus-visible {
+  outline: 2px solid var(--sy-text);
+  outline-offset: 2px;
 }
 
 /* One-view roles: a fixed label, not a button */
@@ -1063,18 +1070,19 @@
 .nexus-report .nr-stat {
   padding: 20px 22px;
   border-right: none;
-  background: var(--nr-bg);
+  background: var(--sy-glass);
+  border: 1px solid var(--sy-rim);
   border-radius: var(--nr-radius);
-  box-shadow: var(--nr-raised);
+  box-shadow: var(--sy-shadow);
 }
 
 .nexus-report .nr-stat-num {
   font-family: var(--nr-font-display);
-  font-size: 48px;
-  font-weight: 400;
+  font-size: 42px;
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.018em;
-  font-feature-settings: 'tnum' 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
 }
 .nexus-report .nr-stat-num.is-high { color: var(--nr-high); }
 .nexus-report .nr-stat-num.is-mod  { color: var(--nr-moderate); }
@@ -1082,10 +1090,10 @@
 
 .nexus-report .nr-stat-label {
   margin-top: 8px;
-  font-family: var(--nr-font-mono);
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  font-family: var(--nr-font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--nr-fg-muted);
 }
@@ -1095,13 +1103,12 @@
    ================================================================ */
 
 .nexus-report .nr-drill {
-  background: var(--nr-bg);
+  background: var(--sy-glass);
   border-radius: var(--nr-radius-lg);
   padding: 36px 40px;
-  box-shadow: var(--nr-raised-lg);
-  border: none;
-  border-left: none;
-  animation: nrDrillIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  box-shadow: var(--sy-shadow);
+  border: 1px solid var(--sy-rim);
+  animation: nrDrillIn 0.5s var(--sy-ease) both;
 }
 
 @keyframes nrDrillIn {
@@ -1130,9 +1137,9 @@
   gap: 16px;
   padding: 24px;
   margin: 24px 0;
-  background: var(--nr-bg);
+  background: var(--sy-well);
   border-radius: var(--nr-radius);
-  box-shadow: var(--nr-pressed);
+  box-shadow: none;
   border: none;
 }
 
@@ -1142,17 +1149,17 @@
 }
 .nexus-report .nr-drill-kpi-val {
   font-family: var(--nr-font-display);
-  font-size: 34px;
-  font-weight: 400;
+  font-size: 30px;
+  font-weight: 600;
   color: var(--nr-fg);
-  letter-spacing: -0.012em;
-  font-feature-settings: 'tnum' 1;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
 }
 .nexus-report .nr-drill-kpi-lbl {
-  font-family: var(--nr-font-mono);
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  font-family: var(--nr-font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--nr-fg-muted);
   margin-top: 6px;
@@ -1162,19 +1169,19 @@
   font-size: 17px;
   line-height: 1.55;
   color: var(--nr-fg);
-  padding: 24px 28px;
+  padding: 22px 26px;
   margin: 0;
-  background: var(--nr-bg);
+  background: var(--sy-well);
   border-radius: var(--nr-radius);
-  box-shadow: var(--nr-pressed);
+  box-shadow: none;
   border: none;
   font-style: normal;
-  font-weight: 400;
+  font-weight: 500;
   position: relative;
 }
 
 /* ================================================================
-   SCORE RING (Hero composite)
+   SCORE RING (unused: PRD Key Decision #4, no composite — kept styled)
    ================================================================ */
 
 .nexus-report .nr-ring {
@@ -1182,8 +1189,9 @@
   width: 220px;
   height: 220px;
   border-radius: 50%;
-  background: var(--nr-bg);
-  box-shadow: var(--nr-raised-lg);
+  background: var(--sy-glass);
+  border: 1px solid var(--sy-rim);
+  box-shadow: var(--sy-shadow);
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -1201,8 +1209,8 @@
   position: absolute;
   inset: 24px;
   border-radius: 50%;
-  background: var(--nr-bg);
-  box-shadow: var(--nr-pressed-deep);
+  background: var(--sy-well);
+  box-shadow: none;
   display: grid;
   place-items: center;
   text-align: center;
@@ -1210,26 +1218,26 @@
 
 .nexus-report .nr-ring-num {
   font-family: var(--nr-font-display);
-  font-size: 72px;
-  font-weight: 400;
+  font-size: 64px;
+  font-weight: 600;
   line-height: 0.95;
   color: var(--nr-fg);
-  letter-spacing: -0.02em;
-  font-feature-settings: 'tnum' 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
 }
 
 .nexus-report .nr-ring-unit {
-  font-family: var(--nr-font-mono);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  font-family: var(--nr-font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--nr-fg-muted);
   margin-top: 6px;
 }
 
 /* ================================================================
-   ANIMATIONS
+   ANIMATIONS (transform + opacity only)
    ================================================================ */
 
 @keyframes nrFadeUp {
@@ -1238,7 +1246,7 @@
 }
 
 .nexus-report .nr-fade {
-  animation: nrFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: nrFadeUp 0.7s var(--sy-ease) both;
 }
 .nexus-report .nr-delay-1 { animation-delay: 0.06s; }
 .nexus-report .nr-delay-2 { animation-delay: 0.12s; }
@@ -1246,23 +1254,28 @@
 .nexus-report .nr-delay-4 { animation-delay: 0.24s; }
 .nexus-report .nr-delay-5 { animation-delay: 0.30s; }
 
+@media (prefers-reduced-motion: reduce) {
+  .nexus-report .nr-fade,
+  .nexus-report .nr-drill,
+  .nexus-report .nr-pdf-menu,
+  .nexus-report .nr-spinner::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+  .nexus-report * { transition-duration: 0.01ms !important; }
+}
+
 /* scrollbar */
 .nexus-report ::-webkit-scrollbar {
   width: 12px;
   height: 12px;
 }
 .nexus-report ::-webkit-scrollbar-track {
-  background: var(--nr-bg);
+  background: transparent;
 }
 .nexus-report ::-webkit-scrollbar-thumb {
-  background: var(--nr-bg);
+  background: var(--sy-line-2);
   border-radius: var(--nr-radius-pill);
-  box-shadow: var(--nr-raised-sm);
-  border: 3px solid var(--nr-bg);
+  box-shadow: none;
+  border: 3px solid transparent;
   background-clip: padding-box;
-}
-.nexus-report ::-webkit-scrollbar-thumb:hover {
-  box-shadow: var(--nr-raised);
 }
 
 /* ================================================================
@@ -1302,11 +1315,11 @@
 .nexus-report .nr-section-title {
   font-family: var(--nr-font-display);
   font-style: normal;
-  font-size: 44px;
-  font-weight: 400;
-  letter-spacing: -0.012em;
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
   color: var(--nr-fg);
-  line-height: 1.04;
+  line-height: 1.06;
 }
 
 .nexus-report .nr-section-sub {
@@ -1329,19 +1342,19 @@
      squeezed each card to ~150px, clipping its status chip. auto-fill keeps
      one card width across every domain, even a domain with a single card. */
   grid-template-columns: repeat(auto-fill, minmax(216px, 1fr));
-  gap: 18px;
+  gap: 16px;
 }
 
 .nexus-report .nr-grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  gap: 16px;
 }
 
 @media (max-width: 900px) {
   .nexus-report .nr-grid-3 { grid-template-columns: 1fr; }
   .nexus-report .nr-layout { grid-template-columns: 1fr; gap: 24px; }
-  .nexus-report .nr-rail { position: static; padding: 16px; }
+  .nexus-report .nr-rail { position: static; padding: 10px; }
   .nexus-report .nr-hero { padding: 28px; }
   .nexus-report .nr-drill { padding: 24px; }
 }
@@ -1350,6 +1363,7 @@
   .nexus-report .nr-container { padding: 0 16px; }
   .nexus-report .nr-grid-6 { grid-template-columns: 1fr; }
   .nexus-report .nr-section-head { align-items: flex-start; flex-direction: column; }
+  .nexus-report .nr-section-title { font-size: 28px; }
   .nexus-report .nr-topbar {
     align-items: stretch;
     flex-direction: column;
@@ -1369,7 +1383,7 @@
     max-width: 100%;
     overflow-x: auto;
   }
-  .nexus-report .nr-segment-btn { flex: 0 0 auto; padding: 9px 14px; }
+  .nexus-report .nr-segment-btn { flex: 0 0 auto; padding: 8px 14px; }
   .nexus-report .nr-topbar-actions > div:last-child { width: 100%; }
   .nexus-report .nr-topbar-actions > div:last-child > .nr-btn { width: 100%; }
 }
@@ -1392,8 +1406,8 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: var(--nr-bg);
-  box-shadow: var(--nr-pressed);
+  background: var(--sy-well);
+  box-shadow: none;
   position: relative;
 }
 .nexus-report .nr-spinner::after {
@@ -1402,8 +1416,8 @@
   inset: 6px;
   border-radius: 50%;
   border: 3px solid transparent;
-  border-top-color: var(--nr-primary);
-  border-right-color: var(--nr-primary-dark);
+  border-top-color: var(--sy-ink);
+  border-right-color: var(--sy-ink);
   animation: nrSpin 0.9s linear infinite;
 }
 
@@ -1416,125 +1430,188 @@
   margin: 120px auto;
   padding: 36px;
   text-align: center;
-  background: var(--nr-bg);
-  box-shadow: var(--nr-raised-lg);
+  background: var(--sy-glass);
+  border: 1px solid var(--sy-rim);
+  box-shadow: var(--sy-shadow);
   border-radius: var(--nr-radius-lg);
-  color: var(--nr-low);
-  border: none;
+  color: var(--sy-bad);
 }
 
+/* Candidate "under review" / "unavailable" reuses .nr-error with
+   role="status": it is a held state, not a failure — butter. */
+.nexus-report .nr-error[role="status"] {
+  background: var(--nr-caution-bg);
+  border: 1px solid color-mix(in srgb, var(--sy-butter) 45%, transparent);
+  border-inline-start: 4px solid var(--nr-caution-rule);
+  box-shadow: none;
+}
+.nexus-report .nr-error[role="status"] .nr-label { color: var(--nr-caution); }
+
 /* ════════════════════════════════════════════════════════════════════
-   DARK MODE — scoped to .nexus-report
-   Flipped via html.dark (same toggle as the rest of the app)
+   DARK MODE — every --nr-* value above reads a --sy-* token, and those flip
+   on html.dark in index.css. Only the colour scheme is set here.
    ════════════════════════════════════════════════════════════════════ */
 
 html.dark .nexus-report {
   color-scheme: dark;
-
-  /* surfaces — deeper than the global app dark to feel like a document */
-  --nr-bg:           #0F131B;
-  --nr-bg-raised:    #161B25;
-  --nr-bg-sunken:    #0A0D13;
-  --nr-bg-alt:       #161B25;
-  --nr-bg-white:     #1A1F2B;
-
-  /* text */
-  --nr-fg:           #F1F5F9;
-  --nr-fg-2:         #C4CDD9;
-  --nr-fg-muted:     #8B96A5;
-  --nr-fg-faint:     #6A7685;
-  --nr-fg-mute2:     #4A5463;
-
-  /* brand — brighter teal for dark canvas */
-  --nr-primary:      #5DE0D1;
-  --nr-primary-dark: #4DD4C5;
-  --nr-primary-deep: #7AE1D7;
-  --nr-primary-soft: rgba(77, 212, 197, 0.12);
-
-  /* score bands — shifted for dark bg legibility */
-  --nr-high:         #4ED39C;
-  --nr-high-bg:      rgba(78, 211, 156, 0.1);
-  --nr-moderate:     #FFC857;
-  --nr-moderate-bg:  rgba(255, 200, 87, 0.1);
-  --nr-low:          #FF7B7B;
-  --nr-low-bg:       rgba(255, 123, 123, 0.1);
-  --nr-caution:      #FFB155;
-  --nr-caution-bg:   rgba(255, 177, 85, 0.1);
-
-  /* borders — subtle light strokes on dark */
-  --nr-border:       rgba(255, 255, 255, 0.08);
-  --nr-border-soft:  rgba(255, 255, 255, 0.04);
-  --nr-hairline:     rgba(255, 255, 255, 0.15);
-
-  /* neumorphic shadow compositions — dark recipe */
-  --nr-sh-light:     255, 255, 255;
-  --nr-sh-dark:      0, 0, 0;
-
-  --nr-raised-xs:
-    -2px -2px 4px rgba(255, 255, 255, 0.03),
-    2px 2px 4px rgba(0, 0, 0, 0.5);
-  --nr-raised-sm:
-    -3px -3px 6px rgba(255, 255, 255, 0.035),
-    3px 3px 6px rgba(0, 0, 0, 0.55);
-  --nr-raised:
-    -6px -6px 14px rgba(255, 255, 255, 0.04),
-    6px 6px 14px rgba(0, 0, 0, 0.6);
-  --nr-raised-lg:
-    -10px -10px 24px rgba(255, 255, 255, 0.045),
-    10px 10px 24px rgba(0, 0, 0, 0.65);
-  --nr-pressed-sm:
-    inset -2px -2px 5px rgba(255, 255, 255, 0.025),
-    inset 2px 2px 5px rgba(0, 0, 0, 0.5);
-  --nr-pressed:
-    inset -4px -4px 8px rgba(255, 255, 255, 0.03),
-    inset 4px 4px 8px rgba(0, 0, 0, 0.55);
-  --nr-pressed-deep:
-    inset -6px -6px 12px rgba(255, 255, 255, 0.035),
-    inset 6px 6px 12px rgba(0, 0, 0, 0.6);
-
-  /* shadcn tokens scoped to this subtree */
-  --background:         #0F131B;
-  --foreground:         #F1F5F9;
-  --card:               #161B25;
-  --card-foreground:    #F1F5F9;
-  --popover:            #161B25;
-  --popover-foreground: #F1F5F9;
-  --primary:            #4DD4C5;
-  --primary-foreground: #0A0D13;
-  --secondary:          #0F131B;
-  --secondary-foreground: #F1F5F9;
-  --muted:              #1A1F2B;
-  --muted-foreground:   #8B96A5;
-  --accent:             #1A3836;
-  --accent-foreground:  #7AE1D7;
-  --destructive:        #FF7B7B;
-  --border:             rgba(255, 255, 255, 0.08);
-  --input:              #1A1F2B;
-  --ring:               #4DD4C5;
-
-  background: var(--nr-bg);
-  color: var(--nr-fg);
 }
 
-/* Kill the light radial glow in dark mode — use a subtle teal haze instead */
-html.dark .nexus-report::before {
-  background:
-    radial-gradient(ellipse 60% 50% at 15% 10%, rgba(77, 212, 197, 0.06), transparent 60%),
-    radial-gradient(ellipse 50% 40% at 90% 95%, rgba(77, 212, 197, 0.04), transparent 60%);
+/* ════════════════════════════════════════════════════════════════════
+   PRINT / PDF — the report on paper.
+   White paper, ink text, hairline borders; no mesh, glass, blur, shadows
+   or motion. Tone blocks (chips, bars, held/released panels) keep their
+   colour via print-color-adjust. Navigation and every interactive control
+   is hidden. index.css forces bg/glass/text/muted/faint for print; the
+   remaining tokens are re-derived here from those so a page printed while
+   the app is in dark mode still comes out light. Shared by the cinematic
+   admin view (its own print rules are in admin/cinematic.css).
+   ════════════════════════════════════════════════════════════════════ */
+
+@page report {
+  size: A4;
+  margin: 14mm 12mm 16mm;
 }
 
-/* Dark hero gradient */
-html.dark .nexus-report .nr-hero {
-  background: linear-gradient(135deg, #161B25 0%, #1A2836 50%, #161B25 100%);
-}
-html.dark .nexus-report .nr-hero::before {
-  background: radial-gradient(circle, rgba(77, 212, 197, 0.15), transparent 65%);
-}
-html.dark .nexus-report .nr-hero::after {
-  background: radial-gradient(circle, rgba(244, 146, 34, 0.08), transparent 65%);
-}
+@media print {
+  /* The named page goes on the root so the whole document is laid out at the
+     A4 content width (on the report element alone, Chrome laid out at the
+     full sheet and the margins clipped the right edge). The canvas is paper
+     in both themes. */
+  html:has(.nexus-report, .cinematic-admin-report) {
+    page: report;
+    color-scheme: light;
+    background: var(--sy-solid) !important;
+  }
 
-/* Scrollbar dark */
-html.dark .nexus-report ::-webkit-scrollbar-thumb {
-  background: var(--nr-bg-raised);
+  .nexus-report,
+  .cinematic-admin-report {
+    /* paper tokens (both themes) */
+    --sy-line: color-mix(in srgb, var(--sy-text) 14%, transparent);
+    --sy-line-2: color-mix(in srgb, var(--sy-text) 24%, transparent);
+    --sy-well: color-mix(in srgb, var(--sy-text) 5%, transparent);
+    --sy-rim: var(--sy-line);
+    --sy-ink: var(--sy-text);
+    --sy-on-ink: var(--sy-solid);
+    --sy-pill: var(--sy-text);
+    --sy-on-pill: var(--sy-solid);
+    --sy-shadow: none;
+    --sy-shadow-pop: none;
+    --sy-pine-line: var(--sy-pine);
+    --sy-butter-ink: color-mix(in srgb, var(--sy-butter) 45%, var(--sy-text));
+    --sy-conf-high: var(--sy-pine);
+    --sy-conf-mid: color-mix(in srgb, var(--sy-pine) 58%, var(--sy-faint));
+    --sy-conf-low: var(--sy-faint);
+    --sy-good: var(--sy-pine);
+    --sy-bad: var(--sy-tomato);
+    color-scheme: light;
+    background: var(--sy-bg) !important;
+    color: var(--sy-text);
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .nexus-report,
+  .nexus-report *,
+  .cinematic-admin-report,
+  .cinematic-admin-report * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* App chrome around the report (AppLayout): only while a report is shown */
+  body:has(.nexus-report, .cinematic-admin-report) aside.app-sidebar,
+  body:has(.nexus-report, .cinematic-admin-report) .app-topbar,
+  body:has(.nexus-report, .cinematic-admin-report) .mobile-nav-overlay,
+  body:has(.nexus-report, .cinematic-admin-report) a[href="#main-content"],
+  body:has(.nexus-report, .cinematic-admin-report) .sy-mesh,
+  body:has(.nexus-report, .cinematic-admin-report) [data-sonner-toaster] {
+    display: none !important;
+  }
+  body:has(.nexus-report, .cinematic-admin-report) #main-content {
+    padding: 0 !important;
+  }
+
+  /* Navigation and interactive controls */
+  .nexus-report .nr-topbar,
+  .nexus-report .nr-rail,
+  .nexus-report .nr-segment,
+  .nexus-report .nr-btn,
+  .nexus-report .nr-pdf-menu,
+  .nexus-report .report-review-actions,
+  .nexus-report [data-testid="review-decision-bar"] {
+    display: none !important;
+  }
+
+  /* Layout: one column, nothing sticky */
+  .nexus-report .nr-container { max-width: none; padding: 0; }
+  .nexus-report .nr-container > div:first-child { padding-top: 0 !important; }
+  .nexus-report .nr-layout { display: block; padding: 18px 0 0; }
+  .nexus-report .nr-section { margin-bottom: 28px; scroll-margin-top: 0; }
+  .nexus-report .nr-hero { padding: 26px 28px; }
+  .nexus-report .nr-hero-title { font-size: 34px; }
+  .nexus-report .nr-section-title { font-size: 24px; }
+  .nexus-report .nr-section-head { margin-bottom: 14px; }
+  .nexus-report .nr-drill { padding: 22px 24px; }
+  .nexus-report .nr-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .nexus-report .nr-grid-3 { gap: 10px; }
+  .nexus-report .nr-cell { min-height: 0; padding: 16px; }
+  .nexus-report .nr-cell-score { font-size: 32px; }
+  .nexus-report .nr-cell:hover,
+  .nexus-report .nr-cell.is-selected { transform: none; }
+
+  /* Paper surfaces: white panes with a hairline instead of glass */
+  .nexus-report .nr-card,
+  .nexus-report .nr-glass,
+  .nexus-report .nr-hero,
+  .nexus-report .nr-cell,
+  .nexus-report .nr-drill,
+  .nexus-report .nr-stat,
+  .nexus-report .nr-ministat,
+  .nexus-report .nr-error {
+    background-color: var(--sy-solid);
+    border: 1px solid var(--sy-line);
+  }
+  /* Tone panels keep their tint (inline background wins) and accent edge */
+  .nexus-report .nr-restricted-hero-status,
+  .nexus-report .nr-error[role="status"] {
+    background: var(--nr-caution-bg);
+  }
+
+  /* Page breaks */
+  .nexus-report .nr-section-head,
+  .nexus-report .nr-hero,
+  .nexus-report .nr-cell,
+  .nexus-report .nr-card,
+  .nexus-report .nr-card-quiet,
+  .nexus-report .nr-drill-grid,
+  .nexus-report .nr-drill-narr,
+  .nexus-report .nr-stat,
+  .nexus-report .nr-ministat,
+  .nexus-report .nr-hero-kv,
+  .nexus-report .nr-restricted-hero-status,
+  .nexus-report tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .nexus-report .nr-section-head,
+  .nexus-report .nr-section-title,
+  .nexus-report .nr-eyebrow,
+  .nexus-report .nr-label,
+  .nexus-report h2,
+  .nexus-report h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .nexus-report thead { display: table-header-group; }
+  .nexus-report .nr-table-scroll { overflow: visible; }
+  .nexus-report .nr-quality-table { min-width: 0; }
+  .nexus-report p,
+  .nexus-report li { orphans: 3; widows: 3; }
 }

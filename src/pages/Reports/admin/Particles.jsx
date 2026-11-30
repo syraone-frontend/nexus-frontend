@@ -1,4 +1,4 @@
-// admin/Particles.jsx — fixed canvas with drifting teal dots
+// admin/Particles.jsx — fixed canvas with drifting dots (colour from the canvas's CSS `color`)
 import { useEffect, useRef } from 'react';
 import { prefersReducedMotion } from './util';
 
@@ -10,10 +10,14 @@ export default function Particles({ count = 36 }) {
     const canvas = ref.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
+    // Dot colour is a theme token set in CSS (currentColor), not a literal
+    const dotColor = () => getComputedStyle(canvas).color;
+    let fill = dotColor();
 
     const resize = () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
+      fill = dotColor();
     };
     resize();
     window.addEventListener('resize', resize);
@@ -38,7 +42,8 @@ export default function Particles({ count = 36 }) {
         if (p.y > canvas.height) p.y = 0;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(91,233,211,${p.o})`;
+        ctx.globalAlpha = p.o;
+        ctx.fillStyle = fill;
         ctx.fill();
       }
       raf = requestAnimationFrame(tick);
