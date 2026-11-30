@@ -1019,3 +1019,79 @@ html[lang="ar"] .cinematic-admin-report * { text-transform: none !important; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── PRINT / PDF ─────────────────────────────────────────────────
+   Paper tokens, chrome hiding and the named A4 page live in
+   report-theme.css (shared with the standard viewer). Here: the
+   cinematic layout on paper. */
+@media print {
+  /* Sections reveal on scroll: on paper everything is shown */
+  .cinematic-admin-report [data-anim] { opacity: 1 !important; transform: none !important; }
+  .cinematic-admin-report .hero-title,
+  .cinematic-admin-report .hero-score,
+  .cinematic-admin-report .sg-card,
+  .cinematic-admin-report .dom-card { transform: none !important; }
+
+  /* Navigation, controls, overlays */
+  .cinematic-admin-report .atmos,
+  .cinematic-admin-report .nav-rail,
+  .cinematic-admin-report .report-actions,
+  .cinematic-admin-report .ticker,
+  .cinematic-admin-report .easter-console,
+  .cinematic-admin-report .dim-tooltip,
+  .cinematic-admin-report .pdf-menu {
+    display: none !important;
+  }
+
+  /* Layout: one column */
+  .cinematic-admin-report .stage { max-width: none; }
+  .cinematic-admin-report .layout { display: block; }
+  .cinematic-admin-report .main { gap: 30px; }
+  .cinematic-admin-report .hero { padding: 26px 28px; margin-bottom: 26px; }
+  .cinematic-admin-report .hero-title { font-size: 34px; margin-bottom: 20px; }
+  .cinematic-admin-report .hero-num { font-size: 84px; }
+  .cinematic-admin-report .hero-grid { gap: 28px; }
+  .cinematic-admin-report .section-head { margin-bottom: 14px; }
+  .cinematic-admin-report .section-title { font-size: 24px; }
+  .cinematic-admin-report .sg-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .cinematic-admin-report .sg-card { min-height: 0; padding: 14px 12px; }
+  .cinematic-admin-report .dim-chart { padding: 20px 22px; }
+  .cinematic-admin-report .dim-chart.has-hover .dim-domain-block { opacity: 1; }
+
+  /* Paper surfaces: white panes with a hairline */
+  .cinematic-admin-report .section-head,
+  .cinematic-admin-report .hero,
+  .cinematic-admin-report .summary-card,
+  .cinematic-admin-report .sg-card,
+  .cinematic-admin-report .dom-card,
+  .cinematic-admin-report .gov-card,
+  .cinematic-admin-report .dim-chart,
+  .cinematic-admin-report .d6-primary,
+  .cinematic-admin-report .d6-secondaries {
+    background: var(--sy-solid);
+    border-color: var(--sy-line);
+  }
+
+  /* Page breaks: no card split across pages; headings stay with content */
+  .cinematic-admin-report .hero,
+  .cinematic-admin-report .summary-card,
+  .cinematic-admin-report .sg-card,
+  .cinematic-admin-report .dom-card,
+  .cinematic-admin-report .gov-card,
+  .cinematic-admin-report .dim-domain-block,
+  .cinematic-admin-report .d6-primary,
+  .cinematic-admin-report .d6-sec-row,
+  .cinematic-admin-report .dim-row,
+  .cinematic-admin-report .disclaimers {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .cinematic-admin-report .section-head,
+  .cinematic-admin-report .section-num,
+  .cinematic-admin-report .section-title,
+  .cinematic-admin-report .dim-domain-head,
+  .cinematic-admin-report .gov-card .title {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+}

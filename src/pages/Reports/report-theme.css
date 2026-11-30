@@ -79,7 +79,7 @@
   --nr-font-body:    var(--sy-font);
   --nr-font-serif:   var(--sy-font);
   --nr-font-display: var(--sy-font);
-  --nr-font-mono:    var(--sy-font);
+  --nr-font-mono:    var(--sy-font), 'IBM Plex Sans Arabic';
   --nr-mono:         var(--sy-font);
 
   color-scheme: light;
@@ -548,6 +548,10 @@ html.dark .nexus-report .nr-btn-primary:hover { filter: brightness(0.92); }
   background: var(--sy-glass);
   color: var(--nr-fg);
 }
+
+/* Review decision: Approve = ink primary; Reject = ghost with tomato text */
+.nexus-report .report-review-actions .nr-btn-secondary { color: var(--sy-bad); }
+.nexus-report .report-review-actions .nr-btn-secondary:hover { background: color-mix(in srgb, var(--sy-tomato) 10%, transparent); }
 
 /* Review notes field (ReportReviewActions, report appearance) */
 .nexus-report .nr-textarea {
@@ -1450,4 +1454,164 @@ html.dark .nexus-report .nr-btn-primary:hover { filter: brightness(0.92); }
 
 html.dark .nexus-report {
   color-scheme: dark;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   PRINT / PDF — the report on paper.
+   White paper, ink text, hairline borders; no mesh, glass, blur, shadows
+   or motion. Tone blocks (chips, bars, held/released panels) keep their
+   colour via print-color-adjust. Navigation and every interactive control
+   is hidden. index.css forces bg/glass/text/muted/faint for print; the
+   remaining tokens are re-derived here from those so a page printed while
+   the app is in dark mode still comes out light. Shared by the cinematic
+   admin view (its own print rules are in admin/cinematic.css).
+   ════════════════════════════════════════════════════════════════════ */
+
+@page report {
+  size: A4;
+  margin: 14mm 12mm 16mm;
+}
+
+@media print {
+  /* The named page goes on the root so the whole document is laid out at the
+     A4 content width (on the report element alone, Chrome laid out at the
+     full sheet and the margins clipped the right edge). The canvas is paper
+     in both themes. */
+  html:has(.nexus-report, .cinematic-admin-report) {
+    page: report;
+    color-scheme: light;
+    background: var(--sy-solid) !important;
+  }
+
+  .nexus-report,
+  .cinematic-admin-report {
+    /* paper tokens (both themes) */
+    --sy-line: color-mix(in srgb, var(--sy-text) 14%, transparent);
+    --sy-line-2: color-mix(in srgb, var(--sy-text) 24%, transparent);
+    --sy-well: color-mix(in srgb, var(--sy-text) 5%, transparent);
+    --sy-rim: var(--sy-line);
+    --sy-ink: var(--sy-text);
+    --sy-on-ink: var(--sy-solid);
+    --sy-pill: var(--sy-text);
+    --sy-on-pill: var(--sy-solid);
+    --sy-shadow: none;
+    --sy-shadow-pop: none;
+    --sy-pine-line: var(--sy-pine);
+    --sy-butter-ink: color-mix(in srgb, var(--sy-butter) 45%, var(--sy-text));
+    --sy-conf-high: var(--sy-pine);
+    --sy-conf-mid: color-mix(in srgb, var(--sy-pine) 58%, var(--sy-faint));
+    --sy-conf-low: var(--sy-faint);
+    --sy-good: var(--sy-pine);
+    --sy-bad: var(--sy-tomato);
+    color-scheme: light;
+    background: var(--sy-bg) !important;
+    color: var(--sy-text);
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .nexus-report,
+  .nexus-report *,
+  .cinematic-admin-report,
+  .cinematic-admin-report * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* App chrome around the report (AppLayout): only while a report is shown */
+  body:has(.nexus-report, .cinematic-admin-report) aside.app-sidebar,
+  body:has(.nexus-report, .cinematic-admin-report) .app-topbar,
+  body:has(.nexus-report, .cinematic-admin-report) .mobile-nav-overlay,
+  body:has(.nexus-report, .cinematic-admin-report) a[href="#main-content"],
+  body:has(.nexus-report, .cinematic-admin-report) .sy-mesh,
+  body:has(.nexus-report, .cinematic-admin-report) [data-sonner-toaster] {
+    display: none !important;
+  }
+  body:has(.nexus-report, .cinematic-admin-report) #main-content {
+    padding: 0 !important;
+  }
+
+  /* Navigation and interactive controls */
+  .nexus-report .nr-topbar,
+  .nexus-report .nr-rail,
+  .nexus-report .nr-segment,
+  .nexus-report .nr-btn,
+  .nexus-report .nr-pdf-menu,
+  .nexus-report .report-review-actions,
+  .nexus-report [data-testid="review-decision-bar"] {
+    display: none !important;
+  }
+
+  /* Layout: one column, nothing sticky */
+  .nexus-report .nr-container { max-width: none; padding: 0; }
+  .nexus-report .nr-container > div:first-child { padding-top: 0 !important; }
+  .nexus-report .nr-layout { display: block; padding: 18px 0 0; }
+  .nexus-report .nr-section { margin-bottom: 28px; scroll-margin-top: 0; }
+  .nexus-report .nr-hero { padding: 26px 28px; }
+  .nexus-report .nr-hero-title { font-size: 34px; }
+  .nexus-report .nr-section-title { font-size: 24px; }
+  .nexus-report .nr-section-head { margin-bottom: 14px; }
+  .nexus-report .nr-drill { padding: 22px 24px; }
+  .nexus-report .nr-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .nexus-report .nr-grid-3 { gap: 10px; }
+  .nexus-report .nr-cell { min-height: 0; padding: 16px; }
+  .nexus-report .nr-cell-score { font-size: 32px; }
+  .nexus-report .nr-cell:hover,
+  .nexus-report .nr-cell.is-selected { transform: none; }
+
+  /* Paper surfaces: white panes with a hairline instead of glass */
+  .nexus-report .nr-card,
+  .nexus-report .nr-glass,
+  .nexus-report .nr-hero,
+  .nexus-report .nr-cell,
+  .nexus-report .nr-drill,
+  .nexus-report .nr-stat,
+  .nexus-report .nr-ministat,
+  .nexus-report .nr-error {
+    background-color: var(--sy-solid);
+    border: 1px solid var(--sy-line);
+  }
+  /* Tone panels keep their tint (inline background wins) and accent edge */
+  .nexus-report .nr-restricted-hero-status,
+  .nexus-report .nr-error[role="status"] {
+    background: var(--nr-caution-bg);
+  }
+
+  /* Page breaks */
+  .nexus-report .nr-section-head,
+  .nexus-report .nr-hero,
+  .nexus-report .nr-cell,
+  .nexus-report .nr-card,
+  .nexus-report .nr-card-quiet,
+  .nexus-report .nr-drill-grid,
+  .nexus-report .nr-drill-narr,
+  .nexus-report .nr-stat,
+  .nexus-report .nr-ministat,
+  .nexus-report .nr-hero-kv,
+  .nexus-report .nr-restricted-hero-status,
+  .nexus-report tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .nexus-report .nr-section-head,
+  .nexus-report .nr-section-title,
+  .nexus-report .nr-eyebrow,
+  .nexus-report .nr-label,
+  .nexus-report h2,
+  .nexus-report h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .nexus-report thead { display: table-header-group; }
+  .nexus-report .nr-table-scroll { overflow: visible; }
+  .nexus-report .nr-quality-table { min-width: 0; }
+  .nexus-report p,
+  .nexus-report li { orphans: 3; widows: 3; }
 }
