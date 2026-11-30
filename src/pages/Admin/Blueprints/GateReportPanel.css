@@ -1,22 +1,22 @@
 /*
  * GateReportPanel.css
- * Cinematic Dark + Scientific Instrument aesthetic.
- * Reuses --ai-* design tokens from AgentIntake.css.
- * Scoped to .grp-panel — no drop shadows per spec.
- *
- * Fonts inherited from the parent shell. If rendered standalone,
- * Instrument Serif + IBM Plex Mono + IBM Plex Sans must be available.
+ * Syra: glass pane with a lit rim, hairline rows, status pills (DESIGN §9.5).
+ * The validity gate is a workflow state: pass = good, fail = tomato,
+ * warn = butter (text in --sy-butter-ink so it meets AA on paper).
+ * Scoped to .grp-panel.
  */
 
 /* ─────────────────────────────────────────────────────────────────────
    PANEL SHELL
 ───────────────────────────────────────────────────────────────────── */
 .grp-panel {
-  background-color: var(--ai-bg-surface);
-  border: 1px solid var(--ai-border);
-  border-radius: 3px;
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
-  color: var(--ai-text-primary);
+  background: var(--sy-glass);
+  border: 1px solid var(--sy-rim);
+  border-radius: var(--sy-r-card, 26px);
+  box-shadow: var(--sy-shadow);
+  font-family: inherit;
+  color: var(--sy-text);
+  overflow: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -27,17 +27,18 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--ai-border);
+  gap: 12px;
+  min-height: 40px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--sy-line);
 }
 
 .grp-title {
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-size: 1.125rem;
-  font-weight: 400;
-  color: var(--ai-text-primary);
-  letter-spacing: -0.01em;
-  line-height: 1;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sy-text);
+  letter-spacing: -0.005em;
+  line-height: 1.2;
 }
 
 /* ─────────────────────────────────────────────────────────────────────
@@ -47,14 +48,14 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 16px;
+  padding: 16px 18px;
 }
 
 .grp-loading-dot {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--ai-accent);
+  background: var(--sy-muted);
   opacity: 0.4;
   animation: grpPulseDot 1.2s infinite ease-in-out;
 }
@@ -67,23 +68,24 @@
   40%           { opacity: 1;   transform: scale(1.3); }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .grp-loading-dot { animation: none; }
+}
+
 .grp-loading-text {
-  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
-  font-size: 0.6875rem;
-  color: var(--ai-text-tertiary);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sy-muted);
 }
 
 /* ─────────────────────────────────────────────────────────────────────
    ERROR STATE
 ───────────────────────────────────────────────────────────────────── */
 .grp-error {
-  padding: 12px 16px;
-  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
-  font-size: 0.6875rem;
-  color: var(--ai-danger);
-  letter-spacing: 0.04em;
+  padding: 12px 18px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sy-bad);
   margin: 0;
 }
 
@@ -96,8 +98,8 @@
 }
 
 .grp-check-row {
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--ai-border);
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--sy-line);
 }
 
 .grp-check-row:last-child {
@@ -112,57 +114,57 @@
 }
 
 .grp-check-name {
-  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
-  font-size: 11px;
-  font-variant: small-caps;
-  color: var(--ai-text-secondary);
-  letter-spacing: 0.05em;
-  line-height: 1;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--sy-text);
+  line-height: 1.3;
 }
 
 /* ─────────────────────────────────────────────────────────────────────
-   STATUS BADGES
+   STATUS PILLS — --sy-well pill + 7px state dot (DESIGN §9.5)
 ───────────────────────────────────────────────────────────────────── */
 .grp-status-badge {
-  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
-  font-size: 9px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 2px 6px;
-  border-radius: 2px;
-  border: 1px solid;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--sy-well);
+  color: var(--sy-text);
   flex-shrink: 0;
   white-space: nowrap;
 }
 
-.grp-status-badge--pass {
-  color: var(--ai-green);
-  border-color: rgba(74, 222, 128, 0.4);
-  background-color: rgba(74, 222, 128, 0.07);
+.grp-status-badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sy-faint);
+  flex: none;
 }
+
+.grp-status-badge--pass::before { background: var(--sy-good); }
 
 .grp-status-badge--fail {
-  color: var(--ai-danger);
-  border-color: rgba(251, 113, 133, 0.4);
-  background-color: rgba(251, 113, 133, 0.07);
+  color: var(--sy-bad);
+  background: color-mix(in srgb, var(--sy-tomato) 10%, transparent);
 }
+.grp-status-badge--fail::before { background: var(--sy-tomato); }
 
-.grp-status-badge--warn {
-  color: var(--ai-amber);
-  border-color: rgba(251, 191, 36, 0.4);
-  background-color: rgba(251, 191, 36, 0.07);
-}
+.grp-status-badge--warn { color: var(--sy-butter-ink); }
+.grp-status-badge--warn::before { background: var(--sy-butter); }
 
 /* ─────────────────────────────────────────────────────────────────────
    REMEDIATION
 ───────────────────────────────────────────────────────────────────── */
 .grp-remediation {
   margin: 6px 0 0 0;
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: 0.6875rem;
-  color: var(--ai-accent-muted);
-  color: rgba(93, 216, 208, 0.55);
+  font-size: 12.5px;
+  color: var(--sy-muted);
   line-height: 1.5;
 }
 
@@ -174,18 +176,18 @@
 }
 
 .grp-details-summary {
-  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
-  font-size: 0.625rem;
-  color: var(--ai-text-tertiary);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sy-muted);
   cursor: pointer;
   user-select: none;
   list-style: none;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
+
+.grp-details-summary:hover { color: var(--sy-text); }
 
 .grp-details-summary::-webkit-details-marker { display: none; }
 
@@ -195,19 +197,21 @@
   transition: transform 0.15s;
 }
 
+[dir="rtl"] .grp-details-summary::before { transform: scaleX(-1); }
+
 details[open] .grp-details-summary::before {
   transform: rotate(90deg);
 }
 
 .grp-details-pre {
   margin: 6px 0 0 0;
-  padding: 8px;
-  background: var(--ai-bg-base);
-  border: 1px solid var(--ai-border);
-  border-radius: 2px;
-  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
-  font-size: 0.625rem;
-  color: var(--ai-text-secondary);
+  padding: 10px 12px;
+  background: var(--sy-well);
+  border: none;
+  border-radius: 14px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  color: var(--sy-muted);
   line-height: 1.6;
   overflow-x: auto;
   white-space: pre;
@@ -220,16 +224,15 @@ details[open] .grp-details-summary::before {
   display: flex;
   align-items: center;
   gap: 20px;
-  padding: 10px 16px;
-  border-top: 1px solid var(--ai-border);
+  padding: 12px 18px;
+  border-top: 1px solid var(--sy-line);
   flex-wrap: wrap;
 }
 
 .grp-metric {
-  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
-  font-size: 0.625rem;
-  font-variant: small-caps;
-  color: var(--ai-text-tertiary);
-  letter-spacing: 0.06em;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sy-muted);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
