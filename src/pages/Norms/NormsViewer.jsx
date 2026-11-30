@@ -42,11 +42,17 @@ function dimToGlossaryKey(code) {
   return `${domain.toLowerCase()}${suffix.charAt(0).toUpperCase()}${suffix.slice(1).toLowerCase()}`;
 }
 
+// A percentile band is a result tier: neutral confidence scale, never
+// red/green. The tone shows as the pill's dot; text stays --sy-text (AA).
+const BAND_PILL = 'bg-sy-well border-transparent text-sy-text before:content-[""] before:size-2 before:rounded-full';
 function bandFor(p) {
-  if (p >= 75) return ['strong', 'text-emerald-400', 'bg-emerald-400/15 border-emerald-400/40'];
-  if (p >= 40) return ['moderate', 'text-amber-400', 'bg-amber-400/15 border-amber-400/40'];
-  return ['developing', 'text-rose-400', 'bg-rose-400/15 border-rose-400/40'];
+  if (p >= 75) return ['strong', 'text-sy-text', `${BAND_PILL} before:bg-[var(--sy-conf-high)]`];
+  if (p >= 40) return ['moderate', 'text-sy-text', `${BAND_PILL} before:bg-[var(--sy-conf-mid)]`];
+  return ['developing', 'text-sy-text', `${BAND_PILL} before:bg-[var(--sy-conf-low)]`];
 }
+
+const CARD = 'glass-card ring-0 py-0 gap-0';
+const FIELD = 'bg-sy-glass-2 border-sy-line-2 rounded-[14px] focus-visible:border-sy-text focus-visible:ring-0';
 
 export default function NormsViewer() {
   const { t } = useTranslation('reports');
@@ -74,25 +80,25 @@ export default function NormsViewer() {
         glowColor="amber"
       />
 
-      <div className="bg-amber-400/[0.05] border border-amber-400/20 rounded-lg p-4 flex items-start gap-3">
-        <span className="text-amber-400 text-lg">⚠</span>
-        <div className="text-xs text-[var(--text-secondary)] leading-relaxed">
-          <strong className="text-amber-400">{t('norms.provisional.label')}</strong> {t('norms.provisional.body')}
+      <div className="bg-[color-mix(in_srgb,var(--sy-butter)_18%,transparent)] border border-[color-mix(in_srgb,var(--sy-butter-stroke)_45%,transparent)] rounded-[18px] p-4 flex items-start gap-3">
+        <span className="text-[var(--sy-butter-ink)] text-lg">⚠</span>
+        <div className="text-xs text-sy-text leading-relaxed">
+          <strong className="text-[var(--sy-butter-ink)]">{t('norms.provisional.label')}</strong> {t('norms.provisional.body')}
         </div>
       </div>
 
       {/* Score → percentile lookup */}
-      <Card className="bg-transparent border-white/[0.08]">
-        <CardHeader className="border-b border-white/[0.08]">
-          <CardTitle className="text-base flex items-center gap-2">
-            <span className="text-amber-400">◆</span>
+      <Card className={CARD}>
+        <CardHeader className="border-b border-sy-line px-[18px] pt-[18px]">
+          <CardTitle className="text-[15px] font-semibold tracking-[-0.01em] text-sy-text flex items-center gap-2">
+            <span className="text-sy-faint" aria-hidden="true">◆</span>
             {t('norms.lookup.title')}
           </CardTitle>
         </CardHeader>
-        <CardContent className="p-6">
+        <CardContent className="p-[18px] sm:p-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
             <div>
-              <label className="text-xs text-[var(--text-faint)] uppercase tracking-widest mb-3 block">{t('norms.lookup.scoreLabel')}</label>
+              <label className="section-label mb-3 block">{t('norms.lookup.scoreLabel')}</label>
               <div className="flex items-center gap-4">
                 <Input
                   type="number"
@@ -100,7 +106,7 @@ export default function NormsViewer() {
                   max={100}
                   value={score}
                   onChange={(e) => setScore(Math.max(0, Math.min(100, Number(e.target.value) || 0)))}
-                  className="bg-transparent border-white/[0.08] text-2xl font-mono w-24 h-14 text-center"
+                  className={`${FIELD} text-2xl font-semibold tabular-nums w-24 h-14 text-center`}
                 />
                 <input
                   type="range"
@@ -108,22 +114,22 @@ export default function NormsViewer() {
                   max={100}
                   value={score}
                   onChange={(e) => setScore(Number(e.target.value))}
-                  className="flex-1 accent-amber-400"
+                  className="flex-1 accent-[var(--sy-ink)]"
                 />
               </div>
             </div>
 
             <div className="space-y-3">
-              <div className="text-xs text-[var(--text-faint)] uppercase tracking-widest">{t('norms.lookup.resultLabel')}</div>
+              <div className="section-label">{t('norms.lookup.resultLabel')}</div>
               <div className="flex items-baseline gap-3">
-                <span className={`text-5xl font-mono font-light ${bandColor}`}>{lookupPct}</span>
-                <span className="text-xs text-[var(--text-faint)] tracking-wider">{t('norms.lookup.percentileSuffix')}</span>
+                <span className={`text-5xl font-semibold tracking-[-0.03em] tabular-nums ${bandColor}`}>{lookupPct}</span>
+                <span className="text-xs text-sy-muted">{t('norms.lookup.percentileSuffix')}</span>
               </div>
-              <div className={`inline-block text-[10px] tracking-[0.2em] font-mono px-2.5 py-1 rounded-full border ${bandPill}`}>
+              <div className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full border ${bandPill}`}>
                 {bandLabel}
               </div>
-              <p className="text-xs text-[var(--text-secondary)] leading-relaxed pt-2">
-                {t('norms.lookup.describeBefore')} <strong className="text-[var(--text-primary)]">{score}</strong> {t('norms.lookup.describeAfter')} <strong className="text-[var(--text-primary)]">{lookupPct}%</strong>.
+              <p className="text-xs text-sy-muted leading-relaxed pt-2">
+                {t('norms.lookup.describeBefore')} <strong className="text-sy-text tabular-nums">{score}</strong> {t('norms.lookup.describeAfter')} <strong className="text-sy-text tabular-nums">{lookupPct}%</strong>.
               </p>
             </div>
           </div>
@@ -131,10 +137,10 @@ export default function NormsViewer() {
       </Card>
 
       {/* Per-dimension percentile cuts */}
-      <Card className="bg-transparent border-white/[0.08]">
-        <CardHeader className="border-b border-white/[0.08] space-y-3">
-          <CardTitle className="text-base flex items-center gap-2">
-            <span className="text-amber-400">◆</span>
+      <Card className={CARD}>
+        <CardHeader className="border-b border-sy-line px-[18px] pt-[18px] space-y-3">
+          <CardTitle className="text-[15px] font-semibold tracking-[-0.01em] text-sy-text flex items-center gap-2">
+            <span className="text-sy-faint" aria-hidden="true">◆</span>
             {t('norms.table.title')}
           </CardTitle>
           <Input
@@ -142,27 +148,27 @@ export default function NormsViewer() {
             placeholder={t('norms.table.filterPlaceholder')}
             value={dimFilter}
             onChange={(e) => setDimFilter(e.target.value)}
-            className="bg-transparent border-white/[0.08] max-w-sm"
+            className={`${FIELD} max-w-sm h-[42px] rounded-full px-4`}
           />
         </CardHeader>
-        <CardContent className="p-0">
+        <CardContent className="p-0 px-[6px] pb-[6px]">
           <div className="overflow-x-auto">
-            <table className="w-full text-xs font-mono">
+            <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-white/[0.06]">
-                  <th className="text-left px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider">{t('norms.table.dimension')}</th>
+                <tr className="border-b border-sy-line">
+                  <th className="text-start px-3 py-2.5 text-xs font-semibold text-sy-muted">{t('norms.table.dimension')}</th>
                   {PERCENTILES.map(p => (
-                    <th key={p} className="text-right px-3 py-3 text-[var(--text-faint)]">P{p}</th>
+                    <th key={p} className="text-end px-3 py-2.5 text-xs font-semibold text-sy-muted tabular-nums">P{p}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {filteredDims.map(([code, name]) => (
-                  <tr key={code} className="border-b border-white/[0.04] hover:bg-white/[0.015]">
-                    <td className="px-4 py-3">
+                  <tr key={code} className="border-b border-sy-line last:border-b-0 hover:bg-sy-well">
+                    <td className="px-3 py-3">
                       <div className="flex items-baseline gap-3">
-                        <span className="text-[var(--text-faint)] text-[10px] w-12 shrink-0">{code}</span>
-                        <span className="text-[var(--text-primary)] font-sans">{name}</span>
+                        <span className="text-sy-muted text-[11px] font-bold w-12 shrink-0 tabular-nums">{code}</span>
+                        <span className="text-sy-text font-semibold">{name}</span>
                       </div>
                     </td>
                     {PERCENTILES.map(p => {
@@ -170,7 +176,7 @@ export default function NormsViewer() {
                       // approximate via z-scores from a small lookup
                       const z = { 10:-1.28, 25:-0.67, 40:-0.25, 50:0, 60:0.25, 75:0.67, 90:1.28, 95:1.65 }[p];
                       const v = Math.round(50 + 15 * z);
-                      return <td key={p} className="text-right px-3 py-3 text-[var(--text-secondary)] tabular-nums">{v}</td>;
+                      return <td key={p} className="text-end px-3 py-3 text-sy-text tabular-nums">{v}</td>;
                     })}
                   </tr>
                 ))}
@@ -180,7 +186,7 @@ export default function NormsViewer() {
         </CardContent>
       </Card>
 
-      <p className="text-[10px] text-[var(--text-faint)] tracking-wider font-mono uppercase">
+      <p className="text-xs text-sy-muted">
         {t('norms.footer')}
       </p>
     </div>
