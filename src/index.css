@@ -73,6 +73,9 @@
     --color-sy-ink: var(--sy-ink);
     --color-sy-on-ink: var(--sy-on-ink);
     --color-sy-good: var(--sy-good);
+    --color-sy-on-good: var(--sy-on-good);
+    --color-sy-pine-ink: var(--sy-pine-ink);
+    --color-sy-butter-ink: var(--sy-butter-ink);
     --color-sy-bad: var(--sy-bad);
     --radius-sm: 10px;
     --radius-md: 14px;
@@ -423,6 +426,8 @@
     --sy-butter-stroke: #d7a91b;        /* butter chart strokes on paper */
     --sy-pine: #2f5c50;    --sy-on-pine: #fbf8f2;
     --sy-pine-line: #2f5c50;            /* pine chart strokes */
+    --sy-pine-ink: #2f5c50;             /* pine as TEXT / dots (AA in both themes) */
+    --sy-on-good: #fbf8f2;
     --sy-tomato: #c8431f;  --sy-on-tomato: #fbf8f2;
     --sy-ink: #17191a;     --sy-on-ink: #fbf8f2;
     --sy-plain: rgba(255, 255, 255, .58); --sy-on-plain: #17191a;
@@ -575,6 +580,8 @@ html.dark {
     --sy-butter-ink: #f2c94c;
     --sy-butter-stroke: #f2c94c;
     --sy-pine-line: #6cc59a;
+    --sy-pine-ink: #6cc59a;
+    --sy-on-good: #17191a;
     --sy-plain: rgba(255, 255, 255, .07); --sy-on-plain: #f1eee8;
     --sy-good: #6cc59a;
     --sy-bad: #f08a68;
