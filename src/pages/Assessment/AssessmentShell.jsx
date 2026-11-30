@@ -494,7 +494,11 @@ export default function AssessmentShell() {
 }
 
 // Page frame: transparent so the app mesh shows through; text from tokens.
-const SCREEN = 'min-h-screen text-[var(--sy-text)]';
+// `relative z-[1]` lifts the page above the fixed mesh (.sy-mesh is a
+// positioned z-index:0 sibling inside #root, so unpositioned content painted
+// *under* its blurred blobs: the Next button and the progress labels came out
+// washed, the ink pill read as disabled).
+const SCREEN = 'relative z-[1] min-h-screen text-[var(--sy-text)]';
 
 // Primary (one per area) and secondary pills, DESIGN §9.1.
 const INK_PILL = 'h-11 rounded-full px-6 border-transparent bg-[var(--sy-ink)] text-[var(--sy-on-ink)] text-[13.5px] font-semibold hover:bg-[var(--sy-ink)] hover:brightness-[1.15] dark:hover:brightness-[.92] disabled:opacity-45';
