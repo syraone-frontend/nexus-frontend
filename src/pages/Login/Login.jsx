@@ -4,10 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.jsx'
-import { SplineScene } from '@/components/ui/spline-scene'
-
-// The robot — same Spline scene the retired pre-login page used.
-const ROBOT_SCENE = 'https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode'
+import BrandMark from '@/components/brand/BrandMark'
+import syraMark from '@/assets/syra-mark.png'
 
 // Where to go after sign-in. `?next=` is honoured only for an in-app path
 // ("/x", not "//host" or a full URL) so it can't redirect off-site.
@@ -33,7 +31,7 @@ function LiveClock() {
 
   return (
     <>
-      <span className="login-meta-item">{dateLabel.toUpperCase()}</span>
+      <span className="login-meta-item">{dateLabel}</span>
       <span className="login-meta-sep">·</span>
       <span className="login-meta-item login-meta-time">{timeLabel} {t('login.topbar.utc')}</span>
     </>
@@ -54,53 +52,6 @@ export default function Login() {
   const deactivated = new URLSearchParams(location.search).get('reason') === 'deactivated'
   const shownError = error || (deactivated ? t('errors:ACCOUNT_DEACTIVATED') : null)
 
-  // Map the global cursor onto the Spline canvas every frame so the robot tracks
-  // the mouse EVERYWHERE on the page — all the time, including when the pointer is
-  // over the robot itself (no dead zone). The whole viewport maps onto the canvas,
-  // so the robot scans toward wherever the cursor is. (Ported from PreLogin; the
-  // "pause while hovering the robot for native drag" gate was removed on request.)
-  useEffect(() => {
-    let raf = null
-    let pending = null
-    const FLAG = '__nexusForwarded'
-
-    const flush = () => {
-      raf = null
-      if (!pending) return
-      const canvas = document.querySelector('.login-robot canvas')
-      if (!canvas) return
-      const rect = canvas.getBoundingClientRect()
-      if (rect.width === 0 || rect.height === 0) return
-      const { x, y } = pending
-      const vw = window.innerWidth
-      const vh = window.innerHeight
-      const mappedX = rect.left + (x / vw) * rect.width
-      const mappedY = rect.top + (y / vh) * rect.height
-      const init = {
-        clientX: mappedX, clientY: mappedY,
-        bubbles: false, cancelable: false, composed: false,
-        pointerType: 'mouse', isPrimary: true, pointerId: 1,
-      }
-      try {
-        const pe = new PointerEvent('pointermove', init)
-        pe[FLAG] = true
-        canvas.dispatchEvent(pe)
-      } catch { /* noop */ }
-    }
-
-    const onMove = (e) => {
-      if (e[FLAG]) return // ignore our own synthetic events (avoid a feedback loop)
-      pending = { x: e.clientX, y: e.clientY }
-      if (raf == null) raf = requestAnimationFrame(flush)
-    }
-
-    window.addEventListener('pointermove', onMove)
-    return () => {
-      window.removeEventListener('pointermove', onMove)
-      if (raf != null) cancelAnimationFrame(raf)
-    }
-  }, [])
-
   const handleSubmit = async (e) => {
     e.preventDefault()
     try {
@@ -116,8 +67,7 @@ export default function Login() {
       {/* Topbar */}
       <header className="login-topbar">
         <button onClick={() => navigate('/')} className="login-brand-btn">
-          <span className="login-dot" />
-          <span className="login-wordmark">{t('login.topbar.brandName')}</span>
+          <BrandMark />
           <span className="login-brand-sub">{t('login.topbar.brandSub')}</span>
         </button>
         <div className="login-topbar-meta">
@@ -149,23 +99,17 @@ export default function Login() {
         </div>
       </header>
 
-      {/* Split — card LEFT · robot RIGHT */}
+      {/* Split — card at the reading start · brand panel at the end */}
       <main className="login-split">
         {/* Left — the form card */}
         <section className="login-formcol">
           <div className="login-card">
-            <div className="login-card-corners" aria-hidden>
-              <span className="login-corner tl" />
-              <span className="login-corner tr" />
-              <span className="login-corner bl" />
-              <span className="login-corner br" />
-            </div>
-
             <div className="login-card-lang">
               <LanguageSwitcher />
             </div>
 
             <div className="login-card-head">
+              <span className="login-card-mark"><BrandMark compact /></span>
               <span className="login-card-eyebrow">{t('login.card.eyebrow')}</span>
               <h2 className="login-card-title">{t('login.card.title')}</h2>
               <p className="login-card-desc">{t('login.card.desc')}</p>
@@ -181,7 +125,6 @@ export default function Login() {
 
               <div className="login-field">
                 <label htmlFor="login-email" className="login-field-label">
-                  <span className="login-field-index">01</span>
                   {t('login.form.emailLabel')}
                 </label>
                 <div className="login-input-wrap">
@@ -202,7 +145,6 @@ export default function Login() {
 
               <div className="login-field">
                 <label htmlFor="login-password" className="login-field-label">
-                  <span className="login-field-index">02</span>
                   {t('login.form.passwordLabel')}
                 </label>
                 <div className="login-input-wrap">
@@ -260,18 +202,16 @@ export default function Login() {
           </div>
         </section>
 
-        {/* Right — the robot */}
-        <aside className="login-robotcol" aria-hidden="true">
-          <div className="login-robot-spot" />
-          <div className="login-robot-grid" />
-          <div className="login-robot">
-            <SplineScene scene={ROBOT_SCENE} className="login-robot-canvas" />
-          </div>
-          <div className="login-robot-veil" />
-          <div className="login-robot-seam" />
-          <div className="login-robot-caption">
-            <div className="login-robot-cap-line">{t('login.robot.line1')}</div>
-            <div className="login-robot-cap-line accent">{t('login.robot.line2')}</div>
+        {/* Right — calm brand panel: the Syra mark on a solid pine block */}
+        <aside className="login-brandcol" aria-hidden="true">
+          <div className="login-brandpanel">
+            <span className="login-brandpanel-mark">
+              <img src={syraMark} alt="" width="96" height="96" />
+            </span>
+            <div className="login-brandpanel-caption">
+              <div className="login-brandpanel-line">{t('login.robot.line1')}</div>
+              <div className="login-brandpanel-line is-sub">{t('login.robot.line2')}</div>
+            </div>
           </div>
         </aside>
       </main>
@@ -282,41 +222,14 @@ export default function Login() {
       </footer>
 
       <style>{`
-        /* Fonts self-hosted via @fontsource (src/fonts/latin.js) — no Google Fonts. */
-
+        /* Syra sign-in: the app-wide mesh shows through; glass card + pine brand panel.
+           Every colour comes from the --sy-* tokens, so light/dark follow html.dark. */
         .login-root {
-          /* Dark theme palette (default) */
-          --bg: #07080c;
-          --bg-card-1: #1c1a18;
-          --bg-card-2: #141211;
-          --bg-card-3: #0f0d0b;
-          --input-bg: rgba(10,9,8,0.6);
-          --input-bg-focus: rgba(26,25,24,0.8);
-          --fg: #f4efe6;
-          --fg-2: #d4cdc1;
-          --fg-3: #b8b0a5;
-          --fg-4: #a09786;
-          --fg-5: #948c80;
-          --fg-6: #7a7268;
-          --accent: #c9905a;
-          --accent-rgb: 201,144,90;
-          --rule: rgba(201,144,90,0.08);
-          --rule-2: rgba(201,144,90,0.12);
-          --rule-3: rgba(201,144,90,0.18);
-          --rule-strong: rgba(201,144,90,0.32);
-          --card-border: rgba(201,144,90,0.35);
-          --card-glow: rgba(201,144,90,0.22);
-          --card-shadow-1: 0 1px 0 rgba(255,255,255,0.06) inset;
-          --card-shadow-2: 0 50px 100px -20px rgba(0,0,0,0.8);
-          --card-shadow-3: 0 20px 40px -10px rgba(0,0,0,0.5);
-          --submit-bg: #f4efe6;
-          --submit-fg: #07080c;
-
           position: fixed; inset: 0;
-          background: var(--bg);
-          color: var(--fg);
-          font-family: 'IBM Plex Sans', system-ui, sans-serif;
-          font-weight: 300;
+          background: transparent;
+          color: var(--sy-text);
+          font-family: var(--sy-font);
+          font-weight: 500;
           display: grid;
           grid-template-rows: auto 1fr auto;
           /* Scroll when the card is taller than the window (short laptop
@@ -325,390 +238,230 @@ export default function Login() {
           overflow-y: auto;
         }
 
-        /* Light theme override — warm cream page with deep tungsten ink */
-        .login-root[data-theme="light"] {
-          --bg: #f5f0e6;
-          --bg-card-1: #ffffff;
-          --bg-card-2: #fbf6ec;
-          --bg-card-3: #f5f0e6;
-          --input-bg: #fdfaf3;
-          --input-bg-focus: #ffffff;
-          --fg: #2a221a;
-          --fg-2: #4a3f33;
-          --fg-3: #5e5244;
-          --fg-4: #756752;
-          --fg-5: #8a7d68;
-          --fg-6: #a09686;
-          --accent: #a86a2c;
-          --accent-rgb: 168,106,44;
-          --rule: rgba(168,106,44,0.12);
-          --rule-2: rgba(168,106,44,0.18);
-          --rule-3: rgba(168,106,44,0.24);
-          --rule-strong: rgba(168,106,44,0.4);
-          --card-border: rgba(168,106,44,0.35);
-          --card-glow: rgba(168,106,44,0.18);
-          --card-shadow-1: 0 1px 0 rgba(255,255,255,1) inset;
-          --card-shadow-2: 0 40px 80px -20px rgba(168,106,44,0.2);
-          --card-shadow-3: 0 12px 24px -8px rgba(168,106,44,0.15);
-          --submit-bg: #2a221a;
-          --submit-fg: #f5f0e6;
-        }
-
-        /* film grain */
-        .login-root::before {
-          /* fixed (not absolute): background layers stay on the window and
-             don't add scroll space now that the page can scroll */
-          content: ''; position: fixed; inset: 0; z-index: 50;
-          pointer-events: none; opacity: 0.035; mix-blend-mode: overlay;
-          background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-        }
-
-        /* horizon glow */
-        .login-root::after {
-          content: ''; position: fixed; inset: -200px;
-          pointer-events: none; z-index: 0;
-          background:
-            radial-gradient(ellipse 600px 400px at 22% 26%, var(--rule), transparent 70%),
-            radial-gradient(ellipse 520px 360px at 78% 78%, rgba(var(--accent-rgb),0.05), transparent 70%);
-        }
-
         /* Topbar */
         .login-topbar {
           position: relative; z-index: 30;
           display: flex; justify-content: space-between; align-items: center;
-          padding: 16px 32px;
-          border-bottom: 1px solid var(--rule);
+          padding: 16px 28px;
         }
         .login-brand-btn {
-          display: flex; align-items: baseline; gap: 8px;
+          display: flex; align-items: center; gap: 12px;
           background: none; border: none; cursor: pointer; padding: 0;
-        }
-        .login-dot {
-          width: 7px; height: 7px; border-radius: 50%;
-          background: var(--accent);
-          box-shadow: 0 0 12px rgba(201,144,90,0.6);
-          display: inline-block; transform: translateY(-2px);
-        }
-        .login-wordmark {
-          font-family: 'Instrument Serif', serif;
-          font-style: italic; font-size: 22px; color: var(--fg);
-          letter-spacing: -0.01em;
+          color: var(--sy-text);
         }
         .login-brand-sub {
-          font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
-          font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase;
-          color: var(--fg-2);
-          border-inline-start: 1px solid var(--rule-3);
-          padding-inline-start: 10px; margin-inline-start: 4px;
-        }
-        [dir="rtl"] .login-brand-sub {
-          font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
-          font-size: 12.5px; letter-spacing: 0; text-transform: none;
+          font-size: 12.5px; font-weight: 600; color: var(--sy-muted);
+          border-inline-start: 1px solid var(--sy-line-2);
+          padding-inline-start: 12px;
         }
         .login-topbar-meta {
           display: flex; align-items: center; gap: 10px;
-          font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
-          font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
-          color: var(--fg-3);
+          font-size: 12.5px; font-weight: 600;
+          color: var(--sy-muted);
         }
-        .login-meta-item { color: var(--fg-2); }
-        .login-meta-time { color: var(--accent); font-variant-numeric: tabular-nums; }
-        .login-meta-sep { opacity: 0.6; }
+        .login-meta-item { color: var(--sy-muted); }
+        .login-meta-time { color: var(--sy-text); font-variant-numeric: tabular-nums; }
+        .login-meta-sep { color: var(--sy-faint); }
 
-        /* Theme toggle — small accent-bordered circular button */
+        /* Theme toggle — glass icon button (moon in light, sun in dark) */
         .login-theme-toggle {
-          margin-inline-start: 8px;
-          width: 32px; height: 32px; border-radius: 50%;
-          background: transparent; border: 1px solid var(--rule-3);
-          color: var(--accent); cursor: pointer;
+          margin-inline-start: 6px;
+          width: 40px; height: 40px; border-radius: 50%;
+          background: var(--sy-glass-2); border: 1px solid var(--sy-rim);
+          color: var(--sy-text); cursor: pointer;
           display: inline-grid; place-items: center; padding: 0;
-          transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+          transition: background-color .15s ease, border-color .15s ease;
         }
-        .login-theme-toggle:hover {
-          background: rgba(var(--accent-rgb), 0.1);
-          border-color: var(--accent);
-          transform: rotate(30deg);
-          box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.3);
-        }
-        .login-theme-toggle svg { display: block; }
+        .login-theme-toggle:hover { background: var(--sy-glass-3); border-color: var(--sy-line-2); }
+        .login-theme-toggle svg { display: block; width: 18px; height: 18px; }
 
-        /* Split — card LEFT · robot RIGHT */
+        /* Split — card · brand panel */
         .login-split {
           position: relative; z-index: 5;
           display: grid;
-          grid-template-columns: minmax(440px, 0.92fr) 1.08fr;
+          grid-template-columns: minmax(440px, 1fr) minmax(0, 1fr);
+          gap: 16px;
+          padding: 8px 28px 8px;
           /* No min-height: 0 here: the row must grow to fit the card rather
              than shrink and slide the form under the footer. */
         }
 
-        /* Left column — form card, vertically centered */
+        /* Form column — card, vertically centred */
         .login-formcol {
           position: relative; z-index: 6;
           display: flex; align-items: center; justify-content: center;
-          padding: 24px 56px;
+          padding: 24px 32px;
         }
         .login-card {
           position: relative;
-          width: 100%; max-width: 520px;
-          animation: loginFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
-          background:
-            linear-gradient(135deg, var(--bg-card-1) 0%, var(--bg-card-2) 55%, var(--bg-card-3) 100%);
-          border: 1px solid var(--card-border);
-          padding: 52px 48px 40px;
-          box-shadow:
-            var(--card-shadow-1),
-            0 0 0 1px var(--rule-2),
-            0 0 60px -10px var(--card-glow),
-            var(--card-shadow-2),
-            var(--card-shadow-3);
+          width: 100%; max-width: 460px;
+          animation: loginFadeUp 0.7s cubic-bezier(.2, .8, .2, 1) both;
+          background: var(--sy-glass);
+          border: 1px solid var(--sy-rim);
+          border-radius: var(--sy-r-card);
+          box-shadow: var(--sy-shadow);
+          padding: 36px 36px 28px;
         }
-        .login-card::before {
-          content: '';
-          position: absolute; inset: 0;
-          pointer-events: none;
-          background: radial-gradient(ellipse 400px 120px at 50% 0%, var(--rule-2), transparent 70%);
-        }
-        .login-card-corners { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
-        .login-corner { position: absolute; width: 22px; height: 22px; }
-        .login-corner.tl { top: -1px; left: -1px; border-top: 2px solid var(--accent); border-left: 2px solid var(--accent); box-shadow: -3px -3px 10px rgba(201,144,90,0.4); }
-        .login-corner.tr { top: -1px; right: -1px; border-top: 2px solid var(--accent); border-right: 2px solid var(--accent); box-shadow: 3px -3px 10px rgba(201,144,90,0.4); }
-        .login-corner.bl { bottom: -1px; left: -1px; border-bottom: 2px solid var(--accent); border-left: 2px solid var(--accent); box-shadow: -3px 3px 10px rgba(201,144,90,0.4); }
-        .login-corner.br { bottom: -1px; right: -1px; border-bottom: 2px solid var(--accent); border-right: 2px solid var(--accent); box-shadow: 3px 3px 10px rgba(201,144,90,0.4); }
 
         .login-card-lang {
-          position: absolute; top: 16px; right: 20px; z-index: 3; color: var(--fg-3);
+          position: absolute; top: 18px; inset-inline-end: 18px; z-index: 3; color: var(--sy-muted);
         }
-        [dir="rtl"] .login-card-lang { right: auto; left: 20px; }
 
-        .login-card-head {
-          padding-bottom: 24px; border-bottom: 1px solid var(--rule-2); margin-bottom: 24px;
-        }
+        .login-card-head { margin-bottom: 26px; }
+        .login-card-mark { display: inline-flex; margin-bottom: 22px; }
         .login-card-eyebrow {
-          font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
-          font-size: 9px; letter-spacing: 0.24em; text-transform: uppercase;
-          color: var(--accent); display: block; margin-bottom: 10px;
+          display: block; margin-bottom: 8px;
+          font-size: 12.5px; font-weight: 600; color: var(--sy-muted);
         }
         .login-card-title {
-          font-family: 'Instrument Serif', serif;
-          font-size: 38px; line-height: 1.1; font-weight: 400; font-style: italic;
-          margin: 0; color: var(--fg); letter-spacing: -0.015em;
+          font-size: clamp(28px, 2.6vw, 34px); line-height: 1.06; font-weight: 600;
+          letter-spacing: -.025em;
+          margin: 0; color: var(--sy-text);
         }
         .login-card-desc {
-          margin-top: 14px; font-size: 14px; line-height: 1.65; color: var(--fg-4); max-width: 420px;
+          margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--sy-muted); max-width: 380px;
         }
 
-        .login-form { display: flex; flex-direction: column; gap: 20px; }
+        .login-form { display: flex; flex-direction: column; gap: 16px; }
 
         .login-error {
-          background: rgba(255,100,100,0.06);
-          border: 1px solid rgba(255,100,100,0.2);
+          background: color-mix(in srgb, var(--sy-bad) 9%, transparent);
+          border: 1px solid color-mix(in srgb, var(--sy-bad) 28%, transparent);
+          border-radius: 14px;
           padding: 10px 14px;
-          font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
-          font-size: 11px; letter-spacing: 0.08em; color: #ff8080;
+          font-size: 13px; font-weight: 600; color: var(--sy-bad);
           display: flex; align-items: center; gap: 10px;
         }
         .login-error-dot {
-          width: 6px; height: 6px; border-radius: 50%;
-          background: #ff8080; box-shadow: 0 0 8px #ff8080; flex-shrink: 0;
+          width: 7px; height: 7px; border-radius: 50%;
+          background: var(--sy-bad); flex-shrink: 0;
         }
 
-        .login-field { display: flex; flex-direction: column; gap: 8px; }
+        .login-field { display: flex; flex-direction: column; gap: 6px; }
         .login-field-label {
           display: flex; align-items: center; gap: 8px;
-          font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
-          font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--fg-3);
-        }
-        .login-field-index {
-          color: var(--accent); font-variant-numeric: tabular-nums;
-          border: 1px solid rgba(201,144,90,0.25); padding: 1px 6px; letter-spacing: 0.12em;
+          font-size: 12.5px; font-weight: 600; color: var(--sy-muted);
         }
         .login-input-wrap { position: relative; display: flex; }
         .login-input {
-          width: 100%; height: 56px; padding: 0 20px;
-          background: var(--input-bg); border: 1px solid var(--rule-2);
-          font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; color: var(--fg);
-          outline: none; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+          width: 100%; height: 48px; padding: 0 16px;
+          background: var(--sy-glass-2); border: 1px solid var(--sy-line-2);
+          border-radius: 14px;
+          font: 500 14px/1.4 var(--sy-font); color: var(--sy-text);
+          outline: none; transition: border-color .15s ease, background-color .15s ease;
         }
-        .login-input.has-toggle { padding-inline-end: 56px; }
-        .login-input::placeholder {
-          color: var(--fg-6); font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 12px; letter-spacing: 0.1em;
-        }
-        .login-input:hover { border-color: rgba(201,144,90,0.25); }
-        .login-input.is-focused, .login-input:focus {
-          border-color: var(--accent); background: var(--input-bg-focus);
-          box-shadow: 0 0 0 1px rgba(201,144,90,0.4), 0 0 30px rgba(201,144,90,0.15);
-        }
+        .login-input.has-toggle { padding-inline-end: 52px; }
+        .login-input::placeholder { color: var(--sy-faint); }
+        .login-input:hover { border-color: color-mix(in srgb, var(--sy-text) 28%, transparent); }
+        .login-input.is-focused, .login-input:focus { border-color: var(--sy-text); }
         .login-pw-toggle {
-          position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%);
-          width: 40px; height: 40px; display: grid; place-items: center;
-          background: none; border: none; cursor: pointer; color: var(--fg-5); padding: 0;
-          transition: color 0.2s;
+          position: absolute; inset-inline-end: 4px; top: 50%; transform: translateY(-50%);
+          width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+          background: none; border: none; cursor: pointer; color: var(--sy-muted); padding: 0;
+          transition: color .15s ease, background-color .15s ease;
         }
-        .login-pw-toggle:hover { color: var(--accent); }
-        .login-pw-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+        .login-pw-toggle:hover { color: var(--sy-text); background: var(--sy-well); }
 
         .login-submit {
-          margin-top: 14px; height: 60px;
-          background: var(--submit-bg); color: var(--submit-fg);
-          border: none; cursor: pointer;
-          font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
-          font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 500;
-          display: flex; align-items: center; justify-content: center; gap: 12px;
-          position: relative; overflow: hidden;
-          transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+          margin-top: 8px; height: 48px;
+          background: var(--sy-ink); color: var(--sy-on-ink);
+          border: none; border-radius: 999px; cursor: pointer;
+          font: 600 14px/1 var(--sy-font);
+          display: flex; align-items: center; justify-content: center; gap: 10px;
+          transition: filter .15s ease, opacity .15s ease;
         }
-        .login-submit::before {
-          content: ''; position: absolute; inset: 0;
-          background: linear-gradient(135deg, var(--accent), #e3a766);
-          transform: translateX(-101%);
-          transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        [dir="rtl"] .login-submit::before { transform: translateX(101%); }
-        .login-submit:hover:not(:disabled)::before { transform: translateX(0); }
-        .login-submit:hover:not(:disabled) {
-          box-shadow: 0 16px 48px rgba(201,144,90,0.35), 0 0 0 1px rgba(201,144,90,0.3);
-          transform: translateY(-2px);
-        }
-        .login-submit:disabled { opacity: 0.7; cursor: wait; }
-        .login-submit-label, .login-submit svg, .login-submit-spinner { position: relative; z-index: 2; }
+        .login-submit:hover:not(:disabled) { filter: brightness(1.15); }
+        html.dark .login-submit:hover:not(:disabled) { filter: brightness(.92); }
+        [dir="rtl"] .login-submit svg { transform: scaleX(-1); }
+        .login-submit:disabled { opacity: .6; cursor: wait; }
         .login-submit-spinner {
           width: 14px; height: 14px;
-          border: 2px solid rgba(7,8,12,0.2); border-top-color: var(--submit-fg);
+          border: 2px solid color-mix(in srgb, var(--sy-on-ink) 30%, transparent); border-top-color: var(--sy-on-ink);
           border-radius: 50%; animation: loginSpin 0.9s linear infinite;
         }
         @keyframes loginSpin { to { transform: rotate(360deg); } }
-        @keyframes loginFadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+        @keyframes loginFadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
         .login-card-foot {
-          margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--rule);
-          display: flex; justify-content: space-between;
-          font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
-          font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--fg-3);
-        }
-        [dir="rtl"] .login-card-foot {
-          font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
-          font-size: 12px; letter-spacing: 0; text-transform: none;
+          margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--sy-line);
+          display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+          font-size: 12px; font-weight: 500; color: var(--sy-muted);
         }
 
-        /* Right column — robot */
-        .login-robotcol {
-          position: relative; z-index: 4; overflow: hidden;
-          border-inline-start: 1px solid var(--rule-2);
+        /* Brand column — one solid pine feature block with the Syra mark */
+        .login-brandcol {
+          position: relative; z-index: 4;
+          display: flex; padding: 24px 0;
         }
-        .login-robot {
-          position: absolute; inset: 0; z-index: 3;
+        .login-brandpanel {
+          position: relative; flex: 1;
+          display: flex; flex-direction: column; align-items: center; justify-content: center;
+          min-height: 420px;
+          background: var(--sy-pine);
+          color: var(--sy-on-pine);
+          border-radius: var(--sy-r-card);
+          box-shadow: var(--sy-shadow-tile);
+          overflow: hidden;
         }
-        .login-robot-canvas { width: 100% !important; height: 100% !important; display: block; }
-        /* Spline's default loading fallback */
-        .login-robot .loader {
-          position: absolute; top: 50%; left: 50%;
-          width: 48px; height: 48px; margin: -24px 0 0 -24px;
-          border: 1.5px solid var(--rule-3); border-top-color: var(--accent);
-          border-radius: 50%; animation: loginSpin 1.1s linear infinite;
+        .login-brandpanel-mark {
+          width: 132px; height: 132px; border-radius: 34px;
+          display: grid; place-items: center;
+          background: var(--sy-brand-square);
+          box-shadow: var(--sy-shadow-tile);
         }
-        .login-robot-spot {
-          position: absolute; inset: 0; z-index: 1; pointer-events: none;
-          background: radial-gradient(ellipse 70% 60% at 60% 42%, rgba(var(--accent-rgb),0.10), transparent 72%);
+        .login-brandpanel-mark img { width: 104px; height: 104px; object-fit: contain; }
+        .login-brandpanel-caption {
+          position: absolute; inset-inline: 28px; bottom: 24px;
+          display: flex; flex-direction: column; gap: 4px; text-align: start;
         }
-        .login-robot-grid {
-          position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0.5;
-          background-image:
-            linear-gradient(var(--rule) 1px, transparent 1px),
-            linear-gradient(90deg, var(--rule) 1px, transparent 1px);
-          background-size: 64px 64px;
-          -webkit-mask-image: radial-gradient(ellipse 80% 80% at 60% 50%, #000 30%, transparent 80%);
-          mask-image: radial-gradient(ellipse 80% 80% at 60% 50%, #000 30%, transparent 80%);
-        }
-        .login-robot-veil {
-          position: absolute; inset: 0; z-index: 4; pointer-events: none;
-          background:
-            linear-gradient(90deg, var(--bg) 0%, rgba(7,8,12,0.55) 14%, rgba(7,8,12,0.10) 34%, transparent 52%),
-            linear-gradient(180deg, rgba(7,8,12,0.65) 0%, transparent 16%, transparent 78%, var(--bg) 100%);
-        }
-        [dir="rtl"] .login-robot-veil {
-          background:
-            linear-gradient(270deg, var(--bg) 0%, rgba(7,8,12,0.55) 14%, rgba(7,8,12,0.10) 34%, transparent 52%),
-            linear-gradient(180deg, rgba(7,8,12,0.65) 0%, transparent 16%, transparent 78%, var(--bg) 100%);
-        }
-        .login-root[data-theme="light"] .login-robot-veil {
-          background:
-            linear-gradient(90deg, var(--bg) 0%, rgba(245,240,230,0.55) 14%, rgba(245,240,230,0.10) 34%, transparent 52%),
-            linear-gradient(180deg, rgba(245,240,230,0.6) 0%, transparent 16%, transparent 80%, var(--bg) 100%);
-        }
-        .login-robot-seam {
-          position: absolute; inset-inline-start: 0; top: 0; bottom: 0; width: 2px; z-index: 5;
-          background: linear-gradient(180deg, transparent 8%, var(--accent) 42%, var(--accent) 58%, transparent 92%);
-          opacity: 0.45;
-        }
-        .login-robot-caption {
-          position: absolute; inset-inline-end: 28px; bottom: 22px; z-index: 6; text-align: end;
-        }
-        .login-robot-cap-line {
-          font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
-          font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--fg-5);
-        }
-        .login-robot-cap-line.accent { color: var(--accent); margin-top: 4px; }
-        [dir="rtl"] .login-robot-cap-line {
-          font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; letter-spacing: 0; text-transform: none;
-        }
+        .login-brandpanel-line { font-size: 15px; font-weight: 600; letter-spacing: -.005em; }
+        .login-brandpanel-line.is-sub { font-size: 12.5px; font-weight: 500; opacity: .78; }
 
         /* Footer */
         .login-footer {
           position: relative; z-index: 30;
-          display: flex; justify-content: space-between;
-          padding: 14px 32px; border-top: 1px solid var(--rule);
-          font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
-          font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--fg-4);
-        }
-        [dir="rtl"] .login-footer {
-          font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
-          font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--fg-3);
+          display: flex; justify-content: space-between; gap: 12px;
+          padding: 14px 28px 18px;
+          font-size: 12px; font-weight: 500; color: var(--sy-muted);
         }
 
         @media (max-width: 980px) {
-          /* Stack: robot becomes a top band, card below; the root scrolls. */
+          /* Stack: brand panel becomes a short band above the card; the root scrolls. */
           .login-root {
             display: flex; flex-direction: column;
             overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
           }
           .login-topbar, .login-split, .login-footer { flex: 0 0 auto; }
-          .login-split { grid-template-columns: 1fr; }
-          .login-robotcol {
-            order: -1; height: 38vh; min-height: 280px;
-            border-inline-start: none; border-bottom: 1px solid var(--rule-2);
-          }
-          .login-robot-veil {
-            background: linear-gradient(180deg, rgba(7,8,12,0.5) 0%, transparent 22%, transparent 70%, var(--bg) 100%);
-          }
-          .login-robot-seam { display: none; }
-          .login-formcol { padding: 32px 22px 44px; }
-          .login-topbar { padding: 14px 20px; }
-          .login-topbar-meta { display: none; }
-          .login-footer { flex-direction: column; gap: 6px; text-align: center; }
+          .login-split { grid-template-columns: minmax(0, 1fr); padding: 0 16px; }
+          .login-brandcol { order: -1; padding: 8px 0 0; }
+          .login-brandpanel { min-height: 150px; flex-direction: row; justify-content: flex-start; gap: 18px; padding: 20px 22px; }
+          .login-brandpanel-mark { width: 72px; height: 72px; border-radius: 20px; }
+          .login-brandpanel-mark img { width: 56px; height: 56px; }
+          .login-brandpanel-caption { position: static; }
+          .login-formcol { padding: 16px 0 32px; }
+          .login-topbar { padding: 14px 16px; }
+          .login-topbar-meta > :not(.login-theme-toggle) { display: none; }
+          .login-footer { flex-direction: column; gap: 6px; text-align: center; padding: 14px 16px 20px; }
         }
         /* Short desktop windows: tighten the card so it usually fits without scrolling */
         @media (min-width: 981px) and (max-height: 860px) {
-          .login-card { padding: 36px 40px 28px; }
-          .login-card-title { font-size: 32px; }
-          .login-card-desc { margin-top: 10px; line-height: 1.55; }
-          .login-card-head { padding-bottom: 18px; margin-bottom: 18px; }
-          .login-form { gap: 14px; }
-          .login-input { height: 50px; }
-          .login-submit { height: 54px; }
-          .login-card-foot { margin-top: 16px; padding-top: 14px; }
+          .login-card { padding: 28px 32px 22px; }
+          .login-card-mark { margin-bottom: 16px; }
+          .login-card-head { margin-bottom: 18px; }
+          .login-form { gap: 12px; }
+          .login-input { height: 46px; }
+          .login-submit { height: 46px; }
+          .login-card-foot { margin-top: 16px; padding-top: 12px; }
+          .login-brandpanel { min-height: 360px; }
         }
 
         @media (max-width: 560px) {
-          .login-card { padding: 32px 22px 28px; }
-          .login-card-title { font-size: 30px; }
-          .login-card-desc { font-size: 13px; }
-          .login-input { height: 52px; padding: 0 16px; }
-          .login-input.has-toggle { padding-inline-end: 52px; }
-          .login-submit { height: 54px; }
+          .login-card { padding: 26px 20px 22px; }
+          .login-input { font-size: 16px; }
+          .login-brand-sub { display: none; }
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .login-submit::before { transition: none; }
           .login-card { animation: none; }
         }
       `}</style>
