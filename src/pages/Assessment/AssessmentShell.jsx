@@ -351,8 +351,10 @@ export default function AssessmentShell() {
     <div className={SCREEN}>
       {/* Top bar */}
       <header className="sticky top-0 z-10 px-3 sm:px-5 pt-3 pb-2 flex items-center justify-between gap-3 bg-[color-mix(in_srgb,var(--sy-bg)_78%,transparent)] border-b border-[var(--sy-line)]">
-        <div className="flex items-center gap-3 min-w-0">
-          <h1 className="text-[15px] font-semibold tracking-[-0.005em] text-[var(--sy-text)] truncate">
+        {/* Phones: the module badge drops under the greeting so the title gets
+            the full width (a squeezed RTL title clipped inside the Latin name). */}
+        <div className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3">
+          <h1 className="max-w-full truncate text-[15px] font-semibold tracking-[-0.005em] text-[var(--sy-text)]">
             {session?.candidate_first_name
               ? t('shell.titleGreeting', { name: session.candidate_first_name })
               : t('shell.title')}
