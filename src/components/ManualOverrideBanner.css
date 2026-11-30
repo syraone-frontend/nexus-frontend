@@ -1,20 +1,24 @@
+/* ManualOverrideBanner: a "needs a look" notice, so butter (Syra state mapping).
+   Glass well with a butter rule on the inline-start edge; butter as text uses
+   --sy-butter-ink for contrast on paper. */
 .mo-banner {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 12px 14px;
+  padding: 12px 16px;
   margin-bottom: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-left: 3px solid #fbbf24;
-  border-radius: 2px;
-  font-family: "IBM Plex Sans", sans-serif;
-  font-size: 14px;
+  border: 1px solid color-mix(in srgb, var(--sy-butter) 45%, transparent);
+  border-inline-start: 4px solid var(--sy-butter);
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
   line-height: 1.5;
-  color: rgba(255, 255, 255, 0.85);
-  background-color: rgba(251, 191, 36, 0.03);
+  color: var(--sy-text);
+  background-color: color-mix(in srgb, var(--sy-butter) 14%, var(--sy-glass-2));
 }
 
 .mo-banner strong {
-  color: #fbbf24;
-  font-weight: 600;
+  color: var(--sy-butter-ink);
+  font-weight: 700;
 }
