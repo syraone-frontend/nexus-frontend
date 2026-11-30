@@ -2,8 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/favicon-syra.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ebe8e1" />
+    <!-- No-flash theme: apply the stored theme before first paint (default light). -->
+    <script>
+      try {
+        if (localStorage.getItem('nexus_theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#111412');
+        }
+      } catch (e) {}
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>NEXUS</title>
     <!-- Fonts are self-hosted via @fontsource (imported in src/main.jsx and,
          for Arabic, lazily in src/App.jsx). No runtime dependency on

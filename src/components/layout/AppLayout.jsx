@@ -6,7 +6,6 @@ import LanguageSwitcher from '@/components/common/LanguageSwitcher.jsx';
 import { useAuth } from '@/hooks/useAuth';
 import { localizeDigits } from '@/utils/localizeDigits';
 import { useTheme } from '@/hooks/useTheme';
-import Starfield from '@/components/layout/Starfield';
 import { ADMIN_NAV, ADMIN_BOTTOM, ROLE_NAV } from './navConfig';
 
 // ══════════════════════════════════════════════════════════════════
@@ -589,8 +588,6 @@ export default function AppLayout() {
   const { t, i18n } = useTranslation(['admin', 'glossary']);
   // The mobile drawer slides in from the reading start (right in Arabic)
   const isRtl = i18n.dir() === 'rtl';
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
   const role = user?.role || 'candidate';
   const isAdmin = role === 'admin';
   const isReportRoute = location.pathname.startsWith('/reports/');
@@ -604,7 +601,8 @@ export default function AppLayout() {
   // larger type) is the global default look. It is driven purely by the theme
   // toggle — every role gets the identical look in dark mode — and never paints
   // the Salma-owned cinematic report viewer.
-  const spaceTheme = isDark && !isReportRoute;
+  // (Syra rebrand: the old dark-glass / starfield treatment is retired; the
+  // mesh background is rendered once in App.jsx for every route.)
   // Typography/sizing (`.app-ds`) is theme-independent: dark mode is the
   // design reference and light mode must render the same type scale and
   // dimensions — only colours change on a theme switch.
@@ -686,11 +684,11 @@ export default function AppLayout() {
 
   return (
     <div
-      className={[!isReportRoute && 'app-ds', spaceTheme && 'zedny-theme', spaceTheme && 'deep-space'].filter(Boolean).join(' ') || undefined}
+      className={!isReportRoute ? 'app-ds' : undefined}
       style={{
         minHeight: '100vh',
         display: 'flex',
-        background: 'var(--nr-bg)',
+        background: 'transparent',
         position: 'relative',
         // Full-bleed pages (the report's fixed ticker) pin their left edge to
         // this instead of hardcoding the rail's expanded width, so folding
@@ -698,8 +696,6 @@ export default function AppLayout() {
         '--app-sidebar-w': collapsed ? '88px' : '248px',
       }}
     >
-      {/* Animated deep-space backdrop — paints behind all content (z-index 0). */}
-      {spaceTheme && <Starfield />}
 
       {/* ── Responsive behavior (scoped) ── */}
       <style>{`

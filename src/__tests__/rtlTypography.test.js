@@ -93,7 +93,7 @@ describe("Arabic typography", () => {
   it("keeps .section-label tracking in English", () => {
     setLanguage("en");
     const host = mount(arabicRules, '<span class="section-label" id="target">DIMENSIONS</span>');
-    expect(getComputedStyle(host.querySelector("#target")).letterSpacing).toBe("0.14em");
+    expect(getComputedStyle(host.querySelector("#target")).letterSpacing).toBe("0.06em");
   });
 
   it("neutralises the root negative tracking in Arabic", () => {

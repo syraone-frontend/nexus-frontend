@@ -7,12 +7,12 @@ const STORAGE_KEY = 'nexus_theme';
  * Safe to call before React mounts — used by the boot init in main.jsx.
  */
 export function getStoredTheme() {
-  if (typeof window === 'undefined') return 'dark';
+  if (typeof window === 'undefined') return 'light';
   const stored = window.localStorage.getItem(STORAGE_KEY);
   if (stored === 'light' || stored === 'dark') return stored;
-  // Dark-glass is the global default; first-time users land on it and can
-  // still switch to light via the topbar toggle (their choice then persists).
-  return 'dark';
+  // Syra rebrand: warm-paper light is the default; dark stays one toggle
+  // away and the choice persists.
+  return 'light';
 }
 
 /**
@@ -27,6 +27,9 @@ export function applyTheme(theme) {
   } else {
     html.classList.remove('dark');
   }
+  // Keep the browser chrome (mobile address bar) on the page colour.
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', theme === 'dark' ? '#111412' : '#ebe8e1');
 }
 
 // ── Shared theme store ──────────────────────────────────────────────
@@ -66,7 +69,7 @@ function subscribe(cb) {
   return () => listeners.delete(cb);
 }
 function getSnapshot() { return _theme; }
-function getServerSnapshot() { return 'dark'; }
+function getServerSnapshot() { return 'light'; }
 
 /**
  * React hook for reading and toggling the theme. All instances share one

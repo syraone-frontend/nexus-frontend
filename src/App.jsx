@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MotionConfig } from 'framer-motion';
 import AppRoutes from '@/routes/AppRoutes';
+import Mesh from '@/components/brand/Mesh';
 
 function App() {
   const { i18n } = useTranslation();
@@ -17,7 +19,14 @@ function App() {
     }
   }, [i18n.language]);
 
-  return <AppRoutes />;
+  // MotionConfig reducedMotion="user": every framer animation honours the OS
+  // reduced-motion setting (DESIGN §10 dur()). The mesh paints behind all routes.
+  return (
+    <MotionConfig reducedMotion="user">
+      <Mesh />
+      <AppRoutes />
+    </MotionConfig>
+  );
 }
 
 export default App;

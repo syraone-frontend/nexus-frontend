@@ -1,19 +1,24 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-/* Inter / JetBrains Mono / Noto Sans Arabic are self-hosted via @fontsource
-   (see src/fonts/latin.js + src/fonts/arabic.js) — no Google Fonts at runtime. */
+/* Fonts are self-hosted via @fontsource (src/fonts/latin.js + arabic.js);
+   no Google Fonts at runtime (unreachable on some networks). */
+@import "@fontsource-variable/urbanist/wght.css";
 @import "@fontsource/jetbrains-mono/400.css";
 @import "@fontsource/jetbrains-mono/700.css";
 
 @custom-variant dark (&:is(.dark *));
 
+/* ================================================================
+   SYRA DESIGN SYSTEM — see rebrand/DESIGN.md
+   Tokens are namespaced --sy-* (DESIGN.md's bare names collide with
+   shadcn's --muted/--accent/--ring). Light on :root, dark on html.dark
+   (useTheme toggles the class). Every legacy token family below is a
+   BRIDGE onto these — components should read --sy-* directly.
+   ================================================================ */
 @theme inline {
     --font-heading: var(--font-sans);
-    --font-sans: 'Inter', 'Noto Sans Arabic', -apple-system, system-ui, sans-serif;
-    /* IBM Plex Sans Arabic sits in the stack so Arabic glyphs — absent from
-       JetBrains Mono — fall back to the same face the rest of the UI uses
-       instead of an arbitrary system font. */
+    --font-sans: 'Urbanist Variable', 'Urbanist', 'IBM Plex Sans Arabic', 'Noto Sans Arabic', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
     --font-mono: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
@@ -46,300 +51,576 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
+    /* Syra tones as Tailwind colours: bg-sy-ink, text-sy-muted, border-sy-line … */
+    --color-sy-bg: var(--sy-bg);
+    --color-sy-solid: var(--sy-solid);
+    --color-sy-glass: var(--sy-glass);
+    --color-sy-glass-2: var(--sy-glass-2);
+    --color-sy-glass-3: var(--sy-glass-3);
+    --color-sy-well: var(--sy-well);
+    --color-sy-line: var(--sy-line);
+    --color-sy-line-2: var(--sy-line-2);
+    --color-sy-text: var(--sy-text);
+    --color-sy-muted: var(--sy-muted);
+    --color-sy-faint: var(--sy-faint);
+    --color-sy-cream: var(--sy-cream);
+    --color-sy-butter: var(--sy-butter);
+    --color-sy-on-butter: var(--sy-on-butter);
+    --color-sy-pine: var(--sy-pine);
+    --color-sy-on-pine: var(--sy-on-pine);
+    --color-sy-tomato: var(--sy-tomato);
+    --color-sy-on-tomato: var(--sy-on-tomato);
+    --color-sy-ink: var(--sy-ink);
+    --color-sy-on-ink: var(--sy-on-ink);
+    --color-sy-good: var(--sy-good);
+    --color-sy-bad: var(--sy-bad);
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 18px;
+    --radius-xl: 22px;
+    --radius-2xl: 26px;
+    --radius-3xl: 28px;
+    --radius-4xl: 32px;
+    --radius-card: 26px;
+    --radius-tile: 22px;
+    --radius-ctl: 999px;
+}
+
+@theme {
+    --color-tomato-50: #fcf4f2;
+    --color-tomato-100: #f7e5e0;
+    --color-tomato-200: #eec7bc;
+    --color-tomato-300: #e5a593;
+    --color-tomato-400: #da7f67;
+    --color-tomato-500: #d05f41;
+    --color-tomato-600: #c8431f;
+    --color-tomato-700: #a3381b;
+    --color-tomato-800: #7f2e18;
+    --color-tomato-900: #5a2314;
+    --color-tomato-950: #351911;
+    --color-good-50: #f3f7f5;
+    --color-good-100: #e2ece7;
+    --color-good-200: #c1d7cb;
+    --color-good-300: #9bbfac;
+    --color-good-400: #72a589;
+    --color-good-500: #4e8e6c;
+    --color-good-600: #2f7a52;
+    --color-good-700: #286545;
+    --color-good-800: #214f37;
+    --color-good-900: #1b3a2a;
+    --color-good-950: #14251c;
+    --color-pine-50: #f3f5f4;
+    --color-pine-100: #d6dfdd;
+    --color-pine-200: #bac9c5;
+    --color-pine-300: #9db2ad;
+    --color-pine-400: #819c95;
+    --color-pine-500: #64867d;
+    --color-pine-600: #487065;
+    --color-pine-700: #2f5c50;
+    --color-pine-800: #26473f;
+    --color-pine-900: #1d332d;
+    --color-pine-950: #141e1c;
+    --color-butter-50: #fefcf4;
+    --color-butter-100: #fbedc3;
+    --color-butter-200: #f7de92;
+    --color-butter-300: #f4cf61;
+    --color-butter-400: #f2c94c;
+    --color-butter-500: #d7a91b;
+    --color-butter-600: #b88a12;
+    --color-butter-700: #8f6a0e;
+    --color-butter-800: #6b500c;
+    --color-butter-900: #4a380a;
+    --color-butter-950: #2e2307;
+    --color-warm-50: #fbf8f2;
+    --color-warm-100: #f6f4ef;
+    --color-warm-200: #ebe8e1;
+    --color-warm-300: #d9d6cf;
+    --color-warm-400: #b4b3ad;
+    --color-warm-500: #8e918c;
+    --color-warm-600: #676a66;
+    --color-warm-700: #4a4d4a;
+    --color-warm-800: #2c2f2d;
+    --color-warm-900: #1f2220;
+    --color-warm-950: #17191a;
+    /* Tailwind palette bridge: legacy families re-pointed at the Syra tones */
+    --color-rose-50: var(--color-tomato-50);
+    --color-rose-100: var(--color-tomato-100);
+    --color-rose-200: var(--color-tomato-200);
+    --color-rose-300: var(--color-tomato-300);
+    --color-rose-400: var(--color-tomato-400);
+    --color-rose-500: var(--color-tomato-500);
+    --color-rose-600: var(--color-tomato-600);
+    --color-rose-700: var(--color-tomato-700);
+    --color-rose-800: var(--color-tomato-800);
+    --color-rose-900: var(--color-tomato-900);
+    --color-rose-950: var(--color-tomato-950);
+    --color-red-50: var(--color-tomato-50);
+    --color-red-100: var(--color-tomato-100);
+    --color-red-200: var(--color-tomato-200);
+    --color-red-300: var(--color-tomato-300);
+    --color-red-400: var(--color-tomato-400);
+    --color-red-500: var(--color-tomato-500);
+    --color-red-600: var(--color-tomato-600);
+    --color-red-700: var(--color-tomato-700);
+    --color-red-800: var(--color-tomato-800);
+    --color-red-900: var(--color-tomato-900);
+    --color-red-950: var(--color-tomato-950);
+    --color-pink-50: var(--color-tomato-50);
+    --color-pink-100: var(--color-tomato-100);
+    --color-pink-200: var(--color-tomato-200);
+    --color-pink-300: var(--color-tomato-300);
+    --color-pink-400: var(--color-tomato-400);
+    --color-pink-500: var(--color-tomato-500);
+    --color-pink-600: var(--color-tomato-600);
+    --color-pink-700: var(--color-tomato-700);
+    --color-pink-800: var(--color-tomato-800);
+    --color-pink-900: var(--color-tomato-900);
+    --color-pink-950: var(--color-tomato-950);
+    --color-orange-50: var(--color-tomato-50);
+    --color-orange-100: var(--color-tomato-100);
+    --color-orange-200: var(--color-tomato-200);
+    --color-orange-300: var(--color-tomato-300);
+    --color-orange-400: var(--color-tomato-400);
+    --color-orange-500: var(--color-tomato-500);
+    --color-orange-600: var(--color-tomato-600);
+    --color-orange-700: var(--color-tomato-700);
+    --color-orange-800: var(--color-tomato-800);
+    --color-orange-900: var(--color-tomato-900);
+    --color-orange-950: var(--color-tomato-950);
+    --color-emerald-50: var(--color-good-50);
+    --color-emerald-100: var(--color-good-100);
+    --color-emerald-200: var(--color-good-200);
+    --color-emerald-300: var(--color-good-300);
+    --color-emerald-400: var(--color-good-400);
+    --color-emerald-500: var(--color-good-500);
+    --color-emerald-600: var(--color-good-600);
+    --color-emerald-700: var(--color-good-700);
+    --color-emerald-800: var(--color-good-800);
+    --color-emerald-900: var(--color-good-900);
+    --color-emerald-950: var(--color-good-950);
+    --color-green-50: var(--color-good-50);
+    --color-green-100: var(--color-good-100);
+    --color-green-200: var(--color-good-200);
+    --color-green-300: var(--color-good-300);
+    --color-green-400: var(--color-good-400);
+    --color-green-500: var(--color-good-500);
+    --color-green-600: var(--color-good-600);
+    --color-green-700: var(--color-good-700);
+    --color-green-800: var(--color-good-800);
+    --color-green-900: var(--color-good-900);
+    --color-green-950: var(--color-good-950);
+    --color-lime-50: var(--color-good-50);
+    --color-lime-100: var(--color-good-100);
+    --color-lime-200: var(--color-good-200);
+    --color-lime-300: var(--color-good-300);
+    --color-lime-400: var(--color-good-400);
+    --color-lime-500: var(--color-good-500);
+    --color-lime-600: var(--color-good-600);
+    --color-lime-700: var(--color-good-700);
+    --color-lime-800: var(--color-good-800);
+    --color-lime-900: var(--color-good-900);
+    --color-lime-950: var(--color-good-950);
+    --color-teal-50: var(--color-pine-50);
+    --color-teal-100: var(--color-pine-100);
+    --color-teal-200: var(--color-pine-200);
+    --color-teal-300: var(--color-pine-300);
+    --color-teal-400: var(--color-pine-400);
+    --color-teal-500: var(--color-pine-500);
+    --color-teal-600: var(--color-pine-600);
+    --color-teal-700: var(--color-pine-700);
+    --color-teal-800: var(--color-pine-800);
+    --color-teal-900: var(--color-pine-900);
+    --color-teal-950: var(--color-pine-950);
+    --color-cyan-50: var(--color-pine-50);
+    --color-cyan-100: var(--color-pine-100);
+    --color-cyan-200: var(--color-pine-200);
+    --color-cyan-300: var(--color-pine-300);
+    --color-cyan-400: var(--color-pine-400);
+    --color-cyan-500: var(--color-pine-500);
+    --color-cyan-600: var(--color-pine-600);
+    --color-cyan-700: var(--color-pine-700);
+    --color-cyan-800: var(--color-pine-800);
+    --color-cyan-900: var(--color-pine-900);
+    --color-cyan-950: var(--color-pine-950);
+    --color-sky-50: var(--color-pine-50);
+    --color-sky-100: var(--color-pine-100);
+    --color-sky-200: var(--color-pine-200);
+    --color-sky-300: var(--color-pine-300);
+    --color-sky-400: var(--color-pine-400);
+    --color-sky-500: var(--color-pine-500);
+    --color-sky-600: var(--color-pine-600);
+    --color-sky-700: var(--color-pine-700);
+    --color-sky-800: var(--color-pine-800);
+    --color-sky-900: var(--color-pine-900);
+    --color-sky-950: var(--color-pine-950);
+    --color-blue-50: var(--color-pine-50);
+    --color-blue-100: var(--color-pine-100);
+    --color-blue-200: var(--color-pine-200);
+    --color-blue-300: var(--color-pine-300);
+    --color-blue-400: var(--color-pine-400);
+    --color-blue-500: var(--color-pine-500);
+    --color-blue-600: var(--color-pine-600);
+    --color-blue-700: var(--color-pine-700);
+    --color-blue-800: var(--color-pine-800);
+    --color-blue-900: var(--color-pine-900);
+    --color-blue-950: var(--color-pine-950);
+    --color-amber-50: var(--color-butter-50);
+    --color-amber-100: var(--color-butter-100);
+    --color-amber-200: var(--color-butter-200);
+    --color-amber-300: var(--color-butter-300);
+    --color-amber-400: var(--color-butter-400);
+    --color-amber-500: var(--color-butter-500);
+    --color-amber-600: var(--color-butter-600);
+    --color-amber-700: var(--color-butter-700);
+    --color-amber-800: var(--color-butter-800);
+    --color-amber-900: var(--color-butter-900);
+    --color-amber-950: var(--color-butter-950);
+    --color-yellow-50: var(--color-butter-50);
+    --color-yellow-100: var(--color-butter-100);
+    --color-yellow-200: var(--color-butter-200);
+    --color-yellow-300: var(--color-butter-300);
+    --color-yellow-400: var(--color-butter-400);
+    --color-yellow-500: var(--color-butter-500);
+    --color-yellow-600: var(--color-butter-600);
+    --color-yellow-700: var(--color-butter-700);
+    --color-yellow-800: var(--color-butter-800);
+    --color-yellow-900: var(--color-butter-900);
+    --color-yellow-950: var(--color-butter-950);
+    --color-zinc-50: var(--color-warm-50);
+    --color-zinc-100: var(--color-warm-100);
+    --color-zinc-200: var(--color-warm-200);
+    --color-zinc-300: var(--color-warm-300);
+    --color-zinc-400: var(--color-warm-400);
+    --color-zinc-500: var(--color-warm-500);
+    --color-zinc-600: var(--color-warm-600);
+    --color-zinc-700: var(--color-warm-700);
+    --color-zinc-800: var(--color-warm-800);
+    --color-zinc-900: var(--color-warm-900);
+    --color-zinc-950: var(--color-warm-950);
+    --color-slate-50: var(--color-warm-50);
+    --color-slate-100: var(--color-warm-100);
+    --color-slate-200: var(--color-warm-200);
+    --color-slate-300: var(--color-warm-300);
+    --color-slate-400: var(--color-warm-400);
+    --color-slate-500: var(--color-warm-500);
+    --color-slate-600: var(--color-warm-600);
+    --color-slate-700: var(--color-warm-700);
+    --color-slate-800: var(--color-warm-800);
+    --color-slate-900: var(--color-warm-900);
+    --color-slate-950: var(--color-warm-950);
+    --color-gray-50: var(--color-warm-50);
+    --color-gray-100: var(--color-warm-100);
+    --color-gray-200: var(--color-warm-200);
+    --color-gray-300: var(--color-warm-300);
+    --color-gray-400: var(--color-warm-400);
+    --color-gray-500: var(--color-warm-500);
+    --color-gray-600: var(--color-warm-600);
+    --color-gray-700: var(--color-warm-700);
+    --color-gray-800: var(--color-warm-800);
+    --color-gray-900: var(--color-warm-900);
+    --color-gray-950: var(--color-warm-950);
+    --color-neutral-50: var(--color-warm-50);
+    --color-neutral-100: var(--color-warm-100);
+    --color-neutral-200: var(--color-warm-200);
+    --color-neutral-300: var(--color-warm-300);
+    --color-neutral-400: var(--color-warm-400);
+    --color-neutral-500: var(--color-warm-500);
+    --color-neutral-600: var(--color-warm-600);
+    --color-neutral-700: var(--color-warm-700);
+    --color-neutral-800: var(--color-warm-800);
+    --color-neutral-900: var(--color-warm-900);
+    --color-neutral-950: var(--color-warm-950);
+    --color-stone-50: var(--color-warm-50);
+    --color-stone-100: var(--color-warm-100);
+    --color-stone-200: var(--color-warm-200);
+    --color-stone-300: var(--color-warm-300);
+    --color-stone-400: var(--color-warm-400);
+    --color-stone-500: var(--color-warm-500);
+    --color-stone-600: var(--color-warm-600);
+    --color-stone-700: var(--color-warm-700);
+    --color-stone-800: var(--color-warm-800);
+    --color-stone-900: var(--color-warm-900);
+    --color-stone-950: var(--color-warm-950);
+    --color-violet-50: var(--color-warm-50);
+    --color-violet-100: var(--color-warm-100);
+    --color-violet-200: var(--color-warm-200);
+    --color-violet-300: var(--color-warm-300);
+    --color-violet-400: var(--color-warm-400);
+    --color-violet-500: var(--color-warm-500);
+    --color-violet-600: var(--color-warm-600);
+    --color-violet-700: var(--color-warm-700);
+    --color-violet-800: var(--color-warm-800);
+    --color-violet-900: var(--color-warm-900);
+    --color-violet-950: var(--color-warm-950);
+    --color-purple-50: var(--color-warm-50);
+    --color-purple-100: var(--color-warm-100);
+    --color-purple-200: var(--color-warm-200);
+    --color-purple-300: var(--color-warm-300);
+    --color-purple-400: var(--color-warm-400);
+    --color-purple-500: var(--color-warm-500);
+    --color-purple-600: var(--color-warm-600);
+    --color-purple-700: var(--color-warm-700);
+    --color-purple-800: var(--color-warm-800);
+    --color-purple-900: var(--color-warm-900);
+    --color-purple-950: var(--color-warm-950);
+    --color-indigo-50: var(--color-warm-50);
+    --color-indigo-100: var(--color-warm-100);
+    --color-indigo-200: var(--color-warm-200);
+    --color-indigo-300: var(--color-warm-300);
+    --color-indigo-400: var(--color-warm-400);
+    --color-indigo-500: var(--color-warm-500);
+    --color-indigo-600: var(--color-warm-600);
+    --color-indigo-700: var(--color-warm-700);
+    --color-indigo-800: var(--color-warm-800);
+    --color-indigo-900: var(--color-warm-900);
+    --color-indigo-950: var(--color-warm-950);
+    --color-fuchsia-50: var(--color-warm-50);
+    --color-fuchsia-100: var(--color-warm-100);
+    --color-fuchsia-200: var(--color-warm-200);
+    --color-fuchsia-300: var(--color-warm-300);
+    --color-fuchsia-400: var(--color-warm-400);
+    --color-fuchsia-500: var(--color-warm-500);
+    --color-fuchsia-600: var(--color-warm-600);
+    --color-fuchsia-700: var(--color-warm-700);
+    --color-fuchsia-800: var(--color-warm-800);
+    --color-fuchsia-900: var(--color-warm-900);
+    --color-fuchsia-950: var(--color-warm-950);
 }
 
 /* ================================================================
-   NEUMORPHIC / SOFT UI — GLOBAL LIGHT THEME
+   TOKENS — LIGHT (warm oat paper)
    ================================================================ */
-
 :root {
-    /* surfaces */
-    --background: #EDF1F4;
-    --foreground: #1A2332;
-    --card: #EDF1F4;
-    --card-foreground: #1A2332;
-    --popover: #FFFFFF;
-    --popover-foreground: #1A2332;
+    --sy-font: 'Urbanist Variable', 'Urbanist', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
 
-    /* brand — teal (replaces gold) */
-    --primary: #2DB4A5;
-    --primary-foreground: #FFFFFF;
-    --secondary: #EDF1F4;
-    --secondary-foreground: #1A2332;
-    --muted: #E3E8EC;
-    --muted-foreground: #4E5E72;
-    --accent: #D8F3EF;
-    --accent-foreground: #1A968A;
-    --destructive: #C94D49;
+    /* paper + panes */
+    --sy-bg: #ebe8e1;
+    --sy-mesh-a: #f2d3bd;
+    --sy-mesh-b: #cfdfcd;
+    --sy-mesh-c: #f1e4bf;
+    --sy-glass: rgba(255, 255, 255, .46);
+    --sy-glass-2: rgba(255, 255, 255, .64);
+    --sy-glass-3: rgba(255, 255, 255, .82);
+    --sy-solid: #f6f4ef;
+    --sy-well: rgba(23, 25, 26, .06);
+    --sy-line: rgba(23, 25, 26, .09);
+    --sy-line-2: rgba(23, 25, 26, .16);
+    --sy-rim: rgba(255, 255, 255, .78);
+    --sy-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 24px 48px -30px rgba(70, 50, 30, .28);
+    --sy-shadow-pop: 0 24px 60px -18px rgba(40, 30, 20, .32), 0 2px 6px rgba(40, 30, 20, .08);
+    --sy-shadow-tile: 0 1px 0 rgba(255,255,255,.18) inset, 0 14px 24px -20px rgba(30,20,10,.5);
+    --sy-backdrop: rgba(20, 18, 16, .26);
 
-    /* borders — mostly transparent; depth is via shadow */
-    --border: rgba(183, 198, 215, 0.25);
-    --input: #E3E8EC;
-    --ring: #2DB4A5;
+    /* text */
+    --sy-text: #17191a;
+    --sy-muted: #676a66;
+    --sy-faint: #8e918c;
+    --sy-cream: #fbf8f2;
 
-    /* charts — teal palette */
-    --chart-1: #2DB4A5;
-    --chart-2: #4DD4C5;
-    --chart-3: #7AE1D7;
-    --chart-4: #A7EFE9;
-    --chart-5: #D29333;
+    /* tones + their "on" colours */
+    --sy-butter: #f2c94c;  --sy-on-butter: #17191a;
+    --sy-butter-ink: #8f6a0e;           /* butter as TEXT on paper (AA) */
+    --sy-butter-stroke: #d7a91b;        /* butter chart strokes on paper */
+    --sy-pine: #2f5c50;    --sy-on-pine: #fbf8f2;
+    --sy-pine-line: #2f5c50;            /* pine chart strokes */
+    --sy-tomato: #c8431f;  --sy-on-tomato: #fbf8f2;
+    --sy-ink: #17191a;     --sy-on-ink: #fbf8f2;
+    --sy-plain: rgba(255, 255, 255, .58); --sy-on-plain: #17191a;
+    --sy-good: #2f7a52;
+    --sy-bad: #c8431f;
 
-    --radius: 1rem;
+    /* chrome */
+    --sy-pill: #17191a; --sy-on-pill: #fbf8f2;
+    --sy-brand-square: #17191a;         /* Syra mark is white-on-black: never inverts */
 
-    /* sidebar — same light palette */
-    --sidebar: #EDF1F4;
-    --sidebar-foreground: #2C3E50;
-    --sidebar-primary: #2DB4A5;
-    --sidebar-primary-foreground: #FFFFFF;
-    --sidebar-accent: #D8F3EF;
-    --sidebar-accent-foreground: #1A968A;
-    --sidebar-border: rgba(183, 198, 215, 0.25);
-    --sidebar-ring: #2DB4A5;
+    /* confidence / validity — NEUTRAL, never red/green on a person's result */
+    --sy-conf-high: #2f5c50;
+    --sy-conf-mid: color-mix(in srgb, #2f5c50 58%, #8e918c);
+    --sy-conf-low: #8e918c;
 
-    /* ---- neumorphic shadow tokens (global utilities) ---- */
-    --nr-bg:           #EDF1F4;
-    --nr-fg:           #1A2332;
-    --nr-fg-2:         #334457;
-    --nr-fg-muted:     #4E5E72;
-    --nr-fg-faint:     #637486;
-    --nr-fg-mute2:     #7A8A9A;
-    --nr-primary:      #4DD4C5;
-    --nr-primary-dark: #2DB4A5;
-    --nr-primary-deep: #1A968A;
-    --nr-primary-soft: #D8F3EF;
-    /* Text on a filled --nr-primary-dark button. Dark ink in every theme:
-       white on teal/green is ~2.6:1, this is 7:1+. */
-    --nr-on-primary:   #06120F;
-    --nr-high:         #2DA87B;
-    --nr-moderate:     #D29333;
-    --nr-low:          #C94D49;
+    /* shape + motion */
+    --sy-r-card: 26px; --sy-r-tile: 22px; --sy-r-ctl: 999px;
+    --sy-gap: 16px;
+    --sy-ease: cubic-bezier(.2, .8, .2, 1);
 
-    --nr-sh-light:     255, 255, 255;
-    --nr-sh-dark:      183, 198, 215;
+    /* ---- BRIDGE: shadcn ---- */
+    --background: var(--sy-bg);
+    --foreground: var(--sy-text);
+    --card: var(--sy-glass);
+    --card-foreground: var(--sy-text);
+    --popover: var(--sy-glass-3);
+    --popover-foreground: var(--sy-text);
+    --primary: var(--sy-ink);
+    --primary-foreground: var(--sy-on-ink);
+    --secondary: var(--sy-glass-2);
+    --secondary-foreground: var(--sy-text);
+    --muted: var(--sy-well);
+    --muted-foreground: var(--sy-muted);
+    --accent: var(--sy-well);
+    --accent-foreground: var(--sy-text);
+    --destructive: var(--sy-tomato);
+    --border: var(--sy-line);
+    --input: var(--sy-line-2);
+    --ring: var(--sy-text);
+    --chart-1: var(--sy-pine);
+    --chart-2: var(--sy-butter-stroke);
+    --chart-3: var(--sy-tomato);
+    --chart-4: var(--sy-ink);
+    --chart-5: var(--sy-faint);
+    --radius: 18px;
+    --sidebar: var(--sy-glass);
+    --sidebar-foreground: var(--sy-text);
+    --sidebar-primary: var(--sy-pill);
+    --sidebar-primary-foreground: var(--sy-on-pill);
+    --sidebar-accent: var(--sy-well);
+    --sidebar-accent-foreground: var(--sy-text);
+    --sidebar-border: var(--sy-line);
+    --sidebar-ring: var(--sy-text);
 
-    --nr-raised-xs:
-        -2px -2px 4px rgba(var(--nr-sh-light), 0.85),
-        2px 2px 4px rgba(var(--nr-sh-dark), 0.35);
-    --nr-raised-sm:
-        -3px -3px 6px rgba(var(--nr-sh-light), 0.85),
-        3px 3px 6px rgba(var(--nr-sh-dark), 0.4);
-    --nr-raised:
-        -6px -6px 14px rgba(var(--nr-sh-light), 0.9),
-        6px 6px 14px rgba(var(--nr-sh-dark), 0.4);
-    --nr-raised-lg:
-        -12px -12px 28px rgba(var(--nr-sh-light), 0.95),
-        12px 12px 28px rgba(var(--nr-sh-dark), 0.4);
-    --nr-pressed-sm:
-        inset -2px -2px 5px rgba(var(--nr-sh-light), 0.85),
-        inset 2px 2px 5px rgba(var(--nr-sh-dark), 0.35);
-    --nr-pressed:
-        inset -4px -4px 8px rgba(var(--nr-sh-light), 0.85),
-        inset 4px 4px 8px rgba(var(--nr-sh-dark), 0.4);
-    --nr-pressed-deep:
-        inset -6px -6px 12px rgba(var(--nr-sh-light), 0.9),
-        inset 6px 6px 12px rgba(var(--nr-sh-dark), 0.45);
+    /* ---- BRIDGE: legacy --nr-* (was neumorphic teal) ---- */
+    --nr-bg: var(--sy-glass);
+    --nr-fg: var(--sy-text);
+    --nr-fg-2: color-mix(in srgb, var(--sy-text) 82%, var(--sy-muted));
+    --nr-fg-muted: var(--sy-muted);
+    --nr-fg-faint: var(--sy-muted);
+    --nr-fg-mute2: var(--sy-faint);
+    --nr-primary: var(--sy-pine);
+    --nr-primary-dark: var(--sy-pine);
+    --nr-primary-deep: var(--sy-pine);
+    --nr-primary-soft: color-mix(in srgb, var(--sy-pine) 12%, transparent);
+    --nr-on-primary: var(--sy-on-pine);
+    --nr-high: var(--sy-conf-high);
+    --nr-moderate: var(--sy-conf-mid);
+    --nr-low: var(--sy-conf-low);
+    --nr-card-border: var(--sy-rim);
+    --nr-raised-xs: var(--sy-shadow);
+    --nr-raised-sm: var(--sy-shadow);
+    --nr-raised: var(--sy-shadow);
+    --nr-raised-lg: var(--sy-shadow-pop);
+    --nr-pressed-sm: none;
+    --nr-pressed: none;
+    --nr-pressed-deep: none;
 
-    /* ---- Semantic theme tokens (used by hex→var migration) ---- */
-    --text-primary:    #1A2332;
-    --text-secondary:  #334457;
-    --text-muted:      #4E5E72;
-    --text-faint:      #637486;
-    --text-mute2:      #7A8A9A;
-    --surface-base:    #EDF1F4;
-    --surface-sunken:  #E3E8EC;
-    --surface-raised:  #F4F7F9;
-    --surface-elevated:#FFFFFF;
-    --divider:         #D5DCE3;
-    --divider-strong:  #C7D0D9;
-    --divider-hard:    #B9C4CF;
-    /* ---- Agent-intake palette (--ai-*) ----
-       Shared by the intake chat (.ai-shell), its summary (.bps-shell), the
-       session-form editor and the gate-report panel. Defined globally so every
-       consumer follows the theme; these were hard-coded dark inside .ai-shell,
-       so light mode rendered black panels (BUG-56). Text-role colours are the
-       darker teal/green/amber/red so they keep >=4.5:1 on the light surfaces. */
-    --ai-bg-base:        var(--surface-base);
-    --ai-bg-surface:     var(--surface-raised);
-    --ai-bg-elevated:    var(--surface-elevated);
-    --ai-bg-input:       var(--surface-elevated);
-    --ai-border:         rgba(26, 35, 50, 0.10);
-    --ai-border-mid:     rgba(26, 35, 50, 0.16);
-    --ai-border-hi:      rgba(26, 35, 50, 0.24);
-    --ai-border-hover:   rgba(26, 35, 50, 0.36);
-    --ai-text-primary:   var(--text-primary);
-    --ai-text-secondary: var(--text-muted);
-    --ai-text-tertiary:  #5A6B7D;
-    --ai-accent:         #12756B;
-    --ai-accent-hover:   #0E5F57;
-    --ai-accent-muted:   rgba(18, 117, 107, 0.12);
-    --ai-accent-dim:     rgba(18, 117, 107, 0.05);
-    --ai-accent-soft-text: rgba(18, 117, 107, 0.8);
-    --ai-info:           #0B6577;
-    --ai-hover:          rgba(26, 35, 50, 0.04);
-    --ai-overlay:        rgba(237, 241, 244, 0.85);
-    --ai-danger:         #B3261E;
-    --ai-violet:         #5B3FB5;
-    --ai-amber:          #8A5208;
-    --ai-green:          #1C7049;
-    --ai-red:            #B3261E;
-    --ai-status-captured:    #1C7049;
-    --ai-status-in-progress: #8A5208;
-    --ai-status-pending:     #B9C4CF;
+    /* ---- BRIDGE: semantic text/surface ---- */
+    --text-primary: var(--sy-text);
+    --text-secondary: color-mix(in srgb, var(--sy-text) 82%, var(--sy-muted));
+    --text-muted: var(--sy-muted);
+    --text-faint: var(--sy-muted);
+    --text-mute2: var(--sy-faint);
+    --surface-base: var(--sy-bg);
+    --surface-sunken: var(--sy-well);
+    --surface-raised: var(--sy-solid);
+    --surface-elevated: var(--sy-solid);
+    --divider: var(--sy-line);
+    --divider-strong: var(--sy-line-2);
+    --divider-hard: var(--sy-line-2);
+
+    /* ---- BRIDGE: agent intake --ai-* ---- */
+    --ai-bg-base: transparent;
+    --ai-bg-surface: var(--sy-glass);
+    --ai-bg-elevated: var(--sy-glass-3);
+    --ai-bg-input: var(--sy-glass-2);
+    --ai-border: var(--sy-line);
+    --ai-border-mid: var(--sy-line-2);
+    --ai-border-hi: var(--sy-line-2);
+    --ai-border-hover: color-mix(in srgb, var(--sy-text) 36%, transparent);
+    --ai-text-primary: var(--sy-text);
+    --ai-text-secondary: var(--sy-muted);
+    --ai-text-tertiary: var(--sy-muted);
+    --ai-accent: var(--sy-pine);
+    --ai-accent-hover: color-mix(in srgb, var(--sy-pine) 85%, var(--sy-text));
+    --ai-accent-muted: color-mix(in srgb, var(--sy-pine) 12%, transparent);
+    --ai-accent-dim: color-mix(in srgb, var(--sy-pine) 5%, transparent);
+    --ai-accent-soft-text: var(--sy-pine);
+    --ai-info: var(--sy-pine);
+    --ai-hover: var(--sy-well);
+    --ai-overlay: color-mix(in srgb, var(--sy-bg) 85%, transparent);
+    --ai-danger: var(--sy-bad);
+    --ai-violet: var(--sy-text);
+    --ai-amber: var(--sy-butter-ink);
+    --ai-green: var(--sy-good);
+    --ai-red: var(--sy-bad);
+    --ai-status-captured: var(--sy-good);
+    --ai-status-in-progress: var(--sy-butter-ink);
+    --ai-status-pending: var(--sy-line-2);
+
+    color-scheme: light;
 }
 
 /* ================================================================
-   DARK MODE — neumorphic deep slate
-   Flipped via html.dark class (see hooks/useTheme.js + main.jsx)
+   TOKENS — DARK (ink inverts to paper)
    ================================================================ */
-
 html.dark {
-    /* shadcn tokens */
-    --background:         #12161E;
-    --foreground:         #F0F4F8;
-    --card:               #1A1F2B;
-    --card-foreground:    #F0F4F8;
-    --popover:            #1A1F2B;
-    --popover-foreground: #F0F4F8;
-    --primary:            #4DD4C5;
-    --primary-foreground: #0A0D13;
-    --secondary:          #1A1F2B;
-    --secondary-foreground: #F0F4F8;
-    --muted:              #252B38;
-    --muted-foreground:   #8A95A4;
-    --accent:             #1A3836;
-    --accent-foreground:  #7AE1D7;
-    --destructive:        #E86B6B;
-    --border:             rgba(255, 255, 255, 0.08);
-    --input:              #1A1F2B;
-    --ring:               #4DD4C5;
-
-    --chart-1: #4DD4C5;
-    --chart-2: #7AE1D7;
-    --chart-3: #A7EFE9;
-    --chart-4: #2DB4A5;
-    --chart-5: #FFC857;
-
-    /* sidebar */
-    --sidebar:                    #0B0E14;
-    --sidebar-foreground:         #F0F4F8;
-    --sidebar-primary:            #4DD4C5;
-    --sidebar-primary-foreground: #0A0D13;
-    --sidebar-accent:             #1A3836;
-    --sidebar-accent-foreground:  #7AE1D7;
-    --sidebar-border:             rgba(255, 255, 255, 0.06);
-    --sidebar-ring:               #4DD4C5;
-
-    /* semantic tokens (used by hex→var literals in pages) */
-    --text-primary:    #F0F4F8;
-    --text-secondary:  #C4CDD9;
-    --text-muted:      #8A95A4;
-    --text-faint:      #6E7988;
-    --text-mute2:      #4A5564;
-    --surface-base:    #12161E;
-    --surface-sunken:  #0B0E14;
-    --surface-raised:  #1A1F2B;
-    --surface-elevated:#252B38;
-    --divider:         rgba(255, 255, 255, 0.09);
-    --divider-strong:  rgba(255, 255, 255, 0.14);
-    --divider-hard:    rgba(255, 255, 255, 0.20);
-
-    /* neumorphic palette — dark */
-    --nr-bg:           #12161E;
-    --nr-fg:           #F0F4F8;
-    --nr-fg-2:         #C4CDD9;
-    --nr-fg-muted:     #8A95A4;
-    --nr-fg-faint:     #6E7988;
-    --nr-fg-mute2:     #4A5564;
-    --nr-primary:      #4DD4C5;
-    --nr-primary-dark: #2DB4A5;
-    --nr-primary-deep: #7AE1D7;
-    --nr-primary-soft: #1A3836;
-    --nr-high:         #4ED39C;
-    --nr-moderate:     #FFC857;
-    --nr-low:          #E86B6B;
-
-    /* neumorphic shadow compositions — dark
-       Light highlight is a subtle white tint; dark shadow is pure black. */
-    --nr-raised-xs:
-        -2px -2px 4px rgba(255, 255, 255, 0.03),
-        2px 2px 4px rgba(0, 0, 0, 0.5);
-    --nr-raised-sm:
-        -3px -3px 6px rgba(255, 255, 255, 0.035),
-        3px 3px 6px rgba(0, 0, 0, 0.55);
-    --nr-raised:
-        -6px -6px 14px rgba(255, 255, 255, 0.04),
-        6px 6px 14px rgba(0, 0, 0, 0.6);
-    --nr-raised-lg:
-        -10px -10px 24px rgba(255, 255, 255, 0.045),
-        10px 10px 24px rgba(0, 0, 0, 0.65);
-    --nr-pressed-sm:
-        inset -2px -2px 5px rgba(255, 255, 255, 0.025),
-        inset 2px 2px 5px rgba(0, 0, 0, 0.5);
-    --nr-pressed:
-        inset -4px -4px 8px rgba(255, 255, 255, 0.03),
-        inset 4px 4px 8px rgba(0, 0, 0, 0.55);
-    --nr-pressed-deep:
-        inset -6px -6px 12px rgba(255, 255, 255, 0.035),
-        inset 6px 6px 12px rgba(0, 0, 0, 0.6);
-    /* agent-intake palette — dark (the original cinematic values) */
-    --ai-bg-base:        #09090e;
-    --ai-bg-surface:     #0f0f16;
-    --ai-bg-elevated:    #151520;
-    --ai-bg-input:       #111119;
-    --ai-border:         rgba(255, 255, 255, 0.08);
-    --ai-border-mid:     rgba(255, 255, 255, 0.12);
-    --ai-border-hi:      rgba(255, 255, 255, 0.18);
-    --ai-border-hover:   rgba(255, 255, 255, 0.28);
-    --ai-text-primary:   #e8e8f0;
-    --ai-text-secondary: #8e8ea8;
-    --ai-text-tertiary:  #4e4e66;
-    --ai-accent:         #5dd8d0;
-    --ai-accent-hover:   #6ee8e0;
-    --ai-accent-muted:   rgba(93, 216, 208, 0.15);
-    --ai-accent-dim:     rgba(93, 216, 208, 0.06);
-    --ai-accent-soft-text: rgba(93, 216, 208, 0.6);
-    --ai-info:           rgb(34, 211, 238);
-    --ai-hover:          rgba(255, 255, 255, 0.02);
-    --ai-overlay:        rgba(9, 9, 14, 0.85);
-    --ai-danger:         #f87171;
-    --ai-violet:         #c4b5fd;
-    --ai-amber:          #e8a84c;
-    --ai-green:          #3db87a;
-    --ai-red:            #e86b6b;
-    --ai-status-captured:    #3db87a;
-    --ai-status-in-progress: #e8a84c;
-    --ai-status-pending:     #3a3a52;
-}
-
-html.dark {
+    --sy-bg: #111412;
+    --sy-mesh-a: rgba(200, 67, 31, .28);
+    --sy-mesh-b: rgba(47, 92, 80, .5);
+    --sy-mesh-c: rgba(242, 201, 76, .1);
+    --sy-glass: rgba(255, 255, 255, .05);
+    --sy-glass-2: rgba(255, 255, 255, .085);
+    --sy-glass-3: #222624;
+    --sy-solid: #1c201e;
+    --sy-well: rgba(255, 255, 255, .06);
+    --sy-line: rgba(255, 255, 255, .08);
+    --sy-line-2: rgba(255, 255, 255, .16);
+    --sy-rim: rgba(255, 255, 255, .07);
+    --sy-shadow: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 24px 48px -30px rgba(0, 0, 0, .7);
+    --sy-shadow-pop: 0 24px 60px -18px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .08);
+    --sy-shadow-tile: 0 1px 0 rgba(255,255,255,.08) inset, 0 14px 24px -20px rgba(0,0,0,.8);
+    --sy-backdrop: rgba(0, 0, 0, .6);
+    --sy-text: #f1eee8;
+    --sy-muted: #a3a6a0;
+    --sy-faint: #7d807b;
+    --sy-ink: #f1eee8; --sy-on-ink: #17191a;
+    --sy-tomato: #d8532d;
+    --sy-butter-ink: #f2c94c;
+    --sy-butter-stroke: #f2c94c;
+    --sy-pine-line: #6cc59a;
+    --sy-plain: rgba(255, 255, 255, .07); --sy-on-plain: #f1eee8;
+    --sy-good: #6cc59a;
+    --sy-bad: #f08a68;
+    --sy-pill: #f1eee8; --sy-on-pill: #17191a;
+    --sy-conf-high: #6cc59a;
+    --sy-conf-mid: color-mix(in srgb, #6cc59a 55%, #7d807b);
+    --sy-conf-low: #7d807b;
+    /* pine is too dark to read as text/strokes on night paper: lift it */
+    --nr-primary: #6cc59a;
+    --nr-primary-dark: #6cc59a;
+    --nr-primary-deep: #6cc59a;
+    --nr-primary-soft: rgba(108, 197, 154, .14);
+    --nr-on-primary: #17191a;
+    --ai-accent: #6cc59a;
+    --ai-accent-hover: #86d3ad;
+    --ai-accent-muted: rgba(108, 197, 154, .15);
+    --ai-accent-dim: rgba(108, 197, 154, .06);
+    --ai-accent-soft-text: #6cc59a;
+    --ai-info: #6cc59a;
+    --chart-1: #6cc59a;
     color-scheme: dark;
 }
 
-html {
-    color-scheme: light;
-}
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
 
 @layer base {
     * {
         @apply border-border outline-ring/50;
     }
     body {
-        @apply bg-background text-foreground;
-        font-feature-settings: 'cv11', 'ss01';
+        background: var(--sy-bg);
+        color: var(--sy-text);
+        font-weight: 500;
+        line-height: 1.45;
     }
     html {
         @apply font-sans;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
-        letter-spacing: -0.003em;
     }
+    h1, h2, h3 { letter-spacing: -0.02em; }
+    ::selection { background: color-mix(in srgb, var(--sy-butter) 55%, transparent); color: var(--sy-text); }
+    mark { background: color-mix(in srgb, var(--sy-butter) 70%, transparent); color: inherit; border-radius: 4px; padding: 0 .15em; }
+    :focus-visible { outline: 2px solid var(--sy-text); outline-offset: 2px; }
+    .num, .tnum { font-variant-numeric: tabular-nums; }
 }
 
 /* Native <select> popups — NEXUS-34.
@@ -376,41 +657,32 @@ html.theme-switching *::after {
     animation: none !important;
 }
 
-/* Custom scrollbar — light neumorphic */
-::-webkit-scrollbar {
-    width: 12px;
-    height: 12px;
-}
-::-webkit-scrollbar-track {
-    background: var(--nr-bg);
-}
+/* Scrollbar — quiet pill on paper */
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-    background: var(--nr-bg);
+    background: var(--sy-line-2);
     border-radius: 999px;
-    box-shadow: var(--nr-raised-sm);
-    border: 3px solid var(--nr-bg);
+    border: 3px solid transparent;
     background-clip: padding-box;
 }
-::-webkit-scrollbar-thumb:hover {
-    box-shadow: var(--nr-raised);
-}
+::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--sy-text) 30%, transparent); background-clip: padding-box; }
 
-/* Subtle atmospheric gradient — light */
-body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    background:
-        radial-gradient(ellipse 60% 50% at 15% 10%, rgba(77, 212, 197, 0.05), transparent 60%),
-        radial-gradient(ellipse 50% 40% at 90% 95%, rgba(77, 212, 197, 0.035), transparent 60%);
-}
+/* ================================================================
+   MESH — the slow blurred colour field behind everything
+   (<Mesh/> in src/components/brand/Mesh.jsx renders the blobs)
+   ================================================================ */
+.sy-mesh { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.sy-mesh i { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .95; will-change: transform; }
+.sy-mesh__a { width: 62vmax; height: 62vmax; left: -18vmax; top: -24vmax; background: radial-gradient(closest-side, var(--sy-mesh-a), transparent); }
+.sy-mesh__b { width: 70vmax; height: 70vmax; right: -24vmax; bottom: -30vmax; background: radial-gradient(closest-side, var(--sy-mesh-b), transparent); }
+.sy-mesh__c { width: 46vmax; height: 46vmax; right: 8vmax; top: -16vmax; background: radial-gradient(closest-side, var(--sy-mesh-c), transparent); }
+[dir="rtl"] .sy-mesh { transform: scaleX(-1); }
+#root { position: relative; z-index: 1; }
 
 /* ================================================================
    ANIMATIONS (color-neutral, reusable)
    ================================================================ */
-
 @keyframes fadeSlideIn {
     from { opacity: 0; transform: translateY(12px); }
     to   { opacity: 1; transform: translateY(0); }
@@ -484,7 +756,7 @@ body::before {
     100% { background-position: 200% 0; }
 }
 .animate-shimmer {
-    background: linear-gradient(90deg, transparent 25%, rgba(45, 180, 165, 0.06) 50%, transparent 75%);
+    background: linear-gradient(90deg, transparent 25%, color-mix(in srgb, var(--sy-text) 6%, transparent) 50%, transparent 75%);
     background-size: 200% 100%;
     animation: shimmer 2s infinite;
 }
@@ -498,8 +770,8 @@ body::before {
 }
 
 @keyframes borderGlow {
-    0%, 100% { border-color: rgba(45, 180, 165, 0.15); }
-    50% { border-color: rgba(45, 180, 165, 0.35); }
+    0%, 100% { border-color: var(--sy-line); }
+    50% { border-color: var(--sy-line-2); }
 }
 .animate-border-glow {
     animation: borderGlow 3s ease-in-out infinite;
@@ -514,240 +786,137 @@ body::before {
 }
 
 /* ================================================================
-   NEUMORPHIC COMPONENT CLASSES (global)
+   SHARED SURFACES — Syra panes (class names kept for compatibility)
    ================================================================ */
 
-/* Raised card — the core neumorphic surface */
+/* Pane: translucent glass with a lit rim (DESIGN §5 elevation 2) */
 .glass-card {
-    background: var(--nr-bg);
-    /* 1px border in every theme so card boxes are the same size as the dark
-       glass cards; only its colour is theme-dependent. */
-    border: 1px solid var(--nr-card-border, rgba(15, 23, 42, 0.08));
-    border-radius: var(--radius);
-    box-shadow: var(--nr-raised);
-    transition:
-      transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-      border-color 0.4s ease,
-      background-color 0.4s ease;
+    background: var(--sy-glass);
+    border: 1px solid var(--sy-rim);
+    border-radius: var(--sy-r-card);
+    box-shadow: var(--sy-shadow);
     position: relative;
     overflow: hidden;
+    transition: background-color .2s ease, border-color .2s ease;
 }
-/* Diagonal sheen that sweeps across the card on hover */
-.glass-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: -60%;
-    width: 45%; height: 100%;
-    pointer-events: none;
-    background: linear-gradient(
-      105deg,
-      transparent,
-      rgba(45, 180, 165, 0.08) 40%,
-      rgba(255, 255, 255, 0.12) 50%,
-      rgba(45, 180, 165, 0.08) 60%,
-      transparent);
-    transform: translateX(0) skewX(-18deg);
-    transition: transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1);
-    z-index: 0;
-    mix-blend-mode: screen;
-    opacity: 0;
-}
-.glass-card:hover::before {
-    opacity: 1;
-    transform: translateX(240%) skewX(-18deg);
-}
-.glass-card:hover {
-    box-shadow:
-      var(--nr-raised-lg),
-      0 0 0 1px rgba(45, 180, 165, 0.18),
-      0 20px 48px -20px rgba(45, 180, 165, 0.35);
-    transform: translateY(-4px); /* same lift as the dark .deep-space card */
-}
-/* Keep the card content above the sheen */
 .glass-card > * { position: relative; z-index: 1; }
 
-/* ── Stat-tile: magnetic lift + accent glow on hover ── */
-.stat-tile {
-    transition:
-      transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-      border-color 0.4s ease;
-    will-change: transform;
-}
-.stat-tile:hover {
-    transform: translateY(-4px) scale(1.01);
-    box-shadow:
-      0 0 0 1px rgba(45, 180, 165, 0.25),
-      0 20px 50px -18px rgba(45, 180, 165, 0.4),
-      0 8px 24px -8px rgba(0, 0, 0, 0.25);
-}
-.stat-tile:active {
-    transform: translateY(-2px) scale(0.995);
-    transition-duration: 0.15s;
-}
-.stat-tile p.text-4xl {
-    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-    transform-origin: left center;
-}
-.stat-tile:hover p.text-4xl {
-    transform: scale(1.03);
-}
-/* The left accent bar grows taller on hover */
-.stat-tile > div:first-child {
-    transition:
-      width 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-      opacity 0.4s ease;
-    opacity: 0.7;
-}
-.stat-tile:hover > div:first-child {
-    width: 5px !important;
-    opacity: 1;
-}
-
-/* Reduced motion override */
+.stat-tile { transition: transform .45s var(--sy-ease); }
+@media (hover: hover) { .stat-tile:hover { transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) {
-    .glass-card, .stat-tile, .glass-card::before { transition: none !important; animation: none !important; }
-    .glass-card:hover, .stat-tile:hover { transform: none !important; }
+    .glass-card, .stat-tile { transition: none !important; animation: none !important; }
+    .stat-tile:hover { transform: none !important; }
 }
 
-/* Pressed card — inset / sunken surface (data zones) */
 .nexus-card {
-    background: var(--nr-bg);
-    border: none;
-    border-radius: var(--radius);
-    box-shadow: var(--nr-raised);
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.nexus-card:hover {
-    box-shadow: var(--nr-raised-lg);
+    background: var(--sy-glass);
+    border: 1px solid var(--sy-rim);
+    border-radius: var(--sy-r-card);
+    box-shadow: var(--sy-shadow);
 }
 
-/* Section label — now teal-accented */
+/* Group label (UPPERCASE 11.5px/700 .06em, muted) */
 .section-label {
     text-transform: uppercase;
-    letter-spacing: 0.14em;
-    font-size: 0.7rem;
+    letter-spacing: .06em;
+    font-size: 11.5px;
     line-height: 1rem;
-    color: var(--nr-primary-dark);
-    font-weight: 600;
-    font-family: var(--nr-font-mono, 'JetBrains Mono', 'IBM Plex Sans Arabic', monospace);
+    color: var(--sy-muted);
+    font-weight: 700;
 }
 
 .stat-card-accent {
     position: relative;
     overflow: hidden;
-    background: var(--nr-bg);
-    border-radius: var(--radius);
-    box-shadow: var(--nr-raised);
+    background: var(--sy-glass);
+    border: 1px solid var(--sy-rim);
+    border-radius: var(--sy-r-card);
+    box-shadow: var(--sy-shadow);
 }
 .stat-card-accent::before {
     content: '';
     position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 3px;
-    border-radius: 0 3px 3px 0;
-    background: var(--nr-primary);
+    inset-inline-start: 0; top: 14px; bottom: 14px;
+    width: 4px;
+    border-radius: 999px;
+    background: var(--sy-pine);
 }
 
 .chart-container {
     position: relative;
-    background: var(--nr-bg);
-    border-radius: var(--radius);
-    box-shadow: var(--nr-pressed);
+    background: var(--sy-well);
+    border-radius: 18px;
     padding: 16px;
 }
 
-/* ---- Neumorphic utility classes (new, reusable) ---- */
+/* Legacy neumorphic utilities → flat / pane */
+.neu-raised, .neu-raised-sm, .neu-raised-lg {
+    background: var(--sy-glass); border: 1px solid var(--sy-rim); border-radius: var(--sy-r-card); box-shadow: var(--sy-shadow);
+}
+.neu-pressed, .neu-pressed-sm { background: var(--sy-well); border-radius: 18px; box-shadow: none; border: none; }
 
-.neu-raised      { background: var(--nr-bg); border-radius: var(--radius); box-shadow: var(--nr-raised);    border: none; }
-.neu-raised-sm   { background: var(--nr-bg); border-radius: var(--radius); box-shadow: var(--nr-raised-sm); border: none; }
-.neu-raised-lg   { background: var(--nr-bg); border-radius: var(--radius); box-shadow: var(--nr-raised-lg); border: none; }
-.neu-pressed     { background: var(--nr-bg); border-radius: var(--radius); box-shadow: var(--nr-pressed);   border: none; }
-.neu-pressed-sm  { background: var(--nr-bg); border-radius: var(--radius); box-shadow: var(--nr-pressed-sm); border: none; }
-
-/* Neumorphic pill button */
+/* Buttons (DESIGN §9.1): ghost pill + ink primary */
 .neu-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 11px 22px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 42px; padding: 0 18px;
     border-radius: 999px;
-    font-weight: 500;
-    font-size: 13px;
-    border: none;
+    font: 600 13.5px/1 var(--sy-font);
+    border: 1px solid var(--sy-line-2);
+    background: var(--sy-glass);
+    color: var(--sy-text);
     cursor: pointer;
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     white-space: nowrap;
-    background: var(--nr-bg);
-    color: var(--nr-fg);
-    box-shadow: var(--nr-raised-sm);
+    transition: background-color .15s ease, filter .15s ease, border-color .15s ease;
 }
-.neu-btn:hover {
-    box-shadow: var(--nr-raised);
-    color: var(--nr-primary-dark);
-    transform: translateY(-1px);
-}
-.neu-btn:active {
-    box-shadow: var(--nr-pressed-sm);
-    transform: translateY(0);
-}
+.neu-btn:hover { background: var(--sy-glass-2); }
+.neu-btn:disabled { opacity: .45; cursor: not-allowed; }
+.neu-btn-primary { background: var(--sy-ink); color: var(--sy-on-ink); border-color: transparent; }
+.neu-btn-primary:hover { background: var(--sy-ink); color: var(--sy-on-ink); filter: brightness(1.15); }
+html.dark .neu-btn-primary:hover { filter: brightness(.92); }
 
-.neu-btn-primary {
-    background: linear-gradient(135deg, #5DE0D1 0%, #2DB4A5 100%);
-    color: #FFFFFF;
-    box-shadow:
-        -4px -4px 10px rgba(255, 255, 255, 0.8),
-        4px 4px 12px rgba(45, 180, 165, 0.4),
-        inset 1px 1px 2px rgba(255, 255, 255, 0.4);
-}
-.neu-btn-primary:hover {
-    color: #FFFFFF;
-    box-shadow:
-        -4px -4px 12px rgba(255, 255, 255, 0.9),
-        6px 6px 16px rgba(45, 180, 165, 0.5);
-    transform: translateY(-2px);
-}
-
-/* Neumorphic input */
+/* Inputs (DESIGN §9.2) */
 .neu-input {
-    display: block;
-    width: 100%;
-    background: var(--nr-bg);
-    border: none;
+    display: block; width: 100%;
+    min-height: 44px;
+    background: var(--sy-glass-2);
+    border: 1px solid var(--sy-line-2);
+    border-radius: 14px;
+    padding: 10px 16px;
+    font: 500 14px/1.4 var(--sy-font);
+    color: var(--sy-text);
+    transition: border-color .15s ease;
+}
+.neu-input::placeholder { color: var(--sy-faint); }
+.neu-input:focus { outline: none; border-color: var(--sy-text); }
+@media (max-width: 760px) { .neu-input { font-size: 16px; } }
+
+/* Brand block: Syra mark in an always-dark square + "syra · nexus" */
+.sy-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--sy-text); text-decoration: none; }
+.sy-brand__mark {
+    width: 38px; height: 38px; flex: none;
+    display: grid; place-items: center;
     border-radius: 12px;
-    padding: 12px 16px;
-    font-size: 14px;
-    color: var(--nr-fg);
-    box-shadow: var(--nr-pressed-sm);
-    transition: box-shadow 0.25s ease;
-    font-family: inherit;
+    background: var(--sy-brand-square);
 }
-.neu-input::placeholder { color: var(--nr-fg-faint); }
-.neu-input:focus {
-    outline: none;
-    box-shadow:
-        var(--nr-pressed),
-        0 0 0 2px rgba(45, 180, 165, 0.2);
-}
+.sy-brand__mark img { width: 30px; height: 30px; object-fit: contain; }
+.sy-brand__word { font: 700 21px/1 var(--sy-font); letter-spacing: -.02em; text-transform: lowercase; }
+.sy-brand__product { font: 600 15px/1 var(--sy-font); color: var(--sy-muted); text-transform: lowercase; }
 
 /* ================================================================
    ARABIC TYPOGRAPHY — applied when html[lang="ar"]
-   Fonts are conditionally loaded (see index.html #arabic-fonts).
+   Urbanist has no Arabic glyphs: Arabic uses IBM Plex Sans Arabic.
    ================================================================ */
 html[lang="ar"] body {
-    font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+    font-family: "IBM Plex Sans Arabic", "Urbanist Variable", system-ui, sans-serif;
+    line-height: 1.6;
 }
-
 html[lang="ar"] h1,
 html[lang="ar"] h2,
 html[lang="ar"] h3 {
-    font-family: "Noto Naskh Arabic", "IBM Plex Sans Arabic", serif;
+    font-family: "IBM Plex Sans Arabic", "Urbanist Variable", sans-serif;
+    line-height: 1.3;
 }
-
+html[lang="ar"] .section-label { text-transform: none; }
 /* Arabic is a connected script: letter-spacing pulls the glyphs apart and
    breaks the joins, so tracked Arabic reads as broken glyph soup. The app
    tracks text in three different ways — CSS classes (.section-label, status
@@ -761,141 +930,6 @@ html[lang="ar"] h3 {
 html[lang="ar"],
 html[lang="ar"] * {
     letter-spacing: 0 !important;
-}
-
-/* ================================================================
-   ZEDNY DESIGN SYSTEM — scoped theme for the assessor surface.
-   Applied via `.zedny-theme` on the AppLayout root (role === assessor).
-   Custom properties inherit, so redefining the shared tokens here
-   re-skins the whole subtree (sidebar, topbar, pages) WITHOUT touching
-   other roles. Near-black bg · neon purple/cyan/magenta · glassmorphism.
-   ================================================================ */
-.zedny-theme {
-    /* Zedny HSL tokens (shadcn convention) for component-level use */
-    --primary: 250 85% 65%;
-    --secondary: 185 90% 50%;
-    --accent: 310 90% 60%;
-    --success: 145 75% 50%;
-    --warning: 38 100% 60%;
-    --destructive: 0 80% 60%;
-    --xp: 50 100% 60%;
-    --mastery: 280 85% 65%;
-
-    /* Remap the app's shared neumorphic tokens to the Zedny palette */
-    --nr-bg: hsl(240 14% 7%);
-    --nr-fg: hsl(0 0% 98%);
-    --nr-fg-2: hsl(0 0% 82%);
-    --nr-fg-muted: hsl(0 0% 64%);
-    --nr-fg-faint: hsl(0 0% 50%);
-    --nr-fg-mute2: hsl(0 0% 40%);
-    --text-primary: hsl(0 0% 98%);
-    --text-secondary: hsl(0 0% 80%);
-    --text-muted: hsl(0 0% 62%);
-    --text-faint: hsl(0 0% 50%);
-    --text-mute2: hsl(0 0% 40%);
-
-    --nr-primary: hsl(185 90% 50%);
-    --nr-primary-dark: hsl(250 85% 70%);
-    --nr-primary-deep: hsl(250 85% 60%);
-    --nr-primary-soft: hsl(250 85% 65% / 0.16);
-    --nr-low: hsl(0 80% 62%);
-    --nr-moderate: hsl(38 100% 60%);
-    --nr-high: hsl(145 75% 50%);
-
-    /* Glassmorphic shadows replace the neumorphic raised/pressed set */
-    --nr-raised-xs: 0 2px 10px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
-    --nr-raised-sm: 0 6px 20px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
-    --nr-raised: 0 10px 36px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06);
-    --nr-raised-lg: 0 28px 64px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
-    --nr-pressed-sm: inset 0 2px 6px rgba(0,0,0,0.55);
-    --nr-pressed: inset 0 4px 12px rgba(0,0,0,0.6);
-    --nr-pressed-deep: inset 0 6px 16px rgba(0,0,0,0.65);
-
-    /* Ambient near-black background with neon glows (overrides inline bg) */
-    background:
-        radial-gradient(1000px circle at 12% -5%, hsl(250 85% 65% / 0.12), transparent 45%),
-        radial-gradient(900px circle at 90% 105%, hsl(185 90% 50% / 0.10), transparent 45%),
-        radial-gradient(700px circle at 60% 50%, hsl(310 90% 60% / 0.05), transparent 55%),
-        #050509 !important;
-    color: var(--text-primary);
-}
-
-/* Glass cards become translucent dark glass that lets the starfield bleed
-   through (the "glass reflects the background as its light source"). Lower
-   opacity + backdrop-blur turns stars behind the card into a soft inner glow. */
-.zedny-theme .glass-card {
-    background: linear-gradient(180deg, rgba(26,26,40,0.46) 0%, rgba(12,12,20,0.58) 100%) !important;
-    border: 1px solid rgba(255,255,255,0.09) !important;
-    box-shadow: 0 10px 36px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.07) !important;
-    backdrop-filter: blur(16px) saturate(1.15);
-    -webkit-backdrop-filter: blur(16px) saturate(1.15);
-}
-/* Specular highlight on the top rim — starlight catching the edge of the glass */
-.zedny-theme .glass-card::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    border-radius: inherit;
-    background: radial-gradient(120% 60% at 50% -10%, rgba(255,255,255,0.10), transparent 70%);
-    opacity: 0.8;
-    z-index: 0;
-}
-.zedny-theme .glass-card::before {
-    background: linear-gradient(105deg, transparent, hsl(185 90% 50% / 0.10) 45%, hsl(250 85% 65% / 0.14) 55%, transparent) !important;
-}
-.zedny-theme .glass-card:hover {
-    border-color: hsl(185 90% 50% / 0.38) !important;
-    box-shadow: 0 18px 50px rgba(0,0,0,0.55), 0 0 34px hsl(185 90% 50% / 0.14), inset 0 1px 0 rgba(255,255,255,0.08) !important;
-    transform: translateY(-3px);
-}
-
-/* Display headings use the Zedny display font — in BOTH themes (`.app-ds`
-   is on the layout root in light and dark), so a theme switch never swaps
-   the heading face. */
-.app-ds h1,
-.app-ds h2,
-.zedny-theme h1,
-.zedny-theme h2 {
-    font-family: 'Outfit', 'Inter', system-ui, sans-serif !important;
-    letter-spacing: -0.01em;
-}
-
-/* ================================================================
-   DEEP-SPACE — unified dark-surface treatment (assessor + dark-mode
-   roles). Opt-in via `.deep-space` on the AppLayout root; never the
-   cinematic report viewer. Carries the new palette (signal green +
-   neon cyan / amber / lavender), a lighter "clean glass", and a larger
-   type scale (EN +3px, AR +4px). Placed AFTER .zedny-theme so it wins
-   on the assessor surface where both classes are present.
-   ================================================================ */
-.deep-space {
-    /* palette — signal green + neon cyan (primary), amber (secondary), lavender (tertiary) */
-    --primary:     152 72% 47%;
-    --secondary:   186 70% 56%;
-    --accent:      258 70% 74%;
-    --amber:        42 95% 57%;
-    --lavender:    258 70% 74%;
-    --success:     152 72% 52%;
-    --warning:      42 95% 57%;
-    --destructive:   0 80% 62%;
-
-    /* neumorphic accent tokens consumed by inline styles / utilities */
-    --nr-primary:      hsl(186 70% 56%);          /* cyan */
-    --nr-primary-dark: hsl(152 72% 47%);          /* signal green — main accent */
-    --nr-primary-deep: hsl(152 72% 40%);
-    --nr-primary-soft: hsl(152 72% 47% / 0.16);
-    --nr-high:         hsl(152 72% 50%);
-    --nr-moderate:     hsl(42 95% 57%);
-    --nr-low:          hsl(0 80% 62%);
-    --nr-bg:           #0a0a0f;                    /* near-black chrome to match the void */
-
-    /* near-black void with subtle green/cyan glows */
-    background:
-        radial-gradient(1000px circle at 12% -8%, hsl(152 72% 47% / 0.07), transparent 50%),
-        radial-gradient(900px circle at 92% 110%, hsl(186 70% 56% / 0.06), transparent 52%),
-        #050509 !important;
-    color: var(--text-primary);
 }
 
 /* ================================================================
@@ -951,32 +985,34 @@ html[lang="ar"] .app-ds .text-\[13px\]   { font-size: 17px; }
 html[lang="ar"] .app-ds .text-\[2rem\]   { font-size: 2.25rem; }  /* 36 */
 html[lang="ar"] .app-ds .text-\[0\.8rem\]{ font-size: 1.05rem; }  /* 16.8 */
 
-/* Lighter, clearer glass — more transparent so the void reads through cleanly,
-   with a heavier frost and a faint cyan "life" tint at the base. */
-.deep-space .glass-card {
-    background: linear-gradient(180deg, rgba(46,54,64,0.30) 0%, rgba(16,20,28,0.40) 100%) !important;
-    border: 1px solid rgba(255,255,255,0.13) !important;
-    box-shadow: 0 12px 40px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.10) !important;
-    backdrop-filter: blur(22px) saturate(1.2);
-    -webkit-backdrop-filter: blur(22px) saturate(1.2);
+/* Display headings: Urbanist, tight */
+.app-ds h1,
+.app-ds h2 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: -.025em;
 }
-.deep-space .glass-card::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    border-radius: inherit;
-    background:
-        radial-gradient(130% 70% at 50% -15%, rgba(255,255,255,0.12), transparent 65%),
-        radial-gradient(120% 80% at 30% 120%, hsl(var(--secondary) / 0.07), transparent 60%);
-    opacity: 0.9;
-    z-index: 0;
-}
-.deep-space .glass-card::before {
-    background: linear-gradient(105deg, transparent, hsl(var(--secondary)/0.10) 45%, rgba(255,255,255,0.14) 50%, hsl(var(--primary)/0.10) 55%, transparent) !important;
-}
-.deep-space .glass-card:hover {
-    border-color: hsl(var(--secondary) / 0.4) !important;
-    box-shadow: 0 20px 52px rgba(0,0,0,0.5), 0 0 32px hsl(var(--secondary) / 0.14), inset 0 1px 0 rgba(255,255,255,0.12) !important;
-    transform: translateY(-4px);
+
+/* ================================================================
+   PRINT — glass and mesh don't print: solid paper fallbacks
+   ================================================================ */
+@media print {
+    :root, html.dark {
+        --sy-bg: #ffffff;
+        --sy-glass: #ffffff;
+        --sy-glass-2: #ffffff;
+        --sy-glass-3: #ffffff;
+        --sy-solid: #ffffff;
+        --sy-rim: rgba(23, 25, 26, .12);
+        --sy-shadow: none;
+        --sy-shadow-pop: none;
+        --sy-text: #17191a;
+        --sy-muted: #4a4d4a;
+        --sy-faint: #676a66;
+    }
+    .sy-mesh { display: none !important; }
+    * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    body { background: #fff !important; }
+    .glass-card, .nexus-card, .stat-card-accent { border: 1px solid rgba(23, 25, 26, .12) !important; box-shadow: none !important; }
+    [class*="bg-sy-"], .sy-tile { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

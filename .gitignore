@@ -29,3 +29,7 @@ dist-ssr
 .env.*
 !.env.example
 !.env.production
+
+# rebrand screenshot sets (large, local only)
+rebrand/baseline/
+rebrand/after/

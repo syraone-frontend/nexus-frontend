@@ -54,16 +54,18 @@ describe('intake palette follows the theme', () => {
     }
   });
 
-  test('index.css defines a light set in :root and the dark set under html.dark', () => {
+  test('index.css bridges --ai-* onto the theme-aware Syra tokens', () => {
+    // Syra rebrand: --ai-* are aliases of --sy-* tokens declared on :root;
+    // html.dark redefines the --sy-* palette (plus a few lifted accents), so
+    // the intake follows the theme without a second hard-coded dark set.
     const css = stripComments(indexCss);
     const root = blockOf(css, ':root');
     const dark = blockOf(css, 'html.dark');
-    expect(root).toMatch(/--ai-bg-base:\s*var\(--surface-base\)/);
-    expect(root).toMatch(/--ai-text-primary:\s*var\(--text-primary\)/);
-    expect(dark).toMatch(/--ai-bg-base:\s*#09090e/);
-    expect(dark).toMatch(/--ai-text-primary:\s*#e8e8f0/);
+    expect(root).toMatch(/--ai-bg-surface:\s*var\(--sy-glass\)/);
+    expect(root).toMatch(/--ai-text-primary:\s*var\(--sy-text\)/);
+    expect(dark).toMatch(/--sy-text:\s*#f1eee8/);
+    expect(dark).toMatch(/--sy-glass:/);
     const names = (block) => [...block.matchAll(/(--ai-[a-z0-9-]+)\s*:/g)].map((m) => m[1]).sort();
-    expect(names(root)).toEqual(names(dark));
     // every --ai-* colour token used by the intake stylesheets is defined
     // (spacing/type tokens such as --ai-sp-4 stay on .ai-shell)
     const used = new Set(Object.values(FILES).flatMap((c) => [...c.matchAll(/var\((--ai-[a-z0-9-]+)/g)].map((m) => m[1])));
