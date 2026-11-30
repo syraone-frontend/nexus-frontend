@@ -21,8 +21,14 @@ function dimKey(code) {
   return `${domain.toLowerCase()}${suffix.charAt(0).toUpperCase()}${suffix.slice(1).toLowerCase()}`;
 }
 
-const inputCls = 'w-full rounded-md border border-white/10 bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--primary)]/50';
-const labelCls = 'block text-xs text-[var(--text-faint)] mb-1.5';
+// Form field (DESIGN §9.2): 14px radius, --line-2 border, focus = --text border, no glow
+const inputCls = 'w-full min-h-11 rounded-[14px] border border-sy-line-2 bg-sy-glass-2 px-4 py-2.5 text-sm text-sy-text placeholder:text-sy-faint focus:outline-none focus:border-sy-text';
+const labelCls = 'block text-[12.5px] font-semibold text-sy-muted mb-1.5';
+
+// Team results are about people: neutral confidence scale, never red/green.
+const TONE_STRENGTH = 'var(--sy-conf-high)';
+const TONE_GAP = 'var(--sy-conf-low)';
+const TONE_COMPLEMENTARY = 'var(--sy-butter-stroke)';
 
 export default function TeamAggregate() {
   const { t } = useTranslation(['admin', 'glossary']);
@@ -83,15 +89,21 @@ export default function TeamAggregate() {
   }
 
   const chipList = (titleKey, items, tone, hint) => (
-    <div className="glass-card p-4 space-y-2">
-      <h3 className="text-sm font-medium text-[var(--text-primary)]">{t(titleKey)}</h3>
-      {hint && <p className="text-[11px] text-[var(--text-faint)]">{hint}</p>}
+    <div className="glass-card p-[18px] space-y-2">
+      <h3 className="flex items-center gap-2 text-[15px] font-semibold tracking-[-0.01em] text-sy-text">
+        <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ background: tone }} />
+        {t(titleKey)}
+      </h3>
+      {hint && <p className="text-[11px] text-sy-muted">{hint}</p>}
       {items.length === 0
-        ? <p className="text-xs text-[var(--text-faint)]">{t('w3Outcomes.teams.noneInGroup')}</p>
+        ? <p className="text-xs text-sy-muted">{t('w3Outcomes.teams.noneInGroup')}</p>
         : (
           <ul className="flex flex-wrap gap-2">
             {items.map((d) => (
-              <li key={d.dimension_id} className={`text-xs px-2.5 py-1 rounded-full border ${tone}`}>{dimName(d)}</li>
+              <li key={d.dimension_id} className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-sy-well text-sy-text">
+                <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ background: tone }} />
+                {dimName(d)}
+              </li>
             ))}
           </ul>
         )}
@@ -102,9 +114,9 @@ export default function TeamAggregate() {
     <div className="space-y-8 max-w-5xl">
       <PageHeader title={t('w3Outcomes.teams.title')} subtitle={t('w3Outcomes.teams.subtitle')} />
 
-      <form onSubmit={submit} noValidate className="glass-card p-6 space-y-4" aria-labelledby="w3t-members">
-        <h2 id="w3t-members" className="text-base font-medium text-[var(--text-primary)]">{t('w3Outcomes.teams.membersHeading')}</h2>
-        {min > 1 && <p className="text-xs text-[var(--text-faint)]" role="note">{t('w3Outcomes.teams.minGroupNote', { min })}</p>}
+      <form onSubmit={submit} noValidate className="glass-card p-[18px] sm:p-6 space-y-4" aria-labelledby="w3t-members">
+        <h2 id="w3t-members" className="text-base font-semibold text-sy-text">{t('w3Outcomes.teams.membersHeading')}</h2>
+        {min > 1 && <p className="text-xs text-sy-muted" role="note">{t('w3Outcomes.teams.minGroupNote', { min })}</p>}
 
         <div>
           <label htmlFor="w3t-name" className={labelCls}>{t('w3Outcomes.teams.teamName')}</label>
@@ -116,21 +128,21 @@ export default function TeamAggregate() {
           <div className="space-y-2">
             <input aria-label={t('w3Outcomes.teams.search')} className={inputCls} value={query}
               placeholder={t('w3Outcomes.teams.search')} onChange={(e) => setQuery(e.target.value)} />
-            <p className="text-xs text-[var(--text-faint)]">{t('w3Outcomes.teams.selectedCount', { count: picked.size })}</p>
+            <p className="text-xs text-sy-muted tabular-nums">{t('w3Outcomes.teams.selectedCount', { count: picked.size })}</p>
             {peopleState === 'loading'
-              ? <p className="text-xs text-[var(--text-faint)]">{t('w3Outcomes.common.loading')}</p>
+              ? <p className="text-xs text-sy-muted">{t('w3Outcomes.common.loading')}</p>
               : peopleState === 'error'
-                ? <p role="alert" className="text-xs text-rose-400">{t('w3Outcomes.teams.usersFailed')}</p>
+                ? <p role="alert" className="text-xs text-sy-bad">{t('w3Outcomes.teams.usersFailed')}</p>
                 : shownPeople.length === 0
-              ? <p className="text-xs text-[var(--text-faint)]">{t('w3Outcomes.teams.noUsers')}</p>
+              ? <p className="text-xs text-sy-muted">{t('w3Outcomes.teams.noUsers')}</p>
               : (
                 <ul className="max-h-64 overflow-y-auto space-y-1">
                   {shownPeople.map((u) => (
                     <li key={u.id}>
-                      <label className="flex items-center gap-3 px-2 py-1.5 rounded hover:bg-white/[0.03] cursor-pointer text-sm">
-                        <input type="checkbox" checked={picked.has(u.id)} onChange={() => toggle(u.id)} />
-                        <span className="text-[var(--text-primary)]">{u.full_name || u.email}</span>
-                        {u.full_name && <span className="text-xs text-[var(--text-faint)]" dir="ltr">{u.email}</span>}
+                      <label className="flex items-center gap-3 px-3 py-2 rounded-[12px] hover:bg-sy-well cursor-pointer text-sm">
+                        <input type="checkbox" className="size-4 accent-[var(--sy-ink)]" checked={picked.has(u.id)} onChange={() => toggle(u.id)} />
+                        <span className="font-semibold text-sy-text">{u.full_name || u.email}</span>
+                        {u.full_name && <span className="text-xs text-sy-muted" dir="ltr">{u.email}</span>}
                       </label>
                     </li>
                   ))}
@@ -142,13 +154,13 @@ export default function TeamAggregate() {
             <label htmlFor="w3t-ids" className={labelCls}>{t('w3Outcomes.teams.idsLabel')}</label>
             <textarea id="w3t-ids" rows={4} dir="ltr" className={`${inputCls} font-mono text-xs`} value={idsText}
               onChange={(e) => setIdsText(e.target.value)} />
-            <p className="text-[11px] text-[var(--text-faint)] mt-1">{t('w3Outcomes.teams.idsHint')} · {t('w3Outcomes.teams.idsCount', { count: ids.length })}</p>
+            <p className="text-[11px] text-sy-muted mt-1 tabular-nums">{t('w3Outcomes.teams.idsHint')} · {t('w3Outcomes.teams.idsCount', { count: ids.length })}</p>
           </div>
         )}
 
-        {error && <p role="alert" className="text-sm text-rose-400">{error}</p>}
+        {error && <p role="alert" className="text-sm text-sy-bad">{error}</p>}
         <button type="submit" disabled={busy}
-          className="px-4 py-2 text-sm rounded-md bg-[var(--primary)] text-white disabled:opacity-50">
+          className="inline-flex items-center justify-center min-h-[42px] px-[18px] rounded-full text-[13.5px] font-semibold bg-sy-ink text-sy-on-ink hover:brightness-115 dark:hover:brightness-92 disabled:opacity-45 disabled:cursor-not-allowed">
           {busy ? t('w3Outcomes.teams.submitting') : t('w3Outcomes.teams.submit')}
         </button>
       </form>
@@ -156,48 +168,48 @@ export default function TeamAggregate() {
       {view && (
         <section className="space-y-4" aria-labelledby="w3t-result">
           <div>
-            <h2 id="w3t-result" className="text-base font-medium text-[var(--text-primary)]">
+            <h2 id="w3t-result" className="text-base font-semibold tracking-[-0.01em] text-sy-text">
               {t('w3Outcomes.teams.resultHeading')}{shownName ? ` · ${shownName}` : ''}
             </h2>
             {!view.suppressed && view.reports_found > 0 && (
-              <p className="text-xs text-[var(--text-faint)]">{t('w3Outcomes.teams.reportsFound', { count: view.reports_found })}</p>
+              <p className="text-xs text-sy-muted tabular-nums">{t('w3Outcomes.teams.reportsFound', { count: view.reports_found })}</p>
             )}
           </div>
 
           {view.suppressed ? (
-            <p role="note" className="text-sm text-amber-400">{t('w3Outcomes.teams.suppressed')}</p>
+            <p role="note" className="text-sm text-sy-muted rounded-[14px] bg-sy-well px-4 py-3">{t('w3Outcomes.teams.suppressed')}</p>
           ) : view.reports_found === 0 ? (
-            <p role="note" className="text-sm text-[var(--text-faint)]">{t('w3Outcomes.teams.noData')}</p>
+            <p role="note" className="text-sm text-sy-muted">{t('w3Outcomes.teams.noData')}</p>
           ) : (
             <>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {chipList('w3Outcomes.teams.strengths', view.strengths, 'border-emerald-400/40 text-emerald-400')}
-                {chipList('w3Outcomes.teams.gaps', view.gaps, 'border-rose-400/40 text-rose-400')}
-                {view.showComplementary && chipList('w3Outcomes.teams.complementary', view.complementary, 'border-sky-400/40 text-sky-400', t('w3Outcomes.teams.complementaryHint'))}
+                {chipList('w3Outcomes.teams.strengths', view.strengths, TONE_STRENGTH)}
+                {chipList('w3Outcomes.teams.gaps', view.gaps, TONE_GAP)}
+                {view.showComplementary && chipList('w3Outcomes.teams.complementary', view.complementary, TONE_COMPLEMENTARY, t('w3Outcomes.teams.complementaryHint'))}
               </div>
 
-              <h3 className="text-sm font-medium text-[var(--text-primary)]">{t('w3Outcomes.teams.byDimension')}</h3>
-              <div className="overflow-x-auto">
+              <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-sy-text">{t('w3Outcomes.teams.byDimension')}</h3>
+              <div className="glass-card p-[18px] !overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-xs text-[var(--text-faint)] border-b border-white/10">
-                      <th className="py-2 pe-4 text-start font-normal">{t('w3Outcomes.teams.col.dimension')}</th>
-                      <th className="py-2 pe-4 text-start font-normal">{t('w3Outcomes.teams.col.domain')}</th>
-                      <th className="py-2 pe-4 text-end font-normal">{t('w3Outcomes.teams.col.mean')}</th>
-                      {view.showRange && <th className="py-2 pe-4 text-end font-normal">{t('w3Outcomes.teams.col.range')}</th>}
-                      <th className="py-2 pe-4 text-end font-normal">{t('w3Outcomes.teams.col.spread')}</th>
-                      <th className="py-2 text-end font-normal">{t('w3Outcomes.teams.col.n')}</th>
+                    <tr className="text-xs font-semibold text-sy-muted border-b border-sy-line">
+                      <th className="py-2.5 px-3 text-start font-semibold">{t('w3Outcomes.teams.col.dimension')}</th>
+                      <th className="py-2.5 px-3 text-start font-semibold">{t('w3Outcomes.teams.col.domain')}</th>
+                      <th className="py-2.5 px-3 text-end font-semibold">{t('w3Outcomes.teams.col.mean')}</th>
+                      {view.showRange && <th className="py-2.5 px-3 text-end font-semibold">{t('w3Outcomes.teams.col.range')}</th>}
+                      <th className="py-2.5 px-3 text-end font-semibold">{t('w3Outcomes.teams.col.spread')}</th>
+                      <th className="py-2.5 px-3 text-end font-semibold">{t('w3Outcomes.teams.col.n')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {view.dimensions.map((d) => (
-                      <tr key={d.dimension_id} className="border-b border-white/[0.05]">
-                        <td className="py-2 pe-4">{dimName(d)}</td>
-                        <td className="py-2 pe-4 text-[var(--text-secondary)]">{domainName(d.domain_id)}</td>
-                        <td className="py-2 pe-4 text-end font-mono" dir="ltr">{d.mean}</td>
-                        {view.showRange && <td className="py-2 pe-4 text-end font-mono" dir="ltr">{d.min}–{d.max}</td>}
-                        <td className="py-2 pe-4 text-end font-mono" dir="ltr">{d.spread}</td>
-                        <td className="py-2 text-end font-mono" dir="ltr">{d.n}</td>
+                      <tr key={d.dimension_id} className="border-b border-sy-line last:border-b-0 hover:bg-sy-well">
+                        <td className="py-3 px-3 font-semibold text-sy-text">{dimName(d)}</td>
+                        <td className="py-3 px-3 text-sy-muted">{domainName(d.domain_id)}</td>
+                        <td className="py-3 px-3 text-end tabular-nums text-sy-text" dir="ltr">{d.mean}</td>
+                        {view.showRange && <td className="py-3 px-3 text-end tabular-nums text-sy-text" dir="ltr">{d.min}–{d.max}</td>}
+                        <td className="py-3 px-3 text-end tabular-nums text-sy-text" dir="ltr">{d.spread}</td>
+                        <td className="py-3 px-3 text-end tabular-nums text-sy-text" dir="ltr">{d.n}</td>
                       </tr>
                     ))}
                   </tbody>

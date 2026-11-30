@@ -23,9 +23,15 @@ import {
   filterPicks,
 } from '@/lib/pickerFilters';
 import { isMeasuredDimension, normalizedOutputState, scoreValue } from '@/pages/Reports/dimensionVisibility';
+import { TONE } from '@/lib/chartTheme';
 
 const MAX_SELECTIONS = 5;
-const PALETTE = ['#5be9d3', '#f4c772', '#e07a5f', '#a78bfa', '#34d399'];
+// One tone per selected candidate (max 5). SERIES without tomato: tomato means
+// error, and a person is never an error. The fifth is a lighter pine.
+const PALETTE = [TONE.pine, TONE.butter, TONE.ink, TONE.faint, 'color-mix(in srgb, var(--sy-pine-line) 45%, transparent)'];
+const tint = (tone, pct) => `color-mix(in srgb, ${tone} ${pct}%, transparent)`;
+const CARD = 'glass-card ring-0 py-0';
+const TH = 'px-3 py-2.5 text-xs font-semibold text-sy-muted';
 
 const shortId = (sid) => String(sid || '').slice(0, 8).toUpperCase();
 
@@ -34,7 +40,7 @@ const shortId = (sid) => String(sid || '').slice(0, 8).toUpperCase();
  * page. Two people can share a name ("Nagham Essam" twice), so the full name
  * wraps instead of being cut, and the ID always sits right under it.
  */
-function CandidateLabel({ name, assessment, sid, t, nameClassName = 'text-sm text-[var(--text-primary)]', extra = null, align = 'start' }) {
+function CandidateLabel({ name, assessment, sid, t, nameClassName = 'text-sm font-semibold text-sy-text', extra = null, align = 'start' }) {
   const id = shortId(sid);
   const idLabel = t('compare.candidateId', { id });
   return (
@@ -45,11 +51,11 @@ function CandidateLabel({ name, assessment, sid, t, nameClassName = 'text-sm tex
         <bdi
           dir="ltr"
           aria-label={idLabel}
-          className="font-mono tracking-wide text-[var(--text-secondary)] bg-white/[0.06] border border-white/[0.08] rounded px-1.5 py-px"
+          className="font-semibold tabular-nums text-sy-muted bg-sy-well rounded-full px-2 py-px"
         >
           #{id}
         </bdi>
-        {extra && <span className="text-[var(--text-faint)]">{extra}</span>}
+        {extra && <span className="text-sy-muted">{extra}</span>}
       </span>
     </span>
   );
@@ -174,11 +180,11 @@ export default function CompareCandidates() {
         glowColor="amber"
       />
 
-      {error && <p className="text-xs text-rose-400">{error}</p>}
+      {error && <p className="text-xs text-sy-bad">{error}</p>}
 
       {/* Candidate picker */}
-      <Card className="bg-transparent border-white/[0.08]">
-        <CardContent className="p-5 space-y-4">
+      <Card className={CARD}>
+        <CardContent className="p-[18px] space-y-4">
           {allReports && allReports.length === 0 ? (
             <EmptyState
               icon="◇"
@@ -191,7 +197,7 @@ export default function CompareCandidates() {
             <div className="flex-1">
               <FilterBar schema={pickerSchema} filters={pickFilters} t={t} shown={filteredReports.length} total={allReports?.length || 0} />
             </div>
-            <Badge variant="outline" className="border-white/10 font-mono">
+            <Badge variant="outline" className="h-auto rounded-full border-sy-line-2 px-3 py-1 text-xs font-semibold tabular-nums text-sy-text">
               {t('compare.search.selectedBadge', { n: selected.length, max: MAX_SELECTIONS })}
             </Badge>
             {/* The comparison renders reactively below, but selecting candidates
@@ -204,7 +210,7 @@ export default function CompareCandidates() {
                 document.getElementById('compare-results')
                   ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }}
-              className="bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/30 disabled:opacity-40"
+              className="h-[42px] rounded-full px-[18px] text-[13.5px] font-semibold bg-sy-ink text-sy-on-ink hover:bg-sy-ink hover:brightness-115 dark:hover:brightness-92 border-0 disabled:opacity-45"
             >
               {t('compare.actions.compareSelected', { defaultValue: 'Compare selected' })}
             </Button>
@@ -218,17 +224,17 @@ export default function CompareCandidates() {
                 return (
                   <li
                     key={sid}
-                    className="flex items-start gap-2 max-w-full rounded-lg border px-2.5 py-1.5 bg-white/[0.02]"
-                    style={{ borderColor: `${PALETTE[idx]}66` }}
+                    className="flex items-start gap-2 max-w-full rounded-[14px] border ps-3 pe-2 py-1.5 bg-sy-glass-2"
+                    style={{ borderColor: tint(PALETTE[idx], 55) }}
                   >
                     <span className="w-2.5 h-2.5 rounded-full shrink-0 mt-1" style={{ background: PALETTE[idx] }} />
-                    <CandidateLabel name={name} assessment={assessmentOf(sid)} sid={sid} t={t} nameClassName="text-xs text-[var(--text-primary)]" />
+                    <CandidateLabel name={name} assessment={assessmentOf(sid)} sid={sid} t={t} nameClassName="text-xs font-semibold text-sy-text" />
                     <button
                       type="button"
                       onClick={() => toggleSelect(sid)}
                       aria-label={t('compare.selection.remove', { name, id: shortId(sid) })}
                       title={t('compare.selection.remove', { name, id: shortId(sid) })}
-                      className="shrink-0 -me-1 px-1 leading-none text-[var(--text-faint)] hover:text-[var(--text-primary)] rounded focus-visible:outline focus-visible:outline-1 focus-visible:outline-cyan-400/60"
+                      className="shrink-0 grid place-items-center size-6 leading-none text-sy-muted hover:text-sy-text hover:bg-sy-well rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--sy-text)]"
                     >
                       ×
                     </button>
@@ -238,7 +244,7 @@ export default function CompareCandidates() {
             </ul>
           )}
           {selected.length < 2 && (
-            <p className="text-xs text-[var(--text-faint)]">
+            <p className="text-xs text-sy-muted">
               {t('compare.actions.needTwo', { defaultValue: 'Select at least two candidates to compare.' })}
             </p>
           )}
@@ -253,10 +259,10 @@ export default function CompareCandidates() {
                   onClick={() => toggleSelect(r.session_id)}
                   disabled={!isSel && selected.length >= MAX_SELECTIONS}
                   aria-pressed={isSel}
-                  className={`text-start p-3 rounded-lg border transition-colors ${
-                    isSel ? 'border-amber-400/40 bg-amber-400/[0.05]'
-                         : 'border-white/[0.06] hover:border-white/[0.12] hover:bg-white/[0.015]'
-                  } ${!isSel && selected.length >= MAX_SELECTIONS ? 'opacity-30 cursor-not-allowed' : ''}`}
+                  className={`text-start p-3 rounded-[18px] border transition-colors ${
+                    isSel ? 'border-[color-mix(in_srgb,var(--sy-butter-stroke)_70%,transparent)] bg-[color-mix(in_srgb,var(--sy-butter)_16%,transparent)]'
+                         : 'border-sy-line bg-sy-glass hover:border-sy-line-2 hover:bg-sy-glass-2'
+                  } ${!isSel && selected.length >= MAX_SELECTIONS ? 'opacity-45 cursor-not-allowed' : ''}`}
                 >
                   <div className="flex items-start gap-3">
                     {color && <span className="w-2.5 h-2.5 rounded-full shrink-0 mt-1.5" style={{ background: color }} />}
@@ -269,7 +275,7 @@ export default function CompareCandidates() {
                         extra={glossaryLabel(t, 'useCase', r.use_case)}
                       />
                     </div>
-                    {loadingIds.has(r.session_id) && <span className="text-[10px] text-amber-400 font-mono">{t('compare.search.loading')}</span>}
+                    {loadingIds.has(r.session_id) && <span className="text-[11px] font-semibold text-sy-muted">{t('compare.search.loading')}</span>}
                   </div>
                 </button>
               );
@@ -283,9 +289,9 @@ export default function CompareCandidates() {
       <div id="compare-results" />
 
       {selected.length >= 2 && dimRows.length === 0 && loadingIds.size === 0 && (
-        <Card className="bg-transparent border-white/[0.08]">
-          <CardContent className="p-5">
-            <p className="text-sm text-[var(--text-muted)]">
+        <Card className={CARD}>
+          <CardContent className="p-[18px]">
+            <p className="text-sm text-sy-muted">
               {t('compare.errors.nothingComparable', {
                 defaultValue: 'These candidates have no measured dimensions in common, so there is nothing to compare yet. Dimensions that were suppressed as not reliably measured are excluded.',
               })}
@@ -302,11 +308,11 @@ export default function CompareCandidates() {
           <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(9.5rem, 1fr))' }}>
             {selected.map((sid, idx) => {
               return (
-                <Card key={sid} className="bg-transparent border-white/[0.08]">
+                <Card key={sid} className={`${CARD} !rounded-[22px]`}>
                   <CardContent className="p-4 space-y-2">
                     <div className="flex items-start gap-2">
                       <span className="w-2.5 h-2.5 rounded-full shrink-0 mt-1" style={{ background: PALETTE[idx] }} />
-                      <CandidateLabel name={subjectOf(sid)} assessment={assessmentOf(sid)} sid={sid} t={t} nameClassName="text-xs text-[var(--text-secondary)]" />
+                      <CandidateLabel name={subjectOf(sid)} assessment={assessmentOf(sid)} sid={sid} t={t} nameClassName="text-xs font-semibold text-sy-text" />
                     </div>
                   </CardContent>
                 </Card>
@@ -316,20 +322,20 @@ export default function CompareCandidates() {
 
           {/* Gap insight */}
           {biggestGap && (
-            <div className="bg-amber-400/[0.05] border border-amber-400/20 rounded-lg p-4 text-xs text-[var(--text-secondary)]">
-              <strong className="text-amber-400">{t('compare.gap.label')}</strong>: <strong className="text-[var(--text-primary)]">{dimLabel(biggestGap.dim)}</strong> — {t('compare.gap.body', { spread: biggestGap.spread })}
+            <div className="bg-[color-mix(in_srgb,var(--sy-butter)_18%,transparent)] border border-[color-mix(in_srgb,var(--sy-butter-stroke)_45%,transparent)] rounded-[18px] p-4 text-xs text-sy-text">
+              <strong className="text-[var(--sy-butter-ink)]">{t('compare.gap.label')}</strong>: <strong className="text-sy-text">{dimLabel(biggestGap.dim)}</strong> — {t('compare.gap.body', { spread: biggestGap.spread })}
             </div>
           )}
 
           {/* Dimension matrix */}
-          <Card className="bg-transparent border-white/[0.08]">
-            <CardContent className="p-0 overflow-x-auto">
+          <Card className={CARD}>
+            <CardContent className="p-[6px] overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-b border-white/[0.06]">
-                    <th className="text-start align-bottom px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono">{t('compare.table.dimension')}</th>
+                  <tr className="border-b border-sy-line">
+                    <th className={`${TH} text-start align-bottom`}>{t('compare.table.dimension')}</th>
                     {selected.map((sid, idx) => (
-                      <th key={sid} scope="col" className="px-3 py-3 text-center align-bottom font-normal min-w-[7.5rem] max-w-[12rem]">
+                      <th key={sid} scope="col" className="px-3 py-2.5 text-center align-bottom font-normal min-w-[7.5rem] max-w-[12rem]">
                         {/* Full name, not just the first word: two candidates can share one */}
                         <span className="flex items-start justify-center gap-2">
                           <span className="w-2 h-2 rounded-full shrink-0 mt-1" style={{ background: PALETTE[idx] }} />
@@ -339,7 +345,7 @@ export default function CompareCandidates() {
                             sid={sid}
                             t={t}
                             align="center"
-                            nameClassName="text-xs font-semibold text-[var(--text-secondary)]"
+                            nameClassName="text-xs font-semibold text-sy-text"
                           />
                         </span>
                       </th>
@@ -352,19 +358,19 @@ export default function CompareCandidates() {
                     const valid = scores.filter(v => v != null);
                     const max = valid.length ? Math.max(...valid) : null;
                     return (
-                      <tr key={d} className="border-b border-white/[0.04] hover:bg-white/[0.015]">
+                      <tr key={d} className="border-b border-sy-line last:border-b-0 hover:bg-sy-well">
                         <td className="px-4 py-3">
                           <div className="flex items-baseline gap-3">
-                            <span className="text-[10px] text-[var(--text-faint)] w-12 shrink-0 font-mono">{d}</span>
-                            <span className="text-[var(--text-primary)]">{dimLabel(d)}</span>
+                            <span className="text-[11px] font-bold text-sy-muted w-14 shrink-0 whitespace-nowrap tabular-nums">{d}</span>
+                            <span className="font-semibold text-sy-text">{dimLabel(d)}</span>
                           </div>
                         </td>
                         {scores.map((v, i) => (
-                          <td key={i} className="px-3 py-3 text-center tabular-nums font-mono">
+                          <td key={i} className="px-3 py-3 text-center tabular-nums">
                             {v == null ? (
-                              <span className="text-[var(--text-faint)]">—</span>
+                              <span className="text-sy-faint">—</span>
                             ) : (
-                              <span className={v === max ? 'text-emerald-400 font-semibold' : 'text-[var(--text-primary)]'}>
+                              <span className={v === max ? 'font-bold text-sy-text underline decoration-2 decoration-[var(--sy-conf-high)] underline-offset-4' : 'text-sy-text'}>
                                 {Math.round(v)}
                               </span>
                             )}
@@ -381,7 +387,7 @@ export default function CompareCandidates() {
       )}
 
       {selected.length === 1 && (
-        <p className="text-sm text-[var(--text-faint)] text-center py-8">{t('compare.selectMore')}</p>
+        <p className="text-sm text-sy-muted text-center py-8">{t('compare.selectMore')}</p>
       )}
     </div>
   );

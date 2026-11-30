@@ -28,15 +28,19 @@ describe('ControlGrid follows the theme', () => {
     expect(rules.match(/#(f2f3f8|c8cbd6|8389a0|4de5d2|6be89a|ffc857|ff9356)\b/gi) ?? []).toEqual([]);
   });
 
-  test('light set (html:not(.dark)) mirrors the dark set and uses app surfaces', () => {
-    const dark = block('.cg-root');
-    const light = block('html:not(.dark) .cg-root');
-    expect(names(light)).toEqual(names(dark));
-    expect(dark).toMatch(/--cg-bg:\s*#07080C/i);
-    expect(light).toMatch(/--cg-bg:\s*var\(--surface-base\)/);
-    expect(light).toMatch(/--cg-ink:\s*#1A2332/i);
+  test('every --cg-* token is a --sy-* token, so light and dark both follow the theme', () => {
+    const root = block('.cg-root');
+    const defs = [...root.matchAll(/(--cg-[a-z0-9-]+)\s*:\s*([^;]+);/g)];
+    expect(defs.length).toBeGreaterThan(0);
+    for (const [, name, value] of defs) {
+      // var(--sy-…), a color-mix of --sy-* tokens, or transparent; never a literal
+      expect(value, name).toMatch(/^(transparent|var\(--sy-[a-z0-9-]+\)|color-mix\(in srgb, var\(--sy-[a-z0-9-]+\)( \d+%)?, (var\(--sy-[a-z0-9-]+\)|transparent)\))$/);
+    }
+    expect(css).not.toMatch(/html:not\(\.dark\) \.cg-root/);
+    expect(css.match(/#[0-9a-f]{3,8}\b/gi) ?? []).toEqual([]);
+    expect(css.match(/\b(rgba?|hsla?)\(/gi) ?? []).toEqual([]);
     const used = new Set([...css.matchAll(/var\((--cg-[a-z0-9-]+)\)/g)].map((m) => m[1]));
-    for (const v of used) expect(names(dark), v).toContain(v);
+    for (const v of used) expect(names(root), v).toContain(v);
   });
 
   test('band accents resolve through the tokens', () => {
