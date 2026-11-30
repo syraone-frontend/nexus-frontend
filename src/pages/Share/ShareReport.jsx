@@ -25,6 +25,15 @@ const CinematicAdminReport = lazy(() => import('@/pages/Reports/admin/CinematicA
 // (plan Part 8a, Q2). The backend is expected to refuse it too.
 const SHAREABLE_AUDIENCES = ['hiring_manager', 'candidate', 'executive'];
 
+// Syra look: glass panes, chip pickers (pressed = ink), 14px fields, ink primary.
+const CARD = 'glass-card gap-0 py-0 ring-0';
+const FIELD_LABEL = 'text-[12.5px] font-semibold text-sy-muted mb-2 block';
+const CHIP = 'min-h-[30px] text-xs font-semibold px-3.5 py-1.5 rounded-full border transition-colors';
+const CHIP_ON = 'bg-sy-ink text-sy-on-ink border-transparent';
+const CHIP_OFF = 'bg-sy-glass-2 border-sy-line-2 text-sy-text hover:bg-sy-glass-3';
+const SY_GOOD_BOX = 'rounded-[18px] border border-sy-rim bg-sy-glass-2';
+const SY_BAD_BORDER = 'border-[color-mix(in_srgb,var(--sy-bad)_35%,transparent)]';
+
 function urlFor(token) {
   return `${window.location.origin}/shared/${token}`;
 }
@@ -113,23 +122,23 @@ export default function ShareReport() {
     return (
       <div className="space-y-8 max-w-4xl">
         <PageHeader title={t('share.pickerTitle')} subtitle={t('share.pickerSubtitle')} glowColor="amber" />
-        {reports === null && <p className="text-sm text-[var(--text-faint)]">{t('share.loading')}</p>}
-        {reports && reports.length === 0 && <p className="text-sm text-[var(--text-faint)]">{t('share.empty')}</p>}
+        {reports === null && <p className="text-sm text-sy-muted">{t('share.loading')}</p>}
+        {reports && reports.length === 0 && <p className="text-sm text-sy-muted">{t('share.empty')}</p>}
         {reports && reports.length > 0 && (
           <>
             <FilterBar schema={PICKER_FILTER_SCHEMA} filters={pickFilters} t={t} shown={visiblePicks.length} total={reports.length} />
             {visiblePicks.length === 0
-              ? <p className="text-sm text-[var(--text-faint)]">{t('pickerFilters.noMatch', { defaultValue: 'No candidates match.' })}</p>
+              ? <p className="text-sm text-sy-muted">{t('pickerFilters.noMatch', { defaultValue: 'No candidates match.' })}</p>
               : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {visiblePicks.slice(0, 40).map(r => (
                     <button
                       key={r.session_id}
                       onClick={() => setPicked(r.session_id)}
-                      className="glass-card p-4 hover-float text-left"
+                      className="glass-card p-4 hover-float text-start hover:bg-sy-glass-2"
                     >
-                      <div className="text-sm text-[var(--text-primary)]">{r.subject_name || '—'}</div>
-                      <div className="text-[10px] text-[var(--text-faint)] font-mono tracking-wider uppercase mt-1">
+                      <div className="text-sm font-semibold text-sy-text">{r.subject_name || '—'}</div>
+                      <div className="text-xs text-sy-muted tabular-nums mt-1">
                         {(r.use_case || '').replace(/_/g, ' ')} · {r.session_id.slice(0, 8)}
                       </div>
                     </button>
@@ -147,25 +156,25 @@ export default function ShareReport() {
     <div className="space-y-8 max-w-3xl">
       <PageHeader title={t('share.title')} subtitle={t('share.subtitle')} glowColor="amber" />
 
-      <div className="bg-emerald-400/[0.05] border border-emerald-400/20 rounded-lg p-4 text-xs text-[var(--text-secondary)]">
-        <strong className="text-emerald-400">{t('share.tokenInfo')}</strong> {t('share.tokenInfoBody')}
+      <div className={`${SY_GOOD_BOX} p-4 text-xs text-sy-text`}>
+        <strong className="text-[var(--sy-pine-line)]">{t('share.tokenInfo')}</strong> {t('share.tokenInfoBody')}
       </div>
 
-      <Card className="bg-transparent border-white/[0.08]">
-        <CardContent className="p-6 space-y-5">
+      <Card className={CARD}>
+        <CardContent className="p-[22px] space-y-5">
           <div>
-            <label className="text-xs text-[var(--text-faint)] uppercase tracking-widest mb-2 block">{t('share.fields.session')}</label>
-            <code className="text-sm font-mono text-[var(--text-primary)]">{(picked || sessionId).slice(0, 8)}…</code>
+            <label className={FIELD_LABEL}>{t('share.fields.session')}</label>
+            <code className="text-sm font-mono text-sy-text">{(picked || sessionId).slice(0, 8)}…</code>
           </div>
 
           <div>
-            <label className="text-xs text-[var(--text-faint)] uppercase tracking-widest mb-2 block">{t('share.fields.audience')}</label>
+            <label className={FIELD_LABEL}>{t('share.fields.audience')}</label>
             <div className="flex gap-2 flex-wrap">
               {SHAREABLE_AUDIENCES.map((v) => (
                 <button
                   key={v}
                   onClick={() => setAudience(v)}
-                  className={`text-[10px] px-3 py-1.5 rounded-full border tracking-widest font-mono ${audience === v ? 'bg-amber-400/15 border-amber-400/40 text-amber-400' : 'border-white/10 text-[var(--text-faint)] hover:text-[var(--text-secondary)]'}`}
+                  className={`${CHIP} ${audience === v ? CHIP_ON : CHIP_OFF}`}
                 >
                   {t(`share.audience.${v}`)}
                 </button>
@@ -174,13 +183,13 @@ export default function ShareReport() {
           </div>
 
           <div>
-            <label className="text-xs text-[var(--text-faint)] uppercase tracking-widest mb-2 block">{t('share.fields.expiresAfter')}</label>
+            <label className={FIELD_LABEL}>{t('share.fields.expiresAfter')}</label>
             <div className="flex gap-2 flex-wrap">
               {['1', '7', '14', '30', 'never'].map(d => (
                 <button
                   key={d}
                   onClick={() => setExpiryDays(d)}
-                  className={`text-[10px] px-3 py-1.5 rounded-full border tracking-widest font-mono ${expiryDays === d ? 'bg-amber-400/15 border-amber-400/40 text-amber-400' : 'border-white/10 text-[var(--text-faint)] hover:text-[var(--text-secondary)]'}`}
+                  className={`${CHIP} ${expiryDays === d ? CHIP_ON : CHIP_OFF}`}
                 >
                   {d === 'never' ? t('share.expiry.never') : t('share.expiry.days', { n: d })}
                 </button>
@@ -189,54 +198,55 @@ export default function ShareReport() {
           </div>
 
           <div>
-            <label className="text-xs text-[var(--text-faint)] uppercase tracking-widest mb-2 block">{t('share.fields.recipientEmail')} <span className="text-[var(--text-faint)] normal-case font-normal">{t('share.fields.optional')}</span></label>
+            <label className={FIELD_LABEL}>{t('share.fields.recipientEmail')} <span className="text-sy-faint font-normal">{t('share.fields.optional')}</span></label>
             <Input
               type="email"
               value={recipientEmail}
               onChange={(e) => setRecipientEmail(e.target.value)}
               placeholder={t('share.fields.recipientPlaceholder')}
-              className="bg-transparent border-white/[0.08]"
+              className="neu-input"
             />
           </div>
 
-          <Button onClick={generate} disabled={submitting} className="bg-amber-400 text-black hover:bg-amber-300">
+          <Button onClick={generate} disabled={submitting} className="neu-btn neu-btn-primary">
             {submitting ? t('share.actions.generating') : t('share.actions.generate')}
           </Button>
         </CardContent>
       </Card>
 
       {error && (
-        <p role="alert" className="text-sm text-rose-400 border border-rose-400/30 rounded-lg p-3">{error}</p>
+        <p role="alert" className={`text-[13px] font-semibold text-sy-bad border ${SY_BAD_BORDER} bg-[color-mix(in_srgb,var(--sy-bad)_9%,transparent)] rounded-[14px] px-4 py-3`}>{error}</p>
       )}
 
       <section>
-        <h2 className="text-sm text-[var(--text-faint)] uppercase tracking-[0.18em] mb-3 font-mono">{t('share.active.title', { count: shares.length })}</h2>
-        {shares.length === 0 && <p className="text-xs text-[var(--text-faint)]">{t('share.active.empty')}</p>}
+        <h2 className="section-label mb-3">{t('share.active.title', { count: shares.length })}</h2>
+        {shares.length === 0 && <p className="text-xs text-sy-muted">{t('share.active.empty')}</p>}
         <div className="space-y-3">
           {shares.map(s => {
             const shareUrl = urlFor(s.token);
             return (
-              <Card key={s.id} className="bg-transparent border-white/[0.08]">
-                <CardContent className="p-4 space-y-3">
+              <Card key={s.id} className={CARD}>
+                <CardContent className="px-[18px] py-4 space-y-3">
                   <div className="flex items-center gap-3 flex-wrap">
-                    <Badge variant="outline" className="border-white/10 text-[10px] font-mono">{t(`share.audience.${s.audience}`, { defaultValue: s.audience.toUpperCase().replace(/_/g, ' ') })}</Badge>
-                    <span className={`text-[10px] tracking-widest font-mono ${s.is_active ? 'text-[var(--text-faint)]' : 'text-rose-400'}`}>
+                    <Badge variant="outline" className="rounded-full border-transparent bg-sy-well text-sy-text text-xs font-semibold">{t(`share.audience.${s.audience}`, { defaultValue: s.audience.toUpperCase().replace(/_/g, ' ') })}</Badge>
+                    <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${s.is_active ? 'text-sy-muted' : 'text-sy-bad'}`}>
+                      <span aria-hidden="true" className={`w-[7px] h-[7px] rounded-full ${s.is_active ? 'bg-sy-pine' : 'bg-sy-tomato'}`} />
                       {s.is_active ? expiryLabel(s) : (s.revoked_at ? t('share.active.revoked') : t('share.active.expired'))}
                     </span>
-                    {s.recipient_email && <span className="text-[10px] text-[var(--text-secondary)]">→ {s.recipient_email}</span>}
+                    {s.recipient_email && <span className="text-xs text-sy-muted">→ {s.recipient_email}</span>}
                     {s.access_count > 0 && (
-                      <span className="text-[10px] text-emerald-400 tracking-widest font-mono">{t('share.active.openCount', { count: s.access_count })}</span>
+                      <span className="text-xs font-semibold text-sy-good tabular-nums">{t('share.active.openCount', { count: s.access_count })}</span>
                     )}
                     {s.is_active && (
-                      <Button onClick={() => revoke(s.id)} variant="ghost" size="sm" className="ml-auto text-rose-400 hover:text-rose-300">{t('share.actions.revoke')}</Button>
+                      <Button onClick={() => revoke(s.id)} variant="ghost" size="sm" className="ms-auto neu-btn min-h-[34px] px-3.5 text-[12.5px] text-sy-bad hover:text-sy-bad">{t('share.actions.revoke')}</Button>
                     )}
                   </div>
                   <div className="flex items-center gap-2">
-                    <code className={`flex-1 text-[11px] font-mono bg-white/[0.02] border border-white/[0.06] rounded p-2 break-all ${s.is_active ? 'text-[var(--text-secondary)]' : 'text-[var(--text-faint)] line-through'}`}>
+                    <code className={`flex-1 text-xs font-mono bg-sy-well rounded-[14px] px-3 py-2.5 break-all ${s.is_active ? 'text-sy-text' : 'text-sy-muted line-through'}`}>
                       {shareUrl}
                     </code>
                     {s.is_active && (
-                      <Button onClick={() => copy(shareUrl)} variant="outline" size="sm" className="shrink-0">
+                      <Button onClick={() => copy(shareUrl)} variant="outline" size="sm" className="shrink-0 neu-btn min-h-[34px] px-3.5 text-[12.5px]">
                         {copied === shareUrl ? t('share.actions.copied') : t('share.actions.copy')}
                       </Button>
                     )}
@@ -314,12 +324,12 @@ export function SharedReportViewer() {
 
   if (expired) return (
     <div className="min-h-screen flex items-center justify-center p-8">
-      <Card className="bg-transparent border-rose-400/30 max-w-md">
+      <Card className={`${CARD} max-w-md`}>
         <CardContent className="p-8 text-center space-y-3">
-          <div className="text-rose-400 text-4xl">⨯</div>
-          <h1 className="text-xl text-[var(--text-primary)]">{t('share.viewer.expiredTitle')}</h1>
-          <p className="text-sm text-[var(--text-secondary)]">{t('share.viewer.expiredBody')}</p>
-          <p className="text-xs text-[var(--text-faint)]">{t('share.viewer.expiredHint')}</p>
+          <div className="mx-auto w-12 h-12 rounded-full grid place-items-center text-2xl text-sy-bad bg-[color-mix(in_srgb,var(--sy-tomato)_14%,transparent)]">⨯</div>
+          <h1 className="text-xl font-bold tracking-[-0.015em] text-sy-text">{t('share.viewer.expiredTitle')}</h1>
+          <p className="text-sm text-sy-muted">{t('share.viewer.expiredBody')}</p>
+          <p className="text-xs text-sy-muted">{t('share.viewer.expiredHint')}</p>
         </CardContent>
       </Card>
     </div>
@@ -331,24 +341,24 @@ export function SharedReportViewer() {
     <div
       style={{
         position: 'sticky', top: 0, zIndex: 40,
-        background: 'rgba(11, 26, 51, 0.92)',
-        backdropFilter: 'blur(12px)',
-        borderBottom: '1px solid rgba(255,255,255,0.10)',
+        background: 'var(--sy-glass-3)',
+        WebkitBackdropFilter: 'blur(16px)',
+        backdropFilter: 'blur(16px)',
+        borderBottom: '1px solid var(--sy-line)',
         padding: '10px 20px',
-        fontFamily: "'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace",
-        fontSize: 11,
-        color: '#cfd4dc',
-        letterSpacing: '0.1em',
+        fontSize: 12.5,
+        fontWeight: 600,
+        color: 'var(--sy-muted)',
         display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap',
       }}
     >
-      <span style={{ color: '#5be9d3' }}>◆</span>
+      <span style={{ color: 'var(--sy-butter-ink)' }}>◆</span>
       <span>{t('share.viewer.banner.label')}</span>
-      <span style={{ opacity: 0.4 }}>·</span>
-      <span>{t('share.viewer.banner.audiencePrefix')} <strong style={{ color: '#5be9d3' }}>{t(`share.audience.${resolved.audience}`, { defaultValue: resolved.audience.toUpperCase().replace(/_/g, ' ') })}</strong></span>
+      <span style={{ color: 'var(--sy-faint)' }}>·</span>
+      <span>{t('share.viewer.banner.audiencePrefix')} <strong style={{ color: 'var(--sy-text)' }}>{t(`share.audience.${resolved.audience}`, { defaultValue: resolved.audience.toUpperCase().replace(/_/g, ' ') })}</strong></span>
       {resolved.expires_at && (
         <>
-          <span style={{ opacity: 0.4 }}>·</span>
+          <span style={{ color: 'var(--sy-faint)' }}>·</span>
           <span>{t('share.viewer.banner.expiresPrefix')} {new Date(resolved.expires_at).toLocaleDateString(i18n.language)}</span>
         </>
       )}
@@ -357,11 +367,11 @@ export function SharedReportViewer() {
 
   if (error) return (
     <div className="min-h-screen flex items-center justify-center p-8">
-      <Card className="bg-transparent border-rose-400/30 max-w-md">
+      <Card className={`${CARD} max-w-md`}>
         <CardContent className="p-8 text-center space-y-3">
-          <div className="text-rose-400 text-4xl">!</div>
-          <h1 className="text-xl text-[var(--text-primary)]">{t('share.viewer.errorTitle')}</h1>
-          <p className="text-sm text-[var(--text-secondary)]">{error}</p>
+          <div className="mx-auto w-12 h-12 rounded-full grid place-items-center text-2xl font-bold text-sy-bad bg-[color-mix(in_srgb,var(--sy-tomato)_14%,transparent)]">!</div>
+          <h1 className="text-xl font-bold tracking-[-0.015em] text-sy-text">{t('share.viewer.errorTitle')}</h1>
+          <p className="text-sm text-sy-muted">{error}</p>
         </CardContent>
       </Card>
     </div>
@@ -371,13 +381,13 @@ export function SharedReportViewer() {
     <>
       {banner}
       <div className="min-h-[60vh] flex items-center justify-center p-8">
-        <Card className="bg-transparent border-white/10 max-w-md">
+        <Card className={`${CARD} max-w-md`}>
           <CardContent className="p-8 text-center space-y-4">
-            <h1 className="text-xl text-[var(--text-primary)]">{t('share.viewer.signInTitle')}</h1>
-            <p className="text-sm text-[var(--text-secondary)]">{t('share.viewer.signInBody')}</p>
+            <h1 className="text-xl font-bold tracking-[-0.015em] text-sy-text">{t('share.viewer.signInTitle')}</h1>
+            <p className="text-sm text-sy-muted">{t('share.viewer.signInBody')}</p>
             <Link
               to={`/login?next=${encodeURIComponent(`/shared/${token}`)}`}
-              className="inline-block px-4 py-2 rounded-lg bg-amber-400 text-black font-medium hover:bg-amber-300"
+              className="neu-btn neu-btn-primary"
             >
               {t('share.viewer.signInAction')}
             </Link>
@@ -391,7 +401,7 @@ export function SharedReportViewer() {
     <>
       {banner}
       <div className="min-h-[60vh] flex items-center justify-center">
-        <p className="text-sm text-[var(--text-faint)]">{t('share.viewer.loading')}</p>
+        <p className="text-sm text-sy-muted">{t('share.viewer.loading')}</p>
       </div>
     </>
   );
@@ -402,9 +412,9 @@ export function SharedReportViewer() {
   // the same layout — the backend already suppresses restricted fields
   // per audience before the shared-view viewer ever receives the data.
   return (
-    <div style={{ background: 'var(--surface-base)', minHeight: '100vh' }}>
+    <div style={{ background: 'var(--sy-bg)', minHeight: '100vh' }}>
       {banner}
-      <Suspense fallback={<div style={{ padding: 48, color: 'var(--text-muted)', fontFamily: 'monospace' }}>{t('share.viewer.loadingShort')}</div>}>
+      <Suspense fallback={<div style={{ padding: 48, color: 'var(--sy-muted)' }}>{t('share.viewer.loadingShort')}</div>}>
         <CinematicAdminReport report={report} embedded />
       </Suspense>
     </div>

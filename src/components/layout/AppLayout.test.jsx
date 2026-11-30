@@ -79,7 +79,10 @@ describe('AppLayout — nav label layout', () => {
 
     expect(link.style.paddingLeft || link.style.padding).toMatch(/8px/);
     expect(link.style.gap).toBe('6px');
-    expect(link.style.letterSpacing).toBe('0.06em');
+    // Syra rebrand: admin links are sentence case with no tracking, which only
+    // shortens the longest word further.
+    expect(link.style.letterSpacing).toBe('normal');
+    expect(link.style.textTransform).toBe('none');
   });
 
   it('keeps minWidth:0 so a long label can still shrink inside the flex row', () => {
