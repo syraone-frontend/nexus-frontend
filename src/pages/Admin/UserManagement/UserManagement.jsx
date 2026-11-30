@@ -195,7 +195,7 @@ export default function UserManagement() {
                 <p className="section-label mb-1">
                   {t('userManagement.currentUser.role')}
                 </p>
-                <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[currentUser.role] || 'bg-transparent text-[var(--sy-muted)]'}`}>
+                <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs rtl:text-[13px] font-medium capitalize ${ROLE_BADGE_COLORS[currentUser.role] || 'bg-transparent text-[var(--sy-muted)]'}`}>
                   {roleLabelByValue[currentUser.role] || currentUser.role}
                 </span>
               </div>
@@ -375,7 +375,7 @@ export default function UserManagement() {
                         <TableCell className="ps-6 font-semibold text-[var(--sy-text)]">{u.full_name}</TableCell>
                         <TableCell className="text-sm text-[var(--sy-muted)]">{u.email}</TableCell>
                         <TableCell>
-                          <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[u.role] || 'bg-transparent text-[var(--sy-muted)]'}`}>
+                          <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs rtl:text-[13px] font-medium capitalize ${ROLE_BADGE_COLORS[u.role] || 'bg-transparent text-[var(--sy-muted)]'}`}>
                             {roleLabelByValue[u.role] || u.role}
                           </span>
                         </TableCell>
@@ -429,7 +429,7 @@ export default function UserManagement() {
                             </button>
                           )}
                         </TableCell>
-                        <TableCell className="text-xs tabular-nums text-[var(--sy-muted)] whitespace-nowrap">{formatDate(u.created_at, i18n.language)}</TableCell>
+                        <TableCell className="text-xs rtl:text-[13px] tabular-nums text-[var(--sy-muted)] whitespace-nowrap">{formatDate(u.created_at, i18n.language)}</TableCell>
                         <TableCell className="pe-6">
                           <UserRowActions
                             user={u}
@@ -465,11 +465,11 @@ export default function UserManagement() {
                 className="rounded-[16px] bg-[var(--sy-well)] p-4"
               >
                 <div className="flex items-center gap-2 mb-2">
-                  <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[role.value]}`}>
+                  <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs rtl:text-[13px] font-medium capitalize ${ROLE_BADGE_COLORS[role.value]}`}>
                     {role.label}
                   </span>
                 </div>
-                <p className="text-xs text-[var(--sy-muted)] leading-relaxed">{role.description}</p>
+                <p className="text-xs rtl:text-[13px] text-[var(--sy-muted)] leading-relaxed">{role.description}</p>
               </div>
             ))}
           </div>

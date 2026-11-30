@@ -843,3 +843,23 @@
   .sfe-btn, .dcc-step-btn, .dcc-step-input, .dcc-time-input { min-height: 44px; }
   .dcc-step-btn { min-width: 44px; }
 }
+
+/* rtl-size: Arabic glyphs read smaller than Latin at the same size — raise small labels (DESIGN §12 readable sizes) */
+[dir="rtl"] .sfe-subline { font-size: 13.5px; }
+[dir="rtl"] .sfe-status-badge { font-size: 13.5px; }
+[dir="rtl"] .sfe-coverage-gap-banner-icon { font-size: 13.5px; }
+[dir="rtl"] .sfe-coverage-gap-table th { font-size: 13.5px; }
+[dir="rtl"] .sfe-tab { font-size: 13.5px; }
+[dir="rtl"] .sfe-item-chip { font-size: 12.5px; }
+[dir="rtl"] .sfe-icon-btn { font-size: 13.5px; }
+[dir="rtl"] .sfe-link-btn { font-size: 13.5px; }
+[dir="rtl"] .sfe-dialog-count { font-size: 13.5px; }
+[dir="rtl"] .sfe-bank-row-code { font-size: 13.5px; }
+[dir="rtl"] .sfe-form-label { font-size: 13.5px; }
+[dir="rtl"] .sfe-option-key { font-size: 13.5px; }
+[dir="rtl"] .sfe-domain-config-header { font-size: 13.5px; }
+[dir="rtl"] .dcc-module { font-size: 12.5px; }
+[dir="rtl"] .dcc-summary { font-size: 13.5px; }
+[dir="rtl"] .dcc-caret { font-size: 13.5px; }
+[dir="rtl"] .dcc-field-label { font-size: 13.5px; }
+[dir="rtl"] .dcc-time-unit { font-size: 13.5px; }

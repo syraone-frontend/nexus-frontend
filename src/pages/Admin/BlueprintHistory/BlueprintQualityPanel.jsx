@@ -59,7 +59,7 @@ export default function BlueprintQualityPanel({ blueprintId, role }) {
             {loading ? t('w3Bp.quality.loading') : data ? t('w3Bp.quality.refresh') : t('w3Bp.quality.load')}
           </Button>
         </div>
-        <p className="text-xs text-sy-muted">{t('w3Bp.quality.help')}</p>
+        <p className="text-xs rtl:text-[13px] text-sy-muted">{t('w3Bp.quality.help')}</p>
 
         {error && (
           <div role="alert" className="rounded-[14px] border border-[color-mix(in_srgb,var(--sy-tomato)_30%,transparent)] bg-[color-mix(in_srgb,var(--sy-tomato)_10%,transparent)] px-3 py-2 text-sm text-sy-bad">
@@ -72,17 +72,17 @@ export default function BlueprintQualityPanel({ blueprintId, role }) {
             <div className="flex flex-wrap items-center gap-3">
               <span className="text-sm text-sy-muted">{t('w3Bp.quality.bqLabel')}</span>
               <strong className="text-2xl font-semibold tracking-[-0.03em] tabular-nums text-sy-text" dir="ltr">{fmt(data.bq_score, 3)}</strong>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-sy-well px-2.5 py-1 text-xs font-semibold text-sy-text">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-sy-well px-2.5 py-1 text-xs rtl:text-[13px] font-semibold text-sy-text">
                 <span aria-hidden="true" className={`size-[7px] shrink-0 rounded-full ${gate?.dot || 'bg-sy-faint'}`} />
                 {gate ? t(gate.key) : data.gate_status}
               </span>
             </div>
-            <table className="w-full text-[13px]">
+            <table className="w-full text-[13px] rtl:text-[14px]">
               <thead>
                 <tr className="text-sy-muted">
-                  <th className="pt-1 pb-2 text-start text-xs font-semibold">{t('w3Bp.quality.component')}</th>
-                  <th className="pt-1 pb-2 text-end text-xs font-semibold">{t('w3Bp.quality.value')}</th>
-                  <th className="pt-1 pb-2 text-end text-xs font-semibold">{t('w3Bp.quality.weight')}</th>
+                  <th className="pt-1 pb-2 text-start text-xs rtl:text-[13px] font-semibold">{t('w3Bp.quality.component')}</th>
+                  <th className="pt-1 pb-2 text-end text-xs rtl:text-[13px] font-semibold">{t('w3Bp.quality.value')}</th>
+                  <th className="pt-1 pb-2 text-end text-xs rtl:text-[13px] font-semibold">{t('w3Bp.quality.weight')}</th>
                 </tr>
               </thead>
               <tbody>

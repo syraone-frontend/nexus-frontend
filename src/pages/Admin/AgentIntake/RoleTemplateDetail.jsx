@@ -49,7 +49,7 @@ export default function RoleTemplateDetail({ templateId }) {
   const requirements = Array.isArray(tpl.dimension_requirements) ? tpl.dimension_requirements : [];
 
   return (
-    <div className="role-template-detail space-y-3 text-xs" data-testid={`role-template-detail-${templateId}`}>
+    <div className="role-template-detail space-y-3 text-xs rtl:text-[13px]" data-testid={`role-template-detail-${templateId}`}>
       <div>
         <p className="font-semibold">{t('w3Feed.roleTemplate.contextValues')}</p>
         {contextEntries.length === 0 ? (

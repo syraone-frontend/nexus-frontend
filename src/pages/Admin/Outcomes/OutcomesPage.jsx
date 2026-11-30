@@ -115,7 +115,7 @@ export default function OutcomesPage() {
   }
 
   const fieldError = (key) => formErrors[key] && (
-    <p className={`text-xs ${sy.TEXT_ERR} mt-1`} role="alert">{t(`w3Outcomes.outcomes.form.errors.${formErrors[key]}`)}</p>
+    <p className={`text-xs rtl:text-[13px] ${sy.TEXT_ERR} mt-1`} role="alert">{t(`w3Outcomes.outcomes.form.errors.${formErrors[key]}`)}</p>
   );
 
   const canOpenSession = canAccess(role, '/admin/sessions/:sessionId');
@@ -125,7 +125,7 @@ export default function OutcomesPage() {
       <PageHeader title={t('w3Outcomes.outcomes.title')} subtitle={t('w3Outcomes.outcomes.subtitle')} />
 
       {!canWrite && (
-        <p className="text-xs text-[var(--sy-muted)]" role="note">{t('w3Outcomes.outcomes.readOnlyNote')}</p>
+        <p className="text-xs rtl:text-[13px] text-[var(--sy-muted)]" role="note">{t('w3Outcomes.outcomes.readOnlyNote')}</p>
       )}
 
       {pickersFailed && (
@@ -228,7 +228,7 @@ export default function OutcomesPage() {
           <div className={`${sy.TABLE_WRAP} overflow-x-auto`}>
             <table className="w-full text-[13.5px]">
               <thead>
-                <tr className="text-[12px] text-[var(--sy-muted)] text-start border-b border-[color:var(--sy-line)]">
+                <tr className="text-[12px] rtl:text-[13.5px] text-[var(--sy-muted)] text-start border-b border-[color:var(--sy-line)]">
                   <th className="px-3 py-2.5 text-start font-semibold">{t('w3Outcomes.outcomes.col.observedAt')}</th>
                   <th className="px-3 py-2.5 text-start font-semibold">{t('w3Outcomes.outcomes.col.blueprint')}</th>
                   <th className="px-3 py-2.5 text-start font-semibold">{t('w3Outcomes.outcomes.col.session')}</th>
@@ -242,7 +242,7 @@ export default function OutcomesPage() {
                   <tr key={r.id} className="border-b border-[color:var(--sy-line)] last:border-0 align-top hover:bg-[var(--sy-well)]">
                     <td className="px-3 py-3 whitespace-nowrap">{formatDate(r.observed_at, i18n.language) || t('w3Outcomes.common.none')}</td>
                     <td className="px-3 py-3">{blueprintName(r.blueprint_id)}</td>
-                    <td className="px-3 py-3 font-mono text-xs" dir="ltr">
+                    <td className="px-3 py-3 font-mono text-xs rtl:text-[13px]" dir="ltr">
                       {canOpenSession
                         ? <Link to={`/admin/sessions/${r.candidate_session_id}`} className={sy.LINK}>{String(r.candidate_session_id).slice(0, 8)}</Link>
                         : String(r.candidate_session_id).slice(0, 8)}

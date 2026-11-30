@@ -347,7 +347,7 @@ export default function ScoringDashboard() {
         <div className="space-y-4">
           {scoresData.scoring_run && (
             <div className="flex items-center gap-4 text-sm text-[var(--sy-muted)]">
-              <span>{t('scoring.runMeta.runLabel')} <code className="px-2 py-0.5 rounded-full bg-[var(--sy-well)] text-xs text-[var(--sy-text)]">{truncateUuid(scoresData.scoring_run.id)}</code></span>
+              <span>{t('scoring.runMeta.runLabel')} <code className="px-2 py-0.5 rounded-full bg-[var(--sy-well)] text-xs rtl:text-[13px] text-[var(--sy-text)]">{truncateUuid(scoresData.scoring_run.id)}</code></span>
               <Badge variant={scoresData.scoring_run.status === 'completed' ? 'default' : 'destructive'}>
                 {scoresData.scoring_run.status}
               </Badge>
@@ -389,7 +389,7 @@ export default function ScoringDashboard() {
               </div>
 
               {availableReports.length > 0 && (
-                <div className="text-xs text-[var(--sy-muted)]">
+                <div className="text-xs rtl:text-[13px] text-[var(--sy-muted)]">
                   {t('scoring.reportActions.availableReports', { audiences: availableReports.map((report) => report.audience_type).join(', ') })}
                 </div>
               )}
@@ -489,18 +489,18 @@ export default function ScoringDashboard() {
                               {facetEntries.length > 0 ? (
                                 <button
                                   onClick={() => toggleDimensionExpand(dim.dimension_id)}
-                                  className={`text-xs ${sy.LINK}`}
+                                  className={`text-xs rtl:text-[13px] ${sy.LINK}`}
                                 >
                                   {isExpanded ? t('scoring.dimensions.hide') : t('scoring.dimensions.facetsCount', { count: facetEntries.length })}
                                 </button>
                               ) : (
-                                <span className="text-xs text-[var(--sy-muted)]">\u2014</span>
+                                <span className="text-xs rtl:text-[13px] text-[var(--sy-muted)]">\u2014</span>
                               )}
                             </TableCell>
                           </TableRow>
                           {isExpanded && facetEntries.map(([facetId, facetScore]) => (
                             <TableRow key={`${dim.dimension_id}-${facetId}`} className="border-[color:var(--sy-line)] bg-[var(--sy-well)] hover:bg-[var(--sy-well)] hover:scale-100">
-                              <TableCell className="ps-8 font-mono text-xs text-[var(--sy-muted)]" colSpan={2}>
+                              <TableCell className="ps-8 font-mono text-xs rtl:text-[13px] text-[var(--sy-muted)]" colSpan={2}>
                                 {facetId}
                               </TableCell>
                               <TableCell className="text-end text-sm tabular-nums text-[var(--sy-muted)]">
@@ -551,7 +551,7 @@ export default function ScoringDashboard() {
                               {t('scoring.items.reversed')}
                             </span>
                           ) : (
-                            <span className="text-xs text-[var(--sy-muted)]">\u2014</span>
+                            <span className="text-xs rtl:text-[13px] text-[var(--sy-muted)]">\u2014</span>
                           )}
                         </TableCell>
                         <TableCell>

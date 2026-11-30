@@ -128,7 +128,7 @@ function BQSubscoresPanel({ subscores, bq, methodNotes, onRecompute }) {
         <h3 className="text-[15px] font-semibold tracking-[-0.005em] text-sy-text">{t('admin:blueprint.editor.bq.heading')}</h3>
         <button
           onClick={onRecompute}
-          className="text-xs font-semibold px-3 py-1 rounded-full border border-sy-line-2 bg-sy-glass text-sy-text hover:bg-sy-glass-2 transition-colors"
+          className="text-xs rtl:text-[13px] font-semibold px-3 py-1 rounded-full border border-sy-line-2 bg-sy-glass text-sy-text hover:bg-sy-glass-2 transition-colors"
         >
           {t('admin:blueprint.editor.bq.recompute')}
         </button>
@@ -136,7 +136,7 @@ function BQSubscoresPanel({ subscores, bq, methodNotes, onRecompute }) {
       <div className="text-2xl font-semibold tracking-[-0.02em] tabular-nums text-sy-text mb-3">
         {bq != null ? bq.toFixed(3) : '—'}
       </div>
-      <table className="w-full text-xs">
+      <table className="w-full text-xs rtl:text-[13px]">
         <tbody>
           {rows.map((r) => (
             <tr key={r.k} className="border-t border-sy-line">
@@ -153,8 +153,8 @@ function BQSubscoresPanel({ subscores, bq, methodNotes, onRecompute }) {
       {/* E v2 breakdown: J / M / S / P */}
       {showEBreakdown && (
         <div className="mt-3 pt-3 border-t border-sy-line">
-          <div className="text-xs text-sy-muted mb-2">{t('admin:blueprint.editor.bq.evidenceQualityV2')}</div>
-          <div className="grid grid-cols-4 gap-1 text-xs text-center">
+          <div className="text-xs rtl:text-[13px] text-sy-muted mb-2">{t('admin:blueprint.editor.bq.evidenceQualityV2')}</div>
+          <div className="grid grid-cols-4 gap-1 text-xs rtl:text-[13px] text-center">
             {['J', 'M', 'S', 'P'].map((k) => (
               <div key={k}>
                 <div className="text-sy-muted">{k}</div>
@@ -166,7 +166,7 @@ function BQSubscoresPanel({ subscores, bq, methodNotes, onRecompute }) {
               </div>
             ))}
           </div>
-          <div className="mt-1 text-xs tabular-nums text-sy-muted text-center">
+          <div className="mt-1 text-xs rtl:text-[13px] tabular-nums text-sy-muted text-center">
             {t('admin:blueprint.editor.bq.evidenceLetterE')} = {subscores.E_evidence != null ? subscores.E_evidence.toFixed(3) : '—'}
             {subscores.E_evidence != null && subscores.E_evidence < 0.50 && (
               <span className="ml-1 text-[var(--sy-butter-ink)]">{t('admin:blueprint.editor.bq.advisory')}</span>
@@ -284,12 +284,12 @@ function ReviewersPanel({ blueprintId, form, bqSubscores }) {
             {reviewers.map(r => (
               <li key={r.id} className="flex items-center justify-between text-sm">
                 <span className="font-mono text-sy-text">{r.user_id.slice(0, 8)}…</span>
-                <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${STATUS_COLORS[r.status]}`}>
+                <span className={`px-2.5 py-0.5 rounded-full text-xs rtl:text-[13px] font-semibold ${STATUS_COLORS[r.status]}`}>
                   {t(`admin:blueprint.editor.reviewers.status.${r.status}`, { defaultValue: r.status })}
                   {r.is_legacy ? ` ${t('admin:blueprint.editor.reviewers.legacy')}` : ""}
                 </span>
                 {r.status !== "submitted" && (
-                  <button onClick={() => uninvite(r.id)} className="text-xs font-semibold text-sy-bad hover:underline">
+                  <button onClick={() => uninvite(r.id)} className="text-xs rtl:text-[13px] font-semibold text-sy-bad hover:underline">
                     {t('admin:blueprint.editor.reviewers.remove')}
                   </button>
                 )}
@@ -317,7 +317,7 @@ function ReviewersPanel({ blueprintId, form, bqSubscores }) {
       {bqSubscores && (bqSubscores.evidence_J != null || bqSubscores.E_evidence != null) && (
         <div className="rounded-tile bg-sy-well p-3 mb-4">
           <div className="text-sm font-semibold text-sy-text mb-2">{t('admin:blueprint.editor.reviewers.evidenceQualityHeading')}</div>
-          <div className="grid grid-cols-4 gap-2 text-xs text-center">
+          <div className="grid grid-cols-4 gap-2 text-xs rtl:text-[13px] text-center">
             {['J', 'M', 'S', 'P'].map(k => (
               <div key={k}>
                 <div className="text-sy-muted">{k}</div>
@@ -329,7 +329,7 @@ function ReviewersPanel({ blueprintId, form, bqSubscores }) {
               </div>
             ))}
           </div>
-          <div className="mt-2 text-xs text-sy-muted text-center">
+          <div className="mt-2 text-xs rtl:text-[13px] text-sy-muted text-center">
             {t('admin:blueprint.editor.reviewers.eComposite')} <strong className="tabular-nums text-sy-text">
               {bqSubscores.E_evidence != null ? bqSubscores.E_evidence.toFixed(3) : '—'}
             </strong>
@@ -348,7 +348,7 @@ function ReviewersPanel({ blueprintId, form, bqSubscores }) {
               {t(`admin:blueprint.editor.reviewers.${reviewerCountKey}`, { count: agreement.submitted_reviewer_count })}
             </span>
           </div>
-          <table className="w-full text-xs tabular-nums">
+          <table className="w-full text-xs rtl:text-[13px] tabular-nums">
             <thead>
               <tr className="text-sy-muted font-semibold border-b border-sy-line">
                 <th className="text-left py-1">{t('admin:blueprint.editor.reviewers.table.dimension')}</th>
@@ -756,7 +756,7 @@ export default function BlueprintEditor() {
         />
         {isEditing && form.approval_status && (
           <div className="mt-1 flex items-center gap-2">
-            <span className={`inline-flex items-center gap-1.5 rounded-full bg-sy-well px-2.5 py-0.5 text-xs font-semibold capitalize ${
+            <span className={`inline-flex items-center gap-1.5 rounded-full bg-sy-well px-2.5 py-0.5 text-xs rtl:text-[13px] font-semibold capitalize ${
               { draft: 'text-sy-text [--dot:var(--sy-butter)]',
                 under_review: 'text-sy-text [--dot:var(--sy-butter)]',
                 approved: 'text-sy-text [--dot:var(--sy-pine-line)]',
@@ -784,7 +784,7 @@ export default function BlueprintEditor() {
           <button
             key={stepKey}
             onClick={() => setStep(i)}
-            className={`flex-1 rounded-full py-1 pointer-coarse:py-3 text-center text-[10px] font-semibold tabular-nums transition-colors duration-200 ${
+            className={`flex-1 rounded-full py-1 pointer-coarse:py-3 text-center text-[10px] rtl:text-[11.5px] font-semibold tabular-nums transition-colors duration-200 ${
               i === step
                 ? 'bg-sy-ink text-sy-on-ink'
                 : i < step
@@ -803,7 +803,7 @@ export default function BlueprintEditor() {
           <div className="font-semibold text-sy-bad">{t('admin:blueprint.editor.gateErrorsTitle')}</div>
           <div className="text-sm text-sy-text">{gateErrors.message || gateErrors.rule_violated}</div>
           {Array.isArray(gateErrors.missing) && gateErrors.missing.length > 0 && (
-            <ul className="text-xs text-sy-text mt-1">
+            <ul className="text-xs rtl:text-[13px] text-sy-text mt-1">
               {gateErrors.missing.map((m) => (
                 <li key={m}>• {m}</li>
               ))}
@@ -882,7 +882,7 @@ export default function BlueprintEditor() {
                 <>
                   <div className="space-y-2">
                     <Label className="text-[var(--text-muted)]">{t('admin:blueprint.common.criticalOutcomesLabel')}</Label>
-                    <p className="text-xs text-[var(--text-faint)]">{t('admin:blueprint.editor.fields.criticalOutcomesHelp')}</p>
+                    <p className="text-xs rtl:text-[13px] text-[var(--text-faint)]">{t('admin:blueprint.editor.fields.criticalOutcomesHelp')}</p>
                     <textarea
                       value={form.critical_outcomes}
                       onChange={(e) => setDemandList('critical_outcomes', e.target.value)}
@@ -893,7 +893,7 @@ export default function BlueprintEditor() {
                   </div>
                   <div className="space-y-2">
                     <Label className="text-[var(--text-muted)]">{t('admin:blueprint.editor.fields.criticalTasksLabel')}</Label>
-                    <p className="text-xs text-[var(--text-faint)]">{t('admin:blueprint.editor.fields.criticalTasksHelp')}</p>
+                    <p className="text-xs rtl:text-[13px] text-[var(--text-faint)]">{t('admin:blueprint.editor.fields.criticalTasksHelp')}</p>
                     <textarea
                       value={form.critical_tasks}
                       onChange={(e) => setDemandList('critical_tasks', e.target.value)}
@@ -910,7 +910,7 @@ export default function BlueprintEditor() {
                 <>
                   <div className="space-y-2">
                     <Label className="text-[var(--text-muted)]">{t('admin:blueprint.editor.fields.evidenceSourcesLabel')}</Label>
-                    <p className="text-xs text-[var(--text-faint)]">{t('admin:blueprint.editor.fields.evidenceSourcesHelp')}</p>
+                    <p className="text-xs rtl:text-[13px] text-[var(--text-faint)]">{t('admin:blueprint.editor.fields.evidenceSourcesHelp')}</p>
                     <textarea
                       value={form.evidence_sources}
                       onChange={(e) => set('evidence_sources', e.target.value)}
@@ -921,7 +921,7 @@ export default function BlueprintEditor() {
                   </div>
                   <div className="space-y-2">
                     <Label className="text-[var(--text-muted)]">{t('admin:blueprint.editor.fields.confidenceScoreLabel')}</Label>
-                    <p className="text-xs text-[var(--text-faint)]">{t('admin:blueprint.editor.fields.confidenceScoreHelp')}</p>
+                    <p className="text-xs rtl:text-[13px] text-[var(--text-faint)]">{t('admin:blueprint.editor.fields.confidenceScoreHelp')}</p>
                     <Input
                       type="number"
                       min="0"
@@ -967,7 +967,7 @@ export default function BlueprintEditor() {
                                   className="h-4 w-4 rounded accent-[var(--sy-ink)]"
                                 />
                                 <span>
-                                  <span className="font-mono text-xs text-[var(--text-faint)]">{dim.id}</span>{' '}
+                                  <span className="font-mono text-xs rtl:text-[13px] text-[var(--text-faint)]">{dim.id}</span>{' '}
                                   {t(`glossary:dimension.name.${dim.nameKey}`)}
                                 </span>
                               </label>
@@ -981,7 +981,7 @@ export default function BlueprintEditor() {
                   {/* Excluded dimensions sub-section */}
                   <div className="mt-6">
                     <h4 className="text-sm font-semibold tracking-[-0.005em] text-sy-text mb-1">{t('admin:blueprint.editor.dimensions.excludedHeading')}</h4>
-                    <p className="text-xs text-sy-muted mb-3">
+                    <p className="text-xs rtl:text-[13px] text-sy-muted mb-3">
                       {t('admin:blueprint.editor.dimensions.excludedHelp')}
                     </p>
                     {(form.excluded_dimensions || []).map((ex, idx) => (
@@ -989,7 +989,7 @@ export default function BlueprintEditor() {
                         <select
                           value={ex.dimension_id}
                           onChange={(e) => updateExcluded(idx, 'dimension_id', e.target.value)}
-                          className="rounded-[14px] border border-sy-line-2 bg-sy-glass-2 px-2 py-1.5 text-xs text-[var(--text-primary)] focus:border-sy-text focus:outline-none min-w-[140px]"
+                          className="rounded-[14px] border border-sy-line-2 bg-sy-glass-2 px-2 py-1.5 text-xs rtl:text-[13px] text-[var(--text-primary)] focus:border-sy-text focus:outline-none min-w-[140px]"
                         >
                           <option value="">{t('admin:blueprint.editor.dimensions.excludedSelectPlaceholder')}</option>
                           {ALL_DIMENSION_IDS.map((d) => (
@@ -1001,11 +1001,11 @@ export default function BlueprintEditor() {
                           onChange={(e) => updateExcluded(idx, 'rationale', e.target.value)}
                           placeholder={t('admin:blueprint.editor.dimensions.excludedRationalePlaceholder')}
                           rows={2}
-                          className="flex-1 rounded-[14px] border border-sy-line-2 bg-sy-glass-2 px-3 py-1.5 text-xs text-[var(--text-primary)] placeholder:text-sy-faint focus:border-sy-text focus:outline-none"
+                          className="flex-1 rounded-[14px] border border-sy-line-2 bg-sy-glass-2 px-3 py-1.5 text-xs rtl:text-[13px] text-[var(--text-primary)] placeholder:text-sy-faint focus:border-sy-text focus:outline-none"
                         />
                         <button
                           onClick={() => removeExcluded(idx)}
-                          className="mt-0.5 rounded-full px-3 py-1.5 text-xs font-semibold text-sy-bad border border-[color-mix(in_srgb,var(--sy-tomato)_30%,transparent)] hover:bg-[color-mix(in_srgb,var(--sy-tomato)_10%,transparent)] transition-colors"
+                          className="mt-0.5 rounded-full px-3 py-1.5 text-xs rtl:text-[13px] font-semibold text-sy-bad border border-[color-mix(in_srgb,var(--sy-tomato)_30%,transparent)] hover:bg-[color-mix(in_srgb,var(--sy-tomato)_10%,transparent)] transition-colors"
                         >
                           {t('admin:blueprint.editor.dimensions.removeExcluded')}
                         </button>
@@ -1013,7 +1013,7 @@ export default function BlueprintEditor() {
                     ))}
                     <button
                       onClick={addExcluded}
-                      className="text-xs font-semibold px-3 py-1.5 rounded-full border border-sy-line-2 bg-sy-glass text-sy-text hover:bg-sy-glass-2 transition-colors"
+                      className="text-xs rtl:text-[13px] font-semibold px-3 py-1.5 rounded-full border border-sy-line-2 bg-sy-glass text-sy-text hover:bg-sy-glass-2 transition-colors"
                     >
                       {t('admin:blueprint.editor.dimensions.addExcluded')}
                     </button>
@@ -1034,14 +1034,14 @@ export default function BlueprintEditor() {
                       return (
                         <div key={dimId} className="rounded-tile border border-[var(--sy-rim)] bg-sy-glass p-3 space-y-2">
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-xs text-[var(--text-faint)]">{dimId}</span>
+                            <span className="font-mono text-xs rtl:text-[13px] text-[var(--text-faint)]">{dimId}</span>
                             <span className="text-sm font-medium text-[var(--text-secondary)]">
                               {dimDef?.nameKey ? t(`glossary:dimension.name.${dimDef.nameKey}`) : ''}
                             </span>
                           </div>
                           <div className="grid grid-cols-3 gap-3">
                             <div className="space-y-1">
-                              <Label className="text-xs text-[var(--text-faint)]">{t('admin:blueprint.editor.dimensions.weightLabel')}</Label>
+                              <Label className="text-xs rtl:text-[13px] text-[var(--text-faint)]">{t('admin:blueprint.editor.dimensions.weightLabel')}</Label>
                               <Input
                                 type="number"
                                 min="0"
@@ -1053,7 +1053,7 @@ export default function BlueprintEditor() {
                               />
                             </div>
                             <div className="space-y-1">
-                              <Label className="text-xs text-[var(--text-faint)]">{t('admin:blueprint.editor.dimensions.targetLevelLabel')}</Label>
+                              <Label className="text-xs rtl:text-[13px] text-[var(--text-faint)]">{t('admin:blueprint.editor.dimensions.targetLevelLabel')}</Label>
                               <Input
                                 type="number"
                                 min="0"
@@ -1066,7 +1066,7 @@ export default function BlueprintEditor() {
                               />
                             </div>
                             <div className="space-y-1">
-                              <Label className="text-xs text-[var(--text-faint)]">{t('admin:blueprint.editor.dimensions.rationaleLabel')}</Label>
+                              <Label className="text-xs rtl:text-[13px] text-[var(--text-faint)]">{t('admin:blueprint.editor.dimensions.rationaleLabel')}</Label>
                               <Input
                                 value={val.rationale}
                                 onChange={(e) => setDim(dimId, 'rationale', e.target.value)}
@@ -1084,22 +1084,22 @@ export default function BlueprintEditor() {
                             const rdNum = parseFloat(rd);
                             return (
                               <div className="mt-3 p-3 rounded-[14px] bg-sy-well">
-                                <div className="text-xs text-sy-muted mb-2 flex items-center gap-2">
+                                <div className="text-xs rtl:text-[13px] text-sy-muted mb-2 flex items-center gap-2">
                                   <span>{t('admin:blueprint.editor.dimensions.addressedHeader')}</span>
                                   <span className="tabular-nums text-sy-muted">
                                     {t('admin:blueprint.editor.dimensions.rdSummary', { rd, total: outcomes.length + tasks.length })}
                                   </span>
                                   {rdNum < 0.20 && (
-                                    <span className="px-2 py-0.5 rounded-full bg-[color-mix(in_srgb,var(--sy-butter)_22%,transparent)] text-[var(--sy-butter-ink)] text-[10px] font-semibold">
+                                    <span className="px-2 py-0.5 rounded-full bg-[color-mix(in_srgb,var(--sy-butter)_22%,transparent)] text-[var(--sy-butter-ink)] text-[10px] rtl:text-[11.5px] font-semibold">
                                       {t('admin:blueprint.editor.dimensions.lowRelevance')}
                                     </span>
                                   )}
                                 </div>
                                 {outcomes.length > 0 && (
                                   <div className="mb-2">
-                                    <div className="text-xs text-sy-muted mb-1">{t('admin:blueprint.editor.dimensions.outcomesHeader')}</div>
+                                    <div className="text-xs rtl:text-[13px] text-sy-muted mb-1">{t('admin:blueprint.editor.dimensions.outcomesHeader')}</div>
                                     {outcomes.map((o, i) => (
-                                      <label key={`o-${i}`} className="flex items-start gap-2 text-xs text-sy-text mb-1 cursor-pointer">
+                                      <label key={`o-${i}`} className="flex items-start gap-2 text-xs rtl:text-[13px] text-sy-text mb-1 cursor-pointer">
                                         <input
                                           type="checkbox"
                                           checked={isAddressed(val, 'outcome', i)}
@@ -1113,9 +1113,9 @@ export default function BlueprintEditor() {
                                 )}
                                 {tasks.length > 0 && (
                                   <div>
-                                    <div className="text-xs text-sy-muted mb-1">{t('admin:blueprint.editor.dimensions.tasksHeader')}</div>
+                                    <div className="text-xs rtl:text-[13px] text-sy-muted mb-1">{t('admin:blueprint.editor.dimensions.tasksHeader')}</div>
                                     {tasks.map((task, i) => (
-                                      <label key={`t-${i}`} className="flex items-start gap-2 text-xs text-sy-text mb-1 cursor-pointer">
+                                      <label key={`t-${i}`} className="flex items-start gap-2 text-xs rtl:text-[13px] text-sy-text mb-1 cursor-pointer">
                                         <input
                                           type="checkbox"
                                           checked={isAddressed(val, 'task', i)}
@@ -1128,7 +1128,7 @@ export default function BlueprintEditor() {
                                   </div>
                                 )}
                                 {outcomes.length === 0 && tasks.length === 0 && (
-                                  <p className="text-xs text-sy-muted italic">
+                                  <p className="text-xs rtl:text-[13px] text-sy-muted italic">
                                     {t('admin:blueprint.editor.dimensions.noDemands')}
                                   </p>
                                 )}
@@ -1247,7 +1247,7 @@ export default function BlueprintEditor() {
                         {Object.entries(form.dimensions)
                           .filter(([, v]) => v.enabled)
                           .map(([dimId, v]) => (
-                            <div key={dimId} className="flex items-center gap-3 rounded bg-transparent px-2 py-1 text-xs">
+                            <div key={dimId} className="flex items-center gap-3 rounded bg-transparent px-2 py-1 text-xs rtl:text-[13px]">
                               <span className="font-mono font-semibold text-sy-text">{dimId}</span>
                               <span className="text-[var(--text-muted)]">{t('admin:blueprint.editor.review.weightShort', { weight: v.weight })}</span>
                               {v.target_level && <span className="text-[var(--text-muted)]">{t('admin:blueprint.editor.review.targetShort', { target: v.target_level })}</span>}
@@ -1263,7 +1263,7 @@ export default function BlueprintEditor() {
                           {(form.excluded_dimensions || [])
                             .filter((ex) => ex.dimension_id)
                             .map((ex, i) => (
-                              <div key={i} className="flex items-start gap-3 rounded bg-transparent px-2 py-1 text-xs">
+                              <div key={i} className="flex items-start gap-3 rounded bg-transparent px-2 py-1 text-xs rtl:text-[13px]">
                                 <span className="font-mono font-semibold text-sy-muted line-through shrink-0">{ex.dimension_id}</span>
                                 <span className="text-[var(--text-faint)]">{ex.rationale || t('admin:blueprint.editor.review.noRationale')}</span>
                               </div>
@@ -1285,13 +1285,13 @@ export default function BlueprintEditor() {
                               customer_facing: 'customerFacing',
                             }[k];
                             return (
-                              <span key={k} className="rounded-full bg-transparent px-2 py-0.5 text-xs capitalize text-[var(--text-muted)]">
+                              <span key={k} className="rounded-full bg-transparent px-2 py-0.5 text-xs rtl:text-[13px] capitalize text-[var(--text-muted)]">
                                 {i18nKey ? t(`admin:blueprint.common.flag.${i18nKey}`) : k.replace('_', ' ')}
                               </span>
                             );
                           })}
                         {Object.values(form.context_flags).every((v) => !v) && (
-                          <span className="text-[var(--text-faint)] text-xs">{t('admin:blueprint.editor.review.noFlagsSelected')}</span>
+                          <span className="text-[var(--text-faint)] text-xs rtl:text-[13px]">{t('admin:blueprint.editor.review.noFlagsSelected')}</span>
                         )}
                       </div>
                     </div>
@@ -1303,7 +1303,7 @@ export default function BlueprintEditor() {
                       <summary className="cursor-pointer font-semibold text-sy-text">{t('admin:blueprint.editor.gates.whyBlocked')}</summary>
                       <ul className="ml-4 mt-2 list-disc space-y-1">
                         {gateFailureList.map((f, i) => (
-                          <li key={i} className="text-xs">{f}</li>
+                          <li key={i} className="text-xs rtl:text-[13px]">{f}</li>
                         ))}
                       </ul>
                     </details>
@@ -1314,7 +1314,7 @@ export default function BlueprintEditor() {
                   <div className="mt-4 space-y-3">
                     <h4 className="font-medium text-[var(--text-primary)]">{t('admin:blueprint.editor.verification.heading')}</h4>
                     {!isEditing && (
-                      <p className="text-xs text-[var(--text-faint)]">{t('admin:blueprint.editor.verification.saveFirst')}</p>
+                      <p className="text-xs rtl:text-[13px] text-[var(--text-faint)]">{t('admin:blueprint.editor.verification.saveFirst')}</p>
                     )}
                     {isEditing && (
                       <Button
@@ -1341,7 +1341,7 @@ export default function BlueprintEditor() {
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <h4 className="font-medium text-[var(--text-primary)]">{t('admin:blueprint.editor.customizeForm.heading')}</h4>
-                          <p className="text-xs text-[var(--text-faint)] mt-1">
+                          <p className="text-xs rtl:text-[13px] text-[var(--text-faint)] mt-1">
                             {t('admin:blueprint.editor.customizeForm.description')}
                           </p>
                         </div>
@@ -1367,15 +1367,15 @@ export default function BlueprintEditor() {
 
                       {showBaseFormPicker && (
                         <div className="mt-4 space-y-3">
-                          <Label htmlFor="base-form-select" className="text-xs text-[var(--text-muted)]">
+                          <Label htmlFor="base-form-select" className="text-xs rtl:text-[13px] text-[var(--text-muted)]">
                             {t('admin:blueprint.editor.customizeForm.baseFormLabel')}
                           </Label>
                           {baseFormsLoading && (
-                            <p className="text-xs text-[var(--text-faint)]">{t('admin:blueprint.editor.customizeForm.loadingForms')}</p>
+                            <p className="text-xs rtl:text-[13px] text-[var(--text-faint)]">{t('admin:blueprint.editor.customizeForm.loadingForms')}</p>
                           )}
                           {baseFormsError && (
                             <div className="space-y-2">
-                              <p className="text-xs text-sy-bad">{baseFormsError}</p>
+                              <p className="text-xs rtl:text-[13px] text-sy-bad">{baseFormsError}</p>
                               <Input
                                 id="base-form-select"
                                 placeholder={t('admin:blueprint.editor.customizeForm.formUuidPlaceholder')}
@@ -1386,7 +1386,7 @@ export default function BlueprintEditor() {
                           )}
                           {!baseFormsLoading && !baseFormsError && baseForms.length === 0 && (
                             <div className="space-y-2">
-                              <p className="text-xs text-[var(--text-faint)]">{t('admin:blueprint.editor.customizeForm.noFormsHint')}</p>
+                              <p className="text-xs rtl:text-[13px] text-[var(--text-faint)]">{t('admin:blueprint.editor.customizeForm.noFormsHint')}</p>
                               <Input
                                 id="base-form-select"
                                 placeholder={t('admin:blueprint.editor.customizeForm.noFormsPlaceholder')}
@@ -1410,7 +1410,7 @@ export default function BlueprintEditor() {
                             </select>
                           )}
                           {cloneError && (
-                            <p className="text-xs text-sy-bad">{cloneError}</p>
+                            <p className="text-xs rtl:text-[13px] text-sy-bad">{cloneError}</p>
                           )}
                           <div className="flex gap-2">
                             <button
@@ -1516,7 +1516,7 @@ export default function BlueprintEditor() {
                         : t('admin:blueprint.editor.actions.requestReview')}
                     </button>
                     {gateReportBlocked && (
-                      <span className="text-xs text-sy-bad">{t('admin:blueprint.editor.actions.fixFailingGates')}</span>
+                      <span className="text-xs rtl:text-[13px] text-sy-bad">{t('admin:blueprint.editor.actions.fixFailingGates')}</span>
                     )}
                   </div>
                 )}

@@ -138,13 +138,13 @@ export default function ItemBankUpload() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <Card className={sy.CARD}>
             <CardContent className="pt-6">
-              <p className="text-[12.5px] font-semibold text-[var(--sy-muted)]">{t('itemBankUpload.result.totalItems')}</p>
+              <p className="text-[12.5px] rtl:text-[13.5px] font-semibold text-[var(--sy-muted)]">{t('itemBankUpload.result.totalItems')}</p>
               <p className={`${sy.STAT_VALUE} mt-1`}>{result.total_items}</p>
             </CardContent>
           </Card>
           <Card className={sy.CARD}>
             <CardContent className="pt-6">
-              <p className="text-[12.5px] font-semibold text-[var(--sy-muted)]">{t('itemBankUpload.result.validItems')}</p>
+              <p className="text-[12.5px] rtl:text-[13.5px] font-semibold text-[var(--sy-muted)]">{t('itemBankUpload.result.validItems')}</p>
               <p className={`${sy.STAT_VALUE} mt-1 ${sy.TEXT_OK}`}>
                 {result.valid_items}
               </p>
@@ -152,7 +152,7 @@ export default function ItemBankUpload() {
           </Card>
           <Card className={sy.CARD}>
             <CardContent className="pt-6">
-              <p className="text-[12.5px] font-semibold text-[var(--sy-muted)]">{t('itemBankUpload.result.rejected')}</p>
+              <p className="text-[12.5px] rtl:text-[13.5px] font-semibold text-[var(--sy-muted)]">{t('itemBankUpload.result.rejected')}</p>
               <p className={`${sy.STAT_VALUE} mt-1 ${sy.TEXT_ERR}`}>
                 {result.rejected_items}
               </p>
@@ -160,7 +160,7 @@ export default function ItemBankUpload() {
           </Card>
           <Card className={sy.CARD}>
             <CardContent className="pt-6">
-              <p className="text-[12.5px] font-semibold text-[var(--sy-muted)]">{t('itemBankUpload.result.difFlagged')}</p>
+              <p className="text-[12.5px] rtl:text-[13.5px] font-semibold text-[var(--sy-muted)]">{t('itemBankUpload.result.difFlagged')}</p>
               <p className={`${sy.STAT_VALUE} mt-1 ${sy.TEXT_WARN}`}>
                 {result.dif_flagged_items}
               </p>

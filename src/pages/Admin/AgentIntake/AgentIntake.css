@@ -1066,3 +1066,10 @@ html.dark .ai-btn-primary:hover:not(:disabled) { filter: brightness(.92); }
 @media (pointer: coarse) {
   .ai-btn { min-height: 44px; }
 }
+
+/* rtl-size: Arabic glyphs read smaller than Latin at the same size — raise small labels (DESIGN §12 readable sizes) */
+[dir="rtl"] .ai-step-check { font-size: 11.5px; }
+[dir="rtl"] .ai-suggestion-label { font-size: 12.5px; }
+[dir="rtl"] .ai-suggestion-cta { font-size: 13.5px; }
+[dir="rtl"] .ai-status-pill { font-size: 12.5px; }
+[dir="rtl"] .ai-finalize-eyebrow { font-size: 12.5px; }

@@ -89,7 +89,7 @@ function RerunCard({ t }) {
     <Card className={sy.CARD}>
       <CardHeader><CardTitle className={sy.CARD_TITLE}>{t('w3Scoring.rerun.heading')}</CardTitle></CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-xs text-[var(--sy-muted)]">{t('w3Scoring.rerun.hint')}</p>
+        <p className="text-xs rtl:text-[13px] text-[var(--sy-muted)]">{t('w3Scoring.rerun.hint')}</p>
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex-1 min-w-0 max-w-md space-y-1.5">
             <Label htmlFor="w3-rerun-session" className={sy.LABEL}>{t('w3Scoring.rerun.sessionLabel')}</Label>
@@ -112,10 +112,10 @@ function RerunCard({ t }) {
               {t('w3Scoring.rerun.done', { status: pipelineStatusLabel(t, result.status) })}
             </p>
             <p className="text-[var(--sy-muted)]">
-              {t('w3Scoring.rerun.domain6Run')}: <bdi className="font-mono text-xs">{result.domain6_run_id || t('w3Scoring.common.none')}</bdi>
+              {t('w3Scoring.rerun.domain6Run')}: <bdi className="font-mono text-xs rtl:text-[13px]">{result.domain6_run_id || t('w3Scoring.common.none')}</bdi>
             </p>
             <p className="text-[var(--sy-muted)]">
-              {t('w3Scoring.rerun.roleFitRun')}: <bdi className="font-mono text-xs">{result.role_fit_run_id || t('w3Scoring.common.none')}</bdi>
+              {t('w3Scoring.rerun.roleFitRun')}: <bdi className="font-mono text-xs rtl:text-[13px]">{result.role_fit_run_id || t('w3Scoring.common.none')}</bdi>
             </p>
             {skipped.length > 0 && (
               <p className={sy.TEXT_WARN}>
@@ -161,7 +161,7 @@ function CalibrationCard({ t }) {
     <Card className={sy.CARD}>
       <CardHeader><CardTitle className={sy.CARD_TITLE}>{t('w3Scoring.calibration.heading')}</CardTitle></CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-xs text-[var(--sy-muted)]">{t('w3Scoring.calibration.hint')}</p>
+        <p className="text-xs rtl:text-[13px] text-[var(--sy-muted)]">{t('w3Scoring.calibration.hint')}</p>
         <div className="flex flex-wrap gap-3">
           <Button variant="outline" onClick={() => run('load')} disabled={!!busy} className={sy.BTN_GHOST}>
             {busy === 'load' ? t('w3Scoring.calibration.loading') : t('w3Scoring.calibration.load')}
@@ -176,7 +176,7 @@ function CalibrationCard({ t }) {
           <div className="overflow-x-auto">
             <table className="w-full text-sm" data-testid="calibration-meta">
               <thead>
-                <tr className="text-[12px] font-semibold text-[var(--sy-muted)] border-b border-[color:var(--sy-line)]">
+                <tr className="text-[12px] rtl:text-[13.5px] font-semibold text-[var(--sy-muted)] border-b border-[color:var(--sy-line)]">
                   <th className="text-start py-2 pe-3">{t('w3Scoring.calibration.model')}</th>
                   <th className="text-start py-2 pe-3">{t('w3Scoring.calibration.loaded')}</th>
                   <th className="text-end py-2">{t('w3Scoring.calibration.items')}</th>

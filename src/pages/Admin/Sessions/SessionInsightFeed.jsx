@@ -59,15 +59,15 @@ export default function SessionInsightFeed({ sessionId }) {
           <ul className="grid gap-3 md:grid-cols-2">
             {insights.map((item) => (
               <li key={item.id ?? item.ordinal} className="glass-card p-[18px] space-y-1.5" data-testid="insight-item">
-                <span className="inline-flex items-center rounded-full px-[9px] py-[3px] text-[11px] font-bold leading-none bg-[var(--sy-well)] text-[var(--sy-muted)]">
+                <span className="inline-flex items-center rounded-full px-[9px] py-[3px] text-[11px] rtl:text-[12.5px] font-bold leading-none bg-[var(--sy-well)] text-[var(--sy-muted)]">
                   {typeLabel(item.type)}
                 </span>
                 <p className="text-sm font-semibold text-[var(--sy-text)]" dir="auto">{item.headline}</p>
-                {item.body && <p className="text-xs text-[var(--sy-text)] leading-relaxed" dir="auto">{item.body}</p>}
+                {item.body && <p className="text-xs rtl:text-[13px] text-[var(--sy-text)] leading-relaxed" dir="auto">{item.body}</p>}
               </li>
             ))}
           </ul>
-          <p className="text-[11px] text-[var(--sy-muted)]">
+          <p className="text-[11px] rtl:text-[12.5px] text-[var(--sy-muted)]">
             {t('w3Feed.insightFeed.footnote', {
               when: formatDateTime(state.payload?.generated_at, i18n.language) || '—',
             })}

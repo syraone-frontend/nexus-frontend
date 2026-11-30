@@ -39,7 +39,7 @@ function FitBadge({ band, t }) {
 function Stat({ label, children }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className="text-xs text-[var(--sy-muted)]">{label}</span>
+      <span className="text-xs rtl:text-[13px] text-[var(--sy-muted)]">{label}</span>
       <span className="text-sm text-[var(--sy-text)] tabular-nums">{children}</span>
     </div>
   );
@@ -189,7 +189,7 @@ export default function RoleFitCompute() {
                 </Stat>
                 <Stat label={t('w3Scoring.roleFit.aboveTarget')}>{result.dimensions_above_target ?? '—'}</Stat>
                 <Stat label={t('w3Scoring.roleFit.belowTarget')}>{result.dimensions_below_target ?? '—'}</Stat>
-                <Stat label={t('w3Scoring.roleFit.blueprintVersion')}><bdi className="font-mono text-xs">{result.blueprint_version || '—'}</bdi></Stat>
+                <Stat label={t('w3Scoring.roleFit.blueprintVersion')}><bdi className="font-mono text-xs rtl:text-[13px]">{result.blueprint_version || '—'}</bdi></Stat>
               </CardContent>
             </Card>
           </div>
@@ -202,7 +202,7 @@ export default function RoleFitCompute() {
               <CardContent className="pt-6 overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-[12px] font-semibold text-[var(--sy-muted)] border-b border-[color:var(--sy-line)]">
+                    <tr className="text-[12px] rtl:text-[13.5px] font-semibold text-[var(--sy-muted)] border-b border-[color:var(--sy-line)]">
                       <th className="text-start py-2 pe-3">{t('w3Scoring.roleFit.dimension')}</th>
                       <th className="text-end py-2 pe-3">{t('w3Scoring.roleFit.person')}</th>
                       <th className="text-end py-2 pe-3">{t('w3Scoring.roleFit.target')}</th>
@@ -213,7 +213,7 @@ export default function RoleFitCompute() {
                   <tbody>
                     {result.dimension_fits.map((d) => (
                       <tr key={d.id || d.dimension_id} className="border-b border-[color:var(--sy-line)] last:border-0 hover:bg-[var(--sy-well)]">
-                        <td className="py-2 pe-3"><bdi className="font-mono text-xs">{d.dimension_id}</bdi></td>
+                        <td className="py-2 pe-3"><bdi className="font-mono text-xs rtl:text-[13px]">{d.dimension_id}</bdi></td>
                         <td className="py-2.5 pe-3 text-end tabular-nums">{fmtNum(d.person_score, 1)}</td>
                         <td className="py-2.5 pe-3 text-end tabular-nums">{fmtNum(d.target_score, 1)}</td>
                         <td className={`py-2.5 pe-3 text-end tabular-nums ${d.gap < 0 ? 'text-[var(--sy-muted)]' : 'text-[var(--sy-text)]'}`}>{fmtNum(d.gap, 2)}</td>

@@ -134,3 +134,8 @@ html[lang='ar'] .adim__grouphdr {
   background: var(--sy-line-2);
   border-radius: 8px;
 }
+
+/* rtl-size: Arabic glyphs read smaller than Latin at the same size — raise small labels (DESIGN §12 readable sizes) */
+[dir="rtl"] .adim__chev { font-size: 12.5px; }
+[dir="rtl"] .adim__grouphdr { font-size: 12.5px; }
+[dir="rtl"] .adim__optcode { font-size: 12.5px; }

@@ -236,3 +236,12 @@ details[open] .grp-details-summary::before {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* rtl-size: Arabic glyphs read smaller than Latin at the same size — raise small labels (DESIGN §12 readable sizes) */
+[dir="rtl"] .grp-loading-text { font-size: 13.5px; }
+[dir="rtl"] .grp-error { font-size: 13.5px; }
+[dir="rtl"] .grp-status-badge { font-size: 13.5px; }
+[dir="rtl"] .grp-remediation { font-size: 13.5px; }
+[dir="rtl"] .grp-details-summary { font-size: 13.5px; }
+[dir="rtl"] .grp-details-pre { font-size: 12.5px; }
+[dir="rtl"] .grp-metric { font-size: 13.5px; }

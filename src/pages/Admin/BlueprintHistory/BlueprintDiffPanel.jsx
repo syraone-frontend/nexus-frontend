@@ -85,7 +85,7 @@ export default function BlueprintDiffPanel({ blueprint, role }) {
           </Button>
         </div>
         {diff?.prior && (
-          <p className="text-xs text-sy-muted">
+          <p className="text-xs rtl:text-[13px] text-sy-muted">
             {t('w3Bp.diff.against', { version: diff.prior.blueprint_version, code: diff.prior.blueprint_code })}
           </p>
         )}
@@ -104,12 +104,12 @@ export default function BlueprintDiffPanel({ blueprint, role }) {
         {diff && !isEmptyDiff(diff.result) && (
           <div className="space-y-4 text-sm">
             {diff.result.fields.length > 0 && (
-              <table className="w-full text-[13px]">
+              <table className="w-full text-[13px] rtl:text-[14px]">
                 <thead>
                   <tr className="text-sy-muted">
-                    <th className="pt-1 pb-2 text-start text-xs font-semibold">{t('w3Bp.diff.fieldCol')}</th>
-                    <th className="pt-1 pb-2 text-start text-xs font-semibold">{t('w3Bp.diff.before')}</th>
-                    <th className="pt-1 pb-2 text-start text-xs font-semibold">{t('w3Bp.diff.after')}</th>
+                    <th className="pt-1 pb-2 text-start text-xs rtl:text-[13px] font-semibold">{t('w3Bp.diff.fieldCol')}</th>
+                    <th className="pt-1 pb-2 text-start text-xs rtl:text-[13px] font-semibold">{t('w3Bp.diff.before')}</th>
+                    <th className="pt-1 pb-2 text-start text-xs rtl:text-[13px] font-semibold">{t('w3Bp.diff.after')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -126,8 +126,8 @@ export default function BlueprintDiffPanel({ blueprint, role }) {
 
             {diff.result.lists.map((l) => (
               <div key={l.field} className="space-y-1">
-                <h3 className="text-xs font-medium text-sy-text">{t(FIELD_KEYS[l.field])}</h3>
-                <ul className="space-y-0.5 text-xs">
+                <h3 className="text-xs rtl:text-[13px] font-medium text-sy-text">{t(FIELD_KEYS[l.field])}</h3>
+                <ul className="space-y-0.5 text-xs rtl:text-[13px]">
                   {l.added.map((x) => (
                     <li key={`+${x}`} className="text-sy-good">
                       <span aria-hidden="true">+ </span><span className="sr-only">{t('w3Bp.diff.added')}: </span>{x}
@@ -144,8 +144,8 @@ export default function BlueprintDiffPanel({ blueprint, role }) {
 
             {diff.result.dimensions.length > 0 && (
               <div className="space-y-1">
-                <h3 className="text-xs font-medium text-sy-text">{t('w3Bp.diff.dimensionsHeading')}</h3>
-                <ul className="space-y-1 text-xs">
+                <h3 className="text-xs rtl:text-[13px] font-medium text-sy-text">{t('w3Bp.diff.dimensionsHeading')}</h3>
+                <ul className="space-y-1 text-xs rtl:text-[13px]">
                   {diff.result.dimensions.map((d) => (
                     <li key={d.dimension_id} className="border-t border-sy-line pt-1">
                       <span className="text-sy-text">{dimName(d.dimension_id)}</span>{' '}

@@ -180,13 +180,13 @@ export default function SessionDetail() {
             <Meta label={t("sessions.detail.candidate", { defaultValue: "Candidate" })}>
               <p className="text-base font-semibold text-[var(--sy-text)]">{detail.candidate_name || "—"}</p>
               {detail.candidate_email && (
-                <p className="text-xs text-[var(--sy-muted)] mt-0.5">{detail.candidate_email}</p>
+                <p className="text-xs rtl:text-[13px] text-[var(--sy-muted)] mt-0.5">{detail.candidate_email}</p>
               )}
             </Meta>
             <Meta label={t("sessions.detail.assessment", { defaultValue: "Assessment" })}>
               <p className="text-base font-semibold text-[var(--sy-text)]">{detail.form_name || "—"}</p>
               {detail.form_version && (
-                <p className="text-xs text-[var(--sy-muted)] tabular-nums mt-0.5">v{detail.form_version}</p>
+                <p className="text-xs rtl:text-[13px] text-[var(--sy-muted)] tabular-nums mt-0.5">v{detail.form_version}</p>
               )}
             </Meta>
             <Meta label={t("sessions.detail.useCaseLabel", { defaultValue: "Use case" })}>
@@ -199,7 +199,7 @@ export default function SessionDetail() {
                 </div>
                 <span className="text-sm font-semibold tabular-nums text-[var(--sy-text)]">{pct}%</span>
               </div>
-              <p className="text-xs text-[var(--sy-muted)] tabular-nums mt-1">
+              <p className="text-xs rtl:text-[13px] text-[var(--sy-muted)] tabular-nums mt-1">
                 {t("sessions.detail.itemsAnswered", { defaultValue: "{{answered}} of {{total}} items", answered, total })}
               </p>
             </Meta>

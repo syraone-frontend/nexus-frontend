@@ -90,7 +90,7 @@ export default function FormBuilder() {
         <CardContent>
           <form onSubmit={handleAssemble} className="space-y-5">
             <div className="space-y-2">
-              <Label htmlFor="formName" className="text-[12.5px] font-semibold text-sy-muted">{t('formBuilder.fields.formNameLabel')}</Label>
+              <Label htmlFor="formName" className="text-[12.5px] rtl:text-[13.5px] font-semibold text-sy-muted">{t('formBuilder.fields.formNameLabel')}</Label>
               <Input
                 id="formName"
                 value={formName}
@@ -102,7 +102,7 @@ export default function FormBuilder() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[12.5px] font-semibold text-sy-muted">{t('formBuilder.fields.itemBankLabel')}</Label>
+              <Label className="text-[12.5px] rtl:text-[13.5px] font-semibold text-sy-muted">{t('formBuilder.fields.itemBankLabel')}</Label>
               <Select value={selectedBank} onValueChange={setSelectedBank}>
                 <SelectTrigger className="w-full max-w-md min-h-11 rounded-[14px] border-sy-line-2 bg-sy-glass-2 px-3.5 text-[13.5px] text-sy-text focus-visible:border-sy-text focus-visible:ring-0">
                   <SelectValue placeholder={t('formBuilder.fields.itemBankPlaceholder')}>
@@ -121,12 +121,12 @@ export default function FormBuilder() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[12.5px] font-semibold text-sy-muted">{t('formBuilder.fields.targetDomainsLabel')}</Label>
+              <Label className="text-[12.5px] rtl:text-[13.5px] font-semibold text-sy-muted">{t('formBuilder.fields.targetDomainsLabel')}</Label>
               <div className="flex flex-wrap gap-3">
                 {ALL_DOMAINS.map((d) => (
                   <label
                     key={d.id}
-                    className={`flex min-h-[30px] pointer-coarse:h-11 items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors duration-200 ${
+                    className={`flex min-h-[30px] pointer-coarse:h-11 items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12.5px] rtl:text-[13.5px] font-semibold transition-colors duration-200 ${
                       d.enabled
                         ? 'cursor-pointer hover:bg-sy-glass-2'
                         : 'opacity-45 cursor-not-allowed'
@@ -145,7 +145,7 @@ export default function FormBuilder() {
                     />
                     <span>{t(d.labelKey)}</span>
                     {d.noteKey && (
-                      <Badge variant="outline" className="ms-1 rounded-full border-current/30 text-[11px] font-bold text-current opacity-75">
+                      <Badge variant="outline" className="ms-1 rounded-full border-current/30 text-[11px] rtl:text-[12.5px] font-bold text-current opacity-75">
                         {t(d.noteKey)}
                       </Badge>
                     )}
@@ -155,7 +155,7 @@ export default function FormBuilder() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[12.5px] font-semibold text-sy-muted">{t('formBuilder.fields.jobLevelLabel')}</Label>
+              <Label className="text-[12.5px] rtl:text-[13.5px] font-semibold text-sy-muted">{t('formBuilder.fields.jobLevelLabel')}</Label>
               <Select value={jobLevel} onValueChange={setJobLevel}>
                 <SelectTrigger className="w-full max-w-md min-h-11 rounded-[14px] border-sy-line-2 bg-sy-glass-2 px-3.5 text-[13.5px] text-sy-text focus-visible:border-sy-text focus-visible:ring-0">
                   <SelectValue>
@@ -213,16 +213,16 @@ export default function FormBuilder() {
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <p className="text-[12.5px] font-semibold text-sy-muted">{t('formBuilder.result.formId')}</p>
+                <p className="text-[12.5px] rtl:text-[13.5px] font-semibold text-sy-muted">{t('formBuilder.result.formId')}</p>
                 <p className="font-semibold tabular-nums text-sy-text">{result.id}</p>
               </div>
               <div>
-                <p className="text-[12.5px] font-semibold text-sy-muted">{t('formBuilder.result.name')}</p>
+                <p className="text-[12.5px] rtl:text-[13.5px] font-semibold text-sy-muted">{t('formBuilder.result.name')}</p>
                 <p className="font-semibold text-sy-text">{result.name}</p>
               </div>
               {result.counterbalance_condition != null && (
                 <div>
-                  <p className="text-[12.5px] font-semibold text-sy-muted">
+                  <p className="text-[12.5px] rtl:text-[13.5px] font-semibold text-sy-muted">
                     {t('formBuilder.result.counterbalanceCondition')}
                   </p>
                   <Badge>{result.counterbalance_condition}</Badge>
@@ -230,7 +230,7 @@ export default function FormBuilder() {
               )}
               {result.item_count != null && (
                 <div>
-                  <p className="text-[12.5px] font-semibold text-sy-muted">{t('formBuilder.result.itemCount')}</p>
+                  <p className="text-[12.5px] rtl:text-[13.5px] font-semibold text-sy-muted">{t('formBuilder.result.itemCount')}</p>
                   <p className="text-[21px] font-bold tracking-[-0.02em] tabular-nums text-sy-text">{result.item_count}</p>
                 </div>
               )}
@@ -238,7 +238,7 @@ export default function FormBuilder() {
 
             {result.module_order && (
               <div>
-                <p className="mb-2 text-[12.5px] font-semibold text-sy-muted">{t('formBuilder.result.moduleOrder')}</p>
+                <p className="mb-2 text-[12.5px] rtl:text-[13.5px] font-semibold text-sy-muted">{t('formBuilder.result.moduleOrder')}</p>
                 <div className="flex gap-2 flex-wrap">
                   {result.module_order.map((mod, i) => (
                     <Badge key={i} variant="secondary">
@@ -251,7 +251,7 @@ export default function FormBuilder() {
 
             {result.domains && (
               <div>
-                <p className="mb-2 text-[12.5px] font-semibold text-sy-muted">{t('formBuilder.result.domainsLabel')}</p>
+                <p className="mb-2 text-[12.5px] rtl:text-[13.5px] font-semibold text-sy-muted">{t('formBuilder.result.domainsLabel')}</p>
                 <div className="flex gap-2">
                   {result.domains.map((d) => (
                     <Badge key={d} variant="outline" className="rounded-full border-sy-line-2 text-sy-muted">

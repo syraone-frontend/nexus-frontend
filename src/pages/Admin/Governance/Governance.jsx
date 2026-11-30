@@ -37,7 +37,7 @@ export default function Governance() {
                 <h3 className={sy.CARD_TITLE}>
                   {t(`governance.links.${link.key}.title`)}
                 </h3>
-                <p className="text-[12.5px] text-[var(--sy-muted)] mt-1 leading-relaxed">
+                <p className="text-[12.5px] rtl:text-[13.5px] text-[var(--sy-muted)] mt-1 leading-relaxed">
                   {t(`governance.links.${link.key}.description`)}
                 </p>
               </div>
@@ -51,7 +51,7 @@ export default function Governance() {
         <h2 className={sy.CARD_TITLE}>
           {t('governance.useCaseRestrictions.heading')}
         </h2>
-        <div className="space-y-3 text-[13px] text-[var(--sy-muted)] leading-relaxed">
+        <div className="space-y-3 text-[13px] rtl:text-[14px] text-[var(--sy-muted)] leading-relaxed">
           <div className="flex items-start gap-2">
             <span className="mt-0.5 text-[var(--sy-butter-ink)]">*</span>
             <p>
@@ -92,7 +92,7 @@ export default function Governance() {
                 <span aria-hidden className={sy.DOT} style={sy.dot('pine')} />
                 {t('governance.platformStatus.active')}
               </div>
-              <div className="text-[12px] text-[var(--sy-muted)] mt-1.5">
+              <div className="text-[12px] rtl:text-[13.5px] text-[var(--sy-muted)] mt-1.5">
                 {t(`governance.platformStatus.${item.key}`)}
               </div>
             </div>

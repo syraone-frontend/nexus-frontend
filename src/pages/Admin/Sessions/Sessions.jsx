@@ -327,17 +327,17 @@ export default function Sessions() {
                 {assignDirectMode
                   ? t('sessions.assignPanel.defaultFormName')
                   : (sessionFormMeta?.name || t('sessions.assignPanel.customizedFormName'))}
-                <span className="ms-2 font-mono text-xs text-[var(--sy-muted)]">
+                <span className="ms-2 font-mono text-xs rtl:text-[13px] text-[var(--sy-muted)]">
                   {(sessionFormId || formId).slice(0, 8)}...
                 </span>
               </div>
               {assignDirectMode && blueprintId && (
-                <div className="text-xs text-[var(--sy-muted)] mt-1">
+                <div className="text-xs rtl:text-[13px] text-[var(--sy-muted)] mt-1">
                   {t('sessions.assignPanel.assessmentRef', { id: blueprintId.slice(0, 8) })}
                 </div>
               )}
               {sessionFormMeta?.items && (
-                <div className="text-xs text-[var(--sy-muted)] mt-1">
+                <div className="text-xs rtl:text-[13px] text-[var(--sy-muted)] mt-1">
                   {t('sessions.assignPanel.itemsCount', { count: sessionFormMeta.items.length })}
                   {sessionFormMeta.blueprint_id ? ` · ${t('sessions.assignPanel.assessmentRef', { id: String(sessionFormMeta.blueprint_id).slice(0, 8) })}` : ''}
                   {sessionFormMeta.locked_at ? t('sessions.assignPanel.lockedSuffix') : ''}
@@ -365,19 +365,19 @@ export default function Sessions() {
                 className={`${sy.INPUT_PILL} mb-2`}
               />
               {userList === null ? (
-                <div role="status" className="text-xs text-[var(--sy-muted)] px-4 py-3 rounded-[14px] bg-[var(--sy-well)]">
+                <div role="status" className="text-xs rtl:text-[13px] text-[var(--sy-muted)] px-4 py-3 rounded-[14px] bg-[var(--sy-well)]">
                   {t('sessions.assignPanel.loadingCandidates')}
                 </div>
               ) : userListError ? (
-                <div role="alert" className={`${sy.BANNER_ERR} text-xs`}>
+                <div role="alert" className={`${sy.BANNER_ERR} text-xs rtl:text-[13px]`}>
                   {t('sessions.assignPanel.loadCandidatesFailed', { error: userListError })}
                 </div>
               ) : userList.length === 0 ? (
-                <div className="text-xs text-[var(--sy-muted)] px-4 py-3 rounded-[14px] bg-[var(--sy-well)]">
+                <div className="text-xs rtl:text-[13px] text-[var(--sy-muted)] px-4 py-3 rounded-[14px] bg-[var(--sy-well)]">
                   {t('sessions.assignPanel.noCandidates')}
                 </div>
               ) : matchingUsers.length === 0 ? (
-                <div role="status" className="text-xs text-[var(--sy-muted)] px-4 py-3 rounded-[14px] bg-[var(--sy-well)]">
+                <div role="status" className="text-xs rtl:text-[13px] text-[var(--sy-muted)] px-4 py-3 rounded-[14px] bg-[var(--sy-well)]">
                   {t('sessions.assignPanel.noMatches', { query: userSearch.trim() })}
                 </div>
               ) : (
@@ -392,7 +392,7 @@ export default function Sessions() {
                         <input type="checkbox" checked={checked} onChange={() => toggleSelectedUser(u.id)} className={sy.CHECKBOX} />
                         <div className="flex-1 min-w-0">
                           <div className="font-semibold text-[var(--sy-text)] break-words">{u.full_name || u.email}</div>
-                          <bdi dir="ltr" className="block text-xs text-[var(--sy-muted)] break-all">{u.email}</bdi>
+                          <bdi dir="ltr" className="block text-xs rtl:text-[13px] text-[var(--sy-muted)] break-all">{u.email}</bdi>
                         </div>
                         {u.is_active === false && (
                           <span className={`shrink-0 ${sy.STATUS}`}><span aria-hidden className={sy.DOT} style={sy.dot('faint')} />
@@ -445,17 +445,17 @@ export default function Sessions() {
             </label>
           </form>
           {assignOkCount != null && (
-            <div className={`text-xs ${sy.TEXT_OK}`}>
+            <div className={`text-xs rtl:text-[13px] ${sy.TEXT_OK}`}>
               {t('sessions.assignPanel.successCount', { count: assignOkCount })}
             </div>
           )}
           {assignError && (
-            <div className={`text-xs ${sy.TEXT_ERR}`}>{assignError}</div>
+            <div className={`text-xs rtl:text-[13px] ${sy.TEXT_ERR}`}>{assignError}</div>
           )}
           {assignResults.length > 0 && (
             <div className="space-y-1 pt-1">
               {assignResults.map((r, i) => (
-                <div key={i} className={`text-xs px-3 py-1.5 rounded-[12px] ${r.ok ? 'text-[var(--sy-good)] bg-[color-mix(in_srgb,var(--sy-good)_8%,transparent)]' : 'text-[var(--sy-bad)] bg-[color-mix(in_srgb,var(--sy-bad)_8%,transparent)]'}`}>
+                <div key={i} className={`text-xs rtl:text-[13px] px-3 py-1.5 rounded-[12px] ${r.ok ? 'text-[var(--sy-good)] bg-[color-mix(in_srgb,var(--sy-good)_8%,transparent)]' : 'text-[var(--sy-bad)] bg-[color-mix(in_srgb,var(--sy-bad)_8%,transparent)]'}`}>
                   {r.ok
                     ? t('sessions.assignPanel.resultOk', { email: r.email, sessionId: r.session_id.slice(0, 8) })
                     : t('sessions.assignPanel.resultFail', { email: r.email, error: r.error })}
@@ -517,10 +517,10 @@ export default function Sessions() {
                       {s.candidate_name || s.candidate_email || truncateId(s.id)}
                     </div>
                     {s.candidate_email && (
-                      <div className="text-xs text-[var(--sy-muted)] truncate max-w-[220px]">{s.candidate_email}</div>
+                      <div className="text-xs rtl:text-[13px] text-[var(--sy-muted)] truncate max-w-[220px]">{s.candidate_email}</div>
                     )}
                     {s.form_name && (
-                      <div className="text-[11px] text-[var(--sy-muted)] mt-0.5 truncate max-w-[220px]">{s.form_name}</div>
+                      <div className="text-[11px] rtl:text-[12.5px] text-[var(--sy-muted)] mt-0.5 truncate max-w-[220px]">{s.form_name}</div>
                     )}
                   </TableCell>
                   <TableCell className="text-sm text-[var(--sy-text)]">
@@ -540,15 +540,15 @@ export default function Sessions() {
                           style={{ width: `${(s.completion_ratio || 0) * 100}%` }}
                         />
                       </div>
-                      <span className="text-xs text-[var(--sy-muted)] tabular-nums">
+                      <span className="text-xs rtl:text-[13px] text-[var(--sy-muted)] tabular-nums">
                         {Math.round((s.completion_ratio || 0) * 100)}%
                       </span>
                     </div>
                   </TableCell>
-                  <TableCell className="text-xs text-[var(--sy-muted)] font-mono">
+                  <TableCell className="text-xs rtl:text-[13px] text-[var(--sy-muted)] font-mono">
                     {s.counterbalance_condition || '—'}
                   </TableCell>
-                  <TableCell className="text-xs text-[var(--sy-muted)] tabular-nums whitespace-nowrap">
+                  <TableCell className="text-xs rtl:text-[13px] text-[var(--sy-muted)] tabular-nums whitespace-nowrap">
                     {formatDate(s.started_at, i18n.language)}
                   </TableCell>
                   <TableCell className="text-end">

@@ -163,7 +163,7 @@ export default function ItemExplorer() {
                       <TableBody>
                         {items.map((item, idx) => (
                           <TableRow key={item.id || idx} className={sy.TR}>
-                            <TableCell className="font-mono text-xs text-[var(--sy-text)]">
+                            <TableCell className="font-mono text-xs rtl:text-[13px] text-[var(--sy-text)]">
                               {item.item_code}
                             </TableCell>
                             <TableCell className="text-[var(--sy-text)]">{item.domain_id}</TableCell>
