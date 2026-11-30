@@ -198,7 +198,7 @@ export function ChatPane({ session, pending, onSubmit, errorMessage = null }) {
           </button>
         </div>
         {errorMessage && !pending && (
-          <p className="ai-composer-error" role="alert" style={{ color: 'var(--danger, #C94D49)', fontSize: 12, margin: '6px 0 0' }}>
+          <p className="ai-composer-error" role="alert" style={{ color: 'var(--sy-bad)', fontSize: 12, margin: '6px 0 0' }}>
             {errorMessage}
           </p>
         )}

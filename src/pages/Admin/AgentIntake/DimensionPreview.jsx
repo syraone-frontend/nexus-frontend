@@ -138,7 +138,7 @@ export function DimensionPreview({ proposal, onClose }) {
               </div>
             ))}
             {excluded.length === 0 && (
-              <p className="ai-dim-rationale" style={{ fontStyle: 'italic', opacity: 0.6 }}>
+              <p className="ai-dim-rationale" style={{ fontStyle: 'italic', color: 'var(--sy-muted)' }}>
                 {t('agentIntake.dimensionPreview.noExcluded')}
               </p>
             )}
