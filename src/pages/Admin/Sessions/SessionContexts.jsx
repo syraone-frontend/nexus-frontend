@@ -107,7 +107,7 @@ export default function SessionContexts({ sessionId }) {
                 <span className="text-xs text-[var(--sy-muted)]">{t('w3Outcomes.contexts.completeness', { pct: completenessPct(c.completeness_score) })}</span>
                 <span className="text-xs text-[var(--sy-muted)]">{t('w3Outcomes.contexts.created', { date: formatDateTime(c.created_at, i18n.language) || '' })}</span>
                 <button type="button" onClick={() => toggle(c.id)} aria-expanded={openId === c.id}
-                  className="ms-auto inline-flex h-[30px] items-center rounded-full border border-[color:var(--sy-line-2)] bg-[var(--sy-glass)] px-3 text-[12.5px] font-semibold text-[var(--sy-text)] hover:bg-[var(--sy-glass-2)]">
+                  className="ms-auto inline-flex h-[30px] pointer-coarse:h-11 items-center rounded-full border border-[color:var(--sy-line-2)] bg-[var(--sy-glass)] px-3 text-[12.5px] font-semibold text-[var(--sy-text)] hover:bg-[var(--sy-glass-2)]">
                   {openId === c.id ? t('w3Outcomes.contexts.hide') : t('w3Outcomes.contexts.view')}
                 </button>
               </div>

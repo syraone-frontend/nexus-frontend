@@ -43,7 +43,7 @@ export const SECTION_TITLE = 'text-[17px] font-semibold tracking-[-0.015em] text
 /** Small label above a value (12.5px/600 muted). */
 export const LABEL = 'block text-[12.5px] font-semibold text-[var(--sy-muted)]';
 /** Hint line under a field. */
-export const HINT = 'text-[12px] text-[var(--sy-faint)]';
+export const HINT = 'text-[12px] text-[var(--sy-muted)]';
 /** Body / secondary text. */
 export const TEXT = 'text-[var(--sy-text)]';
 export const MUTED = 'text-[var(--sy-muted)]';
@@ -58,8 +58,8 @@ export const TD = 'px-3 py-3';
 // ── Buttons (DESIGN §9.1) ──────────────────────────────────────────
 const BTN_BASE =
   'inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-[background-color,filter,border-color] disabled:opacity-45 disabled:cursor-not-allowed';
-const BTN_MD = 'h-[42px] px-[18px] text-[13.5px]';
-const BTN_SM = 'h-[34px] px-3.5 text-[12.5px]';
+const BTN_MD = 'h-[42px] px-[18px] text-[13.5px] pointer-coarse:h-11';
+const BTN_SM = 'h-[34px] px-3.5 text-[12.5px] pointer-coarse:h-11';
 const INK = 'border border-transparent bg-[var(--sy-ink)] text-[var(--sy-on-ink)] hover:bg-[var(--sy-ink)] hover:brightness-110';
 const GHOST = 'border border-[color:var(--sy-line-2)] bg-[var(--sy-glass)] text-[var(--sy-text)] hover:bg-[var(--sy-glass-2)] hover:text-[var(--sy-text)]';
 const DANGER = 'border border-transparent bg-[var(--sy-tomato)] text-[var(--sy-on-tomato)] hover:bg-[var(--sy-tomato)] hover:brightness-110';
@@ -75,12 +75,12 @@ export const BTN_DANGER = `${BTN_BASE} ${BTN_MD} ${DANGER}`;
 export const BTN_DANGER_SM = `${BTN_BASE} ${BTN_SM} ${DANGER}`;
 /** Dense in-row text action (table rows, toolbars). */
 export const ROW_ACTION =
-  'inline-flex h-[30px] items-center rounded-full px-3 text-[12.5px] font-semibold text-[var(--sy-muted)] bg-transparent hover:bg-[var(--sy-well)] hover:text-[var(--sy-text)] transition-colors disabled:opacity-45';
+  'inline-flex h-[30px] pointer-coarse:h-11 items-center rounded-full px-3 text-[12.5px] font-semibold text-[var(--sy-muted)] bg-transparent hover:bg-[var(--sy-well)] hover:text-[var(--sy-text)] transition-colors disabled:opacity-45';
 export const ROW_ACTION_DANGER =
-  'inline-flex h-[30px] items-center rounded-full px-3 text-[12.5px] font-semibold text-[var(--sy-bad)] bg-transparent hover:bg-[color-mix(in_srgb,var(--sy-tomato)_10%,transparent)] hover:text-[var(--sy-bad)] transition-colors disabled:opacity-45';
+  'inline-flex h-[30px] pointer-coarse:h-11 items-center rounded-full px-3 text-[12.5px] font-semibold text-[var(--sy-bad)] bg-transparent hover:bg-[color-mix(in_srgb,var(--sy-tomato)_10%,transparent)] hover:text-[var(--sy-bad)] transition-colors disabled:opacity-45';
 /** Inline text link. */
 export const LINK =
-  'font-semibold text-[var(--sy-text)] underline decoration-[color:var(--sy-line-2)] underline-offset-4 hover:decoration-[color:var(--sy-text)]';
+  'font-semibold text-[var(--sy-text)] pointer-coarse:inline-block pointer-coarse:py-3 pointer-coarse:-my-3 underline decoration-[color:var(--sy-line-2)] underline-offset-4 hover:decoration-[color:var(--sy-text)]';
 
 // ── Inputs (DESIGN §9.2) ───────────────────────────────────────────
 /** Form field: 14px radius, 44px min height, focus = text-coloured border. */
@@ -90,24 +90,24 @@ export const INPUT =
 export const INPUT_UI = `${INPUT} h-auto`;
 /** Pill search input. */
 export const INPUT_PILL =
-  'h-[42px] w-full rounded-full border border-[color:var(--sy-line-2)] bg-[var(--sy-glass-2)] px-4 text-[14px] text-[var(--sy-text)] outline-none placeholder:text-[var(--sy-faint)] focus:border-[color:var(--sy-text)]';
+  'h-[42px] pointer-coarse:h-11 w-full rounded-full border border-[color:var(--sy-line-2)] bg-[var(--sy-glass-2)] px-4 text-[14px] text-[var(--sy-text)] outline-none placeholder:text-[var(--sy-faint)] focus:border-[color:var(--sy-text)]';
 /** Checkbox tinted to ink. */
-export const CHECKBOX = 'size-4 accent-[var(--sy-ink)]';
+export const CHECKBOX = 'size-4 pointer-coarse:size-5 accent-[var(--sy-ink)]';
 
 // ── Chips (filter) ─────────────────────────────────────────────────
 export const CHIP =
-  'inline-flex h-[30px] items-center gap-1.5 rounded-full border border-[color:var(--sy-line)] bg-[var(--sy-glass-2)] px-3 text-[12.5px] font-semibold text-[var(--sy-muted)] hover:text-[var(--sy-text)] transition-colors';
+  'inline-flex h-[30px] pointer-coarse:h-11 items-center gap-1.5 rounded-full border border-[color:var(--sy-line)] bg-[var(--sy-glass-2)] px-3 text-[12.5px] font-semibold text-[var(--sy-muted)] hover:text-[var(--sy-text)] transition-colors';
 export const CHIP_ON =
-  'inline-flex h-[30px] items-center gap-1.5 rounded-full border border-transparent bg-[var(--sy-ink)] px-3 text-[12.5px] font-semibold text-[var(--sy-on-ink)]';
+  'inline-flex h-[30px] pointer-coarse:h-11 items-center gap-1.5 rounded-full border border-transparent bg-[var(--sy-ink)] px-3 text-[12.5px] font-semibold text-[var(--sy-on-ink)]';
 
 // ── Feedback banners ───────────────────────────────────────────────
 const BANNER = 'rounded-[14px] border px-4 py-3 text-[13.5px]';
 export const BANNER_OK = `${BANNER} text-[var(--sy-good)] border-[color:color-mix(in_srgb,var(--sy-good)_28%,transparent)] bg-[color-mix(in_srgb,var(--sy-good)_9%,transparent)]`;
-export const BANNER_ERR = `${BANNER} text-[var(--sy-bad)] border-[color:color-mix(in_srgb,var(--sy-bad)_28%,transparent)] bg-[color-mix(in_srgb,var(--sy-bad)_9%,transparent)]`;
+export const BANNER_ERR = `${BANNER} text-[color-mix(in_srgb,var(--sy-bad)_72%,var(--sy-text))] border-[color:color-mix(in_srgb,var(--sy-bad)_28%,transparent)] bg-[color-mix(in_srgb,var(--sy-bad)_9%,transparent)]`;
 export const BANNER_WARN = `${BANNER} text-[var(--sy-text)] border-[color:color-mix(in_srgb,var(--sy-butter)_55%,transparent)] bg-[color-mix(in_srgb,var(--sy-butter)_16%,transparent)]`;
 export const BANNER_INFO = `${BANNER} text-[var(--sy-text)] border-[color:color-mix(in_srgb,var(--sy-pine)_28%,transparent)] bg-[color-mix(in_srgb,var(--sy-pine)_9%,transparent)]`;
 export const TEXT_OK = 'text-[var(--sy-good)]';
-export const TEXT_ERR = 'text-[var(--sy-bad)]';
+export const TEXT_ERR = 'text-[color-mix(in_srgb,var(--sy-bad)_72%,var(--sy-text))]';
 export const TEXT_WARN = 'text-[var(--sy-butter-ink)]';
 
 // ── Pills, badges, status (DESIGN §9.5) ────────────────────────────

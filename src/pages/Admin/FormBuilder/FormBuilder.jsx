@@ -126,7 +126,7 @@ export default function FormBuilder() {
                 {ALL_DOMAINS.map((d) => (
                   <label
                     key={d.id}
-                    className={`flex min-h-[30px] items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors duration-200 ${
+                    className={`flex min-h-[30px] pointer-coarse:h-11 items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors duration-200 ${
                       d.enabled
                         ? 'cursor-pointer hover:bg-sy-glass-2'
                         : 'opacity-45 cursor-not-allowed'
@@ -180,7 +180,7 @@ export default function FormBuilder() {
                 !formName ||
                 targetDomains.length === 0
               }
-              className="h-[42px] rounded-full bg-sy-ink px-5 text-[13.5px] font-semibold text-sy-on-ink hover:bg-sy-ink hover:brightness-115 dark:hover:brightness-92"
+              className="h-[42px] pointer-coarse:h-11 rounded-full bg-sy-ink px-5 text-[13.5px] font-semibold text-sy-on-ink hover:bg-sy-ink hover:brightness-115 dark:hover:brightness-92"
             >
               {assembling ? t('formBuilder.actions.assembling') : t('formBuilder.actions.assemble')}
             </Button>

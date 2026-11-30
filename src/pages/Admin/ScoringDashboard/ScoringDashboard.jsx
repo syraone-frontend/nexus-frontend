@@ -494,7 +494,7 @@ export default function ScoringDashboard() {
                                   {isExpanded ? t('scoring.dimensions.hide') : t('scoring.dimensions.facetsCount', { count: facetEntries.length })}
                                 </button>
                               ) : (
-                                <span className="text-xs text-[var(--sy-faint)]">\u2014</span>
+                                <span className="text-xs text-[var(--sy-muted)]">\u2014</span>
                               )}
                             </TableCell>
                           </TableRow>
@@ -551,7 +551,7 @@ export default function ScoringDashboard() {
                               {t('scoring.items.reversed')}
                             </span>
                           ) : (
-                            <span className="text-xs text-[var(--sy-faint)]">\u2014</span>
+                            <span className="text-xs text-[var(--sy-muted)]">\u2014</span>
                           )}
                         </TableCell>
                         <TableCell>

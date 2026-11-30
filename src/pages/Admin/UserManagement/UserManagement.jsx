@@ -403,7 +403,7 @@ export default function UserManagement() {
                                 value={limitDraft}
                                 onChange={(e) => setLimitDraft(e.target.value)}
                                 placeholder={t('userManagement.candidateLimit.placeholder')}
-                                className="h-[34px] w-20 rounded-[12px] border-[color:var(--sy-line-2)] bg-[var(--sy-glass-2)] tabular-nums"
+                                className="h-[34px] pointer-coarse:h-11 w-20 rounded-[12px] border-[color:var(--sy-line-2)] bg-[var(--sy-glass-2)] tabular-nums"
                               />
                               <Button size="sm" disabled={savingLimit} onClick={() => saveLimit(u)} className={sy.BTN_INK_SM}>
                                 {t('userManagement.candidateLimit.save')}

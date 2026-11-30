@@ -520,7 +520,7 @@ export default function Sessions() {
                       <div className="text-xs text-[var(--sy-muted)] truncate max-w-[220px]">{s.candidate_email}</div>
                     )}
                     {s.form_name && (
-                      <div className="text-[11px] text-[var(--sy-faint)] mt-0.5 truncate max-w-[220px]">{s.form_name}</div>
+                      <div className="text-[11px] text-[var(--sy-muted)] mt-0.5 truncate max-w-[220px]">{s.form_name}</div>
                     )}
                   </TableCell>
                   <TableCell className="text-sm text-[var(--sy-text)]">

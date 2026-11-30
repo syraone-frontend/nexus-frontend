@@ -144,7 +144,7 @@ function BQSubscoresPanel({ subscores, bq, methodNotes, onRecompute }) {
               <td className="py-1 text-right tabular-nums text-sy-text">
                 {subscores?.[r.k] != null ? subscores[r.k].toFixed(2) : '—'}
               </td>
-              <td className="py-1 text-right tabular-nums text-sy-faint">×{r.weight}</td>
+              <td className="py-1 text-right tabular-nums text-sy-muted">×{r.weight}</td>
             </tr>
           ))}
         </tbody>
@@ -265,7 +265,7 @@ function ReviewersPanel({ blueprintId, form, bqSubscores }) {
   const STATUS_COLORS = {
     invited: "bg-sy-well text-sy-text",
     submitted: "bg-[color-mix(in_srgb,var(--sy-pine)_16%,transparent)] text-[var(--sy-pine-line)]",
-    withdrawn: "bg-sy-well text-sy-faint line-through",
+    withdrawn: "bg-sy-well text-sy-muted line-through",
   };
 
   const reviewerCountKey = agreement?.submitted_reviewer_count === 1
@@ -299,15 +299,15 @@ function ReviewersPanel({ blueprintId, form, bqSubscores }) {
         )}
       </div>
 
-      <div className="flex gap-2 mb-4">
+      <div className="flex flex-wrap gap-2 mb-4">
         <input
           value={inviteUserId}
           onChange={e => setInviteUserId(e.target.value)}
           placeholder={t('admin:blueprint.editor.reviewers.invitePlaceholder')}
-          className="flex-1 px-4 py-2 rounded-[14px] border border-sy-line-2 bg-sy-glass-2 text-sm text-sy-text placeholder:text-sy-faint focus:border-sy-text focus:outline-none"
+          className="flex-1 min-w-0 basis-[200px] min-h-[44px] px-4 py-2 rounded-[14px] border border-sy-line-2 bg-sy-glass-2 text-sm text-sy-text placeholder:text-sy-faint focus:border-sy-text focus:outline-none"
         />
         <button onClick={invite} disabled={!inviteUserId}
-                className="px-4 py-2 rounded-full bg-sy-ink text-sy-on-ink text-sm font-semibold hover:brightness-115 disabled:opacity-45 disabled:cursor-not-allowed">
+                className="min-h-[42px] pointer-coarse:min-h-11 px-4 py-2 rounded-full bg-sy-ink text-sy-on-ink text-sm font-semibold hover:brightness-115 disabled:opacity-45 disabled:cursor-not-allowed">
           {t('admin:blueprint.editor.reviewers.inviteCta')}
         </button>
       </div>
@@ -784,12 +784,12 @@ export default function BlueprintEditor() {
           <button
             key={stepKey}
             onClick={() => setStep(i)}
-            className={`flex-1 rounded-full py-1 text-center text-[10px] font-semibold tabular-nums transition-colors duration-200 ${
+            className={`flex-1 rounded-full py-1 pointer-coarse:py-3 text-center text-[10px] font-semibold tabular-nums transition-colors duration-200 ${
               i === step
                 ? 'bg-sy-ink text-sy-on-ink'
                 : i < step
                   ? 'bg-sy-well text-sy-muted'
-                  : 'bg-transparent text-sy-faint'
+                  : 'bg-transparent text-sy-muted'
             }`}
           >
             {i + 1}
@@ -1128,7 +1128,7 @@ export default function BlueprintEditor() {
                                   </div>
                                 )}
                                 {outcomes.length === 0 && tasks.length === 0 && (
-                                  <p className="text-xs text-sy-faint italic">
+                                  <p className="text-xs text-sy-muted italic">
                                     {t('admin:blueprint.editor.dimensions.noDemands')}
                                   </p>
                                 )}
@@ -1419,7 +1419,7 @@ export default function BlueprintEditor() {
                               disabled={cloneLoading || !selectedBaseFormId}
                               className={`px-4 py-2 rounded-full text-sm font-semibold ${
                                 cloneLoading || !selectedBaseFormId
-                                  ? 'bg-sy-well text-sy-faint cursor-not-allowed'
+                                  ? 'bg-sy-well text-sy-muted cursor-not-allowed'
                                   : 'bg-sy-ink text-sy-on-ink hover:brightness-115'
                               }`}
                             >
@@ -1508,7 +1508,7 @@ export default function BlueprintEditor() {
                       className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors ${
                         canRequestReview && !reviewLoading
                           ? 'bg-sy-pine text-sy-on-pine hover:brightness-115'
-                          : 'bg-sy-well text-sy-faint cursor-not-allowed'
+                          : 'bg-sy-well text-sy-muted cursor-not-allowed'
                       }`}
                     >
                       {reviewLoading

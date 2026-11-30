@@ -108,7 +108,7 @@ function StatusBadge({ status, t }) {
 }
 
 function BQBadge({ score, t }) {
-  if (score == null) return <span className="text-xs text-sy-faint">--</span>;
+  if (score == null) return <span className="text-xs text-sy-muted">--</span>;
   const gate = score < 0.70 ? 'blocked' : score < 0.85 ? 'advisory_only' : 'selection_ready';
   const band = bqBand(score);
   return (
@@ -319,7 +319,7 @@ export default function BlueprintList() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <PageHeader title={t('blueprintList.title')} subtitle={t('blueprintList.subtitle')} glowColor="violet" />
-        {canAuthor && <Button onClick={() => navigate('/admin/agent-intake')} className="h-[42px] rounded-full bg-sy-ink px-5 text-[13.5px] font-semibold text-sy-on-ink hover:bg-sy-ink hover:brightness-115 dark:hover:brightness-92">
+        {canAuthor && <Button onClick={() => navigate('/admin/agent-intake')} className="h-[42px] pointer-coarse:h-11 rounded-full bg-sy-ink px-5 text-[13.5px] font-semibold text-sy-on-ink hover:bg-sy-ink hover:brightness-115 dark:hover:brightness-92">
           + {t('blueprintList.newBlueprint')}
         </Button>}
       </div>
@@ -380,14 +380,14 @@ export default function BlueprintList() {
                     <TableCell className="px-3 py-3">
                       {bp.validity_tier
                         ? <ValidityTierPill tier={bp.validity_tier} />
-                        : <span className="text-sy-faint">—</span>}
+                        : <span className="text-sy-muted">—</span>}
                     </TableCell>
                     <TableCell className="px-3 py-3">
                       {(() => {
                         const w = revalidationWarning(bp.revalidation_due_at, t);
                         return w
                           ? <span style={{ color: w.color, fontSize: 12, fontWeight: 600 }}>{w.label}</span>
-                          : <span className="text-sy-faint">—</span>;
+                          : <span className="text-sy-muted">—</span>;
                       })()}
                     </TableCell>
                     <TableCell className="px-3 py-3 text-center tabular-nums text-sy-muted">{bp.dimensions?.length || 0}</TableCell>

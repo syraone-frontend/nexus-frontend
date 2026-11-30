@@ -91,7 +91,7 @@ export default function UserRowActions({ user, currentUserId, assessors, ownerNa
               value={assessorId}
               disabled={busy}
               onChange={(e) => setAssessorId(e.target.value)}
-              className="h-[34px] max-w-[11rem] rounded-[12px] border border-[color:var(--sy-line-2)] bg-[var(--sy-glass-2)] px-3 text-xs text-[var(--sy-text)] outline-none focus:border-[color:var(--sy-text)]"
+              className="h-[34px] pointer-coarse:h-11 max-w-[11rem] rounded-[12px] border border-[color:var(--sy-line-2)] bg-[var(--sy-glass-2)] px-3 text-xs text-[var(--sy-text)] outline-none focus:border-[color:var(--sy-text)]"
             >
               <option value="">{t('w3Analytics.users.chooseAssessor')}</option>
               {assessors.map((a) => (

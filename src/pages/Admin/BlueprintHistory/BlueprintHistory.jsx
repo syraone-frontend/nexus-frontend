@@ -26,7 +26,7 @@ const STATE_COLORS = {
   approved:     'text-[var(--sy-pine-line)]',
   validated:    'text-[var(--sy-pine-line)]',
   deprecated:   'text-sy-bad',
-  archived:     'text-sy-faint',
+  archived:     'text-sy-muted',
 };
 
 const STATE_LABEL_KEYS = {
@@ -124,7 +124,7 @@ export default function BlueprintHistory() {
       {/* Back link */}
       <Link
         to="/admin/blueprints"
-        className="inline-flex items-center gap-1.5 text-sm text-sy-muted hover:text-sy-text transition-colors"
+        className="inline-flex items-center gap-1.5 pointer-coarse:min-h-11 text-sm text-sy-muted hover:text-sy-text transition-colors"
       >
         {t('blueprintHistory.backToList')}
       </Link>

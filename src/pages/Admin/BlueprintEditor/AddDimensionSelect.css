@@ -44,7 +44,7 @@
   text-align: start;
 }
 .adim__chev {
-  color: var(--sy-faint);
+  color: var(--sy-muted);
   font-size: 11px;
   transition: transform 0.2s ease, color 0.18s ease;
 }

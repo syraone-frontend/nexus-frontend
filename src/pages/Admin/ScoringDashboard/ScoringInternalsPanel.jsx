@@ -89,7 +89,7 @@ function RerunCard({ t }) {
     <Card className={sy.CARD}>
       <CardHeader><CardTitle className={sy.CARD_TITLE}>{t('w3Scoring.rerun.heading')}</CardTitle></CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-xs text-[var(--sy-faint)]">{t('w3Scoring.rerun.hint')}</p>
+        <p className="text-xs text-[var(--sy-muted)]">{t('w3Scoring.rerun.hint')}</p>
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex-1 min-w-0 max-w-md space-y-1.5">
             <Label htmlFor="w3-rerun-session" className={sy.LABEL}>{t('w3Scoring.rerun.sessionLabel')}</Label>
@@ -161,7 +161,7 @@ function CalibrationCard({ t }) {
     <Card className={sy.CARD}>
       <CardHeader><CardTitle className={sy.CARD_TITLE}>{t('w3Scoring.calibration.heading')}</CardTitle></CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-xs text-[var(--sy-faint)]">{t('w3Scoring.calibration.hint')}</p>
+        <p className="text-xs text-[var(--sy-muted)]">{t('w3Scoring.calibration.hint')}</p>
         <div className="flex flex-wrap gap-3">
           <Button variant="outline" onClick={() => run('load')} disabled={!!busy} className={sy.BTN_GHOST}>
             {busy === 'load' ? t('w3Scoring.calibration.loading') : t('w3Scoring.calibration.load')}

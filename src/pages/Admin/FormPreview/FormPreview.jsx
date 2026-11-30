@@ -86,7 +86,7 @@ export default function FormPreview() {
       />
 
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={() => navigate(-1)} className="inline-flex h-[34px] items-center rounded-full border border-sy-line-2 bg-sy-glass px-4 text-[12.5px] font-semibold text-sy-text transition-colors hover:bg-sy-glass-2">
+        <button type="button" onClick={() => navigate(-1)} className="inline-flex h-[34px] pointer-coarse:h-11 items-center rounded-full border border-sy-line-2 bg-sy-glass px-4 text-[12.5px] font-semibold text-sy-text transition-colors hover:bg-sy-glass-2">
           {t('w3Feed.formPreview.back')}
         </button>
         {form && (
@@ -95,14 +95,14 @@ export default function FormPreview() {
             onClick={tryItYourself}
             disabled={starting || !form.is_active || !(preview?.items?.length)}
             data-testid="form-preview-try"
-            className="inline-flex h-[34px] items-center rounded-full bg-sy-ink px-4 text-[12.5px] font-semibold text-sy-on-ink transition-[filter] hover:brightness-115 dark:hover:brightness-92 disabled:cursor-not-allowed disabled:opacity-45"
+            className="inline-flex h-[34px] pointer-coarse:h-11 items-center rounded-full bg-sy-ink px-4 text-[12.5px] font-semibold text-sy-on-ink transition-[filter] hover:brightness-115 dark:hover:brightness-92 disabled:cursor-not-allowed disabled:opacity-45"
           >
             {starting ? t('w3Feed.formPreview.tryIt.starting') : t('w3Feed.formPreview.tryIt.button')}
           </button>
         )}
       </div>
       {form && (
-        <p className="text-[12px] text-sy-faint">{t('w3Feed.formPreview.tryIt.hint')}</p>
+        <p className="text-[12px] text-sy-muted">{t('w3Feed.formPreview.tryIt.hint')}</p>
       )}
       {startError && (
         <p role="alert" className="text-[13.5px] text-sy-bad">{startError}</p>

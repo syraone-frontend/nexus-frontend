@@ -68,7 +68,7 @@ function ScaleInput({ fieldKey, value, onChange, t }) {
           {value}
         </span>
       </div>
-      <p className="text-[12px] text-sy-faint">
+      <p className="text-[12px] text-sy-muted">
         {t(`contextForm.scaleFields.${fieldKey}.desc`)}
       </p>
       <input
@@ -78,9 +78,9 @@ function ScaleInput({ fieldKey, value, onChange, t }) {
         step={1}
         value={value}
         onChange={(e) => onChange(fieldKey, parseInt(e.target.value, 10))}
-        className="w-full accent-[var(--sy-ink)]"
+        className="w-full pointer-coarse:h-11 accent-[var(--sy-ink)]"
       />
-      <div className="flex justify-between text-[11px] font-semibold tabular-nums text-sy-faint">
+      <div className="flex justify-between text-[11px] font-semibold tabular-nums text-sy-muted">
         <span>{t('contextForm.scale.low')}</span>
         <span>{t('contextForm.scale.mid')}</span>
         <span>{t('contextForm.scale.high')}</span>
@@ -260,10 +260,10 @@ export default function ContextForm() {
         </Card>
 
         <div className="flex items-center gap-3">
-          <Button type="submit" disabled={loading || !form.context_name} className="h-[42px] rounded-full bg-sy-ink px-5 text-[13.5px] font-semibold text-sy-on-ink hover:bg-sy-ink hover:brightness-115 dark:hover:brightness-92">
+          <Button type="submit" disabled={loading || !form.context_name} className="h-[42px] pointer-coarse:h-11 rounded-full bg-sy-ink px-5 text-[13.5px] font-semibold text-sy-on-ink hover:bg-sy-ink hover:brightness-115 dark:hover:brightness-92">
             {loading ? t('contextForm.actions.creating') : t('contextForm.actions.create')}
           </Button>
-          <Button type="button" variant="outline" onClick={() => navigate('/dashboard')} className="h-[42px] rounded-full border-sy-line-2 bg-sy-glass px-5 text-[13.5px] font-semibold text-sy-text hover:bg-sy-glass-2 hover:text-sy-text">
+          <Button type="button" variant="outline" onClick={() => navigate('/dashboard')} className="h-[42px] pointer-coarse:h-11 rounded-full border-sy-line-2 bg-sy-glass px-5 text-[13.5px] font-semibold text-sy-text hover:bg-sy-glass-2 hover:text-sy-text">
             {t('contextForm.actions.cancel')}
           </Button>
         </div>

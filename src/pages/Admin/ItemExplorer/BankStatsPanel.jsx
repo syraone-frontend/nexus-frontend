@@ -12,7 +12,7 @@ function CountList({ title, counts, label, testId }) {
     <div className="space-y-2" data-testid={testId}>
       <p className="section-label">{title}</p>
       {entries.length === 0 ? (
-        <p className="text-sm text-[var(--sy-faint)]">{t('w3Feed.bankStats.none')}</p>
+        <p className="text-sm text-[var(--sy-muted)]">{t('w3Feed.bankStats.none')}</p>
       ) : (
         <ul className="space-y-1">
           {entries.map(([key, n]) => (

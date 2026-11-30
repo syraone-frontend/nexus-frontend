@@ -138,7 +138,7 @@ export default function AuditTrail() {
                           <span className={`font-semibold ${e.status_code.startsWith('2') ? sy.TEXT_OK : e.status_code.startsWith('4') ? sy.TEXT_WARN : sy.TEXT_ERR}`}>
                             {e.status_code}
                           </span>
-                        ) : <span className="text-[var(--sy-faint)]">—</span>}
+                        ) : <span className="text-[var(--sy-muted)]">—</span>}
                       </td>
                     </tr>
                     {expanded === e.id && (

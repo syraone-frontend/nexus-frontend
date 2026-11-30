@@ -1061,3 +1061,8 @@ html.dark .ai-btn-primary:hover:not(:disabled) { filter: brightness(.92); }
     max-width: 100%;
   }
 }
+
+/* Touch: every control is at least 44px on its short side (DESIGN §12). */
+@media (pointer: coarse) {
+  .ai-btn { min-height: 44px; }
+}
