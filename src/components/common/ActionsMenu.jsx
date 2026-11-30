@@ -6,10 +6,10 @@ const MENU_GAP = 6;
 const VIEWPORT_PAD = 8;
 
 const TONE_CLASSES = {
-  default: 'text-[var(--text-secondary)]',
-  danger: 'text-rose-400',
-  warning: 'text-orange-400',
-  accent: 'text-cyan-300',
+  default: 'text-sy-text',
+  danger: 'text-sy-bad',
+  warning: 'text-[var(--sy-butter-ink)]',
+  accent: 'text-[var(--sy-pine-line)]',
 };
 
 /**
@@ -116,7 +116,7 @@ export default function ActionsMenu({ items, label, ariaLabel }) {
         aria-expanded={open}
         aria-label={ariaLabel || label}
         onClick={(e) => { e.stopPropagation(); open ? close() : setOpen(true); }}
-        className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer bg-transparent ${open ? 'border-cyan-400/40 text-[var(--text-primary)]' : 'border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-cyan-400/40'}`}
+        className={`inline-flex items-center gap-1.5 rounded-full border h-[34px] px-3 text-[12.5px] font-semibold transition-colors cursor-pointer ${open ? 'border-sy-line-2 bg-sy-glass-2 text-sy-text' : 'border-sy-line-2 bg-transparent text-sy-muted hover:bg-sy-glass-2 hover:text-sy-text'}`}
       >
         {label && <span className="hidden sm:inline">{label}</span>}
         <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
@@ -128,25 +128,25 @@ export default function ActionsMenu({ items, label, ariaLabel }) {
           aria-label={ariaLabel || label}
           onKeyDown={onMenuKeyDown}
           onClick={(e) => e.stopPropagation()}
-          className="fixed z-50 min-w-[180px] max-w-[calc(100vw-16px)] max-h-[calc(100vh-16px)] overflow-y-auto rounded-[12px] p-1.5 bg-[var(--surface-elevated)] border border-[var(--divider)]"
+          className="fixed z-50 min-w-[200px] max-w-[min(360px,calc(100vw-16px))] max-h-[calc(100vh-16px)] overflow-y-auto rounded-[18px] p-1.5 bg-sy-glass-3 border border-sy-rim backdrop-blur-[16px]"
           style={{
             top: pos?.top ?? 0,
             left: pos?.left ?? 0,
             visibility: pos ? 'visible' : 'hidden',
-            boxShadow: '0 16px 40px rgba(0,0,0,0.18)',
+            boxShadow: 'var(--sy-shadow-pop)',
           }}
         >
           {items.map((item, i) => {
             const Icon = item.icon;
             return (
               <div key={item.key}>
-                {item.separatorBefore && i > 0 && <div role="separator" className="my-1 h-px bg-[var(--divider)]" />}
+                {item.separatorBefore && i > 0 && <div role="separator" className="my-1.5 mx-1.5 h-px bg-sy-line" />}
                 <button
                   type="button"
                   role="menuitem"
                   tabIndex={-1}
                   onClick={() => select(item)}
-                  className={`flex w-full items-center gap-2.5 border-0 cursor-pointer rounded-lg px-[11px] py-[9px] text-[13px] text-start bg-transparent hover:bg-[var(--surface-sunken)] focus:bg-[var(--surface-sunken)] focus:outline-none ${TONE_CLASSES[item.tone || 'default']}`}
+                  className={`flex w-full items-center gap-2.5 border-0 cursor-pointer rounded-[12px] px-3 py-[9px] text-[13.5px] font-semibold text-start bg-transparent hover:bg-sy-well focus:bg-sy-well focus:outline-none ${TONE_CLASSES[item.tone || 'default']}`}
                 >
                   {Icon && <Icon className="h-3.5 w-3.5 flex-none" aria-hidden="true" />}
                   <span>{item.label}</span>

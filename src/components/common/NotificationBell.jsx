@@ -93,19 +93,18 @@ export default function NotificationBell() {
         aria-expanded={open}
         style={{
           position: 'relative',
-          width: 38, height: 38,
-          borderRadius: 10,
-          background: 'var(--nr-bg)',
-          border: 'none',
-          boxShadow: 'var(--nr-raised-xs)',
+          width: 40, height: 40,
+          borderRadius: '50%',
+          background: open ? 'var(--sy-glass-3)' : 'var(--sy-glass-2)',
+          border: '1px solid var(--sy-rim)',
           display: 'grid', placeItems: 'center',
           cursor: 'pointer',
-          color: 'var(--nr-fg-muted)',
-          transition: 'color 0.18s, box-shadow 0.18s',
+          color: open ? 'var(--sy-text)' : 'var(--sy-muted)',
+          transition: 'color 0.18s, background-color 0.18s',
           padding: 0,
         }}
-        onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--nr-fg)'; e.currentTarget.style.boxShadow = 'var(--nr-raised-sm)'; }}
-        onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--nr-fg-muted)'; e.currentTarget.style.boxShadow = 'var(--nr-raised-xs)'; }}
+        onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--sy-text)'; e.currentTarget.style.background = 'var(--sy-glass-3)'; }}
+        onMouseLeave={(e) => { e.currentTarget.style.color = open ? 'var(--sy-text)' : 'var(--sy-muted)'; e.currentTarget.style.background = open ? 'var(--sy-glass-3)' : 'var(--sy-glass-2)'; }}
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
@@ -113,16 +112,16 @@ export default function NotificationBell() {
         </svg>
         {unread > 0 && (
           <span style={{
-            position: 'absolute', top: -2, right: -2,
+            position: 'absolute', top: -2, insetInlineEnd: -2,
             minWidth: 16, height: 16,
             padding: '0 4px',
             borderRadius: 999,
-            background: 'var(--nr-primary)',
-            color: '#fff',
-            fontSize: 9, fontWeight: 700,
+            background: 'var(--sy-tomato)',
+            color: 'var(--sy-on-tomato)',
+            fontSize: 9.5, fontWeight: 700,
             display: 'grid', placeItems: 'center',
-            fontFamily: 'var(--font-mono, monospace)',
-            boxShadow: '0 0 0 2px var(--nr-bg)',
+            fontVariantNumeric: 'tabular-nums',
+            boxShadow: '0 0 0 2px var(--sy-bg)',
           }}>
             {unread > 99 ? '99+' : unread}
           </span>
@@ -131,32 +130,35 @@ export default function NotificationBell() {
 
       {open && (
         <div style={{
-          position: 'absolute', top: 'calc(100% + 8px)', right: 0,
+          position: 'absolute', top: 'calc(100% + 8px)', insetInlineEnd: 0,
           width: 340,
-          background: 'var(--nr-bg)',
-          border: '1px solid var(--nr-border, rgba(0,0,0,0.08))',
-          borderRadius: 12,
-          boxShadow: 'var(--nr-raised-lg, 0 18px 50px -10px rgba(0,0,0,0.3))',
+          maxWidth: 'calc(100vw - 24px)',
+          background: 'var(--sy-glass-3)',
+          backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
+          border: '1px solid var(--sy-rim)',
+          borderRadius: 18,
+          boxShadow: 'var(--sy-shadow-pop)',
           overflow: 'hidden',
           zIndex: 100,
         }}>
           <div style={{
-            padding: '10px 14px',
-            borderBottom: '1px solid rgba(0,0,0,0.06)',
-            fontSize: 10,
-            letterSpacing: '0.2em',
+            padding: '12px 16px',
+            borderBottom: '1px solid var(--sy-line)',
+            fontSize: 11.5,
+            fontWeight: 700,
+            letterSpacing: '0.06em',
             textTransform: 'uppercase',
-            color: 'var(--nr-fg-muted)',
-            fontFamily: 'var(--font-mono, monospace)',
+            color: 'var(--sy-muted)',
             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
           }}>
             <span>{t('notificationBell.recentActivity')}</span>
-            {unread > 0 && <span style={{ color: 'var(--nr-primary)' }}>{t('notificationBell.unreadCount', { count: unread })}</span>}
+            {unread > 0 && <span style={{ color: 'var(--sy-text)', fontVariantNumeric: 'tabular-nums' }}>{t('notificationBell.unreadCount', { count: unread })}</span>}
           </div>
 
           <div style={{ maxHeight: 360, overflowY: 'auto' }}>
             {events.length === 0 && (
-              <div style={{ padding: 24, textAlign: 'center', fontSize: 12, color: 'var(--nr-fg-muted)' }}>
+              <div style={{ padding: 24, textAlign: 'center', fontSize: 13, color: 'var(--sy-muted)' }}>
                 {t('notificationBell.noRecent')}
               </div>
             )}
@@ -170,21 +172,21 @@ export default function NotificationBell() {
                   onClick={() => setOpen(false)}
                   style={{
                     display: 'block',
-                    padding: '10px 14px',
-                    borderBottom: '1px solid rgba(0,0,0,0.04)',
+                    padding: '10px 16px',
+                    borderBottom: '1px solid var(--sy-line)',
                     textDecoration: 'none',
-                    background: isUnread ? 'rgba(45, 180, 165, 0.04)' : 'transparent',
+                    background: isUnread ? 'color-mix(in srgb, var(--sy-butter) 12%, transparent)' : 'transparent',
                     transition: 'background 0.15s',
                   }}
-                  onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(45, 180, 165, 0.08)'; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.background = isUnread ? 'rgba(45, 180, 165, 0.04)' : 'transparent'; }}
+                  onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--sy-well)'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.background = isUnread ? 'color-mix(in srgb, var(--sy-butter) 12%, transparent)' : 'transparent'; }}
                 >
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
                     <span style={{
-                      width: 22, height: 22,
-                      borderRadius: 6,
-                      background: 'rgba(45, 180, 165, 0.10)',
-                      color: 'var(--nr-primary)',
+                      width: 24, height: 24,
+                      borderRadius: '50%',
+                      background: 'var(--sy-well)',
+                      color: 'var(--sy-text)',
                       display: 'grid', placeItems: 'center',
                       fontSize: 11, flexShrink: 0, marginTop: 1,
                     }}>
@@ -192,17 +194,17 @@ export default function NotificationBell() {
                     </span>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{
-                        fontSize: 12,
-                        color: 'var(--nr-fg)',
-                        fontWeight: isUnread ? 500 : 400,
+                        fontSize: 13,
+                        color: 'var(--sy-text)',
+                        fontWeight: isUnread ? 600 : 500,
                         lineHeight: 1.4,
                       }}>
                         {notificationText(t, n).title}
                       </div>
                       {n.detail && (
                         <div style={{
-                          fontSize: 10.5,
-                          color: 'var(--nr-fg-muted)',
+                          fontSize: 12,
+                          color: 'var(--sy-muted)',
                           marginTop: 3,
                           lineHeight: 1.45,
                           overflow: 'hidden',
@@ -216,9 +218,9 @@ export default function NotificationBell() {
                       )}
                     </div>
                     <span style={{
-                      fontSize: 10,
-                      color: 'var(--nr-fg-muted)',
-                      fontFamily: 'var(--font-mono, monospace)',
+                      fontSize: 11.5,
+                      color: 'var(--sy-muted)',
+                      fontVariantNumeric: 'tabular-nums',
                       flexShrink: 0, marginTop: 1,
                     }}>
                       {timeAgo(n.created_at, t)}
@@ -234,14 +236,11 @@ export default function NotificationBell() {
             onClick={() => setOpen(false)}
             style={{
               display: 'block',
-              padding: '10px 14px',
+              padding: '12px 16px',
               textAlign: 'center',
-              borderTop: '1px solid rgba(0,0,0,0.06)',
-              fontSize: 11,
-              letterSpacing: '0.14em',
-              textTransform: 'uppercase',
-              color: 'var(--nr-primary)',
-              fontFamily: 'var(--font-mono, monospace)',
+              fontSize: 13.5,
+              fontWeight: 600,
+              color: 'var(--sy-text)',
               textDecoration: 'none',
             }}
           >

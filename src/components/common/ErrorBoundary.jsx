@@ -51,29 +51,29 @@ class ErrorBoundary extends Component {
       <div
         role="alert"
         className="min-h-screen flex items-center justify-center px-6"
-        style={{ backgroundColor: 'var(--surface-base)' }}
+        style={{ backgroundColor: 'var(--sy-bg)' }}
       >
-        <div className="max-w-md w-full rounded-xl border border-[var(--divider)] bg-transparent p-8 text-center">
+        <div className="max-w-md w-full rounded-[26px] border border-sy-rim bg-sy-glass shadow-[var(--sy-shadow)] p-8 text-center">
           <div
             aria-hidden="true"
-            className="mx-auto mb-5 flex size-12 items-center justify-center rounded-full border border-rose-400/20 bg-rose-400/10"
+            className="mx-auto mb-5 flex size-12 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--sy-tomato)_14%,transparent)] text-sy-bad"
           >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fb7185" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="10" />
               <line x1="12" y1="8" x2="12" y2="12" />
               <line x1="12" y1="16" x2="12.01" y2="16" />
             </svg>
           </div>
-          <h1 className="text-sm font-semibold tracking-wide text-[var(--text-secondary)] mb-2">
+          <h1 className="text-[20px] font-bold tracking-[-.015em] text-sy-text mb-2">
             {t('errorBoundary.heading')}
           </h1>
-          <p className="text-xs text-[var(--text-faint)] mb-6 break-words">{message}</p>
+          <p className="text-[13px] text-sy-muted mb-6 break-words">{message}</p>
           <div className="flex items-center justify-center gap-2">
             {!isChunkError && (
               <button
                 type="button"
                 onClick={this.handleReset}
-                className="px-3 py-1.5 rounded-md text-[11px] font-medium text-[var(--text-secondary)] border border-[var(--divider)] hover:bg-transparent transition-colors"
+                className="h-[42px] px-[18px] rounded-full text-[13.5px] font-semibold text-sy-text border border-sy-line-2 bg-sy-glass hover:bg-sy-glass-2 transition-colors"
               >
                 {t('errorBoundary.tryAgain')}
               </button>
@@ -81,8 +81,7 @@ class ErrorBoundary extends Component {
             <button
               type="button"
               onClick={this.handleReload}
-              className="px-3 py-1.5 rounded-md text-[11px] font-semibold text-black transition-colors"
-              style={{ backgroundColor: '#2DB4A5' }}
+              className="h-[42px] px-[18px] rounded-full text-[13.5px] font-semibold bg-sy-ink text-sy-on-ink hover:brightness-[1.15] dark:hover:brightness-[.92] transition-[filter]"
             >
               {t('errorBoundary.reloadPage')}
             </button>

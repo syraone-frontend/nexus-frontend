@@ -2,10 +2,11 @@ import { useTranslation } from 'react-i18next';
 import useToastStore from '@/store/toastStore';
 
 const TYPE_STYLES = {
-  success: { bar: 'bg-emerald-400', text: 'text-emerald-300', border: 'border-emerald-400/30', bg: 'bg-emerald-400/5', icon: '✓' },
-  error:   { bar: 'bg-rose-400',    text: 'text-rose-300',    border: 'border-rose-400/30',    bg: 'bg-rose-400/5',    icon: '!' },
-  warning: { bar: 'bg-amber-400',   text: 'text-amber-300',   border: 'border-amber-400/30',   bg: 'bg-amber-400/5',   icon: '⚠' },
-  info:    { bar: 'bg-cyan-400',    text: 'text-cyan-300',    border: 'border-cyan-400/30',    bg: 'bg-cyan-400/5',    icon: 'i' },
+  // Syra §9.9 toast: ink surface, cream text; the icon disc carries the tone.
+  success: { bar: 'bg-sy-pine text-sy-on-pine', icon: '✓' },
+  error:   { bar: 'bg-sy-tomato text-sy-on-tomato', icon: '!' },
+  warning: { bar: 'bg-sy-butter text-sy-on-butter', icon: '⚠' },
+  info:    { bar: 'bg-[color-mix(in_srgb,var(--sy-on-ink)_18%,transparent)] text-sy-on-ink', icon: 'i' },
 };
 
 export default function Toaster() {
@@ -21,25 +22,25 @@ export default function Toaster() {
           <div
             key={toast.id}
             role="status"
-            className={`pointer-events-auto flex items-start gap-3 rounded-lg border ${s.border} ${s.bg} backdrop-blur-md px-4 py-3 shadow-lg animate-in slide-in-from-right-4 fade-in`}
+            className="pointer-events-auto flex items-start gap-3 rounded-[22px] bg-sy-ink text-sy-on-ink ps-3 pe-4 py-3 shadow-[var(--sy-shadow-pop)] animate-in slide-in-from-bottom-4 zoom-in-96 fade-in"
             style={{ animationDuration: '220ms' }}
           >
             <span
-              className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${s.bar} text-[13px] font-bold text-[var(--surface-base)]`}
+              className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${s.bar} text-[13px] font-bold`}
               aria-hidden="true"
             >
               {s.icon}
             </span>
-            <div className={`flex-1 min-w-0 text-sm ${s.text}`}>
+            <div className="flex-1 min-w-0 self-center text-[13.5px]">
               {toast.title && (
-                <div className="font-semibold text-[var(--text-primary)] mb-0.5">{toast.title}</div>
+                <div className="font-semibold mb-0.5">{toast.title}</div>
               )}
-              <div className="text-[var(--text-secondary)] break-words">{toast.message}</div>
+              <div className="font-medium opacity-[.78] break-words">{toast.message}</div>
             </div>
             <button
               onClick={() => dismiss(toast.id)}
               aria-label={t('toaster.dismiss')}
-              className="shrink-0 text-[var(--text-faint)] hover:text-[var(--text-primary)] text-lg leading-none transition-colors"
+              className="shrink-0 self-center text-lg leading-none opacity-65 hover:opacity-100 transition-opacity"
             >
               ×
             </button>

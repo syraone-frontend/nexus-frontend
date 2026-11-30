@@ -9,9 +9,9 @@ import { useTranslation } from 'react-i18next';
 export default function OmissionChip({ code, text }) {
   const { t } = useTranslation('common');
   return (
-    <div className="flex items-start gap-2.5 rounded-md border border-[var(--divider)] bg-transparent px-3 py-2.5">
+    <div className="flex items-start gap-2.5 rounded-[14px] bg-sy-well px-3.5 py-2.5">
       <svg
-        className="mt-0.5 size-3.5 shrink-0 text-[var(--text-faint)]"
+        className="mt-0.5 size-3.5 shrink-0 text-sy-faint"
         viewBox="0 0 16 16"
         fill="currentColor"
         aria-hidden="true"
@@ -25,15 +25,15 @@ export default function OmissionChip({ code, text }) {
 
       <div className="flex min-w-0 flex-col gap-0.5">
         {code && (
-          <span className="font-mono text-[10px] font-semibold tracking-widest text-[var(--text-faint)] uppercase">
+          <span className="text-[11px] font-bold tracking-[.06em] text-sy-muted uppercase tabular-nums">
             {code}
           </span>
         )}
         {text && (
-          <span className="text-xs leading-snug text-[var(--text-faint)]">{text}</span>
+          <span className="text-[12.5px] leading-snug text-sy-muted">{text}</span>
         )}
         {!code && !text && (
-          <span className="text-xs text-[var(--text-faint)] italic">
+          <span className="text-[12.5px] text-sy-muted italic">
             {t('omission.scoreUnavailable')}
           </span>
         )}

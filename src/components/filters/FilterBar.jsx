@@ -97,7 +97,7 @@ export default function FilterBar({ schema, filters, t, shown, total }) {
               />
             )}
             {total != null && (
-              <span className="font-mono text-[11.5px] text-[var(--text-faint)] whitespace-nowrap">
+              <span className="text-[12px] font-semibold tabular-nums text-sy-muted whitespace-nowrap">
                 {t('common:filters.showing', { shown, total })}
               </span>
             )}
