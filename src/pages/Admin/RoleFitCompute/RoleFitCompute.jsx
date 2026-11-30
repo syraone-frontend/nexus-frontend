@@ -173,7 +173,7 @@ export default function RoleFitCompute() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Card className={sy.CARD}>
               <CardContent className="pt-6 text-center space-y-3">
-                <p className="section-label">{t('w3Scoring.roleFit.band')}</p>
+                <p className="section-label rtl:!text-[13px]">{t('w3Scoring.roleFit.band')}</p>
                 <FitBadge band={result.fit_band} t={t} />
                 <p className={sy.HINT}>{t('w3Scoring.roleFit.noOverall')}</p>
               </CardContent>
@@ -181,7 +181,7 @@ export default function RoleFitCompute() {
 
             <Card className={sy.CARD}>
               <CardContent className="pt-6 space-y-3">
-                <p className="section-label">{t('roleFitCompute.overall.detailsHeading')}</p>
+                <p className="section-label rtl:!text-[13px]">{t('roleFitCompute.overall.detailsHeading')}</p>
                 <Stat label={t('w3Scoring.roleFit.confidence')}>{confidenceLabel(t, result.confidence)}</Stat>
                 <Stat label={t('w3Scoring.roleFit.governance')}>{roleFitGovernanceLabel(t, result.governance_state)}</Stat>
                 <Stat label={t('w3Scoring.roleFit.coverage')}>

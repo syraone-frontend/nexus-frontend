@@ -311,7 +311,7 @@ export default function SessionDetail() {
 function Meta({ label, children }) {
   return (
     <div>
-      <p className="section-label mb-1.5">{label}</p>
+      <p className="section-label rtl:!text-[13px] mb-1.5">{label}</p>
       {children}
     </div>
   );
@@ -321,7 +321,7 @@ function TimeStat({ label, value }) {
   if (!value) return null;
   return (
     <div>
-      <span className="section-label">{label}</span>
+      <span className="section-label rtl:!text-[13px]">{label}</span>
       <p className="text-sm text-[var(--sy-text)] tabular-nums">{value}</p>
     </div>
   );

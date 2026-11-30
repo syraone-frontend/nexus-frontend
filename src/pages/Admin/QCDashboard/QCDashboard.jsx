@@ -175,7 +175,7 @@ export default function QCDashboard() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Card className={sy.CARD}>
               <CardHeader className="pb-2">
-                <CardTitle className="section-label">
+                <CardTitle className="section-label rtl:!text-[13px]">
                   {t('qc.stats.validity')}
                 </CardTitle>
               </CardHeader>
@@ -191,7 +191,7 @@ export default function QCDashboard() {
 
             <Card className={sy.CARD}>
               <CardHeader className="pb-2">
-                <CardTitle className="section-label">
+                <CardTitle className="section-label rtl:!text-[13px]">
                   {t('qc.stats.qcFlagCount')}
                 </CardTitle>
               </CardHeader>

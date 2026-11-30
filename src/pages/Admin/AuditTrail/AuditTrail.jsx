@@ -145,14 +145,14 @@ export default function AuditTrail() {
                       <tr key={e.id + '-exp'} className="border-b border-[color:var(--sy-line)]">
                         <td colSpan={5} className="bg-[var(--sy-well)] px-4 py-4">
                           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-[12px] rtl:text-[13.5px] font-mono text-[var(--sy-text)] break-all">
-                            <div><div className="section-label mb-1 font-sans">{t('auditTrail.details.eventId')}</div>{e.id}</div>
-                            <div><div className="section-label mb-1 font-sans">{t('auditTrail.details.requestId')}</div>{e.request_id || '—'}</div>
-                            <div><div className="section-label mb-1 font-sans">{t('auditTrail.details.userId')}</div>{e.user_id || '—'}</div>
-                            <div><div className="section-label mb-1 font-sans">{t('auditTrail.details.ip')}</div>{e.ip_address || '—'}</div>
-                            <div className="col-span-2 md:col-span-4"><div className="section-label mb-1 font-sans">{t('auditTrail.details.timestampUtc')}</div>{e.timestamp}</div>
+                            <div><div className="section-label rtl:!text-[13px] mb-1 font-sans">{t('auditTrail.details.eventId')}</div>{e.id}</div>
+                            <div><div className="section-label rtl:!text-[13px] mb-1 font-sans">{t('auditTrail.details.requestId')}</div>{e.request_id || '—'}</div>
+                            <div><div className="section-label rtl:!text-[13px] mb-1 font-sans">{t('auditTrail.details.userId')}</div>{e.user_id || '—'}</div>
+                            <div><div className="section-label rtl:!text-[13px] mb-1 font-sans">{t('auditTrail.details.ip')}</div>{e.ip_address || '—'}</div>
+                            <div className="col-span-2 md:col-span-4"><div className="section-label rtl:!text-[13px] mb-1 font-sans">{t('auditTrail.details.timestampUtc')}</div>{e.timestamp}</div>
                             {e.details && (
                               <div className="col-span-2 md:col-span-4">
-                                <div className="section-label mb-1 font-sans">{t('auditTrail.details.details')}</div>
+                                <div className="section-label rtl:!text-[13px] mb-1 font-sans">{t('auditTrail.details.details')}</div>
                                 {/* TODO(i18n): JSON dump intentionally left as raw debug payload. */}
                                 <pre className="text-[11.5px] rtl:text-[12.5px] bg-[var(--sy-glass-2)] text-[var(--sy-text)] border border-[color:var(--sy-line)] rounded-[14px] p-3 overflow-auto max-h-64 whitespace-pre-wrap break-all">
                                   {JSON.stringify(e.details, null, 2)}

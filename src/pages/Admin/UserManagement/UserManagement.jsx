@@ -180,19 +180,19 @@ export default function UserManagement() {
           {currentUser ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               <div>
-                <p className="section-label mb-1">
+                <p className="section-label rtl:!text-[13px] mb-1">
                   {t('userManagement.currentUser.fullName')}
                 </p>
                 <p className="text-sm font-medium text-[var(--sy-text)]">{currentUser.full_name}</p>
               </div>
               <div>
-                <p className="section-label mb-1">
+                <p className="section-label rtl:!text-[13px] mb-1">
                   {t('userManagement.currentUser.email')}
                 </p>
                 <p className="text-sm text-[var(--sy-text)] break-all">{currentUser.email}</p>
               </div>
               <div>
-                <p className="section-label mb-1">
+                <p className="section-label rtl:!text-[13px] mb-1">
                   {t('userManagement.currentUser.role')}
                 </p>
                 <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs rtl:text-[13px] font-medium capitalize ${ROLE_BADGE_COLORS[currentUser.role] || 'bg-transparent text-[var(--sy-muted)]'}`}>
@@ -200,7 +200,7 @@ export default function UserManagement() {
                 </span>
               </div>
               <div>
-                <p className="section-label mb-1">
+                <p className="section-label rtl:!text-[13px] mb-1">
                   {t('userManagement.currentUser.status')}
                 </p>
                 <span className={sy.STATUS}>

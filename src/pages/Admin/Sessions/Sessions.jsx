@@ -320,7 +320,7 @@ export default function Sessions() {
           <div className={sy.SECTION_TITLE}>{t('sessions.assignPanel.heading')}</div>
           <div className="flex items-baseline justify-between gap-4">
             <div>
-              <div className="section-label">
+              <div className="section-label rtl:!text-[13px]">
                 {assignDirectMode ? t('sessions.assignPanel.directLabel') : t('sessions.assignPanel.customizedLabel')}
               </div>
               <div className="text-sm text-[var(--sy-text)] font-semibold mt-1">

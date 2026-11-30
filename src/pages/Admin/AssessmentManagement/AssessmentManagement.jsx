@@ -47,7 +47,7 @@ function PdfDropdown({ reportId, onDownload, t }) {
             {t('assessmentManagement.reports.fullReport')}
           </button>
           <div className="my-1 h-px bg-[var(--sy-line)]" />
-          <div className="section-label px-3 pt-1 pb-0.5">
+          <div className="section-label rtl:!text-[13px] px-3 pt-1 pb-0.5">
             {t('assessmentManagement.reports.perDomain')}
           </div>
           {domains === null ? (
@@ -235,7 +235,7 @@ export default function AssessmentManagement() {
       {/* Header */}
       <div className="relative">
         <div className="relative">
-          <p className="section-label mb-2">{t('assessmentManagement.administration')}</p>
+          <p className="section-label rtl:!text-[13px] mb-2">{t('assessmentManagement.administration')}</p>
           <h1 className={sy.PAGE_TITLE}>{t('assessmentManagement.title')}</h1>
           <p className={sy.PAGE_SUB}>{t('assessmentManagement.subtitle')}</p>
         </div>
@@ -326,19 +326,19 @@ export default function AssessmentManagement() {
                   {/* Session details */}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs rtl:text-[13px]">
                     <div>
-                      <p className="section-label mb-1">{t('assessmentManagement.session.sessionId')}</p>
+                      <p className="section-label rtl:!text-[13px] mb-1">{t('assessmentManagement.session.sessionId')}</p>
                       <p className="font-mono text-[var(--sy-muted)]">{session.id.slice(0, 12)}...</p>
                     </div>
                     <div>
-                      <p className="section-label mb-1">{t('assessmentManagement.session.items')}</p>
+                      <p className="section-label rtl:!text-[13px] mb-1">{t('assessmentManagement.session.items')}</p>
                       <p className="tabular-nums text-[var(--sy-text)]">{session.answered_items} / {session.total_items}</p>
                     </div>
                     <div>
-                      <p className="section-label mb-1">{t('assessmentManagement.session.condition')}</p>
+                      <p className="section-label rtl:!text-[13px] mb-1">{t('assessmentManagement.session.condition')}</p>
                       <p className="text-[var(--sy-text)]">{t('assessmentManagement.session.moduleOrder', { condition: session.counterbalance_condition })}</p>
                     </div>
                     <div>
-                      <p className="section-label mb-1">{t('assessmentManagement.session.completed')}</p>
+                      <p className="section-label rtl:!text-[13px] mb-1">{t('assessmentManagement.session.completed')}</p>
                       <p className="text-[var(--sy-text)]">{session.completed_at ? new Date(session.completed_at).toLocaleString() : '—'}</p>
                     </div>
                   </div>
