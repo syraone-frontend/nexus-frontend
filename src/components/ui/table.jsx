@@ -11,7 +11,7 @@ function Table({
     <div data-slot="table-container" className="relative w-full overflow-x-auto">
       <table
         data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
+        className={cn("w-full caption-bottom border-separate border-spacing-0 text-[13.5px] text-sy-text", className)}
         {...props} />
     </div>
   );
@@ -24,7 +24,7 @@ function TableHeader({
   return (
     <thead
       data-slot="table-header"
-      className={cn("[&_tr]:border-b", className)}
+      className={cn("[&_th]:border-b [&_th]:border-sy-line", className)}
       {...props} />
   );
 }
@@ -36,7 +36,7 @@ function TableBody({
   return (
     <tbody
       data-slot="table-body"
-      className={cn("[&_tr:last-child]:border-0", className)}
+      className={cn("[&_tr:last-child>td]:border-b-0", className)}
       {...props} />
   );
 }
@@ -48,7 +48,7 @@ function TableFooter({
   return (
     <tfoot
       data-slot="table-footer"
-      className={cn("border-t bg-muted/50 font-medium [&>tr]:last:border-b-0", className)}
+      className={cn("font-semibold [&_td]:border-t [&_td]:border-sy-line", className)}
       {...props} />
   );
 }
@@ -61,7 +61,7 @@ function TableRow({
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b transition-all duration-200 hover:bg-[var(--primary)]/10 hover:scale-[1.01] hover:z-10 hover:relative has-aria-expanded:bg-[var(--primary)]/10 data-[state=selected]:bg-[var(--primary)]/15",
+        "transition-colors duration-150 hover:bg-sy-well has-aria-expanded:bg-sy-well data-[state=selected]:bg-sy-well",
         className
       )}
       {...props} />
@@ -76,7 +76,7 @@ function TableHead({
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0",
+        "h-10 px-3 py-2.5 text-start align-middle text-[12px] font-semibold whitespace-nowrap text-sy-muted [&:has([role=checkbox])]:pe-0",
         className
       )}
       {...props} />
@@ -91,7 +91,7 @@ function TableCell({
     <td
       data-slot="table-cell"
       className={cn(
-        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        "border-b border-sy-line p-3 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0",
         className
       )}
       {...props} />
@@ -105,7 +105,7 @@ function TableCaption({
   return (
     <caption
       data-slot="table-caption"
-      className={cn("mt-4 text-sm text-muted-foreground", className)}
+      className={cn("mt-4 text-[12.5px] text-sy-muted", className)}
       {...props} />
   );
 }
@@ -125,10 +125,10 @@ function SortableTableHead({ children, sortKey, currentSort, ascValue, descValue
       <button
         type="button"
         onClick={() => onSort(next)}
-        className="inline-flex items-center gap-1.5 bg-transparent border-0 cursor-pointer text-inherit font-medium hover:text-[var(--text-primary)]"
+        className={`inline-flex items-center gap-1.5 bg-transparent border-0 cursor-pointer font-semibold hover:text-sy-text ${isAsc || isDesc ? 'text-sy-text' : 'text-inherit'}`}
       >
         {children}
-        <Icon className={`h-3.5 w-3.5 ${isAsc || isDesc ? 'text-[var(--primary)]' : 'text-[var(--text-faint)] opacity-60'}`} />
+        <Icon className={`h-3.5 w-3.5 ${isAsc || isDesc ? 'text-sy-text' : 'text-sy-faint'}`} />
       </button>
     </TableHead>
   );
