@@ -1098,14 +1098,10 @@ export default function ControlGrid() {
 
         .cg-grid {
           display: grid;
-          grid-template-columns: repeat(6, minmax(0, 1fr));
+          grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
           gap: 10px;
         }
-        @media (max-width: 1400px) {
-          .cg-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-        }
         @media (max-width: 1100px) {
-          .cg-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
           .cg-canvas { grid-template-columns: minmax(0, 1fr) 320px; }
           .cg-hero { grid-template-columns: minmax(0, 1fr); }
         }
@@ -1113,7 +1109,7 @@ export default function ControlGrid() {
           .cg-root { inset-inline-start: 0; }
         }
         @media (max-width: 820px) {
-          .cg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .cg-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
           .cg-canvas { grid-template-columns: minmax(0, 1fr); }
           .cg-topbar { grid-template-columns: minmax(0, 1fr); }
           .cg-session-picker, .cg-run-meta { justify-self: start; }
@@ -1182,6 +1178,7 @@ export default function ControlGrid() {
           letter-spacing: .04em;
           color: var(--cg-ink-3);
           font-variant-numeric: tabular-nums;
+          white-space: nowrap;
         }
         .cg-cell-id::before {
           content: "";
@@ -1213,13 +1210,13 @@ export default function ControlGrid() {
           color: var(--cg-ink);
           font-variant-numeric: tabular-nums;
         }
-        .cg-cell-conf { font-size: 11.5px; font-weight: 600; color: var(--cg-ink-3); }
+        .cg-cell-conf { font-size: 11.5px; font-weight: 600; color: var(--cg-ink-3); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .cg-cell-hidden-stamp {
           font-size: 11.5px;
           font-weight: 600;
           color: var(--cg-ink-3);
           border: 1px dashed var(--cg-line-2);
-          border-radius: var(--sy-r-ctl);
+          border-radius: 10px;
           padding: 3px 10px;
         }
         .cg-cell-bar {

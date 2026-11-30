@@ -167,7 +167,7 @@ export default function NormsViewer() {
                   <tr key={code} className="border-b border-sy-line last:border-b-0 hover:bg-sy-well">
                     <td className="px-3 py-3">
                       <div className="flex items-baseline gap-3">
-                        <span className="text-sy-muted text-[11px] font-bold w-12 shrink-0 tabular-nums">{code}</span>
+                        <span className="text-sy-muted text-[11px] font-bold w-14 shrink-0 whitespace-nowrap tabular-nums">{code}</span>
                         <span className="text-sy-text font-semibold">{name}</span>
                       </div>
                     </td>
