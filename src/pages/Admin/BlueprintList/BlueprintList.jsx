@@ -337,16 +337,16 @@ export default function BlueprintList() {
           <Table>
             <TableHeader>
               <TableRow className="border-sy-line hover:scale-100 hover:bg-transparent">
-                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-xs font-semibold text-sy-muted">{t('blueprintList.table.roleTitle')}</TableHead>
-                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-xs font-semibold text-sy-muted">{t('blueprintList.table.code')}</TableHead>
-                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-xs font-semibold text-sy-muted">{t('blueprintList.table.jobFamily')}</TableHead>
-                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-xs font-semibold text-sy-muted">{t('blueprintList.table.level')}</TableHead>
-                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-xs font-semibold text-sy-muted">{t('blueprintList.table.version')}</TableHead>
-                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-xs font-semibold text-sy-muted">{t('blueprintList.table.status')}</TableHead>
-                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-xs font-semibold text-sy-muted">{t('blueprintList.table.bqScore')}</TableHead>
-                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-xs font-semibold text-sy-muted">{t('blueprintList.table.validity')}</TableHead>
-                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-xs font-semibold text-sy-muted">{t('blueprintList.table.revalidation')}</TableHead>
-                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-xs font-semibold text-sy-muted">{t('blueprintList.table.dimensions')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.roleTitle')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.code')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.jobFamily')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.level')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.version')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.status')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.bqScore')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.validity')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.revalidation')}</TableHead>
+                <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-start text-xs font-semibold text-sy-muted">{t('blueprintList.table.dimensions')}</TableHead>
                 <TableHead className="h-auto px-3 pt-3.5 pb-2.5 text-end text-xs font-semibold text-sy-muted">{t('blueprintList.table.actions')}</TableHead>
               </TableRow>
             </TableHeader>
