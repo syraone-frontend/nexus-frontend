@@ -89,7 +89,7 @@ export default function Settings() {
   }
 
   return (
-    <div className="space-y-8 max-w-4xl">
+    <div className="space-y-8 max-w-4xl mx-auto">
       <PageHeader title={t('settings.heading')} subtitle={t('settings.subtitle')} glowColor="amber" />
 
       {/* Platform Health */}
@@ -104,7 +104,7 @@ export default function Settings() {
             size="sm"
             onClick={checkHealth}
             disabled={healthLoading}
-            className="neu-btn min-h-[34px] px-3.5 text-[12.5px]"
+            className="neu-btn min-h-[34px] px-3.5 text-[12.5px] [html[lang=ar]_&]:text-[14px]"
           >
             {healthLoading ? t('settings.platformHealth.checking') : t('settings.platformHealth.refresh')}
           </Button>
@@ -123,14 +123,14 @@ export default function Settings() {
           ) : health ? (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
               <div>
-                <p className="text-[12.5px] font-semibold text-sy-muted mb-1.5">{t('settings.platformHealth.apiStatus')}</p>
+                <p className="text-[12.5px] [html[lang=ar]_&]:text-[14px] font-semibold text-sy-muted mb-1.5">{t('settings.platformHealth.apiStatus')}</p>
                 <div className="flex items-center gap-2">
                   <span aria-hidden="true" className={`${DOT} ${health.status === 'healthy' || health.status === 'ok' ? 'bg-sy-good' : 'bg-sy-bad'}`} />
                   <span className="text-sm font-semibold text-sy-text">{health.status ? healthStatusLabel(t, health.status) : t('settings.platformHealth.unknown')}</span>
                 </div>
               </div>
               <div>
-                <p className="text-[12.5px] font-semibold text-sy-muted mb-1.5">{t('settings.platformHealth.database')}</p>
+                <p className="text-[12.5px] [html[lang=ar]_&]:text-[14px] font-semibold text-sy-muted mb-1.5">{t('settings.platformHealth.database')}</p>
                 <div className="flex items-center gap-2">
                   <span aria-hidden="true" className={`${DOT} ${health.database === 'connected' || health.db_status === 'ok' ? 'bg-sy-good' : 'bg-sy-butter'}`} />
                   <span className="text-sm font-semibold text-sy-text">
@@ -141,7 +141,7 @@ export default function Settings() {
                 </div>
               </div>
               <div>
-                <p className="text-[12.5px] font-semibold text-sy-muted mb-1.5">{t('settings.platformHealth.version')}</p>
+                <p className="text-[12.5px] [html[lang=ar]_&]:text-[14px] font-semibold text-sy-muted mb-1.5">{t('settings.platformHealth.version')}</p>
                 <span className="text-sm font-semibold text-sy-text tabular-nums">{health.version || health.api_version || 'V1'}</span>
               </div>
             </div>

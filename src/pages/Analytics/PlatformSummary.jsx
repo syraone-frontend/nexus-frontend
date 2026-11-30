@@ -68,7 +68,7 @@ export default function PlatformSummary() {
           <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {COUNT_KEYS.map((key) => (
               <div key={key} className="rounded-[18px] bg-sy-well p-3 min-w-0">
-                <dt className="text-[12.5px] text-sy-muted truncate">
+                <dt className="text-[12.5px] [html[lang=ar]_&]:text-[14px] text-sy-muted truncate">
                   {t(`w3Analytics.summary.counts.${COUNT_LABEL_KEYS[key]}`)}
                 </dt>
                 <dd

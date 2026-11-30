@@ -27,7 +27,7 @@ const SHAREABLE_AUDIENCES = ['hiring_manager', 'candidate', 'executive'];
 
 // Syra look: glass panes, chip pickers (pressed = ink), 14px fields, ink primary.
 const CARD = 'glass-card gap-0 py-0 ring-0';
-const FIELD_LABEL = 'text-[12.5px] font-semibold text-sy-muted mb-2 block';
+const FIELD_LABEL = 'text-[12.5px] [html[lang=ar]_&]:text-[14px] font-semibold text-sy-muted mb-2 block';
 const CHIP = 'min-h-[30px] text-xs font-semibold px-3.5 py-1.5 rounded-full border transition-colors';
 const CHIP_ON = 'bg-sy-ink text-sy-on-ink border-transparent';
 const CHIP_OFF = 'bg-sy-glass-2 border-sy-line-2 text-sy-text hover:bg-sy-glass-3';
@@ -120,7 +120,7 @@ export default function ShareReport() {
 
   if (!sessionId && !picked) {
     return (
-      <div className="space-y-8 max-w-4xl">
+      <div className="space-y-8 max-w-4xl mx-auto">
         <PageHeader title={t('share.pickerTitle')} subtitle={t('share.pickerSubtitle')} glowColor="amber" />
         {reports === null && <p className="text-sm text-sy-muted">{t('share.loading')}</p>}
         {reports && reports.length === 0 && <p className="text-sm text-sy-muted">{t('share.empty')}</p>}
@@ -153,7 +153,7 @@ export default function ShareReport() {
   }
 
   return (
-    <div className="space-y-8 max-w-3xl">
+    <div className="space-y-8 max-w-3xl mx-auto">
       <PageHeader title={t('share.title')} subtitle={t('share.subtitle')} glowColor="amber" />
 
       <div className={`${SY_GOOD_BOX} p-4 text-xs text-sy-text`}>
@@ -198,7 +198,7 @@ export default function ShareReport() {
           </div>
 
           <div>
-            <label className={FIELD_LABEL}>{t('share.fields.recipientEmail')} <span className="text-sy-faint font-normal">{t('share.fields.optional')}</span></label>
+            <label className={FIELD_LABEL}>{t('share.fields.recipientEmail')} <span className="text-sy-muted font-normal">{t('share.fields.optional')}</span></label>
             <Input
               type="email"
               value={recipientEmail}
@@ -238,7 +238,7 @@ export default function ShareReport() {
                       <span className="text-xs font-semibold text-sy-good tabular-nums">{t('share.active.openCount', { count: s.access_count })}</span>
                     )}
                     {s.is_active && (
-                      <Button onClick={() => revoke(s.id)} variant="ghost" size="sm" className="ms-auto neu-btn min-h-[34px] px-3.5 text-[12.5px] text-sy-bad hover:text-sy-bad">{t('share.actions.revoke')}</Button>
+                      <Button onClick={() => revoke(s.id)} variant="ghost" size="sm" className="ms-auto neu-btn min-h-[34px] px-3.5 text-[12.5px] [html[lang=ar]_&]:text-[14px] text-sy-bad hover:text-sy-bad">{t('share.actions.revoke')}</Button>
                     )}
                   </div>
                   <div className="flex items-center gap-2">
@@ -246,7 +246,7 @@ export default function ShareReport() {
                       {shareUrl}
                     </code>
                     {s.is_active && (
-                      <Button onClick={() => copy(shareUrl)} variant="outline" size="sm" className="shrink-0 neu-btn min-h-[34px] px-3.5 text-[12.5px]">
+                      <Button onClick={() => copy(shareUrl)} variant="outline" size="sm" className="shrink-0 neu-btn min-h-[34px] px-3.5 text-[12.5px] [html[lang=ar]_&]:text-[14px]">
                         {copied === shareUrl ? t('share.actions.copied') : t('share.actions.copy')}
                       </Button>
                     )}
@@ -354,11 +354,11 @@ export function SharedReportViewer() {
     >
       <span style={{ color: 'var(--sy-butter-ink)' }}>◆</span>
       <span>{t('share.viewer.banner.label')}</span>
-      <span style={{ color: 'var(--sy-faint)' }}>·</span>
+      <span style={{ color: 'var(--sy-muted)' }}>·</span>
       <span>{t('share.viewer.banner.audiencePrefix')} <strong style={{ color: 'var(--sy-text)' }}>{t(`share.audience.${resolved.audience}`, { defaultValue: resolved.audience.toUpperCase().replace(/_/g, ' ') })}</strong></span>
       {resolved.expires_at && (
         <>
-          <span style={{ color: 'var(--sy-faint)' }}>·</span>
+          <span style={{ color: 'var(--sy-muted)' }}>·</span>
           <span>{t('share.viewer.banner.expiresPrefix')} {new Date(resolved.expires_at).toLocaleDateString(i18n.language)}</span>
         </>
       )}

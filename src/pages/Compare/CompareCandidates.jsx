@@ -173,7 +173,7 @@ export default function CompareCandidates() {
   }, [selected, dimRows, scoreFor]);
 
   return (
-    <div className="space-y-8 max-w-6xl">
+    <div className="space-y-8 max-w-6xl mx-auto">
       <PageHeader
         title={t('compare.title')}
         subtitle={t('compare.subtitle')}

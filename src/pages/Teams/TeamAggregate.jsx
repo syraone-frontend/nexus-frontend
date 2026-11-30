@@ -22,8 +22,8 @@ function dimKey(code) {
 }
 
 // Form field (DESIGN §9.2): 14px radius, --line-2 border, focus = --text border, no glow
-const inputCls = 'w-full min-h-11 rounded-[14px] border border-sy-line-2 bg-sy-glass-2 px-4 py-2.5 text-sm text-sy-text placeholder:text-sy-faint focus:outline-none focus:border-sy-text';
-const labelCls = 'block text-[12.5px] font-semibold text-sy-muted mb-1.5';
+const inputCls = 'w-full min-h-11 rounded-[14px] border border-sy-line-2 bg-sy-glass-2 px-4 py-2.5 text-sm text-sy-text placeholder:text-sy-muted focus:outline-none focus:border-sy-text';
+const labelCls = 'block text-[12.5px] [html[lang=ar]_&]:text-[14px] font-semibold text-sy-muted mb-1.5';
 
 // Team results are about people: neutral confidence scale, never red/green.
 const TONE_STRENGTH = 'var(--sy-conf-high)';
@@ -111,7 +111,7 @@ export default function TeamAggregate() {
   );
 
   return (
-    <div className="space-y-8 max-w-5xl">
+    <div className="space-y-8 max-w-5xl mx-auto">
       <PageHeader title={t('w3Outcomes.teams.title')} subtitle={t('w3Outcomes.teams.subtitle')} />
 
       <form onSubmit={submit} noValidate className="glass-card p-[18px] sm:p-6 space-y-4" aria-labelledby="w3t-members">

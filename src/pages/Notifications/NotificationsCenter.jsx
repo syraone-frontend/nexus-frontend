@@ -110,7 +110,7 @@ export default function NotificationsCenter() {
   const unreadCount = events ? events.filter(e => !e.read_at).length : 0;
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-6 max-w-4xl mx-auto">
       <PageHeader
         title={t('notifications.title')}
         subtitle={t('notifications.subtitleSummary', { unread: unreadCount, total: events?.length || 0 })}
@@ -118,8 +118,8 @@ export default function NotificationsCenter() {
       />
 
       <div className="flex items-center gap-3 flex-wrap">
-        <Button variant="outline" size="sm" className="neu-btn min-h-[34px] px-3.5 text-[12.5px]" onClick={markAllRead} disabled={unreadCount === 0}>{t('notifications.markAllRead')}</Button>
-        <Button variant="outline" size="sm" className="neu-btn min-h-[34px] px-3.5 text-[12.5px]" onClick={refresh}>{t('notifications.refresh')}</Button>
+        <Button variant="outline" size="sm" className="neu-btn min-h-[34px] px-3.5 text-[12.5px] [html[lang=ar]_&]:text-[14px]" onClick={markAllRead} disabled={unreadCount === 0}>{t('notifications.markAllRead')}</Button>
+        <Button variant="outline" size="sm" className="neu-btn min-h-[34px] px-3.5 text-[12.5px] [html[lang=ar]_&]:text-[14px]" onClick={refresh}>{t('notifications.refresh')}</Button>
       </div>
 
       <FilterBar schema={NOTIF_FILTER_SCHEMA} filters={filters} t={t} shown={visible?.length || 0} total={events?.length || 0} />
