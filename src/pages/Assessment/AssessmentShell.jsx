@@ -383,9 +383,11 @@ export default function AssessmentShell() {
       <div className="px-3 sm:px-5 pt-3 pb-1">
         <div className="max-w-2xl mx-auto">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-2 text-[12.5px]">
-            <span className="section-label">{moduleInfo?.name}</span>
-            <span className="text-[var(--sy-muted)] tabular-nums">
-              <span className="font-semibold text-[var(--sy-text)]">{currentItemIndex + 1}</span>{' '}
+            {/* This row sits on the bare mesh (no glass), where --sy-muted drops
+                under 4.5:1 on the peach blob: text colour, hierarchy by weight. */}
+            <span className="section-label text-[var(--sy-text)]">{moduleInfo?.name}</span>
+            <span className="font-medium text-[var(--sy-text)] tabular-nums">
+              <span className="font-bold">{currentItemIndex + 1}</span>{' '}
               <span>/ {currentItems.length}</span> — {t('shell.answeredCounter', { answered: answeredCount, total: currentItems.length })}
             </span>
           </div>
@@ -402,7 +404,7 @@ export default function AssessmentShell() {
       {/* Item content: one question per screen */}
       <main className="max-w-2xl mx-auto px-3 sm:px-5 pt-6 pb-12">
         {currentItem && (
-          <div className="mb-3 text-[12.5px] font-semibold text-[var(--sy-muted)] tabular-nums">
+          <div className="mb-3 text-[12.5px] font-semibold text-[var(--sy-text)] tabular-nums">
             {/* No item codes: candidates never see item identifiers (PRD §4.2 exposure controls) */}
             {t('shell.questionCounter', { current: currentItemIndex + 1, total: currentItems.length })}
           </div>
