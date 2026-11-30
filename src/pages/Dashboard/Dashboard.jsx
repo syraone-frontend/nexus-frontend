@@ -966,7 +966,7 @@ export default function Dashboard() {
       </div>
 
       {/* ── Recent Activity ── */}
-      <div className={`${CARD} lg:col-span-5`} style={{ animationDelay: '900ms' }}>
+      <div className={`${CARD} lg:col-span-12 xl:col-span-4`} style={{ animationDelay: '900ms' }}>
         <SectionHeader>{td('sections.recentActivity')}</SectionHeader>
         {recentActivity ? (
           <div className="space-y-0">
@@ -987,7 +987,7 @@ export default function Dashboard() {
       </div>
 
       {/* ── Scoring Pipeline with Track (static config) ── */}
-      <div className={`${CARD} lg:col-span-7`} style={{ animationDelay: '1000ms' }}>
+      <div className={`${CARD} lg:col-span-12 xl:col-span-8`} style={{ animationDelay: '1000ms' }}>
         <div className="flex min-h-10 flex-wrap items-center justify-between gap-3 mb-5">
           <h2 className="text-[15px] font-semibold tracking-[-0.005em] text-[var(--sy-text)]">{td('sections.scoringPipeline')}</h2>
           <span className="rounded-full bg-[var(--sy-well)] px-2.5 py-1 text-xs font-semibold text-[var(--sy-text)] tabular-nums">
@@ -1001,7 +1001,7 @@ export default function Dashboard() {
         </div>
 
         <div className="overflow-x-auto -mx-1 px-1 pb-1">
-          <div className="flex items-start justify-between relative min-w-[560px]">
+          <div className="flex items-start justify-between gap-1 relative min-w-[680px]">
             <div aria-hidden="true" className="absolute top-[5px] inset-x-4 h-px bg-[var(--sy-line-2)]" />
 
             {(pipelineStatus?.stages || pipelineStages).map((stage, i) => {
@@ -1015,7 +1015,7 @@ export default function Dashboard() {
                   ? TONE.tomato
                   : TONE.faint;
               return (
-                <div key={i} className="relative flex flex-col items-center gap-2 z-10" style={{ minWidth: 60 }}>
+                <div key={i} className="relative flex flex-col items-center gap-2 z-10" style={{ minWidth: 68, flex: '1 1 0' }}>
                   <div
                     className="w-3 h-3 rounded-full"
                     style={{ background: statusColor, boxShadow: '0 0 0 3px var(--sy-bg)' }}
@@ -1065,9 +1065,9 @@ export default function Dashboard() {
           <div className={`${CARD} lg:col-span-6`} style={{ animationDelay: '1100ms' }}>
             <SectionHeader>{td('sections.itemMethodDistribution')}</SectionHeader>
             <ResponsiveContainer width="100%" height={200}>
-              <BarChart data={itemMethodData} layout="vertical" margin={{ left: 20 }}>
-                <XAxis type="number" {...chart.axis} allowDecimals={false} />
-                <YAxis dataKey="method" type="category" {...chart.axis} width={90} />
+              <BarChart data={itemMethodData} layout="vertical" margin={isRtl ? { right: 20 } : { left: 20 }}>
+                <XAxis type="number" {...chart.axis} allowDecimals={false} reversed={isRtl} />
+                <YAxis dataKey="method" type="category" {...chart.axis} tick={isRtl ? { ...chart.axis.tick, direction: 'ltr' } : chart.axis.tick} width={90} orientation={isRtl ? 'right' : 'left'} />
                 <Tooltip content={<DarkTooltip />} cursor={{ fill: 'var(--sy-well)' }} />
                 <Bar dataKey="count" {...chart.bar(TONE.ink)} fillOpacity={0.82} barSize={12} background={chart.barTrack} />
               </BarChart>
@@ -1079,9 +1079,9 @@ export default function Dashboard() {
           <div className={`${CARD} lg:col-span-6`} style={{ animationDelay: '1200ms' }}>
             <SectionHeader>{td('sections.bankGovernanceState')}</SectionHeader>
             <ResponsiveContainer width="100%" height={200}>
-              <BarChart data={governanceStateData} layout="vertical" margin={{ left: 20 }}>
-                <XAxis type="number" {...chart.axis} allowDecimals={false} />
-                <YAxis dataKey="state" type="category" {...chart.axis} width={90} />
+              <BarChart data={governanceStateData} layout="vertical" margin={isRtl ? { right: 20 } : { left: 20 }}>
+                <XAxis type="number" {...chart.axis} allowDecimals={false} reversed={isRtl} />
+                <YAxis dataKey="state" type="category" {...chart.axis} tick={isRtl ? { ...chart.axis.tick, direction: 'ltr' } : chart.axis.tick} width={90} orientation={isRtl ? 'right' : 'left'} />
                 <Tooltip content={<DarkTooltip />} cursor={{ fill: 'var(--sy-well)' }} />
                 <Bar dataKey="count" {...chart.bar(TONE.pine)} barSize={12} background={chart.barTrack} />
               </BarChart>
