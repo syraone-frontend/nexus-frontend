@@ -202,11 +202,11 @@ export default function Login() {
           </div>
         </section>
 
-        {/* Right — calm brand panel: the Syra mark on a solid pine block */}
+        {/* Right — brand panel: the Syra mark on its own black, softly lit */}
         <aside className="login-brandcol" aria-hidden="true">
           <div className="login-brandpanel">
             <span className="login-brandpanel-mark">
-              <img src={syraMark} alt="" width="96" height="96" />
+              <img src={syraMark} alt="" width="300" height="300" />
             </span>
             <div className="login-brandpanel-caption">
               <div className="login-brandpanel-line">{t('login.robot.line1')}</div>
@@ -393,23 +393,29 @@ export default function Login() {
           position: relative; z-index: 4;
           display: flex; padding: 24px 0;
         }
+        /* The Syra mark is white-on-black: the panel IS the brand black (it never
+           inverts), lit by soft pine/butter glows so it reads as space, not a box. */
         .login-brandpanel {
           position: relative; flex: 1;
           display: flex; flex-direction: column; align-items: center; justify-content: center;
           min-height: 420px;
-          background: var(--sy-pine);
-          color: var(--sy-on-pine);
+          background:
+            radial-gradient(60% 55% at 50% 46%, rgba(255,255,255,.07), transparent 70%), /* sy-allow-color: glow on the always-black brand panel */
+            radial-gradient(70% 60% at 85% 100%, color-mix(in srgb, var(--sy-pine) 55%, transparent), transparent 70%),
+            radial-gradient(55% 45% at 10% 0%, color-mix(in srgb, var(--sy-butter) 16%, transparent), transparent 70%),
+            var(--sy-brand-square);
+          color: var(--sy-cream);
+          border: 1px solid color-mix(in srgb, var(--sy-cream) 8%, transparent);
           border-radius: var(--sy-r-card);
-          box-shadow: var(--sy-shadow-tile);
+          box-shadow: var(--sy-shadow-pop);
           overflow: hidden;
         }
-        .login-brandpanel-mark {
-          width: 132px; height: 132px; border-radius: 34px;
-          display: grid; place-items: center;
-          background: var(--sy-brand-square);
-          box-shadow: var(--sy-shadow-tile);
+        .login-brandpanel-mark { display: grid; place-items: center; }
+        .login-brandpanel-mark img {
+          width: min(46%, 300px); height: auto; aspect-ratio: 1; object-fit: contain;
+          filter: drop-shadow(0 18px 40px rgba(0,0,0,.45)); /* sy-allow-color: shadow on brand black */
         }
-        .login-brandpanel-mark img { width: 104px; height: 104px; object-fit: contain; }
+        .login-brandpanel-mark { width: 100%; }
         .login-brandpanel-caption {
           position: absolute; inset-inline: 28px; bottom: 24px;
           display: flex; flex-direction: column; gap: 4px; text-align: start;
@@ -435,8 +441,8 @@ export default function Login() {
           .login-split { grid-template-columns: minmax(0, 1fr); padding: 0 16px; }
           .login-brandcol { order: -1; padding: 8px 0 0; }
           .login-brandpanel { min-height: 150px; flex-direction: row; justify-content: flex-start; gap: 18px; padding: 20px 22px; }
-          .login-brandpanel-mark { width: 72px; height: 72px; border-radius: 20px; }
-          .login-brandpanel-mark img { width: 56px; height: 56px; }
+          .login-brandpanel-mark { width: auto; }
+          .login-brandpanel-mark img { width: 72px; }
           .login-brandpanel-caption { position: static; }
           .login-formcol { padding: 16px 0 32px; }
           .login-topbar { padding: 14px 16px; }

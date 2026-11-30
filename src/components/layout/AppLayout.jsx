@@ -522,6 +522,15 @@ export default function AppLayout() {
     return () => { document.body.style.overflow = prev; };
   }, [mobileNavOpen]);
 
+  // Frost the top bar only once the page has scrolled (see .app-topbar CSS).
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const toggleGroup = useCallback((code) => {
     setOpenGroups((prev) => {
       const next = new Set(prev);
@@ -650,11 +659,17 @@ export default function AppLayout() {
         .app-user-link { transition: background-color .15s ease; }
         .app-user-link:hover { background: var(--sy-well); }
 
+        /* Top bar sits on the mesh (no slab). Once the page scrolls it frosts
+           so content passes under it legibly; the edge fades, no hard line. */
         .app-topbar {
-          background: color-mix(in srgb, var(--sy-bg) 70%, transparent);
-          -webkit-backdrop-filter: blur(14px);
-          backdrop-filter: blur(14px);
-          border-bottom: 1px solid var(--sy-line);
+          background: transparent;
+          transition: background-color .2s ease, box-shadow .2s ease;
+        }
+        .app-topbar[data-scrolled="true"] {
+          background: color-mix(in srgb, var(--sy-bg) 62%, transparent);
+          -webkit-backdrop-filter: blur(16px) saturate(1.1);
+          backdrop-filter: blur(16px) saturate(1.1);
+          box-shadow: 0 1px 0 var(--sy-line);
         }
 
         @media (max-width: 960px) {
@@ -1013,6 +1028,7 @@ export default function AppLayout() {
         {/* Topbar */}
         <header
           className="app-topbar"
+          data-scrolled={scrolled ? 'true' : 'false'}
           style={{
             height: 'var(--app-topbar-h)',
             display: 'flex',
