@@ -22,18 +22,22 @@ import {
 import PageHeader from '@/components/common/PageHeader';
 import EmptyState from '@/components/common/EmptyState';
 import { normalizeGovernance, governanceRunInfo } from '@/lib/governance';
+import * as sy from '../common/syStyles';
 
-const SEVERITY_CLASS = {
-  minor: 'bg-sky-400/10 text-sky-300 border-sky-400/30',
-  moderate: 'bg-amber-400/10 text-amber-300 border-amber-400/30',
-  severe: 'bg-rose-400/10 text-rose-300 border-rose-400/30',
-  disqualifying: 'bg-rose-500/20 text-rose-200 border-rose-400/50',
+// QC flag severity → Syra tone (data-quality state, not a judgement).
+const SEVERITY_TONE = {
+  minor: 'faint',
+  moderate: 'butter',
+  severe: 'tomato',
 };
 
 function SeverityBadge({ severity, label }) {
-  const cls = SEVERITY_CLASS[severity] || 'bg-white/5 text-[var(--text-muted)] border-[var(--divider)]';
+  if (severity === 'disqualifying') {
+    return <span className={sy.BADGE.tomato}>{label}</span>;
+  }
   return (
-    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${cls}`}>
+    <span className={sy.STATUS}>
+      <span aria-hidden className={sy.DOT} style={sy.dot(SEVERITY_TONE[severity] || 'faint')} />
       {label}
     </span>
   );
@@ -113,34 +117,34 @@ export default function QCDashboard() {
     <div className="space-y-8 max-w-5xl">
       <PageHeader title={t('qc.title')} subtitle={t('qc.subtitle')} glowColor="amber" />
 
-      <Card className="bg-transparent border-[var(--divider)]">
+      <Card className={sy.CARD}>
         <CardHeader>
-          <CardTitle className="text-[var(--text-primary)]">{t('qc.loadCard.heading')}</CardTitle>
+          <CardTitle className={sy.CARD_TITLE}>{t('qc.loadCard.heading')}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-end gap-3">
             <div className="flex-1 max-w-md space-y-1.5">
-              <Label htmlFor="gov-session-id" className="text-[var(--text-muted)]">{t('qc.loadCard.sessionIdLabel')}</Label>
+              <Label htmlFor="gov-session-id" className={sy.LABEL}>{t('qc.loadCard.sessionIdLabel')}</Label>
               <Input
                 id="gov-session-id"
                 placeholder={t('qc.loadCard.sessionIdPlaceholder')}
                 value={sessionId}
                 onChange={(e) => setSessionId(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleLoad()}
-                className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
+                className={sy.INPUT_UI}
               />
             </div>
             <Button
               onClick={handleLoad}
               disabled={loading || !sessionId.trim()}
-              className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
+              className={sy.BTN_INK}
             >
               {loading ? t('qc.loadCard.loading') : t('qc.loadCard.load')}
             </Button>
           </div>
 
           {error && (
-            <div className="mt-4 rounded-md bg-rose-400/10 border border-rose-400/20 p-3 text-sm text-rose-400">
+            <div className={`mt-4 ${sy.BANNER_ERR}`}>
               {error}
             </div>
           )}
@@ -169,42 +173,42 @@ export default function QCDashboard() {
       {governance && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Card className="bg-transparent border-[var(--divider)]">
+            <Card className={sy.CARD}>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-[var(--text-faint)] uppercase tracking-wide">
+                <CardTitle className="section-label">
                   {t('qc.stats.validity')}
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="flex items-center gap-3">
                   <ValidityBadge state={governance.validity_state} />
-                  <span className="text-sm text-[var(--text-faint)] font-mono">
+                  <span className="text-sm text-[var(--sy-muted)] font-mono">
                     {governance.validity_state}
                   </span>
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="bg-transparent border-[var(--divider)]">
+            <Card className={sy.CARD}>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-[var(--text-faint)] uppercase tracking-wide">
+                <CardTitle className="section-label">
                   {t('qc.stats.qcFlagCount')}
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="flex items-center gap-3">
                   <span
-                    className={`text-4xl font-extrabold ${
+                    className={`text-[38px] font-semibold leading-none tracking-[-0.03em] tabular-nums ${
                       governance.qc_flag_count === 0
-                        ? 'text-emerald-400'
+                        ? sy.TEXT_OK
                         : governance.qc_flag_count <= 2
-                        ? 'text-amber-400'
-                        : 'text-rose-400'
+                        ? sy.TEXT_WARN
+                        : sy.TEXT_ERR
                     }`}
                   >
                     {governance.qc_flag_count ?? 0}
                   </span>
-                  <span className="text-sm text-[var(--text-faint)]">
+                  <span className="text-sm text-[var(--sy-muted)]">
                     {t('qc.stats.flagsDetected', {
                       label: governance.qc_flag_count === 1
                         ? t('qc.stats.flagSingular')
@@ -216,18 +220,18 @@ export default function QCDashboard() {
             </Card>
           </div>
 
-          <Card className="bg-transparent border-[var(--divider)]" data-testid="qc-flags-card">
+          <Card className={sy.CARD} data-testid="qc-flags-card">
             <CardHeader>
-              <CardTitle className="text-[var(--text-primary)]">{t('qc.flagsCard.heading')}</CardTitle>
+              <CardTitle className={sy.CARD_TITLE}>{t('qc.flagsCard.heading')}</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               <div className="rounded-b-lg overflow-auto">
                 <Table>
                   <TableHeader>
-                    <TableRow className="bg-transparent border-[var(--divider)]">
-                      <TableHead className="pl-6 text-[var(--text-muted)]">{t('qc.flagsCard.table.flagType')}</TableHead>
-                      <TableHead className="text-[var(--text-muted)]">{t('qc.flagsCard.table.severity')}</TableHead>
-                      <TableHead className="text-[var(--text-muted)]">{t('qc.flagsCard.table.dimension')}</TableHead>
+                    <TableRow className={sy.TR_HEAD}>
+                      <TableHead className={`${sy.TH} ps-6`}>{t('qc.flagsCard.table.flagType')}</TableHead>
+                      <TableHead className={sy.TH}>{t('qc.flagsCard.table.severity')}</TableHead>
+                      <TableHead className={sy.TH}>{t('qc.flagsCard.table.dimension')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -235,22 +239,22 @@ export default function QCDashboard() {
                       flags.map((f, i) => (
                         <TableRow
                           key={`${f.flag_type}-${f.dimension_id ?? 'session'}-${i}`}
-                          className={`border-[var(--divider)] ${
+                          className={`${sy.TR} ${
                             f.severity === 'severe' || f.severity === 'disqualifying'
-                              ? 'bg-rose-400/5'
+                              ? 'bg-[color-mix(in_srgb,var(--sy-tomato)_6%,transparent)]'
                               : f.severity === 'moderate'
-                              ? 'bg-amber-400/5'
+                              ? 'bg-[color-mix(in_srgb,var(--sy-butter)_10%,transparent)]'
                               : ''
                           }`}
                         >
-                          <TableCell className="pl-6 text-sm font-medium text-[var(--text-secondary)]">
+                          <TableCell className="ps-6 text-sm font-semibold text-[var(--sy-text)]">
                             {t(`qc.flagTypes.${f.flag_type}`, { defaultValue: String(f.flag_type || '').replace(/_/g, ' ') })}
                           </TableCell>
                           <TableCell>
                             <SeverityBadge severity={f.severity} label={t(`qc.severity.${f.severity}`, { defaultValue: f.severity })} />
                           </TableCell>
-                          <TableCell className="font-mono text-sm text-[var(--text-secondary)]">
-                            {f.dimension_id || <span className="font-sans text-[var(--text-faint)]">{t('qc.flagsCard.sessionWide')}</span>}
+                          <TableCell className="font-mono text-sm text-[var(--sy-text)]">
+                            {f.dimension_id || <span className="font-sans text-[var(--sy-muted)]">{t('qc.flagsCard.sessionWide')}</span>}
                           </TableCell>
                         </TableRow>
                       ))
@@ -267,18 +271,18 @@ export default function QCDashboard() {
             </CardContent>
           </Card>
 
-          <Card className="bg-transparent border-[var(--divider)]">
+          <Card className={sy.CARD}>
             <CardHeader>
-              <CardTitle className="text-[var(--text-primary)]">{t('qc.dimensionsCard.heading')}</CardTitle>
+              <CardTitle className={sy.CARD_TITLE}>{t('qc.dimensionsCard.heading')}</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               <div className="rounded-b-lg overflow-auto">
                 <Table>
                   <TableHeader>
-                    <TableRow className="bg-transparent border-[var(--divider)]">
-                      <TableHead className="pl-6 text-[var(--text-muted)]">{t('qc.dimensionsCard.table.dimensionId')}</TableHead>
-                      <TableHead className="text-[var(--text-muted)]">{t('qc.dimensionsCard.table.rqLevel')}</TableHead>
-                      <TableHead className="text-[var(--text-muted)]">{t('qc.dimensionsCard.table.outputState')}</TableHead>
+                    <TableRow className={sy.TR_HEAD}>
+                      <TableHead className={`${sy.TH} ps-6`}>{t('qc.dimensionsCard.table.dimensionId')}</TableHead>
+                      <TableHead className={sy.TH}>{t('qc.dimensionsCard.table.rqLevel')}</TableHead>
+                      <TableHead className={sy.TH}>{t('qc.dimensionsCard.table.outputState')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -286,15 +290,15 @@ export default function QCDashboard() {
                       rows.map(({ dimId, rqLevel, outputState }) => (
                         <TableRow
                           key={dimId}
-                          className={`border-[var(--divider)] transition-colors ${
+                          className={`${sy.TR} ${
                             outputState === 'BLOCKED'
-                              ? 'bg-rose-400/5'
+                              ? 'bg-[color-mix(in_srgb,var(--sy-tomato)_6%,transparent)]'
                               : outputState === 'VISIBLE_WITH_CAUTION' || outputState === 'DOWNGRADED'
-                              ? 'bg-amber-400/5'
-                              : 'hover:bg-purple-500/10'
+                              ? 'bg-[color-mix(in_srgb,var(--sy-butter)_10%,transparent)]'
+                              : ''
                           }`}
                         >
-                          <TableCell className="pl-6 font-mono text-sm font-medium text-[var(--text-secondary)]">
+                          <TableCell className="ps-6 font-mono text-sm font-semibold text-[var(--sy-text)]">
                             {dimId}
                           </TableCell>
                           <TableCell>

@@ -3,21 +3,22 @@ import { useTranslation } from 'react-i18next';
 import { getBankStats } from '@/api/itemBanks';
 import { translateError } from '@/lib/http';
 import { glossaryLabel } from '@/i18n/enumLabel';
+import * as sy from '../common/syStyles';
 
 function CountList({ title, counts, label, testId }) {
   const { t } = useTranslation('admin');
   const entries = Object.entries(counts || {}).sort(([, a], [, b]) => b - a);
   return (
     <div className="space-y-2" data-testid={testId}>
-      <p className="text-xs text-[var(--text-faint)]">{title}</p>
+      <p className="section-label">{title}</p>
       {entries.length === 0 ? (
-        <p className="text-sm text-[var(--text-mute2)]">{t('w3Feed.bankStats.none')}</p>
+        <p className="text-sm text-[var(--sy-faint)]">{t('w3Feed.bankStats.none')}</p>
       ) : (
         <ul className="space-y-1">
           {entries.map(([key, n]) => (
             <li key={key} className="flex justify-between gap-3 text-sm">
-              <span className="text-[var(--text-secondary)]">{label(key)}</span>
-              <span className="font-mono text-[var(--text-primary)]">{n}</span>
+              <span className="text-[var(--sy-muted)]">{label(key)}</span>
+              <span className="font-semibold tabular-nums text-[var(--sy-text)]">{n}</span>
             </li>
           ))}
         </ul>
@@ -49,10 +50,10 @@ export default function BankStatsPanel({ bankId }) {
   const error = current ? result.error : '';
 
   return (
-    <section className="glass-card p-5 space-y-4" data-testid="bank-stats">
-      <h2 className="text-sm font-semibold text-[var(--text-primary)]">{t('w3Feed.bankStats.heading')}</h2>
-      {!stats && !error && <p className="text-sm text-[var(--text-faint)]">{t('w3Feed.bankStats.loading')}</p>}
-      {error && <p role="alert" className="text-sm text-rose-400">{error}</p>}
+    <section className="glass-card p-[18px] space-y-4" data-testid="bank-stats">
+      <h2 className={sy.CARD_TITLE}>{t('w3Feed.bankStats.heading')}</h2>
+      {!stats && !error && <p className="text-sm text-[var(--sy-muted)]">{t('w3Feed.bankStats.loading')}</p>}
+      {error && <p role="alert" className={`text-sm ${sy.TEXT_ERR}`}>{error}</p>}
       {stats && (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <CountList
@@ -74,9 +75,9 @@ export default function BankStatsPanel({ bankId }) {
             label={(k) => glossaryLabel(t, 'governance', k)}
           />
           <div className="space-y-2">
-            <p className="text-xs text-[var(--text-faint)]">{t('w3Feed.bankStats.difFlagged')}</p>
-            <p className="text-2xl font-bold text-amber-400" data-testid="bank-stats-dif">{stats.dif_flagged_count ?? 0}</p>
-            <p className="text-[11px] text-[var(--text-faint)]">{t('w3Feed.bankStats.difHint')}</p>
+            <p className="section-label">{t('w3Feed.bankStats.difFlagged')}</p>
+            <p className={`${sy.STAT_VALUE} ${sy.TEXT_WARN}`} data-testid="bank-stats-dif">{stats.dif_flagged_count ?? 0}</p>
+            <p className={sy.HINT}>{t('w3Feed.bankStats.difHint')}</p>
           </div>
         </div>
       )}

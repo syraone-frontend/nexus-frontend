@@ -10,12 +10,14 @@ import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import { buildAuditSchema, buildAuditQuery, AUDIT_DEFAULTS } from './auditFilters';
 import RetentionPurgeCard from './RetentionPurgeCard';
+import * as sy from '../common/syStyles';
 
+// Audit severity → Syra tone (DESIGN §9.5): critical is a solid tomato badge.
 const SEVERITY_COLOR = {
-  info: 'text-[var(--text-faint)] bg-white/[0.03] border-white/10',
-  warning: 'text-amber-400 bg-amber-400/10 border-amber-400/30',
-  error: 'text-rose-400 bg-rose-400/10 border-rose-400/30',
-  critical: 'text-rose-400 bg-rose-400/15 border-rose-400/50',
+  info: 'faint',
+  warning: 'butter',
+  error: 'tomato',
+  critical: 'tomato',
 };
 
 function timeAgo(ts, t) {
@@ -80,78 +82,79 @@ export default function AuditTrail() {
         subtitle={t('auditTrail.subtitle')}
       />
 
-      {error && <p className="text-xs text-rose-400">{error}</p>}
+      {error && <p className={`text-xs ${sy.TEXT_ERR}`}>{error}</p>}
 
       {/* Filters */}
-      <Card className="bg-transparent border-white/[0.08]">
+      <Card className={sy.CARD}>
         <CardContent className="p-5">
           <FilterBar schema={schema} filters={filters} t={t} shown={events?.length || 0} total={total} />
         </CardContent>
       </Card>
 
       {/* Events table */}
-      <Card className="bg-transparent border-white/[0.08]">
+      <Card className={`${sy.CARD} py-0`}>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <table className="w-full text-xs">
+            <table className="w-full text-[13px]">
               <thead>
-                <tr className="border-b border-white/[0.06]">
-                  <th className="text-left px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono w-28">{t('auditTrail.table.when')}</th>
-                  <th className="text-left px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono">{t('auditTrail.table.action')}</th>
-                  <th className="text-left px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono">{t('auditTrail.table.resource')}</th>
-                  <th className="text-left px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono w-20">{t('auditTrail.table.severity')}</th>
-                  <th className="text-right px-4 py-3 text-[var(--text-faint)] uppercase tracking-wider font-mono w-16">{t('auditTrail.table.http')}</th>
+                <tr className="border-b border-[color:var(--sy-line)]">
+                  <th className="text-start px-4 py-2.5 text-[12px] font-semibold text-[var(--sy-muted)] w-28">{t('auditTrail.table.when')}</th>
+                  <th className="text-start px-4 py-2.5 text-[12px] font-semibold text-[var(--sy-muted)]">{t('auditTrail.table.action')}</th>
+                  <th className="text-start px-4 py-2.5 text-[12px] font-semibold text-[var(--sy-muted)]">{t('auditTrail.table.resource')}</th>
+                  <th className="text-start px-4 py-2.5 text-[12px] font-semibold text-[var(--sy-muted)] w-20">{t('auditTrail.table.severity')}</th>
+                  <th className="text-end px-4 py-2.5 text-[12px] font-semibold text-[var(--sy-muted)] w-16">{t('auditTrail.table.http')}</th>
                 </tr>
               </thead>
               <tbody>
                 {events === null && (
-                  <tr><td colSpan={5} className="text-center px-4 py-8 text-[var(--text-faint)]">{t('auditTrail.table.loading')}</td></tr>
+                  <tr><td colSpan={5} className="text-center px-4 py-8 text-[var(--sy-muted)]">{t('auditTrail.table.loading')}</td></tr>
                 )}
                 {events && events.length === 0 && (
-                  <tr><td colSpan={5} className="text-center px-4 py-8 text-[var(--text-faint)]">{t('auditTrail.table.empty')}</td></tr>
+                  <tr><td colSpan={5} className="text-center px-4 py-8 text-[var(--sy-muted)]">{t('auditTrail.table.empty')}</td></tr>
                 )}
                 {events && events.map(e => (
                   <>
                     <tr
                       key={e.id}
                       onClick={() => setExpanded(expanded === e.id ? null : e.id)}
-                      className="border-b border-white/[0.04] hover:bg-white/[0.015] cursor-pointer"
+                      className="border-b border-[color:var(--sy-line)] hover:bg-[var(--sy-well)] cursor-pointer"
                     >
-                      <td className="px-4 py-2.5 text-[var(--text-faint)] tabular-nums font-mono">{timeAgo(e.timestamp, t)}</td>
-                      <td className="px-4 py-2.5 text-[var(--text-primary)] font-mono">{e.action}</td>
-                      <td className="px-4 py-2.5 text-[var(--text-secondary)]">
-                        {e.resource_type && <span className="text-[10px] text-[var(--text-faint)] uppercase tracking-wider font-mono mr-2">{e.resource_type}</span>}
-                        {e.resource_id && <code className="text-[10px] font-mono text-[var(--text-secondary)]">{e.resource_id.slice(0, 16)}{e.resource_id.length > 16 ? '…' : ''}</code>}
+                      <td className="px-4 py-3 text-[var(--sy-muted)] tabular-nums whitespace-nowrap">{timeAgo(e.timestamp, t)}</td>
+                      <td className="px-4 py-3 text-[var(--sy-text)] font-semibold">{e.action}</td>
+                      <td className="px-4 py-3 text-[var(--sy-text)]">
+                        {e.resource_type && <span className={`${sy.BADGE.well} me-2`}>{e.resource_type}</span>}
+                        {e.resource_id && <code className="text-[11.5px] font-mono text-[var(--sy-muted)]">{e.resource_id.slice(0, 16)}{e.resource_id.length > 16 ? '…' : ''}</code>}
                       </td>
-                      <td className="px-4 py-2.5">
+                      <td className="px-4 py-3">
                         {e.severity && (
-                          <span className={`text-[10px] px-2 py-0.5 rounded border tracking-wider font-mono ${SEVERITY_COLOR[e.severity] || SEVERITY_COLOR.info}`}>
+                          <span className={e.severity === 'critical' ? sy.BADGE.tomato : sy.STATUS}>
+                            {e.severity !== 'critical' && <span aria-hidden className={sy.DOT} style={sy.dot(SEVERITY_COLOR[e.severity] || SEVERITY_COLOR.info)} />}
                             {t(`auditTrail.severity.${e.severity}`, { defaultValue: e.severity.toUpperCase() })}
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-2.5 text-right tabular-nums font-mono">
+                      <td className="px-4 py-3 text-end tabular-nums">
                         {e.status_code ? (
-                          <span className={`${e.status_code.startsWith('2') ? 'text-emerald-400' : e.status_code.startsWith('4') ? 'text-amber-400' : 'text-rose-400'}`}>
+                          <span className={`font-semibold ${e.status_code.startsWith('2') ? sy.TEXT_OK : e.status_code.startsWith('4') ? sy.TEXT_WARN : sy.TEXT_ERR}`}>
                             {e.status_code}
                           </span>
-                        ) : <span className="text-[var(--text-faint)]">—</span>}
+                        ) : <span className="text-[var(--sy-faint)]">—</span>}
                       </td>
                     </tr>
                     {expanded === e.id && (
-                      <tr key={e.id + '-exp'} className="border-b border-white/[0.06]">
-                        <td colSpan={5} className="bg-white/[0.015] px-4 py-4">
-                          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-[10px] font-mono text-[var(--text-secondary)]">
-                            <div><div className="text-[var(--text-faint)] uppercase tracking-wider mb-1">{t('auditTrail.details.eventId')}</div>{e.id}</div>
-                            <div><div className="text-[var(--text-faint)] uppercase tracking-wider mb-1">{t('auditTrail.details.requestId')}</div>{e.request_id || '—'}</div>
-                            <div><div className="text-[var(--text-faint)] uppercase tracking-wider mb-1">{t('auditTrail.details.userId')}</div>{e.user_id || '—'}</div>
-                            <div><div className="text-[var(--text-faint)] uppercase tracking-wider mb-1">{t('auditTrail.details.ip')}</div>{e.ip_address || '—'}</div>
-                            <div className="col-span-2 md:col-span-4"><div className="text-[var(--text-faint)] uppercase tracking-wider mb-1">{t('auditTrail.details.timestampUtc')}</div>{e.timestamp}</div>
+                      <tr key={e.id + '-exp'} className="border-b border-[color:var(--sy-line)]">
+                        <td colSpan={5} className="bg-[var(--sy-well)] px-4 py-4">
+                          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-[12px] font-mono text-[var(--sy-text)] break-all">
+                            <div><div className="section-label mb-1 font-sans">{t('auditTrail.details.eventId')}</div>{e.id}</div>
+                            <div><div className="section-label mb-1 font-sans">{t('auditTrail.details.requestId')}</div>{e.request_id || '—'}</div>
+                            <div><div className="section-label mb-1 font-sans">{t('auditTrail.details.userId')}</div>{e.user_id || '—'}</div>
+                            <div><div className="section-label mb-1 font-sans">{t('auditTrail.details.ip')}</div>{e.ip_address || '—'}</div>
+                            <div className="col-span-2 md:col-span-4"><div className="section-label mb-1 font-sans">{t('auditTrail.details.timestampUtc')}</div>{e.timestamp}</div>
                             {e.details && (
                               <div className="col-span-2 md:col-span-4">
-                                <div className="text-[var(--text-faint)] uppercase tracking-wider mb-1">{t('auditTrail.details.details')}</div>
+                                <div className="section-label mb-1 font-sans">{t('auditTrail.details.details')}</div>
                                 {/* TODO(i18n): JSON dump intentionally left as raw debug payload. */}
-                                <pre className="text-[10px] bg-[var(--surface-sunken)] text-[var(--text-secondary)] border border-[var(--divider)] rounded p-2 overflow-auto max-h-64 whitespace-pre-wrap break-all">
+                                <pre className="text-[11.5px] bg-[var(--sy-glass-2)] text-[var(--sy-text)] border border-[color:var(--sy-line)] rounded-[14px] p-3 overflow-auto max-h-64 whitespace-pre-wrap break-all">
                                   {JSON.stringify(e.details, null, 2)}
                                 </pre>
                               </div>
@@ -170,8 +173,8 @@ export default function AuditTrail() {
 
       {/* Pagination */}
       {events && total > limit && (
-        <div className="flex items-center justify-between text-xs text-[var(--text-faint)]">
-          <span className="font-mono">
+        <div className="flex items-center justify-between text-xs text-[var(--sy-muted)]">
+          <span className="tabular-nums">
             {t('auditTrail.pagination.range', {
               from: offset + 1,
               to: Math.min(offset + limit, total),
@@ -179,8 +182,8 @@ export default function AuditTrail() {
             })}
           </span>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" disabled={offset === 0 || loading} onClick={() => setOffset(Math.max(0, offset - limit))}>{t('auditTrail.pagination.previous')}</Button>
-            <Button variant="outline" size="sm" disabled={offset + limit >= total || loading} onClick={() => setOffset(offset + limit)}>{t('auditTrail.pagination.next')}</Button>
+            <Button variant="outline" size="sm" className={sy.BTN_GHOST_SM} disabled={offset === 0 || loading} onClick={() => setOffset(Math.max(0, offset - limit))}>{t('auditTrail.pagination.previous')}</Button>
+            <Button variant="outline" size="sm" className={sy.BTN_GHOST_SM} disabled={offset + limit >= total || loading} onClick={() => setOffset(offset + limit)}>{t('auditTrail.pagination.next')}</Button>
           </div>
         </div>
       )}

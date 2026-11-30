@@ -19,9 +19,10 @@ import PageHeader from '@/components/common/PageHeader';
 import EmptyState from '@/components/common/EmptyState';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { OUTCOME_WRITE_ROLES, EMPTY_FORM, validateOutcomeForm } from './outcomeForm';
+import * as sy from '../common/syStyles';
 
-const inputCls = 'w-full rounded-md border border-white/10 bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--primary)]/50';
-const labelCls = 'block text-xs text-[var(--text-faint)] mb-1.5';
+const inputCls = sy.INPUT;
+const labelCls = `${sy.LABEL} mb-1.5`;
 
 export default function OutcomesPage() {
   const { t, i18n } = useTranslation('admin');
@@ -114,7 +115,7 @@ export default function OutcomesPage() {
   }
 
   const fieldError = (key) => formErrors[key] && (
-    <p className="text-xs text-rose-400 mt-1" role="alert">{t(`w3Outcomes.outcomes.form.errors.${formErrors[key]}`)}</p>
+    <p className={`text-xs ${sy.TEXT_ERR} mt-1`} role="alert">{t(`w3Outcomes.outcomes.form.errors.${formErrors[key]}`)}</p>
   );
 
   const canOpenSession = canAccess(role, '/admin/sessions/:sessionId');
@@ -124,16 +125,16 @@ export default function OutcomesPage() {
       <PageHeader title={t('w3Outcomes.outcomes.title')} subtitle={t('w3Outcomes.outcomes.subtitle')} />
 
       {!canWrite && (
-        <p className="text-xs text-[var(--text-faint)]" role="note">{t('w3Outcomes.outcomes.readOnlyNote')}</p>
+        <p className="text-xs text-[var(--sy-muted)]" role="note">{t('w3Outcomes.outcomes.readOnlyNote')}</p>
       )}
 
       {pickersFailed && (
-        <p role="alert" className="text-sm text-amber-400">{t('w3Outcomes.outcomes.pickersFailed')}</p>
+        <p role="alert" className={sy.BANNER_WARN}>{t('w3Outcomes.outcomes.pickersFailed')}</p>
       )}
 
       {canWrite && (
-        <form onSubmit={submit} noValidate className="glass-card p-6 space-y-4" aria-labelledby="w3o-form-heading">
-          <h2 id="w3o-form-heading" className="text-base font-medium text-[var(--text-primary)]">{t('w3Outcomes.outcomes.form.heading')}</h2>
+        <form onSubmit={submit} noValidate className="glass-card p-[22px] space-y-4" aria-labelledby="w3o-form-heading">
+          <h2 id="w3o-form-heading" className={sy.SECTION_TITLE}>{t('w3Outcomes.outcomes.form.heading')}</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label htmlFor="w3o-bp" className={labelCls}>{t('w3Outcomes.outcomes.form.blueprint')}</label>
@@ -177,14 +178,14 @@ export default function OutcomesPage() {
               <label htmlFor="w3o-value" className={labelCls}>{t('w3Outcomes.outcomes.form.value')}</label>
               <input id="w3o-value" type="number" min="0" max="1" step="0.01" dir="ltr" className={inputCls}
                 value={form.performance_value} onChange={(e) => setField('performance_value', e.target.value)} />
-              <p className="text-[11px] text-[var(--text-faint)] mt-1">{t('w3Outcomes.outcomes.form.valueHint')}</p>
+              <p className={`${sy.HINT} mt-1`}>{t('w3Outcomes.outcomes.form.valueHint')}</p>
               {fieldError('performance_value')}
             </div>
             <div>
               <label htmlFor="w3o-date" className={labelCls}>{t('w3Outcomes.outcomes.form.observedAt')}</label>
               <input id="w3o-date" type="date" className={inputCls} value={form.observed_on}
                 onChange={(e) => setField('observed_on', e.target.value)} />
-              <p className="text-[11px] text-[var(--text-faint)] mt-1">{t('w3Outcomes.outcomes.form.observedAtHint')}</p>
+              <p className={`${sy.HINT} mt-1`}>{t('w3Outcomes.outcomes.form.observedAtHint')}</p>
             </div>
             <div>
               <label htmlFor="w3o-notes" className={labelCls}>{t('w3Outcomes.outcomes.form.notes')}</label>
@@ -193,10 +194,10 @@ export default function OutcomesPage() {
                 onChange={(e) => setField('notes', e.target.value)} />
             </div>
           </div>
-          {submitError && <p role="alert" className="text-sm text-rose-400">{submitError}</p>}
-          {success && <p role="status" className="text-sm text-emerald-400">{success}</p>}
+          {submitError && <p role="alert" className={`text-sm ${sy.TEXT_ERR}`}>{submitError}</p>}
+          {success && <p role="status" className={`text-sm ${sy.TEXT_OK}`}>{success}</p>}
           <button type="submit" disabled={submitting}
-            className="px-4 py-2 text-sm rounded-md bg-[var(--primary)] text-white disabled:opacity-50">
+            className={sy.BTN_INK}>
             {submitting ? t('w3Outcomes.outcomes.form.submitting') : t('w3Outcomes.outcomes.form.submit')}
           </button>
         </form>
@@ -204,7 +205,7 @@ export default function OutcomesPage() {
 
       <section className="space-y-4" aria-labelledby="w3o-list-heading">
         <div className="flex flex-wrap items-end gap-4">
-          <h2 id="w3o-list-heading" className="text-base font-medium text-[var(--text-primary)] flex-1">{t('w3Outcomes.outcomes.listHeading')}</h2>
+          <h2 id="w3o-list-heading" className={`${sy.SECTION_TITLE} flex-1`}>{t('w3Outcomes.outcomes.listHeading')}</h2>
           <div>
             <label htmlFor="w3o-filter" className={labelCls}>{t('w3Outcomes.outcomes.filterBlueprint')}</label>
             <select id="w3o-filter" className={inputCls} value={filter} onChange={(e) => setFilter(e.target.value)}>
@@ -217,38 +218,38 @@ export default function OutcomesPage() {
         {loading ? (
           <LoadingSpinner text={t('w3Outcomes.common.loading')} />
         ) : loadError ? (
-          <div role="alert" className="flex items-center gap-3 text-sm text-rose-400">
+          <div role="alert" className={`flex items-center gap-3 text-sm ${sy.TEXT_ERR}`}>
             <span>{loadError}</span>
             <button type="button" onClick={load} className="underline">{t('w3Outcomes.common.retry')}</button>
           </div>
         ) : records.length === 0 ? (
           <EmptyState icon="◇" title={t('w3Outcomes.outcomes.empty')} description={t('w3Outcomes.outcomes.emptyDesc')} />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <div className={`${sy.TABLE_WRAP} overflow-x-auto`}>
+            <table className="w-full text-[13.5px]">
               <thead>
-                <tr className="text-xs text-[var(--text-faint)] text-start border-b border-white/10">
-                  <th className="py-2 pe-4 text-start font-normal">{t('w3Outcomes.outcomes.col.observedAt')}</th>
-                  <th className="py-2 pe-4 text-start font-normal">{t('w3Outcomes.outcomes.col.blueprint')}</th>
-                  <th className="py-2 pe-4 text-start font-normal">{t('w3Outcomes.outcomes.col.session')}</th>
-                  <th className="py-2 pe-4 text-start font-normal">{t('w3Outcomes.outcomes.col.metric')}</th>
-                  <th className="py-2 pe-4 text-end font-normal">{t('w3Outcomes.outcomes.col.value')}</th>
-                  <th className="py-2 text-start font-normal">{t('w3Outcomes.outcomes.col.notes')}</th>
+                <tr className="text-[12px] text-[var(--sy-muted)] text-start border-b border-[color:var(--sy-line)]">
+                  <th className="px-3 py-2.5 text-start font-semibold">{t('w3Outcomes.outcomes.col.observedAt')}</th>
+                  <th className="px-3 py-2.5 text-start font-semibold">{t('w3Outcomes.outcomes.col.blueprint')}</th>
+                  <th className="px-3 py-2.5 text-start font-semibold">{t('w3Outcomes.outcomes.col.session')}</th>
+                  <th className="px-3 py-2.5 text-start font-semibold">{t('w3Outcomes.outcomes.col.metric')}</th>
+                  <th className="px-3 py-2.5 text-end font-semibold">{t('w3Outcomes.outcomes.col.value')}</th>
+                  <th className="px-3 py-2.5 text-start font-semibold">{t('w3Outcomes.outcomes.col.notes')}</th>
                 </tr>
               </thead>
               <tbody>
                 {records.map((r) => (
-                  <tr key={r.id} className="border-b border-white/[0.05] align-top">
-                    <td className="py-2 pe-4 whitespace-nowrap">{formatDate(r.observed_at, i18n.language) || t('w3Outcomes.common.none')}</td>
-                    <td className="py-2 pe-4">{blueprintName(r.blueprint_id)}</td>
-                    <td className="py-2 pe-4 font-mono text-xs" dir="ltr">
+                  <tr key={r.id} className="border-b border-[color:var(--sy-line)] last:border-0 align-top hover:bg-[var(--sy-well)]">
+                    <td className="px-3 py-3 whitespace-nowrap">{formatDate(r.observed_at, i18n.language) || t('w3Outcomes.common.none')}</td>
+                    <td className="px-3 py-3">{blueprintName(r.blueprint_id)}</td>
+                    <td className="px-3 py-3 font-mono text-xs" dir="ltr">
                       {canOpenSession
-                        ? <Link to={`/admin/sessions/${r.candidate_session_id}`} className="text-[var(--primary)] hover:underline">{String(r.candidate_session_id).slice(0, 8)}</Link>
+                        ? <Link to={`/admin/sessions/${r.candidate_session_id}`} className={sy.LINK}>{String(r.candidate_session_id).slice(0, 8)}</Link>
                         : String(r.candidate_session_id).slice(0, 8)}
                     </td>
-                    <td className="py-2 pe-4">{r.performance_metric}</td>
-                    <td className="py-2 pe-4 text-end font-mono" dir="ltr">{Number(r.performance_value).toFixed(2)}</td>
-                    <td className="py-2 text-[var(--text-secondary)]">{r.notes || t('w3Outcomes.common.none')}</td>
+                    <td className="px-3 py-3">{r.performance_metric}</td>
+                    <td className="px-3 py-3 text-end tabular-nums" dir="ltr">{Number(r.performance_value).toFixed(2)}</td>
+                    <td className="px-3 py-3 text-[var(--sy-muted)]">{r.notes || t('w3Outcomes.common.none')}</td>
                   </tr>
                 ))}
               </tbody>

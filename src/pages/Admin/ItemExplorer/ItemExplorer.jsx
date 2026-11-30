@@ -29,6 +29,7 @@ import FilterBar from '@/components/filters/FilterBar';
 import { useFilters } from '@/hooks/useFilters';
 import { ITEM_EXPLORER_SCHEMA, ITEM_EXPLORER_DEFAULTS, buildItemQuery } from './itemExplorerFilters';
 import BankStatsPanel from './BankStatsPanel';
+import * as sy from '../common/syStyles';
 
 const PAGE_SIZE = 25;
 
@@ -87,15 +88,15 @@ export default function ItemExplorer() {
       <PageHeader title={t('itemExplorer.title')} subtitle={t('itemExplorer.subtitle')} glowColor="cyan" />
 
       {/* Bank selector */}
-      <Card className="bg-transparent border-[var(--divider)]">
+      <Card className={sy.CARD}>
         <CardContent className="pt-6">
           <div className="flex flex-wrap gap-4 items-end">
             <div className="w-64">
-              <label className="text-sm font-medium mb-1 block text-[var(--text-muted)]">
+              <label className={`${sy.LABEL} mb-1.5`}>
                 {t('itemExplorer.filters.itemBank')}
               </label>
               <Select value={selectedBank} onValueChange={setSelectedBank}>
-                <SelectTrigger className="bg-transparent border-[var(--divider)]">
+                <SelectTrigger className={`${sy.INPUT_UI} w-full`}>
                   <SelectValue placeholder={t('itemExplorer.filters.selectBank')}>
                     {(value) => banks.find((bank) => String(bank.id) === value)?.name || value}
                   </SelectValue>
@@ -128,9 +129,9 @@ export default function ItemExplorer() {
           <BankStatsPanel bankId={selectedBank} />
           <FilterBar schema={ITEM_EXPLORER_SCHEMA} filters={filters} t={t} shown={items.length} total={items.length} />
 
-          <Card className="bg-transparent border-[var(--divider)]">
+          <Card className={sy.CARD}>
             <CardHeader>
-              <CardTitle className="text-[var(--text-primary)]">
+              <CardTitle className={sy.CARD_TITLE}>
                 {items.length > 0
                   ? t('itemExplorer.items.headingWithCount', { count: items.length })
                   : t('itemExplorer.items.heading')}
@@ -143,37 +144,37 @@ export default function ItemExplorer() {
                 <EmptyState icon="∅" title={t('itemExplorer.empty.noItemsTitle')} description={t('itemExplorer.empty.noItemsDescription')} />
               ) : (
                 <>
-                  <div className="rounded-md border border-[var(--divider)]">
+                  <div className="rounded-[18px] border border-[color:var(--sy-line)] overflow-hidden">
                     <Table>
                       <TableHeader>
-                        <TableRow className="border-[var(--divider)] hover:bg-transparent">
-                          <TableHead className="w-32 text-[var(--text-muted)]">{t('itemExplorer.table.code')}</TableHead>
-                          <TableHead className="w-16 text-[var(--text-muted)]">{t('itemExplorer.table.domain')}</TableHead>
-                          <TableHead className="text-[var(--text-muted)]">{t('itemExplorer.table.dimension')}</TableHead>
-                          <TableHead className="text-[var(--text-muted)]">{t('itemExplorer.table.method')}</TableHead>
-                          <TableHead className="min-w-[200px] text-[var(--text-muted)]">
+                        <TableRow className={sy.TR_HEAD}>
+                          <TableHead className={`w-32 ${sy.TH}`}>{t('itemExplorer.table.code')}</TableHead>
+                          <TableHead className={`w-16 ${sy.TH}`}>{t('itemExplorer.table.domain')}</TableHead>
+                          <TableHead className={sy.TH}>{t('itemExplorer.table.dimension')}</TableHead>
+                          <TableHead className={sy.TH}>{t('itemExplorer.table.method')}</TableHead>
+                          <TableHead className={`min-w-[200px] ${sy.TH}`}>
                             {t('itemExplorer.table.itemText')}
                           </TableHead>
-                          <TableHead className="w-16 text-[var(--text-muted)]">{t('itemExplorer.table.rev')}</TableHead>
-                          <TableHead className="w-28 text-[var(--text-muted)]">{t('itemExplorer.table.state')}</TableHead>
-                          <TableHead className="w-28 text-[var(--text-muted)]">{t('itemExplorer.table.review')}</TableHead>
+                          <TableHead className={`w-16 ${sy.TH}`}>{t('itemExplorer.table.rev')}</TableHead>
+                          <TableHead className={`w-28 ${sy.TH}`}>{t('itemExplorer.table.state')}</TableHead>
+                          <TableHead className={`w-28 ${sy.TH}`}>{t('itemExplorer.table.review')}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {items.map((item, idx) => (
-                          <TableRow key={item.id || idx} className="border-[var(--divider)] hover:bg-purple-500/10 transition-colors">
-                            <TableCell className="font-mono text-xs text-[var(--text-secondary)]">
+                          <TableRow key={item.id || idx} className={sy.TR}>
+                            <TableCell className="font-mono text-xs text-[var(--sy-text)]">
                               {item.item_code}
                             </TableCell>
-                            <TableCell className="text-[var(--text-secondary)]">{item.domain_id}</TableCell>
-                            <TableCell className="text-sm text-[var(--text-secondary)]">
+                            <TableCell className="text-[var(--sy-text)]">{item.domain_id}</TableCell>
+                            <TableCell className="text-sm text-[var(--sy-text)]">
                               {localizedDimName({ dimension_id: item.dimension_id, name: item.dimension_name }, t)}
                             </TableCell>
-                            <TableCell className="text-sm text-[var(--text-secondary)]">
+                            <TableCell className="text-sm text-[var(--sy-text)]">
                               {glossaryLabel(t, 'method', item.method_family)}
                             </TableCell>
                             <TableCell
-                              className="text-sm max-w-xs truncate text-[var(--text-muted)]"
+                              className="text-sm max-w-xs truncate text-[var(--sy-muted)]"
                               title={item.item_text}
                             >
                               {item.item_text?.length > 80
@@ -194,7 +195,7 @@ export default function ItemExplorer() {
                               {item.review_status === 'DIF' ? (
                                 <Badge variant="destructive">DIF</Badge>
                               ) : (
-                                <span className="text-sm text-[var(--text-faint)]">
+                                <span className="text-sm text-[var(--sy-muted)]">
                                   {item.review_status || '-'}
                                 </span>
                               )}
@@ -211,7 +212,7 @@ export default function ItemExplorer() {
                         variant="outline"
                         onClick={() => fetchItems(true)}
                         disabled={loading}
-                        className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent"
+                        className={sy.BTN_GHOST}
                       >
                         {loading ? t('itemExplorer.items.loadingMore') : t('itemExplorer.items.loadMore')}
                       </Button>

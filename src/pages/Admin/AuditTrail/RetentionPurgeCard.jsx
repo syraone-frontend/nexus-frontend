@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { getV1Config, purgeExpiredData, purgeRows } from '@/api/adminActions';
 import { nsLabel } from '@/i18n/enumLabel';
+import * as sy from '../common/syStyles';
 
 /** Defaults the backend RetentionPolicy uses, shown if /admin/v1-config fails. */
 const DEFAULT_RETENTION = { data_months: 24, audit_months: 36 };
@@ -66,25 +67,25 @@ export default function RetentionPurgeCard({ onPurged }) {
   const totalDeleted = rows.reduce((s, [, n]) => s + n, 0);
 
   return (
-    <Card className="bg-transparent border-rose-400/30">
+    <Card className={`${sy.CARD} border-[color:color-mix(in_srgb,var(--sy-tomato)_35%,transparent)]`}>
       <CardContent className="p-5 space-y-4">
         <div>
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">{t('w3Analytics.purge.heading')}</h2>
-          <p className="text-xs text-[var(--text-faint)] mt-1">{t('w3Analytics.purge.subtitle')}</p>
+          <h2 className={sy.CARD_TITLE}>{t('w3Analytics.purge.heading')}</h2>
+          <p className="text-xs text-[var(--sy-muted)] mt-1">{t('w3Analytics.purge.subtitle')}</p>
         </div>
 
-        <div className="rounded-md border border-[var(--divider)] p-3 text-xs space-y-1.5">
+        <div className="rounded-[16px] bg-[var(--sy-well)] p-4 text-xs space-y-1.5">
           <p className="font-semibold text-[var(--text-muted)]">{t('w3Analytics.purge.willDelete')}</p>
           <ul className="list-disc ps-5 space-y-1 text-[var(--text-secondary)]">
             <li>{t('w3Analytics.purge.scopeSessions', { months: retention.data_months })}</li>
             <li>{t('w3Analytics.purge.scopeAudit', { months: retention.audit_months })}</li>
           </ul>
-          <p className="text-amber-400">{t('w3Analytics.purge.noPreview')}</p>
+          <p className={sy.TEXT_WARN}>{t('w3Analytics.purge.noPreview')}</p>
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-end gap-3">
           <div className="space-y-1.5 flex-1 min-w-0">
-            <label htmlFor="w3-purge-phrase" className="text-xs text-[var(--text-muted)]">
+            <label htmlFor="w3-purge-phrase" className={sy.LABEL}>
               {t('w3Analytics.purge.typeToConfirm', { phrase: required })}
             </label>
             <Input
@@ -93,12 +94,13 @@ export default function RetentionPurgeCard({ onPurged }) {
               autoComplete="off"
               disabled={running}
               onChange={(e) => setPhrase(e.target.value)}
-              className="bg-transparent border-[var(--divider)]"
+              className={sy.INPUT_UI}
             />
           </div>
           <Button
             type="button"
             variant="destructive"
+            className={sy.BTN_DANGER}
             disabled={!armed || running}
             onClick={runPurge}
           >
@@ -107,7 +109,7 @@ export default function RetentionPurgeCard({ onPurged }) {
         </div>
 
         {error && (
-          <p role="alert" className="rounded-md bg-rose-400/10 border border-rose-400/20 p-3 text-sm text-rose-400">{error}</p>
+          <p role="alert" className={sy.BANNER_ERR}>{error}</p>
         )}
 
         {result && (
@@ -118,7 +120,7 @@ export default function RetentionPurgeCard({ onPurged }) {
             {rows.length > 0 && (
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-xs">
                 {rows.map(([table, n]) => (
-                  <li key={table} className="flex justify-between gap-3 border-b border-[var(--divider)] py-1">
+                  <li key={table} className="flex justify-between gap-3 border-b border-[color:var(--sy-line)] py-1.5">
                     <span className="text-[var(--text-muted)] truncate" title={table}>{nsLabel(t, 'admin', 'w3Analytics.purge.tables', table)}</span>
                     <span className="font-mono tabular-nums text-[var(--text-primary)]">{n}</span>
                   </li>

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { fetchItemBankTemplate, ITEM_BANK_TEMPLATE_FILENAME } from '@/api/itemBanks';
 import { saveBlob } from '@/api/reports';
 import { translateError } from '@/lib/http';
+import * as sy from '../common/syStyles';
 
 /** Download the item-bank CSV template (GET /item-banks/template, admin only). */
 export default function TemplateDownloadButton() {
@@ -29,12 +30,12 @@ export default function TemplateDownloadButton() {
         onClick={download}
         disabled={busy}
         data-testid="item-bank-template-download"
-        className="text-xs text-cyan-400 hover:text-cyan-300 underline disabled:opacity-50"
+        className={`text-xs ${sy.LINK} disabled:opacity-45`}
       >
         {busy ? t('w3Feed.itemBankTemplate.downloading') : t('w3Feed.itemBankTemplate.button')}
       </button>
-      <p className="text-[11px] text-[var(--text-faint)]">{t('w3Feed.itemBankTemplate.hint')}</p>
-      {error && <p role="alert" className="text-xs text-rose-400">{error}</p>}
+      <p className={sy.HINT}>{t('w3Feed.itemBankTemplate.hint')}</p>
+      {error && <p role="alert" className={`text-xs ${sy.TEXT_ERR}`}>{error}</p>}
     </div>
   );
 }
