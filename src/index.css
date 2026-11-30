@@ -442,6 +442,9 @@
     --sy-conf-high: #2f5c50;
     --sy-conf-mid: color-mix(in srgb, #2f5c50 58%, #8e918c);
     --sy-conf-low: #8e918c;
+    /* text-safe steps of the confidence scale (AA on paper/glass) */
+    --sy-conf-mid-ink: color-mix(in srgb, #2f5c50 70%, #17191a);
+    --sy-conf-low-ink: #676a66;
 
     /* shape + motion */
     --sy-r-card: 26px; --sy-r-tile: 22px; --sy-r-ctl: 999px;
@@ -589,6 +592,8 @@ html.dark {
     --sy-conf-high: #6cc59a;
     --sy-conf-mid: color-mix(in srgb, #6cc59a 55%, #7d807b);
     --sy-conf-low: #7d807b;
+    --sy-conf-mid-ink: color-mix(in srgb, #6cc59a 70%, #f1eee8);
+    --sy-conf-low-ink: #a3a6a0;
     /* pine is too dark to read as text/strokes on night paper: lift it */
     --nr-primary: #6cc59a;
     --nr-primary-dark: #6cc59a;
@@ -1041,6 +1046,20 @@ html[lang="ar"] .app-ds .text-\[0\.8rem\]{ font-size: 1.05rem; }  /* 16.8 */
         --sy-text: #17191a;
         --sy-muted: #4a4d4a;
         --sy-faint: #676a66;
+        --sy-line: rgba(23, 25, 26, .12);
+        --sy-line-2: rgba(23, 25, 26, .2);
+        --sy-well: rgba(23, 25, 26, .06);
+        --sy-ink: #17191a; --sy-on-ink: #fbf8f2;
+        --sy-pill: #17191a; --sy-on-pill: #fbf8f2;
+        --sy-butter-ink: #8f6a0e;
+        --sy-pine-line: #2f5c50;
+        --sy-pine-ink: #2f5c50;
+        --sy-good: #2f7a52; --sy-bad: #c8431f;
+        --sy-conf-high: #2f5c50;
+        --sy-conf-mid: color-mix(in srgb, #2f5c50 58%, #8e918c);
+        --sy-conf-low: #8e918c;
+        --sy-conf-mid-ink: color-mix(in srgb, #2f5c50 70%, #17191a);
+        --sy-conf-low-ink: #676a66;
     }
     .sy-mesh { display: none !important; }
     * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }

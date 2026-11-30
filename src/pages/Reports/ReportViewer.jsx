@@ -21,6 +21,7 @@ import { allowedAudiencesForRole, defaultAudienceForRole } from '@/lib/reportAud
 import { getPdfDomains, downloadReportPdf } from '@/api/reports';
 import { toast } from '@/store/toastStore';
 import { normalizeLanguage } from '@/api/userPreferences';
+import syraMark from '@/assets/syra-mark.png';
 import { isInterpretationRestricted, isHeldForReview, canReviewReports, displayReleaseDecision } from '@/lib/reportRelease';
 import { reviewTargetsForSession } from '@/api/reportReview';
 
@@ -139,7 +140,7 @@ function TopBar({ audience, onAudienceChange, onBack, onDownloadPdf, audiences, 
           {t('viewer.topbar.back')}
         </button>
         <div className="nr-divider-v" />
-        <div className="nr-topbar-mark">N</div>
+        <div className="nr-topbar-mark"><img src={syraMark} alt="Syra" width="28" height="28" style={{ objectFit: 'contain' }} /></div>
         <div>
           <div className="nr-topbar-title">{t('viewer.topbar.title')}</div>
           <div className="nr-topbar-sub">{t('viewer.topbar.subtitle', { sessionId: sessionId?.slice(0, 8) })}</div>
