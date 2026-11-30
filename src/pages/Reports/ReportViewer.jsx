@@ -279,7 +279,7 @@ function MiniStat({ num, label, color }) {
     >
       <div
         style={{
-          fontFamily: 'var(--nr-font-display)',
+          fontFamily: 'var(--font-sans)',
           fontSize: 28,
           fontWeight: 600,
           color,
@@ -635,7 +635,7 @@ function DimensionDrilldown({ dimension, narrative, isAdmin, facetDetail }) {
           </div>
         </div>
         <div style={{ textAlign: 'end' }}>
-          <div className="nr-display" style={{ fontSize: 78, lineHeight: 0.9, color: band.c }}>
+          <div className="nr-display" style={{ fontSize: 'clamp(52px, 17vw, 78px)', lineHeight: 0.9, color: band.c }}>
             <Counter value={Math.round(score)} />
           </div>
           <div className="nr-label" style={{ marginTop: 4 }}>{t('viewer.drilldown.perHundred', { label: bandLabel })}</div>
@@ -776,13 +776,13 @@ function NarrativeCard({ block, dimensions, accent, index, icon }) {
     .filter(isMeasuredDimension);
 
   return (
-    <article className="nr-card" style={{ padding: '28px 32px', display: 'grid', gridTemplateColumns: '60px 1fr auto', gap: 24, alignItems: 'start' }}>
+    <article className="nr-card nr-narrative" style={{ padding: '28px 32px', display: 'grid', gridTemplateColumns: '60px 1fr auto', gap: 24, alignItems: 'start' }}>
       <div style={{
         width: 48, height: 48, borderRadius: 14,
         background: `color-mix(in srgb, ${accent} 10%, transparent)`,
         border: `1px solid color-mix(in srgb, ${accent} 25%, transparent)`,
         display: 'grid', placeItems: 'center',
-        fontFamily: 'var(--nr-font-serif)', fontSize: 22, color: accent,
+        fontFamily: 'var(--font-sans)', fontSize: 22, color: accent,
       }}>
         {icon}
       </div>
@@ -1025,7 +1025,7 @@ function GovKV({ label, value, mono }) {
         fontSize: 17,
         fontWeight: 500,
         color: 'var(--nr-fg)',
-        fontFamily: mono ? 'var(--nr-font-mono)' : 'var(--nr-font-body)',
+        fontFamily: mono ? 'var(--font-sans)' : 'var(--font-sans)',
       }}>
         {value}
       </div>
@@ -1144,7 +1144,7 @@ function ReportFooter({ report, layerA }) {
       justifyContent: 'space-between',
       fontSize: 11,
       color: 'var(--nr-fg-muted)',
-      fontFamily: 'var(--nr-font-mono)',
+      fontFamily: 'var(--font-sans)',
       fontVariantNumeric: 'tabular-nums',
       letterSpacing: '0.02em',
     }}>

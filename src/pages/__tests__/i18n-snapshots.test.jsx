@@ -39,11 +39,6 @@ vi.mock('@/lib/http', () => {
   };
 });
 
-// Spline 3D robot — can't mount in jsdom and is irrelevant to RTL layout
-vi.mock('@/components/ui/spline-scene', () => ({
-  SplineScene: () => null,
-}));
-
 // useAuth — return a fully-populated admin user so role-gated UI renders
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({

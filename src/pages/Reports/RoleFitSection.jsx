@@ -29,7 +29,7 @@ const FIT_BAND_STYLES = {
   'Strong Fit': 'bg-[var(--sy-conf-high)] text-[var(--sy-on-pine)]',
   'Good Fit': 'bg-[color-mix(in_srgb,var(--sy-conf-high)_16%,transparent)] text-[var(--sy-conf-high)]',
   'Conditional Fit': 'bg-[color-mix(in_srgb,var(--sy-conf-mid)_16%,transparent)] text-[color-mix(in_srgb,var(--sy-conf-mid)_80%,var(--sy-text))]',
-  'Weak Fit': 'bg-sy-well text-sy-muted',
+  'Weak Fit': 'bg-sy-well text-[color-mix(in_srgb,var(--sy-muted)_68%,var(--sy-text))]',
 };
 
 const FIT_BAND_KEY = {
@@ -42,7 +42,7 @@ const FIT_BAND_KEY = {
 const CONFIDENCE_STYLES = {
   High: 'bg-[color-mix(in_srgb,var(--sy-conf-high)_16%,transparent)] text-[var(--sy-conf-high)]',
   Moderate: 'bg-[color-mix(in_srgb,var(--sy-conf-mid)_16%,transparent)] text-[color-mix(in_srgb,var(--sy-conf-mid)_80%,var(--sy-text))]',
-  Low: 'bg-sy-well text-sy-muted',
+  Low: 'bg-sy-well text-[color-mix(in_srgb,var(--sy-muted)_68%,var(--sy-text))]',
 };
 
 const CONFIDENCE_KEY = {
@@ -59,7 +59,7 @@ function DimensionFitBar({ dim }) {
   const gapColor = dim.gap > 0
     ? 'text-[var(--sy-conf-high)]'
     : dim.gap < 0
-    ? 'text-sy-muted'
+    ? 'text-[color-mix(in_srgb,var(--sy-muted)_68%,var(--sy-text))]'
     : 'text-muted-foreground';
 
   // Bar color based on fit value
@@ -172,7 +172,7 @@ export default function RoleFitSection({ data: externalData }) {
     ? Math.round(fitData.overall_fit_score * 100)
     : null;
 
-  const bandStyle = FIT_BAND_STYLES[fitData.fit_band] || 'bg-sy-well text-sy-muted';
+  const bandStyle = FIT_BAND_STYLES[fitData.fit_band] || 'bg-sy-well text-[color-mix(in_srgb,var(--sy-muted)_68%,var(--sy-text))]';
   const bandKey = FIT_BAND_KEY[fitData.fit_band];
   const bandLabel = bandKey ? t(`roleFit.fitBand.${bandKey}`) : (fitData.fit_band || t('roleFit.missingValue'));
   const confStyle = CONFIDENCE_STYLES[fitData.confidence] || CONFIDENCE_STYLES.Low;
