@@ -29,7 +29,7 @@ export function applyTheme(theme) {
   }
   // Keep the browser chrome (mobile address bar) on the page colour.
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', theme === 'dark' ? '#111412' : '#ebe8e1');
+  if (meta) meta.setAttribute('content', theme === 'dark' ? '#111412' : '#ebe8e1'); // sy-allow-color: browser chrome theme-color meta needs literal values (= --sy-bg)
 }
 
 // ── Shared theme store ──────────────────────────────────────────────
