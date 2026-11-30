@@ -22,11 +22,20 @@ export const TONE = {
 /** Glass pane with a lit rim (cards, 26px). */
 export const PANE =
   'rounded-[26px] border border-[color:var(--sy-rim)] bg-[var(--sy-glass)] shadow-[var(--sy-shadow)]';
+/** shadcn <Card> override → glass pane (drops its ring). */
+export const CARD = `${PANE} ring-0`;
 /** Tile / inner panel (22px). */
 export const TILE =
   'rounded-[22px] border border-[color:var(--sy-rim)] bg-[var(--sy-glass)] shadow-[var(--sy-shadow)]';
 /** Recessed well (flat, no shadow). */
 export const WELL = 'rounded-[16px] bg-[var(--sy-well)]';
+/** Page title (DESIGN §4 / §7 page head). */
+export const PAGE_TITLE =
+  'text-[clamp(28px,2.6vw,38px)] font-semibold leading-[1.04] tracking-[-0.025em] text-[var(--sy-text)]';
+/** Page subtitle under the title. */
+export const PAGE_SUB = 'mt-2 max-w-3xl text-[13.5px] leading-relaxed text-[var(--sy-muted)]';
+/** KPI stat value (21px/600, tabular). */
+export const STAT_VALUE = 'text-[21px] font-semibold leading-[1.1] tracking-[-0.01em] tabular-nums text-[var(--sy-text)]';
 /** Card title (15px/600, slight negative tracking). */
 export const CARD_TITLE = 'text-[15px] font-semibold tracking-[-0.005em] text-[var(--sy-text)]';
 /** Section heading inside a page (tight). */
@@ -77,6 +86,8 @@ export const LINK =
 /** Form field: 14px radius, 44px min height, focus = text-coloured border. */
 export const INPUT =
   'min-h-[44px] w-full rounded-[14px] border border-[color:var(--sy-line-2)] bg-[var(--sy-glass-2)] px-4 py-2.5 text-[14px] text-[var(--sy-text)] outline-none placeholder:text-[var(--sy-faint)] focus:border-[color:var(--sy-text)] disabled:opacity-45';
+/** shadcn <Input> override (same field look). */
+export const INPUT_UI = `${INPUT} h-auto`;
 /** Pill search input. */
 export const INPUT_PILL =
   'h-[42px] w-full rounded-full border border-[color:var(--sy-line-2)] bg-[var(--sy-glass-2)] px-4 text-[14px] text-[var(--sy-text)] outline-none placeholder:text-[var(--sy-faint)] focus:border-[color:var(--sy-text)]';
@@ -122,6 +133,11 @@ export const METER_TRACK = 'h-2 overflow-hidden rounded-full bg-[var(--sy-well)]
 export const METER_FILL = 'h-full rounded-full';
 
 // ── Overlays (DESIGN §9.9) ─────────────────────────────────────────
+/** Popover / menu panel + its items. */
+export const POPOVER =
+  'rounded-[18px] bg-[var(--sy-glass-3)] p-1.5 shadow-[var(--sy-shadow-pop)] text-[var(--sy-text)]';
+export const MENU_ITEM =
+  'flex w-full items-center gap-2 rounded-[12px] px-3 py-2 text-start text-[13px] font-semibold text-[var(--sy-text)] hover:bg-[var(--sy-well)]';
 export const BACKDROP = 'bg-[var(--sy-backdrop)] backdrop-blur-[6px]';
 export const MODAL =
   'rounded-[26px] bg-[var(--sy-glass-3)] shadow-[var(--sy-shadow-pop)] p-[22px] text-[var(--sy-text)]';
