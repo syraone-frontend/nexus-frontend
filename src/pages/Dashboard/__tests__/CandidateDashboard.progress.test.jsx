@@ -48,7 +48,7 @@ describe('CandidateDashboard progress bar', () => {
   it('uses a theme-safe fill colour rather than bg-primary', async () => {
     render(<MemoryRouter initialEntries={['/assessments']}><CandidateDashboard /></MemoryRouter>);
     const fill = (await barFor('Paused Form')).querySelector('[data-testid="progress-fill"]');
-    expect(fill.className).toContain('bg-[var(--nr-primary-dark)]');
+    expect(fill.className).toContain('bg-[var(--sy-pine-line)]');
     expect(fill.className).not.toMatch(/(^|\s)bg-primary(\s|$)/);
   });
 });

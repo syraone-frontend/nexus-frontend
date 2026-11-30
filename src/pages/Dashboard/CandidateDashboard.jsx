@@ -33,19 +33,18 @@ const STATUS_VARIANTS = {
 
 const REPORTABLE_STATUSES = new Set(['completed', 'expired', 'voided']);
 
-// Filled primary action (Start / Resume). The default Button variant's
-// `bg-primary` resolves to nothing under the dark `.deep-space` theme, where
-// --primary is a bare HSL triplet, leaving dark text on a dark card. The
-// --nr-primary-* / --nr-on-primary pair is a real colour in every theme
-// (~9:1 dark, ~7:1 light — WCAG AA).
+// Filled primary action (Start / Resume): the ink pill (DESIGN §9.1). Ink and
+// on-ink are real colours in both themes (ink inverts to paper in dark).
 const PRIMARY_ACTION_CLASSES = [
-  'min-h-9 px-4 font-semibold',
-  'bg-[var(--nr-primary-dark)] text-[var(--nr-on-primary)]',
-  'shadow-[0_0_16px_color-mix(in_srgb,var(--nr-primary-dark)_35%,transparent)]',
-  'hover:bg-[var(--nr-primary-deep)] hover:shadow-[0_0_24px_color-mix(in_srgb,var(--nr-primary-dark)_50%,transparent)]',
-  'active:bg-[var(--nr-primary-deep)] active:brightness-95',
-  'focus-visible:ring-3 focus-visible:ring-[var(--nr-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--card)]',
+  'h-11 min-w-11 rounded-full px-5 text-[13.5px] font-semibold border-transparent',
+  'bg-[var(--sy-ink)] text-[var(--sy-on-ink)]',
+  'hover:bg-[var(--sy-ink)] hover:brightness-[1.15] dark:hover:brightness-[.92]',
+  'active:bg-[var(--sy-ink)] active:brightness-95',
+  'focus-visible:ring-2 focus-visible:ring-[var(--sy-text)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--sy-bg)]',
 ].join(' ');
+
+// Secondary (View report): ghost pill.
+const SECONDARY_ACTION_CLASSES = 'h-11 rounded-full px-5 text-[13.5px] font-semibold border border-[var(--sy-line-2)] bg-[var(--sy-glass)] text-[var(--sy-text)] hover:bg-[var(--sy-glass-2)] hover:text-[var(--sy-text)]';
 
 export default function CandidateDashboard() {
   const { user } = useAuth();
@@ -107,10 +106,10 @@ export default function CandidateDashboard() {
   if (error) {
     return (
       <div className="space-y-4 text-center py-16">
-        <div className="p-3 rounded-lg bg-rose-400/10 border border-rose-400/20 text-sm text-rose-400 max-w-md mx-auto">
+        <div className="p-4 rounded-[14px] bg-[color-mix(in_srgb,var(--sy-tomato)_8%,transparent)] border border-[color-mix(in_srgb,var(--sy-tomato)_30%,transparent)] text-sm font-semibold text-[var(--sy-bad)] max-w-md mx-auto">
           {error}
         </div>
-        <Button variant="outline" onClick={() => window.location.reload()} className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent">
+        <Button variant="outline" onClick={() => window.location.reload()} className={SECONDARY_ACTION_CLASSES}>
           {t('candidate.retry')}
         </Button>
       </div>
@@ -123,16 +122,16 @@ export default function CandidateDashboard() {
 
       {/* Available Assessments placeholder */}
       {sessions.length === 0 && (
-        <Card className="bg-transparent border-[var(--divider)]">
-          <CardHeader className="border-b border-[var(--divider)]">
-            <CardTitle className="text-[var(--text-primary)] text-base">{t('candidate.availableTitle')}</CardTitle>
+        <Card className="glass-card ring-0 py-0 gap-0">
+          <CardHeader className="border-b border-[var(--sy-line)] px-5 py-4">
+            <CardTitle className="text-[var(--sy-text)] text-[15px] font-semibold tracking-[-0.005em]">{t('candidate.availableTitle')}</CardTitle>
           </CardHeader>
           <CardContent className="py-8">
             <div className="flex flex-col items-center text-center">
-              <div className="w-12 h-12 rounded-xl bg-transparent border border-[var(--divider)] flex items-center justify-center mb-3">
-                <span className="text-xl text-[var(--text-mute2)]">{"◈"}</span>
+              <div className="flex items-center justify-center mb-3">
+                <span aria-hidden="true" className="text-[28px] leading-none text-[var(--sy-muted)] opacity-70">{"◈"}</span>
               </div>
-              <p className="text-sm text-[var(--text-faint)] max-w-md">
+              <p className="text-[13px] text-[var(--sy-muted)] max-w-md">
                 {t('candidate.availableHelp')}
               </p>
             </div>
@@ -171,23 +170,23 @@ export default function CandidateDashboard() {
             const canResume = ['in_progress', 'paused', 'not_started'].includes(rawStatus);
 
             return (
-              <Card key={session.id || session.session_id}>
-                <CardContent className="py-4">
+              <Card key={session.id || session.session_id} className="glass-card ring-0 py-0">
+                <CardContent className="px-5 py-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start gap-2 mb-1">
                         {assessmentName ? (
-                          <h3 dir="auto" title={assessmentName} className="font-medium text-sm min-w-0 break-words line-clamp-2">
+                          <h3 dir="auto" title={assessmentName} className="font-semibold text-[15px] tracking-[-0.005em] text-[var(--sy-text)] min-w-0 break-words line-clamp-2">
                             {assessmentName}
                           </h3>
                         ) : (
-                          <h3 className="font-medium text-sm min-w-0 italic text-muted-foreground">
+                          <h3 className="font-semibold text-[15px] min-w-0 italic text-[var(--sy-muted)]">
                             {t('candidate.assessmentNameUnavailable')}
                           </h3>
                         )}
                         <Badge variant={variant} className="shrink-0">{statusLabel}</Badge>
                       </div>
-                      <p className="text-xs text-muted-foreground mb-2">
+                      <p className="text-[12.5px] text-[var(--sy-muted)] mb-2">
                         {useCaseLabel && (
                           <span>{useCaseLabel}</span>
                         )}
@@ -203,17 +202,17 @@ export default function CandidateDashboard() {
                           aria-valuemin={0}
                           aria-valuemax={100}
                           aria-label={t('candidate.progressLabel', { defaultValue: 'Assessment progress' })}
-                          className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden"
+                          className="flex-1 h-2 bg-[var(--sy-well)] rounded-full overflow-hidden"
                         >
-                          {/* Theme-safe fill: `bg-primary` is transparent under .deep-space
-                              (--primary is a bare HSL triplet there), so the bar never filled. */}
+                          {/* Static fill (no width animation, DESIGN §9.8); pine = in progress,
+                              from a token that has a light and a dark value. */}
                           <div
                             data-testid="progress-fill"
-                            className="h-full bg-[var(--nr-primary-dark)] rounded-full transition-[width] duration-300"
+                            className="h-full bg-[var(--sy-pine-line)] rounded-full"
                             style={{ width: `${percent}%` }}
                           />
                         </div>
-                        <span className="text-xs text-muted-foreground w-10 text-right">{percent}%</span>
+                        <span className="text-xs font-semibold text-[var(--sy-muted)] w-10 text-end tabular-nums">{percent}%</span>
                       </div>
                     </div>
                     <div className="flex gap-2 shrink-0">
@@ -230,6 +229,7 @@ export default function CandidateDashboard() {
                         <Button
                           variant="outline"
                           size="sm"
+                          className={SECONDARY_ACTION_CLASSES}
                           onClick={() => navigate(`/reports/${session.id || session.session_id}/${reportAudience}`)}
                         >
                           {t('candidate.actions.viewReport')}

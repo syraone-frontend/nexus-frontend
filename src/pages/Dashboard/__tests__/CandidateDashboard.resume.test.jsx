@@ -33,9 +33,9 @@ describe('CandidateDashboard Resume button', () => {
   it('renders Resume as a filled high-contrast button and resumes the session', async () => {
     renderPage();
     const resume = await screen.findByRole('button', { name: 'Resume' });
-    expect(resume.className).toContain('bg-[var(--nr-primary-dark)]');
-    expect(resume.className).toContain('text-[var(--nr-on-primary)]');
-    expect(resume.className).toMatch(/focus-visible:ring-\[var\(--nr-primary\)\]/);
+    expect(resume.className).toContain('bg-[var(--sy-ink)]');
+    expect(resume.className).toContain('text-[var(--sy-on-ink)]');
+    expect(resume.className).toMatch(/focus-visible:ring-\[var\(--sy-text\)\]/);
 
     fireEvent.click(resume);
     await waitFor(() => expect(navigateSpy).toHaveBeenCalledWith('/assessment/p1'));
@@ -44,13 +44,13 @@ describe('CandidateDashboard Resume button', () => {
   it('styles Start the same way so primary actions are consistent', async () => {
     renderPage();
     const start = await screen.findByRole('button', { name: 'Start' });
-    expect(start.className).toContain('bg-[var(--nr-primary-dark)]');
+    expect(start.className).toContain('bg-[var(--sy-ink)]');
   });
 
   it('leaves View Report as a secondary outline action', async () => {
     renderPage();
     const view = await screen.findByRole('button', { name: 'View Report' });
-    expect(view.className).not.toContain('--nr-primary-dark');
+    expect(view.className).not.toContain('--sy-ink');
     fireEvent.click(view);
     await waitFor(() => expect(navigateSpy).toHaveBeenCalledWith('/reports/c1/candidate'));
   });
