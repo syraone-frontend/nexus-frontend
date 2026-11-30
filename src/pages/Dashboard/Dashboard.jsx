@@ -9,9 +9,10 @@ import api, { API_ROOT_URL } from '@/lib/http';
 import { listItemBanks } from '@/api/itemBanks';
 import { toast } from '@/store/toastStore';
 import {
-  AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
+  AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
   PieChart, Pie, Cell, BarChart, Bar,
 } from 'recharts';
+import { chart, TONE, CONFIDENCE } from '@/lib/chartTheme';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import AnimatedCounter from '@/components/common/AnimatedCounter';
 import { ScrollReveal, StaggerGroup, StaggerItem, ScrollProgress } from '@/components/common/ScrollReveal';
@@ -35,30 +36,25 @@ const pipelineStages = [
   { name: 'Reporting', nameKey: 'pipeline.stage.reporting', status: 'active' },
 ];
 
-/* ── Stat card accent colors (gold palette) ── */
-const STAT_ACCENTS = [
-  { color1: '#2DB4A5', color2: '#4DD4C5' },   // gold primary
-  { color1: '#4DD4C5', color2: '#1A968A' },   // gold secondary
-  { color1: '#1A968A', color2: '#0F6B65' },   // gold tertiary
-  { color1: '#2DB4A5', color2: '#1A968A' },   // gold quaternary
-];
-
+/* ── Colour meaning (rebrand/REBRAND_PLAN.md state → tone mapping) ──
+   Results and confidence use the neutral confidence scale, never red/green.
+   Categorical series use chartTheme's SERIES (no verdict colours). */
 const CONFIDENCE_COLORS = {
-  HIGH: '#34d399',
-  MODERATE: '#fbbf24',
-  LOW: '#fb923c',
-  UNACCEPTABLE: '#fb7185',
+  HIGH: CONFIDENCE.high,
+  MODERATE: CONFIDENCE.moderate,
+  LOW: CONFIDENCE.low,
+  UNACCEPTABLE: 'color-mix(in srgb, var(--sy-conf-low) 45%, transparent)',
 };
 
 const QC_TYPE_COLORS = {
-  straightlining: '#2DB4A5',
-  latency: '#fb7185',
-  missingness: '#4DD4C5',
-  fatigue: '#fb923c',
-  inconsistency: '#1A968A',
+  straightlining: TONE.pine,
+  latency: TONE.butter,
+  missingness: TONE.ink,
+  fatigue: TONE.faint,
+  inconsistency: TONE.muted,
 };
 
-const DOMAIN_COLORS = { D1: '#2DB4A5', D2: '#4DD4C5', D3: '#1A968A', D4: '#0F6B65', D5: '#4DD4C5' };
+const DOMAIN_COLORS = { D1: TONE.pine, D2: TONE.pine, D3: TONE.pine, D4: TONE.pine, D5: TONE.pine };
 
 /* ── i18n key maps: source-of-truth API codes → glossary lookup keys.
    Labels themselves come from `useTranslation('glossary')` inside the
@@ -106,37 +102,31 @@ const SESSION_STATUS_I18N_KEYS = {
   voided: 'voided',
 };
 
-/* ── Stat icons (simple SVG) ── */
+/* ── Stat icons (stroke, DESIGN §8) ── */
+const ICON_PROPS = { width: 18, height: 18, viewBox: '0 0 20 20', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true };
 const StatIcons = [
-  <svg key="sessions" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="5" width="14" height="12" rx="2"/><path d="M7 3v4M13 3v4M3 9h14"/></svg>,
-  <svg key="bank" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 17V8l6-5 6 5v9"/><rect x="8" y="11" width="4" height="6"/></svg>,
-  <svg key="flags" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 3v14M4 3l10 4-10 4"/></svg>,
-  <svg key="rate" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/></svg>,
+  <svg key="sessions" {...ICON_PROPS}><rect x="3" y="5" width="14" height="12" rx="2.5"/><path d="M7 3v4M13 3v4M3 9h14"/></svg>,
+  <svg key="bank" {...ICON_PROPS}><path d="M4 17V8l6-5 6 5v9"/><rect x="8" y="11" width="4" height="6" rx="1"/></svg>,
+  <svg key="flags" {...ICON_PROPS}><path d="M4 3v14M4 3l10 4-10 4"/></svg>,
+  <svg key="rate" {...ICON_PROPS}><circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/></svg>,
 ];
 
-/* ── Animated Counter ── */
-/* ── Dark Tooltip ── */
+/* ── Chart tooltip (DESIGN §9.8: glass-3, pop shadow, 12px radius) ── */
 function DarkTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
   return (
     <div
       style={{
-        background: 'var(--surface-raised, var(--nr-bg))',
-        border: '1px solid var(--divider)',
+        background: 'var(--sy-glass-3)',
         borderRadius: 12,
-        padding: '12px 16px',
-        boxShadow: 'var(--nr-raised)',
-        backdropFilter: 'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
+        padding: '10px 12px',
+        boxShadow: 'var(--sy-shadow-pop)',
       }}
     >
-      <p className="text-xs mb-1" style={{ color: 'var(--text-faint)' }}>{label}</p>
+      <p className="text-xs font-semibold mb-1 text-[var(--sy-muted)]">{label}</p>
       {payload.map((p, i) => (
-        <p
-          key={i}
-          className="text-sm font-bold"
-          style={{ color: p.color || 'var(--primary)', fontFamily: 'var(--font-mono)' }}
-        >
+        <p key={i} className="flex items-center gap-2 text-[13px] font-semibold text-[var(--sy-text)] tabular-nums">
+          <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: p.payload?.color || p.color || 'var(--sy-ink)' }} />
           {p.value}
         </p>
       ))}
@@ -144,49 +134,31 @@ function DarkTooltip({ active, payload, label }) {
   );
 }
 
-/* ── Section Header ── */
+/* ── Card head (DESIGN §9.3: 15px/600 title, 40px min height) ── */
 function SectionHeader({ children }) {
   return (
-    <div className="flex items-center gap-3 mb-4">
-      <div className="w-1 h-5 rounded-full bg-gradient-to-b from-[#2DB4A5] to-transparent" />
-      <h2 className="text-sm text-[#2DB4A5] uppercase tracking-[0.2em] font-medium">{children}</h2>
-      <div className="flex-1 h-px bg-gradient-to-r from-white/[0.06] to-transparent" />
+    <div className="flex min-h-10 items-center gap-3 mb-3">
+      <h2 className="text-[15px] font-semibold tracking-[-0.005em] text-[var(--sy-text)]">{children}</h2>
     </div>
   );
 }
 
 /* ── Platform Intelligence helper components ───────────────────── */
 
+// Inner fact panel: flat well, 18px radius (DESIGN §5 elevation 1).
+const WELL_PANEL = 'rounded-[18px] bg-[var(--sy-well)] p-4';
+
 function PlatformKpi({ label, value, trend, accent }) {
   return (
-    <div
-      style={{
-        background: 'var(--nr-bg)',
-        borderRadius: 'var(--radius)',
-        boxShadow: 'var(--nr-raised)',
-        padding: 18,
-        borderTop: `3px solid ${accent}`,
-      }}
-    >
-      <div
-        className="text-[9.5px] font-mono uppercase tracking-widest"
-        style={{ color: 'var(--text-faint)', letterSpacing: '0.16em' }}
-      >
+    <div className={WELL_PANEL}>
+      <div className="flex items-center gap-2 text-[12.5px] font-semibold text-[var(--sy-muted)]">
+        <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ background: accent }} />
         {label}
       </div>
-      <div
-        style={{
-          fontSize: 30,
-          fontWeight: 700,
-          lineHeight: 1,
-          marginTop: 8,
-          color: 'var(--text-primary)',
-          fontFamily: 'var(--font-mono)',
-        }}
-      >
+      <div className="mt-2 text-[clamp(24px,2.4vw,30px)] font-semibold leading-none tracking-[-0.03em] text-[var(--sy-text)] tabular-nums">
         {value}
       </div>
-      <div className="text-[10px] text-[var(--text-mute2)] mt-2">{trend}</div>
+      <div className="text-xs text-[var(--sy-muted)] mt-2">{trend}</div>
     </div>
   );
 }
@@ -200,36 +172,14 @@ function DistributionDonut({ title, data, palette, labelMap = {}, emptyLabel = '
   const total = chartData.reduce((s, d) => s + d.value, 0);
   if (total === 0) {
     return (
-      <div
-        style={{
-          background: 'var(--nr-bg)',
-          borderRadius: 'var(--radius)',
-          boxShadow: 'var(--nr-pressed)',
-          padding: 18,
-          minHeight: 200,
-          display: 'grid',
-          placeItems: 'center',
-          color: 'var(--text-mute2)',
-          fontSize: 12,
-        }}
-      >
+      <div className={`${WELL_PANEL} grid min-h-[200px] place-items-center text-xs text-[var(--sy-muted)]`}>
         {emptyLabel}
       </div>
     );
   }
   return (
-    <div
-      style={{
-        background: 'var(--nr-bg)',
-        borderRadius: 'var(--radius)',
-        boxShadow: 'var(--nr-pressed)',
-        padding: 18,
-      }}
-    >
-      <div
-        className="text-[10px] font-mono uppercase tracking-widest mb-3"
-        style={{ color: 'var(--text-muted)', letterSpacing: '0.16em' }}
-      >
+    <div className={WELL_PANEL}>
+      <div className="text-[12.5px] font-semibold text-[var(--sy-muted)] mb-3">
         {title}
       </div>
       <div className="flex items-center gap-4">
@@ -238,9 +188,7 @@ function DistributionDonut({ title, data, palette, labelMap = {}, emptyLabel = '
             <Pie
               data={chartData}
               dataKey="value"
-              innerRadius={38}
-              outerRadius={60}
-              paddingAngle={2}
+              {...chart.donut}
             >
               {chartData.map((e, i) => (
                 <Cell key={i} fill={e.color} />
@@ -248,26 +196,15 @@ function DistributionDonut({ title, data, palette, labelMap = {}, emptyLabel = '
             </Pie>
           </PieChart>
         </ResponsiveContainer>
-        <div className="flex-1 space-y-2">
+        <div className="flex-1 min-w-0 space-y-2">
           {chartData.map((e, i) => (
             <div key={i} className="flex items-center gap-2 text-xs">
-              <span
-                style={{
-                  width: 10,
-                  height: 10,
-                  borderRadius: 2,
-                  background: e.color,
-                  flexShrink: 0,
-                }}
-              />
-              <span className="flex-1 text-[var(--text-secondary)] capitalize truncate">{e.name}</span>
-              <span
-                className="font-mono font-semibold text-[var(--text-primary)]"
-                style={{ fontVariantNumeric: 'tabular-nums' }}
-              >
+              <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ background: e.color }} />
+              <span className="flex-1 text-[var(--sy-text)] capitalize truncate">{e.name}</span>
+              <span className="font-semibold text-[var(--sy-text)] tabular-nums">
                 {e.value}
               </span>
-              <span className="text-[var(--text-mute2)] text-[10px] font-mono">
+              <span className="text-[var(--sy-muted)] text-[11px] tabular-nums">
                 {Math.round((e.value / total) * 100)}%
               </span>
             </div>
@@ -278,48 +215,26 @@ function DistributionDonut({ title, data, palette, labelMap = {}, emptyLabel = '
   );
 }
 
+// 8px pill meter on a well track; the fill is static (never animate width).
+function Meter({ pct, color, height = 8 }) {
+  return (
+    <div className="flex-1 overflow-hidden rounded-full bg-[var(--sy-well)]" style={{ height }}>
+      <div className="h-full rounded-full" style={{ width: `${Math.max(2, pct)}%`, background: color }} />
+    </div>
+  );
+}
+
 function RoleBar({ role, label, count, percentage }) {
-  const colors = {
-    admin: '#2DB4A5',
-    analytics: '#4DD4C5',
-    manager: '#1A968A',
-    governance: '#D29333',
-    assessor: '#7AE1D7',
-    candidate: 'var(--text-faint)',
-  };
-  const color = colors[role] || 'var(--text-faint)';
+  // Roles are categories, not states: one ink tone (DESIGN §9.8 bars), candidates faint.
+  const color = role === 'candidate' ? 'var(--sy-faint)' : 'color-mix(in srgb, var(--sy-ink) 82%, transparent)';
   return (
     <div className="flex items-center gap-3">
-      <div className="w-24 text-xs text-[var(--text-secondary)] font-medium capitalize">{label || role}</div>
-      <div
-        style={{
-          flex: 1,
-          height: 10,
-          background: 'var(--nr-bg)',
-          boxShadow: 'var(--nr-pressed-sm)',
-          borderRadius: 999,
-          overflow: 'hidden',
-          position: 'relative',
-        }}
-      >
-        <div
-          style={{
-            position: 'absolute',
-            inset: '1px auto 1px 1px',
-            width: `${Math.max(2, percentage)}%`,
-            background: `linear-gradient(90deg, ${color}aa, ${color})`,
-            borderRadius: 999,
-            boxShadow: `0 0 8px ${color}66`,
-          }}
-        />
-      </div>
-      <div
-        className="w-12 text-right font-mono font-semibold text-xs text-[var(--text-primary)]"
-        style={{ fontVariantNumeric: 'tabular-nums' }}
-      >
+      <div className="w-24 text-xs text-[var(--sy-text)] font-semibold capitalize">{label || role}</div>
+      <Meter pct={percentage} color={color} />
+      <div className="w-12 text-end font-semibold text-xs text-[var(--sy-text)] tabular-nums">
         {count}
       </div>
-      <div className="w-10 text-right text-[10px] text-[var(--text-mute2)] font-mono">
+      <div className="w-10 text-end text-[11px] text-[var(--sy-muted)] tabular-nums">
         {percentage.toFixed(0)}%
       </div>
     </div>
@@ -330,59 +245,26 @@ function QualityBlock({ title, data, palette, emptyLabel = 'No signal', labelFor
   const entries = Object.entries(data || {}).sort((a, b) => b[1] - a[1]);
   const total = entries.reduce((s, e) => s + e[1], 0);
   return (
-    <div
-      style={{
-        background: 'var(--nr-bg)',
-        borderRadius: 'var(--radius)',
-        boxShadow: 'var(--nr-pressed)',
-        padding: 18,
-      }}
-    >
-      <div
-        className="text-[10px] font-mono uppercase tracking-widest mb-3"
-        style={{ color: 'var(--text-muted)', letterSpacing: '0.16em' }}
-      >
+    <div className={WELL_PANEL}>
+      <div className="text-[12.5px] font-semibold text-[var(--sy-muted)] mb-3">
         {title}
       </div>
       {total === 0 ? (
-        <div className="text-xs text-[var(--text-mute2)] py-4">{emptyLabel}</div>
+        <div className="text-xs text-[var(--sy-muted)] py-4">{emptyLabel}</div>
       ) : (
         <div className="space-y-3">
           {entries.map(([key, value]) => {
             const pct = (value / total) * 100;
-            const color = palette[key] || 'var(--text-faint)';
+            const color = palette[key] || 'var(--sy-faint)';
             return (
               <div key={key}>
                 <div className="flex items-center justify-between mb-1 text-xs">
-                  <span className="font-mono text-[var(--text-secondary)]">{labelFor ? labelFor(key) : key}</span>
-                  <span
-                    className="font-mono font-semibold text-[var(--text-primary)]"
-                    style={{ fontVariantNumeric: 'tabular-nums' }}
-                  >
+                  <span className="text-[var(--sy-text)]">{labelFor ? labelFor(key) : key}</span>
+                  <span className="font-semibold text-[var(--sy-text)] tabular-nums">
                     {value}
                   </span>
                 </div>
-                <div
-                  style={{
-                    height: 6,
-                    background: 'var(--nr-bg)',
-                    boxShadow: 'var(--nr-pressed-sm)',
-                    borderRadius: 999,
-                    overflow: 'hidden',
-                    position: 'relative',
-                  }}
-                >
-                  <div
-                    style={{
-                      position: 'absolute',
-                      inset: '1px auto 1px 1px',
-                      width: `${Math.max(2, pct)}%`,
-                      background: `linear-gradient(90deg, ${color}aa, ${color})`,
-                      borderRadius: 999,
-                      boxShadow: `0 0 6px ${color}55`,
-                    }}
-                  />
-                </div>
+                <Meter pct={pct} color={color} height={6} />
               </div>
             );
           })}
@@ -415,6 +297,7 @@ export default function Dashboard() {
   const { t } = useTranslation('glossary');
   const { t: td, i18n } = useTranslation('dashboard');
   const { user } = useAuth();
+  const isRtl = i18n.dir() === 'rtl';
 
   // Resolve user-facing labels from the glossary namespace. Falls back to
   // the raw API code if the value is unknown (preserves current behavior of
@@ -584,7 +467,7 @@ export default function Dashboard() {
       return {
         domain: domainLabel(domain),
         score: domainPercent(domain, avg),
-        color: DOMAIN_COLORS[domain] || '#2DB4A5',
+        color: DOMAIN_COLORS[domain] || TONE.pine,
       };
     });
   })();
@@ -598,7 +481,7 @@ export default function Dashboard() {
     return entries.map(([name, value]) => ({
       name: confidenceLabel(name),
       value: Math.round((value / total) * 100),
-      color: CONFIDENCE_COLORS[name] || '#2DB4A5',
+      color: CONFIDENCE_COLORS[name] || TONE.faint,
     }));
   })();
 
@@ -608,7 +491,7 @@ export default function Dashboard() {
     return Object.entries(qc.by_type).map(([type, count]) => ({
       type,
       count,
-      color: QC_TYPE_COLORS[type.toLowerCase()] || '#2DB4A5',
+      color: QC_TYPE_COLORS[type.toLowerCase()] || TONE.faint,
     }));
   })();
 
@@ -644,7 +527,8 @@ export default function Dashboard() {
   const blueprintSummary = (() => {
     if (!blueprints || !Array.isArray(blueprints) || blueprints.length === 0) return null;
     const statusMap = {};
-    const statusColors = { approved: '#2DB4A5', validated: '#4DD4C5', under_review: '#1A968A', draft: '#0F6B65' };
+    // Approved = pine; awaiting decision / draft = butter (state → tone mapping)
+    const statusColors = { approved: TONE.pine, validated: TONE.pine, under_review: 'var(--sy-butter)', draft: 'var(--sy-butter)' };
     blueprints.forEach(bp => {
       const raw = bp.approval_status || bp.status || 'unknown';
       statusMap[raw] = (statusMap[raw] || 0) + 1;
@@ -652,7 +536,7 @@ export default function Dashboard() {
     return Object.entries(statusMap).map(([raw, count]) => ({
       status: blueprintStatusLabel(raw),
       count,
-      color: statusColors[raw.toLowerCase()] || '#2DB4A5',
+      color: statusColors[raw.toLowerCase()] || TONE.faint,
     }));
   })();
 
@@ -672,7 +556,7 @@ export default function Dashboard() {
   const funnelData = (() => {
     const counts = computeFunnelCounts(allSessions, pipelineStatus);
     if (!counts) return null;
-    const colors = ['#2DB4A5', '#4DD4C5', '#1A968A', '#0F6B65'];
+    const colors = [TONE.faint, TONE.butter, TONE.pine, TONE.ink];
     return [
       { stage: td('funnel.created'), pct: counts.pct.created, color: colors[0] },
       { stage: td('funnel.started'), pct: counts.pct.started, color: colors[1] },
@@ -684,7 +568,7 @@ export default function Dashboard() {
   // Recent activity from sessions
   const recentActivity = (() => {
     if (!allSessions || !Array.isArray(allSessions) || allSessions.length === 0) return null;
-    const statusColors = { completed: '#2DB4A5', started: '#4DD4C5', scored: '#1A968A', created: '#0F6B65' };
+    const statusColors = { completed: TONE.ink, started: TONE.pine, scored: TONE.ink, created: 'var(--sy-butter)' };
     return [...allSessions]
       .sort((a, b) => new Date(b.last_activity || b.started_at || b.completed_at || 0) - new Date(a.last_activity || a.started_at || a.completed_at || 0))
       .slice(0, 5)
@@ -696,7 +580,7 @@ export default function Dashboard() {
         // eslint-disable-next-line react-hooks/rules-of-hooks -- useCaseLabel is a plain i18n helper, not a React hook
         detail: useCaseLabel(s.use_case),
         time: formatRelativeTime(s.last_activity || s.started_at || s.completed_at, td),
-        color: statusColors[(s.status || '').toLowerCase()] || '#2DB4A5',
+        color: statusColors[(s.status || '').toLowerCase()] || TONE.pine,
       }));
   })();
 
@@ -705,113 +589,109 @@ export default function Dashboard() {
     {
       name: td('health.apiServer'),
       status: systemHealth === 'ok' ? td('health.connected') : systemHealth === 'error' ? td('health.error') : td('health.checking'),
-      color: systemHealth === 'ok' ? '#34d399' : systemHealth === 'error' ? '#fb7185' : '#2DB4A5',
+      color: systemHealth === 'ok' ? 'var(--sy-good)' : systemHealth === 'error' ? 'var(--sy-bad)' : TONE.faint,
     },
-    { name: td('health.auditSystem'), status: td('health.active'), color: '#34d399', note: td('health.sev1Protected') },
-    { name: td('health.governance'), status: td('health.v1Active'), color: '#2DB4A5' },
-    { name: td('health.apiVersion'), status: '0.1.0', color: '#4DD4C5' },
+    { name: td('health.auditSystem'), status: td('health.active'), color: 'var(--sy-good)', note: td('health.sev1Protected') },
+    { name: td('health.governance'), status: td('health.v1Active'), color: TONE.pine },
+    { name: td('health.apiVersion'), status: '0.1.0', color: TONE.faint },
   ];
 
   return (
     <div className="space-y-6">
-      <ScrollProgress color="#2DB4A5" height={2} />
+      <ScrollProgress color="var(--sy-pine-line)" height={2} />
 
-      {/* ── Hero Header with Ambient Glow ── */}
-      <div className="relative mb-8 reveal-on-scroll" style={{ animationDelay: '0ms' }}>
-        <div className="absolute -top-20 -start-20 w-64 h-64 bg-[#2DB4A5]/[0.07] rounded-full blur-[100px] pointer-events-none" />
-        <div className="absolute -top-10 right-20 w-48 h-48 bg-[#1A968A]/[0.05] rounded-full blur-[80px] pointer-events-none" />
-
-        <div className="relative flex items-end justify-between">
-          <div>
-            <p className="text-xs text-[var(--text-faint)] uppercase tracking-[0.3em] mb-2">{td('hero.eyebrow')}</p>
-            <h1 className="text-3xl font-bold text-[var(--text-primary)] tracking-tight">
+      {/* ── Page head (DESIGN §7): title → stats → actions ── */}
+      <div className="reveal-on-scroll space-y-6" style={{ animationDelay: '0ms' }}>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="min-w-0">
+            <p className="section-label mb-2">{td('hero.eyebrow')}</p>
+            <h1 className="text-[clamp(28px,2.6vw,38px)] font-semibold leading-[1.04] tracking-[-0.025em] text-[var(--sy-text)]">
               <Trans
                 i18nKey="hero.welcome"
                 ns="dashboard"
                 values={{ name: user?.full_name || '' }}
-                components={{ span: <span className="text-[#2DB4A5]" /> }}
+                components={{ span: <span className="text-[var(--sy-muted)]" /> }}
               />
             </h1>
-            <p className="text-sm text-[var(--text-faint)] mt-2">{td('hero.subtitle')}</p>
+            <p className="text-[13.5px] text-[var(--sy-muted)] mt-2">{td('hero.subtitle')}</p>
           </div>
-          <div className="flex items-center gap-4">
-            <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full border ${systemHealth === 'ok' ? 'bg-emerald-400/10 border-emerald-400/20' : systemHealth === 'error' ? 'bg-rose-400/10 border-rose-400/20' : 'bg-[#2DB4A5]/10 border-[#2DB4A5]/20'}`}>
-              <span className={`w-2 h-2 rounded-full animate-glow-pulse ${systemHealth === 'ok' ? 'bg-emerald-400' : systemHealth === 'error' ? 'bg-rose-400' : 'bg-[#2DB4A5]'}`} style={{color: systemHealth === 'ok' ? '#34d399' : systemHealth === 'error' ? '#fb7185' : '#2DB4A5'}} />
-              <span className={`text-sm font-medium ${systemHealth === 'ok' ? 'text-emerald-400' : systemHealth === 'error' ? 'text-rose-400' : 'text-[#2DB4A5]'}`}>
+          <div className="flex items-center gap-3 ms-auto">
+            <div className="flex h-9 items-center gap-2 rounded-full border border-[var(--sy-line-2)] bg-[var(--sy-glass-2)] px-3.5">
+              <span
+                aria-hidden="true"
+                className="h-[7px] w-[7px] rounded-full"
+                style={{ background: systemHealth === 'ok' ? 'var(--sy-good)' : systemHealth === 'error' ? 'var(--sy-bad)' : 'var(--sy-faint)' }}
+              />
+              <span
+                className="text-[12.5px] font-semibold"
+                style={{ color: systemHealth === 'error' ? 'var(--sy-bad)' : 'var(--sy-text)' }}
+              >
                 {systemHealth === 'ok' ? td('system.operational') : systemHealth === 'error' ? td('system.issue') : td('system.checking')}
               </span>
             </div>
-            <span className="text-xs text-[var(--text-mute2)] font-mono">v0.1.0</span>
+            <span className="text-xs font-semibold text-[var(--sy-muted)] tabular-nums">v0.1.0</span>
           </div>
         </div>
+
+        {/* ── Head stats: 46px glass icon circle + value (21px/600) + label ── */}
+        <StaggerGroup className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-5" gap={0.09}>
+          {stats.map((stat) => (
+            <StaggerItem key={stat.label} className="flex items-center gap-3 min-w-0">
+              <div className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full border border-[var(--sy-rim)] bg-[var(--sy-glass-2)] text-[var(--sy-text)] shadow-[var(--sy-shadow)] max-[480px]:hidden">
+                {stat.icon}
+              </div>
+              <div className="min-w-0">
+                <p className="text-[21px] font-semibold leading-[1.1] tracking-[-0.01em] text-[var(--sy-text)] tabular-nums">
+                  {stat.isPercent ? <span>{stat.value}</span> : <AnimatedCounter target={typeof stat.value === 'number' ? stat.value : 0} />}
+                </p>
+                <p className="text-[12.5px] font-semibold text-[var(--sy-muted)] max-w-[180px] truncate">{stat.label}</p>
+                <p className="text-xs text-[var(--sy-muted)] max-w-[180px] truncate">{stat.subtitle}</p>
+              </div>
+            </StaggerItem>
+          ))}
+        </StaggerGroup>
       </div>
 
       {loading && <LoadingSpinner text={td('loading')} />}
 
-      {/* ── Stat Cards with Left Accent ── */}
-      <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" gap={0.09}>
-        {stats.map((stat, i) => {
-          const accent = STAT_ACCENTS[i];
-          return (
-            <StaggerItem
-              key={stat.label}
-              className="stat-tile bg-[var(--surface-base)] border border-[var(--divider)] rounded-lg p-6 group cursor-default relative hover:border-[#2DB4A5]/30 hover:bg-[var(--surface-base)]/90"
-            >
-              <div className="absolute left-0 top-0 bottom-0 w-[3px] rounded-r-full"
-                   style={{background: `linear-gradient(180deg, ${accent.color1}, transparent)`}} />
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-xs text-[var(--text-faint)] uppercase tracking-[0.2em] font-medium">{stat.label}</p>
-                  <p className="text-4xl font-bold mt-3 text-[var(--text-primary)]">
-                    {stat.isPercent ? <span style={{ fontFamily: 'var(--font-mono)' }}>{stat.value}</span> : <AnimatedCounter target={typeof stat.value === 'number' ? stat.value : 0} />}
-                  </p>
-                  <p className="text-sm text-[var(--text-faint)] mt-2">{stat.subtitle}</p>
-                </div>
-                <div className="w-10 h-10 rounded-xl bg-transparent flex items-center justify-center text-[#2DB4A5]/40 group-hover:text-[#2DB4A5]/70 transition-colors">
-                  {stat.icon}
-                </div>
-              </div>
-            </StaggerItem>
-          );
-        })}
-      </StaggerGroup>
-
+      {/* ── Bento: 12-column grid of glass cards (DOM order unchanged) ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
       {/* ══════════════════════════════════════════════════════════════════
            PLATFORM INTELLIGENCE ANALYTICS (new sections)
            ══════════════════════════════════════════════════════════════════ */}
       {platform && (
         <>
           {/* ── A. Report Intelligence ── */}
-          <div className="glass-card p-6 reveal-on-scroll" style={{ animationDelay: '350ms' }}>
+          <div className={`${CARD} lg:col-span-12`} style={{ animationDelay: '350ms' }}>
             <SectionHeader>{td('sections.reportIntelligence')}</SectionHeader>
             {/* No "average composite" tile: PRD Key Decision #4 forbids an
                 omnibus score anywhere, including the platform average. */}
-            <div className="grid grid-cols-3 gap-4 mb-6">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
               <PlatformKpi
                 label={td('reports.totalReports')}
                 value={platform.reports.total}
                 trend={td('reports.trend.last7d', { count: platform.reports.last_7_days })}
-                accent="#2DB4A5"
+                accent={TONE.ink}
               />
               <PlatformKpi
                 label={td('reports.autoReleaseRate')}
                 value={`${platform.reports.auto_release_rate}%`}
                 trend={td('reports.trend.autoReleased', { count: platform.reports.auto_release_count })}
-                accent="#1A968A"
+                accent={TONE.pine}
               />
               <PlatformKpi
                 label={td('reports.awaitingReview')}
                 value={platform.reports.by_release?.restricted_pending_review ?? 0}
                 trend={td('reports.trend.heldForReview')}
-                accent="#D29333"
+                accent="var(--sy-butter)"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <DistributionDonut
                 title={td('reports.validityDistribution')}
                 data={platform.reports.by_validity}
-                palette={['#2DA87B', '#D29333', '#C94D49', 'var(--text-faint)']}
+                palette={[CONFIDENCE.high, CONFIDENCE.moderate, CONFIDENCE.low, CONFIDENCE_COLORS.UNACCEPTABLE]}
                 emptyLabel={td('empty.noData')}
                 labelMap={Object.fromEntries(
                   Object.keys(platform.reports.by_validity || {}).map((k) => [k, glossaryLabel(t, 'validityState', k)]),
@@ -820,7 +700,7 @@ export default function Dashboard() {
               <DistributionDonut
                 title={td('reports.releaseDecision')}
                 data={platform.reports.by_release}
-                palette={['#2DB4A5', '#D29333', '#C94D49', '#1A968A']}
+                palette={[TONE.pine, TONE.butter, TONE.ink, TONE.faint]}
                 emptyLabel={td('empty.noData')}
                 labelMap={{
                   auto_release: td('reports.release.autoRelease'),
@@ -833,26 +713,26 @@ export default function Dashboard() {
           </div>
 
           {/* ── B. User Cohort & Growth ── */}
-          <div className="glass-card p-6 reveal-on-scroll" style={{ animationDelay: '380ms' }}>
+          <div className={`${CARD} lg:col-span-12`} style={{ animationDelay: '380ms' }}>
             <SectionHeader>{td('sections.userCohort')}</SectionHeader>
-            <div className="grid grid-cols-4 gap-4 mb-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
               <PlatformKpi
                 label={td('users.totalUsers')}
                 value={platform.users.total}
                 trend={td('users.trend.roles', { count: Object.keys(platform.users.by_role).length })}
-                accent="#2DB4A5"
+                accent={TONE.ink}
               />
               <PlatformKpi
                 label={td('users.new7d')}
                 value={platform.users.new_last_7_days}
                 trend={td('users.trend.pastWeek')}
-                accent="#4DD4C5"
+                accent={TONE.pine}
               />
               <PlatformKpi
                 label={td('users.new30d')}
                 value={platform.users.new_last_30_days}
                 trend={td('users.trend.pastMonth')}
-                accent="#1A968A"
+                accent={TONE.pine}
               />
               <PlatformKpi
                 label={td('users.candidateShare')}
@@ -860,12 +740,12 @@ export default function Dashboard() {
                   ((platform.users.by_role?.candidate || 0) / (platform.users.total || 1)) * 100
                 )}%`}
                 trend={td('users.trend.ofTotal')}
-                accent="#2DA87B"
+                accent={TONE.faint}
               />
             </div>
 
             <div>
-              <div className="text-[10px] font-mono uppercase tracking-widest text-[var(--text-faint)] mb-3">
+              <div className="text-[12.5px] font-semibold text-[var(--sy-muted)] mb-3">
                 {td('users.distributionByRole')}
               </div>
               <div className="space-y-2">
@@ -882,20 +762,20 @@ export default function Dashboard() {
           </div>
 
           {/* ── C. Quality Signals Grid ── */}
-          <div className="glass-card p-6 reveal-on-scroll" style={{ animationDelay: '410ms' }}>
+          <div className={`${CARD} lg:col-span-12`} style={{ animationDelay: '410ms' }}>
             <SectionHeader>{td('sections.qualitySignals')}</SectionHeader>
 
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <QualityBlock
                 title={td('quality.missingValueFlags')}
                 data={platform.quality.mv_flags}
                 labelFor={(code) => qualitySignalLabel(td, code)}
                 emptyLabel={td('quality.noSignal')}
                 palette={{
-                  MV_CLEAN: '#2DA87B',
-                  MV_CAUTION: '#D29333',
-                  MV_HIGH: '#C94D49',
-                  MV_UNRESOLVED: 'var(--text-faint)',
+                  MV_CLEAN: TONE.pine,
+                  MV_CAUTION: TONE.butter,
+                  MV_HIGH: TONE.tomato,
+                  MV_UNRESOLVED: TONE.faint,
                 }}
               />
               <QualityBlock
@@ -903,56 +783,37 @@ export default function Dashboard() {
                 data={platform.quality.rq_levels}
                 emptyLabel={td('quality.noSignal')}
                 palette={{
-                  'RQ-0': '#2DA87B',
-                  'RQ-1': '#4DD4C5',
-                  'RQ-2': '#D29333',
-                  'RQ-3': '#C94D49',
-                  'RQ-4': 'var(--text-faint)',
+                  'RQ-0': TONE.pine,
+                  'RQ-1': CONFIDENCE.moderate,
+                  'RQ-2': TONE.butter,
+                  'RQ-3': TONE.tomato,
+                  'RQ-4': TONE.faint,
                 }}
               />
-              <div
-                style={{
-                  background: 'var(--nr-bg)',
-                  borderRadius: 'var(--radius)',
-                  boxShadow: 'var(--nr-pressed)',
-                  padding: 20,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
-              >
-                <div
-                  className="text-[10px] font-mono uppercase tracking-widest mb-2"
-                  style={{ color: 'var(--text-muted)' }}
-                >
+              <div className={`${WELL_PANEL} flex flex-col items-center justify-center`}>
+                <div className="text-[12.5px] font-semibold text-[var(--sy-muted)] mb-2 text-center">
                   {td('quality.avgStandardError')}
                 </div>
-                <div
-                  style={{
-                    fontSize: 48,
-                    fontWeight: 700,
-                    color: 'var(--text-primary)',
-                    fontFamily: 'var(--font-mono)',
-                    lineHeight: 1,
-                  }}
-                >
+                <div className="text-[clamp(30px,3vw,42px)] font-semibold leading-none tracking-[-0.03em] text-[var(--sy-text)] tabular-nums">
                   {platform.quality.avg_standard_error ?? '—'}
                 </div>
-                <div className="text-xs text-[var(--text-faint)] mt-2 text-center">
+                <div className="text-xs text-[var(--sy-muted)] mt-2 text-center">
                   {td('quality.acrossDimensionScores', { count: Object.values(platform.quality.mv_flags).reduce((a, b) => a + b, 0) })}
                 </div>
-                <div
-                  className="mt-4 text-[9px] font-mono uppercase tracking-wider"
-                  style={{
-                    color:
-                      (platform.quality.avg_standard_error ?? 1) < 0.3
-                        ? '#2DA87B'
-                        : (platform.quality.avg_standard_error ?? 1) < 0.5
-                        ? '#D29333'
-                        : '#C94D49',
-                  }}
-                >
+                {/* Measurement precision is a confidence tier: neutral scale */}
+                <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[var(--sy-well)] px-2.5 py-1 text-xs font-semibold text-[var(--sy-text)]">
+                  <span
+                    aria-hidden="true"
+                    className="h-[7px] w-[7px] rounded-full"
+                    style={{
+                      background:
+                        (platform.quality.avg_standard_error ?? 1) < 0.3
+                          ? CONFIDENCE.high
+                          : (platform.quality.avg_standard_error ?? 1) < 0.5
+                          ? CONFIDENCE.moderate
+                          : CONFIDENCE.low,
+                    }}
+                  />
                   {(platform.quality.avg_standard_error ?? 1) < 0.3
                     ? td('quality.precision.high')
                     : (platform.quality.avg_standard_error ?? 1) < 0.5
@@ -966,59 +827,58 @@ export default function Dashboard() {
       )}
 
       {/* ── Session Activity Chart ── */}
-      <div className="glass-card chart-container p-6 reveal-on-scroll" style={{ animationDelay: '450ms' }}>
+      <div className={`${CARD} lg:col-span-8`} style={{ animationDelay: '450ms' }}>
         <SectionHeader>{td('sections.sessionActivity')}</SectionHeader>
         {sessionChartData ? (
           <ResponsiveContainer width="100%" height={220}>
             <AreaChart data={sessionChartData}>
               <defs>
                 <linearGradient id="colorSessions" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#2DB4A5" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="#2DB4A5" stopOpacity={0} />
+                  <stop offset="0%" stopColor={TONE.pine} stopOpacity={0.22} />
+                  <stop offset="100%" stopColor={TONE.pine} stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <XAxis dataKey="day" tick={{ fill: 'var(--text-faint)', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fill: 'var(--text-faint)', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <Tooltip content={<DarkTooltip />} />
-              <Area type="monotone" dataKey="sessions" stroke="#2DB4A5" strokeWidth={2} fill="url(#colorSessions)" />
+              <CartesianGrid {...chart.grid} />
+              <XAxis dataKey="day" {...chart.axis} />
+              <YAxis {...chart.axis} allowDecimals={false} width={32} />
+              <Tooltip content={<DarkTooltip />} cursor={chart.tooltip.cursor} />
+              <Area type="monotone" dataKey="sessions" {...chart.line(TONE.pine)} fill={chart.areaFill('colorSessions')} />
             </AreaChart>
           </ResponsiveContainer>
         ) : (
-          <p className="text-sm text-[var(--text-faint)] py-8 text-center">{td('empty.noSessionData')}</p>
+          <p className="text-[13px] text-[var(--sy-muted)] py-8 text-center">{td('empty.noSessionData')}</p>
         )}
       </div>
 
       {/* ── Domain Scores + Confidence Distribution ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="contents">
         {/* Domain Scores */}
-        <div className="glass-card chart-container p-6 reveal-on-scroll" style={{ animationDelay: '500ms' }}>
+        <div className={`${CARD} lg:col-span-4`} style={{ animationDelay: '500ms' }}>
           <SectionHeader>{td('sections.domainPerformance')}</SectionHeader>
           {domainPerformance && domainPerformance.length > 0 ? (
-            <div className="space-y-5">
+            <div className="space-y-4">
               {domainPerformance.map((d) => (
-                <div key={d.domain} className="group">
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs text-[var(--text-muted)] group-hover:text-[var(--text-secondary)] transition-colors">{d.domain}</span>
-                    <span className="text-xs font-mono text-[var(--text-faint)] group-hover:text-[var(--text-muted)] transition-colors">{d.score}%</span>
+                <div key={d.domain}>
+                  <div className="flex items-center justify-between gap-3 mb-1.5">
+                    <span className="text-xs font-semibold text-[var(--sy-text)]">{d.domain}</span>
+                    <span className="text-xs font-semibold text-[var(--sy-muted)] tabular-nums">{d.score}%</span>
                   </div>
-                  <div className="h-2.5 rounded-full bg-transparent overflow-hidden">
+                  <div className="h-2 rounded-full bg-[var(--sy-well)] overflow-hidden">
                     <div
-                      className="h-full rounded-full transition-all duration-1000 ease-out relative overflow-hidden"
-                      style={{width: `${d.score}%`, background: `linear-gradient(90deg, ${d.color}80, ${d.color})`}}
-                    >
-                      <div className="absolute inset-0 animate-shimmer" />
-                    </div>
+                      className="h-full w-full rounded-full transition-transform duration-1000 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
+                      style={{ transform: `scaleX(${Math.max(0, Math.min(100, d.score)) / 100})`, transformOrigin: isRtl ? 'right' : 'left', background: d.color }}
+                    />
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-sm text-[var(--text-faint)] py-8 text-center">{td('empty.noScoredSessions')}</p>
+            <p className="text-[13px] text-[var(--sy-muted)] py-8 text-center">{td('empty.noScoredSessions')}</p>
           )}
         </div>
 
         {/* Confidence Distribution Donut */}
-        <div className="glass-card chart-container p-6 reveal-on-scroll" style={{ animationDelay: '600ms' }}>
+        <div className={`${CARD} lg:col-span-5`} style={{ animationDelay: '600ms' }}>
           <SectionHeader>{td('sections.confidenceDistribution')}</SectionHeader>
           {confidenceData ? (
             <div className="flex items-center gap-6">
@@ -1028,10 +888,8 @@ export default function Dashboard() {
                     <Pie
                       data={confidenceData}
                       cx="50%" cy="50%"
-                      innerRadius={42} outerRadius={65}
-                      paddingAngle={3}
                       dataKey="value"
-                      stroke="none"
+                      {...chart.donut}
                     >
                       {confidenceData.map((entry, i) => (
                         <Cell key={i} fill={entry.color} />
@@ -1041,50 +899,50 @@ export default function Dashboard() {
                   </PieChart>
                 </ResponsiveContainer>
               </div>
-              <div className="space-y-2 flex-1">
+              <div className="space-y-2 flex-1 min-w-0">
                 {confidenceData.map((d) => (
                   <div key={d.name} className="flex items-center gap-3">
-                    <span className="w-2.5 h-2.5 rounded-full flex-shrink-0 animate-glow-pulse" style={{ backgroundColor: d.color, color: d.color }} />
-                    <span className="text-xs text-[var(--text-muted)] flex-1">{d.name}</span>
-                    <span className="text-sm font-bold text-[var(--text-secondary)] font-mono">{d.value}%</span>
+                    <span aria-hidden="true" className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: d.color }} />
+                    <span className="text-xs text-[var(--sy-text)] flex-1 truncate">{d.name}</span>
+                    <span className="text-[13px] font-semibold text-[var(--sy-text)] tabular-nums">{d.value}%</span>
                   </div>
                 ))}
               </div>
             </div>
           ) : (
-            <p className="text-sm text-[var(--text-faint)] py-8 text-center">{td('empty.noConfidenceData')}</p>
+            <p className="text-[13px] text-[var(--sy-muted)] py-8 text-center">{td('empty.noConfidenceData')}</p>
           )}
         </div>
       </div>
 
       {/* ── QC Health + Quick Actions ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="contents">
         {/* QC Health */}
-        <div className="glass-card p-6 reveal-on-scroll" style={{ animationDelay: '700ms' }}>
+        <div className={`${CARD} lg:col-span-3`} style={{ animationDelay: '700ms' }}>
           <SectionHeader>{td('sections.qcHealth')}</SectionHeader>
           {qcHealthData ? (
-            <div className="space-y-3">
+            <div>
               {qcHealthData.map((item) => (
-                <div key={item.type} className="flex items-center justify-between py-2 border-b border-[var(--divider)] last:border-0">
-                  <div className="flex items-center gap-3">
-                    <span className="w-2 h-2 rounded-full animate-glow-pulse" style={{ backgroundColor: item.color, color: item.color }} />
-                    <span className="text-sm text-[var(--text-muted)]">{glossaryLabel(t, 'qcFlagType', item.type)}</span>
+                <div key={item.type} className="flex items-center justify-between gap-3 py-2.5 border-b border-[var(--sy-line)] last:border-0">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span aria-hidden="true" className="w-2 h-2 shrink-0 rounded-full" style={{ backgroundColor: item.color }} />
+                    <span className="text-[13px] text-[var(--sy-text)] truncate">{glossaryLabel(t, 'qcFlagType', item.type)}</span>
                   </div>
-                  <span className="text-sm font-bold font-mono" style={{ color: item.color }}>
+                  <span className="text-[13px] font-semibold text-[var(--sy-text)] tabular-nums">
                     {item.count}
                   </span>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-sm text-[var(--text-faint)] py-4 text-center">{td('empty.noQcFlags')}</p>
+            <p className="text-[13px] text-[var(--sy-muted)] py-4 text-center">{td('empty.noQcFlags')}</p>
           )}
         </div>
 
         {/* Quick Actions */}
-        <div className="glass-card p-6 reveal-on-scroll" style={{ animationDelay: '800ms' }}>
+        <div className={`${CARD} lg:col-span-4`} style={{ animationDelay: '800ms' }}>
           <SectionHeader>{td('sections.quickActions')}</SectionHeader>
-          <div className="space-y-2">
+          <div className="space-y-1">
             {[
               { label: td('actions.uploadItemBank.label'), desc: td('actions.uploadItemBank.desc'), path: '/admin/item-banks' },
               { label: td('actions.createForm.label'), desc: td('actions.createForm.desc'), path: '/admin/forms' },
@@ -1094,13 +952,13 @@ export default function Dashboard() {
               <a
                 key={action.label}
                 href={action.path}
-                className="group/action flex items-center justify-between p-3 rounded-xl border border-[var(--divider)] bg-transparent hover:bg-transparent hover:border-[#2DB4A5]/30 hover:shadow-[0_4px_20px_rgba(45,180,165,0.18)] transition-all duration-300"
+                className="group/action flex min-h-11 items-center justify-between gap-3 rounded-[14px] px-3 py-2.5 transition-colors hover:bg-[var(--sy-well)]"
               >
-                <div>
-                  <p className="text-sm font-medium text-[var(--text-secondary)] group-hover/action:text-[#2DB4A5] transition-colors">{action.label}</p>
-                  <p className="text-xs text-[var(--text-faint)] mt-0.5">{action.desc}</p>
+                <div className="min-w-0">
+                  <p className="text-[13.5px] font-semibold text-[var(--sy-text)]">{action.label}</p>
+                  <p className="text-xs text-[var(--sy-muted)] mt-0.5">{action.desc}</p>
                 </div>
-                <span className="text-[var(--text-mute2)] group-hover/action:text-[#2DB4A5] group-hover/action:translate-x-1 transition-all duration-300">&rarr;</span>
+                <span aria-hidden="true" className="shrink-0 text-[var(--sy-muted)] transition-transform group-hover/action:translate-x-1 rtl:-scale-x-100 rtl:group-hover/action:-translate-x-1">&rarr;</span>
               </a>
             ))}
           </div>
@@ -1108,35 +966,31 @@ export default function Dashboard() {
       </div>
 
       {/* ── Recent Activity ── */}
-      <div className="glass-card p-6 reveal-on-scroll" style={{ animationDelay: '900ms' }}>
+      <div className={`${CARD} lg:col-span-12 xl:col-span-4`} style={{ animationDelay: '900ms' }}>
         <SectionHeader>{td('sections.recentActivity')}</SectionHeader>
         {recentActivity ? (
           <div className="space-y-0">
             {recentActivity.map((item, i) => (
-              <div key={i} className="flex items-center gap-4 py-3 border-b border-[var(--divider)] last:border-0">
-                <span className="relative flex-shrink-0">
-                  <span className="w-2.5 h-2.5 rounded-full block animate-glow-pulse" style={{ backgroundColor: item.color, color: item.color }} />
-                </span>
+              <div key={i} className="flex items-center gap-3 py-2.5 border-b border-[var(--sy-line)] last:border-0">
+                <span aria-hidden="true" className="w-2 h-2 shrink-0 rounded-full" style={{ backgroundColor: item.color }} />
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm text-[var(--text-secondary)] truncate">{item.text}</p>
-                  <p className="text-xs text-[var(--text-faint)]">{item.detail}</p>
+                  <p className="text-[13px] font-semibold text-[var(--sy-text)] truncate">{item.text}</p>
+                  <p className="text-xs text-[var(--sy-muted)] truncate">{item.detail}</p>
                 </div>
-                <span className="text-xs text-[var(--text-mute2)] flex-shrink-0 font-mono">{item.time}</span>
+                <span className="text-xs text-[var(--sy-muted)] flex-shrink-0 tabular-nums">{item.time}</span>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-sm text-[var(--text-faint)] py-4 text-center">{td('empty.noRecentActivity')}</p>
+          <p className="text-[13px] text-[var(--sy-muted)] py-4 text-center">{td('empty.noRecentActivity')}</p>
         )}
       </div>
 
       {/* ── Scoring Pipeline with Track (static config) ── */}
-      <div className="glass-card p-6 reveal-on-scroll" style={{ animationDelay: '1000ms' }}>
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-1 h-5 rounded-full bg-gradient-to-b from-[#2DB4A5] to-transparent" />
-          <h2 className="text-sm text-[#2DB4A5] uppercase tracking-[0.2em]">{td('sections.scoringPipeline')}</h2>
-          <div className="flex-1 h-px bg-gradient-to-r from-white/[0.06] to-transparent" />
-          <span className="text-xs text-[#2DB4A5] font-mono">
+      <div className={`${CARD} lg:col-span-12 xl:col-span-8`} style={{ animationDelay: '1000ms' }}>
+        <div className="flex min-h-10 flex-wrap items-center justify-between gap-3 mb-5">
+          <h2 className="text-[15px] font-semibold tracking-[-0.005em] text-[var(--sy-text)]">{td('sections.scoringPipeline')}</h2>
+          <span className="rounded-full bg-[var(--sy-well)] px-2.5 py-1 text-xs font-semibold text-[var(--sy-text)] tabular-nums">
             {pipelineStatus
               ? td('pipeline.completeProgress', {
                   completed: pipelineStatus.totals.completed,
@@ -1146,63 +1000,59 @@ export default function Dashboard() {
           </span>
         </div>
 
-        <div className="flex items-start justify-between relative">
-          <div className="absolute top-[6px] left-4 right-4 h-px bg-gradient-to-r from-[#2DB4A5]/20 via-[#1A968A]/20 to-[#2DB4A5]/20" />
+        <div className="overflow-x-auto -mx-1 px-1 pb-1">
+          <div className="flex items-start justify-between gap-1 relative min-w-[680px]">
+            <div aria-hidden="true" className="absolute top-[5px] inset-x-4 h-px bg-[var(--sy-line-2)]" />
 
-          {(pipelineStatus?.stages || pipelineStages).map((stage, i) => {
-            const isReal = Boolean(pipelineStatus?.stages);
-            const statusColor =
-              stage.status === 'active'
-                ? '#2DB4A5'
-                : stage.status === 'partial'
-                ? '#F5B544'
-                : stage.status === 'error'
-                ? '#C94D49'
-                : '#637486';
-            return (
-              <div key={i} className="relative flex flex-col items-center gap-2 z-10" style={{ minWidth: 70 }}>
-                <div
-                  className="w-3 h-3 rounded-full"
-                  style={{
-                    background: statusColor,
-                    boxShadow: `0 0 8px ${statusColor}80`,
-                  }}
-                />
-                <span className="text-[10px] text-[var(--text-faint)] text-center leading-tight">{pipelineStageLabel(stage.name)}</span>
-                {isReal && (
-                  <span
-                    className="text-[13px] font-bold font-mono"
-                    style={{ color: statusColor, fontVariantNumeric: 'tabular-nums' }}
-                  >
-                    {stage.count}
-                  </span>
-                )}
-              </div>
-            );
-          })}
+            {(pipelineStatus?.stages || pipelineStages).map((stage, i) => {
+              const isReal = Boolean(pipelineStatus?.stages);
+              const statusColor =
+                stage.status === 'active'
+                  ? TONE.pine
+                  : stage.status === 'partial'
+                  ? TONE.butter
+                  : stage.status === 'error'
+                  ? TONE.tomato
+                  : TONE.faint;
+              return (
+                <div key={i} className="relative flex flex-col items-center gap-2 z-10" style={{ minWidth: 68, flex: '1 1 0' }}>
+                  <div
+                    className="w-3 h-3 rounded-full"
+                    style={{ background: statusColor, boxShadow: '0 0 0 3px var(--sy-bg)' }}
+                  />
+                  <span className="text-[11px] font-semibold text-[var(--sy-muted)] text-center leading-tight">{pipelineStageLabel(stage.name)}</span>
+                  {isReal && (
+                    <span
+                      className="text-[13px] font-semibold tabular-nums"
+                      style={{ color: stage.status === 'error' ? 'var(--sy-bad)' : 'var(--sy-text)' }}
+                    >
+                      {stage.count}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         {pipelineStatus && (
-          <div
-            className="mt-4 pt-4 flex items-center justify-between text-[11px]"
-            style={{ borderTop: '1px solid var(--divider)' }}
-          >
-            <span style={{ color: 'var(--text-faint)' }}>
+          <div className="mt-4 pt-4 flex flex-wrap items-center justify-between gap-2 text-xs border-t border-[var(--sy-line)]">
+            <span className="text-[var(--sy-muted)]">
               <Trans
                 i18nKey="pipeline.last24h"
                 ns="dashboard"
                 values={{ count: pipelineStatus.totals.runs_last_24h }}
-                components={{ strong: <strong style={{ color: 'var(--text-primary)' }} /> }}
+                components={{ strong: <strong className="font-semibold text-[var(--sy-text)] tabular-nums" /> }}
               />
             </span>
-            <span style={{ color: 'var(--text-faint)' }}>
+            <span className="text-[var(--sy-muted)]">
               {td('pipeline.windowNote', { days: parseInt(pipelineStatus.window?.key || PIPELINE_WINDOW, 10) })}
               {' · '}
               <Trans
                 i18nKey="pipeline.errorRate"
                 ns="dashboard"
                 values={{ rate: pipelineStatus.totals.error_rate_pct }}
-                components={{ strong: <strong style={{ color: pipelineStatus.totals.error_rate_pct < 5 ? '#2DA87B' : pipelineStatus.totals.error_rate_pct < 15 ? '#D29333' : '#C94D49' }} /> }}
+                components={{ strong: <strong className="font-semibold tabular-nums" style={{ color: pipelineStatus.totals.error_rate_pct < 5 ? 'var(--sy-good)' : pipelineStatus.totals.error_rate_pct < 15 ? 'var(--sy-butter-ink)' : 'var(--sy-bad)' }} /> }}
               />
             </span>
           </div>
@@ -1210,42 +1060,30 @@ export default function Dashboard() {
       </div>
 
       {/* ── Assessment Bank Overview ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="contents">
         {itemMethodData && itemMethodData.length > 0 && (
-          <div className="glass-card chart-container p-6 reveal-on-scroll" style={{ animationDelay: '1100ms' }}>
+          <div className={`${CARD} lg:col-span-6`} style={{ animationDelay: '1100ms' }}>
             <SectionHeader>{td('sections.itemMethodDistribution')}</SectionHeader>
             <ResponsiveContainer width="100%" height={200}>
-              <BarChart data={itemMethodData} layout="vertical" margin={{ left: 20 }}>
-                <defs>
-                  <linearGradient id="barGradientCyan" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#2DB4A5" stopOpacity={0.8} />
-                    <stop offset="100%" stopColor="#4DD4C5" stopOpacity={0.9} />
-                  </linearGradient>
-                </defs>
-                <XAxis type="number" tick={{ fill: 'var(--text-faint)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis dataKey="method" type="category" tick={{ fill: 'var(--text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} width={90} />
-                <Tooltip content={<DarkTooltip />} />
-                <Bar dataKey="count" fill="url(#barGradientCyan)" radius={[0, 6, 6, 0]} barSize={18} />
+              <BarChart data={itemMethodData} layout="vertical" margin={isRtl ? { right: 20 } : { left: 20 }}>
+                <XAxis type="number" {...chart.axis} allowDecimals={false} reversed={isRtl} />
+                <YAxis dataKey="method" type="category" {...chart.axis} tick={isRtl ? { ...chart.axis.tick, direction: 'ltr' } : chart.axis.tick} width={90} orientation={isRtl ? 'right' : 'left'} />
+                <Tooltip content={<DarkTooltip />} cursor={{ fill: 'var(--sy-well)' }} />
+                <Bar dataKey="count" {...chart.bar(TONE.ink)} fillOpacity={0.82} barSize={12} background={chart.barTrack} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         )}
 
         {governanceStateData && governanceStateData.length > 0 && (
-          <div className="glass-card chart-container p-6 reveal-on-scroll" style={{ animationDelay: '1200ms' }}>
+          <div className={`${CARD} lg:col-span-6`} style={{ animationDelay: '1200ms' }}>
             <SectionHeader>{td('sections.bankGovernanceState')}</SectionHeader>
             <ResponsiveContainer width="100%" height={200}>
-              <BarChart data={governanceStateData} layout="vertical" margin={{ left: 20 }}>
-                <defs>
-                  <linearGradient id="barGradientViolet" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#1A968A" stopOpacity={0.8} />
-                    <stop offset="100%" stopColor="#2DB4A5" stopOpacity={0.9} />
-                  </linearGradient>
-                </defs>
-                <XAxis type="number" tick={{ fill: 'var(--text-faint)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis dataKey="state" type="category" tick={{ fill: 'var(--text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} width={90} />
-                <Tooltip content={<DarkTooltip />} />
-                <Bar dataKey="count" fill="url(#barGradientViolet)" radius={[0, 6, 6, 0]} barSize={18} />
+              <BarChart data={governanceStateData} layout="vertical" margin={isRtl ? { right: 20 } : { left: 20 }}>
+                <XAxis type="number" {...chart.axis} allowDecimals={false} reversed={isRtl} />
+                <YAxis dataKey="state" type="category" {...chart.axis} tick={isRtl ? { ...chart.axis.tick, direction: 'ltr' } : chart.axis.tick} width={90} orientation={isRtl ? 'right' : 'left'} />
+                <Tooltip content={<DarkTooltip />} cursor={{ fill: 'var(--sy-well)' }} />
+                <Bar dataKey="count" {...chart.bar(TONE.pine)} barSize={12} background={chart.barTrack} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -1254,22 +1092,22 @@ export default function Dashboard() {
 
       {/* ── Role-Fit Summary ── */}
       {blueprintSummary && blueprintSummary.length > 0 && (
-        <div className="glass-card p-6 reveal-on-scroll hover-float" style={{ animationDelay: '1300ms' }}>
+        <div className={`${CARD} lg:col-span-4`} style={{ animationDelay: '1300ms' }}>
           <SectionHeader>{td('sections.activeAssessments')}</SectionHeader>
-          <div className="space-y-3">
+          <div>
             {blueprintSummary.map((bp) => (
-              <div key={bp.status} className="flex items-center justify-between py-2 border-b border-[var(--divider)] last:border-0">
-                <div className="flex items-center gap-3">
-                  <span className="w-2 h-2 rounded-full animate-glow-pulse" style={{ backgroundColor: bp.color, color: bp.color }} />
-                  <span className="text-sm text-[var(--text-muted)]">{bp.status}</span>
+              <div key={bp.status} className="flex items-center justify-between gap-3 py-2.5 border-b border-[var(--sy-line)] last:border-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span aria-hidden="true" className="w-2 h-2 shrink-0 rounded-full" style={{ backgroundColor: bp.color }} />
+                  <span className="text-[13px] text-[var(--sy-text)] truncate">{bp.status}</span>
                 </div>
-                <span className="text-sm font-bold font-mono" style={{ color: bp.color }}>{bp.count}</span>
+                <span className="text-[13px] font-semibold text-[var(--sy-text)] tabular-nums">{bp.count}</span>
               </div>
             ))}
-            <div className="pt-2 border-t border-[var(--divider)]">
+            <div className="pt-3 mt-1 border-t border-[var(--sy-line-2)]">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-[var(--text-faint)]">{td('assessments.total')}</span>
-                <span className="text-lg font-bold font-mono text-[#2DB4A5]">
+                <span className="text-[13px] font-semibold text-[var(--sy-muted)]">{td('assessments.total')}</span>
+                <span className="text-[21px] font-semibold tracking-[-0.01em] text-[var(--sy-text)] tabular-nums">
                   {blueprintSummary.reduce((a, b) => a + b.count, 0)}
                 </span>
               </div>
@@ -1279,34 +1117,32 @@ export default function Dashboard() {
       )}
 
       {/* ── System Health Grid (real data from /pipeline-status) ── */}
-      <div className="reveal-on-scroll" style={{ animationDelay: '1500ms' }}>
+      <div className={`${CARD} lg:col-span-8`} style={{ animationDelay: '1500ms' }}>
         <SectionHeader>{td('sections.systemHealth')}</SectionHeader>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {(pipelineStatus?.health || systemHealthItems).map((sys) => {
             const accentColor =
               sys.accent === 'green' || sys.status === 'ok'
-                ? '#2DA87B'
+                ? 'var(--sy-good)'
                 : sys.accent === 'amber' || sys.status === 'warning'
-                ? '#D29333'
+                ? 'var(--sy-butter)'
                 : sys.accent === 'red' || sys.status === 'error'
-                ? '#C94D49'
+                ? 'var(--sy-bad)'
                 : sys.accent === 'teal'
-                ? '#2DB4A5'
-                : sys.color || '#637486';
+                ? TONE.pine
+                : sys.color || TONE.faint;
+            const isError = sys.accent === 'red' || sys.status === 'error';
             return (
-              <div key={sys.name} className="glass-card p-4 flex items-center gap-3">
-                <div
-                  className="w-2.5 h-2.5 rounded-full animate-glow-pulse"
-                  style={{ color: accentColor, backgroundColor: accentColor }}
-                />
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-[var(--text-primary)]">{healthItemName(td, sys.name)}</p>
-                  <p className="text-xs text-[var(--text-faint)]">{healthItemLabel(td, sys, pipelineStatus?.totals)}</p>
+              <div key={sys.name} className={`${WELL_PANEL} flex items-center gap-3`}>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[13.5px] font-semibold text-[var(--sy-text)]">{healthItemName(td, sys.name)}</p>
+                  <p className="text-xs text-[var(--sy-muted)]">{healthItemLabel(td, sys, pipelineStatus?.totals)}</p>
                 </div>
                 <span
-                  className="text-xs font-mono uppercase"
-                  style={{ color: accentColor, letterSpacing: '0.08em', fontWeight: 600 }}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--sy-well)] px-2.5 py-1 text-xs font-semibold"
+                  style={{ color: isError ? 'var(--sy-bad)' : 'var(--sy-text)' }}
                 >
+                  <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full" style={{ background: accentColor }} />
                   {healthItemStatus(td, sys.status)}
                 </span>
               </div>
@@ -1317,22 +1153,21 @@ export default function Dashboard() {
 
       {/* ── Dimension Heatmap ── */}
       {dimensionHeatmap && dimensionHeatmap.length > 0 && (
-        <div className="glass-card chart-container p-6 reveal-on-scroll" style={{ animationDelay: '1600ms' }}>
+        <div className={`${CARD} lg:col-span-8`} style={{ animationDelay: '1600ms' }}>
           <SectionHeader>{td('sections.dimensionHeatmap')}</SectionHeader>
+          {/* Neutral pine shades for results (never red/green on a person) */}
           {[...new Set(dimensionHeatmap.map(d => d.domain))].map((domain) => (
             <div key={domain} className="mb-5 last:mb-0">
-              <p className="text-xs text-[var(--text-muted)] mb-2">{domain}</p>
-              <div className="grid grid-cols-6 gap-2">
+              <p className="text-[12.5px] font-semibold text-[var(--sy-muted)] mb-2">{domain}</p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2">
                 {dimensionHeatmap.filter(d => d.domain === domain).map((dim) => (
                   <div
                     key={dim.id}
-                    className="group relative rounded-lg p-3 border border-[var(--divider)] hover:border-[var(--divider-strong)] transition-all duration-300 cursor-default"
-                    style={{background: `rgba(45, 180, 165, ${dim.score > 0 ? ((dim.score - 1) / 4 * 0.3) : 0})`}}
+                    className="rounded-[14px] p-3 border border-[var(--sy-line)] cursor-default"
+                    style={{ background: `color-mix(in srgb, var(--sy-pine) ${dim.score > 0 ? Math.round(((dim.score - 1) / 4) * 30) : 0}%, transparent)` }}
                   >
-                    <p className="text-xs text-[var(--text-faint)] group-hover:text-[var(--text-muted)] transition-colors">{dim.label}</p>
-                    <p className="text-lg font-mono font-bold text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors mt-0.5">{dim.score}</p>
-                    <div className="absolute inset-0 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
-                         style={{boxShadow: `inset 0 0 20px rgba(45, 180, 165, ${dim.score > 0 ? ((dim.score - 1) / 4 * 0.15) : 0})`}} />
+                    <p className="text-xs text-[var(--sy-text)] truncate">{dim.label}</p>
+                    <p className="text-[19px] font-semibold tracking-[-0.015em] text-[var(--sy-text)] tabular-nums mt-0.5">{dim.score}</p>
                   </div>
                 ))}
               </div>
@@ -1343,30 +1178,33 @@ export default function Dashboard() {
 
       {/* ── Assessment Completion Funnel ── */}
       {funnelData && (
-        <div className="glass-card p-6 reveal-on-scroll" style={{ animationDelay: '1700ms' }}>
+        <div className={`${CARD} lg:col-span-4`} style={{ animationDelay: '1700ms' }}>
           <SectionHeader>{td('sections.completionFunnel')}</SectionHeader>
           <div className="space-y-3">
             {funnelData.map((step, i) => (
-              <div key={step.stage} className="flex items-center gap-4">
-                <span className="text-xs text-[var(--text-faint)] w-20 text-right">{step.stage}</span>
-                <div className="flex-1 h-3 rounded-full bg-transparent overflow-hidden">
+              <div key={step.stage} className="flex items-center gap-3">
+                <span className="text-xs font-semibold text-[var(--sy-muted)] w-20 text-end">{step.stage}</span>
+                <div className="flex-1 h-2 rounded-full bg-[var(--sy-well)] overflow-hidden">
                   <div
-                    className="h-full rounded-full relative overflow-hidden transition-all duration-1000"
+                    className="h-full w-full rounded-full transition-transform duration-1000 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
                     style={{
-                      width: `${step.pct}%`,
-                      background: `linear-gradient(90deg, ${step.color}60, ${step.color})`,
+                      transform: `scaleX(${Math.max(0, Math.min(100, step.pct)) / 100})`,
+                      transformOrigin: isRtl ? 'right' : 'left',
+                      background: step.color,
                       transitionDelay: `${i * 150}ms`,
                     }}
-                  >
-                    <div className="absolute inset-0 animate-shimmer" />
-                  </div>
+                  />
                 </div>
-                <span className="text-xs font-mono text-[var(--text-faint)] w-10">{step.pct}%</span>
+                <span className="text-xs font-semibold text-[var(--sy-text)] w-10 tabular-nums">{step.pct}%</span>
               </div>
             ))}
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }
+
+// Glass pane card (DESIGN §9.3) that also reveals on scroll.
+const CARD = 'glass-card p-[18px] sm:p-5 reveal-on-scroll';

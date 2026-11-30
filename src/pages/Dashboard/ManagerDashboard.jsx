@@ -9,6 +9,7 @@ import { formatRelativeTime } from '@/utils/formatRelativeTime';
 import { defaultAudienceForRole } from '@/lib/reportAudience';
 import { canAccess } from '@/routes/routeAccess';
 import { onePerSession } from '@/pages/Reports/reportFilters';
+import { TONE } from '@/lib/chartTheme';
 
 function snakeToCamel(s) {
   if (!s || typeof s !== 'string') return s;
@@ -136,7 +137,7 @@ export default function ManagerDashboard() {
 
       {/* Workflow strip */}
       <div className="glass-card p-5">
-        <h3 className="text-[10px] text-[var(--text-faint)] uppercase tracking-[0.22em] font-mono mb-5">{t('manager.workflow')}</h3>
+        <h3 className="text-[15px] font-semibold tracking-[-0.005em] text-[var(--sy-text)] mb-5">{t('manager.workflow')}</h3>
         <div className="flex items-start gap-2 overflow-x-auto pb-1">
           {[
             { step: '01', label: t('manager.workflowSteps.blueprintCreated'), value: metrics.bpTotal, to: '/admin/blueprints' },
@@ -146,14 +147,14 @@ export default function ManagerDashboard() {
             { step: '05', label: t('manager.workflowSteps.reportDelivered'), value: metrics.reportsTotal, to: '/reports' },
           ].map((s, i) => (
             <div key={s.step} className="flex items-start gap-3 min-w-[160px]">
-              {i > 0 && <div className="h-px flex-1 bg-white/[0.06] mt-4" style={{ minWidth: 12 }} />}
+              {i > 0 && <div aria-hidden="true" className="h-px flex-1 bg-[var(--sy-line-2)] mt-5" style={{ minWidth: 12 }} />}
               <MaybeLink to={canAccess(user?.role, s.to) ? s.to : null} className="group flex flex-col items-center gap-2 min-w-[120px]">
-                <div className="w-8 h-8 rounded-full border border-teal-400/30 bg-teal-400/5 flex items-center justify-center text-teal-400 text-[10px] font-mono group-hover:bg-teal-400/15 group-hover:border-teal-400/60 transition-colors">
+                <div className="w-10 h-10 rounded-full border border-[var(--sy-line-2)] bg-[var(--sy-glass-2)] flex items-center justify-center text-[var(--sy-text)] text-xs font-semibold tabular-nums group-hover:bg-[var(--sy-ink)] group-hover:text-[var(--sy-on-ink)] group-hover:border-transparent transition-colors">
                   {s.step}
                 </div>
                 <div className="text-center">
-                  <div className="text-xs text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">{s.label}</div>
-                  <div className="text-lg font-mono text-[var(--text-primary)] mt-1 tabular-nums">{s.value}</div>
+                  <div className="text-xs font-semibold text-[var(--sy-muted)] group-hover:text-[var(--sy-text)] transition-colors">{s.label}</div>
+                  <div className="text-[21px] font-semibold tracking-[-0.01em] text-[var(--sy-text)] mt-1 tabular-nums">{s.value}</div>
                 </div>
               </MaybeLink>
             </div>
@@ -165,22 +166,22 @@ export default function ManagerDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Recent reports */}
         <div>
-          <div className="flex items-baseline justify-between mb-3">
-            <h3 className="text-[10px] text-[var(--text-faint)] uppercase tracking-[0.22em] font-mono">{t('manager.recentReports')}</h3>
-            <Link to="/reports" className="text-[10px] text-teal-400 hover:text-teal-300 uppercase tracking-widest font-mono">{t('manager.all')}</Link>
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="section-label">{t('manager.recentReports')}</h3>
+            <Link to="/reports" className={ALL_LINK}>{t('manager.all')}</Link>
           </div>
           <div className="space-y-2">
-            {loading && <p className="text-xs text-[var(--text-faint)]">{t('manager.loading')}</p>}
-            {!loading && reports.length === 0 && <p className="text-xs text-[var(--text-faint)]">{t('manager.noReports')}</p>}
+            {loading && <p className="text-xs text-[var(--sy-muted)]">{t('manager.loading')}</p>}
+            {!loading && reports.length === 0 && <p className="text-xs text-[var(--sy-muted)]">{t('manager.noReports')}</p>}
             {reports.slice(0, 5).map(r => (
-              <Link key={r.session_id} to={`/reports/${r.session_id}/${reportAudience}`} className="glass-card p-3 block hover-float">
+              <Link key={r.session_id} to={`/reports/${r.session_id}/${reportAudience}`} className={`${ROW_CARD} block`}>
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-sm text-[var(--text-primary)] truncate">{r.subject_name || t('manager.fallbackSubject')}</span>
-                  <span className="text-[10px] text-[var(--text-faint)] tracking-wider font-mono shrink-0">
+                  <span className="text-[13.5px] font-semibold text-[var(--sy-text)] truncate">{r.subject_name || t('manager.fallbackSubject')}</span>
+                  <span className="text-xs font-semibold text-[var(--sy-muted)] shrink-0">
                     {r.use_case ? t(`glossary:useCase.${snakeToCamel(r.use_case)}`, { defaultValue: r.use_case.replace(/_/g, ' ') }).toUpperCase() : ''}
                   </span>
                 </div>
-                <div className="text-[10px] text-[var(--text-faint)] font-mono mt-1">
+                <div className="text-xs text-[var(--sy-muted)] mt-1 tabular-nums">
                   {r.session_id?.slice(0, 8)}{(r.generated_at || r.created_at) ? ` · ${formatRelativeTime(r.generated_at || r.created_at, t)}` : ''}
                 </div>
               </Link>
@@ -190,20 +191,20 @@ export default function ManagerDashboard() {
 
         {/* Recent activity */}
         <div>
-          <div className="flex items-baseline justify-between mb-3">
-            <h3 className="text-[10px] text-[var(--text-faint)] uppercase tracking-[0.22em] font-mono">{t('manager.recentActivity')}</h3>
-            <Link to="/notifications" className="text-[10px] text-teal-400 hover:text-teal-300 uppercase tracking-widest font-mono">{t('manager.all')}</Link>
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="section-label">{t('manager.recentActivity')}</h3>
+            <Link to="/notifications" className={ALL_LINK}>{t('manager.all')}</Link>
           </div>
           <div className="space-y-2">
-            {loading && <p className="text-xs text-[var(--text-faint)]">{t('manager.loading')}</p>}
-            {!loading && notifications.length === 0 && <p className="text-xs text-[var(--text-faint)]">{t('manager.noActivity')}</p>}
+            {loading && <p className="text-xs text-[var(--sy-muted)]">{t('manager.loading')}</p>}
+            {!loading && notifications.length === 0 && <p className="text-xs text-[var(--sy-muted)]">{t('manager.noActivity')}</p>}
             {notifications.slice(0, 5).map(n => (
-              <div key={n.id} className="glass-card p-3">
+              <div key={n.id} className={ROW_CARD}>
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-sm text-[var(--text-primary)]">{notificationText(t, n).title}</span>
-                  <span className="text-[10px] text-[var(--text-faint)] tracking-wider font-mono shrink-0">{formatRelativeTime(n.created_at, t)}</span>
+                  <span className="text-[13.5px] font-semibold text-[var(--sy-text)]">{notificationText(t, n).title}</span>
+                  <span className="text-xs text-[var(--sy-muted)] shrink-0 tabular-nums">{formatRelativeTime(n.created_at, t)}</span>
                 </div>
-                {notificationText(t, n).detail && <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">{notificationText(t, n).detail}</p>}
+                {notificationText(t, n).detail && <p className="text-xs text-[var(--sy-muted)] mt-1 leading-relaxed">{notificationText(t, n).detail}</p>}
               </div>
             ))}
           </div>
@@ -219,19 +220,31 @@ function MaybeLink({ to, className, children }) {
   return <div className={className}>{children}</div>;
 }
 
+const ROW_CARD = 'rounded-[18px] border border-[var(--sy-rim)] bg-[var(--sy-glass)] px-4 py-3 transition-colors hover:bg-[var(--sy-glass-2)]';
+const ALL_LINK = 'inline-flex min-h-11 items-center rounded-full px-3 -me-3 text-[12.5px] font-semibold text-[var(--sy-text)] hover:bg-[var(--sy-well)]';
+
 function StatCard({ label, value, sub, color }) {
-  const colorMap = {
-    emerald: 'text-emerald-400',
-    rose: 'text-rose-400',
-    teal: 'text-teal-400',
-    amber: 'text-amber-400',
-    faint: 'text-[var(--text-faint)]',
+  // Dot by meaning: good / bad for platform health, pine = in progress, faint = unknown.
+  const dotMap = {
+    emerald: 'var(--sy-good)',
+    rose: 'var(--sy-bad)',
+    teal: TONE.pine,
+    amber: TONE.pine,
+    faint: TONE.faint,
   };
   return (
     <div className="glass-card p-5">
-      <p className="text-[10px] text-[var(--text-faint)] uppercase tracking-[0.22em] mb-2 font-mono">{label}</p>
-      <p className={`text-2xl font-mono ${colorMap[color] || colorMap.teal} tabular-nums`}>{value}</p>
-      {sub && <p className="text-[10px] text-[var(--text-faint)] mt-2 font-mono tracking-wide">{sub}</p>}
+      <p className="flex items-center gap-2 text-[12.5px] font-semibold text-[var(--sy-muted)] mb-2">
+        <span aria-hidden="true" className="w-2 h-2 shrink-0 rounded-full" style={{ background: dotMap[color] || dotMap.teal }} />
+        {label}
+      </p>
+      <p
+        className="text-[clamp(22px,2.2vw,28px)] font-semibold leading-tight tracking-[-0.02em] tabular-nums"
+        style={{ color: color === 'rose' ? 'var(--sy-bad)' : 'var(--sy-text)' }}
+      >
+        {value}
+      </p>
+      {sub && <p className="text-xs text-[var(--sy-muted)] mt-2">{sub}</p>}
     </div>
   );
 }

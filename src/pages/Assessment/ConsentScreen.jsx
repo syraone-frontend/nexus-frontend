@@ -31,46 +31,46 @@ export default function ConsentScreen({ useCase, candidateName, onConsent, isSub
   const body = t(`${ns}.body`);
 
   return (
-    <div className="max-w-2xl mx-auto py-8 px-4">
-      <Card className="bg-transparent border-[var(--divider)]">
-        <CardHeader>
-          <div className="text-sm uppercase tracking-wider text-cyan-300/80 mb-2">{greeting}</div>
-          <CardTitle className="text-xl text-[var(--text-primary)]">{t(`${ns}.title`)}</CardTitle>
+    <div className="max-w-2xl mx-auto py-10 px-4">
+      <Card className="glass-card gap-0 rounded-[26px] border border-[var(--sy-rim)] bg-[var(--sy-glass)] py-0 shadow-[var(--sy-shadow)] ring-0">
+        <CardHeader className="px-6 pt-7 sm:px-8">
+          <div className="text-[13.5px] font-semibold text-[var(--sy-muted)] mb-1">{greeting}</div>
+          <CardTitle className="text-[clamp(24px,2.4vw,30px)] font-semibold leading-[1.1] tracking-[-0.025em] text-[var(--sy-text)]">{t(`${ns}.title`)}</CardTitle>
           {candidateName && (
-            <p className="mt-2 text-sm text-[var(--text-muted)]">
+            <p className="mt-2 text-[13.5px] text-[var(--sy-muted)]">
               <Trans
                 i18nKey="consent.candidateSubline"
                 ns="auth"
-                components={{ em: <span className="text-[var(--text-primary)] font-medium" /> }}
+                components={{ em: <span className="text-[var(--sy-text)] font-semibold" /> }}
               />
             </p>
           )}
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-6 pt-5 sm:px-8">
           <div className="prose prose-sm max-w-none">
             {body.split('\n\n').map((paragraph, i) => (
-              <p key={i} className="text-sm leading-relaxed text-[var(--text-muted)] mb-3 whitespace-pre-line">
+              <p key={i} className="text-[15px] leading-[1.65] text-[var(--sy-muted)] mb-3 whitespace-pre-line">
                 {paragraph}
               </p>
             ))}
           </div>
-          <label className="flex items-start gap-3 mt-6 p-3 rounded-lg border border-[var(--divider)] hover:bg-purple-500/10 hover:border-purple-400/20 hover:shadow-[0_4px_20px_rgba(168,85,247,0.15)] hover:-translate-y-0.5 cursor-pointer transition-all duration-300">
+          <label className="flex min-h-11 items-start gap-3 mt-6 p-4 rounded-[14px] border border-[var(--sy-line-2)] bg-[var(--sy-glass-2)] hover:bg-[var(--sy-glass-3)] cursor-pointer transition-colors has-[:checked]:border-[var(--sy-pine-line)]">
             <input
               type="checkbox"
               checked={accepted}
               onChange={(e) => setAccepted(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded accent-cyan-400"
+              className="mt-0.5 h-5 w-5 shrink-0 rounded-[7px] accent-[var(--sy-pine)] cursor-pointer"
             />
-            <span className="text-sm font-medium text-[var(--text-secondary)]">
+            <span className="text-[14px] font-semibold leading-snug text-[var(--sy-text)]">
               {t('consent.checkbox')}
             </span>
           </label>
         </CardContent>
-        <CardFooter className="justify-end gap-3">
+        <CardFooter className="justify-end gap-3 border-t-0 bg-transparent px-6 pt-5 pb-7 sm:px-8">
           <Button
             disabled={!accepted || isSubmitting}
             onClick={() => onConsent(true)}
-            className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
+            className="h-11 rounded-full px-6 border-transparent bg-[var(--sy-ink)] text-[var(--sy-on-ink)] text-[13.5px] font-semibold hover:bg-[var(--sy-ink)] hover:brightness-[1.15] dark:hover:brightness-[.92] disabled:opacity-45"
           >
             {isSubmitting ? t('consent.submitting') : t('consent.submit')}
           </Button>

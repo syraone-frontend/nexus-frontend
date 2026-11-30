@@ -6,6 +6,7 @@ import { normalizeLanguage } from '@/api/userPreferences';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import ItemRenderer from '@/components/assessment/ItemRenderer';
+import { useTheme } from '@/hooks/useTheme';
 import ConsentScreen from './ConsentScreen';
 import CompletionScreen from './CompletionScreen';
 import { savedResponses, formatResponses } from './savedResponses';
@@ -17,6 +18,8 @@ export default function AssessmentShell() {
   const { t, i18n } = useTranslation('assessment');
   const { sessionId } = useParams();
   const navigate = useNavigate();
+  const { theme, toggleTheme } = useTheme();
+  const isRtl = i18n.dir() === 'rtl';
 
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -258,12 +261,24 @@ export default function AssessmentShell() {
 
   // --- Render ---
 
+  // The page follows the global theme (light by default); the toggle lives in
+  // the header because this route has no AppLayout topbar.
+  const isDark = theme === 'dark';
+  const themeLabel = isDark
+    ? t('admin:appLayout.actions.switchToLightTheme')
+    : t('admin:appLayout.actions.switchToDarkTheme');
+  const themeTitle = isDark
+    ? t('admin:appLayout.actions.lightMode')
+    : t('admin:appLayout.actions.darkMode');
+
   if (loading && !session) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[var(--surface-base)]">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#2DB4A5] mx-auto mb-4" />
-          <p className="text-sm text-[var(--text-faint)]">{t('shell.loading')}</p>
+      <div className={SCREEN}>
+        <div className="min-h-screen flex items-center justify-center px-4">
+          <div className="text-center">
+            <Spinner />
+            <p className="text-sm text-[var(--sy-muted)]">{t('shell.loading')}</p>
+          </div>
         </div>
       </div>
     );
@@ -271,16 +286,18 @@ export default function AssessmentShell() {
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[var(--surface-base)]">
-        <div className="max-w-md text-center space-y-4">
-          <p className="text-rose-400 font-medium">{error}</p>
-          <div className="flex justify-center gap-2">
-            <Button onClick={retryLoad} className="bg-[#2DB4A5] text-white hover:bg-[#1A968A] font-semibold">
-              {t('shell.retry')}
-            </Button>
-            <Button variant="outline" onClick={() => navigate('/dashboard')} className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent">
-              {t('shell.returnToDashboard')}
-            </Button>
+      <div className={SCREEN}>
+        <div className="min-h-screen flex items-center justify-center px-4">
+          <div className="glass-card max-w-md w-full p-6 text-center space-y-5">
+            <p className="text-[15px] font-semibold text-[var(--sy-bad)]">{error}</p>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button onClick={retryLoad} className={INK_PILL}>
+                {t('shell.retry')}
+              </Button>
+              <Button variant="outline" onClick={() => navigate('/dashboard')} className={GHOST_PILL}>
+                {t('shell.returnToDashboard')}
+              </Button>
+            </div>
           </div>
         </div>
       </div>
@@ -289,7 +306,7 @@ export default function AssessmentShell() {
 
   if (isCompleted) {
     return (
-      <div className="min-h-screen bg-[var(--surface-base)]">
+      <div className={SCREEN}>
         <CompletionScreen sessionId={sessionId} useCase={session?.use_case} />
       </div>
     );
@@ -297,7 +314,7 @@ export default function AssessmentShell() {
 
   if (!consentGiven) {
     return (
-      <div className="min-h-screen bg-[var(--surface-base)]">
+      <div className={SCREEN}>
         <ConsentScreen
           useCase={session?.use_case || 'selection'}
           candidateName={session?.candidate_first_name || session?.candidate_full_name || ''}
@@ -310,10 +327,12 @@ export default function AssessmentShell() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[var(--surface-base)]">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#2DB4A5] mx-auto mb-4" />
-          <p className="text-sm text-[var(--text-faint)]">{t('shell.loadingNextSection')}</p>
+      <div className={SCREEN}>
+        <div className="min-h-screen flex items-center justify-center px-4">
+          <div className="text-center">
+            <Spinner />
+            <p className="text-sm text-[var(--sy-muted)]">{t('shell.loadingNextSection')}</p>
+          </div>
         </div>
       </div>
     );
@@ -323,50 +342,67 @@ export default function AssessmentShell() {
   const currentResponse = currentItem ? responses[currentItem.item_id] : null;
   const isLastItem = currentItemIndex === currentItems.length - 1;
   const answeredCount = Object.keys(responses).length;
+  const answeredRatio = currentItems.length > 0 ? Math.min(1, answeredCount / currentItems.length) : 0;
 
   return (
-    <div className="min-h-screen bg-[var(--surface-base)]">
+    <div className={SCREEN}>
       {/* Top bar */}
-      <header className="sticky top-0 z-10 bg-[var(--surface-base)]/80 backdrop-blur-xl border-b border-[var(--divider)] px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <h1 className="text-sm font-semibold text-[var(--text-primary)]">
+      <header className="sticky top-0 z-10 px-3 sm:px-5 pt-3 pb-2 flex items-center justify-between gap-3 bg-[color-mix(in_srgb,var(--sy-bg)_78%,transparent)] border-b border-[var(--sy-line)]">
+        <div className="flex items-center gap-3 min-w-0">
+          <h1 className="text-[15px] font-semibold tracking-[-0.005em] text-[var(--sy-text)] truncate">
             {session?.candidate_first_name
               ? t('shell.titleGreeting', { name: session.candidate_first_name })
               : t('shell.title')}
           </h1>
           {moduleInfo && (
-            <Badge variant="secondary">
+            <Badge
+              variant="secondary"
+              className="shrink-0 rounded-full border-0 bg-[var(--sy-well)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--sy-text)] tabular-nums"
+            >
               {t('shell.moduleBadge', { current: moduleInfo.index + 1, total: moduleInfo.total })}
             </Badge>
           )}
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={handlePause} disabled={pausing} className="border-[var(--divider)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-transparent">
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={themeLabel}
+            title={themeTitle}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--sy-rim)] bg-[var(--sy-glass-2)] text-[var(--sy-text)] shadow-[var(--sy-shadow)] transition-colors hover:bg-[var(--sy-glass-3)] cursor-pointer"
+          >
+            {isDark ? <SunIcon /> : <MoonIcon />}
+          </button>
+          <Button variant="outline" onClick={handlePause} disabled={pausing} className={GHOST_PILL}>
             {pausing ? t('shell.pausing') : t('shell.pause')}
           </Button>
         </div>
       </header>
 
-      {/* Progress bar */}
-      <div className="bg-[var(--surface-base)] border-b border-[var(--divider)] px-4 py-2">
-        <div className="flex items-center justify-between text-xs text-[var(--text-faint)] mb-1">
-          <span className="uppercase tracking-widest text-[#2DB4A5] font-medium">
-            {moduleInfo?.name}
-          </span>
-          <span><span className="text-[#2DB4A5]">{currentItemIndex + 1}</span> <span className="text-[var(--text-muted)]">/ {currentItems.length}</span> — {t('shell.answeredCounter', { answered: answeredCount, total: currentItems.length })}</span>
-        </div>
-        <div className="w-full h-1.5 bg-transparent rounded-full overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-[#2DB4A5] to-[#1A968A] rounded-full transition-all duration-300"
-            style={{ width: `${currentItems.length > 0 ? (answeredCount / currentItems.length) * 100 : 0}%` }}
-          />
+      {/* Progress */}
+      <div className="px-3 sm:px-5 pt-3 pb-1">
+        <div className="max-w-2xl mx-auto">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-2 text-[12.5px]">
+            <span className="section-label">{moduleInfo?.name}</span>
+            <span className="text-[var(--sy-muted)] tabular-nums">
+              <span className="font-semibold text-[var(--sy-text)]">{currentItemIndex + 1}</span>{' '}
+              <span>/ {currentItems.length}</span> — {t('shell.answeredCounter', { answered: answeredCount, total: currentItems.length })}
+            </span>
+          </div>
+          {/* 8px pill meter: the fill scales on X from the reading-start edge (never animate width) */}
+          <div className="h-2 w-full rounded-full bg-[var(--sy-well)] overflow-hidden" aria-hidden="true">
+            <div
+              className="h-full w-full rounded-full bg-[var(--sy-pine-line)] transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
+              style={{ transform: `scaleX(${answeredRatio})`, transformOrigin: isRtl ? 'right' : 'left' }}
+            />
+          </div>
         </div>
       </div>
 
-      {/* Item content */}
-      <div className="max-w-2xl mx-auto px-4 py-8">
+      {/* Item content: one question per screen */}
+      <main className="max-w-2xl mx-auto px-3 sm:px-5 pt-6 pb-12">
         {currentItem && (
-          <div className="mb-4 text-xs text-[var(--text-faint)]">
+          <div className="mb-3 text-[12.5px] font-semibold text-[var(--sy-muted)] tabular-nums">
             {/* No item codes: candidates never see item identifiers (PRD §4.2 exposure controls) */}
             {t('shell.questionCounter', { current: currentItemIndex + 1, total: currentItems.length })}
           </div>
@@ -381,19 +417,22 @@ export default function AssessmentShell() {
         )}
 
         {submitError && (
-          <div role="alert" className="mt-8 rounded-lg border border-rose-400/30 bg-rose-400/[0.05] p-3 text-sm">
-            <p className="text-rose-400 font-medium">{submitError}</p>
-            <p className="text-[var(--text-muted)] mt-1">{t('errors.submitRetryHint')}</p>
+          <div
+            role="alert"
+            className="mt-8 rounded-[14px] border border-[color-mix(in_srgb,var(--sy-tomato)_30%,transparent)] bg-[color-mix(in_srgb,var(--sy-tomato)_8%,transparent)] p-4 text-sm"
+          >
+            <p className="font-semibold text-[var(--sy-bad)]">{submitError}</p>
+            <p className="text-[var(--sy-muted)] mt-1">{t('errors.submitRetryHint')}</p>
           </div>
         )}
 
         {/* Navigation */}
-        <div className="flex items-center justify-between mt-8">
+        <div className="flex items-center justify-between gap-3 mt-8">
           <Button
             variant="outline"
             onClick={goToPrevItem}
             disabled={currentItemIndex === 0}
-            className="border-[#2DB4A5]/30 text-[#2DB4A5] hover:text-[var(--text-primary)] hover:bg-[#2DB4A5]/10"
+            className={GHOST_PILL}
           >
             {t('navigation.previous')}
           </Button>
@@ -403,7 +442,7 @@ export default function AssessmentShell() {
               <Button
                 onClick={handleSubmitModule}
                 disabled={submitting}
-                className="bg-[#2DB4A5] text-white hover:bg-[#1A968A] font-semibold"
+                className={INK_PILL}
               >
                 {submitting ? t('navigation.submitting') : t('navigation.nextSection')}
               </Button>
@@ -411,7 +450,7 @@ export default function AssessmentShell() {
               <Button
                 onClick={goToNextItem}
                 disabled={!currentResponse || isLastItem}
-                className="bg-[#2DB4A5] text-white hover:bg-[#1A968A] font-semibold"
+                className={INK_PILL}
               >
                 {t('navigation.next')}
               </Button>
@@ -419,8 +458,8 @@ export default function AssessmentShell() {
           </div>
         </div>
 
-        {/* Item dots navigation */}
-        <div className="flex justify-center gap-1.5 mt-6 flex-wrap">
+        {/* Item dots navigation: each dot sits in a full-height hit target */}
+        <div className="flex justify-center mt-6 flex-wrap">
           {currentItems.map((item, idx) => (
             <button
               key={item.item_id}
@@ -429,22 +468,60 @@ export default function AssessmentShell() {
                 setCurrentItemIndex(idx);
                 itemStartTime.current = Date.now();
               }}
-              className={`w-2.5 h-2.5 rounded-full transition-all cursor-pointer
-                ${idx === currentItemIndex
-                  ? 'bg-[#2DB4A5] scale-125 shadow-[0_0_6px_rgba(45,180,165,0.6)]'
-                  : responses[item.item_id]
-                    ? 'bg-[#2DB4A5]/40'
-                    : 'bg-[var(--divider-strong)]'
-                }`}
+              className="group inline-flex h-11 min-w-7 items-center justify-center rounded-full cursor-pointer [@media(pointer:coarse)]:min-w-11"
               title={
                 responses[item.item_id]
                   ? t('shell.itemDotTitleAnswered', { index: idx + 1 })
                   : t('shell.itemDotTitle', { index: idx + 1 })
               }
-            />
+            >
+              <span
+                aria-hidden="true"
+                className={`block h-2 rounded-full transition-colors
+                  ${idx === currentItemIndex
+                    ? 'w-5 bg-[var(--sy-ink)]'
+                    : responses[item.item_id]
+                      ? 'w-2 bg-[var(--sy-pine-line)] group-hover:bg-[var(--sy-text)]'
+                      : 'w-2 bg-[var(--sy-line-2)] group-hover:bg-[var(--sy-muted)]'
+                  }`}
+              />
+            </button>
           ))}
         </div>
-      </div>
+      </main>
     </div>
+  );
+}
+
+// Page frame: transparent so the app mesh shows through; text from tokens.
+const SCREEN = 'min-h-screen text-[var(--sy-text)]';
+
+// Primary (one per area) and secondary pills, DESIGN §9.1.
+const INK_PILL = 'h-11 rounded-full px-6 border-transparent bg-[var(--sy-ink)] text-[var(--sy-on-ink)] text-[13.5px] font-semibold hover:bg-[var(--sy-ink)] hover:brightness-[1.15] dark:hover:brightness-[.92] disabled:opacity-45';
+const GHOST_PILL = 'h-11 rounded-full px-5 border border-[var(--sy-line-2)] bg-[var(--sy-glass)] text-[var(--sy-text)] text-[13.5px] font-semibold hover:bg-[var(--sy-glass-2)] hover:text-[var(--sy-text)] disabled:opacity-45';
+
+function Spinner() {
+  return (
+    <div
+      aria-hidden="true"
+      className="mx-auto mb-4 h-10 w-10 rounded-full border-2 border-[var(--sy-line-2)] border-t-[var(--sy-ink)] animate-spin motion-reduce:animate-none"
+    />
+  );
+}
+
+function SunIcon() {
+  return (
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+    </svg>
+  );
+}
+
+function MoonIcon() {
+  return (
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </svg>
   );
 }

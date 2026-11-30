@@ -4,27 +4,31 @@ import {
   PieChart, Pie, Cell, ResponsiveContainer,
   RadialBarChart, RadialBar, PolarAngleAxis,
 } from 'recharts';
+import { TONE } from '@/lib/chartTheme';
 
-// ── Zedny neon palette (matches the new-theme design system) ──
+// Categorical palettes from the Syra chart theme. Session states follow the
+// state → tone mapping: in progress = pine, paused = butter, final = ink.
 const ROLE_COLORS = {
-  admin: 'hsl(250 85% 68%)',     // primary purple
-  analytics: 'hsl(185 90% 52%)', // secondary cyan
-  manager: 'hsl(280 85% 65%)',   // mastery violet
-  governance: 'hsl(38 100% 60%)',// warning amber
-  assessor: 'hsl(310 90% 64%)',  // accent magenta
-  candidate: 'hsl(0 0% 55%)',    // muted
+  admin: TONE.ink,
+  analytics: TONE.pine,
+  manager: TONE.butter,
+  governance: TONE.muted,
+  assessor: 'color-mix(in srgb, var(--sy-pine-line) 50%, transparent)',
+  candidate: TONE.faint,
 };
 const STATUS_COLORS = {
-  completed: 'hsl(145 75% 52%)',  // success green
-  in_progress: 'hsl(50 100% 60%)',// xp yellow
-  paused: 'hsl(185 90% 52%)',     // cyan
-  not_started: 'hsl(0 0% 50%)',   // muted
-  expired: 'hsl(0 80% 64%)',      // destructive
-  voided: 'hsl(310 90% 64%)',     // magenta
+  completed: TONE.ink,
+  in_progress: TONE.pine,
+  paused: TONE.butter,
+  not_started: TONE.faint,
+  expired: TONE.tomato,
+  voided: TONE.muted,
 };
 const USECASE_PALETTE = [
-  'hsl(250 85% 68%)', 'hsl(185 90% 52%)', 'hsl(310 90% 64%)', 'hsl(145 75% 52%)',
-  'hsl(50 100% 60%)', 'hsl(280 85% 65%)', 'hsl(38 100% 60%)', 'hsl(200 90% 60%)',
+  TONE.pine, TONE.butter, TONE.ink, TONE.faint, TONE.muted,
+  'color-mix(in srgb, var(--sy-pine-line) 55%, transparent)',
+  'color-mix(in srgb, var(--sy-butter-stroke) 55%, transparent)',
+  'color-mix(in srgb, var(--sy-ink) 45%, transparent)',
 ];
 
 function snakeToCamel(s) {
@@ -49,7 +53,7 @@ export default function DashboardCharts({ stats, loading }) {
         key: role,
         name: t(`glossary:role.name.${role}`, { defaultValue: role }),
         value,
-        color: ROLE_COLORS[role] || '#94A3B8',
+        color: ROLE_COLORS[role] || TONE.faint,
       }))
       .sort((a, b) => b.value - a.value);
   }, [stats, t]);
@@ -61,7 +65,7 @@ export default function DashboardCharts({ stats, loading }) {
         key: status,
         name: t(`glossary:sessionStatus.${snakeToCamel(status)}`, { defaultValue: status.replace(/_/g, ' ') }),
         value,
-        color: STATUS_COLORS[status] || '#94A3B8',
+        color: STATUS_COLORS[status] || TONE.faint,
       }))
       .sort((a, b) => b.value - a.value);
   }, [stats, t]);
@@ -81,17 +85,10 @@ export default function DashboardCharts({ stats, loading }) {
   const completionPct = Math.round((stats?.sessions?.completion_rate ?? 0) * 100);
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center gap-3">
-        <span
-          aria-hidden
-          style={{ width: 6, height: 6, borderRadius: 999, background: '#2DB4A5', boxShadow: '0 0 8px rgba(45,180,165,0.7)', flexShrink: 0 }}
-        />
-        <h3 className="text-[10px] text-[var(--text-secondary)] uppercase tracking-[0.26em] font-mono whitespace-nowrap">
-          {t('assessor.charts.heading')}
-        </h3>
-        <span aria-hidden className="flex-1 h-px" style={{ background: 'linear-gradient(90deg, rgba(148,163,184,0.28), transparent)' }} />
-      </div>
+    <div className="space-y-4">
+      <h3 className="section-label">
+        {t('assessor.charts.heading')}
+      </h3>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <DonutCard
@@ -129,8 +126,8 @@ export default function DashboardCharts({ stats, loading }) {
 function DonutCard({ title, data, loading, emptyLabel, centerSubLabel }) {
   const total = data.reduce((sum, d) => sum + d.value, 0);
   return (
-    <div className="glass-card p-6">
-      <p className="text-[10px] text-[var(--text-faint)] uppercase tracking-[0.18em] font-mono mb-3">{title}</p>
+    <div className="glass-card p-5">
+      <p className="text-[15px] font-semibold tracking-[-0.005em] text-[var(--sy-text)] mb-3">{title}</p>
       {(!loading && total === 0) ? (
         <EmptyState label={emptyLabel} />
       ) : (
@@ -139,33 +136,34 @@ function DonutCard({ title, data, loading, emptyLabel, centerSubLabel }) {
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
-                  data={total === 0 ? [{ value: 1, color: 'var(--text-faint)' }] : data}
+                  data={total === 0 ? [{ value: 1, color: 'var(--sy-well)' }] : data}
                   dataKey="value"
-                  innerRadius={44}
+                  innerRadius={46}
                   outerRadius={62}
                   paddingAngle={data.length > 1 ? 2 : 0}
+                  cornerRadius={data.length > 1 ? 6 : 0}
                   stroke="none"
                   startAngle={90}
                   endAngle={-270}
                 >
-                  {(total === 0 ? [{ color: 'rgba(148,163,184,0.18)' }] : data).map((e, i) => (
+                  {(total === 0 ? [{ color: 'var(--sy-well)' }] : data).map((e, i) => (
                     <Cell key={i} fill={e.color} />
                   ))}
                 </Pie>
               </PieChart>
             </ResponsiveContainer>
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-2xl font-mono text-[var(--text-primary)] tabular-nums leading-none">{total}</span>
-              <span className="text-[9px] text-[var(--text-faint)] uppercase tracking-widest font-mono mt-1">{centerSubLabel}</span>
+              <span className="text-[21px] font-semibold tracking-[-0.02em] text-[var(--sy-text)] tabular-nums leading-none">{total}</span>
+              <span className="text-[11px] font-semibold text-[var(--sy-muted)] mt-1">{centerSubLabel}</span>
             </div>
           </div>
           <div className="flex-1 space-y-1.5 min-w-0">
             {data.map((e) => (
               <div key={e.key} className="flex items-center gap-2 text-xs">
-                <span style={{ width: 9, height: 9, borderRadius: 2, background: e.color, flexShrink: 0 }} />
-                <span className="flex-1 text-[var(--text-secondary)] truncate">{e.name}</span>
-                <span className="font-mono font-semibold text-[var(--text-primary)] tabular-nums">{e.value}</span>
-                <span className="text-[var(--text-faint)] text-[10px] font-mono w-9 text-right">
+                <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 999, background: e.color, flexShrink: 0 }} />
+                <span className="flex-1 text-[var(--sy-text)] truncate">{e.name}</span>
+                <span className="font-semibold text-[var(--sy-text)] tabular-nums">{e.value}</span>
+                <span className="text-[var(--sy-muted)] text-[11px] tabular-nums w-9 text-end">
                   {total ? Math.round((e.value / total) * 100) : 0}%
                 </span>
               </div>
@@ -180,10 +178,10 @@ function DonutCard({ title, data, loading, emptyLabel, centerSubLabel }) {
 // ── Radial completion gauge ──
 function GaugeCard({ title, pct, loading }) {
   const { t } = useTranslation('dashboard');
-  const data = [{ name: 'completion', value: pct, fill: 'hsl(145 75% 52%)' }];
+  const data = [{ name: 'completion', value: pct, fill: TONE.pine }];
   return (
-    <div className="glass-card p-6">
-      <p className="text-[10px] text-[var(--text-faint)] uppercase tracking-[0.18em] font-mono mb-3">{title}</p>
+    <div className="glass-card p-5">
+      <p className="text-[15px] font-semibold tracking-[-0.005em] text-[var(--sy-text)] mb-3">{title}</p>
       <div className="relative" style={{ width: '100%', height: 132 }}>
         <ResponsiveContainer width="100%" height="100%">
           <RadialBarChart
@@ -194,12 +192,12 @@ function GaugeCard({ title, pct, loading }) {
             endAngle={-270}
           >
             <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
-            <RadialBar background={{ fill: 'rgba(148,163,184,0.15)' }} dataKey="value" cornerRadius={999} />
+            <RadialBar background={{ fill: 'var(--sy-well)' }} dataKey="value" cornerRadius={999} />
           </RadialBarChart>
         </ResponsiveContainer>
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-          <span className="text-3xl font-mono tabular-nums leading-none" style={{ color: 'hsl(145 75% 55%)', textShadow: '0 0 24px hsl(145 75% 52% / 0.45)' }}>{loading ? '—' : `${pct}%`}</span>
-          <span className="text-[9px] text-[var(--text-faint)] uppercase tracking-widest font-mono mt-1.5">{t('assessor.charts.completed')}</span>
+          <span className="text-[clamp(26px,2.6vw,32px)] font-semibold tracking-[-0.03em] text-[var(--sy-text)] tabular-nums leading-none">{loading ? '—' : `${pct}%`}</span>
+          <span className="text-[11px] font-semibold text-[var(--sy-muted)] mt-1.5">{t('assessor.charts.completed')}</span>
         </div>
       </div>
     </div>
@@ -210,22 +208,22 @@ function GaugeCard({ title, pct, loading }) {
 function UseCaseBars({ title, data, loading, emptyLabel }) {
   const max = data.reduce((m, d) => Math.max(m, d.value), 0);
   return (
-    <div className="glass-card p-6">
-      <p className="text-[10px] text-[var(--text-faint)] uppercase tracking-[0.18em] font-mono mb-4">{title}</p>
+    <div className="glass-card p-5">
+      <p className="text-[15px] font-semibold tracking-[-0.005em] text-[var(--sy-text)] mb-4">{title}</p>
       {(!loading && data.length === 0) ? (
         <EmptyState label={emptyLabel} />
       ) : (
         <div className="space-y-3">
           {data.map((e) => (
             <div key={e.key} className="flex items-center gap-3">
-              <div className="w-40 shrink-0 text-xs text-[var(--text-secondary)] capitalize truncate">{e.name}</div>
-              <div className="flex-1 h-2.5 rounded-full overflow-hidden" style={{ background: 'rgba(148,163,184,0.15)' }}>
+              <div className="w-40 shrink-0 text-xs font-semibold text-[var(--sy-text)] capitalize truncate">{e.name}</div>
+              <div className="flex-1 h-2 rounded-full overflow-hidden bg-[var(--sy-well)]">
                 <div
-                  className="h-full rounded-full transition-all duration-700"
+                  className="h-full rounded-full"
                   style={{ width: `${max ? (e.value / max) * 100 : 0}%`, background: e.color }}
                 />
               </div>
-              <span className="w-8 text-right font-mono font-semibold text-[var(--text-primary)] tabular-nums text-xs">{e.value}</span>
+              <span className="w-8 text-end font-semibold text-[var(--sy-text)] tabular-nums text-xs">{e.value}</span>
             </div>
           ))}
         </div>
@@ -236,7 +234,7 @@ function UseCaseBars({ title, data, loading, emptyLabel }) {
 
 function EmptyState({ label }) {
   return (
-    <div className="flex items-center justify-center py-10 text-[11px] text-[var(--text-faint)] font-mono uppercase tracking-widest">
+    <div className="flex items-center justify-center py-10 text-[13px] text-[var(--sy-muted)]">
       {label}
     </div>
   );

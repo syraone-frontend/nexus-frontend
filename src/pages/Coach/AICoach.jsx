@@ -87,13 +87,13 @@ export default function AICoach() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 128px)' }}>
       {/* Header */}
-      <div className="glass-card p-6 mb-4 animate-fade-in">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold" style={{ color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
+      <div className="glass-card p-5 sm:p-6 mb-4 animate-fade-in">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="text-[clamp(28px,2.6vw,38px)] font-semibold leading-[1.04] tracking-[-0.025em] text-[var(--sy-text)]">
               {t('coach.title')}
             </h1>
-            <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>
+            <p className="text-[13.5px] mt-1.5 text-[var(--sy-muted)]">
               {t('coach.header.subtitle')}
             </p>
           </div>
@@ -101,18 +101,7 @@ export default function AICoach() {
             <select
               value={reportId || ''}
               onChange={(e) => setReportId(e.target.value)}
-              style={{
-                background: 'var(--nr-bg)',
-                boxShadow: 'var(--nr-pressed-sm)',
-                border: 'none',
-                borderRadius: 999,
-                padding: '10px 16px',
-                fontSize: 12,
-                color: 'var(--text-primary)',
-                fontFamily: 'var(--font-mono)',
-                letterSpacing: '0.04em',
-                minWidth: 260,
-              }}
+              className="h-11 min-w-[260px] max-w-full rounded-full border border-[var(--sy-line-2)] bg-[var(--sy-glass-2)] px-4 text-[13.5px] font-semibold text-[var(--sy-text)] tabular-nums outline-none focus-visible:border-[var(--sy-text)] cursor-pointer"
             >
               {reports.map((r) => (
                 <option key={r.id} value={r.id}>
@@ -127,40 +116,29 @@ export default function AICoach() {
       {/* Conversation */}
       <div
         ref={scrollRef}
-        className="glass-card p-6 animate-fade-in"
+        className="glass-card p-5 sm:p-6 animate-fade-in"
         style={{ flex: 1, overflowY: 'auto', minHeight: 300 }}
       >
         {loadingReports ? (
-          <div className="text-center py-12" style={{ color: 'var(--text-faint)' }}>
+          <div className="text-center py-12 text-[13.5px] text-[var(--sy-muted)]">
             {t('coach.loadingReports')}
           </div>
         ) : reports.length === 0 ? (
-          <div className="text-center py-12" style={{ color: 'var(--text-faint)' }}>
+          <div className="text-center py-12 text-[13.5px] text-[var(--sy-muted)]">
             {t('coach.noReports')}
           </div>
         ) : messages.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '24px 12px' }}>
             <div
-              style={{
-                width: 80,
-                height: 80,
-                margin: '0 auto 20px',
-                borderRadius: 24,
-                background: 'linear-gradient(135deg, #5DE0D1, #2DB4A5)',
-                display: 'grid',
-                placeItems: 'center',
-                color: '#fff',
-                fontSize: 36,
-                fontWeight: 700,
-                boxShadow: '-6px -6px 16px rgba(255,255,255,0.85), 8px 8px 18px rgba(45,180,165,0.35), inset 2px 2px 4px rgba(255,255,255,0.4)',
-              }}
+              aria-hidden="true"
+              className="mx-auto mb-5 grid h-[72px] w-[72px] place-items-center rounded-[22px] bg-[var(--sy-pine)] text-[32px] font-bold text-[var(--sy-on-pine)] shadow-[var(--sy-shadow-tile)]"
             >
               ⬡
             </div>
-            <h2 className="text-lg font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
+            <h2 className="text-[19px] font-semibold tracking-[-0.015em] mb-2 text-[var(--sy-text)]">
               {t('coach.intro.title')}
             </h2>
-            <p className="text-sm mb-6" style={{ color: 'var(--text-muted)' }}>
+            <p className="text-[13.5px] mb-6 text-[var(--sy-muted)]">
               {t('coach.intro.subtitle')}
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', maxWidth: 720, margin: '0 auto' }}>
@@ -169,19 +147,7 @@ export default function AICoach() {
                   key={i}
                   type="button"
                   onClick={() => send(q)}
-                  style={{
-                    background: 'var(--nr-bg)',
-                    boxShadow: 'var(--nr-raised-sm)',
-                    border: 'none',
-                    borderRadius: 999,
-                    padding: '10px 18px',
-                    fontSize: 12,
-                    color: 'var(--text-primary)',
-                    cursor: 'pointer',
-                    transition: 'all 0.2s',
-                  }}
-                  onMouseEnter={(e) => { e.currentTarget.style.boxShadow = 'var(--nr-raised)'; e.currentTarget.style.color = 'var(--primary)'; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.boxShadow = 'var(--nr-raised-sm)'; e.currentTarget.style.color = 'var(--text-primary)'; }}
+                  className="min-h-11 rounded-full border border-[var(--sy-line-2)] bg-[var(--sy-glass-2)] px-4 py-2 text-[13px] font-semibold text-[var(--sy-text)] transition-colors hover:bg-[var(--sy-glass-3)] hover:border-[var(--sy-text)] cursor-pointer"
                 >
                   {q}
                 </button>
@@ -189,7 +155,7 @@ export default function AICoach() {
             </div>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {messages.map((m, i) => (
               <div
                 key={i}
@@ -199,15 +165,13 @@ export default function AICoach() {
                 }}
               >
                 <div
+                  className={m.role === 'user'
+                    ? 'bg-[var(--sy-ink)] text-[var(--sy-on-ink)]'
+                    : 'border border-[var(--sy-rim)] bg-[var(--sy-glass-2)] text-[var(--sy-text)]'}
                   style={{
                     maxWidth: '78%',
-                    padding: '14px 20px',
+                    padding: '12px 16px',
                     borderRadius: 18,
-                    background: m.role === 'user' ? 'linear-gradient(135deg, #5DE0D1, #2DB4A5)' : 'var(--nr-bg)',
-                    color: m.role === 'user' ? '#fff' : 'var(--text-primary)',
-                    boxShadow: m.role === 'user'
-                      ? '-3px -3px 8px rgba(255,255,255,0.8), 4px 4px 10px rgba(45,180,165,0.3)'
-                      : 'var(--nr-raised-sm)',
                     fontSize: 14,
                     lineHeight: 1.55,
                     whiteSpace: 'pre-wrap',
@@ -215,7 +179,7 @@ export default function AICoach() {
                 >
                   {m.text.split('**').map((part, j) => (j % 2 === 1 ? <strong key={j}>{part}</strong> : part))}
                   {m.references && m.references.length > 0 && (
-                    <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--divider)', fontSize: 10, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+                    <div className="mt-2.5 pt-2.5 border-t border-[var(--sy-line)] text-xs font-semibold text-[var(--sy-muted)]">
                       {t('coach.drewFromPrefix')} {m.references.join(', ')}
                     </div>
                   )}
@@ -224,7 +188,7 @@ export default function AICoach() {
             ))}
             {loading && (
               <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
-                <div style={{ padding: '12px 18px', borderRadius: 18, background: 'var(--nr-bg)', boxShadow: 'var(--nr-raised-sm)', color: 'var(--text-faint)', fontSize: 13 }}>
+                <div className="rounded-[18px] border border-[var(--sy-rim)] bg-[var(--sy-glass-2)] px-4 py-3 text-[13px] text-[var(--sy-muted)]">
                   {t('coach.thinking')}
                 </div>
               </div>
@@ -242,37 +206,13 @@ export default function AICoach() {
             onChange={(e) => setQuestion(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && send()}
             placeholder={t('coach.composer.placeholder')}
-            style={{
-              flex: 1,
-              background: 'var(--nr-bg)',
-              border: 'none',
-              borderRadius: 999,
-              padding: '14px 22px',
-              fontSize: 14,
-              color: 'var(--text-primary)',
-              boxShadow: 'var(--nr-pressed-sm)',
-              outline: 'none',
-            }}
+            className="h-12 flex-1 min-w-0 rounded-full border border-[var(--sy-line-2)] bg-[var(--sy-glass-2)] px-5 text-[15px] text-[var(--sy-text)] outline-none placeholder:text-[var(--sy-faint)] focus:border-[var(--sy-text)]"
           />
           <button
             type="button"
             onClick={() => send()}
             disabled={!question.trim() || loading}
-            style={{
-              background: 'linear-gradient(135deg, #5DE0D1, #2DB4A5)',
-              color: '#fff',
-              border: 'none',
-              borderRadius: 999,
-              padding: '0 28px',
-              fontSize: 13,
-              fontWeight: 700,
-              letterSpacing: '0.05em',
-              textTransform: 'uppercase',
-              cursor: question.trim() && !loading ? 'pointer' : 'not-allowed',
-              opacity: question.trim() && !loading ? 1 : 0.5,
-              boxShadow: '-3px -3px 8px rgba(255,255,255,0.85), 4px 4px 12px rgba(45,180,165,0.4), inset 1px 1px 2px rgba(255,255,255,0.4)',
-              transition: 'all 0.2s',
-            }}
+            className="h-12 shrink-0 rounded-full bg-[var(--sy-ink)] px-6 text-[13.5px] font-semibold text-[var(--sy-on-ink)] transition-[filter] hover:brightness-[1.15] dark:hover:brightness-[.92] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
           >
             {t('coach.composer.send')}
           </button>

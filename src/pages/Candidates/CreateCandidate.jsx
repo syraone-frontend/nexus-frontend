@@ -202,7 +202,7 @@ export default function CreateCandidate() {
       <PageHeader title={t('heading')} subtitle={t('subtitle')} glowColor="cyan" />
 
       {quota && (
-        <p className="text-xs text-[var(--text-faint)] font-mono -mt-4">
+        <p className="text-[12.5px] font-semibold text-[var(--sy-muted)] tabular-nums -mt-4">
           {quota.limit == null
             ? t('quota.unlimited')
             : t('quota.used', { used: quota.used, limit: quota.limit })}
@@ -210,26 +210,26 @@ export default function CreateCandidate() {
       )}
 
       {result?.ok && (
-        <div role="status" aria-live="polite" className="glass-card p-4 border-emerald-400/30">
-          <p className="text-sm text-emerald-300">{t('result.success', { name: result.name })}</p>
+        <div role="status" aria-live="polite" className={`${NOTICE} border-[color-mix(in_srgb,var(--sy-good)_35%,transparent)] bg-[color-mix(in_srgb,var(--sy-good)_10%,transparent)]`}>
+          <p className="text-sm font-semibold text-[var(--sy-good)]">{t('result.success', { name: result.name })}</p>
           {result.sessionId && (
-            <Link to={`/admin/sessions/${result.sessionId}`} className="text-xs text-cyan-400 hover:text-cyan-300">
+            <Link to={`/admin/sessions/${result.sessionId}`} className={TEXT_LINK}>
               {t('result.viewSession')}
             </Link>
           )}
         </div>
       )}
       {result?.partial && (
-        <div role="status" aria-live="polite" className="glass-card p-4 border-amber-400/30">
-          <p className="text-sm text-amber-300">{t('result.partial', { reason: result.reason })}</p>
-          <button onClick={retryAssign} disabled={submitting} className="text-xs text-cyan-400 hover:text-cyan-300 mt-1">
+        <div role="status" aria-live="polite" className={`${NOTICE} border-[color-mix(in_srgb,var(--sy-butter)_55%,transparent)] bg-[color-mix(in_srgb,var(--sy-butter)_20%,transparent)]`}>
+          <p className="text-sm font-semibold text-[var(--sy-text)]">{t('result.partial', { reason: result.reason })}</p>
+          <button onClick={retryAssign} disabled={submitting} className={`${TEXT_LINK} mt-1 disabled:opacity-45`}>
             {t('result.retry')}
           </button>
         </div>
       )}
       {result?.error && (
-        <div role="alert" aria-live="assertive" className="glass-card p-4 border-rose-400/30">
-          <p className="text-sm text-rose-300">{t('result.createFailed', { reason: result.reason })}</p>
+        <div role="alert" aria-live="assertive" className={`${NOTICE} border-[color-mix(in_srgb,var(--sy-tomato)_30%,transparent)] bg-[color-mix(in_srgb,var(--sy-tomato)_8%,transparent)]`}>
+          <p className="text-sm font-semibold text-[var(--sy-bad)]">{t('result.createFailed', { reason: result.reason })}</p>
         </div>
       )}
 
@@ -264,28 +264,28 @@ export default function CreateCandidate() {
               options={roleOptions}
             />
           </FieldShell>
-          <label className="flex items-center gap-2 text-sm text-[var(--text-secondary)] self-end pb-2 cursor-pointer">
+          <label className="flex min-h-11 items-center gap-2.5 text-[13.5px] font-semibold text-[var(--sy-text)] self-end cursor-pointer">
             <input type="checkbox" checked={allDomains} onChange={(e) => setAllDomains(e.target.checked)}
-              className="accent-cyan-400" />
+              className="h-5 w-5 rounded-[7px] accent-[var(--sy-ink)] cursor-pointer" />
             {t('form.allDomains')}
           </label>
         </div>
         <button type="submit" disabled={submitting || atCap}
-          className="px-4 py-2 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-sm hover:bg-cyan-500/30 disabled:opacity-50 transition-colors">
+          className="h-11 rounded-full px-6 bg-[var(--sy-ink)] text-[var(--sy-on-ink)] text-[13.5px] font-semibold transition-[filter] hover:brightness-[1.15] dark:hover:brightness-[.92] disabled:opacity-45 disabled:cursor-not-allowed">
           {submitting ? t('form.submitting') : t('form.submit')}
         </button>
         {missing && (
-          <p role="alert" className="text-xs text-rose-300 mt-2">{t('form.required')}</p>
+          <p role="alert" className="text-xs font-semibold text-[var(--sy-bad)] mt-2">{t('form.required')}</p>
         )}
         {atCap && (
-          <p className="text-xs text-rose-300 mt-2">
+          <p className="text-xs font-semibold text-[var(--sy-bad)] mt-2">
             {t('quota.limitReached', { limit: quota.limit })}
           </p>
         )}
       </form>
 
       <section className="space-y-3">
-        <h3 className="text-[10px] text-[var(--text-faint)] uppercase tracking-[0.22em] font-mono">{t('list.heading')}</h3>
+        <h3 className="section-label">{t('list.heading')}</h3>
         {candidates.length > 0 && (
           <div className="max-w-xs">
             <Dropdown
@@ -297,15 +297,15 @@ export default function CreateCandidate() {
             />
           </div>
         )}
-        {listLoading && <p className="text-xs text-[var(--text-faint)]">{t('list.loading')}</p>}
-        {!listLoading && candidates.length === 0 && <p className="text-xs text-[var(--text-faint)]">{t('list.empty')}</p>}
+        {listLoading && <p className="text-xs text-[var(--sy-muted)]">{t('list.loading')}</p>}
+        {!listLoading && candidates.length === 0 && <p className="text-xs text-[var(--sy-muted)]">{t('list.empty')}</p>}
         <div className="space-y-2">
           {visibleCandidates.map((c) => (
-            <div key={c.id} className="glass-card p-3 flex items-baseline justify-between gap-3">
-              <span className="text-sm text-[var(--text-primary)]">{c.full_name}</span>
-              <span className="flex items-baseline gap-3">
-                <span className="text-xs text-[var(--text-secondary)]">{c.role_title || '—'}</span>
-                <span className="text-xs text-[var(--text-faint)] font-mono">{c.email}</span>
+            <div key={c.id} className="rounded-[18px] border border-[var(--sy-rim)] bg-[var(--sy-glass)] px-4 py-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <span className="text-[13.5px] font-semibold text-[var(--sy-text)]">{c.full_name}</span>
+              <span className="flex min-w-0 items-baseline gap-3">
+                <span className="text-xs text-[var(--sy-text)]">{c.role_title || '—'}</span>
+                <span className="text-xs text-[var(--sy-muted)] truncate">{c.email}</span>
               </span>
             </div>
           ))}
@@ -315,10 +315,14 @@ export default function CreateCandidate() {
   );
 }
 
+// Inline notice: 22px tile tinted by meaning (good / butter / tomato).
+const NOTICE = 'rounded-[22px] border p-4';
+const TEXT_LINK = 'inline-flex min-h-11 items-center text-[12.5px] font-semibold text-[var(--sy-text)] underline underline-offset-4 decoration-[var(--sy-line-2)] hover:decoration-[var(--sy-text)]';
+
 function FieldShell({ label, children }) {
   return (
     <div>
-      <label className="block text-xs text-[var(--text-faint)] uppercase tracking-wider mb-1">{label}</label>
+      <label className="block text-[12.5px] font-semibold text-[var(--sy-muted)] mb-1.5">{label}</label>
       {children}
     </div>
   );
@@ -357,12 +361,12 @@ function Field({ id, label, value, onChange, type = 'text', error }) {
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={error ? errId : undefined}
           autoComplete={isPassword ? 'new-password' : undefined}
-          className={`w-full bg-transparent border rounded-lg px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none transition-colors ${
-            isPassword ? 'pe-10' : ''
+          className={`w-full min-h-11 bg-[var(--sy-glass-2)] border rounded-[14px] px-3.5 py-2.5 text-sm max-sm:text-base text-[var(--sy-text)] outline-none transition-colors ${
+            isPassword ? 'pe-11' : ''
           } ${
             error
-              ? 'border-rose-400/60 focus:border-rose-400'
-              : 'border-[var(--divider)] focus:border-cyan-400/60'
+              ? 'border-[var(--sy-bad)] focus:border-[var(--sy-bad)]'
+              : 'border-[var(--sy-line-2)] focus:border-[var(--sy-text)]'
           }`} />
         {isPassword && (
           <button
@@ -372,14 +376,14 @@ function Field({ id, label, value, onChange, type = 'text', error }) {
             title={toggleLabel}
             aria-pressed={shown}
             aria-controls={id}
-            className="absolute inset-y-0 end-0 flex items-center px-3 rounded-e-lg text-[var(--text-faint)] hover:text-[var(--text-primary)] focus-visible:text-[var(--text-primary)] focus-visible:outline focus-visible:outline-1 focus-visible:outline-cyan-400/60"
+            className="absolute inset-y-0 end-0 flex min-w-11 items-center justify-center rounded-e-[14px] text-[var(--sy-muted)] hover:text-[var(--sy-text)] focus-visible:text-[var(--sy-text)]"
           >
             {shown ? <EyeOffIcon /> : <EyeIcon />}
           </button>
         )}
       </div>
       {error && (
-        <p id={errId} role="alert" className="mt-1 text-xs text-rose-300">{error}</p>
+        <p id={errId} role="alert" className="mt-1 text-xs font-semibold text-[var(--sy-bad)]">{error}</p>
       )}
     </FieldShell>
   );
@@ -430,17 +434,15 @@ function Dropdown({ value, onChange, options, placeholder, ariaLabel }) {
         <ul
           ref={menuRef}
           role="listbox"
-          className="fixed z-[100] max-h-64 overflow-auto rounded-lg border border-[var(--divider)] py-1 shadow-2xl"
+          className="fixed z-[100] max-h-64 overflow-auto rounded-[18px] p-1.5 bg-[var(--sy-glass-3)] shadow-[var(--sy-shadow-pop)] backdrop-blur-[16px]"
           style={{
             top: rect.bottom + 6,
             left: rect.left,
             width: rect.width,
-            background: 'rgba(8, 12, 20, 0.98)',
-            backdropFilter: 'blur(12px)',
           }}
         >
           {options.length === 0 && (
-            <li className="px-3 py-2 text-xs text-[var(--text-faint)]">—</li>
+            <li className="px-3 py-2 text-xs text-[var(--sy-muted)]">—</li>
           )}
           {options.map((o) => {
             const active = o.value === value;
@@ -451,10 +453,10 @@ function Dropdown({ value, onChange, options, placeholder, ariaLabel }) {
                   role="option"
                   aria-selected={active}
                   onClick={() => { onChange(o.value); setOpen(false); }}
-                  className={`w-full text-start px-3 py-2 text-sm transition-colors ${
+                  className={`w-full min-h-10 rounded-[12px] text-start px-3 py-2 text-[13.5px] font-semibold text-[var(--sy-text)] transition-colors ${
                     active
-                      ? 'text-cyan-300 bg-cyan-500/10'
-                      : 'text-[var(--text-secondary)] hover:bg-white/5 hover:text-[var(--text-primary)]'
+                      ? 'bg-[var(--sy-well)]'
+                      : 'hover:bg-[var(--sy-well)]'
                   }`}
                 >
                   {o.label}
@@ -475,13 +477,13 @@ function Dropdown({ value, onChange, options, placeholder, ariaLabel }) {
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={toggle}
-        className="w-full flex items-center justify-between gap-2 bg-transparent border border-[var(--divider)] rounded-lg px-3 py-2.5 text-sm text-start text-[var(--text-primary)] hover:border-cyan-400/40 focus:outline-none focus:border-cyan-400/60 transition-colors"
+        className="w-full min-h-11 flex items-center justify-between gap-2 bg-[var(--sy-glass-2)] border border-[var(--sy-line-2)] rounded-[14px] px-3.5 py-2.5 text-sm text-start text-[var(--sy-text)] hover:border-[var(--sy-muted)] focus:outline-none focus:border-[var(--sy-text)] transition-colors"
       >
-        <span className={`truncate ${selected ? '' : 'text-[var(--text-faint)]'}`}>
+        <span className={`truncate ${selected ? '' : 'text-[var(--sy-muted)]'}`}>
           {selected ? selected.label : placeholder}
         </span>
         <svg aria-hidden viewBox="0 0 16 16" fill="currentColor" className="shrink-0"
-          style={{ width: 13, height: 13, color: 'var(--text-faint)', transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.18s' }}>
+          style={{ width: 13, height: 13, color: 'var(--sy-muted)', transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.18s' }}>
           <path d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" />
         </svg>
       </button>

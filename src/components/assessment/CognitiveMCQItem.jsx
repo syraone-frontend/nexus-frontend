@@ -1,5 +1,10 @@
 import { Card, CardContent } from '@/components/ui/card';
 
+// Syra item screen (rebrand): one question per glass pane, large readable type,
+// 14px choice tiles with a ≥44px target; selected = ink fill with on-ink text.
+const ITEM_CARD = 'glass-card gap-0 rounded-[26px] border border-[var(--sy-rim)] bg-[var(--sy-glass)] py-0 shadow-[var(--sy-shadow)] ring-0';
+const ITEM_TEXT = 'mb-6 text-[clamp(17px,1.6vw,19px)] font-semibold leading-[1.4] tracking-[-0.01em] text-[var(--sy-text)]';
+
 const OPTION_KEYS = ['A', 'B', 'C', 'D', 'E'];
 const OPTION_FIELDS = ['option_a', 'option_b', 'option_c', 'option_d', 'option_e'];
 
@@ -15,9 +20,9 @@ export default function CognitiveMCQItem({ item, value, onChange }) {
         .filter((opt) => opt.text);
 
   return (
-    <Card>
-      <CardContent className="pt-6">
-        <p className="text-[17px] font-semibold tracking-[-.01em] mb-6 leading-relaxed text-sy-text">{item.item_text}</p>
+    <Card className={ITEM_CARD}>
+      <CardContent className="p-5 sm:p-7">
+        <p className={ITEM_TEXT}>{item.item_text}</p>
         <div className="space-y-2">
           {options.map((opt) => {
             const isSelected = useShuffled
@@ -32,14 +37,14 @@ export default function CognitiveMCQItem({ item, value, onChange }) {
                     ? onChange({ selected: opt.key, selected_index: opt.index })
                     : onChange({ selected: opt.key })
                 }
-                className={`w-full flex items-center gap-3 rounded-[16px] border px-4 py-3 text-start text-sm font-medium transition-[background-color,border-color,box-shadow] duration-150 cursor-pointer
+                className={`w-full min-h-11 flex items-center gap-3 rounded-[14px] border px-4 py-3 text-start text-[15px] font-medium transition-colors cursor-pointer focus-visible:outline-offset-2
                   ${isSelected
-                    ? 'border-sy-text bg-sy-glass-3 text-sy-text shadow-[0_0_0_1px_var(--sy-text)]'
-                    : 'border-sy-line-2 bg-sy-glass-2 hover:bg-sy-glass-3 hover:border-sy-faint text-sy-text'
+                    ? 'border-transparent bg-[var(--sy-ink)] text-[var(--sy-on-ink)]'
+                    : 'border-[var(--sy-line-2)] bg-[var(--sy-glass-2)] text-[var(--sy-text)] hover:bg-[var(--sy-glass-3)] hover:border-[var(--sy-muted)]'
                   }`}
               >
-                <span className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold
-                  ${isSelected ? 'bg-sy-ink text-sy-on-ink' : 'bg-sy-well text-sy-muted'}`}>
+                <span className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors
+                  ${isSelected ? 'bg-[var(--sy-on-ink)] text-[var(--sy-ink)]' : 'bg-[var(--sy-well)] text-[var(--sy-muted)]'}`}>
                   {opt.key}
                 </span>
                 <span className="leading-relaxed">{opt.text}</span>
