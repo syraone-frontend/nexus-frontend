@@ -39,7 +39,7 @@ export default function SessionInsightFeed({ sessionId }) {
 
   return (
     <section className="space-y-3" data-testid="session-insight-feed">
-      <p className="section-label text-xs text-[var(--text-faint)] uppercase">{t('w3Feed.insightFeed.heading')}</p>
+      <p className="text-[17px] font-semibold tracking-[-0.015em] text-[var(--sy-text)]">{t('w3Feed.insightFeed.heading')}</p>
 
       {state.status === 'loading' && (
         <p className="text-sm text-[var(--text-faint)]">{t('w3Feed.insightFeed.loading')}</p>
@@ -48,7 +48,7 @@ export default function SessionInsightFeed({ sessionId }) {
         <p className="text-sm text-[var(--text-faint)]">{t('w3Feed.insightFeed.noReport')}</p>
       )}
       {state.status === 'error' && (
-        <p role="alert" className="text-sm text-rose-300">{state.error}</p>
+        <p role="alert" className="text-sm text-[var(--sy-bad)]">{state.error}</p>
       )}
       {state.status === 'ready' && insights.length === 0 && (
         <p className="text-sm text-[var(--text-faint)]">{t('w3Feed.insightFeed.empty')}</p>
@@ -58,8 +58,8 @@ export default function SessionInsightFeed({ sessionId }) {
         <>
           <ul className="grid gap-3 md:grid-cols-2">
             {insights.map((item) => (
-              <li key={item.id ?? item.ordinal} className="glass-card p-4 space-y-1" data-testid="insight-item">
-                <span className="inline-block text-[10px] px-2 py-0.5 rounded-full border border-[var(--divider)] text-[var(--text-muted)]">
+              <li key={item.id ?? item.ordinal} className="glass-card p-[18px] space-y-1.5" data-testid="insight-item">
+                <span className="inline-flex items-center rounded-full px-[9px] py-[3px] text-[11px] font-bold leading-none bg-[var(--sy-well)] text-[var(--sy-muted)]">
                   {typeLabel(item.type)}
                 </span>
                 <p className="text-sm font-semibold text-[var(--text-primary)]" dir="auto">{item.headline}</p>

@@ -13,16 +13,23 @@ import PageHeader from "@/components/common/PageHeader";
 import { glossaryLabel } from "@/i18n/enumLabel";
 import { formatDateTime } from "@/utils/formatDate";
 import "./SessionDetail.css";
+import * as sy from "../common/syStyles";
 
-// Status → accent colour + lifecycle copy. Keys mirror SessionStatus enum.
+// Status → Syra tone (DESIGN §9.5). Keys mirror SessionStatus enum.
 const STATUS_ACCENT = {
-  not_started: "hsl(42 95% 57%)",   // amber — waiting
-  in_progress: "hsl(199 89% 60%)",  // sky — active
-  active: "hsl(199 89% 60%)",
-  started: "hsl(199 89% 60%)",
-  completed: "hsl(152 72% 47%)",    // signal green — done
-  finished: "hsl(152 72% 47%)",
-  scored: "hsl(152 72% 47%)",
+  not_started: "var(--sy-butter)",  // butter — waiting / needs a look
+  paused: "var(--sy-butter)",       // butter — held
+  in_progress: "var(--sy-pine)",    // pine — in progress
+  active: "var(--sy-pine)",
+  started: "var(--sy-pine)",
+  completed: "var(--sy-good)",      // good — done
+  finished: "var(--sy-good)",
+  scored: "var(--sy-good)",
+  expired: "var(--sy-faint)",       // faint — expired / abandoned
+  voided: "var(--sy-faint)",
+  abandoned: "var(--sy-faint)",
+  failed: "var(--sy-tomato)",       // tomato — error
+  error: "var(--sy-tomato)",
 };
 
 export default function SessionDetail() {
@@ -115,7 +122,7 @@ export default function SessionDetail() {
   }, [sessionId]);
 
   const statusRaw = (detail?.status || "").toLowerCase();
-  const accent = STATUS_ACCENT[statusRaw] || "hsl(186 70% 56%)";
+  const accent = STATUS_ACCENT[statusRaw] || "var(--sy-faint)";
   const statusLabel = detail?.status
     ? glossaryLabel(t, "sessionStatus", detail.status)
     : "—";
@@ -145,62 +152,61 @@ export default function SessionDetail() {
       />
 
       {loading && (
-        <p className="text-sm text-[var(--text-faint)]">{t("sessions.detail.loading")}</p>
+        <p className="text-sm text-[var(--sy-muted)]">{t("sessions.detail.loading")}</p>
       )}
 
       {/* ── Overview ── */}
       {detail && (
-        <section className="glass-card p-6 space-y-6">
+        <section className="glass-card p-[22px] space-y-6">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <span
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono uppercase tracking-[0.18em]"
-              style={{ color: accent, background: `${accent}1a`, border: `1px solid ${accent}55` }}
+              className={sy.STATUS}
             >
-              <span style={{ width: 7, height: 7, borderRadius: 999, background: accent, boxShadow: `0 0 8px ${accent}` }} />
+              <span aria-hidden className={sy.DOT} style={{ background: accent }} />
               {statusLabel}
             </span>
-            <Link to="/admin/sessions" className="text-xs text-cyan-400 hover:text-cyan-300 uppercase tracking-widest font-mono">
+            <Link to="/admin/sessions" className={sy.BTN_GHOST_SM}>
               {t("sessions.detail.allSessions", { defaultValue: "All sessions" })}
             </Link>
           </div>
 
           {banner && (
-            <p className="text-sm leading-relaxed text-[var(--text-secondary)] border-l-2 pl-3" style={{ borderColor: accent }}>
+            <p className="text-sm leading-relaxed text-[var(--sy-text)] border-s-[3px] rounded-[4px] ps-3" style={{ borderColor: accent }}>
               {banner}
             </p>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
             <Meta label={t("sessions.detail.candidate", { defaultValue: "Candidate" })}>
-              <p className="text-base text-[var(--text-primary)]">{detail.candidate_name || "—"}</p>
+              <p className="text-base font-semibold text-[var(--sy-text)]">{detail.candidate_name || "—"}</p>
               {detail.candidate_email && (
-                <p className="text-xs text-[var(--text-faint)] font-mono mt-0.5">{detail.candidate_email}</p>
+                <p className="text-xs text-[var(--sy-muted)] mt-0.5">{detail.candidate_email}</p>
               )}
             </Meta>
             <Meta label={t("sessions.detail.assessment", { defaultValue: "Assessment" })}>
-              <p className="text-base text-[var(--text-primary)]">{detail.form_name || "—"}</p>
+              <p className="text-base font-semibold text-[var(--sy-text)]">{detail.form_name || "—"}</p>
               {detail.form_version && (
-                <p className="text-xs text-[var(--text-faint)] font-mono mt-0.5">v{detail.form_version}</p>
+                <p className="text-xs text-[var(--sy-muted)] tabular-nums mt-0.5">v{detail.form_version}</p>
               )}
             </Meta>
             <Meta label={t("sessions.detail.useCaseLabel", { defaultValue: "Use case" })}>
-              <p className="text-base text-[var(--text-primary)] capitalize">{useCaseLabel}</p>
+              <p className="text-base font-semibold text-[var(--sy-text)] capitalize">{useCaseLabel}</p>
             </Meta>
             <Meta label={t("sessions.detail.progress", { defaultValue: "Progress" })}>
               <div className="flex items-center gap-3">
-                <div className="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
-                  <div className="h-full rounded-full" style={{ width: `${pct}%`, background: accent, transition: "width 0.4s" }} />
+                <div className={`flex-1 ${sy.METER_TRACK}`}>
+                  <div className={sy.METER_FILL} style={{ width: `${pct}%`, background: accent }} />
                 </div>
-                <span className="text-sm font-mono tabular-nums text-[var(--text-secondary)]">{pct}%</span>
+                <span className="text-sm font-semibold tabular-nums text-[var(--sy-text)]">{pct}%</span>
               </div>
-              <p className="text-xs text-[var(--text-faint)] font-mono mt-1">
+              <p className="text-xs text-[var(--sy-muted)] tabular-nums mt-1">
                 {t("sessions.detail.itemsAnswered", { defaultValue: "{{answered}} of {{total}} items", answered, total })}
               </p>
             </Meta>
           </div>
 
           {/* Timeline — only the timestamps that exist */}
-          <div className="flex flex-wrap gap-x-8 gap-y-2 pt-1 border-t border-[var(--divider)]">
+          <div className="flex flex-wrap gap-x-8 gap-y-2 pt-4 border-t border-[color:var(--sy-line)]">
             <TimeStat label={t("sessions.detail.started", { defaultValue: "Started" })} value={formatDateTime(detail.started_at, i18n.language)} />
             <TimeStat label={t("sessions.detail.completed", { defaultValue: "Completed" })} value={formatDateTime(detail.completed_at, i18n.language)} />
             <TimeStat label={t("sessions.detail.lastActivity", { defaultValue: "Last activity" })} value={formatDateTime(detail.last_activity, i18n.language)} />
@@ -209,16 +215,16 @@ export default function SessionDetail() {
       )}
 
       {detail && (
-        <section className="glass-card p-6 space-y-4">
+        <section className="glass-card p-[22px] space-y-4">
           <SectionLabel>{t('sessions.detail.manageHeading', { defaultValue: 'Manage' })}</SectionLabel>
-          {actionError && <p className="text-sm text-rose-300">{actionError}</p>}
+          {actionError && <p className={`text-sm ${sy.TEXT_ERR}`}>{actionError}</p>}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.2em] text-[var(--text-faint)]">
+              <span className={sy.LABEL}>
                 {t('sessions.detail.useCaseLabel', { defaultValue: 'Use case' })}
               </span>
               <select value={editUseCase} onChange={(e) => setEditUseCase(e.target.value)}
-                className="mt-1 w-full px-3 py-2 rounded bg-[var(--surface-raised)] border border-[var(--divider-strong)] text-sm">
+                className={`mt-1.5 ${sy.INPUT}`}>
                 {/* PRD §0.4 V1 use cases, plus the session's own value so a
                     legacy session still shows what it has. */}
                 {[...new Set(['developmental', 'hiring_support_validated_blueprint', editUseCase].filter(Boolean))].map((u) => (
@@ -227,37 +233,37 @@ export default function SessionDetail() {
               </select>
             </label>
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.2em] text-[var(--text-faint)]">
+              <span className={sy.LABEL}>
                 {t('sessions.detail.candidate', { defaultValue: 'Candidate' })}
               </span>
               <input value={editName} onChange={(e) => setEditName(e.target.value)}
-                className="mt-1 w-full px-3 py-2 rounded bg-[var(--surface-raised)] border border-[var(--divider-strong)] text-sm" />
+                className={`mt-1.5 ${sy.INPUT}`} />
               <input value={editEmail} onChange={(e) => setEditEmail(e.target.value)}
-                className="mt-2 w-full px-3 py-2 rounded bg-[var(--surface-raised)] border border-[var(--divider-strong)] text-sm" />
-              <span className="text-[10px] text-[var(--text-faint)]">
+                className={`mt-2 ${sy.INPUT}`} />
+              <span className={`block mt-1.5 ${sy.HINT}`}>
                 {t('sessions.detail.candidateEditNote', { defaultValue: 'Editing the candidate changes them across every session.' })}
               </span>
             </label>
           </div>
-          <div className="flex flex-wrap gap-2 pt-2 border-t border-[var(--divider)]">
+          <div className="flex flex-wrap gap-2 pt-4 border-t border-[color:var(--sy-line)]">
             <button onClick={saveEdits} disabled={savingEdit}
-              className="px-3 py-1.5 text-sm rounded bg-cyan-500/20 text-cyan-200 border border-cyan-400/30">
+              className={sy.BTN_INK_SM}>
               {savingEdit ? t('sessions.detail.saving', { defaultValue: 'Saving…' }) : t('sessions.detail.saveEdits', { defaultValue: 'Save changes' })}
             </button>
             {['completed','voided','expired'].includes((detail.status || '').toLowerCase()) && (
               <button onClick={async () => { if (await confirmDialog(t('sessions.confirm.reopen', { defaultValue: 'Reopen this session back to in-progress?' }))) lifecycle('reopen'); }}
-                className="px-3 py-1.5 text-sm rounded text-sky-300 border border-sky-400/30">
+                className={sy.BTN_GHOST_SM}>
                 {t('sessions.actions.reopen', { defaultValue: 'Reopen' })}
               </button>
             )}
             {['not_started','in_progress','paused'].includes((detail.status || '').toLowerCase()) && (
               <button onClick={async () => { if (await confirmDialog(t('sessions.confirm.reset', { defaultValue: 'Reset and erase all responses?' }), { destructive: true })) lifecycle('reset'); }}
-                className="px-3 py-1.5 text-sm rounded text-amber-300 border border-amber-400/30">
+                className={sy.BTN_GHOST_SM}>
                 {t('sessions.actions.reset', { defaultValue: 'Reset' })}
               </button>
             )}
             <button onClick={async () => { if (await confirmDialog(t('sessions.confirm.void', { defaultValue: 'Permanently delete this session? This cannot be undone.' }), { destructive: true })) lifecycle('void'); }}
-              className="px-3 py-1.5 text-sm rounded text-rose-300 border border-rose-400/30">
+              className={`${sy.BTN_GHOST_SM} text-[var(--sy-bad)] hover:text-[var(--sy-bad)]`}>
               {t('sessions.actions.delete', { defaultValue: 'Delete' })}
             </button>
           </div>
@@ -272,7 +278,7 @@ export default function SessionDetail() {
         ) : pipelineError === "404" ? (
           <EmptyNote>{t("sessions.detail.pipelineNotRun")}</EmptyNote>
         ) : pipelineError === "error" ? (
-          <p className="text-sm text-rose-300">{t("sessions.detail.pipelineLoadError")}</p>
+          <p className={`text-sm ${sy.TEXT_ERR}`}>{t("sessions.detail.pipelineLoadError")}</p>
         ) : null}
       </section>
 
@@ -292,7 +298,7 @@ export default function SessionDetail() {
         ) : bundleError === "404" ? (
           <EmptyNote>{t("sessions.detail.bundleNotAvailable")}</EmptyNote>
         ) : bundleError === "error" ? (
-          <p className="text-sm text-rose-300">{t("sessions.detail.bundleLoadError")}</p>
+          <p className={`text-sm ${sy.TEXT_ERR}`}>{t("sessions.detail.bundleLoadError")}</p>
         ) : null}
       </section>
 
@@ -305,7 +311,7 @@ export default function SessionDetail() {
 function Meta({ label, children }) {
   return (
     <div>
-      <p className="text-[10px] text-[var(--text-faint)] uppercase tracking-[0.2em] font-mono mb-1.5">{label}</p>
+      <p className="section-label mb-1.5">{label}</p>
       {children}
     </div>
   );
@@ -315,8 +321,8 @@ function TimeStat({ label, value }) {
   if (!value) return null;
   return (
     <div>
-      <span className="text-[10px] text-[var(--text-faint)] uppercase tracking-[0.18em] font-mono">{label}</span>
-      <p className="text-sm text-[var(--text-secondary)]">{value}</p>
+      <span className="section-label">{label}</span>
+      <p className="text-sm text-[var(--sy-text)] tabular-nums">{value}</p>
     </div>
   );
 }
@@ -324,9 +330,8 @@ function TimeStat({ label, value }) {
 function SectionLabel({ children }) {
   return (
     <div className="flex items-center gap-3">
-      <span aria-hidden style={{ width: 6, height: 6, borderRadius: 999, background: "hsl(185 90% 52%)", boxShadow: "0 0 10px hsl(185 90% 52%)" }} />
-      <h2 className="text-[11px] text-[var(--text-secondary)] uppercase tracking-[0.24em] font-mono">{children}</h2>
-      <span aria-hidden className="flex-1 h-px" style={{ background: "linear-gradient(90deg, rgba(148,163,184,0.28), transparent)" }} />
+      <h2 className={sy.SECTION_TITLE}>{children}</h2>
+      <span aria-hidden className="flex-1 h-px bg-[var(--sy-line)]" />
     </div>
   );
 }
@@ -334,7 +339,7 @@ function SectionLabel({ children }) {
 function EmptyNote({ children }) {
   return (
     <div className="glass-card p-4">
-      <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{children}</p>
+      <p className="text-sm leading-relaxed text-[var(--sy-muted)]">{children}</p>
     </div>
   );
 }

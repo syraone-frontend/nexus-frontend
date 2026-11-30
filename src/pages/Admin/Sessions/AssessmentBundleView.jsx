@@ -14,17 +14,19 @@ function bandToCamel(s) {
   return normalized.replace(/_([a-z])/g, (_, ch) => ch.toUpperCase());
 }
 
+// Fit band is a candidate result: neutral confidence scale, never red/green.
 const FIT_BAND_COLORS = {
-  strongFit:      "#22c55e",
-  goodFit:        "#84cc16",
-  conditionalFit: "#f59e0b",
-  weakFit:        "#ef4444",
+  strongFit:      "var(--sy-conf-high)",
+  goodFit:        "var(--sy-conf-mid)",
+  conditionalFit: "var(--sy-conf-mid)",
+  weakFit:        "var(--sy-conf-low)",
   // Backend may also return single-word codes; map to a sensible color.
-  strong:         "#22c55e",
-  good:           "#84cc16",
-  conditional:    "#f59e0b",
-  weak:           "#ef4444",
+  strong:         "var(--sy-conf-high)",
+  good:           "var(--sy-conf-mid)",
+  conditional:    "var(--sy-conf-mid)",
+  weak:           "var(--sy-conf-low)",
 };
+const NEUTRAL = "var(--sy-faint)";
 
 const KNOWN_BANDS = new Set([
   "strongFit", "goodFit", "conditionalFit", "weakFit",
@@ -69,14 +71,14 @@ function RoleFitResult({ role_fit }) {
   return (
     <>
       {/* Verdict banner */}
-      <div className="abv-rf-verdict" style={{ borderLeftColor: color ?? "#6b7280" }}>
+      <div className="abv-rf-verdict" style={{ borderInlineStartColor: color ?? NEUTRAL }}>
         <div className="abv-rf-verdict-top">
           <span className="abv-rf-title">
             {role_fit.blueprint_title ?? t("admin:sessions.bundle.roleFit.blueprintFallback")}
           </span>
           <div className="abv-rf-badges">
             {hasKnownBand && (
-              <span className="abv-badge abv-badge--fit" style={{ background: color ?? "#6b7280" }}>
+              <span className="abv-badge abv-badge--fit" style={{ "--abv-tone": color ?? NEUTRAL }}>
                 {t(`admin:sessions.bundle.roleFit.bands.${canonicalBandKey}`, {
                   defaultValue: band,
                 })}
@@ -140,10 +142,10 @@ function RoleFitResult({ role_fit }) {
               return (
                 <tr key={d.dimension_id}>
                   <td className="abv-mono">{d.dimension_id}</td>
-                  <td className="abv-mono" style={{ color: isStrength ? "#22c55e" : "#ef4444" }}>
+                  <td className="abv-mono" style={{ color: isStrength ? "var(--sy-text)" : "var(--sy-muted)" }}>
                     {fitPct != null ? fitPct.toFixed(0) + "%" : "—"}
                   </td>
-                  <td className="abv-mono" style={{ color: isStrength ? "#22c55e" : "#ef4444" }}>
+                  <td className="abv-mono" style={{ color: isStrength ? "var(--sy-text)" : "var(--sy-muted)" }}>
                     {isStrength
                       ? t("admin:sessions.bundle.roleFit.meetsTarget")
                       : t("admin:sessions.bundle.roleFit.belowTarget")}

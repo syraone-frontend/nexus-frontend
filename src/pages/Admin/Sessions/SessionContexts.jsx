@@ -13,7 +13,7 @@ import { formatDateTime } from '@/utils/formatDate';
 function ContextDetail({ ctx }) {
   const { t } = useTranslation('admin');
   return (
-    <div className="mt-3 space-y-3 border-t border-white/[0.06] pt-3">
+    <div className="mt-3 space-y-3 border-t border-[color:var(--sy-line)] pt-3">
       <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
         <div><dt className="text-xs text-[var(--text-faint)]">{t('w3Outcomes.contexts.jobFamily')}</dt>
           <dd>{nsLabel(t, 'admin', 'contextForm.jobFamily', ctx.job_family)}</dd></div>
@@ -26,7 +26,7 @@ function ContextDetail({ ctx }) {
         <p className="text-xs text-[var(--text-faint)] mb-2">{t('w3Outcomes.contexts.demands')}</p>
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-sm">
           {CONTEXT_SCALE_FIELDS.map((f) => (
-            <div key={f} className="flex items-center justify-between gap-3 border-b border-white/[0.04] py-1">
+            <div key={f} className="flex items-center justify-between gap-3 border-b border-[color:var(--sy-line)] py-1.5">
               <dt className="text-[var(--text-secondary)]">{t(`contextForm.scaleFields.${f}.label`)}</dt>
               <dd className="font-mono" dir="ltr">{ctx[f] ?? '—'}</dd>
             </div>
@@ -83,11 +83,11 @@ export default function SessionContexts({ sessionId }) {
   return (
     <section className="space-y-3" aria-labelledby="w3-contexts-heading">
       <div>
-        <h2 id="w3-contexts-heading" className="text-[10px] text-[var(--text-faint)] uppercase tracking-[0.2em] font-mono">{t('w3Outcomes.contexts.heading')}</h2>
-        <p className="text-xs text-[var(--text-faint)] mt-1">{t('w3Outcomes.contexts.subtitle')}</p>
+        <h2 id="w3-contexts-heading" className="text-[17px] font-semibold tracking-[-0.015em] text-[var(--sy-text)]">{t('w3Outcomes.contexts.heading')}</h2>
+        <p className="text-xs text-[var(--sy-muted)] mt-1">{t('w3Outcomes.contexts.subtitle')}</p>
       </div>
       {error && (
-        <div role="alert" className="flex items-center gap-3 text-sm text-rose-400">
+        <div role="alert" className="flex items-center gap-3 text-sm text-[var(--sy-bad)]">
           <span>{error}</span>
           <button type="button" onClick={() => load()} className="underline">{t('w3Outcomes.common.retry')}</button>
         </div>
@@ -99,15 +99,15 @@ export default function SessionContexts({ sessionId }) {
       ) : (
         <ul className="space-y-2">
           {contexts.map((c, i) => (
-            <li key={c.id} className="glass-card p-4">
+            <li key={c.id} className="glass-card p-[18px]">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                <span className="font-medium text-[var(--text-primary)]">{c.context_name}</span>
-                {i === 0 && <span className="text-[10px] px-2 py-0.5 rounded-full border border-emerald-400/40 text-emerald-400">{t('w3Outcomes.contexts.newest')}</span>}
+                <span className="font-semibold text-[var(--sy-text)]">{c.context_name}</span>
+                {i === 0 && <span className="inline-flex items-center rounded-full px-[9px] py-[3px] text-[11px] font-bold leading-none bg-[var(--sy-pine)] text-[var(--sy-on-pine)]">{t('w3Outcomes.contexts.newest')}</span>}
                 <span className="text-xs text-[var(--text-faint)]">{nsLabel(t, 'admin', 'contextForm.jobLevel', c.job_level)}</span>
                 <span className="text-xs text-[var(--text-faint)]">{t('w3Outcomes.contexts.completeness', { pct: completenessPct(c.completeness_score) })}</span>
                 <span className="text-xs text-[var(--text-faint)]">{t('w3Outcomes.contexts.created', { date: formatDateTime(c.created_at, i18n.language) || '' })}</span>
                 <button type="button" onClick={() => toggle(c.id)} aria-expanded={openId === c.id}
-                  className="ms-auto text-xs text-[var(--primary)] hover:underline">
+                  className="ms-auto inline-flex h-[30px] items-center rounded-full border border-[color:var(--sy-line-2)] bg-[var(--sy-glass)] px-3 text-[12.5px] font-semibold text-[var(--sy-text)] hover:bg-[var(--sy-glass-2)]">
                   {openId === c.id ? t('w3Outcomes.contexts.hide') : t('w3Outcomes.contexts.view')}
                 </button>
               </div>
@@ -115,7 +115,7 @@ export default function SessionContexts({ sessionId }) {
                 details[c.id]
                   ? <ContextDetail ctx={details[c.id]} />
                   : detailError
-                    ? <p role="alert" className="mt-3 text-sm text-rose-400">{detailError}</p>
+                    ? <p role="alert" className="mt-3 text-sm text-[var(--sy-bad)]">{detailError}</p>
                     : <p className="mt-3 text-sm text-[var(--text-faint)]">{t('w3Outcomes.common.loading')}</p>
               )}
             </li>
