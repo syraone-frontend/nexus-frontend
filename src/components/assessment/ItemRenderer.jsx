@@ -37,7 +37,7 @@ export default function ItemRenderer({ item, value, onChange }) {
       break;
     default:
       body = (
-        <div className="rounded-lg border border-destructive/50 bg-destructive/5 p-4 text-sm text-destructive">
+        <div className="rounded-[16px] border border-[color-mix(in_srgb,var(--sy-tomato)_40%,transparent)] bg-[color-mix(in_srgb,var(--sy-tomato)_8%,transparent)] p-4 text-sm font-medium text-sy-bad">
           {t('items.unknownType', { family: displayItem.method_family })}
         </div>
       );

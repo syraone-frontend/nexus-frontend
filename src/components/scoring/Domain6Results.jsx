@@ -4,10 +4,12 @@ import {
   caiBandLabel, confidenceLabel, d6GovernanceLabel, d6IndexLabel, fmtNum,
 } from './scoringLabels';
 
+// Governance gate state per index (workflow state, Syra state mapping):
+// shown = pine, degraded = butter (needs a look), blocked = tomato (failed gate).
 const GOV_TONE = {
-  VISIBLE: 'text-emerald-400 border-emerald-400/30',
-  DEGRADED: 'text-amber-400 border-amber-400/30',
-  BLOCKED: 'text-rose-400 border-rose-400/30',
+  VISIBLE: 'before:bg-[var(--sy-pine-line)] text-sy-text',
+  DEGRADED: 'before:bg-sy-butter text-sy-text',
+  BLOCKED: 'before:bg-sy-tomato text-sy-text',
 };
 
 /**
@@ -30,12 +32,12 @@ export default function Domain6Results({ data }) {
       </dl>
 
       {scores.length === 0 ? (
-        <p className="text-sm text-[var(--text-faint)]">{t('w3Scoring.d6.noScores')}</p>
+        <p className="text-sm text-sy-muted">{t('w3Scoring.d6.noScores')}</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full border-separate border-spacing-0 text-[13.5px] text-sy-text">
             <thead>
-              <tr className="text-xs text-[var(--text-faint)] border-b border-[var(--divider)]">
+              <tr className="text-[12px] font-semibold text-sy-muted [&>th]:border-b [&>th]:border-sy-line">
                 <th className="text-start py-2 pe-3">{t('w3Scoring.d6.index')}</th>
                 <th className="text-end py-2 pe-3">{t('w3Scoring.d6.value')}</th>
                 <th className="text-start py-2 pe-3">{t('w3Scoring.d6.governance')}</th>
@@ -44,20 +46,20 @@ export default function Domain6Results({ data }) {
             </thead>
             <tbody>
               {scores.map((s) => (
-                <tr key={s.id || s.index_code} className="border-b border-[var(--divider)]">
-                  <td className="py-2 pe-3 text-[var(--text-primary)]">
-                    <bdi className="font-mono text-xs text-[var(--text-faint)] me-2">{s.index_code}</bdi>
+                <tr key={s.id || s.index_code} className="transition-colors hover:bg-sy-well [&>td]:border-b [&>td]:border-sy-line last:[&>td]:border-b-0">
+                  <td className="py-2 pe-3 text-sy-text">
+                    <bdi className="font-mono text-xs text-sy-muted me-2">{s.index_code}</bdi>
                     {d6IndexLabel(t, s.index_code)}
                   </td>
-                  <td className="py-2 pe-3 text-end font-mono">
+                  <td className="py-2 pe-3 text-end font-mono tabular-nums">
                     {s.governance_state === 'BLOCKED' ? '—' : fmtNum(s.score_value, 1)}
                   </td>
                   <td className="py-2 pe-3">
-                    <span className={`inline-flex rounded-full border px-2 py-0.5 text-xs ${GOV_TONE[s.governance_state] || 'text-[var(--text-muted)] border-[var(--divider)]'}`}>
+                    <span className={`inline-flex items-center gap-[7px] rounded-full bg-sy-well px-2.5 py-1 text-xs font-semibold before:size-[7px] before:flex-none before:rounded-full before:content-[''] ${GOV_TONE[s.governance_state] || 'before:bg-sy-faint text-sy-muted'}`}>
                       {d6GovernanceLabel(t, s.governance_state)}
                     </span>
                   </td>
-                  <td className="py-2 text-xs text-[var(--text-faint)]">{s.blocked_reason || '—'}</td>
+                  <td className="py-2 text-xs text-sy-muted">{s.blocked_reason || '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -71,8 +73,8 @@ export default function Domain6Results({ data }) {
 function Meta({ label, children }) {
   return (
     <div>
-      <dt className="text-[10px] uppercase tracking-[0.15em] text-[var(--text-faint)]">{label}</dt>
-      <dd className="mt-1 text-[var(--text-primary)]">{children}</dd>
+      <dt className="text-[11.5px] font-bold uppercase tracking-[.06em] text-sy-muted">{label}</dt>
+      <dd className="mt-1 text-sy-text">{children}</dd>
     </div>
   );
 }

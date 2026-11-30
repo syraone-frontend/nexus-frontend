@@ -17,7 +17,7 @@ export default function CognitiveMCQItem({ item, value, onChange }) {
   return (
     <Card>
       <CardContent className="pt-6">
-        <p className="text-base font-medium mb-6 leading-relaxed">{item.item_text}</p>
+        <p className="text-[17px] font-semibold tracking-[-.01em] mb-6 leading-relaxed text-sy-text">{item.item_text}</p>
         <div className="space-y-2">
           {options.map((opt) => {
             const isSelected = useShuffled
@@ -32,14 +32,14 @@ export default function CognitiveMCQItem({ item, value, onChange }) {
                     ? onChange({ selected: opt.key, selected_index: opt.index })
                     : onChange({ selected: opt.key })
                 }
-                className={`w-full flex items-center gap-3 rounded-lg border-2 px-4 py-3 text-start text-sm transition-all cursor-pointer
+                className={`w-full flex items-center gap-3 rounded-[16px] border px-4 py-3 text-start text-sm font-medium transition-[background-color,border-color,box-shadow] duration-150 cursor-pointer
                   ${isSelected
-                    ? 'border-cyan-400/40 bg-cyan-400/10 text-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.1)]'
-                    : 'border-[var(--divider)] hover:border-cyan-400/30 hover:bg-transparent text-[var(--text-secondary)]'
+                    ? 'border-sy-text bg-sy-glass-3 text-sy-text shadow-[0_0_0_1px_var(--sy-text)]'
+                    : 'border-sy-line-2 bg-sy-glass-2 hover:bg-sy-glass-3 hover:border-sy-faint text-sy-text'
                   }`}
               >
                 <span className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold
-                  ${isSelected ? 'bg-cyan-400 text-black' : 'bg-transparent text-[var(--text-faint)]'}`}>
+                  ${isSelected ? 'bg-sy-ink text-sy-on-ink' : 'bg-sy-well text-sy-muted'}`}>
                   {opt.key}
                 </span>
                 <span className="leading-relaxed">{opt.text}</span>
