@@ -34,17 +34,17 @@ exports[`Arabic snapshots — hotspot pages render in RTL > ConsentScreen-defaul
           class="prose prose-sm max-w-none"
         >
           <p
-            class="text-[15px] leading-[1.65] text-[var(--sy-muted)] mb-3 whitespace-pre-line"
+            class="text-[15px] leading-[1.65] text-[var(--sy-text)] mb-3 whitespace-pre-line"
           >
             أنت على وشك بدء تقييم. سوف تُجمع إجاباتك وتُعالَج وفقاً لأنظمة حماية البيانات المعمول بها.
           </p>
           <p
-            class="text-[15px] leading-[1.65] text-[var(--sy-muted)] mb-3 whitespace-pre-line"
+            class="text-[15px] leading-[1.65] text-[var(--sy-text)] mb-3 whitespace-pre-line"
           >
             يُرجى الإجابة عن جميع الأسئلة بصدق. يمكنك إيقاف التقييم مؤقتاً في أي وقت ومتابعته لاحقاً.
           </p>
           <p
-            class="text-[15px] leading-[1.65] text-[var(--sy-muted)] mb-3 whitespace-pre-line"
+            class="text-[15px] leading-[1.65] text-[var(--sy-text)] mb-3 whitespace-pre-line"
           >
             بالمتابعة، فإنك توافق على جمع إجاباتك ومعالجتها للغرض المُعلَن.
           </p>

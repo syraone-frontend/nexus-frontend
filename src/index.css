@@ -416,7 +416,7 @@
 
     /* text */
     --sy-text: #17191a;
-    --sy-muted: #676a66;
+    --sy-muted: #595c58;            /* DESIGN #676a66, darkened for AA on glass over the mesh */
     --sy-faint: #8e918c;
     --sy-cream: #fbf8f2;
 
@@ -576,7 +576,7 @@ html.dark {
     --sy-shadow-tile: 0 1px 0 rgba(255,255,255,.08) inset, 0 14px 24px -20px rgba(0,0,0,.8);
     --sy-backdrop: rgba(0, 0, 0, .6);
     --sy-text: #f1eee8;
-    --sy-muted: #a3a6a0;
+    --sy-muted: #b4b7b1;            /* DESIGN #a3a6a0, lifted for AA on night glass */
     --sy-faint: #7d807b;
     --sy-ink: #f1eee8; --sy-on-ink: #17191a;
     --sy-tomato: #d8532d;
@@ -684,7 +684,7 @@ html.theme-switching *::after {
    MESH — the slow blurred colour field behind everything
    (<Mesh/> in src/components/brand/Mesh.jsx renders the blobs)
    ================================================================ */
-.sy-mesh { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.sy-mesh { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .sy-mesh i { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .95; will-change: transform; }
 .sy-mesh__a { width: 62vmax; height: 62vmax; left: -18vmax; top: -24vmax; background: radial-gradient(closest-side, var(--sy-mesh-a), transparent); }
 .sy-mesh__b { width: 70vmax; height: 70vmax; right: -24vmax; bottom: -30vmax; background: radial-gradient(closest-side, var(--sy-mesh-b), transparent); }
