@@ -21,5 +21,5 @@ export default function AnimatedCounter({ target, duration = 1000, prefix = '', 
     }, 16);
     return () => clearInterval(timer);
   }, [target, duration]);
-  return <span style={{ fontFamily: 'var(--font-mono)' }}>{prefix}{typeof target === 'number' && target % 1 !== 0 ? count.toFixed(1) : count}{suffix}</span>;
+  return <span style={{ fontVariantNumeric: 'tabular-nums' }}>{prefix}{typeof target === 'number' && target % 1 !== 0 ? count.toFixed(1) : count}{suffix}</span>;
 }

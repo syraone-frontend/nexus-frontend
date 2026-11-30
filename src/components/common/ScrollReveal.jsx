@@ -83,6 +83,8 @@ export function StaggerGroup({
 export function ScrollProgress({ color = 'var(--sy-ink)', height = 2, targetRef }) {
   const { scrollYProgress } = useScroll(targetRef ? { target: targetRef } : undefined)
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 })
+  // Fill from the reading start: right edge in Arabic.
+  const rtl = typeof document !== 'undefined' && document.documentElement.dir === 'rtl'
   return (
     <motion.div
       style={{
@@ -90,7 +92,7 @@ export function ScrollProgress({ color = 'var(--sy-ink)', height = 2, targetRef 
         top: 0, left: 0, right: 0,
         height,
         background: color,
-        transformOrigin: '0%',
+        transformOrigin: rtl ? '100%' : '0%',
         scaleX,
         zIndex: 500,
       }}
