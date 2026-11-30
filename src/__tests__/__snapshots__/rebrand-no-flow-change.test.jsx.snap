@@ -1,0 +1,523 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`rebrand: no flow change > nav items are unchanged 1`] = `
+{
+  "ADMIN_BOTTOM": [
+    {
+      "labelKey": "notifications",
+      "path": "/notifications",
+    },
+    {
+      "labelKey": "settings",
+      "path": "/settings",
+    },
+    {
+      "labelKey": "profile",
+      "path": "/profile",
+    },
+  ],
+  "ADMIN_NAV": [
+    {
+      "code": "01",
+      "labelKey": "createAssessment",
+      "path": "/admin/agent-intake",
+      "type": "link",
+    },
+    {
+      "code": "02",
+      "labelKey": "sessions",
+      "path": "/admin/sessions",
+      "type": "link",
+    },
+    {
+      "code": "03",
+      "labelKey": "dashboard",
+      "path": "/dashboard",
+      "type": "link",
+    },
+    {
+      "code": "04",
+      "labelKey": "reports",
+      "path": "/reports",
+      "type": "link",
+    },
+    {
+      "children": [
+        {
+          "labelKey": "compareCandidates",
+          "path": "/compare",
+        },
+        {
+          "labelKey": "cohortAnalytics",
+          "path": "/cohort",
+        },
+        {
+          "labelKey": "teamView",
+          "path": "/teams",
+        },
+        {
+          "labelKey": "outcomes",
+          "path": "/admin/outcomes",
+        },
+      ],
+      "code": "05",
+      "labelKey": "insights",
+      "type": "group",
+    },
+    {
+      "children": [
+        {
+          "labelKey": "blueprints",
+          "path": "/admin/blueprints",
+        },
+        {
+          "labelKey": "reportReviews",
+          "path": "/admin/report-reviews",
+        },
+        {
+          "labelKey": "qcReview",
+          "path": "/admin/qc",
+        },
+        {
+          "labelKey": "scoring",
+          "path": "/admin/scoring",
+        },
+        {
+          "labelKey": "analytics",
+          "path": "/admin/analytics",
+        },
+        {
+          "labelKey": "aiCoach",
+          "path": "/coach",
+        },
+        {
+          "labelKey": "controlGrid",
+          "path": "/admin/control-grid",
+        },
+        {
+          "labelKey": "users",
+          "path": "/admin/users",
+        },
+        {
+          "labelKey": "candidates",
+          "path": "/candidates",
+        },
+        {
+          "labelKey": "auditTrail",
+          "path": "/admin/audit",
+        },
+        {
+          "labelKey": "contextOverride",
+          "path": "/admin/context-form",
+        },
+        {
+          "labelKey": "domain6Override",
+          "path": "/admin/domain6",
+        },
+        {
+          "labelKey": "roleFitOverride",
+          "path": "/admin/role-fit",
+        },
+      ],
+      "code": "06",
+      "labelKey": "advanced",
+      "muted": true,
+      "type": "group",
+    },
+    {
+      "children": [
+        {
+          "labelKey": "normsBenchmarks",
+          "path": "/norms",
+        },
+        {
+          "labelKey": "helpCenter",
+          "path": "/help",
+        },
+      ],
+      "code": "07",
+      "labelKey": "reference",
+      "muted": true,
+      "type": "group",
+    },
+  ],
+  "ROLE_NAV": {
+    "analytics": [
+      {
+        "labelKey": "dashboard",
+        "path": "/dashboard",
+      },
+      {
+        "labelKey": "analytics",
+        "path": "/admin/analytics",
+      },
+      {
+        "labelKey": "teamView",
+        "path": "/teams",
+      },
+      {
+        "labelKey": "profile",
+        "path": "/profile",
+      },
+    ],
+    "assessor": [
+      {
+        "labelKey": "dashboard",
+        "path": "/dashboard",
+      },
+      {
+        "labelKey": "createAssessment",
+        "path": "/admin/agent-intake",
+      },
+      {
+        "labelKey": "assessments",
+        "path": "/admin/blueprints",
+      },
+      {
+        "labelKey": "sessions",
+        "path": "/admin/sessions",
+      },
+      {
+        "labelKey": "candidates",
+        "path": "/candidates",
+      },
+      {
+        "labelKey": "reports",
+        "path": "/reports",
+      },
+      {
+        "labelKey": "reportReviews",
+        "path": "/admin/report-reviews",
+      },
+      {
+        "children": [
+          {
+            "labelKey": "compareCandidates",
+            "path": "/compare",
+          },
+          {
+            "labelKey": "cohortAnalytics",
+            "path": "/cohort",
+          },
+          {
+            "labelKey": "outcomes",
+            "path": "/admin/outcomes",
+          },
+        ],
+        "code": "05",
+        "labelKey": "insights",
+        "type": "group",
+      },
+      {
+        "labelKey": "profile",
+        "path": "/profile",
+      },
+    ],
+    "candidate": [
+      {
+        "labelKey": "dashboard",
+        "path": "/dashboard",
+      },
+      {
+        "labelKey": "assessments",
+        "path": "/assessments",
+      },
+      {
+        "labelKey": "reports",
+        "path": "/reports",
+      },
+      {
+        "labelKey": "profile",
+        "path": "/profile",
+      },
+    ],
+    "governance": [
+      {
+        "labelKey": "dashboard",
+        "path": "/dashboard",
+      },
+      {
+        "labelKey": "assessments",
+        "path": "/admin/blueprints",
+      },
+      {
+        "labelKey": "governance",
+        "path": "/admin/governance",
+      },
+      {
+        "labelKey": "reportReviews",
+        "path": "/admin/report-reviews",
+      },
+      {
+        "labelKey": "outcomes",
+        "path": "/admin/outcomes",
+      },
+      {
+        "labelKey": "profile",
+        "path": "/profile",
+      },
+    ],
+    "manager": [
+      {
+        "labelKey": "dashboard",
+        "path": "/dashboard",
+      },
+      {
+        "labelKey": "reports",
+        "path": "/reports",
+      },
+      {
+        "labelKey": "assessments",
+        "path": "/admin/blueprints",
+      },
+      {
+        "labelKey": "teamView",
+        "path": "/teams",
+      },
+      {
+        "labelKey": "profile",
+        "path": "/profile",
+      },
+    ],
+  },
+}
+`;
+
+exports[`rebrand: no flow change > route access is unchanged 1`] = `
+{
+  "ROUTE_ROLES": {
+    "/admin/agent-intake": [
+      "admin",
+      "assessor",
+    ],
+    "/admin/analytics": [
+      "admin",
+      "analytics",
+    ],
+    "/admin/assessment-agent": [
+      "admin",
+      "assessor",
+    ],
+    "/admin/assessments": [
+      "admin",
+    ],
+    "/admin/audit": [
+      "admin",
+    ],
+    "/admin/blueprints": [
+      "admin",
+      "assessor",
+      "manager",
+      "governance",
+    ],
+    "/admin/blueprints/:id": [
+      "admin",
+      "assessor",
+      "manager",
+      "governance",
+    ],
+    "/admin/blueprints/:id/advanced": [
+      "admin",
+      "assessor",
+      "manager",
+      "governance",
+    ],
+    "/admin/blueprints/:id/history": [
+      "admin",
+      "assessor",
+      "manager",
+      "governance",
+    ],
+    "/admin/context-form": [
+      "admin",
+    ],
+    "/admin/control-grid": [
+      "admin",
+    ],
+    "/admin/domain6": [
+      "admin",
+    ],
+    "/admin/forms": [
+      "admin",
+    ],
+    "/admin/forms/:formId": [
+      "admin",
+      "assessor",
+    ],
+    "/admin/governance": [
+      "admin",
+      "governance",
+    ],
+    "/admin/item-banks": [
+      "admin",
+    ],
+    "/admin/item-explorer": [
+      "admin",
+    ],
+    "/admin/outcomes": [
+      "admin",
+      "governance",
+      "assessor",
+    ],
+    "/admin/qc": [
+      "admin",
+      "assessor",
+    ],
+    "/admin/report-reviews": [
+      "admin",
+      "governance",
+      "assessor",
+    ],
+    "/admin/role-fit": [
+      "admin",
+    ],
+    "/admin/scoring": [
+      "admin",
+    ],
+    "/admin/session-forms/:id": [
+      "admin",
+      "assessor",
+    ],
+    "/admin/sessions": [
+      "admin",
+      "assessor",
+    ],
+    "/admin/sessions/:sessionId": [
+      "admin",
+      "assessor",
+    ],
+    "/admin/users": [
+      "admin",
+    ],
+    "/assessment/:sessionId": null,
+    "/assessments": [
+      "candidate",
+      "admin",
+    ],
+    "/candidates": [
+      "admin",
+      "assessor",
+    ],
+    "/coach": [
+      "candidate",
+      "assessor",
+      "admin",
+    ],
+    "/cohort": [
+      "admin",
+      "assessor",
+    ],
+    "/compare": [
+      "admin",
+      "assessor",
+    ],
+    "/dashboard": null,
+    "/help": null,
+    "/norms": [
+      "admin",
+      "governance",
+    ],
+    "/notifications": null,
+    "/onboarding": [
+      "admin",
+    ],
+    "/profile": null,
+    "/reports": [
+      "admin",
+      "assessor",
+      "manager",
+      "governance",
+      "candidate",
+    ],
+    "/reports/:sessionId/:audience": [
+      "admin",
+      "assessor",
+      "manager",
+      "governance",
+      "candidate",
+    ],
+    "/reviewer/blueprints/:id": null,
+    "/role-fit/:sessionId/:blueprintId": [
+      "admin",
+      "governance",
+    ],
+    "/settings": null,
+    "/share": [
+      "admin",
+      "manager",
+    ],
+    "/share/:sessionId": [
+      "admin",
+      "manager",
+    ],
+    "/teams": [
+      "admin",
+      "manager",
+      "analytics",
+    ],
+  },
+  "STAFF": [
+    "admin",
+    "assessor",
+    "manager",
+    "governance",
+    "analytics",
+  ],
+}
+`;
+
+exports[`rebrand: no flow change > route paths in AppRoutes are unchanged 1`] = `
+[
+  "/login",
+  "/unauthorized",
+  "/assessment/:sessionId",
+  "/dashboard",
+  "/assessments",
+  "/admin/item-banks",
+  "/admin/item-explorer",
+  "/admin/forms",
+  "/admin/forms/:formId",
+  "/admin/sessions",
+  "/admin/sessions/:sessionId",
+  "/admin/session-forms/:id",
+  "/admin/assessments",
+  "/admin/assessment-agent",
+  "/admin/governance",
+  "/admin/scoring",
+  "/admin/qc",
+  "/admin/context-form",
+  "/admin/blueprints",
+  "/admin/blueprints/:id/history",
+  "/admin/blueprints/:id/advanced",
+  "/admin/blueprints/:id",
+  "/reports",
+  "/reports/:sessionId/:audience",
+  "/admin/report-reviews",
+  "/admin/analytics",
+  "/admin/domain6",
+  "/admin/role-fit",
+  "/admin/users",
+  "/candidates",
+  "/settings",
+  "/profile",
+  "/coach",
+  "/admin/control-grid",
+  "/admin/agent-intake",
+  "/role-fit/:sessionId/:blueprintId",
+  "/help",
+  "/norms",
+  "/notifications",
+  "/onboarding",
+  "/compare",
+  "/cohort",
+  "/share",
+  "/share/:sessionId",
+  "/admin/audit",
+  "/admin/outcomes",
+  "/teams",
+  "/shared/:token",
+  "/reviewer/blueprints/:id",
+  "/",
+  "*",
+]
+`;
