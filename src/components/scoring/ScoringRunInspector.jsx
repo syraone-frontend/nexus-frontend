@@ -81,7 +81,7 @@ export default function ScoringRunInspector({ runId }) {
       )}
 
       <div>
-        <h4 className="text-[11.5px] font-bold uppercase tracking-[.06em] text-sy-muted mb-2">
+        <h4 className="text-[11.5px] [html[lang=ar]_&]:text-[13.5px] font-bold uppercase tracking-[.06em] text-sy-muted mb-2">
           {t('w3Scoring.flags.heading', { count: flags.length })}
         </h4>
         <p className="text-xs text-sy-muted mb-2">{t('w3Scoring.flags.advisory')}</p>
@@ -93,7 +93,7 @@ export default function ScoringRunInspector({ runId }) {
           <div className="overflow-x-auto">
             <table className="w-full border-separate border-spacing-0 text-[13.5px] text-sy-text">
               <thead>
-                <tr className="text-[12px] font-semibold text-sy-muted [&>th]:border-b [&>th]:border-sy-line">
+                <tr className="text-[12px] [html[lang=ar]_&]:text-[14px] font-semibold text-sy-muted [&>th]:border-b [&>th]:border-sy-line">
                   <th className="text-start py-2 pe-3">{t('w3Scoring.flags.family')}</th>
                   <th className="text-start py-2 pe-3">{t('w3Scoring.flags.dimension')}</th>
                   <th className="text-start py-2 pe-3">{t('w3Scoring.flags.trigger')}</th>
@@ -127,7 +127,7 @@ export default function ScoringRunInspector({ runId }) {
 function Meta({ label, children }) {
   return (
     <div>
-      <dt className="text-[11.5px] font-bold uppercase tracking-[.06em] text-sy-muted">{label}</dt>
+      <dt className="text-[11.5px] [html[lang=ar]_&]:text-[13.5px] font-bold uppercase tracking-[.06em] text-sy-muted">{label}</dt>
       <dd className="mt-1 text-sy-text">{children}</dd>
     </div>
   );

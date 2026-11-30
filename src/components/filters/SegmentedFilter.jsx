@@ -10,7 +10,7 @@ export default function SegmentedFilter({ value, options, onChange }) {
             type="button"
             aria-pressed={active}
             onClick={() => onChange(o.value)}
-            className={`shrink-0 border-0 cursor-pointer text-[12.5px] font-semibold h-[34px] px-3.5 rounded-full whitespace-nowrap transition-colors ${
+            className={`shrink-0 border-0 cursor-pointer text-[12.5px] [html[lang=ar]_&]:text-[14px] font-semibold h-[34px] px-3.5 rounded-full whitespace-nowrap transition-colors ${
               active ? 'text-sy-text bg-sy-glass-3 shadow-[0_1px_0_var(--sy-rim)_inset]'
                      : 'bg-transparent text-sy-muted hover:text-sy-text'
             }`}

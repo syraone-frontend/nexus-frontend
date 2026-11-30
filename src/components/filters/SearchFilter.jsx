@@ -29,7 +29,7 @@ export default function SearchFilter({ value, onChange, placeholder, delay = 180
         value={draft}
         onChange={handle}
         placeholder={placeholder}
-        className="w-full h-[42px] rounded-full border border-sy-line-2 text-base md:text-[13.5px] text-sy-text bg-sy-glass-2 outline-none transition-colors placeholder:text-sy-faint focus:border-sy-text"
+        className="w-full h-[42px] rounded-full border border-sy-line-2 text-base md:text-[13.5px] text-sy-text bg-sy-glass-2 outline-none transition-colors placeholder:text-sy-muted focus:border-sy-text"
         style={{ paddingInlineStart: 42, paddingInlineEnd: 16 }}
       />
     </div>

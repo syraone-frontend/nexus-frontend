@@ -56,7 +56,7 @@ function CardDescription({
   return (
     <div
       data-slot="card-description"
-      className={cn("text-[12.5px] text-sy-muted", className)}
+      className={cn("text-[12.5px] [html[lang=ar]_&]:text-[14px] text-sy-muted", className)}
       {...props} />
   );
 }

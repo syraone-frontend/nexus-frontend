@@ -116,7 +116,7 @@ export default function ActionsMenu({ items, label, ariaLabel }) {
         aria-expanded={open}
         aria-label={ariaLabel || label}
         onClick={(e) => { e.stopPropagation(); open ? close() : setOpen(true); }}
-        className={`inline-flex items-center gap-1.5 rounded-full border h-[34px] px-3 text-[12.5px] font-semibold transition-colors cursor-pointer ${open ? 'border-sy-line-2 bg-sy-glass-2 text-sy-text' : 'border-sy-line-2 bg-transparent text-sy-muted hover:bg-sy-glass-2 hover:text-sy-text'}`}
+        className={`inline-flex items-center gap-1.5 rounded-full border h-[34px] px-3 text-[12.5px] [html[lang=ar]_&]:text-[14px] font-semibold transition-colors cursor-pointer ${open ? 'border-sy-line-2 bg-sy-glass-2 text-sy-text' : 'border-sy-line-2 bg-transparent text-sy-muted hover:bg-sy-glass-2 hover:text-sy-text'}`}
       >
         {label && <span className="hidden sm:inline">{label}</span>}
         <MoreHorizontal className="h-4 w-4" aria-hidden="true" />

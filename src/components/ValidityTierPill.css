@@ -31,3 +31,6 @@
 /* Lowest tier: hollow dot so it reads as "least" without a warning colour. */
 .vt-pill--blocked { --vt-dot: transparent; }
 .vt-pill--blocked::before { box-shadow: inset 0 0 0 1.5px var(--sy-conf-low); }
+
+/* Arabic glyphs read smaller than Latin at the same size */
+html[lang="ar"] .vt-pill { font-size: 13.5px; }

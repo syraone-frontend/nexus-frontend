@@ -30,7 +30,7 @@ export default function SelectFilter({ label, value, options, onChange, allValue
         title={current?.label}
         className={`inline-flex items-center gap-2 h-[42px] max-w-full border cursor-pointer rounded-full px-4 text-[13.5px] text-sy-text whitespace-nowrap transition-colors ${open ? 'border-sy-text bg-sy-glass-3' : active ? 'border-sy-text bg-sy-glass-2' : 'border-sy-line-2 bg-sy-glass-2 hover:bg-sy-glass-3'}`}
       >
-        <span className="text-[12px] font-semibold text-sy-muted">{label}</span>
+        <span className="text-[12px] [html[lang=ar]_&]:text-[14px] font-semibold text-sy-muted">{label}</span>
         {/* Data-driven labels (e.g. assessment names) can be long: truncate, full text in title */}
         <bdi className={`font-semibold min-w-0 max-w-[18rem] truncate text-sy-text`}>{current?.label}</bdi>
         <ChevronDown className={`h-3.5 w-3.5 text-sy-muted transition-transform ${open ? 'rotate-180' : ''}`} />

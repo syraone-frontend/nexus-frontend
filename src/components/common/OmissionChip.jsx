@@ -30,10 +30,10 @@ export default function OmissionChip({ code, text }) {
           </span>
         )}
         {text && (
-          <span className="text-[12.5px] leading-snug text-sy-muted">{text}</span>
+          <span className="text-[12.5px] [html[lang=ar]_&]:text-[14px] leading-snug text-sy-muted">{text}</span>
         )}
         {!code && !text && (
-          <span className="text-[12.5px] text-sy-muted italic">
+          <span className="text-[12.5px] [html[lang=ar]_&]:text-[14px] text-sy-muted italic">
             {t('omission.scoreUnavailable')}
           </span>
         )}

@@ -76,7 +76,7 @@ function TableHead({
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-3 py-2.5 text-start align-middle text-[12px] font-semibold whitespace-nowrap text-sy-muted [&:has([role=checkbox])]:pe-0",
+        "h-10 px-3 py-2.5 text-start align-middle text-[12px] [html[lang=ar]_&]:text-[14px] font-semibold whitespace-nowrap text-sy-muted [&:has([role=checkbox])]:pe-0",
         className
       )}
       {...props} />
@@ -105,7 +105,7 @@ function TableCaption({
   return (
     <caption
       data-slot="table-caption"
-      className={cn("mt-4 text-[12.5px] text-sy-muted", className)}
+      className={cn("mt-4 text-[12.5px] [html[lang=ar]_&]:text-[14px] text-sy-muted", className)}
       {...props} />
   );
 }
@@ -128,7 +128,7 @@ function SortableTableHead({ children, sortKey, currentSort, ascValue, descValue
         className={`inline-flex items-center gap-1.5 bg-transparent border-0 cursor-pointer font-semibold hover:text-sy-text ${isAsc || isDesc ? 'text-sy-text' : 'text-inherit'}`}
       >
         {children}
-        <Icon className={`h-3.5 w-3.5 ${isAsc || isDesc ? 'text-sy-text' : 'text-sy-faint'}`} />
+        <Icon className={`h-3.5 w-3.5 ${isAsc || isDesc ? 'text-sy-text' : 'text-sy-muted'}`} />
       </button>
     </TableHead>
   );
