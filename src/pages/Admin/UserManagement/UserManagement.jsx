@@ -189,7 +189,7 @@ export default function UserManagement() {
                 <p className="section-label mb-1">
                   {t('userManagement.currentUser.email')}
                 </p>
-                <p className="text-sm text-[var(--sy-text)]">{currentUser.email}</p>
+                <p className="text-sm text-[var(--sy-text)] break-all">{currentUser.email}</p>
               </div>
               <div>
                 <p className="section-label mb-1">
