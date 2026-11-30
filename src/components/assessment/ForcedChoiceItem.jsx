@@ -1,13 +1,18 @@
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent } from '@/components/ui/card';
 
+// Syra item screen (rebrand): one question per glass pane, large readable type,
+// 14px choice tiles with a ≥44px target; selected = ink fill with on-ink text.
+const ITEM_CARD = 'glass-card gap-0 rounded-[26px] border border-[var(--sy-rim)] bg-[var(--sy-glass)] py-0 shadow-[var(--sy-shadow)] ring-0';
+const ITEM_TEXT = 'mb-6 text-[clamp(17px,1.6vw,19px)] font-semibold leading-[1.4] tracking-[-0.01em] text-[var(--sy-text)]';
+
 export default function ForcedChoiceItem({ item, value, onChange }) {
   const { t } = useTranslation('assessment');
   return (
-    <Card>
-      <CardContent className="pt-6">
-        <p className="text-base font-medium mb-6 leading-relaxed">{item.item_text}</p>
-        <p className="text-sm text-muted-foreground mb-4">{t('items.forcedChoice.instruction')}</p>
+    <Card className={ITEM_CARD}>
+      <CardContent className="p-5 sm:p-7">
+        <p className={ITEM_TEXT}>{item.item_text}</p>
+        <p className="text-[13.5px] font-semibold text-[var(--sy-muted)] mb-4">{t('items.forcedChoice.instruction')}</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {['A', 'B'].map((choice) => {
             const text = choice === 'A' ? item.option_a : item.option_b;
@@ -18,16 +23,16 @@ export default function ForcedChoiceItem({ item, value, onChange }) {
                 key={choice}
                 type="button"
                 onClick={() => onChange({ selected: choice })}
-                className={`rounded-xl border-2 p-5 text-start transition-all cursor-pointer
+                className={`min-h-11 rounded-[14px] border p-5 text-start transition-colors cursor-pointer focus-visible:outline-offset-2
                   ${isSelected
-                    ? 'border-cyan-400/40 bg-cyan-400/10 ring-1 ring-cyan-400/20 shadow-[0_0_10px_rgba(34,211,238,0.1)]'
-                    : 'border-[var(--divider)] hover:border-cyan-400/30 hover:bg-transparent'
+                    ? 'border-transparent bg-[var(--sy-ink)] text-[var(--sy-on-ink)]'
+                    : 'border-[var(--sy-line-2)] bg-[var(--sy-glass-2)] text-[var(--sy-text)] hover:bg-[var(--sy-glass-3)] hover:border-[var(--sy-muted)]'
                   }`}
               >
-                <span className={`inline-block text-xs font-bold uppercase mb-2 px-2 py-0.5 rounded ${isSelected ? 'bg-cyan-400 text-black' : 'bg-transparent text-[var(--text-faint)]'}`}>
+                <span className={`inline-block text-xs font-bold mb-2 px-2.5 py-0.5 rounded-full transition-colors ${isSelected ? 'bg-[var(--sy-on-ink)] text-[var(--sy-ink)]' : 'bg-[var(--sy-well)] text-[var(--sy-muted)]'}`}>
                   {t('items.forcedChoice.optionLabel', { choice })}
                 </span>
-                <p className="text-sm leading-relaxed">{text}</p>
+                <p className="text-[15px] font-medium leading-relaxed">{text}</p>
               </button>
             );
           })}
