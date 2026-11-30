@@ -64,7 +64,7 @@ export default function SessionScoringInternals({ sessionId, pipelineStatus, onP
   return (
     <section className="space-y-4" aria-labelledby="w3-scoring-internals">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 id="w3-scoring-internals" className="text-[11.5px] [html[lang=ar]_&]:text-[13.5px] font-bold uppercase tracking-[.06em] text-sy-muted">
+        <h3 id="w3-scoring-internals" className="text-[11.5px] [html[lang=ar]_&]:text-[13.5px] font-bold uppercase [html[lang=ar]_&]:normal-case tracking-[.06em] text-sy-muted">
           {t('w3Scoring.session.heading')}
         </h3>
         {canRerun && (
@@ -72,7 +72,7 @@ export default function SessionScoringInternals({ sessionId, pipelineStatus, onP
             type="button"
             onClick={handleRerun}
             disabled={rerunning}
-            className="h-[34px] px-3.5 text-[12.5px] [html[lang=ar]_&]:text-[14px] font-semibold rounded-full text-sy-text border border-sy-line-2 bg-sy-glass hover:bg-sy-glass-2 transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
+            className="h-[34px] pointer-coarse:h-11 px-3.5 text-[12.5px] [html[lang=ar]_&]:text-[14px] font-semibold rounded-full text-sy-text border border-sy-line-2 bg-sy-glass hover:bg-sy-glass-2 transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
           >
             {rerunning ? t('w3Scoring.rerun.running') : t('w3Scoring.rerun.button')}
           </button>

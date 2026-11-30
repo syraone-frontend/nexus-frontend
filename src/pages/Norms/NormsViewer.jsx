@@ -73,7 +73,7 @@ export default function NormsViewer() {
   const bandLabel = t(`norms.bands.${bandKey}`);
 
   return (
-    <div className="space-y-8 max-w-6xl mx-auto">
+    <div className="space-y-8 max-w-6xl">
       <PageHeader
         title={t('norms.title')}
         subtitle={t('norms.subtitle')}

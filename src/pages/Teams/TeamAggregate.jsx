@@ -111,7 +111,7 @@ export default function TeamAggregate() {
   );
 
   return (
-    <div className="space-y-8 max-w-5xl mx-auto">
+    <div className="space-y-8 max-w-5xl">
       <PageHeader title={t('w3Outcomes.teams.title')} subtitle={t('w3Outcomes.teams.subtitle')} />
 
       <form onSubmit={submit} noValidate className="glass-card p-[18px] sm:p-6 space-y-4" aria-labelledby="w3t-members">

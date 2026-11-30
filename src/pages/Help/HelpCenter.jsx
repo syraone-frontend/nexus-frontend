@@ -165,7 +165,7 @@ export default function HelpCenter() {
   const totalConcepts = scoringConcepts.length;
 
   return (
-    <div className="space-y-8 max-w-5xl mx-auto">
+    <div className="space-y-8 max-w-5xl">
       <PageHeader
         title={t('admin:helpCenter.heading')}
         subtitle={t('admin:helpCenter.subtitle')}

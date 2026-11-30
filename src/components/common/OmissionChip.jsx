@@ -25,7 +25,7 @@ export default function OmissionChip({ code, text }) {
 
       <div className="flex min-w-0 flex-col gap-0.5">
         {code && (
-          <span className="text-[11px] font-bold tracking-[.06em] text-sy-muted uppercase tabular-nums">
+          <span className="text-[11px] font-bold tracking-[.06em] text-sy-muted uppercase [html[lang=ar]_&]:normal-case tabular-nums">
             {code}
           </span>
         )}

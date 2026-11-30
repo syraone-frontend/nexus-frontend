@@ -81,7 +81,7 @@ export default function ScoringRunInspector({ runId }) {
       )}
 
       <div>
-        <h4 className="text-[11.5px] [html[lang=ar]_&]:text-[13.5px] font-bold uppercase tracking-[.06em] text-sy-muted mb-2">
+        <h4 className="text-[11.5px] [html[lang=ar]_&]:text-[13.5px] font-bold uppercase [html[lang=ar]_&]:normal-case tracking-[.06em] text-sy-muted mb-2">
           {t('w3Scoring.flags.heading', { count: flags.length })}
         </h4>
         <p className="text-xs text-sy-muted mb-2">{t('w3Scoring.flags.advisory')}</p>
@@ -127,7 +127,7 @@ export default function ScoringRunInspector({ runId }) {
 function Meta({ label, children }) {
   return (
     <div>
-      <dt className="text-[11.5px] [html[lang=ar]_&]:text-[13.5px] font-bold uppercase tracking-[.06em] text-sy-muted">{label}</dt>
+      <dt className="text-[11.5px] [html[lang=ar]_&]:text-[13.5px] font-bold uppercase [html[lang=ar]_&]:normal-case tracking-[.06em] text-sy-muted">{label}</dt>
       <dd className="mt-1 text-sy-text">{children}</dd>
     </div>
   );

@@ -399,17 +399,29 @@ export default function Login() {
           min-height: 420px;
           background: var(--sy-pine);
           color: var(--sy-on-pine);
+          border: 1px solid color-mix(in srgb, var(--sy-on-pine) 16%, transparent);
           border-radius: var(--sy-r-card);
           box-shadow: var(--sy-shadow-tile);
           overflow: hidden;
         }
+        /* Quiet concentric rings (borders only) give the mark a stage instead of a flat slab */
+        .login-brandpanel::before, .login-brandpanel::after {
+          content: ''; position: absolute; top: 50%; inset-inline-start: 50%;
+          border-radius: 50%; pointer-events: none;
+          border: 1px solid color-mix(in srgb, var(--sy-on-pine) 12%, transparent);
+          transform: translate(-50%, -50%);
+        }
+        .login-brandpanel::before { width: 300px; height: 300px; }
+        .login-brandpanel::after { width: 520px; height: 520px; border-color: color-mix(in srgb, var(--sy-on-pine) 7%, transparent); }
+        html[dir="rtl"] .login-brandpanel::before, html[dir="rtl"] .login-brandpanel::after { transform: translate(50%, -50%); }
         .login-brandpanel-mark {
           width: 132px; height: 132px; border-radius: 34px;
           display: grid; place-items: center;
+          position: relative; z-index: 1; overflow: hidden;
           background: var(--sy-brand-square);
-          box-shadow: var(--sy-shadow-tile);
+          box-shadow: 0 0 0 6px color-mix(in srgb, var(--sy-on-pine) 10%, transparent), var(--sy-shadow-tile);
         }
-        .login-brandpanel-mark img { width: 104px; height: 104px; object-fit: contain; }
+        .login-brandpanel-mark img { width: 100%; height: 100%; object-fit: cover; }
         .login-brandpanel-caption {
           position: absolute; inset-inline: 28px; bottom: 24px;
           display: flex; flex-direction: column; gap: 4px; text-align: start;
@@ -436,8 +448,9 @@ export default function Login() {
           .login-brandcol { order: -1; padding: 8px 0 0; }
           .login-brandpanel { min-height: 150px; flex-direction: row; justify-content: flex-start; gap: 18px; padding: 20px 22px; }
           .login-brandpanel-mark { width: 72px; height: 72px; border-radius: 20px; }
-          .login-brandpanel-mark img { width: 56px; height: 56px; }
+          .login-brandpanel-mark img { width: 100%; height: 100%; }
           .login-brandpanel-caption { position: static; }
+          .login-brandpanel::before, .login-brandpanel::after { display: none; }
           .login-formcol { padding: 16px 0 32px; }
           .login-topbar { padding: 14px 16px; }
           .login-topbar-meta > :not(.login-theme-toggle) { display: none; }

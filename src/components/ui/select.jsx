@@ -99,7 +99,7 @@ function SelectLabel({
   return (
     <SelectPrimitive.GroupLabel
       data-slot="select-label"
-      className={cn("px-2.5 pt-2 pb-1 text-[11.5px] [html[lang=ar]_&]:text-[13.5px] font-bold tracking-[.06em] uppercase text-sy-muted", className)}
+      className={cn("px-2.5 pt-2 pb-1 text-[11.5px] [html[lang=ar]_&]:text-[13.5px] font-bold tracking-[.06em] uppercase [html[lang=ar]_&]:normal-case text-sy-muted", className)}
       {...props} />
   );
 }

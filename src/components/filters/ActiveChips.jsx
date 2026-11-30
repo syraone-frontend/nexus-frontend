@@ -9,11 +9,11 @@ export default function ActiveChips({ chips, labels, onRemove, onClear }) {
   if (!chips.length) return null;
   return (
     <div data-slot="active-chips" className="flex gap-2 items-center flex-wrap mt-[13px]">
-      <span className="text-[11.5px] [html[lang=ar]_&]:text-[13.5px] font-bold tracking-[.06em] uppercase text-sy-muted">{labels.active}</span>
+      <span className="text-[11.5px] [html[lang=ar]_&]:text-[13.5px] font-bold tracking-[.06em] uppercase [html[lang=ar]_&]:normal-case text-sy-muted">{labels.active}</span>
       {chips.map((c) => (
         <span
           key={c.key}
-          className="inline-flex items-center gap-[7px] h-[30px] rounded-full text-[12.5px] [html[lang=ar]_&]:text-[14px] font-semibold text-sy-on-ink bg-sy-ink"
+          className="inline-flex items-center gap-[7px] h-[30px] pointer-coarse:h-11 rounded-full text-[12.5px] [html[lang=ar]_&]:text-[14px] font-semibold text-sy-on-ink bg-sy-ink"
           style={{ paddingInlineStart: 12, paddingInlineEnd: 7 }}
         >
           <span className="text-[11px] font-semibold opacity-70">{c.label}</span>

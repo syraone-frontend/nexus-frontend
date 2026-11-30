@@ -89,7 +89,7 @@ export default function Settings() {
   }
 
   return (
-    <div className="space-y-8 max-w-4xl mx-auto">
+    <div className="space-y-8 max-w-4xl">
       <PageHeader title={t('settings.heading')} subtitle={t('settings.subtitle')} glowColor="amber" />
 
       {/* Platform Health */}
@@ -174,7 +174,7 @@ export default function Settings() {
                   <div className="flex items-center justify-between">
                     <span className={`text-sm font-semibold tabular-nums ${d.status === 'active' ? 'text-sy-text' : 'text-sy-muted'}`}>{d.id}</span>
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-sy-well px-2.5 py-0.5 text-xs font-semibold text-sy-text">
-                      <span aria-hidden="true" className={`${DOT} ${d.status === 'active' ? 'bg-sy-pine' : 'bg-sy-faint'}`} />
+                      <span aria-hidden="true" className={`${DOT} ${d.status === 'active' ? 'bg-[var(--sy-pine-ink)]' : 'bg-sy-faint'}`} />
                       {d.status === 'active' ? t('settings.v1Configuration.active') : t('settings.v1Configuration.phase2')}
                     </span>
                   </div>

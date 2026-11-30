@@ -45,7 +45,7 @@ const ROW = 'flex items-center justify-between gap-4 py-3 border-b border-sy-lin
 const ROW_KEY = 'text-sm text-sy-muted';
 const ROW_VAL = 'text-sm font-semibold text-sy-text text-end';
 const ROLE_PILL = 'inline-flex items-center rounded-full bg-sy-well px-3 py-1 text-xs font-semibold text-sy-text';
-const EYE_BTN = 'absolute inset-y-0 end-1 my-auto flex h-9 w-9 items-center justify-center rounded-full text-sy-muted hover:text-sy-text hover:bg-sy-well';
+const EYE_BTN = 'absolute inset-y-0 end-1 my-auto flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-full text-sy-muted hover:text-sy-text hover:bg-sy-well';
 
 export default function Profile() {
   const { t, i18n } = useTranslation(['common', 'glossary']);
@@ -147,7 +147,7 @@ export default function Profile() {
     .slice(0, 2) || '?';
 
   return (
-    <div className="space-y-8 max-w-3xl mx-auto">
+    <div className="space-y-8 max-w-3xl">
       <PageHeader title={t('profile.title')} subtitle={t('profile.subtitle')} glowColor="violet" />
 
       {/* Profile Card */}

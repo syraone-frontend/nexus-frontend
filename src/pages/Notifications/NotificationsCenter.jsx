@@ -21,7 +21,7 @@ import { defaultAudienceForRole } from '@/lib/reportAudience';
 // needs a look = butter, blocked = tomato, anything else neutral.
 const TONE = {
   good: 'text-sy-good bg-[color-mix(in_srgb,var(--sy-good)_14%,transparent)] border-transparent',
-  pine: 'text-[var(--sy-pine-line)] bg-[color-mix(in_srgb,var(--sy-pine)_16%,transparent)] border-transparent',
+  pine: 'text-[var(--sy-pine-ink)] bg-[color-mix(in_srgb,var(--sy-pine)_16%,transparent)] border-transparent',
   butter: 'text-[var(--sy-butter-ink)] bg-[color-mix(in_srgb,var(--sy-butter)_28%,transparent)] border-transparent',
   tomato: 'text-sy-bad bg-[color-mix(in_srgb,var(--sy-tomato)_14%,transparent)] border-transparent',
   plain: 'text-sy-muted bg-sy-well border-transparent',
@@ -110,7 +110,7 @@ export default function NotificationsCenter() {
   const unreadCount = events ? events.filter(e => !e.read_at).length : 0;
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 max-w-4xl">
       <PageHeader
         title={t('notifications.title')}
         subtitle={t('notifications.subtitleSummary', { unread: unreadCount, total: events?.length || 0 })}

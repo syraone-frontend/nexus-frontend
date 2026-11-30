@@ -28,7 +28,7 @@ const SHAREABLE_AUDIENCES = ['hiring_manager', 'candidate', 'executive'];
 // Syra look: glass panes, chip pickers (pressed = ink), 14px fields, ink primary.
 const CARD = 'glass-card gap-0 py-0 ring-0';
 const FIELD_LABEL = 'text-[12.5px] [html[lang=ar]_&]:text-[14px] font-semibold text-sy-muted mb-2 block';
-const CHIP = 'min-h-[30px] text-xs font-semibold px-3.5 py-1.5 rounded-full border transition-colors';
+const CHIP = 'min-h-[30px] pointer-coarse:min-h-11 text-xs font-semibold px-3.5 py-1.5 rounded-full border transition-colors';
 const CHIP_ON = 'bg-sy-ink text-sy-on-ink border-transparent';
 const CHIP_OFF = 'bg-sy-glass-2 border-sy-line-2 text-sy-text hover:bg-sy-glass-3';
 const SY_GOOD_BOX = 'rounded-[18px] border border-sy-rim bg-sy-glass-2';
@@ -120,7 +120,7 @@ export default function ShareReport() {
 
   if (!sessionId && !picked) {
     return (
-      <div className="space-y-8 max-w-4xl mx-auto">
+      <div className="space-y-8 max-w-4xl">
         <PageHeader title={t('share.pickerTitle')} subtitle={t('share.pickerSubtitle')} glowColor="amber" />
         {reports === null && <p className="text-sm text-sy-muted">{t('share.loading')}</p>}
         {reports && reports.length === 0 && <p className="text-sm text-sy-muted">{t('share.empty')}</p>}
@@ -153,11 +153,11 @@ export default function ShareReport() {
   }
 
   return (
-    <div className="space-y-8 max-w-3xl mx-auto">
+    <div className="space-y-8 max-w-3xl">
       <PageHeader title={t('share.title')} subtitle={t('share.subtitle')} glowColor="amber" />
 
       <div className={`${SY_GOOD_BOX} p-4 text-xs text-sy-text`}>
-        <strong className="text-[var(--sy-pine-line)]">{t('share.tokenInfo')}</strong> {t('share.tokenInfoBody')}
+        <strong className="text-[var(--sy-pine-ink)]">{t('share.tokenInfo')}</strong> {t('share.tokenInfoBody')}
       </div>
 
       <Card className={CARD}>
@@ -230,7 +230,7 @@ export default function ShareReport() {
                   <div className="flex items-center gap-3 flex-wrap">
                     <Badge variant="outline" className="rounded-full border-transparent bg-sy-well text-sy-text text-xs font-semibold">{t(`share.audience.${s.audience}`, { defaultValue: s.audience.toUpperCase().replace(/_/g, ' ') })}</Badge>
                     <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${s.is_active ? 'text-sy-muted' : 'text-sy-bad'}`}>
-                      <span aria-hidden="true" className={`w-[7px] h-[7px] rounded-full ${s.is_active ? 'bg-sy-pine' : 'bg-sy-tomato'}`} />
+                      <span aria-hidden="true" className={`w-[7px] h-[7px] rounded-full ${s.is_active ? 'bg-[var(--sy-pine-ink)]' : 'bg-sy-tomato'}`} />
                       {s.is_active ? expiryLabel(s) : (s.revoked_at ? t('share.active.revoked') : t('share.active.expired'))}
                     </span>
                     {s.recipient_email && <span className="text-xs text-sy-muted">→ {s.recipient_email}</span>}

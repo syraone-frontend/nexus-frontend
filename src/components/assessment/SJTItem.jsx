@@ -21,7 +21,7 @@ export default function SJTItem({ item, value, onChange }) {
     <Card>
       <CardContent className="pt-6">
         <div className="bg-sy-well rounded-[16px] p-4 mb-6">
-          <p className="text-[11.5px] [html[lang=ar]_&]:text-[13.5px] font-bold uppercase tracking-[.06em] text-sy-muted mb-2">{t('items.sjt.scenarioLabel')}</p>
+          <p className="text-[11.5px] [html[lang=ar]_&]:text-[13.5px] font-bold uppercase [html[lang=ar]_&]:normal-case tracking-[.06em] text-sy-muted mb-2">{t('items.sjt.scenarioLabel')}</p>
           <p className="text-sm leading-relaxed">{item.item_text}</p>
         </div>
         <p className="text-[13.5px] font-medium text-sy-muted mb-3">{t('items.sjt.instruction')}</p>

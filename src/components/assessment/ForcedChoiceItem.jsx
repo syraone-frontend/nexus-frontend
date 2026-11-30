@@ -24,7 +24,7 @@ export default function ForcedChoiceItem({ item, value, onChange }) {
                     : 'border-sy-line-2 bg-sy-glass-2 hover:bg-sy-glass-3 hover:border-sy-faint'
                   }`}
               >
-                <span className={`inline-block text-[11px] font-bold uppercase mb-2 px-[9px] py-[3px] rounded-full ${isSelected ? 'bg-sy-ink text-sy-on-ink' : 'bg-sy-well text-sy-muted'}`}>
+                <span className={`inline-block text-[11px] font-bold uppercase [html[lang=ar]_&]:normal-case mb-2 px-[9px] py-[3px] rounded-full ${isSelected ? 'bg-sy-ink text-sy-on-ink' : 'bg-sy-well text-sy-muted'}`}>
                   {t('items.forcedChoice.optionLabel', { choice })}
                 </span>
                 <p className="text-sm font-medium leading-relaxed">{text}</p>

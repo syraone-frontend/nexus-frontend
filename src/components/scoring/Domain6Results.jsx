@@ -73,7 +73,7 @@ export default function Domain6Results({ data }) {
 function Meta({ label, children }) {
   return (
     <div>
-      <dt className="text-[11.5px] [html[lang=ar]_&]:text-[13.5px] font-bold uppercase tracking-[.06em] text-sy-muted">{label}</dt>
+      <dt className="text-[11.5px] [html[lang=ar]_&]:text-[13.5px] font-bold uppercase [html[lang=ar]_&]:normal-case tracking-[.06em] text-sy-muted">{label}</dt>
       <dd className="mt-1 text-sy-text">{children}</dd>
     </div>
   );

@@ -6,7 +6,7 @@ export default function PageHeader({ title, subtitle, glowColor = "gold", eyebro
     <div className="relative mb-8">
       <div className="relative">
         {eyebrow && (
-          <p className="text-[11.5px] [html[lang=ar]_&]:text-[13.5px] font-bold text-sy-muted uppercase tracking-[.06em] mb-2">{eyebrow}</p>
+          <p className="text-[11.5px] [html[lang=ar]_&]:text-[13.5px] font-bold text-sy-muted uppercase [html[lang=ar]_&]:normal-case tracking-[.06em] mb-2">{eyebrow}</p>
         )}
         <h1
           className="text-sy-text"

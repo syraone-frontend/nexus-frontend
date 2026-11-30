@@ -577,11 +577,6 @@ export default function AppLayout() {
 
       {/* ── Responsive behavior + Syra shell look (scoped) ── */}
       <style>{`
-        /* AA on glass over the brightest mesh point (measured 4.0-4.4:1 with the
-           stock tokens). Scoped here until index.css takes the same values (see QA report). */
-        html:not(.dark) .app-ds { --sy-muted: #5b5e5a; --sy-conf-low-ink: #5b5e5a; --sy-butter-ink: #7f5d0a; } /* sy-allow-color: AA text tokens pending index.css */
-        html.dark .app-ds { --sy-muted: #b0b3ad; --sy-conf-low-ink: #b0b3ad; --sy-bad: #f59a7a; } /* sy-allow-color: AA text tokens pending index.css */
-
         /* Sidebar pane: glass with a lit rim (DESIGN §5, elevation 2) */
         .app-sidebar__pane {
           background: var(--sy-glass);
@@ -669,7 +664,7 @@ export default function AppLayout() {
         .app-user-link:hover { background: var(--sy-well); }
 
         .app-topbar {
-          background: color-mix(in srgb, var(--sy-bg) 70%, transparent);
+          background: color-mix(in srgb, var(--sy-glass-2) 55%, transparent);
           -webkit-backdrop-filter: blur(14px);
           backdrop-filter: blur(14px);
           border-bottom: 1px solid var(--sy-line);

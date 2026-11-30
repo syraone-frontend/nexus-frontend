@@ -113,7 +113,7 @@ export default function CohortAnalytics() {
 
 
   return (
-    <div className="space-y-8 max-w-6xl mx-auto">
+    <div className="space-y-8 max-w-6xl">
       <PageHeader
         title={t('cohort.title')}
         subtitle={t('cohort.subtitle')}

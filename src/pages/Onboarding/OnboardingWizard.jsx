@@ -71,7 +71,7 @@ export default function OnboardingWizard() {
   }
 
   return (
-    <div className="space-y-8 max-w-3xl mx-auto">
+    <div className="space-y-8 max-w-3xl">
       <PageHeader title={t('onboarding.title')} subtitle={t(`onboarding.steps.${stepKey}.lead`)} />
 
       {/* progress bar */}
@@ -207,7 +207,7 @@ export default function OnboardingWizard() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate('/dashboard')}
-              className="text-[12.5px] [html[lang=ar]_&]:text-[14px] font-semibold text-sy-muted hover:text-sy-text rounded-full px-3 min-h-[34px] hover:bg-sy-well"
+              className="text-[12.5px] [html[lang=ar]_&]:text-[14px] font-semibold text-sy-muted hover:text-sy-text rounded-full px-3 min-h-[34px] pointer-coarse:min-h-11 hover:bg-sy-well"
             >
               {t('onboarding.skipForNow')}
             </button>
