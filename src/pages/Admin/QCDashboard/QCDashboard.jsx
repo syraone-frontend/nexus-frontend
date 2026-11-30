@@ -260,7 +260,7 @@ export default function QCDashboard() {
                       ))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={3} className="text-center py-8 text-[var(--text-faint)]">
+                        <TableCell colSpan={3} className="text-center py-8 text-[var(--sy-muted)]">
                           {t('qc.flagsCard.empty')}
                         </TableCell>
                       </TableRow>
@@ -311,7 +311,7 @@ export default function QCDashboard() {
                       ))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={3} className="text-center py-8 text-[var(--text-faint)]">
+                        <TableCell colSpan={3} className="text-center py-8 text-[var(--sy-muted)]">
                           {t('qc.dimensionsCard.empty')}
                         </TableCell>
                       </TableRow>

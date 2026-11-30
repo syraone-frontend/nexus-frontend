@@ -42,16 +42,16 @@ export default function SessionInsightFeed({ sessionId }) {
       <p className="text-[17px] font-semibold tracking-[-0.015em] text-[var(--sy-text)]">{t('w3Feed.insightFeed.heading')}</p>
 
       {state.status === 'loading' && (
-        <p className="text-sm text-[var(--text-faint)]">{t('w3Feed.insightFeed.loading')}</p>
+        <p className="text-sm text-[var(--sy-muted)]">{t('w3Feed.insightFeed.loading')}</p>
       )}
       {state.status === 'noReport' && (
-        <p className="text-sm text-[var(--text-faint)]">{t('w3Feed.insightFeed.noReport')}</p>
+        <p className="text-sm text-[var(--sy-muted)]">{t('w3Feed.insightFeed.noReport')}</p>
       )}
       {state.status === 'error' && (
         <p role="alert" className="text-sm text-[var(--sy-bad)]">{state.error}</p>
       )}
       {state.status === 'ready' && insights.length === 0 && (
-        <p className="text-sm text-[var(--text-faint)]">{t('w3Feed.insightFeed.empty')}</p>
+        <p className="text-sm text-[var(--sy-muted)]">{t('w3Feed.insightFeed.empty')}</p>
       )}
 
       {state.status === 'ready' && insights.length > 0 && (
@@ -62,12 +62,12 @@ export default function SessionInsightFeed({ sessionId }) {
                 <span className="inline-flex items-center rounded-full px-[9px] py-[3px] text-[11px] font-bold leading-none bg-[var(--sy-well)] text-[var(--sy-muted)]">
                   {typeLabel(item.type)}
                 </span>
-                <p className="text-sm font-semibold text-[var(--text-primary)]" dir="auto">{item.headline}</p>
-                {item.body && <p className="text-xs text-[var(--text-secondary)] leading-relaxed" dir="auto">{item.body}</p>}
+                <p className="text-sm font-semibold text-[var(--sy-text)]" dir="auto">{item.headline}</p>
+                {item.body && <p className="text-xs text-[var(--sy-text)] leading-relaxed" dir="auto">{item.body}</p>}
               </li>
             ))}
           </ul>
-          <p className="text-[11px] text-[var(--text-faint)]">
+          <p className="text-[11px] text-[var(--sy-muted)]">
             {t('w3Feed.insightFeed.footnote', {
               when: formatDateTime(state.payload?.generated_at, i18n.language) || '—',
             })}

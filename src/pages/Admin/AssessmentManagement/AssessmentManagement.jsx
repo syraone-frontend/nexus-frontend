@@ -288,7 +288,7 @@ export default function AssessmentManagement() {
                     </div>
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-[var(--sy-text)] truncate">{user?.full_name || t('assessmentManagement.session.unknownUser')}</p>
-                      <p className="text-xs text-[var(--text-muted)] truncate">{user?.email || session.user_id.slice(0, 8)}</p>
+                      <p className="text-xs text-[var(--sy-muted)] truncate">{user?.email || session.user_id.slice(0, 8)}</p>
                     </div>
                   </div>
                 </div>
@@ -335,11 +335,11 @@ export default function AssessmentManagement() {
                     </div>
                     <div>
                       <p className="section-label mb-1">{t('assessmentManagement.session.condition')}</p>
-                      <p className="text-[var(--text-primary)]">{t('assessmentManagement.session.moduleOrder', { condition: session.counterbalance_condition })}</p>
+                      <p className="text-[var(--sy-text)]">{t('assessmentManagement.session.moduleOrder', { condition: session.counterbalance_condition })}</p>
                     </div>
                     <div>
                       <p className="section-label mb-1">{t('assessmentManagement.session.completed')}</p>
-                      <p className="text-[var(--text-primary)]">{session.completed_at ? new Date(session.completed_at).toLocaleString() : '—'}</p>
+                      <p className="text-[var(--sy-text)]">{session.completed_at ? new Date(session.completed_at).toLocaleString() : '—'}</p>
                     </div>
                   </div>
 
@@ -348,12 +348,12 @@ export default function AssessmentManagement() {
                     <p className={`${sy.CARD_TITLE} mb-3`}>{t('assessmentManagement.reports.heading')}</p>
 
                     {isLoadingReports && (
-                      <p className="text-xs text-[var(--text-muted)] animate-pulse">{t('assessmentManagement.reports.loading')}</p>
+                      <p className="text-xs text-[var(--sy-muted)] animate-pulse">{t('assessmentManagement.reports.loading')}</p>
                     )}
 
                     {!isLoadingReports && sessionReports.length === 0 && REPORTABLE_STATUSES.has(session.status) && (
                       <div className="flex items-center gap-3">
-                        <p className="text-xs text-[var(--text-muted)]">{t('assessmentManagement.reports.noReportsCompleted')}</p>
+                        <p className="text-xs text-[var(--sy-muted)]">{t('assessmentManagement.reports.noReportsCompleted')}</p>
                         <Button size="sm" onClick={() => handleGenerateReport(session.id)}
                           disabled={generatingReport === session.id}
                           className={sy.BTN_INK_SM}>
@@ -363,7 +363,7 @@ export default function AssessmentManagement() {
                     )}
 
                     {!isLoadingReports && sessionReports.length === 0 && !REPORTABLE_STATUSES.has(session.status) && (
-                      <p className="text-xs text-[var(--text-muted)]">{t('assessmentManagement.reports.noReportsPending')}</p>
+                      <p className="text-xs text-[var(--sy-muted)]">{t('assessmentManagement.reports.noReportsPending')}</p>
                     )}
 
                     {sessionReports.length > 0 && (
@@ -415,7 +415,7 @@ export default function AssessmentManagement() {
 
         {filtered.length === 0 && (
           <div className="text-center py-12">
-            <p className="text-sm text-[var(--text-muted)]">{t('assessmentManagement.noResults')}</p>
+            <p className="text-sm text-[var(--sy-muted)]">{t('assessmentManagement.noResults')}</p>
           </div>
         )}
       </div>

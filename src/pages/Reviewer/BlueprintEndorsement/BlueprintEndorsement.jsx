@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import api, { translateError } from "@/lib/http";
 import { confirmDialog } from "@/store/confirmStore";
 import { nsLabel } from "@/i18n/enumLabel";
+import * as sy from '../../Admin/common/syStyles';
 
 const VOTE_KEYS = ["endorse", "reject", "abstain"];
 
@@ -92,60 +93,62 @@ export default function BlueprintEndorsement() {
     await load();
   }
 
-  if (!bp) return <div className="p-6 text-zinc-300">{t('reviewer.loading')}</div>;
+  if (!bp) return <div className="p-6 text-[var(--sy-muted)]">{t('reviewer.loading')}</div>;
 
   const dims = (bp.dimensions || []).filter(d => !d.excluded);
 
   return (
-    <div className="p-6 max-w-3xl mx-auto text-zinc-200">
-      <Link to="/" className="text-sm text-zinc-400">{t('reviewer.home')}</Link>
-      <h1 className="text-2xl font-bold mt-2">{bp.role_title}</h1>
-      <div className="text-sm text-zinc-400 mb-6">
+    <div className="p-6 max-w-3xl mx-auto text-[var(--sy-text)]">
+      <Link to="/" className={sy.BTN_GHOST_SM}>{t('reviewer.home')}</Link>
+      <h1 className={`${sy.PAGE_TITLE} mt-5`}>{bp.role_title}</h1>
+      <div className="text-[13.5px] text-[var(--sy-muted)] mt-2 mb-6">
         {bp.blueprint_code} · {nsLabel(t, 'admin', 'contextForm.jobFamily', bp.job_family)} · {nsLabel(t, 'admin', 'contextForm.jobLevel', bp.role_level)}
       </div>
 
       {!myReviewer && (
-        <div className="p-4 rounded bg-rose-900/40 border border-rose-700">
+        <div className={sy.BANNER_ERR}>
           {error || t('reviewer.notInvited')}
         </div>
       )}
 
       {myReviewer && !submitted && (
         <>
-          <div className="mb-4 text-sm text-zinc-300">
+          <div className="mb-4 text-sm text-[var(--sy-muted)]">
             {t('reviewer.instructions')}
           </div>
-          <table className="w-full mb-4">
-            <thead className="text-xs text-zinc-400 border-b border-zinc-700">
-              <tr><th className="text-left py-2">{t('reviewer.table.dimension')}</th><th className="text-left">{t('reviewer.table.vote')}</th><th className="text-left">{t('reviewer.table.rationale')}</th></tr>
+          <div className={`${sy.TABLE_WRAP} mb-5 overflow-x-auto`}>
+          <table className="w-full text-[13.5px]">
+            <thead className="text-[12px] font-semibold text-[var(--sy-muted)] border-b border-[color:var(--sy-line)]">
+              <tr><th className="text-start px-3 py-2.5">{t('reviewer.table.dimension')}</th><th className="text-start px-3 py-2.5">{t('reviewer.table.vote')}</th><th className="text-start px-3 py-2.5">{t('reviewer.table.rationale')}</th></tr>
             </thead>
             <tbody>
               {dims.map(d => (
-                <tr key={d.dimension_id} className="border-t border-zinc-800">
-                  <td className="py-2 text-zinc-200 font-mono">{d.dimension_id}</td>
-                  <td>
+                <tr key={d.dimension_id} className="border-t border-[color:var(--sy-line)] hover:bg-[var(--sy-well)]">
+                  <td className="px-3 py-3 text-[var(--sy-text)] font-mono">{d.dimension_id}</td>
+                  <td className="px-3 py-3">
                     <select
                       value={votes[d.dimension_id]?.vote || "endorse"}
                       onChange={e => setVote(d.dimension_id, "vote", e.target.value)}
-                      className="bg-zinc-800 border border-zinc-700 rounded px-2 py-1 text-sm"
+                      className="min-h-[38px] rounded-[12px] border border-[color:var(--sy-line-2)] bg-[var(--sy-glass-2)] px-3 text-sm text-[var(--sy-text)] outline-none focus:border-[color:var(--sy-text)]"
                     >
                       {VOTE_KEYS.map((k) => <option key={k} value={k}>{t(`reviewer.vote.${k}`)}</option>)}
                     </select>
                   </td>
-                  <td>
+                  <td className="px-3 py-3">
                     <input
                       value={votes[d.dimension_id]?.rationale || ""}
                       onChange={e => setVote(d.dimension_id, "rationale", e.target.value)}
-                      className="w-full bg-zinc-800 border border-zinc-700 rounded px-2 py-1 text-sm"
+                      className="w-full min-h-[38px] rounded-[12px] border border-[color:var(--sy-line-2)] bg-[var(--sy-glass-2)] px-3 text-sm text-[var(--sy-text)] outline-none focus:border-[color:var(--sy-text)]"
                     />
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          {error && <div className="mb-3 text-rose-300 text-sm">{typeof error === 'string' ? error : JSON.stringify(error)}</div>}
+          </div>
+          {error && <div className={`mb-3 text-sm ${sy.TEXT_ERR}`}>{typeof error === 'string' ? error : JSON.stringify(error)}</div>}
           <button onClick={submit}
-                  className="px-4 py-2 rounded bg-emerald-700 hover:bg-emerald-600">
+                  className={sy.BTN_INK}>
             {t('reviewer.actions.submit')}
           </button>
         </>
@@ -153,38 +156,40 @@ export default function BlueprintEndorsement() {
 
       {submitted && (
         <>
-          <div className="mb-4 p-3 rounded bg-emerald-900/40 border border-emerald-700">
+          <div className={`mb-4 ${sy.BANNER_OK}`}>
             {t('reviewer.submitted.thanks')}
           </div>
           {agreement && agreement.submitted_reviewer_count >= 2 ? (
             <>
-              <h2 className="text-lg font-semibold mb-2">{t('reviewer.submitted.agreementHeading')}</h2>
-              <div className="text-sm text-zinc-400 mb-3">
-                {t('reviewer.submitted.meanLabel')} <strong>{agreement.mean_A?.toFixed(3)}</strong>
-                <span className="ml-2">{t('reviewer.submitted.reviewerCount', { count: agreement.submitted_reviewer_count })}</span>
+              <h2 className={`${sy.SECTION_TITLE} mb-2`}>{t('reviewer.submitted.agreementHeading')}</h2>
+              <div className="text-sm text-[var(--sy-muted)] mb-3">
+                {t('reviewer.submitted.meanLabel')} <strong className="tabular-nums text-[var(--sy-text)]">{agreement.mean_A?.toFixed(3)}</strong>
+                <span className="ms-2">{t('reviewer.submitted.reviewerCount', { count: agreement.submitted_reviewer_count })}</span>
               </div>
-              <table className="w-full text-sm">
-                <thead className="text-xs text-zinc-400 border-b border-zinc-700">
-                  <tr><th className="text-left">{t('reviewer.agreement.dim')}</th><th>{t('reviewer.agreement.ad')}</th><th>{t('reviewer.agreement.endorse')}</th><th>{t('reviewer.agreement.reject')}</th><th>{t('reviewer.agreement.abstain')}</th></tr>
+              <div className={`${sy.TABLE_WRAP} overflow-x-auto`}>
+              <table className="w-full text-[13.5px]">
+                <thead className="text-[12px] font-semibold text-[var(--sy-muted)] border-b border-[color:var(--sy-line)]">
+                  <tr><th className="text-start px-3 py-2.5">{t('reviewer.agreement.dim')}</th><th className="px-3 py-2.5">{t('reviewer.agreement.ad')}</th><th className="px-3 py-2.5">{t('reviewer.agreement.endorse')}</th><th className="px-3 py-2.5">{t('reviewer.agreement.reject')}</th><th className="px-3 py-2.5">{t('reviewer.agreement.abstain')}</th></tr>
                 </thead>
                 <tbody>
                   {Object.entries(agreement.per_dimension).map(([dim, b]) => (
-                    <tr key={dim} className="border-t border-zinc-800">
-                      <td className="py-1 font-mono">{dim}</td>
-                      <td className="text-center">{b.A_d.toFixed(2)}</td>
-                      <td className="text-center">{b.endorse}</td>
-                      <td className="text-center">{b.reject}</td>
-                      <td className="text-center">{b.abstain}</td>
+                    <tr key={dim} className="border-t border-[color:var(--sy-line)] hover:bg-[var(--sy-well)]">
+                      <td className="px-3 py-3 font-mono">{dim}</td>
+                      <td className="px-3 py-3 text-center tabular-nums">{b.A_d.toFixed(2)}</td>
+                      <td className="px-3 py-3 text-center tabular-nums">{b.endorse}</td>
+                      <td className="px-3 py-3 text-center tabular-nums">{b.reject}</td>
+                      <td className="px-3 py-3 text-center tabular-nums">{b.abstain}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+              </div>
             </>
           ) : (
-            <p className="text-zinc-400 text-sm">{t('reviewer.submitted.waitingForOthers')}</p>
+            <p className="text-[var(--sy-muted)] text-sm">{t('reviewer.submitted.waitingForOthers')}</p>
           )}
           <button onClick={withdraw}
-                  className="mt-6 px-3 py-1 rounded text-xs text-rose-300 border border-rose-700">
+                  className={`mt-6 ${sy.BTN_GHOST_SM} text-[var(--sy-bad)] hover:text-[var(--sy-bad)]`}>
             {t('reviewer.actions.withdraw')}
           </button>
         </>

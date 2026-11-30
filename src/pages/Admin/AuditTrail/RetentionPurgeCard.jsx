@@ -75,8 +75,8 @@ export default function RetentionPurgeCard({ onPurged }) {
         </div>
 
         <div className="rounded-[16px] bg-[var(--sy-well)] p-4 text-xs space-y-1.5">
-          <p className="font-semibold text-[var(--text-muted)]">{t('w3Analytics.purge.willDelete')}</p>
-          <ul className="list-disc ps-5 space-y-1 text-[var(--text-secondary)]">
+          <p className="font-semibold text-[var(--sy-muted)]">{t('w3Analytics.purge.willDelete')}</p>
+          <ul className="list-disc ps-5 space-y-1 text-[var(--sy-text)]">
             <li>{t('w3Analytics.purge.scopeSessions', { months: retention.data_months })}</li>
             <li>{t('w3Analytics.purge.scopeAudit', { months: retention.audit_months })}</li>
           </ul>
@@ -114,15 +114,15 @@ export default function RetentionPurgeCard({ onPurged }) {
 
         {result && (
           <div className="space-y-2" data-testid="purge-result">
-            <p className="text-sm text-[var(--text-primary)]">
+            <p className="text-sm text-[var(--sy-text)]">
               {t('w3Analytics.purge.resultTotal', { total: totalDeleted })}
             </p>
             {rows.length > 0 && (
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-xs">
                 {rows.map(([table, n]) => (
                   <li key={table} className="flex justify-between gap-3 border-b border-[color:var(--sy-line)] py-1.5">
-                    <span className="text-[var(--text-muted)] truncate" title={table}>{nsLabel(t, 'admin', 'w3Analytics.purge.tables', table)}</span>
-                    <span className="font-mono tabular-nums text-[var(--text-primary)]">{n}</span>
+                    <span className="text-[var(--sy-muted)] truncate" title={table}>{nsLabel(t, 'admin', 'w3Analytics.purge.tables', table)}</span>
+                    <span className="font-mono tabular-nums text-[var(--sy-text)]">{n}</span>
                   </li>
                 ))}
               </ul>

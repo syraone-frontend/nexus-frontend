@@ -272,31 +272,31 @@ export default function ScoringDashboard() {
           {runResult && (
             <div className="rounded-[16px] bg-[var(--sy-well)] p-4 space-y-2">
               <div className="flex items-center gap-3">
-                <span className="text-sm font-medium text-[var(--text-muted)]">{t('scoring.trigger.runIdLabel')}</span>
+                <span className="text-sm font-medium text-[var(--sy-muted)]">{t('scoring.trigger.runIdLabel')}</span>
                 <code className="text-sm tabular-nums px-2.5 py-0.5 rounded-full bg-[var(--sy-glass-2)] border border-[color:var(--sy-line)] text-[var(--sy-text)]">{runResult.id || runResult.run_id}</code>
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-sm font-medium text-[var(--text-muted)]">{t('scoring.trigger.statusLabel')}</span>
+                <span className="text-sm font-medium text-[var(--sy-muted)]">{t('scoring.trigger.statusLabel')}</span>
                 <Badge variant={runResult.status === 'completed' ? 'default' : 'destructive'}>
                   {runResult.status}
                 </Badge>
               </div>
               {runResult.scoring_version && (
                 <div className="flex items-center gap-3">
-                  <span className="text-sm font-medium text-[var(--text-muted)]">{t('scoring.trigger.versionLabel')}</span>
-                  <span className="text-sm text-[var(--text-faint)]">{runResult.scoring_version}</span>
+                  <span className="text-sm font-medium text-[var(--sy-muted)]">{t('scoring.trigger.versionLabel')}</span>
+                  <span className="text-sm text-[var(--sy-muted)]">{runResult.scoring_version}</span>
                 </div>
               )}
               {runResult.started_at && (
                 <div className="flex items-center gap-3">
-                  <span className="text-sm font-medium text-[var(--text-muted)]">{t('scoring.trigger.startedLabel')}</span>
-                  <span className="text-sm text-[var(--text-faint)]">{new Date(runResult.started_at).toLocaleString()}</span>
+                  <span className="text-sm font-medium text-[var(--sy-muted)]">{t('scoring.trigger.startedLabel')}</span>
+                  <span className="text-sm text-[var(--sy-muted)]">{new Date(runResult.started_at).toLocaleString()}</span>
                 </div>
               )}
               {runResult.completed_at && (
                 <div className="flex items-center gap-3">
-                  <span className="text-sm font-medium text-[var(--text-muted)]">{t('scoring.trigger.completedLabel')}</span>
-                  <span className="text-sm text-[var(--text-faint)]">{new Date(runResult.completed_at).toLocaleString()}</span>
+                  <span className="text-sm font-medium text-[var(--sy-muted)]">{t('scoring.trigger.completedLabel')}</span>
+                  <span className="text-sm text-[var(--sy-muted)]">{new Date(runResult.completed_at).toLocaleString()}</span>
                 </div>
               )}
             </div>
@@ -346,7 +346,7 @@ export default function ScoringDashboard() {
       {scoresData && (
         <div className="space-y-4">
           {scoresData.scoring_run && (
-            <div className="flex items-center gap-4 text-sm text-[var(--text-faint)]">
+            <div className="flex items-center gap-4 text-sm text-[var(--sy-muted)]">
               <span>{t('scoring.runMeta.runLabel')} <code className="px-2 py-0.5 rounded-full bg-[var(--sy-well)] text-xs text-[var(--sy-text)]">{truncateUuid(scoresData.scoring_run.id)}</code></span>
               <Badge variant={scoresData.scoring_run.status === 'completed' ? 'default' : 'destructive'}>
                 {scoresData.scoring_run.status}
@@ -389,7 +389,7 @@ export default function ScoringDashboard() {
               </div>
 
               {availableReports.length > 0 && (
-                <div className="text-xs text-[var(--text-faint)]">
+                <div className="text-xs text-[var(--sy-muted)]">
                   {t('scoring.reportActions.availableReports', { audiences: availableReports.map((report) => report.audience_type).join(', ') })}
                 </div>
               )}
@@ -418,7 +418,7 @@ export default function ScoringDashboard() {
                       <CardTitle className={sy.CARD_TITLE}>
                         {domain.domain_id}
                         {DOMAIN_LABEL_KEYS[domain.domain_id] && (
-                          <span className="text-[var(--text-faint)] font-normal"> — {t(DOMAIN_LABEL_KEYS[domain.domain_id])}</span>
+                          <span className="text-[var(--sy-muted)] font-normal"> — {t(DOMAIN_LABEL_KEYS[domain.domain_id])}</span>
                         )}
                       </CardTitle>
                     </CardHeader>
@@ -426,7 +426,7 @@ export default function ScoringDashboard() {
                       <div className="text-[38px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[var(--sy-text)]">
                         {typeof domain.raw_score === 'number' ? domain.raw_score.toFixed(2) : '\u2014'}
                       </div>
-                      <div className="text-sm text-[var(--text-faint)]">
+                      <div className="text-sm text-[var(--sy-muted)]">
                         {t('scoring.domains.dimensionsIncluded', { count: domain.dimension_count || domain.dimensions_included?.length || 0 })}
                       </div>
                       {domain.dimensions_included && domain.dimensions_included.length > 0 && (
@@ -442,7 +442,7 @@ export default function ScoringDashboard() {
                   </Card>
                 ))}
                 {(!scoresData.domain_scores || scoresData.domain_scores.length === 0) && (
-                  <p className="text-sm text-[var(--text-faint)] col-span-full py-8 text-center">{t('scoring.domains.empty')}</p>
+                  <p className="text-sm text-[var(--sy-muted)] col-span-full py-8 text-center">{t('scoring.domains.empty')}</p>
                 )}
               </div>
             </TabsContent>
@@ -470,8 +470,8 @@ export default function ScoringDashboard() {
                       return (
                         <>
                           <TableRow key={dim.dimension_id} className={sy.TR}>
-                            <TableCell className="font-mono text-sm text-[var(--text-secondary)]">{dim.dimension_id}</TableCell>
-                            <TableCell className="text-[var(--text-muted)]">{dim.domain_id}</TableCell>
+                            <TableCell className="font-mono text-sm text-[var(--sy-text)]">{dim.dimension_id}</TableCell>
+                            <TableCell className="text-[var(--sy-muted)]">{dim.domain_id}</TableCell>
                             <TableCell className="text-end font-semibold tabular-nums text-[var(--sy-text)]">
                               {typeof dim.raw_score === 'number' ? dim.raw_score.toFixed(2) : '\u2014'}
                             </TableCell>
@@ -494,7 +494,7 @@ export default function ScoringDashboard() {
                                   {isExpanded ? t('scoring.dimensions.hide') : t('scoring.dimensions.facetsCount', { count: facetEntries.length })}
                                 </button>
                               ) : (
-                                <span className="text-xs text-[var(--text-mute2)]">\u2014</span>
+                                <span className="text-xs text-[var(--sy-faint)]">\u2014</span>
                               )}
                             </TableCell>
                           </TableRow>
@@ -514,7 +514,7 @@ export default function ScoringDashboard() {
                     })}
                     {(!scoresData.dimension_scores || scoresData.dimension_scores.length === 0) && (
                       <TableRow>
-                        <TableCell colSpan={8} className="text-center py-8 text-[var(--text-faint)]">
+                        <TableCell colSpan={8} className="text-center py-8 text-[var(--sy-muted)]">
                           {t('scoring.dimensions.empty')}
                         </TableCell>
                       </TableRow>
@@ -540,7 +540,7 @@ export default function ScoringDashboard() {
                   <TableBody>
                     {(scoresData.item_scores || []).map((item, idx) => (
                       <TableRow key={item.item_id || idx} className={sy.TR}>
-                        <TableCell className="font-mono text-sm text-[var(--text-muted)]" title={item.item_id}>
+                        <TableCell className="font-mono text-sm text-[var(--sy-muted)]" title={item.item_id}>
                           {truncateUuid(item.item_id)}
                         </TableCell>
                         <TableCell className="text-end tabular-nums text-[var(--sy-muted)]">{item.raw_value ?? '\u2014'}</TableCell>
@@ -551,7 +551,7 @@ export default function ScoringDashboard() {
                               {t('scoring.items.reversed')}
                             </span>
                           ) : (
-                            <span className="text-xs text-[var(--text-mute2)]">\u2014</span>
+                            <span className="text-xs text-[var(--sy-faint)]">\u2014</span>
                           )}
                         </TableCell>
                         <TableCell>
@@ -563,7 +563,7 @@ export default function ScoringDashboard() {
                     ))}
                     {(!scoresData.item_scores || scoresData.item_scores.length === 0) && (
                       <TableRow>
-                        <TableCell colSpan={5} className="text-center py-8 text-[var(--text-faint)]">
+                        <TableCell colSpan={5} className="text-center py-8 text-[var(--sy-muted)]">
                           {t('scoring.items.empty')}
                         </TableCell>
                       </TableRow>

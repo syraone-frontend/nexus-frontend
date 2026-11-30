@@ -71,14 +71,14 @@ export default function UserRowActions({ user, currentUserId, assessors, ownerNa
   return (
     <div className="flex flex-col gap-2 min-w-[10rem]">
       {user.role === 'candidate' && user.created_by && (
-        <span className="text-xs text-[var(--text-faint)]">
+        <span className="text-xs text-[var(--sy-muted)]">
           {t('w3Analytics.users.ownedBy', { owner: ownerName || t('w3Analytics.users.unknownOwner') })}
         </span>
       )}
 
       {canAssignOwner(user) && (
         assessors.length === 0 ? (
-          <span className="text-xs text-[var(--text-faint)]">{t('w3Analytics.users.noAssessors')}</span>
+          <span className="text-xs text-[var(--sy-muted)]">{t('w3Analytics.users.noAssessors')}</span>
         ) : !picking ? (
           <Button size="sm" variant="outline" className={`${sy.BTN_GHOST_SM} w-fit`} disabled={busy} onClick={() => setPicking(true)}>
             {t('w3Analytics.users.assignOwner')}

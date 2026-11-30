@@ -183,19 +183,19 @@ export default function UserManagement() {
                 <p className="section-label mb-1">
                   {t('userManagement.currentUser.fullName')}
                 </p>
-                <p className="text-sm font-medium text-[var(--text-primary)]">{currentUser.full_name}</p>
+                <p className="text-sm font-medium text-[var(--sy-text)]">{currentUser.full_name}</p>
               </div>
               <div>
                 <p className="section-label mb-1">
                   {t('userManagement.currentUser.email')}
                 </p>
-                <p className="text-sm text-[var(--text-secondary)]">{currentUser.email}</p>
+                <p className="text-sm text-[var(--sy-text)]">{currentUser.email}</p>
               </div>
               <div>
                 <p className="section-label mb-1">
                   {t('userManagement.currentUser.role')}
                 </p>
-                <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[currentUser.role] || 'bg-transparent text-[var(--text-muted)]'}`}>
+                <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[currentUser.role] || 'bg-transparent text-[var(--sy-muted)]'}`}>
                   {roleLabelByValue[currentUser.role] || currentUser.role}
                 </span>
               </div>
@@ -210,7 +210,7 @@ export default function UserManagement() {
               </div>
             </div>
           ) : (
-            <p className="text-sm text-[var(--text-faint)]">{t('userManagement.currentUser.loading')}</p>
+            <p className="text-sm text-[var(--sy-muted)]">{t('userManagement.currentUser.loading')}</p>
           )}
         </CardContent>
       </Card>
@@ -219,7 +219,7 @@ export default function UserManagement() {
       <Card className={sy.CARD}>
         <CardHeader className="border-b border-[color:var(--sy-line)]">
           <CardTitle className={`${sy.CARD_TITLE} flex items-center gap-2`}>
-            <span className="text-[var(--text-faint)]">+</span>
+            <span className="text-[var(--sy-muted)]">+</span>
             {t('userManagement.register.heading')}
           </CardTitle>
         </CardHeader>
@@ -373,9 +373,9 @@ export default function UserManagement() {
                     ) : visibleUsers.map((u) => (
                       <TableRow key={u.id || u.email} className={sy.TR}>
                         <TableCell className="ps-6 font-semibold text-[var(--sy-text)]">{u.full_name}</TableCell>
-                        <TableCell className="text-sm text-[var(--text-muted)]">{u.email}</TableCell>
+                        <TableCell className="text-sm text-[var(--sy-muted)]">{u.email}</TableCell>
                         <TableCell>
-                          <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[u.role] || 'bg-transparent text-[var(--text-muted)]'}`}>
+                          <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_BADGE_COLORS[u.role] || 'bg-transparent text-[var(--sy-muted)]'}`}>
                             {roleLabelByValue[u.role] || u.role}
                           </span>
                         </TableCell>
@@ -394,7 +394,7 @@ export default function UserManagement() {
                         </TableCell>
                         <TableCell className="text-sm">
                           {u.role !== 'assessor' ? (
-                            <span className="text-[var(--text-faint)]">{t('userManagement.candidateLimit.notApplicable')}</span>
+                            <span className="text-[var(--sy-muted)]">{t('userManagement.candidateLimit.notApplicable')}</span>
                           ) : editingId === u.id ? (
                             <div className="flex items-center gap-2">
                               <Input
@@ -453,7 +453,7 @@ export default function UserManagement() {
       <Card className={sy.CARD}>
         <CardHeader className="border-b border-[color:var(--sy-line)]">
           <CardTitle className={`${sy.CARD_TITLE} flex items-center gap-2`}>
-            <span className="text-[var(--text-faint)]">◎</span>
+            <span className="text-[var(--sy-muted)]">◎</span>
             {t('userManagement.roleReference.heading')}
           </CardTitle>
         </CardHeader>
@@ -469,7 +469,7 @@ export default function UserManagement() {
                     {role.label}
                   </span>
                 </div>
-                <p className="text-xs text-[var(--text-faint)] leading-relaxed">{role.description}</p>
+                <p className="text-xs text-[var(--sy-muted)] leading-relaxed">{role.description}</p>
               </div>
             ))}
           </div>
