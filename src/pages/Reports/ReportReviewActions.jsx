@@ -55,8 +55,8 @@ export default function ReportReviewActions({ reportIds, onDone, appearance = 'a
 
   const isReport = appearance === 'report';
   const btn = isReport ? 'nr-btn' : 'inline-flex items-center justify-center rounded-md px-3 py-1.5 text-sm font-semibold disabled:opacity-50';
-  const approveCls = isReport ? `${btn} nr-btn-primary` : `${btn} bg-[var(--nr-primary-dark)] text-[var(--nr-on-primary)] hover:bg-[var(--nr-primary-deep)]`;
-  const rejectCls = isReport ? `${btn} nr-btn-secondary` : `${btn} border border-rose-400/40 text-rose-400 hover:bg-rose-400/10`;
+  const approveCls = isReport ? `${btn} nr-btn-primary` : `${btn} rounded-full bg-sy-ink text-sy-on-ink hover:brightness-115 dark:hover:brightness-90`;
+  const rejectCls = isReport ? `${btn} nr-btn-secondary` : `${btn} rounded-full border border-sy-tomato/45 text-sy-bad hover:bg-sy-tomato/10`;
 
   return (
     <div className="report-review-actions" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -71,8 +71,8 @@ export default function ReportReviewActions({ reportIds, onDone, appearance = 'a
         onChange={(e) => setNotes(e.target.value)}
         placeholder={t('review.notesPlaceholder')}
         disabled={!!busy}
-        className={isReport ? 'nr-textarea' : 'w-full rounded-md border border-[var(--divider)] bg-transparent px-3 py-2 text-sm text-[var(--text-primary)]'}
-        style={isReport ? { width: '100%', padding: 10, borderRadius: 10, border: '1px solid var(--nr-border, #d5dde6)', background: 'var(--nr-bg)', color: 'inherit', font: 'inherit' } : undefined}
+        className={isReport ? 'nr-textarea' : 'w-full rounded-[14px] border border-sy-line-2 bg-sy-glass-2 px-3 py-2 text-sm text-sy-text focus:border-sy-text focus:outline-none'}
+        style={isReport ? { width: '100%', padding: 10, borderRadius: 10, border: '1px solid var(--sy-line-2)', background: 'var(--nr-bg)', color: 'inherit', font: 'inherit' } : undefined}
       />
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button type="button" className={approveCls} onClick={() => decide('approved')} disabled={!!busy} aria-busy={busy === 'approved'}>

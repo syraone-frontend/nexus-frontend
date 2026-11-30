@@ -68,7 +68,7 @@ export default function ReviewQueue() {
         subtitle={t(user?.role === 'assessor' ? 'review.subtitleAssessor' : 'review.subtitle')} />
 
       {error && (
-        <div role="alert" className="rounded-md border border-rose-400/20 bg-rose-400/10 px-3 py-2.5 text-sm text-rose-400">{error}</div>
+        <div role="alert" className="rounded-[14px] border border-sy-bad/25 bg-sy-bad/10 px-3 py-2.5 text-sm text-sy-bad">{error}</div>
       )}
 
       {queueForbidden && !loading && (
@@ -103,7 +103,7 @@ export default function ReviewQueue() {
                   {g.codes.length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {g.codes.map((c) => (
-                        <span key={c} className="inline-flex rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[11px] text-amber-400">
+                        <span key={c} className="inline-flex rounded-full border border-sy-butter/50 bg-sy-butter/15 px-2 py-0.5 text-[11px] font-semibold text-[var(--sy-butter-ink)]">
                           {glossaryLabel(t, 'reportFlag', c)}
                         </span>
                       ))}

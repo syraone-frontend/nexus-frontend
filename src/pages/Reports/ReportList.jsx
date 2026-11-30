@@ -37,18 +37,21 @@ import EmptyState from '@/components/common/EmptyState';
 // ── Audience options for admin generation ──
 const AUDIENCE_OPTION_IDS = ['candidate', 'admin', 'assessor', 'hiring_manager', 'researcher'];
 
+// Audience is a category, not a state: one neutral pill for all (DESIGN §9.5:
+// colour carries meaning only). The label tells them apart.
+const AUDIENCE_PILL = 'text-sy-text bg-sy-well border-transparent';
 const AUDIENCE_COLOR = {
-  admin: 'text-cyan-400 bg-cyan-400/10 border-cyan-400/30',
-  candidate: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/30',
-  assessor: 'text-violet-400 bg-violet-400/10 border-violet-400/30',
-  researcher: 'text-amber-400 bg-amber-400/10 border-amber-400/30',
-  hiring_manager: 'text-sky-400 bg-sky-400/10 border-sky-400/30',
+  admin: AUDIENCE_PILL,
+  candidate: AUDIENCE_PILL,
+  assessor: AUDIENCE_PILL,
+  researcher: AUDIENCE_PILL,
+  hiring_manager: AUDIENCE_PILL,
 };
 
 function AudienceBadge({ audience, t }) {
-  const cls = AUDIENCE_COLOR[audience] || 'text-[var(--text-muted)] bg-transparent border-[var(--divider)]';
+  const cls = AUDIENCE_COLOR[audience] || 'text-sy-muted bg-transparent border-sy-line';
   return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${cls}`}>
+    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${cls}`}>
       {t(`allReports.audience.${audience}`, { defaultValue: audience })}
     </span>
   );
@@ -196,7 +199,7 @@ function CandidateReports() {
                           {t('list.card.viewStatus')}
                         </Button>
                       ) : (
-                        <Button size="sm" className="bg-[var(--nr-primary-dark)] text-[var(--nr-on-primary)] hover:bg-[var(--nr-primary-deep)] font-semibold disabled:opacity-50">
+                        <Button size="sm" className="rounded-full bg-sy-ink text-sy-on-ink hover:bg-sy-ink hover:brightness-115 dark:hover:brightness-90 font-semibold disabled:opacity-45">
                           {t('list.card.viewReport')}
                         </Button>
                       )}
@@ -318,11 +321,11 @@ function AdminReports() {
         </TabsList>
 
         <TabsContent value="all" className="mt-6 space-y-4">
-          {error && <div className="rounded-md border border-rose-400/20 bg-rose-400/10 px-3 py-2.5 text-sm text-rose-400">{error}</div>}
+          {error && <div className="rounded-[14px] border border-sy-bad/25 bg-sy-bad/10 px-3 py-2.5 text-sm text-sy-bad">{error}</div>}
           {!loading && listed.length > 0 && (
             <FilterBar schema={schema} filters={filters} t={t} shown={visible.length} total={listed.length} />
           )}
-          <div className="rounded-xl border border-[var(--divider)] overflow-hidden">
+          <div className="glass-card rounded-[26px] overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow className="border-[var(--divider)] hover:bg-transparent">
@@ -342,7 +345,7 @@ function AdminReports() {
                 ) : visible.length === 0 ? (
                   <TableRow><TableCell colSpan={6}><EmptyState icon="◎" title={t('allReports.noMatchTitle')} description={t('allReports.noMatchDescription')} /></TableCell></TableRow>
                 ) : visible.map((r) => (
-                  <TableRow key={r.id} className="border-[var(--divider)] hover:bg-transparent cursor-pointer" onClick={() => openReport(r)}>
+                  <TableRow key={r.id} className="border-sy-line hover:bg-sy-well cursor-pointer" onClick={() => openReport(r)}>
                     <TableCell>
                       <div className="text-sm text-[var(--text-primary)] truncate max-w-[220px]">{r.subject_name || '—'}</div>
                       {r.subject_email && <div className="text-xs text-[var(--text-faint)] font-mono truncate max-w-[220px]">{r.subject_email}</div>}
@@ -380,11 +383,11 @@ function AdminReports() {
                 </div>
               </div>
               <Button onClick={handleGenerate} disabled={generating || !canGenerate}
-                className="bg-[var(--nr-primary-dark)] text-[var(--nr-on-primary)] hover:bg-[var(--nr-primary-deep)] font-semibold disabled:opacity-50">
+                className="rounded-full bg-sy-ink text-sy-on-ink hover:bg-sy-ink hover:brightness-115 dark:hover:brightness-90 font-semibold disabled:opacity-45">
                 {generating ? t('admin.list.generate.submitting') : t('admin.list.generate.submit')}
               </Button>
-              {generateSuccess && <div className="rounded-md border border-emerald-400/20 bg-emerald-400/10 px-3 py-2.5 text-sm text-emerald-400">{generateSuccess}</div>}
-              {generateError && <div className="rounded-md border border-rose-400/20 bg-rose-400/10 px-3 py-2.5 text-sm text-rose-400">{generateError}</div>}
+              {generateSuccess && <div className="rounded-[14px] border border-sy-good/25 bg-sy-good/10 px-3 py-2.5 text-sm text-sy-good">{generateSuccess}</div>}
+              {generateError && <div className="rounded-[14px] border border-sy-bad/25 bg-sy-bad/10 px-3 py-2.5 text-sm text-sy-bad">{generateError}</div>}
             </CardContent>
           </Card>
         </TabsContent>}
