@@ -461,6 +461,16 @@ export default function Login() {
           .login-brand-sub { display: none; }
         }
 
+        /* Arabic glyphs read smaller than Latin at the same size */
+        html[lang="ar"] .login-field-label,
+        html[lang="ar"] .login-card-eyebrow,
+        html[lang="ar"] .login-brand-sub,
+        html[lang="ar"] .login-topbar-meta { font-size: 14px; }
+        html[lang="ar"] .login-card-desc,
+        html[lang="ar"] .login-submit { font-size: 15px; }
+        html[lang="ar"] .login-card-foot,
+        html[lang="ar"] .login-footer { font-size: 13px; }
+
         @media (prefers-reduced-motion: reduce) {
           .login-card { animation: none; }
         }

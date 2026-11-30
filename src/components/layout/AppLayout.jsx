@@ -610,7 +610,10 @@ export default function AppLayout() {
         /* Admin rail groups read as section labels (11.5px/700 uppercase .06em, muted) */
         .sy-nav-group--label { color: var(--sy-muted); }
         .sy-nav-group--label.has-active-child { color: var(--sy-text); }
-        html[lang="ar"] .sy-nav-group--label { text-transform: none !important; font-size: 13px !important; }
+        /* Arabic glyphs read smaller than Latin at the same size: lift the rail a step */
+        html[lang="ar"] .sy-nav-item { font-size: 15px !important; }
+        html[lang="ar"] .sy-nav-group--label { text-transform: none !important; font-size: 13.5px !important; }
+        html[lang="ar"] .app-sidebar__pane p { font-size: 13px !important; }
         .sy-nav-code {
           flex-shrink: 0;
           text-align: center;
