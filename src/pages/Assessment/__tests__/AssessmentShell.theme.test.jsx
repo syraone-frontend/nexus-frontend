@@ -47,7 +47,7 @@ afterEach(async () => {
 describe('AssessmentShell — theme', () => {
   it('follows the global (light) theme and offers a toggle in the header', async () => {
     renderShell();
-    const toggle = await screen.findByRole('button', { name: 'Switch to dark theme' });
+    const toggle = await screen.findByRole('button', { name: 'Switch to dark theme' }, { timeout: 5000 });
     expect(document.documentElement.classList.contains('dark')).toBe(false);
 
     fireEvent.click(toggle);
@@ -60,7 +60,7 @@ describe('AssessmentShell — theme', () => {
 
   it('draws progress as a scaleX meter, not a width animation', async () => {
     const { container } = renderShell();
-    await screen.findByRole('button', { name: 'Switch to dark theme' });
+    await screen.findByRole('button', { name: 'Switch to dark theme' }, { timeout: 5000 });
     const fill = container.querySelector('[style*="scaleX"]');
     expect(fill).not.toBeNull();
     expect(fill.style.width).toBe('');

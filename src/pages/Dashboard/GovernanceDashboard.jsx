@@ -13,7 +13,7 @@ const V1_RULES = [
   { ruleKey: 'p4Rule', detailKey: 'p4Detail', color: TONE.pine },
   { ruleKey: 'p5Rule', detailKey: 'p5Detail', color: TONE.pine },
   { ruleKey: 'p6Rule', detailKey: 'p6Detail', color: TONE.pine },
-  { ruleKey: 'p7Rule', detailKey: 'p7Detail', color: TONE.butter },
+  { ruleKey: 'p7Rule', detailKey: 'p7Detail', color: TONE.pine },
 ];
 
 const PENDING_REVIEW_STATES = new Set(['under_review', 'reviewed']);
