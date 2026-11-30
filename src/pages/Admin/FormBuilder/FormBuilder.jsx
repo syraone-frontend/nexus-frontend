@@ -83,28 +83,28 @@ export default function FormBuilder() {
     <div className="space-y-6">
       <PageHeader title={t('formBuilder.title')} subtitle={t('formBuilder.subtitle')} glowColor="emerald" />
 
-      <Card className="bg-transparent border-[var(--divider)]">
+      <Card className="rounded-card border border-[var(--sy-rim)] bg-sy-glass shadow-[var(--sy-shadow)] ring-0">
         <CardHeader>
-          <CardTitle className="text-[var(--text-primary)]">{t('formBuilder.assembleHeading')}</CardTitle>
+          <CardTitle className="text-[15px] font-semibold tracking-[-0.005em] text-sy-text">{t('formBuilder.assembleHeading')}</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleAssemble} className="space-y-5">
             <div className="space-y-2">
-              <Label htmlFor="formName" className="text-[var(--text-muted)]">{t('formBuilder.fields.formNameLabel')}</Label>
+              <Label htmlFor="formName" className="text-[12.5px] font-semibold text-sy-muted">{t('formBuilder.fields.formNameLabel')}</Label>
               <Input
                 id="formName"
                 value={formName}
                 onChange={(e) => setFormName(e.target.value)}
                 placeholder={t('formBuilder.fields.formNamePlaceholder')}
                 required
-                className="bg-transparent border-[var(--divider)] text-[var(--text-primary)] placeholder:text-[var(--text-mute2)]"
+                className="min-h-11 rounded-[14px] border-sy-line-2 bg-sy-glass-2 px-3.5 text-[13.5px] text-sy-text placeholder:text-sy-faint focus-visible:border-sy-text focus-visible:ring-0"
               />
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[var(--text-muted)]">{t('formBuilder.fields.itemBankLabel')}</Label>
+              <Label className="text-[12.5px] font-semibold text-sy-muted">{t('formBuilder.fields.itemBankLabel')}</Label>
               <Select value={selectedBank} onValueChange={setSelectedBank}>
-                <SelectTrigger className="w-full max-w-md bg-transparent border-[var(--divider)]">
+                <SelectTrigger className="w-full max-w-md min-h-11 rounded-[14px] border-sy-line-2 bg-sy-glass-2 px-3.5 text-[13.5px] text-sy-text focus-visible:border-sy-text focus-visible:ring-0">
                   <SelectValue placeholder={t('formBuilder.fields.itemBankPlaceholder')}>
                     {(value) => banks.find((b) => String(b.id) === value)?.name
                       ?? t('formBuilder.fields.itemBankPlaceholder')}
@@ -121,19 +121,19 @@ export default function FormBuilder() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[var(--text-muted)]">{t('formBuilder.fields.targetDomainsLabel')}</Label>
+              <Label className="text-[12.5px] font-semibold text-sy-muted">{t('formBuilder.fields.targetDomainsLabel')}</Label>
               <div className="flex flex-wrap gap-3">
                 {ALL_DOMAINS.map((d) => (
                   <label
                     key={d.id}
-                    className={`flex items-center gap-2 px-3 py-2 rounded-md border text-sm transition-all duration-200 ${
+                    className={`flex min-h-[30px] items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors duration-200 ${
                       d.enabled
-                        ? 'cursor-pointer hover:bg-transparent'
-                        : 'opacity-40 cursor-not-allowed'
+                        ? 'cursor-pointer hover:bg-sy-glass-2'
+                        : 'opacity-45 cursor-not-allowed'
                     } ${
                       targetDomains.includes(d.id)
-                        ? 'border-cyan-400/40 bg-cyan-400/10 text-cyan-400'
-                        : 'border-[var(--divider)] text-[var(--text-muted)]'
+                        ? 'border-transparent bg-sy-ink text-sy-on-ink hover:bg-sy-ink'
+                        : 'border-sy-line-2 bg-sy-glass-2 text-sy-text'
                     }`}
                   >
                     <input
@@ -141,11 +141,11 @@ export default function FormBuilder() {
                       checked={targetDomains.includes(d.id)}
                       disabled={!d.enabled}
                       onChange={() => d.enabled && toggleDomain(d.id)}
-                      className="rounded accent-cyan-400"
+                      className="size-4 rounded-[5px] accent-[var(--sy-on-ink)]"
                     />
                     <span>{t(d.labelKey)}</span>
                     {d.noteKey && (
-                      <Badge variant="outline" className="text-xs ml-1 border-[var(--divider)] text-[var(--text-faint)]">
+                      <Badge variant="outline" className="ms-1 rounded-full border-current/30 text-[11px] font-bold text-current opacity-75">
                         {t(d.noteKey)}
                       </Badge>
                     )}
@@ -155,9 +155,9 @@ export default function FormBuilder() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[var(--text-muted)]">{t('formBuilder.fields.jobLevelLabel')}</Label>
+              <Label className="text-[12.5px] font-semibold text-sy-muted">{t('formBuilder.fields.jobLevelLabel')}</Label>
               <Select value={jobLevel} onValueChange={setJobLevel}>
-                <SelectTrigger className="w-full max-w-md bg-transparent border-[var(--divider)]">
+                <SelectTrigger className="w-full max-w-md min-h-11 rounded-[14px] border-sy-line-2 bg-sy-glass-2 px-3.5 text-[13.5px] text-sy-text focus-visible:border-sy-text focus-visible:ring-0">
                   <SelectValue>
                     {(value) => t(JOB_LEVELS.find((l) => l.value === value)?.labelKey ?? '', { defaultValue: value })}
                   </SelectValue>
@@ -180,7 +180,7 @@ export default function FormBuilder() {
                 !formName ||
                 targetDomains.length === 0
               }
-              className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-black hover:from-cyan-400 hover:to-emerald-400"
+              className="h-[42px] rounded-full bg-sy-ink px-5 text-[13.5px] font-semibold text-sy-on-ink hover:bg-sy-ink hover:brightness-115 dark:hover:brightness-92"
             >
               {assembling ? t('formBuilder.actions.assembling') : t('formBuilder.actions.assemble')}
             </Button>
@@ -189,40 +189,40 @@ export default function FormBuilder() {
       </Card>
 
       {error && (
-        <div className="p-3 rounded-lg bg-rose-400/10 border border-rose-400/20 text-sm text-rose-400">
+        <div className="rounded-[16px] border border-[color-mix(in_srgb,var(--sy-tomato)_28%,transparent)] bg-[color-mix(in_srgb,var(--sy-tomato)_10%,transparent)] px-4 py-3 text-[13.5px] text-sy-bad">
           {t('formBuilder.result.errorPrefix', { message: typeof error === 'string' ? error : JSON.stringify(error) })}
         </div>
       )}
 
       {result && (
-        <div className="p-3 rounded-lg bg-emerald-400/10 border border-emerald-400/20 text-sm text-emerald-400 animate-fade-in">
+        <div className="rounded-[16px] border border-[color-mix(in_srgb,var(--sy-good)_28%,transparent)] bg-[color-mix(in_srgb,var(--sy-good)_10%,transparent)] px-4 py-3 text-[13.5px] text-sy-good animate-fade-in">
           {t('formBuilder.result.success', { id: result.id, count: result.item_count || 0 })}{' '}
-          <Link to={`/admin/forms/${result.id}`} className="underline" data-testid="form-builder-preview-link">
+          <Link to={`/admin/forms/${result.id}`} className="font-semibold underline underline-offset-2" data-testid="form-builder-preview-link">
             {t('w3Feed.formPreview.previewLink')}
           </Link>
         </div>
       )}
 
       {result && (
-        <Card className="bg-transparent border-[var(--divider)]">
+        <Card className="rounded-card border border-[var(--sy-rim)] bg-sy-glass shadow-[var(--sy-shadow)] ring-0">
           <CardHeader>
-            <CardTitle className="text-emerald-400">
+            <CardTitle className="text-[15px] font-semibold tracking-[-0.005em] text-sy-text">
               {t('formBuilder.result.detailsHeading')}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <p className="text-sm text-[var(--text-faint)]">{t('formBuilder.result.formId')}</p>
-                <p className="font-mono font-medium text-[var(--text-primary)]">{result.id}</p>
+                <p className="text-[12.5px] font-semibold text-sy-muted">{t('formBuilder.result.formId')}</p>
+                <p className="font-semibold tabular-nums text-sy-text">{result.id}</p>
               </div>
               <div>
-                <p className="text-sm text-[var(--text-faint)]">{t('formBuilder.result.name')}</p>
-                <p className="font-medium text-[var(--text-primary)]">{result.name}</p>
+                <p className="text-[12.5px] font-semibold text-sy-muted">{t('formBuilder.result.name')}</p>
+                <p className="font-semibold text-sy-text">{result.name}</p>
               </div>
               {result.counterbalance_condition != null && (
                 <div>
-                  <p className="text-sm text-[var(--text-faint)]">
+                  <p className="text-[12.5px] font-semibold text-sy-muted">
                     {t('formBuilder.result.counterbalanceCondition')}
                   </p>
                   <Badge>{result.counterbalance_condition}</Badge>
@@ -230,15 +230,15 @@ export default function FormBuilder() {
               )}
               {result.item_count != null && (
                 <div>
-                  <p className="text-sm text-[var(--text-faint)]">{t('formBuilder.result.itemCount')}</p>
-                  <p className="text-xl font-bold text-[var(--text-primary)]">{result.item_count}</p>
+                  <p className="text-[12.5px] font-semibold text-sy-muted">{t('formBuilder.result.itemCount')}</p>
+                  <p className="text-[21px] font-bold tracking-[-0.02em] tabular-nums text-sy-text">{result.item_count}</p>
                 </div>
               )}
             </div>
 
             {result.module_order && (
               <div>
-                <p className="text-sm text-[var(--text-faint)] mb-2">{t('formBuilder.result.moduleOrder')}</p>
+                <p className="mb-2 text-[12.5px] font-semibold text-sy-muted">{t('formBuilder.result.moduleOrder')}</p>
                 <div className="flex gap-2 flex-wrap">
                   {result.module_order.map((mod, i) => (
                     <Badge key={i} variant="secondary">
@@ -251,10 +251,10 @@ export default function FormBuilder() {
 
             {result.domains && (
               <div>
-                <p className="text-sm text-[var(--text-faint)] mb-2">{t('formBuilder.result.domainsLabel')}</p>
+                <p className="mb-2 text-[12.5px] font-semibold text-sy-muted">{t('formBuilder.result.domainsLabel')}</p>
                 <div className="flex gap-2">
                   {result.domains.map((d) => (
-                    <Badge key={d} variant="outline" className="border-[var(--divider)] text-[var(--text-muted)]">
+                    <Badge key={d} variant="outline" className="rounded-full border-sy-line-2 text-sy-muted">
                       {d}
                     </Badge>
                   ))}
