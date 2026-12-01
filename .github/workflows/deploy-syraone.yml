@@ -1,0 +1,129 @@
+name: Deploy to nexus.syraone.ai
+
+# Deploys this repo to the SyraOne nexus frontend on the nexus-assessment VM
+# (64.226.89.165) on every push to main:
+#
+#   /opt/syraone-nexus/           source checkout
+#   syraone-nexus-frontend        docker run on the shared nexus-net bridge
+#                                 so the edge nginx can reverse-proxy to it
+#   zedny7386/syraone-nexus-frontend  Docker Hub tag (SHA-tagged + :latest)
+#
+# Backend is NOT deployed by this workflow — it reuses the existing
+# nexus-backend-green container on the same VM via the edge's upstream map
+# (set in /opt/nexus-edge/nginx/upstreams/syraone-nexus.conf).
+#
+# Secrets required (set in repo settings → Secrets → Actions):
+#   VM_HOST            — 64.226.89.165
+#   VM_USER            — root
+#   VM_PASSWORD        — root login password
+#   DOCKER_USERNAME    — zedny7386
+#   DOCKER_PASSWORD    — Docker Hub PAT (write access)
+#
+# Optional:
+#   VITE_SUPABASE_URL
+#   VITE_SUPABASE_ANON_KEY   — only needed if the frontend reads Supabase
+#                              directly rather than through the backend.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-syraone-nexus
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Build on VM + swap container + health gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1
+        env:
+          GIT_SHA: ${{ github.sha }}
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          password: ${{ secrets.VM_PASSWORD }}
+          port: 22
+          command_timeout: 20m
+          envs: GIT_SHA
+          script: |
+            set -Eeuo pipefail
+            cd /opt/syraone-nexus
+
+            log(){ echo ">>> $*"; }
+
+            VITE_SUPABASE_URL='${{ secrets.VITE_SUPABASE_URL }}'
+            VITE_SUPABASE_ANON_KEY='${{ secrets.VITE_SUPABASE_ANON_KEY }}'
+
+            log "Fetching $GIT_SHA"
+            git remote set-url origin "https://github.com/syraone-frontend/nexus-frontend.git" 2>/dev/null \
+              || git remote add origin "https://github.com/syraone-frontend/nexus-frontend.git"
+            git fetch origin main
+            PREV_SHA="$(git rev-parse HEAD)"
+            git reset --hard "$GIT_SHA"
+            NEW_TAG="sha-${GIT_SHA:0:7}"
+            log "Deploying ${NEW_TAG} (rollback target: ${PREV_SHA:0:7})"
+
+            # Build the new image. VITE_API_URL stays same-origin (/api/v1) so
+            # the edge nginx reverse-proxies to the shared nexus-backend.
+            docker build \
+              --build-arg VITE_API_URL=/api/v1 \
+              --build-arg VITE_SUPABASE_URL="$VITE_SUPABASE_URL" \
+              --build-arg VITE_SUPABASE_ANON_KEY="$VITE_SUPABASE_ANON_KEY" \
+              -t syraone-nexus-frontend:latest \
+              -t zedny7386/syraone-nexus-frontend:latest \
+              -t zedny7386/syraone-nexus-frontend:${NEW_TAG} \
+              .
+
+            # Push to Docker Hub (so the image is recoverable if the VM ever dies).
+            echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin 2>&1 | tail -1
+            docker push zedny7386/syraone-nexus-frontend:${NEW_TAG}
+            docker push zedny7386/syraone-nexus-frontend:latest
+
+            # Swap the container. nexus-edge reverse-proxies to this container
+            # by DNS name on nexus-net, so a simple rm+run is enough — no edge
+            # reload needed as long as the container keeps its name.
+            docker rm -f syraone-nexus-frontend 2>/dev/null || true
+            docker run -d \
+              --name syraone-nexus-frontend \
+              --restart unless-stopped \
+              --network nexus-net \
+              syraone-nexus-frontend:latest
+
+            # Health gate — hit the edge, not the container directly.
+            log "Waiting for https://nexus.syraone.ai/health → 200..."
+            OK=0
+            for i in $(seq 1 24); do
+              code=$(curl -sS -m 5 -o /dev/null -w '%{http_code}' https://nexus.syraone.ai/health || echo 000)
+              if [ "$code" = "200" ]; then
+                # Also make sure the frontend route is actually serving the new bundle.
+                root=$(curl -sS -m 5 -o /dev/null -w '%{http_code}' https://nexus.syraone.ai/ || echo 000)
+                if [ "$root" = "200" ]; then
+                  OK=1
+                  break
+                fi
+              fi
+              sleep 5
+            done
+
+            if [ "$OK" != "1" ]; then
+              log "Health gate FAILED — rolling back"
+              docker logs --tail=60 syraone-nexus-frontend 2>&1 | head -80 || true
+              docker rm -f syraone-nexus-frontend 2>/dev/null || true
+              OLD_TAG="sha-${PREV_SHA:0:7}"
+              # Try to restart the previous SHA image if we still have it locally.
+              if docker image inspect "zedny7386/syraone-nexus-frontend:${OLD_TAG}" >/dev/null 2>&1; then
+                docker run -d --name syraone-nexus-frontend --restart unless-stopped --network nexus-net "zedny7386/syraone-nexus-frontend:${OLD_TAG}"
+                log "Restarted ${OLD_TAG}"
+              else
+                log "No local image for ${OLD_TAG}; re-run previous CI to recover"
+              fi
+              git reset --hard "$PREV_SHA"
+              exit 1
+            fi
+
+            log "nexus.syraone.ai deploy verified → ${NEW_TAG}"
